@@ -112,7 +112,7 @@ gh attestation verify contextindex-0.9.0-linux-x64.tar.gz --repo context-index/C
 yayımlandıktan sonra projenin kendi sürüm imzalama anahtarıyla çevrimdışı imzalar. Sürüm hattı bu anahtara hiçbir zaman sahip olmaz; bu
 nedenle hat ya da bir GitHub hesabı kötüye kullanılsa bile bu imza geçerliliğini korur. `SHA256SUMS.txt.sig` dosyasını sürüm sayfasından
 aynı klasöre indir. Bir sürümde henüz `SHA256SUMS.txt.sig` yoksa sahibi onu henüz imzalamamıştır: daha sonra tekrar kontrol et ve o
-zamana kadar 2. ve 3. adımlara güvenin.
+zamana kadar 2. ve 3. adımlara güven.
 
 Genel anahtar (ECDSA P-256) depoda da [`keys/release-signing.pub`](https://github.com/context-index/ContextIndex/blob/main/keys/release-signing.pub) olarak bulunur. Onu `release-signing.pem`
 adıyla kaydet:
@@ -170,7 +170,7 @@ arşivi sürüm sayfasından indirdiysen **ve** sağlama toplamı (ve ideal olar
   SmartScreen her program için sormaz.
 
 **Akıllı Uygulama Denetimi** açıkken (Windows 11), imzasız programlar *Yine de çalıştır* düğmesi sunulmadan engellenebilir. Bunun yerine
-[.NET aracını](#net-tool) veya [Docker görüntüsünü](#docker-image) kullanın; Akıllı Uygulama Denetimi'ni kapatmak sistem genelini etkileyen bir
+[.NET aracını](#net-tool) veya [Docker görüntüsünü](#docker-image) kullan; Akıllı Uygulama Denetimi'ni kapatmak sistem genelini etkileyen bir
 karardır ve yalnızca ContextIndex için önerilmez.
 
 ## macOS Gatekeeper {#macos-gatekeeper}
@@ -235,7 +235,7 @@ kaynak üzerinden izin verir:
 - **Bir kez, merkezi olarak doğrula.** Bir yönetici 2. ile 4. adımları bir hazırlık makinesinde çalıştırır ve doğrulanan dosyaları
   dahili bir paylaşıma veya yapıt deposuna koyar. Cihazlar yalnızca oradan kurulum yapar; çoğu yazılım dağıtım aracı `SHA256SUMS.txt`
   içindeki SHA-256 değerini zorunlu kılabilir.
-- **Windows.** Doğrulanan dosyalara yayımcıya göre değil, karma değerine göre izin verin: Microsoft Defender for Endpoint'te bir dosya
+- **Windows.** Doğrulanan dosyalara yayımcıya göre değil, karma değerine göre izin ver: Microsoft Defender for Endpoint'te bir dosya
   karması göstergesi (İzin ver) ya da App Control for Business (WDAC) veya AppLocker'da bir karma kuralı. Her sürümün karmaları yenidir;
   bu yüzden kuralları her sürümde güncelle. Dahili bir paylaşımdan kopyalanan ya da Intune veya Configuration Manager ile `.msi`
   üzerinden kurulan dosyalar "internetten indirildi" işaretini taşımaz, bu nedenle SmartScreen soru sormaz. Smart App Control program
@@ -244,7 +244,7 @@ kaynak üzerinden izin verir:
   Kullanıcılar arşivi kendileri indirdiğinde, denetimlerden sonra karantina işaretini kaldırırlar ([yukarıda](#macos-gatekeeper)).
 - **Docker ve Kubernetes.** İmajı etiketiyle değil, doğrulanmış özetiyle (`image@sha256:…`) çalıştır. Bir kabul ilkesi (örneğin
   Sigstore policy-controller veya Kyverno), [3. adımdaki](#signature) kimlikle anahtarsız imzayı zorunlu kılabilir.
-- **İnternet erişimi olmayan ağlar.** `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` ve genel anahtarı dosyalarla birlikte kopyalayın: 2. ve 4.
+- **İnternet erişimi olmayan ağlar.** `SHA256SUMS.txt`, `SHA256SUMS.txt.sig` ve genel anahtarı dosyalarla birlikte kopyala: 2. ve 4.
   adımlar çevrimdışı çalışır.
 
 ## Kontrollerin sana söylemediği şeyler {#limits}

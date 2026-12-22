@@ -54,7 +54,7 @@ En Linux, *Aceleración por GPU* muestra CUDA como **No disponible**, con el con
   Linux). Se ejecuta en el propio proceso y el propio ONNX Runtime de ContextIndex: nunca hay un segundo ONNX Runtime.
   En Linux, ContextIndex incluye el núcleo con soporte CUDA de esa misma release (`libonnxruntime.so` y `libonnxruntime_providers_shared.so` de `Microsoft.ML.OnnxRuntime.Gpu.Linux`, sin ninguna biblioteca CUDA) para que el proveedor pueda emparejarse con él; sin el plugin o sin una GPU NVIDIA, los mismos archivos se ejecutan en la CPU.
 - **TensorRT for RTX** es el proveedor de NVIDIA certificado por Microsoft que el **catálogo de Windows ML** ofrece para las GPU GeForce RTX.
-  Compila un motor para cada sesión: la primera carga de un modelo tarda más (vea las mediciones); los kernels compilados se guardan en caché en el
+  Compila un motor para cada sesión: la primera carga de un modelo tarda más (mira las mediciones); los kernels compilados se guardan en caché en el
   directorio de datos.
 - **TensorRT** (el proveedor para centros de datos) no se ofrece: ONNX Runtime solo lo publica como una biblioteca que debe estar junto a su propia
   biblioteca principal, algo que un plugin no puede hacer sin un segundo ONNX Runtime. Ejecutarlo requeriría un proceso de trabajo aparte con la compilación

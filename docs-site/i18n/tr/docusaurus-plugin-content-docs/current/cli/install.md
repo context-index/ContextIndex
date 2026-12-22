@@ -77,7 +77,7 @@ contextindex --help
 - **Engellenen dosyalar:** arşivi açmadan **önce** indirme işaretini kaldır (`Unblock-File .\contextindex-<version>-win-x64.zip`);
   aksi takdirde SmartScreen `contextindex.exe` dosyasını da engelleyebilir ([SmartScreen](../installation/windows.md#smartscreen)).
 - **winget, Scoop, Chocolatey:** ContextIndex'in bu kaynaklarda paketi yoktur. Sürüm arşivini veya .NET 11 SDK'nın kurulu olduğu
-  yerlerde [.NET aracını](#net-tool) kullanın.
+  yerlerde [.NET aracını](#net-tool) kullan.
 - **Windows hizmeti:** hizmetin `PATH` değişkenine ihtiyacı yoktur (`web\ContextIndex.Web.exe` dosyasını tam yoluyla başlatır). Hizmetin
   veri dizini seninki değil, `C:\ProgramData\ContextIndex` dizinidir: bu dizin için CLI'yi yönetici olarak açılmış bir terminalde
   `contextindex --data C:\ProgramData\ContextIndex info` biçiminde çalıştır ([contextindex service](./service.md)).
@@ -265,7 +265,7 @@ bir klasör, PostgreSQL) için CLI'ye de aynı değerler gerekir: `--data` veya 
 ### Yerel veya uzak mod {#local-or-remote}
 
 Başka bir seçenek belirtilmediğinde CLI, doğrudan bu bilgisayarın veri dizini üzerinde **yerel modda** çalışır. Başka bir bilgisayardaki
-bir sunucuyla (veya çalışan bir sunucunun bellekte tuttuklarıyla) çalışmak için **uzak modu** kullanın: `--server <url>` (veya
+bir sunucuyla (veya çalışan bir sunucunun bellekte tuttuklarıyla) çalışmak için **uzak modu** kullan: `--server <url>` (veya
 `CONTEXTINDEX_SERVER`) ve `CONTEXTINDEX_API_KEY` değişkenindeki ya da `--api-key-file` ile belirtilen bir dosyadaki API anahtarı:
 
 ```bash

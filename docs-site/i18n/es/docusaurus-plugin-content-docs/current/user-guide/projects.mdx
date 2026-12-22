@@ -186,7 +186,7 @@ poder **indexarse**: <span class="ci-ui" data-key="CreateOnly">Crear proyecto</s
    | <span class="ci-ui" data-key="PathUnreadable">No legible</span> | No se puede resolver un vínculo o una unión de la ruta |
    | <span class="ci-ui" data-key="PathNotAllowed">No permitida</span> | Está fuera de las raíces de origen permitidas o en una ubicación protegida |
    | <span class="ci-ui" data-key="PathInvalid">No válida</span> | Está vacía tras un intento fallido de avanzar con Siguiente, es relativa o contiene caracteres no válidos |
-   | <span class="ci-ui" data-key="PathDuplicate">Duplicada</span> | La misma carpeta aparece dos veces: <span class="ci-ui">Misma carpeta que '…': elimine una de las dos.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Quitar duplicado</span>) |
+   | <span class="ci-ui" data-key="PathDuplicate">Duplicada</span> | La misma carpeta aparece dos veces: <span class="ci-ui">Misma carpeta que '…': elimina una de las dos.</span> (<span class="ci-ui" data-key="RemoveDuplicate">Quitar duplicado</span>) |
    | <span class="ci-ui" data-key="PathNested">Anidada</span> | Está dentro de otra carpeta del proyecto: <span class="ci-ui">Dentro de la carpeta '…' (…): sus archivos ya se incluyen allí.</span> Se permite, pero los archivos se indexan dos veces. |
 
 3. El **mensaje** del servidor (tabla siguiente). Cuando un cambio de configuración permitiría aceptar la carpeta, <span class="ci-ui" data-key="CopySettingsSnippet">Copiar fragmento de
@@ -379,7 +379,7 @@ del proyecto reciben una notificación. Consulta [Error al supervisar cambios](.
 Cuando seleccionas otro modelo de embeddings, una nota indica las consecuencias antes de guardar, por ejemplo <span class="ci-ui">Cambiar a … requiere
 nuevos vectores para … fragmentos de este proyecto (≈ … en este equipo). Los vectores antiguos se conservan hasta que el mantenimiento elimine los que no se usan;
 hasta entonces, la búsqueda semántica de este proyecto solo encuentra los fragmentos ya regenerados.</span>, seguido de <span class="ci-ui" data-key="ProjectProfileAutoReembed">Al guardar se pone en cola una ejecución de indexación que
-los calcula.</span> o, para un proyecto manual, <span class="ci-ui" data-key="ProjectProfileManualReembed">El proyecto se indexa manualmente: inicie una ejecución de indexación después de
+los calcula.</span> o, para un proyecto manual, <span class="ci-ui" data-key="ProjectProfileManualReembed">El proyecto se indexa manualmente: inicia una ejecución de indexación después de
 guardar.</span> Cuando todos los fragmentos ya tienen vectores de ese modelo: <span class="ci-ui">Todos los fragmentos de este proyecto ya tienen vectores de
 …; el cambio no requiere regenerar embeddings.</span>
 
@@ -533,7 +533,7 @@ navegador.
 4. <span class="ci-ui" data-key="DatabaseHealth">Estado de la base de datos</span>: <span class="ci-ui" data-key="NotChecked">Sin comprobar</span>, <span class="ci-ui" data-key="DatabaseHealthy">Correcta</span> (el texto de ayuda indica, por
    ejemplo, <span class="ci-ui">Conectado y esquema de conocimiento leído en … ms.</span>) o <span class="ci-ui" data-key="DatabaseUnhealthy">No disponible</span> con el
    motivo: <span class="ci-msg" data-key="Svc_StorageHealthTimeout">La base de datos no respondió en 30 segundos.</span> o <span class="ci-msg" data-key="Svc_StorageHealthError">No se pudo abrir
-   ni leer la base de datos; consulte el registro del servidor.</span>
+   ni leer la base de datos; consulta el registro del servidor.</span>
 5. <span class="ci-ui" data-key="DatabaseSizeLabel">Tamaño de la base de datos</span> (<span class="ci-ui">· toda la base de datos compartida</span> si es compartida).
 6. <span class="ci-ui" data-key="LastConnectionCheck">Última comprobación de conexión</span> (<span class="ci-ui" data-key="AiEventKeepNever">Nunca</span> antes de la primera).
 7. <span class="ci-ui" data-key="IndexingStatus">Estado de la indexación</span>.
@@ -755,7 +755,7 @@ Se utiliza el mismo selector en todas las páginas de supervisión.
 | <span class="ci-msg" data-key="RangeErrorDate">Introduce una fecha y una hora.</span> | Un campo está vacío o incompleto. |
 | <span class="ci-msg" data-key="RangeErrorOrder">El fin debe ser posterior al inicio.</span> | |
 | <span class="ci-msg">El intervalo puede durar como máximo … días.</span> | Supera el período de retención. |
-| <span class="ci-msg">Estos datos se conservan … días: elija un inicio posterior.</span> | El inicio es anterior a los datos más antiguos conservados. |
+| <span class="ci-msg">Estos datos se conservan … días: elige un inicio posterior.</span> | El inicio es anterior a los datos más antiguos conservados. |
 | <span class="ci-msg" data-key="RangeErrorFuture">El inicio no puede estar en el futuro.</span> | Un fin situado en el futuro se ajusta al momento actual. |
 
 El intervalo forma parte de la dirección (`&range=7d`, o `&from=…&to=…`), por lo que al recargar o abrir un enlace compartido se muestra la misma vista. El período de retención de los datos

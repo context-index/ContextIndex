@@ -225,7 +225,7 @@ deliberadamente **não** utiliza `PrivateDevices=`, `ProtectClock=` (as versões
 - O utilizador do serviço precisa de pertencer ao grupo proprietário dos nós de renderização: normalmente `render`; em sistemas mais antigos, `video` (`ls -l /dev/dri`;
   `sudo usermod -aG render contextindex`, ou `SupplementaryGroups=render` na unidade se o grupo existir). `service install` faz isto.
 - O controlador proprietário da NVIDIA utiliza `/dev/nvidia*`, que normalmente é acessível a todos os utilizadores.
-- Se ainda assim restringir os dispositivos (`DevicePolicy=closed`), permita explicitamente a GPU:
+- Se ainda assim restringir os dispositivos (`DevicePolicy=closed`), permite explicitamente a GPU:
 
   ```ini
   DeviceAllow=char-drm rw

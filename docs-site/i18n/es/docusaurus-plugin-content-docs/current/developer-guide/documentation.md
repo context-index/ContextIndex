@@ -153,7 +153,7 @@ Qué es real:
   se reflejan.
 - Pueden ejecutarse varios procesos del generador a la vez, cada uno con su propia carpeta `--work` (y, por tanto, sus propios directorios de datos) y sus
   propios `--langs`: los hosts toman puertos de bucle local libres, cada proceso tiene su propio navegador, la caché de modelos puede compartirse, los roles de
-  PostgreSQL llevan un sufijo de la carpeta de trabajo (se muestran sin él) y `screenshots.json` se combina bajo un archivo de bloqueo. Compile la herramienta una vez
+  PostgreSQL llevan un sufijo de la carpeta de trabajo (se muestran sin él) y `screenshots.json` se combina bajo un archivo de bloqueo. Compila la herramienta una vez
   (`dotnet build tools/showcase -c Release`) e inicia los procesos desde su salida, para que no se compilen al mismo tiempo.
 - Una captura de pantalla que fuera a mostrar el nombre de usuario de Windows, la ruta del perfil del usuario o la carpeta de trabajo se **rechaza**
   (`Screenshot … would show '…' (a local path or the user name).`). El administrador es `admin` / *Administrator*, como sugiere la configuración
@@ -273,11 +273,11 @@ Convenciones:
 
 El sitio conserva una versión de la documentación por cada versión menor (0.9, 0.10, …). `/docs/…` es la última publicación, `/docs/0.9/…` una anterior y `/docs/next/…` las páginas de `main` (*Próxima versión*). El menú de versiones, bajo la barra superior, cambia entre ellas y se queda en la misma página cuando ambas versiones la tienen. Mientras no se haya creado ninguna versión, el sitio no tiene versiones y `/docs` es `main`.
 
-- **Lo que se edita** es siempre `main`: `docs/` y `i18n/<code>/docusaurus-plugin-content-docs/current/`. Una versión creada es una copia congelada; modifíquela solo para corregir un error de una publicación ya hecha y modifique también `main`.
+- **Lo que se edita** es siempre `main`: `docs/` y `i18n/<code>/docusaurus-plugin-content-docs/current/`. Una versión creada es una copia congelada; modifícala solo para corregir un error de una publicación ya hecha y modifique también `main`.
 - **La creación** se hace una vez por publicación, en la solicitud de incorporación de cambios con sus notas de la versión ([Crear la versión de la documentación](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` copia las páginas, las traducciones, las barras laterales y las capturas de pantalla que muestran las páginas. Una publicación posterior de la misma versión menor (una beta, la versión estable, una corrección) actualiza esa copia.
 - **Los componentes** (`src/components`, `src/theme`) los comparten todas las versiones, porque una versión creada no se compila a partir de su propio código fuente: mantén sus propiedades compatibles con versiones anteriores.
 - **Las capturas de pantalla** no forman parte del sitio, de modo que una versión solo añade sus páginas. `docs-images.config.json` indica la etiqueta del repositorio de imágenes que muestra cada versión; una versión conserva sus imágenes cuando cambian las de `main`.
-- **El tamaño.** GitHub Pages acepta un sitio de hasta 1 GB. Cada compilación muestra dónde están los bytes y falla por encima de 950 MB (`DOCS_MAX_SITE_MB`); entonces compile menos versiones (`DOCS_ONLY_VERSIONS`, lista separada por comas; `current` es *Próxima versión*).
+- **El tamaño.** GitHub Pages acepta un sitio de hasta 1 GB. Cada compilación muestra dónde están los bytes y falla por encima de 950 MB (`DOCS_MAX_SITE_MB`); entonces compila menos versiones (`DOCS_ONLY_VERSIONS`, lista separada por comas; `current` es *Próxima versión*).
 - **La aplicación** abre las páginas de su propia versión (`ContextIndex:Documentation:Version` lo cambia; [Referencia de configuración](../administration/configuration-reference#documentation)).
 
 ## Actualizar Docusaurus {#upgrading-docusaurus}

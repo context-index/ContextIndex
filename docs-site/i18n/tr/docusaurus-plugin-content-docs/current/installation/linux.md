@@ -20,7 +20,7 @@ Komutlarda Debian ve Ubuntu paket adları kullanılır; diğer dağıtımlarda a
 | `libvulkan1` ve bir GPU sürücüsü | Yerel yapay zekâ sohbetinin GPU ile hızlandırılması, **yalnızca x64** (isteğe bağlı) | `sudo apt install libvulkan1 mesa-vulkan-drivers` (AMD, Intel) veya NVIDIA sürücüsü |
 
 Arşivler glibc tabanlı dağıtımlar için derlenmiştir. Sürüm arşivleri Alpine ve diğer musl tabanlı dağıtımları desteklemez
-(bu dağıtımlarda [Docker görüntüsünü](./docker) kullanın). ARM64 üzerinde yerel yapay zekâ sohbeti yalnızca CPU üzerinde çalışır.
+(bu dağıtımlarda [Docker görüntüsünü](./docker) kullan). ARM64 üzerinde yerel yapay zekâ sohbeti yalnızca CPU üzerinde çalışır.
 
 ```bash
 sudo apt update

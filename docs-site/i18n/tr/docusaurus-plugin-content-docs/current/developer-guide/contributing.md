@@ -357,7 +357,7 @@ Bir test sürümünü derlemek, bu sürümü paylaşılan `bin` ve `obj` klasör
 (devam eden çalışmalar için `## [Unreleased]`) ve geliştiriciler ile yöneticiler için yazılmış `-` liste öğelerinden oluşan `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` ve
 `### Security` bölümleri bulunur. Boş olmayan bir `### Security` bölümü, güncelleme denetiminde
 sürümü güvenlik sürümü olarak işaretler: yöneticilerin güncelleme bildirimi bir uyarıya dönüşür
-([Güncellemeler](../administration/updates#security-releases)). Uyarının anlamını koruması için bu bölümü yalnızca gerçek güvenlik düzeltmeleri için kullanın.
+([Güncellemeler](../administration/updates#security-releases)). Uyarının anlamını koruması için bu bölümü yalnızca gerçek güvenlik düzeltmeleri için kullan.
 
 Her sürümün, doğrudan sürüm başlığının altında bir **`### Highlights`** bölümü olabilir (işlem hattı başka bir yerde olmasını reddeder):
 
@@ -576,7 +576,7 @@ her çalışması deneme çalışması olarak kalır.
    GitHub tarafından barındırılan çalıştırıcılar her işten sonra atılır.
    GitHub, bir Actions olay ilkesi izin vermedikçe herkese açık depolarda `pull_request_target` olayını engeller: iş akışı yolu
    `.github/workflows/cla.yml` ve izin verilen olaylar `issue_comment` ile `pull_request_target` olacak şekilde
-   *Allow pull_request_target for the CCA check only* depo ilkesini ekleyin (REST: `POST /repos/{owner}/{repo}/actions/policies`).
+   *Allow pull_request_target for the CCA check only* depo ilkesini ekle (REST: `POST /repos/{owner}/{repo}/actions/policies`).
    Başka hiçbir iş akışı `pull_request_target` kullanamaz (`scripts/ci/check-workflows.py`) ve ilke olmadan CCA denetimi hiç başlamaz.
 4. **Kod güvenliği**: Dependabot uyarıları ve güvenlik güncellemeleri, gönderim korumasıyla gizli bilgi taraması, kod taraması; ardından
    `CODE_SCANNING_ENABLED` depo değişkenini `true` olarak ayarla.

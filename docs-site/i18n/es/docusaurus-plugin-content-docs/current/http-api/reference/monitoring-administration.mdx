@@ -349,7 +349,7 @@ Series temporales de recursos: muestras sin procesar hasta 1 h (en memoria), int
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `metric` | consulta | matriz de cadenas | no |  | Métricas que se devuelven (repita el parámetro), por ejemplo host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
+| `metric` | consulta | matriz de cadenas | no |  | Métricas que se devuelven (repite el parámetro), por ejemplo host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
 | `range` | consulta | cadena | no | `24h` | Intervalo de tiempo que termina ahora (o indica from y to en su lugar).<br/>Valores habituales:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `1y`: Último año |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
@@ -415,7 +415,7 @@ Analítica de solicitudes de la API HTTP (y MCP): totales, frecuencia, códigos 
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `channel` | consulta | matriz de cadenas | no |  | Canales de solicitud que se incluyen (repita el parámetro).<br/>Valores habituales:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto sobre HTTP<br/>- `mcp`: MCP local (stdio) |
+| `channel` | consulta | matriz de cadenas | no |  | Canales de solicitud que se incluyen (repite el parámetro).<br/>Valores habituales:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto sobre HTTP<br/>- `mcp`: MCP local (stdio) |
 | `range` | consulta | cadena | no | `24h` | Intervalo de tiempo que termina ahora (o indica from y to en su lugar).<br/>Valores habituales:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `1y`: Último año |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
@@ -462,7 +462,7 @@ Exportar la analítica de solicitudes agregada como CSV o JSON (solo agregados, 
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `channel` | consulta | matriz de cadenas | no |  | Canales de solicitud que se incluyen (repita el parámetro).<br/>Valores habituales:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto sobre HTTP<br/>- `mcp`: MCP local (stdio) |
+| `channel` | consulta | matriz de cadenas | no |  | Canales de solicitud que se incluyen (repite el parámetro).<br/>Valores habituales:<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP remoto sobre HTTP<br/>- `mcp`: MCP local (stdio) |
 | `range` | consulta | cadena | no | `24h` | Intervalo de tiempo que termina ahora (o indica from y to en su lugar).<br/>Valores habituales:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `1y`: Último año |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |

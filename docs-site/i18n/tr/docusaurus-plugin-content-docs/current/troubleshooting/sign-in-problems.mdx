@@ -148,7 +148,7 @@ yanıt her durumda aynıdır. İstenmeyen posta klasörünü, hesaptaki e-posta 
 
 Yeni bir telefon, kaybolan bir güvenlik anahtarı, artık çalışmayan bir e-posta adresi:
 
-1. İkinci adımda bir **kurtarma kodu** kullanın: <span class="ci-ui" data-key="TwoFactorOtherWays">Diğer onay yolları</span> → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span>.
+1. İkinci adımda bir **kurtarma kodu** kullan: <span class="ci-ui" data-key="TwoFactorOtherWays">Diğer onay yolları</span> → <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">Kurtarma kodu kullan</span>.
    Ardından profilin **Güvenlik** bölümünde kaybolan yöntemi kaldır ve yeni bir yöntem ekle.
 2. Kodlar da yoksa: yönetici,
    [Kullanıcılar ve Erişim](../administration/users-and-access#reset-sign-in-methods) sayfasında <span class="ci-ui" data-key="ResetSignInMethods">Oturum açma yöntemlerini sıfırla</span> seçeneğini seçer. Tüm geçiş anahtarları ve ikinci faktörler kaldırılır; bir sonraki oturum açmada yeni
@@ -160,9 +160,9 @@ Yeni bir telefon, kaybolan bir güvenlik anahtarı, artık çalışmayan bir e-p
 | Belirti veya mesaj | Neden | Çözüm |
 |---|---|---|
 | Kimlik doğrulayıcı uygulamasıyla <span class="ci-msg" data-key="Svc_SignInCodeInvalid">Kod geçerli değil. Kontrol edip yeniden dene.</span> | Telefonun saatinde 30 saniyeden fazla sapma var veya kod zaten kullanıldı. | Telefonda otomatik saati aç; bir sonraki kodu bekle. |
-| <span class="ci-msg" data-key="TwoFactorSendFailed">Kod gönderilemedi. Başka bir yöntem seç veya bir kurtarma kodu kullan.</span> | Posta sunucusunda veya SMS sağlayıcısında hata oluştu. | Başka bir yöntem veya kurtarma kodu kullanın; yöneticiler Bildirimler veya Oturum açma yöntemleri altında bir test gönderir. |
+| <span class="ci-msg" data-key="TwoFactorSendFailed">Kod gönderilemedi. Başka bir yöntem seç veya bir kurtarma kodu kullan.</span> | Posta sunucusunda veya SMS sağlayıcısında hata oluştu. | Başka bir yöntem veya kurtarma kodu kullan; yöneticiler Bildirimler veya Oturum açma yöntemleri altında bir test gönderir. |
 | E-posta veya SMS ile kod gelmiyor | İstenmeyen posta klasörü; yanlış adres veya numara; sağlayıcı geciktiriyor. Kodlar 10 dakika geçerlidir. | 30 saniye sonra <span class="ci-ui" data-key="TwoFactorResend">Yeni kod gönder</span> (15 dakikada en fazla 5). |
-| <span class="ci-msg" data-key="TwoFactorUnavailable">Bu yöntem şu anda kullanılamıyor. Başka bir yöntem seç veya bir kurtarma kodu kullan.</span> | Yönetici yönteme izin vermiyor veya e-posta ya da SMS çalışmayı durdurdu (geçerli ayarlarla başarılı test yok). | Başka bir yöntem veya kurtarma kodu kullanın; yöneticiler [Oturum açma yöntemleri](../administration/sign-in-methods) sayfasını kontrol eder. |
+| <span class="ci-msg" data-key="TwoFactorUnavailable">Bu yöntem şu anda kullanılamıyor. Başka bir yöntem seç veya bir kurtarma kodu kullan.</span> | Yönetici yönteme izin vermiyor veya e-posta ya da SMS çalışmayı durdurdu (geçerli ayarlarla başarılı test yok). | Başka bir yöntem veya kurtarma kodu kullan; yöneticiler [Oturum açma yöntemleri](../administration/sign-in-methods) sayfasını kontrol eder. |
 | Paroladan sonra <span class="ci-ui" data-key="TwoFactorSetupTitle">İki adımlı doğrulamayı ayarla</span> görünüyor ve başka hiçbir şey açılamıyor | Yönetici ikinci faktörü zorunlu tutuyor ve hesapta ikinci faktör yok (yöneticiler için: SMS dışında yok). | Bir ikinci faktör ayarla veya oturumu kapat. |
 | *Bu cihazı hatırla* kayboldu veya cihaz yeniden soruyor | Yönetici gün sayısını azalttı veya özelliği kapattı, parola sıfırlandı, bir yöntem kaldırıldı veya kullanıcı *Hatırlanan cihazları unut* seçeneğini seçti. | İkinci faktörle yeniden onayla. |
 
@@ -171,8 +171,8 @@ Yeni bir telefon, kaybolan bir güvenlik anahtarı, artık çalışmayan bir e-p
 | Belirti veya mesaj | Neden | Çözüm |
 |---|---|---|
 | <span class="ci-ui" data-key="SignInWithPasskey">Geçiş anahtarıyla oturum aç</span> düğmesi yok | Geçiş anahtarlarına izin verilmiyor veya adres, ana bilgisayar adı içeren güvenli bir bağlam değil. | ContextIndex'i HTTPS üzerinden veya makinenin kendisinde `http://localhost:5184` adresinde aç. |
-| <span class="ci-msg">Geçiş anahtarları IP adresiyle çalışmaz. Kullanmak için ContextIndex'i şu adreste aç: ….</span> | `http://127.0.0.1:5184` adresinde açıldı. | Mesajda belirtilen adresi kullanın (`http://localhost:5184`). |
-| <span class="ci-msg" data-key="PasskeyNeedsHttps">Geçiş anahtarları HTTPS gerektirir (veya bu makinede http://localhost). Bir yöneticiden HTTPS'yi ayarlamasını iste.</span> | Ana bilgisayar adıyla düz `http://` kullanılıyor. | Ters proxy üzerinden HTTPS kullanın ([Oturum açma yöntemleri](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
+| <span class="ci-msg">Geçiş anahtarları IP adresiyle çalışmaz. Kullanmak için ContextIndex'i şu adreste aç: ….</span> | `http://127.0.0.1:5184` adresinde açıldı. | Mesajda belirtilen adresi kullan (`http://localhost:5184`). |
+| <span class="ci-msg" data-key="PasskeyNeedsHttps">Geçiş anahtarları HTTPS gerektirir (veya bu makinede http://localhost). Bir yöneticiden HTTPS'yi ayarlamasını iste.</span> | Ana bilgisayar adıyla düz `http://` kullanılıyor. | Ters proxy üzerinden HTTPS kullan ([Oturum açma yöntemleri](../administration/sign-in-methods#passkeys-behind-a-reverse-proxy)). |
 | <span class="ci-msg">Bu sunucunun geçiş anahtarları … adresine aittir. Kullanmak için ContextIndex'i bu adreste aç.</span> | Sayfa, güvenen taraf kimliğinden farklı bir ana bilgisayar adı altında açıldı. | Belirtilen adresi kullan veya (yöneticiler) kullanıcılar geçiş anahtarlarını kaydetmeden önce `ContextIndex:Passkeys` / `PublicBaseUrl` ayarlarını düzelt. |
 | <span class="ci-msg" data-key="PasskeySignInFailed">Geçiş anahtarı oturumunu açmadı. Başka bir sunucuya veya hesaba ait olabilir ya da kaldırılmış olabilir. Bunun yerine parolanla oturum aç.</span> | Geçiş anahtarı kaldırıldı, başka bir kuruluma ait veya güvenen taraf kimliği değişti. | Parolayla oturum aç ve geçiş anahtarını yeniden ekle. |
 | <span class="ci-msg" data-key="PasskeyCancelled">Geçiş anahtarı istemi kapatıldı. Hazır olduğunda yeniden dene.</span> | Tarayıcı iletişim kutusu iptal edildi. | Yeniden dene. |
@@ -229,7 +229,7 @@ Bu durumda başka bir sekmede açık olan formlar ilk denemede başarısız olur
 ## *400 Bad Request* veya *Invalid Hostname* {#400-bad-request-or-invalid-hostname}
 
 **Yerel modda** ContextIndex yalnızca `localhost`, `127.0.0.1` ve `[::1]` ana bilgisayar adlarını kabul eder (DNS yeniden bağlama saldırılarına karşı koruma).
-`http://mypc:5184` adresiyle veya başka bir ad üzerinden açmak HTTP 400 hatası verir. `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını
+`http://mypc:5184` adresiyle veya başka bir ad üzerinden açmak HTTP 400 hatası verir. `http://127.0.0.1:5184` adresini kullan veya `AllowedHosts` ayarını
 kullandığın adlara göre belirle (`localhost;127.0.0.1;mypc.lan`). Merkezi modda `AllowedHosts` ayarını genel erişime açık ada göre belirle.
 
 ## Kurumsal oturum açma (OIDC) {#company-sign-in-oidc}
@@ -262,7 +262,7 @@ Beklenmedik durumları açıklayan diğer bilgiler:
 
 | Mesaj veya belirti | Çözüm |
 |---|---|
-| <span class="ci-msg" data-key="SetupTokenInvalid">Kurulum token'ı geçersiz.</span> | Aynı makinede bile her kurulum için tek kullanımlık token gerekir. Konsol başlığından veya günlükten **en son** token'ı kopyalayın (`ContextIndex has no users yet. First-run setup token: …`); yeni bir token istendiğinde öncekinin yerini alır. |
+| <span class="ci-msg" data-key="SetupTokenInvalid">Kurulum token'ı geçersiz.</span> | Aynı makinede bile her kurulum için tek kullanımlık token gerekir. Konsol başlığından veya günlükten **en son** token'ı kopyala (`ContextIndex has no users yet. First-run setup token: …`); yeni bir token istendiğinde öncekinin yerini alır. |
 | <span class="ci-msg" data-key="SetupTokenExpired">Kurulum token'ının süresi doldu. Yenisini isteyip gir.</span> | Token'lar 30 dakika geçerlidir. <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini seç (yenisi konsolda ve günlükte görünür) veya sunucuda, sunucuyu çalıştıran hesapla `contextindex setup-token --new` komutunu çalıştır. |
 | Günlükte token yok | Sunucunun nereye yazdığını kontrol et: terminal, `journalctl -u contextindex`, Windows Olay Günlüğü (*Application*, kaynak `ContextIndex`), `docker logs`. Ya da `contextindex setup-token --new` komutuyla bir token oluştur. [Kurulum token'ı](../getting-started/first-run-setup#the-setup-token). |
 | Kurulum yerine oturum açma sayfası açılıyor | Zaten bir yönetici vardır (başka bir sekmede veya `contextindex setup-admin` komutuyla oluşturulmuştur). Oturum aç veya CLI ile parolayı sıfırla. |

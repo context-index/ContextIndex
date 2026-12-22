@@ -90,7 +90,7 @@ ve tüm projelerin yeniden eklenip dizinlenmesi gerekir. Kararını erken ver.
 ## ContextIndex çalışırken yedekleme {#backups-while-contextindex-runs}
 
 ContextIndex çalışırken `.db` dosyalarını kopyalama: WAL dosyası olmadan kopya eksik veya bozuk olabilir. Çalışan bir veritabanının
-tutarlı bir kopyasını oluşturan (`VACUUM INTO`) ve doğrulayan yerleşik yedekleme işlevini kullanın:
+tutarlı bir kopyasını oluşturan (`VACUUM INTO`) ve doğrulayan yerleşik yedekleme işlevini kullan:
 
 ```bash
 contextindex backup
@@ -106,7 +106,7 @@ Yönetim veritabanını, tüm SQLite proje veritabanlarını, anahtar halkasın�
 | Dizinleme tanılamasında `SQLite Error 13: 'database or disk is full'` | Veri dizininin bulunduğu sürücü doludur. | Alan boşalt veya proje veritabanlarını taşı (`Storage:SqliteDirectory`). `backups/` ve `projects/backups/` klasörlerindeki eski yedekleri kaldır (bunlar hiçbir zaman otomatik olarak silinmez). |
 | `SQLite Error 5: 'database is locked'` | Başka bir program dosyayı açık tutuyordur; örneğin veri dizini üzerinde çalışan bir yedekleme aracı, virüs tarayıcısı veya eşitleme istemcisi (OneDrive, Dropbox). | Veri dizinini eşitleme istemcilerinin ve gerçek zamanlı taramaların kapsamı dışında tut; ContextIndex çalışırken dosyaları başka araçlarla açma. |
 | Ağ sürücüsünde yavaş aramalar | Ağ dosya sistemlerinde SQLite yavaştır ve kilitlemesi güvenilir değildir. | Veri dizinini yerel bir sürücüde tut. |
-| İlk anlamsal arama saniyeler sürüyor | Model ve vektörler ihtiyaç duyulduğunda yüklenir. | Her başlatmada bir kez (ve boşta kalma süresinden sonra) beklenen bir durumdur. Çok büyük projeler için PostgreSQL kullanın. |
+| İlk anlamsal arama saniyeler sürüyor | Model ve vektörler ihtiyaç duyulduğunda yüklenir. | Her başlatmada bir kez (ve boşta kalma süresinden sonra) beklenen bir durumdur. Çok büyük projeler için PostgreSQL kullan. |
 
 ## İlgili sayfalar {#related-pages}
 

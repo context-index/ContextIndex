@@ -327,7 +327,7 @@ vulkaninfo --summary                                            # lists the devi
 | Σύμπτωμα | Αιτία | Λύση |
 |---|---|---|
 | `Couldn't find a valid ICU package installed on the system.` | Λείπει το ICU. | Εγκατάστησε το πακέτο ICU της διανομής σου (`libicu*`). |
-| Η Συνομιλία AI δεν μπορεί να φορτώσει μοντέλο: *the native llama.cpp runtime could not be loaded on this platform* | Λείπει το `libgomp1`. | `sudo apt install libgomp1`, επανεκκινήστε το ContextIndex. |
+| Η Συνομιλία AI δεν μπορεί να φορτώσει μοντέλο: *the native llama.cpp runtime could not be loaded on this platform* | Λείπει το `libgomp1`. | `sudo apt install libgomp1`, επανεκκίνησε το ContextIndex. |
 | *address already in use* | Η θύρα 5184 είναι κατειλημμένη. | Διάκοψε την άλλη διεργασία ή όρισε `ASPNETCORE_URLS=http://127.0.0.1:<port>`. |
 | Ο χρήστης της υπηρεσίας δεν μπορεί να διαβάσει έναν φάκελο πηγών | Δικαιώματα αρχείων. | Παραχώρησε στον χρήστη `contextindex` πρόσβαση ανάγνωσης (και εκτέλεσης στους φακέλους) ή πρόσθεσέ τον στην ομάδα που τους κατέχει. |
 | Η λειτουργία παρακολούθησης δεν αντιδρά σε αλλαγές σε μεγάλα αποθετήρια | Έχουν εξαντληθεί τα όρια inotify του πυρήνα. Η σελίδα του έργου εμφανίζει προειδοποίηση, οι διαχειριστές λαμβάνουν την ειδοποίηση `indexing.watch_failed` και το μήνυμα αναφέρει τα `fs.inotify.max_user_watches` και `fs.inotify.max_user_instances`. | Αύξησε τα δύο όρια (`sysctl`, δες την ενότητα [Η λειτουργία παρακολούθησης σταμάτησε](../troubleshooting/indexing-problems#watch-failed)) ή χρησιμοποίησε τη λειτουργία *Διάστημα*. |

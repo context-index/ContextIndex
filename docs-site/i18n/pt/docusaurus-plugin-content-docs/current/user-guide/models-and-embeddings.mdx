@@ -434,7 +434,7 @@ GPU integrada nem o dispositivo CoreML; ambos podem ser escolhidos explicitament
 **As alterações aplicam-se sem reinício.** <span class="ci-ui" data-key="EmbHwAppliesReload">Guardado. O modelo carregado muda na próxima utilização; uma indexação em curso continua
 no novo hardware.</span> As chamadas em curso terminam no hardware anterior. Se um modelo não conseguir utilizar a GPU que lhe foi atribuída (a GPU
 não está presente, tem memória insuficiente, o carregamento falha ou a própria GPU falha), é executado na CPU, o separador mostra o motivo e a GPU deixa de ser utilizada para
-esse modelo até a escolha de hardware mudar. Uma alternativa nunca mistura vetores de dispositivos que diferem: consulte a
+esse modelo até a escolha de hardware mudar. Uma alternativa nunca mistura vetores de dispositivos que diferem: consulta a
 [coerência dos vetores](#vector-consistency). Todas as alterações são auditadas (`embedding-hardware.default-changed`, `embedding-hardware.profile-changed`,
 `embedding-hardware.fell-back`).
 

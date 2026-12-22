@@ -144,7 +144,7 @@ O esquema de conhecimento é SQL simples específico de cada fornecedor, não um
 3. Aumenta `KnowledgeSchemaVersion.Current`.
 
 Os passos decorrem numa única transação por base de dados, após a cópia de segurança verificada descrita acima. As tabelas de conhecimento partilhadas da base de dados de
-gestão são atualizadas pelos mesmos passos. Teste a atualização com `KnowledgeSchemaUpgradeTests` (já exercita o mecanismo com um
+gestão são atualizadas pelos mesmos passos. Testa a atualização com `KnowledgeSchemaUpgradeTests` (já exercita o mecanismo com um
 passo de teste: recusa de versões mais recentes e inválidas, os responsáveis, a cópia de segurança, a concorrência e a atomicidade).
 
 ## A política para alterações de esquema {#policy}

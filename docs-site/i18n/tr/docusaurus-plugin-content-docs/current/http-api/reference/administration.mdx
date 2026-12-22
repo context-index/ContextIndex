@@ -6967,7 +6967,7 @@ curl -X DELETE \
 
 Bir dönemin token analizi: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.
 
-range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to verin (yyyy-MM-dd, UTC günleri, ikisi de dahil). Filtreler: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (API anahtarı kimliği, OAuth istemci kimliği veya MCP istemci adı), channel (ui, api, mcp, chat). Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.
+range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to ver (yyyy-MM-dd, UTC günleri, ikisi de dahil). Filtreler: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (API anahtarı kimliği, OAuth istemci kimliği veya MCP istemci adı), channel (ui, api, mcp, chat). Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.
 
 | | |
 |---|---|
@@ -6979,7 +6979,7 @@ range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize, şu değerlerden biri: `7d`, `30d`, `90d`, `365d`, `all` | hayır | `30d` | Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönderin.<br/>İzin verilen değerler:<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl<br/>- `all`: Verisi olan en eski günden bu yana |
+| `range` | sorgu | dize, şu değerlerden biri: `7d`, `30d`, `90d`, `365d`, `all` | hayır | `30d` | Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönder.<br/>İzin verilen değerler:<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl<br/>- `all`: Verisi olan en eski günden bu yana |
 | `from` | sorgu | dize | hayır |  | İlk UTC günü (yyyy-MM-dd, dahil), to ile birlikte. |
 | `to` | sorgu | dize | hayır |  | Son UTC günü (yyyy-MM-dd, dahil), from ile birlikte. |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu tek projeyle ilgili çağrılar. |
@@ -7024,7 +7024,7 @@ En fazla 100000 satır. Özetle aynı dönem ve filtreler. Denetlenir (token-ana
 |---|---|---|---|---|---|
 | `kind` | sorgu | dize, şu değerlerden biri: `records`, `daily` | hayır | `records` | Dışa aktarılacak veri.<br/>İzin verilen değerler:<br/>- `records`: Ham kayıtlar (çağrı başına bir satır; ham kayıt saklama süresi boyunca tutulur)<br/>- `daily`: Günlük toplamlar (silinene kadar saklanır) |
 | `format` | sorgu | dize, şu değerlerden biri: `csv`, `json` | hayır | `csv` | Dışa aktarma biçimi.<br/>İzin verilen değerler:<br/>- `csv`: Başlık satırı içeren CSV<br/>- `json`: JSON |
-| `range` | sorgu | dize, şu değerlerden biri: `7d`, `30d`, `90d`, `365d`, `all` | hayır | `30d` | Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönderin.<br/>İzin verilen değerler:<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl<br/>- `all`: Verisi olan en eski günden bu yana |
+| `range` | sorgu | dize, şu değerlerden biri: `7d`, `30d`, `90d`, `365d`, `all` | hayır | `30d` | Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönder.<br/>İzin verilen değerler:<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl<br/>- `all`: Verisi olan en eski günden bu yana |
 | `from` | sorgu | dize | hayır |  | İlk UTC günü (yyyy-MM-dd, dahil), to ile birlikte. |
 | `to` | sorgu | dize | hayır |  | Son UTC günü (yyyy-MM-dd, dahil), from ile birlikte. |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu tek projeyle ilgili çağrılar. |

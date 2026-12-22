@@ -8,7 +8,7 @@ description: "Projeler, kaynak klasörler, dizinleme çalışmaları, parçalar,
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 Bu sayfa, ContextIndex'in tamamında ve bu belgelerde kullanılan terimleri açıklar. İlk bölümü bir kez oku; daha sonra bir terimi aramak için
-[sözlüğü](#glossary) kullanın.
+[sözlüğü](#glossary) kullan.
 
 ## Genel görünüm {#the-big-picture}
 

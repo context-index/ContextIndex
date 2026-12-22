@@ -718,7 +718,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Οι κοινόχρηστοι πίνακες της βάσης δεδομένων διαχείρισης (λειτουργία συμβατότητας· πρέπει να επιτρέπεται).</value></data>
   <data name="Three_levels_8acf2152" xml:space="preserve"><value>Τρία επίπεδα</value></data>
   <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Τρεις εγκαταστάσεις web και δύο εργασίες CLI</value></data>
-  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Χρονικό παράθυρο που λήγει τώρα (ή δώστε from και to).</value></data>
+  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Χρονικό παράθυρο που λήγει τώρα (ή δώσε from και to).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Πάρα πολλά αιτήματα</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>Κορυφαία δέκα</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>Αρχεία αξιόπιστων ριζικών πιστοποιητικών που μπορεί να αναφέρει ένα προφίλ (από τον φάκελο certificates του καταλόγου δεδομένων).</value></data>
@@ -1474,7 +1474,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Μόνο οι κλήσεις αυτού του καναλιού.</value></data>
   <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Μόνο οι κλήσεις αυτού του είδους πελάτη.</value></data>
   <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Μόνο οι κλήσεις αυτού του χρήστη (τοπικό αναγνωριστικό χρήστη).</value></data>
-  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Περίοδος που τελειώνει σήμερα (ημέρες UTC) ή δώστε from και to αντί γι' αυτό.</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Περίοδος που τελειώνει σήμερα (ημέρες UTC) ή δώσε from και to αντί γι' αυτό.</value></data>
   <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Μεμονωμένες εγγραφές</value></data>
   <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Αναζητήσεις στη διεπαφή web</value></data>
   <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Από την εγκατάσταση</value></data>
@@ -1487,7 +1487,7 @@ strings, οι τιμές null παραλείπονται.
   <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>Η διεπαφή web</value></data>
   <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Τι θα εξαχθεί.</value></data>
   <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Η δική σου χρήση tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν, ανά ημέρα και κανάλι.</value></data>
-  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>Το range είναι 7d, 30d (προεπιλογή), 90d, 365d ή all· ή δώστε from και to (yyyy-MM-dd, ημέρες UTC, και τα δύο συμπεριλαμβάνονται). Φίλτρα: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (αναγνωριστικό κλειδιού API, αναγνωριστικό πελάτη OAuth ή όνομα πελάτη MCP), channel (ui, api, mcp, chat). Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>Το range είναι 7d, 30d (προεπιλογή), 90d, 365d ή all· ή δώσε from και to (yyyy-MM-dd, ημέρες UTC, και τα δύο συμπεριλαμβάνονται). Φίλτρα: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (αναγνωριστικό κλειδιού API, αναγνωριστικό πελάτη OAuth ή όνομα πελάτη MCP), channel (ui, api, mcp, chat). Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
   <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>Το range είναι 7d, 30d (προεπιλογή), 90d, 365d ή all· ή δώσε from και to (yyyy-MM-dd, ημέρες UTC, και τα δύο συμπεριλαμβάνονται)· το projectId το περιορίζει σε ένα έργο. Μετρώνται μόνο οι δικές σου κλήσεις. Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
   <data name="A_free_plugin_with_0bdd69e4" xml:space="preserve"><value>Δωρεάν πρόσθετο με όρους δωρεάν προσθέτων: οι όροι έγιναν αποδεκτοί</value></data>
   <data name="A_plugin_that_is_6a703e85" xml:space="preserve"><value>Ένα πρόσθετο που δεν είναι συμβατό με αυτό το ContextIndex (δες τη συμβατότητα στο κατάστημα) απορρίπτεται με την ίδια αιτία.</value></data>

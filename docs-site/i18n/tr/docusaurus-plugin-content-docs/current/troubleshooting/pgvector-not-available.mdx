@@ -56,7 +56,7 @@ veritabanı oluşturulduğunda `CREATE EXTENSION IF NOT EXISTS vector` komutunu 
 
 ## pgvector'ü yükle {#install-pgvector}
 
-pgvector, **veritabanı sunucusuna**, çalışan PostgreSQL ile **aynı ana sürüm** için yüklenir. Önce sürümü öğrenin:
+pgvector, **veritabanı sunucusuna**, çalışan PostgreSQL ile **aynı ana sürüm** için yüklenir. Önce sürümü öğren:
 
 ```sql
 SELECT version();
@@ -128,12 +128,12 @@ make install # may need sudo
 ```
 
 Birden fazla PostgreSQL sürümü yüklüyse `export PG_CONFIG=/path/to/pg_config` komutuyla derlemeyi doğru sürüme yönlendir (örneğin
-`/usr/lib/postgresql/19/bin/pg_config`) ve `sudo --preserve-env=PG_CONFIG make install` komutunu kullanın. `postgres.h` dosyasının eksik olması,
+`/usr/lib/postgresql/19/bin/pg_config`) ve `sudo --preserve-env=PG_CONFIG make install` komutunu kullan. `postgres.h` dosyasının eksik olması,
 sunucu geliştirme dosyalarının eksik olduğu anlamına gelir: `sudo apt install postgresql-server-dev-19`.
 
 ### Docker {#docker}
 
-Yalın `postgres` görüntüsü yerine resmî pgvector görüntüsünü kullanın; bu görüntü, pgvector eklenmiş aynı PostgreSQL'i içerir:
+Yalın `postgres` görüntüsü yerine resmî pgvector görüntüsünü kullan; bu görüntü, pgvector eklenmiş aynı PostgreSQL'i içerir:
 
 ```bash
 docker pull pgvector/pgvector:pg19
@@ -217,13 +217,13 @@ SELECT extversion FROM pg_extension WHERE extname = 'vector';
 ## Bir yapay zekâ asistanına danış {#ask-an-ai-assistant}
 
 Sunucu yönetimi sistemden sisteme değişir. Bir yapay zekâ asistanı, bu adımları kendi sistemine uyarlamana yardımcı olabilir. Güncel bir **büyük
-genel amaçlı model** kullanın. Küçük yerel modeller (yaklaşık 14 milyar parametrenin altındakiler) sunucu yönetimi için güvenilir değildir:
+genel amaçlı model** kullan. Küçük yerel modeller (yaklaşık 14 milyar parametrenin altındakiler) sunucu yönetimi için güvenilir değildir:
 paket adlarını ve seçenekleri kendilerinden emin bir şekilde uydururlar.
 
 :::danger[Gizli bilgileri asla yapıştırma]
 
 Parolaları, parola içeren bağlantı dizelerini, özel anahtarları veya token'ları hiçbir asistana yapıştırma. Bunların yerine
-`<password>` gibi yer tutucular kullanın.
+`<password>` gibi yer tutucular kullan.
 
 :::
 

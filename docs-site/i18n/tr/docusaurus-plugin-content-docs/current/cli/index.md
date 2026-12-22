@@ -76,7 +76,7 @@ ilk paketi ve platformuna ait paketi) tek bir klasöre indir ve doğrula (`sha25
 | Denetleme | `contextindex --version` |
 | Kaldırma | `dotnet tool uninstall -g ContextIndex.Cli` |
 
-**`--source <folder>`** seçeneğini kullanın: yalnızca indirilen paketlerden yükleme yapar, çevrimdışı çalışır ve başka bir paket
+**`--source <folder>`** seçeneğini kullan: yalnızca indirilen paketlerden yükleme yapar, çevrimdışı çalışır ve başka bir paket
 kaynağından aynı adlı bir paketi alamaz. `--add-source <folder>` seçeneği de çalışır, ancak nuget.org gibi yapılandırılmış paket
 kaynaklarını da sorgular; paketler bu kaynaklarda yayımlanmaz. `-g` yerine `--tool-path <dir>` seçeneğini kullanmak, seçtiğin bir klasöre yükleme yapar.
 

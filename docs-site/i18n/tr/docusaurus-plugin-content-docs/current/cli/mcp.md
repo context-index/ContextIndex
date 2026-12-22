@@ -71,7 +71,7 @@ Sunucu ayrıca başlangıçta istemciye, ajana nereden başlayacağını söyley
 }
 ```
 
-- Bir sürüm arşivi kullanırken, klasör `PATH` üzerinde değilse `cli/contextindex` dosyasının tam yolunu kullanın (Windows için JSON içinde: `cli\\contextindex.exe`).
+- Bir sürüm arşivi kullanırken, klasör `PATH` üzerinde değilse `cli/contextindex` dosyasının tam yolunu kullan (Windows için JSON içinde: `cli\\contextindex.exe`).
   Varsayılan veri dizini doğruysa `env` alanını ekleme.
 - Kaynak kodun yerel kopyasından çalıştırırken: `"command": "dotnet"`, `"args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]`. İlk
   başlatma projeyi derler; bu, istemcinin bekleme süresini aşabilir. Önceden bir kez derle veya CLI uygulamasını yayımla.
@@ -89,7 +89,7 @@ kod parçacıkları [Bir kodlama ajanını bağlama](../mcp/connect-a-client.md)
 
 Sunucu, stdin üzerinden JSON-RPC mesajlarını bekler. Başladığını görmek için bir terminalde çalıştır: bir
 istemci `initialize` gönderene kadar stdout akışına hiçbir şey yazmaz; stdin akışını kapattığında (Windows üzerinde Ctrl+Z ve ardından Enter, Linux ve macOS üzerinde Ctrl+D) veya Ctrl+C tuşlarına bastığında sonlanır.
-Gerçek testler için bir MCP istemcisi veya `contextindex` komutu ve `mcp` bağımsız değişkeniyle MCP Inspector kullanın.
+Gerçek testler için bir MCP istemcisi veya `contextindex` komutu ve `mcp` bağımsız değişkeniyle MCP Inspector kullan.
 
 ## Mesajlar {#messages}
 

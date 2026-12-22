@@ -18,7 +18,7 @@ dosyalarını tek tek okumak yerine ContextIndex'e sorar.
 | 2. Makinenin uygun olup olmadığını kontrol et | [Sistem gereksinimleri](./getting-started/system-requirements) | 2 dakika |
 | 3. İndir, başlat, yönetici hesabını oluştur, bir projeyi dizinle, arama yap, bir ajan bağla | [Hızlı başlangıç](./getting-started/quick-start) | 5 ila 10 dakika ve dizinleme süresi |
 | 4. Kurulum sayfasının ayrıntıları: SQLite veya PostgreSQL, kurulum token'ı | [İlk çalıştırma kurulumu](./getting-started/first-run-setup) | gerektiğinde |
-| 5. Her yerde kullanılan terimleri öğrenin: projeler, kaynak klasörler, parçalar, embedding'ler, varlıklar | [Kavramlar ve sözlük](./getting-started/concepts) | 5 dakika |
+| 5. Her yerde kullanılan terimleri öğren: projeler, kaynak klasörler, parçalar, embedding'ler, varlıklar | [Kavramlar ve sözlük](./getting-started/concepts) | 5 dakika |
 
 ## Hangi kurulum? {#which-installation}
 

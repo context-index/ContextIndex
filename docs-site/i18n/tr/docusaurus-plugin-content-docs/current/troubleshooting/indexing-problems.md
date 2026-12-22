@@ -195,7 +195,7 @@ devam ederken başlarsa bu çalışmayı Kesintiye uğradı olarak işaretler.
   (belirlenen aralığa göre işlenirler).
 - `.git/` altındaki değişiklikler ve dahil edilmeyen uzantılara sahip dosyalar yok sayılır.
 - İzlenemeyen bir klasör proje sayfasında gösterilir ve bir bildirim oluşturur; [aşağıya](#watch-failed) bak.
-- Windows ve macOS üzerindeki ağ sürücüleri ve Docker bağlama noktaları değişiklik olaylarını iletmeyebilir. Bu durumlarda Aralık modunu kullanın.
+- Windows ve macOS üzerindeki ağ sürücüleri ve Docker bağlama noktaları değişiklik olaylarını iletmeyebilir. Bu durumlarda Aralık modunu kullan.
 
 ### Değişiklikleri izleme başarısız oldu {#watch-failed}
 

@@ -54,7 +54,7 @@ pull request:
 
    No se puede añadir, quitar ni cambiar nada, ni una palabra ni un carácter; los espacios y las líneas vacías alrededor de la frase no
    importan. Un comentario como `I do not agree with Section 5: I have read …` no es una aceptación: no se guarda ningún registro y la
-   comprobación sigue en rojo. Un comentario editado no cuenta; publique uno nuevo.
+   comprobación sigue en rojo. Un comentario editado no cuenta; publica uno nuevo.
 
 3. Los responsables del proyecto guardan el registro de aceptación en un repositorio privado. Incluye el nombre de usuario y el identificador del colaborador en GitHub, la solicitud de cambios, el identificador del comentario y el momento de la aceptación. Para repetir la comprobación, escribe `recheck` en un comentario en la solicitud.
 4. Cuando todos los autores han aceptado, el bot lo confirma. Los responsables de mantenimiento siguen comprobando manualmente los coautores y los derechos de las empresas empleadoras antes de fusionar
@@ -247,7 +247,7 @@ Incluye en el commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, 
 ### Publicar una beta {#publishing-a-beta}
 
 1. **Notas de la versión.** En una solicitud de incorporación de cambios a `main`, mueve las entradas de `## [Unreleased]` de `CHANGELOG.md` a
-   `## [0.9.0-beta.2] - YYYY-MM-DD`, con `### Highlights` en primer lugar; destaque las migraciones y los pasos manuales de actualización. Fusione la solicitud.
+   `## [0.9.0-beta.2] - YYYY-MM-DD`, con `### Highlights` en primer lugar; destaque las migraciones y los pasos manuales de actualización. Fusiona la solicitud.
 2. **Inicia el flujo de publicación**: *Acciones → Release pipeline → Ejecutar flujo de trabajo* con *Usar flujo de trabajo de* `main` (o `release/X.Y` para una corrección urgente),
    *action* `prerelease`, *version* `0.9.0-beta.2`, *commit* vacío (el último commit de la rama) o un commit anterior de esa rama, y *Dry run*
    sin marcar. La ejecución aparece como «Prerelease 0.9.0-beta.2».
@@ -298,7 +298,7 @@ versión de GitHub muestra la nueva sección `## [0.9.0]` e identifica la beta c
 1. Crea `release/0.9` una sola vez a partir de la etiqueta estable `v0.9.0` (nombres de rama `release/X.Y`; el flujo de publicación solo acepta versiones `X.Y.*`
    de esa rama).
 2. Aplica la corrección mediante una solicitud de incorporación de cambios a `release/0.9`, incluyendo `ContextIndexVersionPrefix` `0.9.1` y una sección `## [0.9.1-beta.1] - YYYY-MM-DD`.
-   Lleve la corrección a `main` mediante una segunda solicitud de incorporación de cambios.
+   Lleva la corrección a `main` mediante una segunda solicitud de incorporación de cambios.
 3. Beta: *Ejecutar flujo de trabajo* desde `release/0.9`, `prerelease`, `0.9.1-beta.1`; aprueba el despliegue.
 4. Estable: *Ejecutar flujo de trabajo* desde `release/0.9`, `promote`, `v0.9.1-beta.1`; aprueba el despliegue. `0.9` pasa a apuntar a `0.9.1`; `latest` solo si `0.9.1` es
    la versión estable más reciente de todas.

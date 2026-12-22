@@ -15,7 +15,7 @@ import Screenshot from '@site/src/components/Screenshot';
 <span class="ci-ui" data-key="SaveChanges">Αποθήκευση αλλαγών</span>), καθώς και στο παρασκήνιο κάθε 60 λεπτά. Αυτή η σελίδα παραθέτει κάθε μήνυμα που εμφανίζουν, τι
 σημαίνει και πώς να διορθώσεις το πρόβλημα. Το pgvector έχει τη δική του σελίδα: [Το pgvector δεν είναι διαθέσιμο](./pgvector-not-available).
 
-## Πώς να διαβάσετε το αποτέλεσμα {#how-to-read-the-result}
+## Πώς να διαβάσεις το αποτέλεσμα {#how-to-read-the-result}
 
 <Screenshot
   name="troubleshooting/checks-ready"
@@ -66,7 +66,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Συνδέσεις βάσεων δεδομένων, η επιλογή <span class="ci-ui" data-key="SaveChanges">Αποθήκευση αλλαγών</span> απορρίπτει μόνο έναν χρήστη παροχής χωρίς CREATEDB· ένας διακομιστής που δεν είναι προσβάσιμος
 μπορεί να αποθηκευτεί (και αυτό αναφέρεται).
 
-## Διορθώστε τα προβλήματα με αυτή τη σειρά {#fix-in-this-order}
+## Διόρθωσε τα προβλήματα με αυτή τη σειρά {#fix-in-this-order}
 
 Οι έλεγχοι βασίζονται ο ένας στον άλλο: χωρίς σύνδεση δεν μπορεί να ελεγχθεί τίποτε άλλο και κάθε επόμενος έλεγχος εμφανίζει τότε
 <span class="ci-msg" data-key="Svc_PgNotTestedNoConnection">Δεν δοκιμάστηκε (δεν υπάρχει σύνδεση).</span> Διόρθωσε τον πρώτο έλεγχο που αποτυγχάνει, δοκίμασε ξανά και συνέχισε:

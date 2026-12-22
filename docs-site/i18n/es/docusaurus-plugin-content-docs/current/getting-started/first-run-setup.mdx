@@ -54,7 +54,7 @@ En la mayoría de las instalaciones solo se necesitan el token y una contraseña
   introdujiste.
 - **Las contraseñas nunca se devuelven.** La contraseña de PostgreSQL se conserva en el servidor, cifrada con las claves de la instalación, solo
   mientras dura la configuración, para que puedas probar el servidor y después usarlo sin volver a escribirla: el campo queda vacío e indica
-  <span class="ci-ui" data-key="SetupPasswordKept">Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deje el campo vacío para usarla.</span>
+  <span class="ci-ui" data-key="SetupPasswordKept">Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deja el campo vacío para usarla.</span>
   La contraseña del administrador nunca se conserva: tras un formulario rechazado, vuelve a introducirla.
 - **Los errores se muestran donde miras.** Un formulario rechazado muestra una lista de los problemas al principio de la parte
   (<span class="ci-ui" data-key="ValidationProblemsOne">1 problema por corregir</span>), y cada campo muestra su propio mensaje.
@@ -203,7 +203,7 @@ ContextIndex, al igual que ocurre al [elegir PostgreSQL](#after-choosing-postgre
 
 Después de una prueba, la página vuelve a mostrar sus valores. El campo de contraseña queda vacío: la contraseña que introdujiste se conserva en el
 servidor, cifrada, solo para esta configuración, y se usa cuando el campo queda vacío
-(<span class="ci-ui" data-key="SetupPasswordKept">Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deje el campo vacío para usarla.</span>).
+(<span class="ci-ui" data-key="SetupPasswordKept">Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deja el campo vacío para usarla.</span>).
 El campo vacío muestra entonces <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (almacenada)</span>.
 Escribe una nueva para sustituirla. Se descarta cuando se guarda PostgreSQL, cuando vuelves a SQLite, cuando se completa la configuración, tras
 30 minutos sin uso o cuando ContextIndex se reinicia.
@@ -361,7 +361,7 @@ guarda nada y la página muestra el motivo al principio del formulario y debajo 
 />
 
 1. El campo de contraseña está vacío: la contraseña que introdujiste se conserva para el siguiente intento (deja el campo vacío).
-2. <span class="ci-msg" data-key="SetupPostgresRefused">No se seleccionó PostgreSQL: primero deben superarse todas las comprobaciones de abajo (corrija los elementos fallidos o no
+2. <span class="ci-msg" data-key="SetupPostgresRefused">No se seleccionó PostgreSQL: primero deben superarse todas las comprobaciones de abajo (corrige los elementos fallidos o no
    permitidos).</span> Cuando falta CREATEDB, un segundo mensaje explica por qué es necesario: <span class="ci-msg" data-key="ConnectorCreateDbRequired">PostgreSQL todavía no puede usarse
    para proyectos nuevos: cada proyecto puede tener su propia base de datos, así que el usuario de aprovisionamiento necesita CREATEDB. Concédelo (consulta la comprobación CREATEDB) y vuelve a probar.</span>
 3. La comprobación que debes corregir, con la instrucción que la resuelve. Aquí la lista completa de comprobaciones se abre sola, porque el servidor

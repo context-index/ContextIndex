@@ -29,7 +29,7 @@ administradores encontrarán los temas que les corresponden en la [guía del usu
 | [Arquitectura](./architecture.md) | necesite un mapa del código: módulos, hosts, servicios en segundo plano, almacenamiento, proceso de indexación, búsqueda y grafo, chat, MCP, plugins, notificaciones. |
 | [Analizadores y lenguajes](./analyzers.md) | trabaje en un analizador o necesite saber qué extrae ContextIndex de un lenguaje. |
 | [Pruebas](./testing.md) | ejecutes, escribas o depures pruebas, o configures PostgreSQL, los modelos o la GPU para las conjuntos de pruebas opcionales. |
-| [Migraciones de bases de datos](./database-migrations.md) | modifique el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
+| [Migraciones de bases de datos](./database-migrations.md) | modifica el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
 | [Protocolo de sincronización del agente cliente](./client-agent-protocol.md) | trabajes en el agente cliente o en su lado del servidor: sesiones, manifiestos, paquetes, subidas reanudables, traspaso, cuotas, limpieza. |
 | [Localización](./localization.md) | añadas o modifiques un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
 | [Sistema de diseño](./design-system.md) | crees o modifiques componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |

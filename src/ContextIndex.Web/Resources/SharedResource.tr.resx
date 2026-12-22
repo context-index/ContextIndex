@@ -816,7 +816,7 @@
   <data name="LockedOut" xml:space="preserve"><value>Kilitlendi</value></data>
   <data name="MachineName" xml:space="preserve"><value>Makine</value></data>
   <data name="MainWorktree" xml:space="preserve"><value>ana</value></data>
-  <data name="ManualInstall" xml:space="preserve"><value>Çevrimdışı kurulum: dosyaları {0} ({1}) konumuna kopyalayın ve Doğrula'yı kullanın.</value></data>
+  <data name="ManualInstall" xml:space="preserve"><value>Çevrimdışı kurulum: dosyaları {0} ({1}) konumuna kopyala ve Doğrula'yı kullan.</value></data>
   <data name="MatchedBy" xml:space="preserve"><value>Eşleşme yöntemi</value></data>
   <data name="MaxDepth" xml:space="preserve"><value>Maksimum derinlik</value></data>
   <data name="MaxFileSizeKb" xml:space="preserve"><value>Maksimum dosya boyutu (KB)</value></data>
@@ -2303,7 +2303,7 @@
   <data name="UpdDisabledByConfiguration" xml:space="preserve"><value>Güncelleme denetimleri sunucu yapılandırması tarafından devre dışı bırakılmış (ContextIndex:Updates:Allowed=false). Dışarıya bağlantı kurulmaz.</value></data>
   <data name="UpdAvailable" xml:space="preserve"><value>ContextIndex {0} kullanılabilir. Yüklü: {1}.</value></data>
   <data name="UpdSecurityAvailable" xml:space="preserve"><value>ContextIndex {0} kullanılabilir ve sürüm notları güvenlik düzeltmeleri içeriyor. Yüklü: {1}. Güncellemeyi yakında planla.</value></data>
-  <data name="UpdNeverChecked" xml:space="preserve"><value>Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullanın.</value></data>
+  <data name="UpdNeverChecked" xml:space="preserve"><value>Henüz denetim çalışmadı. Düzenli denetim etkin; hemen denetlemek için "Şimdi denetle"yi kullan.</value></data>
   <data name="UpdOffByDefault" xml:space="preserve"><value>Güncelleme denetimi kapalı: sen aşağıdan etkinleştirene veya "Şimdi denetle"ye basana kadar ContextIndex güncellemeler için dışarıya bağlantı kurmaz.</value></data>
   <data name="UpdUpToDate" xml:space="preserve"><value>ContextIndex {0} güncel.</value></data>
   <data name="UpdInstalled" xml:space="preserve"><value>Yüklü sürüm</value></data>
@@ -2539,7 +2539,7 @@
   <data name="GxEdgeLabels" xml:space="preserve"><value>Kenar etiketleri</value></data>
   <data name="GxKeyboardHint" xml:space="preserve"><value>Ok tuşları seçer, Enter genişletir, + / - yakınlaştırır/uzaklaştırır, 0 sığdırır.</value></data>
   <data name="GxGraphRole" xml:space="preserve"><value>graf</value></data>
-  <data name="GxCanvasUnavailable" xml:space="preserve"><value>Graf tuvali bu tarayıcıda başlatılamadı; tablo görünümünü kullanın.</value></data>
+  <data name="GxCanvasUnavailable" xml:space="preserve"><value>Graf tuvali bu tarayıcıda başlatılamadı; tablo görünümünü kullan.</value></data>
   <data name="GxEvidenceEmpty" xml:space="preserve"><value>Kanıtını görmek için bir düğüm veya ilişki seç.</value></data>
   <data name="GxRoleCertainty" xml:space="preserve"><value>Rol: {0}</value></data>
   <data name="GxProjectFailed" xml:space="preserve"><value>Veritabanı kullanılamıyor</value></data>
@@ -2831,7 +2831,7 @@
   <data name="AiSecretSaved" xml:space="preserve"><value>Şifrelenmiş olarak saklandı.</value></data>
   <data name="AiSecretRemoved" xml:space="preserve"><value>Kaldırıldı.</value></data>
   <data name="AiOffline" xml:space="preserve"><value>Çevrimdışı kurulum</value></data>
-  <data name="AiOfflineHint" xml:space="preserve"><value>İnternet erişimi olmadan GGUF dosyalarını modeller klasörüne kopyalayın; katalog dosyaları ad ve boyutlarına göre tanınır ve sabitlenmiş SHA-256 değerine göre doğrulanabilir.</value></data>
+  <data name="AiOfflineHint" xml:space="preserve"><value>İnternet erişimi olmadan GGUF dosyalarını modeller klasörüne kopyala; katalog dosyaları ad ve boyutlarına göre tanınır ve sabitlenmiş SHA-256 değerine göre doğrulanabilir.</value></data>
   <data name="AiOfflineStep1" xml:space="preserve"><value>1. Dosyayı (ör. Qwen3-4B-Q4_K_M.gguf) kendi klasörüne kopyala:</value></data>
   <data name="AiOfflineStep2" xml:space="preserve"><value>2. Bu sayfayı yeniden yükle: model Diğer yüklü modeller altında (veya katalogda) görünür.</value></data>
   <data name="AiOfflineStep3" xml:space="preserve"><value>3. SHA-256 değerini hesaplamak için Doğrula'yı seç; eşleşen bir katalog dosyası doğrulanmış bir kurulum olur.</value></data>
@@ -3735,7 +3735,7 @@
   <data name="ChatThinkAlwaysHint" xml:space="preserve"><value>Bu model her zaman önce düşünür; Düşün, düşünmesini gösterir. Sonraki sohbetlerin için hatırlanır.</value></data>
   <data name="ChatThinkUnsupported" xml:space="preserve"><value>Bu model adım adım düşünmez — düşünebilen bir model seç.</value></data>
   <data name="ChatThinkUseModel" xml:space="preserve"><value>{0} kullan</value></data>
-  <data name="ChatThinkGetModel" xml:space="preserve"><value>Düşünen bir model edinin (Qwen3)</value></data>
+  <data name="ChatThinkGetModel" xml:space="preserve"><value>Düşünen bir model al (Qwen3)</value></data>
   <data name="ChatThinkAskAdmin" xml:space="preserve"><value>Bir yöneticiden bir tane eklemesini iste, örneğin Qwen3.</value></data>
   <data name="ChatThinkSlower" xml:space="preserve"><value>Önce düşünür – yanıtlar daha uzun sürer</value></data>
   <data name="AiCatalogFilters" xml:space="preserve"><value>Kataloğu filtrele</value></data>
@@ -4284,7 +4284,7 @@
   <data name="NtfBody_storage_change_failed" xml:space="preserve"><value>Proje önceki veritabanında kalır. Projenin depolama ayarlarına bak.</value></data>
   <data name="NtfType_storage_large_sqlite" xml:space="preserve"><value>Büyük SQLite projesi</value></data>
   <data name="NtfTitle_storage_large_sqlite" xml:space="preserve"><value>{0} projesi SQLite için büyük</value></data>
-  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, one {# parça} other {# parça}}. pgvector ile PostgreSQL, vektörleri bir dizinle birlikte veritabanında tutar; taşımak için proje sayfasındaki Veritabanını değiştir seçeneğini kullanın.</value></data>
+  <data name="NtfBody_storage_large_sqlite" xml:space="preserve"><value>{1, plural, one {# parça} other {# parça}}. pgvector ile PostgreSQL, vektörleri bir dizinle birlikte veritabanında tutar; taşımak için proje sayfasındaki Veritabanını değiştir seçeneğini kullan.</value></data>
   <data name="NtfType_indexing_failed" xml:space="preserve"><value>Dizinleme başarısız oldu</value></data>
   <data name="NtfTitle_indexing_failed" xml:space="preserve"><value>Dizinleme başarısız oldu: {0}</value></data>
   <data name="NtfBody_indexing_failed" xml:space="preserve"><value>Son dizinleme çalışması başarısız oldu. Ayrıntılar için çalışma günlüğünü aç.</value></data>
@@ -6261,7 +6261,7 @@
   <data name="ApiKeyAccessWrite" xml:space="preserve"><value>Okuma ve yazma</value></data>
   <data name="ApiKeyAccessAdmin" xml:space="preserve"><value>Yönetim</value></data>
   <data name="ApiKeyAccessHint" xml:space="preserve"><value>Yazma: HTTP API üzerinden proje yönetimin, dizinleme, sohbet ve bildirim ayarların. Yönetim: buna ek olarak bir yöneticinin yaptığı her şey, tüm projeler için. İkisi de MCP üzerinden çalışmaz ve parolanı ya da oturum açma yöntemlerini değiştiremez.</value></data>
-  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Bilinmeyen kapsam: read, write, admin veya mcp:write kullanın.</value></data>
+  <data name="Svc_ApiKeyScopeUnknown" xml:space="preserve"><value>Bilinmeyen kapsam: read, write, admin veya mcp:write kullan.</value></data>
   <data name="Svc_ApiKeyScopeExceedsCaller" xml:space="preserve"><value>Bir API anahtarı, kendisinde olandan daha fazla kapsama sahip bir anahtar oluşturamaz.</value></data>
   <data name="Svc_ApiKeyAdminScopeNeedsAdministrator" xml:space="preserve"><value>Yalnızca yöneticilerin anahtarları admin kapsamına sahip olabilir.</value></data>
   <data name="Svc_ApiKeyAdminScopeAllProjects" xml:space="preserve"><value>admin kapsamına sahip anahtarlar projelerle sınırlandırılamaz.</value></data>
@@ -6445,7 +6445,7 @@
   <data name="EmbeddingSkipFolders" xml:space="preserve"><value>Vektörsüz klasör adları</value></data>
   <data name="EmbeddingSkipFoldersHint" xml:space="preserve"><value>Her satıra bir klasör adı, herhangi bir derinlikte, birebir (büyük/küçük harfe duyarlı).</value></data>
   <data name="Svc_SettingsEmbeddingSessionsOrder" xml:space="preserve"><value>En az model oturumu sayısı en çok sayıyı aşmamalıdır.</value></data>
-  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>Embedding zamanlayıcısı kimliği geçersiz: core.default ya da bir eklenti zamanlayıcısının kimliğini kullanın ('.', '-' veya '/' ile ayrılmış küçük harfler ve rakamlar).</value></data>
+  <data name="Svc_SettingsEmbeddingSchedulerInvalid" xml:space="preserve"><value>Embedding zamanlayıcısı kimliği geçersiz: core.default ya da bir eklenti zamanlayıcısının kimliğini kullan ('.', '-' veya '/' ile ayrılmış küçük harfler ve rakamlar).</value></data>
   <data name="Svc_SettingsEmbeddingSkipFolderInvalid" xml:space="preserve"><value>'{0}' geçerli bir klasör adı değil (eğik çizgi veya joker karakter içermeyen tek bir ad).</value></data>
   <data name="ProjectIndexingPerformance" xml:space="preserve"><value>Dizinleme performansı (bu proje)</value></data>
   <data name="ProjectIndexingPerformanceHint" xml:space="preserve"><value>Bu proje için genel ayarların yerine geçen değerler; örneğin çok büyük bir depo için daha çok, küçük bir depo için daha az işçi. Dizinleme CPU sınırı her zaman geçerlidir.</value></data>
@@ -7683,7 +7683,7 @@
   <data name="ExtensionPointPendingApprove" xml:space="preserve"><value>Yüklü, henüz etkin değil: önce eklentiyi onayla.</value></data>
   <data name="ExtensionPointPendingRestart" xml:space="preserve"><value>Onaylandı: ContextIndex yeniden başlatıldıktan sonra etkin olur.</value></data>
   <data name="ExtensionPointPendingFailed" xml:space="preserve"><value>Yüklü, ancak eklenti yüklenemedi: Eklenti derlemeleri altındaki satırı nedenini gösterir.</value></data>
-  <data name="DarkModeDialogTitle_none" xml:space="preserve"><value>Koyu temayı edinin</value></data>
+  <data name="DarkModeDialogTitle_none" xml:space="preserve"><value>Koyu temayı al</value></data>
   <data name="DarkModeDialogText_none" xml:space="preserve"><value>Koyu mod, ContextIndex'in ücretsiz bir eklentisidir. Sağdan sola sayfalar dahil her sayfaya koyu bir tema ekler. Yaklaşık bir dakika süren, yeniden başlatma gerektirmeyen üç adım: kur, onayla, aç. Ardından her kullanıcı açık veya koyu temayı kendisi seçer.</value></data>
   <data name="DarkModeDialogInstall" xml:space="preserve"><value>Koyu modu kur</value></data>
   <data name="DarkModeDialogTitle_not-approved" xml:space="preserve"><value>Koyu modu onayla</value></data>

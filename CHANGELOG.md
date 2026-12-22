@@ -14,6 +14,12 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Informal address in every language:** the dashboard, the e-mails and other notifications, the API and command line reference and the
+  documentation now address you informally in French (tu), Spanish (tú), Portuguese (tu), Greek (εσύ) and Turkish (sen), as they already
+  did in German and Italian. Arabic stays Modern Standard Arabic.
+
 ### Fixed
 
 - **Watch mode indexed projects although nothing had changed:** builds, Git commands, a mere listing of the folder (also by the indexing

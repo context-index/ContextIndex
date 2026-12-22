@@ -241,12 +241,12 @@ Los modelos se almacenan en su propio volumen, `contextindex-models`, por lo que
 | `restart: unless-stopped`, `stop_grace_period: 30s` | | Se reinicia tras un fallo o un reinicio del equipo; dispone de 30 s para finalizar correctamente. |
 | Comprobación de estado | `/health`, intervalo de 30 s, periodo de inicio de 60 s | |
 
-:::danger[Puertos: nunca publique en todas las interfaces por accidente]
+:::danger[Puertos: nunca publiques en todas las interfaces por accidente]
 
 Dentro del contenedor, el servidor escucha en todas las interfaces del contenedor (necesario para publicar puertos). Lo que expone el **host**
 lo determina la asignación de puertos: `docker run -p 8080:8080 …` publica ContextIndex en **todas** las interfaces del host, y
-las propias reglas de cortafuegos de Docker eluden los cortafuegos del host, como `ufw`. Vincule siempre el puerto a la interfaz de bucle local (`-p 127.0.0.1:5184:8080`), como hacen los archivos de Compose,
-y sitúe un proxy inverso con HTTPS delante para el uso en equipo.
+las propias reglas de cortafuegos de Docker eluden los cortafuegos del host, como `ufw`. Vincula siempre el puerto a la interfaz de bucle local (`-p 127.0.0.1:5184:8080`), como hacen los archivos de Compose,
+y sitúa un proxy inverso con HTTPS delante para el uso en equipo.
 
 :::
 
@@ -334,7 +334,7 @@ Selecciona <span class="ci-ui" data-key="ObsTestConnection">Probar conexión</sp
 <span class="ci-ui" data-key="CheckUnknown">Desconocido – sin probar</span> cuando TLS está deshabilitado). A continuación, elige PostgreSQL como opción predeterminada para los nuevos proyectos en la misma
 página. Consulta [PostgreSQL con pgvector](./postgresql) y [Fallan las comprobaciones de la conexión PostgreSQL](../troubleshooting/postgresql-connection).
 
-El puerto de PostgreSQL no se publica en el host. Administre el servidor a través del contenedor:
+El puerto de PostgreSQL no se publica en el host. Administra el servidor a través del contenedor:
 
 ```bash
 docker compose $F exec postgres psql -U postgres -d contextindex

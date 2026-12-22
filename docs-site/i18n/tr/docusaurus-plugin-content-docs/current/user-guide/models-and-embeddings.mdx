@@ -104,7 +104,7 @@ Geri kalanı <span class="ci-ui" data-key="Details">Ayrıntılar</span> altında
    <span class="ci-ui" data-key="AiVerify">Doğrula</span>, <span class="ci-ui" data-key="DeleteModel">Dosyaları sil</span>, <span class="ci-ui" data-key="AiDownload">İndir</span> veya
    <span class="ci-ui" data-key="Redownload">Yeniden indir</span> ve <span class="ci-ui" data-key="UseThisModel">Bu modeli kullan</span> (profili tabloda düzenlenen
    varsayılan modelde bulunmaz).
-7. <span class="ci-ui">Çevrimdışı kurulum: dosyaları … (…) konumuna kopyalayın ve Doğrula'yı kullanın.</span> Bkz. [Çevrimdışı
+7. <span class="ci-ui">Çevrimdışı kurulum: dosyaları … (…) konumuna kopyala ve Doğrula'yı kullan.</span> Bkz. [Çevrimdışı
    kurulum](#offline-installation).
 
 | Düğme | İşlevi |
@@ -141,8 +141,8 @@ tamamlandı* veya *Model indirme başarısız oldu* bildirimlerini oluşturur (b
 | <span class="ci-msg" data-key="DownloadAlreadyRunning">Bu modelin indirmesi zaten devam ediyor.</span> | İkinci kez başlatma. | Bekle. |
 | *Checksum mismatch for …: expected …, got ….* | Dosya aktarım sırasında değişmiş veya bozulmuştur. | Yeniden indir; proxy'yi veya yansıyı kontrol et. |
 | *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | İndirme sunucusu, izin verilmeyen bir ana bilgisayara yönlendirmiştir. | Ana bilgisayarı `ContextIndex:Chat:AllowedDownloadHosts` ayarına ekle veya bir yansı kullan. |
-| *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Özel bir ağa yönlendirme. | Dahili bir yansı için `ContextIndex:Models:DownloadBaseUrl` ayarını kullanın. |
-| *Downloading '…' requires accepting its license (…).* | Lisans kabulü gerektiren bir modelin kabul verilmeden indirilmesi. | Lisans iletişim kutusunu kullanın. |
+| *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Özel bir ağa yönlendirme. | Dahili bir yansı için `ContextIndex:Models:DownloadBaseUrl` ayarını kullan. |
+| *Downloading '…' requires accepting its license (…).* | Lisans kabulü gerektiren bir modelin kabul verilmeden indirilmesi. | Lisans iletişim kutusunu kullan. |
 
 ### Lisans kabulü {#license-acceptance}
 
@@ -723,7 +723,7 @@ yalnızca arama yaptığında bağlanılır.</span>
 <span class="ci-ui" data-key="HfEmbOpenSearch">Hugging Face'te model bul</span> aramayı açar. Herkese açık Hub API üzerinden (token gerekmez), `feature-extraction` ve
 `sentence-similarity` işlem hatlarının ONNX dışa aktarımını içeren depoları sorgular. Filtreler: dil, <span class="ci-ui" data-key="HfEmbMultilingual">Yalnızca çok dilli
 modeller</span>, izin verici lisans, <span class="ci-ui" data-key="HfEmbMaxSize">En büyük dosya (tahmini)</span> ve <span class="ci-ui" data-key="HfEmbPrecision">Hassasiyet</span>
-(CPU için int8, fp32, GPU için fp16, 4-bit). İndirme sayısına, beğenilere veya son güncellemeye göre sıralayın. Bir sonuç; lisansı, erişim
+(CPU için int8, fp32, GPU için fp16, 4-bit). İndirme sayısına, beğenilere veya son güncellemeye göre sırala. Bir sonuç; lisansı, erişim
 onayı gereksinimini, dilleri, popülerliği, hassasiyete göre ONNX dışa aktarımlarını ve tek satırlık yaklaşık hız tahminini gösterir;
 `tokenizer.json` dosyası olmayan bir depo, listede <span class="ci-ui" data-key="HfEmbNoTokenizer">tokenizer.json yok</span> olarak işaretlenir. İlk aramadan önce iletişim kutusu
 önerilen aramalar (multilingual-e5, bge-small, all-MiniLM, gte-small, nomic-embed, snowflake-arctic-embed) ve

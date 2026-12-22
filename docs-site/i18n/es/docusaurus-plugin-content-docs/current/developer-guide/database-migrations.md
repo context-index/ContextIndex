@@ -141,7 +141,7 @@ El esquema de conocimiento es SQL específico de cada proveedor, sin un modelo d
 1. Nunca modifiques `SqliteKnowledgeSchema.V1` ni `PostgresKnowledgeSchema.V1` (fijados y comprobados mediante hashes).
 2. Añade un `KnowledgeSchemaStep(FromVersion, Sql)` a `SqliteKnowledgeSchema.Steps` **y** a `PostgresKnowledgeSchema.Steps` (el paso situado en el
    índice *i* actualiza la versión *i*+1 a la *i*+2).
-3. Incremente `KnowledgeSchemaVersion.Current`.
+3. Incrementa `KnowledgeSchemaVersion.Current`.
 
 Los pasos se ejecutan en una única transacción por base de datos, después de la copia de seguridad verificada descrita arriba. Las tablas de conocimiento compartidas de la base de datos
 de gestión se actualizan mediante los mismos pasos. Prueba la actualización con `KnowledgeSchemaUpgradeTests` (ya comprueba el mecanismo con un
@@ -151,7 +151,7 @@ paso de prueba: rechazo de versiones más recientes y no válidas, los responsab
 
 - **Nunca edites, renombres, reordenes ni elimines una migración publicada.** Añade una nueva.
 - **Las migraciones no deben hacer referencia a código que pueda cambiar más adelante.** Copia el SQL en la migración, como hace `KnowledgeSchemaV1` con su
-  constante `FrozenV1`; no llame a las clases del esquema actual ni al modelo actual de EF desde una migración.
+  constante `FrozenV1`; no llames a las clases del esquema actual ni al modelo actual de EF desde una migración.
 - **Dé preferencia a los cambios aditivos y compatibles con versiones anteriores** (tablas nuevas, columnas que admitan valores nulos), para que sigan siendo posibles una actualización gradual (instancias antiguas y nuevas que utilicen una
   misma base de datos durante un breve periodo) y una reversión rápida mediante una copia de seguridad. Si la migración de una versión no es compatible con versiones anteriores, se indica en
   las notas de la versión ([CHANGELOG](https://github.com/context-index/ContextIndex/blob/main/CHANGELOG.md)).

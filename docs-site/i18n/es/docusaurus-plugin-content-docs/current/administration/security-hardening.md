@@ -78,7 +78,7 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 - Utiliza PostgreSQL para un servidor de equipo, con un rol propio para ContextIndex en lugar del superusuario.
 - Para las bases de datos de los proyectos, utiliza un rol de aprovisionamiento con `CREATEDB` (sin ser superusuario) y un **rol en tiempo de ejecución** independiente sin ese privilegio
   ([Conexiones de base de datos](./database-connections)). ContextIndex solo lee y escribe en las bases de datos de los proyectos con el rol en tiempo de ejecución.
-- Cifre la conexión con el servidor de base de datos: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> en *Exigir* con
+- Cifra la conexión con el servidor de base de datos: <span class="ci-ui" data-key="TlsMode">Modo SSL/TLS</span> en *Exigir* con
   <span class="ci-ui" data-key="CertificateValidation">Validación de certificados</span> en *Entidad de certificación y nombre de host*, y el certificado raíz del servidor en
   `<data>/certificates` cuando no esté en el almacén de confianza del sistema.
 - Guarda la cadena de conexión en una variable de entorno o en un almacén de secretos, nunca en un archivo `appsettings.json` bajo control de versiones.
@@ -87,7 +87,7 @@ tomar algunas decisiones de forma consciente. Esta página contiene la lista de 
 
 ### Secretos y el anillo de claves {#secrets-and-the-key-ring}
 
-- Restrinja el acceso al [directorio de datos](./data-directory) a la cuenta de servicio: contiene la base de datos, las réplicas y el anillo de claves.
+- Restringe el acceso al [directorio de datos](./data-directory) a la cuenta de servicio: contiene la base de datos, las réplicas y el anillo de claves.
 - En Linux y macOS, configura `ContextIndex:DataProtection:CertificatePath` (PFX) para que el anillo de claves esté cifrado en reposo. En Windows,
   DPAPI lo protege para la cuenta de servicio; conserva esa cuenta cuando migres.
 - Si quieres, proporciona certificados propios al servidor OAuth (`ContextIndex:OAuth:SigningCertificatePath`,

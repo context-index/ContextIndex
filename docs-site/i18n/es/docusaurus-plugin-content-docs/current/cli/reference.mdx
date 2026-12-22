@@ -413,7 +413,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`plugins favorite-remove`](#plugins-favorite-remove) | Remoto | Quita un plugin de tus favoritos de la tienda. |
 | [`plugins host-version`](#plugins-host-version) | Remoto | Plugins oficiales y esta versión de ContextIndex: probados, sin probar o no compatibles, y la versión que ofrece la tienda. |
 | [`plugins host-version-acknowledge`](#plugins-host-version-acknowledge) | Remoto | Confirmar que los plugins oficiales instalados que no se han probado con esta versión de ContextIndex siguen en ejecución. |
-| [`plugins host-version-update`](#plugins-host-version-update) | Remoto | Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (apruébelas después). |
+| [`plugins host-version-update`](#plugins-host-version-update) | Remoto | Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (apruébalas después). |
 | [`projects features`](#projects-features) | Remoto | El mapa de funcionalidades de un proyecto del plugin feature-map. |
 | [`projects feature-search`](#projects-feature-search) | Remoto | Buscar las funcionalidades de un proyecto (plugin feature-map). |
 | [`top-bar figures`](#top-bar-figures) | Remoto | Las cifras que los plugins añaden a la barra superior para ti (por ejemplo, el uso de cada GPU). |
@@ -782,7 +782,7 @@ contextindex projects add <id> [--name <text>] [--description <text>] [--schedul
 | `--sqlite-fallback` | Usa SQLite cuando PostgreSQL no puede aprovisionar la base de datos (confirmado y auditado). |
 | `--embedding-profile <id>` | El perfil de embeddings ("default" sigue el valor predeterminado del sistema). |
 | `--embedding-model <id>` | Un modelo de embeddings del catálogo instalado (su perfil predefinido se crea cuando hace falta). |
-| `--index` | Pone en cola (remoto) o ejecuta (local: use 'contextindex index') la primera ejecución de indexación. |
+| `--index` | Pone en cola (remoto) o ejecuta (local: usa 'contextindex index') la primera ejecución de indexación. |
 
 ### `contextindex projects update` {#projects-update}
 
@@ -857,7 +857,7 @@ contextindex projects remove <id> [--no-wait] [--timeout <minutes>]
 
 | Opción | Descripción |
 |---|---|
-| `--no-wait` | Remoto: volver en cuanto el servidor haya iniciado la eliminación (compruébela con 'projects deletion'). |
+| `--no-wait` | Remoto: volver en cuanto el servidor haya iniciado la eliminación (compruébala con 'projects deletion'). |
 | `--timeout <minutes>` | Remoto: cuánto esperar la eliminación (30 por defecto); después continúa en el servidor. |
 
 ### `contextindex projects deletion` {#projects-deletion}
@@ -6683,7 +6683,7 @@ contextindex plugins host-version-acknowledge [--plugin <id>]
 
 ### `contextindex plugins host-version-update` {#plugins-host-version-update}
 
-Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (apruébelas después).
+Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (apruébalas después).
 
 Los paquetes se comprueban con el catálogo firmado de la nube de esta versión y se instalan como cargas; las versiones en ejecución siguen activas hasta que apruebes las nuevas.
 
