@@ -402,17 +402,17 @@ public sealed partial class FormOfAddressTests
         var root = TestHost.RepositoryRoot();
         foreach (var (set, kind) in new[] { ("SharedResource", "ui"), ("ApiDocs", "api") })
         {
-            var file = Path.Combine(root, "src", "ContextIndex.Web", "Resources", $"{set}.{code}.resx");
+            var file = Path.Join(root, "src", "ContextIndex.Web", "Resources", $"{set}.{code}.resx");
             foreach (var data in XDocument.Load(file).Root!.Elements("data"))
                 foreach (var finding in Scan(code, kind, $"{set} {(string)data.Attribute("name")!}", (string?)data.Element("value") ?? ""))
                     yield return finding;
         }
-        var cli = Path.Combine(root, "tests", "ContextIndex.IntegrationTests", "CliReference", "Translations", $"{code}.json");
+        var cli = Path.Join(root, "tests", "ContextIndex.IntegrationTests", "CliReference", "Translations", $"{code}.json");
         foreach (var (english, text) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(cli))!)
             foreach (var finding in Scan(code, "cli", $"CLI '{english[..Math.Min(50, english.Length)]}'", text)) yield return finding;
         // As in the German check: the generated release notes quote the changelog and the cut versions are frozen copies.
-        var site = Path.Combine(root, "docs-site");
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(site, "i18n", code), "*", SearchOption.AllDirectories)
+        var site = Path.Join(root, "docs-site");
+        foreach (var file in Directory.EnumerateFiles(Path.Join(site, "i18n", code), "*", SearchOption.AllDirectories)
             .Where(f => !GeneratedDocsPages.IsGenerated(site, f) && !f.Replace('\\', '/').Contains("/docusaurus-plugin-content-docs/version-", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal))
         {
