@@ -251,12 +251,14 @@ Daha fazla bilgi:
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Yeni paketin bulunduğu sürüm sayfası.
 2. Komutlar: bir yedek, ardından paket yöneticisiyle yeni paket; bir kopyalama düğmesiyle.
+3. <span class="ci-ui" data-key="UpdDocsLink">Yükseltme talimatları</span>: [Yükseltme](../installation/upgrading#installer-packages) sayfasının Kurulum paketleri bölümü, yeni bir sekmede.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
@@ -369,18 +371,22 @@ Bu nedenle sayfa, Compose, PostgreSQL ile Compose ve `docker run` için komutlar
 şu uyarıyı verir: <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm,
 yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</span>
 
+Komutların üzerinde <span class="ci-ui" data-key="UpdDocsHint">Yedekleme ve geri dönüş yolu dahil tüm talimatlar dokümantasyonda yer alır.</span> cümlesi yer alır. <span class="ci-ui" data-key="UpdDocsLink">Yükseltme talimatları</span> düğmesi [Yükseltme: Docker](../installation/upgrading#docker) bölümünü yeni bir sekmede açar; kurulum paketlerinde [Yükseltme: Kurulum paketleri](../installation/upgrading#installer-packages) bölümünü açar. `ContextIndex:Documentation:BaseUrl` boş olduğunda ikisi de gizlenir.
+
 <Screenshot
   name="updates/container"
   alt="Bir kapsayıcıdaki yükseltme bölümü: Compose komutları ve sürüm düşürme uyarısı"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Compose komutları (altında PostgreSQL ile Compose ve docker run gelir); her biri bir kopyalama düğmesiyle.
 2. Kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmama uyarısı.
+3. <span class="ci-ui" data-key="UpdDocsLink">Yükseltme talimatları</span>: [Yükseltme](../installation/upgrading#docker) sayfasının Docker bölümü, yeni bir sekmede.
 
 ### Mesajlar {#installation-messages}
 

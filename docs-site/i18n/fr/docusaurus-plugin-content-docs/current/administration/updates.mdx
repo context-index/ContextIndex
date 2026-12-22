@@ -250,12 +250,14 @@ sauvegarde effectuée avant la mise à niveau (voir docs/UPGRADING.md). Les donn
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. La page de la version avec le nouveau paquet.
 2. Les commandes : une sauvegarde, puis le nouveau paquet avec le gestionnaire de paquets, avec un bouton de copie.
+3. <span class="ci-ui" data-key="UpdDocsLink">Instructions de mise à niveau</span> : la section Paquets d'installation de [Mise à niveau](../installation/upgrading#installer-packages), dans un nouvel onglet.
 
 | Message | Cause | Solution |
 |---|---|---|
@@ -364,18 +366,22 @@ Un conteneur n'est jamais mis à jour sur place, par conception :
 La page affiche donc les commandes (récupérer le nouveau tag, recréer le conteneur) pour Compose, Compose avec PostgreSQL et `docker run`, et
 avertit : <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Ne recréez jamais le conteneur avec un tag d'image plus ancien après une mise à niveau : l'ancienne version refuse une base de données que la nouvelle a mise à niveau. Pour revenir en arrière, restaurez d'abord la sauvegarde effectuée avant la mise à niveau.</span>
 
+Au-dessus des commandes figure <span class="ci-ui" data-key="UpdDocsHint">La documentation contient les instructions complètes, avec la sauvegarde et le retour en arrière.</span> Le bouton <span class="ci-ui" data-key="UpdDocsLink">Instructions de mise à niveau</span> ouvre [Mise à niveau : Docker](../installation/upgrading#docker) dans un nouvel onglet ; pour les paquets d'installation, il ouvre [Mise à niveau : Paquets d'installation](../installation/upgrading#installer-packages). Les deux sont masqués lorsque `ContextIndex:Documentation:BaseUrl` est vide.
+
 <Screenshot
   name="updates/container"
   alt="La section de mise à niveau dans un conteneur : les commandes Compose et l'avertissement contre un retour à une version antérieure"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Les commandes pour Compose (Compose avec PostgreSQL et docker run suivent en dessous), chacune avec un bouton de copie.
 2. L'avertissement de ne jamais recréer le conteneur avec un tag d'image plus ancien.
+3. <span class="ci-ui" data-key="UpdDocsLink">Instructions de mise à niveau</span> : la section Docker de [Mise à niveau](../installation/upgrading#docker), dans un nouvel onglet.
 
 ### Messages {#installation-messages}
 

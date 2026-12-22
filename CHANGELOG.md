@@ -16,6 +16,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **Watch mode indexed projects although nothing had changed:** builds, Git commands, a mere listing of the folder (also by the indexing
+  itself) and files saved again with the same content each started an indexing run that found nothing, constantly with many watched
+  projects. Notifications of excluded folders, of Git's own files and of files that are not indexed are now ignored, and a run is only
+  queued when the files differ from the index; otherwise there is no run, history row, audit entry or usage count. Real changes are
+  indexed as before.
 - **Update check for beta installations:** an installation running a prerelease (for example 0.9.0-beta.6) on the default channel
   *Stable* said it was up to date and sent no notification although a newer beta was published. It is now also offered newer
   prereleases until a newer final release is published; the updates page, the notifications (in-app, e-mail, Telegram, webhooks) and the

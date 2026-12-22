@@ -249,12 +249,14 @@ import Screenshot from '@site/src/components/Screenshot';
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Η σελίδα της έκδοσης με το νέο πακέτο.
 2. Οι εντολές: ένα αντίγραφο ασφαλείας και, στη συνέχεια, το νέο πακέτο με τον διαχειριστή πακέτων, με κουμπί αντιγραφής.
+3. <span class="ci-ui" data-key="UpdDocsLink">Οδηγίες αναβάθμισης</span>: η ενότητα Πακέτα εγκατάστασης της σελίδας [Αναβάθμιση](../installation/upgrading#installer-packages), σε νέα καρτέλα.
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
@@ -375,18 +377,22 @@ import Screenshot from '@site/src/components/Screenshot';
 η παλαιότερη έκδοση απορρίπτει μια βάση δεδομένων που αναβάθμισε η νεότερη. Για να επιστρέψετε, επαναφέρετε πρώτα το αντίγραφο ασφαλείας που
 δημιουργήθηκε πριν από την αναβάθμιση.</span>
 
+Πάνω από τις εντολές εμφανίζεται <span class="ci-ui" data-key="UpdDocsHint">Η τεκμηρίωση περιέχει τις πλήρεις οδηγίες, με το αντίγραφο ασφαλείας και τον τρόπο επιστροφής.</span> Το κουμπί <span class="ci-ui" data-key="UpdDocsLink">Οδηγίες αναβάθμισης</span> ανοίγει την ενότητα [Αναβάθμιση: Docker](../installation/upgrading#docker) σε νέα καρτέλα· για τα πακέτα εγκατάστασης ανοίγει την ενότητα [Αναβάθμιση: Πακέτα εγκατάστασης](../installation/upgrading#installer-packages). Όταν το `ContextIndex:Documentation:BaseUrl` είναι κενό, δεν εμφανίζεται κανένα από τα δύο.
+
 <Screenshot
   name="updates/container"
   alt="Η ενότητα αναβάθμισης σε κοντέινερ: οι εντολές του Compose και η προειδοποίηση για υποβάθμιση"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Οι εντολές για το Compose (ακολουθούν το Compose με PostgreSQL και το docker run), η καθεμία με κουμπί αντιγραφής.
 2. Η προειδοποίηση να μη δημιουργείτε ποτέ ξανά το κοντέινερ με παλαιότερη ετικέτα εικόνας.
+3. <span class="ci-ui" data-key="UpdDocsLink">Οδηγίες αναβάθμισης</span>: η ενότητα Docker της σελίδας [Αναβάθμιση](../installation/upgrading#docker), σε νέα καρτέλα.
 
 ### Μηνύματα {#installation-messages}
 
