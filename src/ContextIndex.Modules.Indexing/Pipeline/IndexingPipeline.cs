@@ -31,7 +31,7 @@ namespace ContextIndex.Modules.Indexing.Pipeline;
 /// has finished. Source files are only read. Per-file failures are recorded and never abort the run. Checkpoints in the project database let a
 /// paused, cancelled or crashed run continue without redoing finished work (<see cref="RunCheckpoints"/>).
 /// </summary>
-public sealed class IndexingPipeline(
+public sealed partial class IndexingPipeline(
     IProjectsDb projectsDb,
     IIndexingDb indexingDb,
     ISettingsStore settingsStore,
@@ -291,6 +291,7 @@ public sealed class IndexingPipeline(
                           $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "") +
                           (embedding.KeywordOnly > 0 ? $", {embedding.KeywordOnly} keyword-only by the embedding scope" : "") +
                           (state.KeywordOnlyChunks > 0 ? $", {state.KeywordOnlyChunks} keyword-only by the per-file embedding limit" : "");
+            LeftOut = state.LeftOut;
             run.Status = state.ErrorCount > 0 || run.FilesFailed > 0 ? IndexRunStatus.CompletedWithErrors : IndexRunStatus.Succeeded;
             logger.LogInformation("Indexed {Project} in {Total:0.0} s: scan and files {Files:0.0} s ({Workers} parse workers), corpus analysis {Corpus:0.0} s, " +
                                   "linking {Linking:0.0} s, embeddings {Embedding:0.0} s of which {Tail:0.0} s after linking ({Device}) ({Summary})",
@@ -450,7 +451,7 @@ public sealed class IndexingPipeline(
                 $"Folder '{folder.Name}' is not indexed: {violation.Summary}");
             return null;
         }
-        var connector = connectorList.Where(c => SafeCanHandle(c, folder)).OrderByDescending(c => c.Priority).FirstOrDefault();
+        var connector = ConnectorFor(folder);
         if (connector is null)
         {
             state.Diagnostic(folder.Id, null, "scan", null, DiagnosticSeverity.Error, $"No source connector can read folder '{folder.Name}'.");
@@ -499,6 +500,7 @@ public sealed class IndexingPipeline(
         {
             state.SkippedTooLarge++;
             run.FilesSkipped++;
+            state.LeftOut.Add(LeftOutKey(folder, skipped));
             var raise = FileSizeLimits.BeyondCeiling(skipped.SizeBytes)
                 ? $"It is larger than the ceiling of {FileSizeLimits.Format(FileSizeLimits.CeilingKb)} and cannot be indexed."
                 : $"Raise the folder's limit to {FileSizeLimits.Format(FileSizeLimits.SuggestKbFor(skipped.SizeBytes))} to index it.";
@@ -982,6 +984,7 @@ public sealed class IndexingPipeline(
                     case FileOutcomeKind.Refused:
                         foreach (var d in outcome.Diagnostics)
                             State.Diagnostic(folder.Id, entry.RelativePath, "analyze", d.AnalyzerId, d.Severity, d.Message, d.Line);
+                        State.LeftOut.Add(owner.LeftOutKey(folder, entry, context.Stored.GetValueOrDefault(entry.RelativePath)));
                         Run.FilesUnchanged++;
                         State.FileDone();
                         break;
@@ -990,6 +993,7 @@ public sealed class IndexingPipeline(
                         if (outcome.AttachmentFormat is not null && outcome.Reason is { } why)
                             State.AttachmentsSkipped[why] = State.AttachmentsSkipped.GetValueOrDefault(why) + 1;
                         if (outcome.Existing is not null) toDelete.Add(outcome.Existing.Id);
+                        State.LeftOut.Add(owner.LeftOutKey(folder, entry, existing: null));
                         State.Diagnostic(folder.Id, entry.RelativePath, "read", null, DiagnosticSeverity.Info, outcome.Message!, reason: outcome.Reason,
                             sizeBytes: entry.SizeBytes);
                         State.FileDone();
@@ -1382,6 +1386,9 @@ public sealed class IndexingPipeline(
 
     private static SourceFileDescriptor Descriptor(string path, long size, SourceKind kind) =>
         new(path, System.IO.Path.GetExtension(path).ToLowerInvariant(), size, kind);
+
+    private ISourceConnector? ConnectorFor(SourceFolder folder) =>
+        connectorList.Where(c => SafeCanHandle(c, folder)).OrderByDescending(c => c.Priority).FirstOrDefault();
 
     private static bool SafeCanHandle(ISourceConnector connector, SourceFolder folder)
     {
