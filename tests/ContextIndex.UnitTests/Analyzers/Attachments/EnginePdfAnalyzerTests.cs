@@ -143,23 +143,36 @@ public sealed class EnginePdfAnalyzerTests
     }
 
     [Fact]
-    public async Task The_engine_reader_reads_only_while_the_setting_is_on_and_its_version_changes_the_fingerprint()
+    public async Task The_engine_reader_is_the_default_the_previous_reader_an_opt_out_and_untrusted_input_always_uses_the_engine()
     {
-        // The product's analyzer: the in-process reader by default (the engine's reader is much slower, docs: "Attachments").
-        var analyzer = Assert.Single(ContextIndex.Analyzers.BuiltInAnalyzers.ContentAnalyzers().OfType<EnginePdfAnalyzer>());
-        Assert.Equal(new PdfAttachmentAnalyzer().Version, analyzer.Version);
-        var selection = new PdfReaderSelection();
-        analyzer = new EnginePdfAnalyzer(selection);
-        Assert.Equal(new PdfAttachmentAnalyzer().Version, analyzer.Version);
-        Assert.Equal("attachment-pdf", analyzer.Id);
-        var previous = await AnalyzeAsync(analyzer, "a.pdf", AttachmentFixtures.Pdf(["One", "Two"]));
-        // Only the in-process reader reports the PDF version of the file.
-        Assert.Contains(previous.Analysis.Entities, e => e.Kind == EntityKinds.Attachment && e.Properties!.ContainsKey("pdfVersion"));
+        static bool Engine(BinaryDocumentAnalysis result) =>
+            // Only the previous in-process reader reports the PDF version of the file.
+            !result.Analysis.Entities.Any(e => e.Kind == EntityKinds.Attachment && e.Properties!.ContainsKey("pdfVersion"));
+        var pdf = AttachmentFixtures.Pdf(["One", "Two"]);
 
-        selection.UseEngineReader = true;
+        // The product's analyzer: the engine's reader by default.
+        var analyzer = Assert.Single(ContextIndex.Analyzers.BuiltInAnalyzers.ContentAnalyzers().OfType<EnginePdfAnalyzer>());
+        Assert.Equal("attachment-pdf", analyzer.Id);
         Assert.Equal("2.0.0", analyzer.Version);
-        var engine = await AnalyzeAsync(analyzer, "a.pdf", AttachmentFixtures.Pdf(["One", "Two"]));
-        Assert.DoesNotContain(engine.Analysis.Entities, e => e.Kind == EntityKinds.Attachment && e.Properties!.ContainsKey("pdfVersion"));
-        Assert.Equal(previous.Text, engine.Text);
+        Assert.True(Engine(await AnalyzeAsync(analyzer, "a.pdf", pdf)));
+
+        // Turned off: the previous reader, with its own version (the indexed PDF files are read again).
+        var selection = new PdfReaderSelection();
+        Assert.True(selection.UseEngineReader);
+        analyzer = new EnginePdfAnalyzer(selection);
+        selection.UseEngineReader = false;
+        Assert.Equal(new PdfAttachmentAnalyzer().Version, analyzer.Version);
+        var previous = await AnalyzeAsync(analyzer, "a.pdf", pdf);
+        Assert.False(Engine(previous));
+
+        // Input of lower trust (chat uploads): the engine's reader whatever the setting, also for a hostile file.
+        using (PdfReaderSelection.UntrustedInput())
+        {
+            var engine = await AnalyzeAsync(analyzer, "a.pdf", pdf);
+            Assert.True(Engine(engine));
+            Assert.Equal(previous.Text, engine.Text);
+            Assert.Equal(BinarySkipReasons.Unreadable, (await AnalyzeAsync(analyzer, "nested.pdf", AttachmentFixtures.NestedPageTreePdf(5_000))).SkipReason);
+        }
+        Assert.Equal(new PdfAttachmentAnalyzer().Version, analyzer.Version);
     }
 }

@@ -174,11 +174,12 @@ public sealed class SystemSettings
     /// <summary>Largest PDF file indexed, in MB (1-4096, default 100).</summary>
     public int AttachmentPdfMaxMb { get; set; } = 100;
     /// <summary>
-    /// PDF files are read by the PDF reader of ContextIndex Engine, in a helper process per file with limits for memory, time, pages and text,
-    /// instead of in this process (default off: about 16 times slower on a folder of small PDF files, docs: "Attachments"). A change reads every
+    /// PDF files are read by the PDF reader of ContextIndex Engine, in a helper process per file with limits for memory, time, pages and text, so
+    /// a hostile file cannot end the server (default on; settings stored without the value get it too). Off: the previous in-process reader, kept
+    /// for one release (faster, without that isolation; docs: "Attachments"). Chat uploads always use the engine's reader. A change reads every
     /// indexed PDF file again once.
     /// </summary>
-    public bool AttachmentPdfEngineReader { get; set; }
+    public bool AttachmentPdfEngineReader { get; set; } = true;
     /// <summary>Word files (.docx): paragraphs, headings and tables (default on).</summary>
     public bool AttachmentWordEnabled { get; set; } = true;
     /// <summary>Largest Word file indexed, in MB (1-4096, default 50).</summary>

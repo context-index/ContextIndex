@@ -254,33 +254,27 @@ public sealed class AttachmentIndexingTests
 
 
     [Fact]
-    public async Task The_engine_pdf_reader_is_switchable_audited_refuses_hostile_files_and_reads_the_pdf_files_again()
+    public async Task The_engine_pdf_reader_is_the_default_refuses_hostile_files_and_is_switchable_audited_but_not_for_chat_uploads()
     {
         await using var env = await TestEnvironment.CreateAsync();
         var docs = Directory.CreateDirectory(Path.Combine(env.Root, "sources", "docs")).FullName;
         File.WriteAllBytes(Path.Combine(docs, "manual.pdf"), AttachmentFixtures.Pdf(["Introduction", $"Refund policy {PdfMarker}"]));
+        // A page tree deeper than the engine reads: the previous in-process reader would end this process, the engine's reader refuses the file.
+        var nested = AttachmentFixtures.NestedPageTreePdf(5_000);
+        File.WriteAllBytes(Path.Combine(docs, "nested.pdf"), nested);
         await env.CreateProjectAsync("pdfs", ("docs", docs, SourceKind.Documentation));
-        // Default: the in-process reader.
-        Assert.Equal(1, (await env.IndexAsync("pdfs")).FilesAdded);
-        Assert.False(env.Services.GetRequiredService<PdfReaderSelection>().UseEngineReader);
 
-        // The setting: audited with its old and new value, and the analyzer version follows it, so the PDF files are read again.
-        var store = env.Services.GetRequiredService<ISettingsStore>();
-        var settings = await store.GetAsync(Ct);
-        settings.AttachmentPdfEngineReader = true;
-        await store.SaveAsync(settings, "Alice Admin", Ct);
+        // Default: the engine's reader, also for settings stored without the value.
+        Assert.True((await env.Services.GetRequiredService<ISettingsStore>().GetAsync(Ct)).AttachmentPdfEngineReader);
+        Assert.True(System.Text.Json.JsonSerializer.Deserialize<SystemSettings>("{}")!.AttachmentPdfEngineReader);
+        var first = await env.IndexAsync("pdfs");
+        Assert.True(first.Status is IndexRunStatus.Succeeded, first.Summary + " " + first.Error);
+        Assert.Equal(1, first.FilesAdded);
+        Assert.Equal(1, first.FilesSkipped);
         Assert.True(env.Services.GetRequiredService<PdfReaderSelection>().UseEngineReader);
-        var audit = await env.WithScopeAsync(sp => sp.GetRequiredService<IIdentityDb>().AuditEvents.AsNoTracking().Where(a => a.Action == "settings.updated").ToListAsync(Ct));
-        Assert.Contains(audit, a => a.Actor == "Alice Admin" && a.Details!.Contains("AttachmentPdfEngineReader: false → true", StringComparison.Ordinal));
-        // A page tree deeper than the engine reads: the in-process reader would end this process, the engine's reader refuses the file.
-        File.WriteAllBytes(Path.Combine(docs, "nested.pdf"), AttachmentFixtures.NestedPageTreePdf(5_000));
-        var engine = await env.IndexAsync("pdfs");
-        Assert.True(engine.Status is IndexRunStatus.Succeeded, engine.Summary + " " + engine.Error);
-        Assert.Equal(1, engine.FilesChanged);
-        Assert.Equal(1, engine.FilesSkipped);
         await env.WithScopeAsync(async sp =>
         {
-            var diagnostics = await sp.GetRequiredService<IIndexingDb>().IndexDiagnostics.AsNoTracking().Where(d => d.RunId == engine.Id && d.Reason != null).ToListAsync(Ct);
+            var diagnostics = await sp.GetRequiredService<IIndexingDb>().IndexDiagnostics.AsNoTracking().Where(d => d.RunId == first.Id && d.Reason != null).ToListAsync(Ct);
             Assert.Contains(diagnostics, d => d.Path == "nested.pdf" && d.Reason == FileLimitReasons.Unreadable && d.Message.Contains("PageTreeDepth", StringComparison.Ordinal));
             return true;
         });
@@ -289,8 +283,23 @@ public sealed class AttachmentIndexingTests
             new SearchRequest { Query = PdfMarker, Mode = SearchModes.Keyword, Projects = ["pdfs"] }, Ct)).Results);
         Assert.Equal("Page 2", Assert.Single(hits).HeadingPath);
 
+        // Turned off: audited with its old and new value, and the analyzer version follows it, so the PDF files are read again.
         File.Delete(Path.Combine(docs, "nested.pdf"));
+        var store = env.Services.GetRequiredService<ISettingsStore>();
+        var settings = await store.GetAsync(Ct);
         settings.AttachmentPdfEngineReader = false;
+        await store.SaveAsync(settings, "Alice Admin", Ct);
+        Assert.False(env.Services.GetRequiredService<PdfReaderSelection>().UseEngineReader);
+        var audit = await env.WithScopeAsync(sp => sp.GetRequiredService<IIdentityDb>().AuditEvents.AsNoTracking().Where(a => a.Action == "settings.updated").ToListAsync(Ct));
+        Assert.Contains(audit, a => a.Actor == "Alice Admin" && a.Details!.Contains("AttachmentPdfEngineReader: true → false", StringComparison.Ordinal));
+        Assert.Equal(1, (await env.IndexAsync("pdfs")).FilesChanged);
+
+        // A chat upload is read by the engine's reader even now: the hostile file is refused (no text) and this process goes on.
+        var extractor = env.Services.GetRequiredService<ContextIndex.Modules.Chat.Attachments.IChatAttachmentTextExtractor>();
+        Assert.Null(await extractor.ExtractAsync("application/pdf", nested, Ct));
+        Assert.Contains("Refund policy", (await extractor.ExtractAsync("application/pdf", AttachmentFixtures.Pdf([$"Refund policy {PdfMarker}"]), Ct))!, StringComparison.Ordinal);
+
+        settings.AttachmentPdfEngineReader = true;
         await store.SaveAsync(settings, "Alice Admin", Ct);
         Assert.Equal(1, (await env.IndexAsync("pdfs")).FilesChanged);
     }

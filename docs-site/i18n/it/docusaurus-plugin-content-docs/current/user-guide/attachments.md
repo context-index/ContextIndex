@@ -35,23 +35,25 @@ che una ricerca ne trovi le parole.
 
 ## Come vengono letti i file PDF {#pdf-reader}
 
-Per impostazione predefinita ContextIndex legge i file PDF all'interno del proprio processo.
-<span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i file PDF in un processo separato</span> legge invece ogni file PDF con il
-lettore PDF di ContextIndex Engine, in un proprio processo di breve durata con limiti di memoria (1 GB), tempo (il limite di tempo per file),
-pagine (10.000) e testo (8 milioni di caratteri). Un file danneggiato o malevolo non può allora fermare il server: il file viene elencato come
-<span class="ci-ui" data-key="FileLimitReason_unreadable">Illeggibile</span> con il limite o il problema (ad esempio un albero di pagine o
-disegni annidati più in profondità di quanto il lettore li segua) e viene letto il file successivo. Al massimo due file PDF vengono letti
-contemporaneamente.
+ContextIndex legge ogni file PDF con il lettore PDF di ContextIndex Engine, in un proprio processo di breve durata con limiti di memoria
+(1 GB), tempo (il limite di tempo per file), pagine (10.000) e testo (8 milioni di caratteri). Un file danneggiato o malevolo non può quindi
+fermare il server: il file viene elencato come <span class="ci-ui" data-key="FileLimitReason_unreadable">Illeggibile</span> con il limite o il
+problema (ad esempio un albero di pagine o disegni annidati più in profondità di quanto il lettore li segua) e viene letto il file
+successivo. I file allegati nella chat vengono sempre letti in questo modo.
 
-Il processo separato costa tempo: su una cartella di 200 piccoli file PDF l'indicizzazione ha richiesto circa 16 volte il tempo del lettore
-all'interno del processo. Attivalo dove i file PDF provengono da fonti di cui non ti fidi. Una modifica rilegge una volta tutti i file PDF
-indicizzati. Con il processo separato:
+Il processo separato costa tempo: avviarlo richiede la maggior parte del tempo di un file piccolo, quindi una cartella con molti piccoli file
+PDF viene indicizzata parecchie volte più lentamente che con il lettore precedente all'interno del processo del server. Rispetto a quel
+lettore:
 
-- Un file PDF con più di 10.000 pagine o 8 milioni di caratteri di testo non viene indicizzato (il lettore all'interno del processo ne
-  indicizza la prima parte).
+- Un file PDF con più di 10.000 pagine o 8 milioni di caratteri di testo non viene indicizzato (il lettore precedente ne indicizzava la prima
+  parte).
 - Le pagine senza testo (pagine scansionate) non sono una parte a sé; il numero di pagine dell'allegato è quello della sua ultima pagina con
   testo. Autore, oggetto e versione PDF del file non vengono registrati.
-- Un file con una pagina danneggiata viene saltato come illeggibile (il lettore all'interno del processo tralascia solo quella pagina).
+- Un file con una pagina danneggiata viene saltato come illeggibile (il lettore precedente tralasciava solo quella pagina).
+
+Se disattivi <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i file PDF in un processo separato</span>, il lettore precedente
+torna a leggere le cartelle indicizzate, senza questa protezione; resta disponibile in questa versione e poi viene rimosso. Una modifica
+rilegge una volta tutti i file PDF indicizzati.
 
 ## Cosa viene indicizzato {#what-is-indexed}
 
@@ -150,7 +152,7 @@ Amministrazione → Impostazioni → <span class="ci-ui" data-key="Attachments">
 | <span class="ci-ui" data-key="AttachmentsEnabled">Indicizza allegati</span> | attivo | disattivandolo, l'esecuzione successiva rimuove gli allegati indicizzati |
 | File PDF, Word, PowerPoint, Excel, immagini: attivo/disattivo e <span class="ci-ui" data-key="AttachmentMaxSize">Dimensione massima</span> | attivo; 100, 50, 200, 50, 25 MB | da 1 MB a 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Anche nelle cartelle di codice</span> | disattivato | |
-| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i file PDF in un processo separato</span> | disattivato | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i file PDF in un processo separato</span> | attivo | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Limite di tempo per file</span> | 120 s | da 10 a 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validità dei link di download</span> | 10 min | da 1 a 60 min |
 

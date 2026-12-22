@@ -15,13 +15,13 @@ using ContextIndex.Engine.Sources;
 namespace ContextIndex.Analyzers.Attachments;
 
 /// <summary>
-/// The PDF analyzer of the product (<c>attachment-pdf</c>). By default it reads with the in-process reader (<see cref="PdfAttachmentAnalyzer"/>).
-/// While <see cref="PdfReaderSelection.UseEngineReader"/> is set (settings, "Attachments") it reads with the PDF reader of ContextIndex Engine
+/// The PDF analyzer of the product (<c>attachment-pdf</c>): by default the PDF reader of ContextIndex Engine
 /// (<c>ContextIndex.Engine.Analyzers.Pdf</c>, docs/design/ENGINE-ADOPTION.md, slice 1), which reads every file in a short-lived helper process
 /// with limits for memory, time, pages and text, so a damaged or hostile file cannot end the host; its pages become parts with the anchor
-/// <c>page=N</c> like before. The engine's reader is not the default because it is much slower: one helper process per file (slice 1 measured
-/// about 16 times the time of the in-process reader on 200 small PDF files). The analyzer version follows the reader, so a change reads every
-/// indexed PDF file again once.
+/// <c>page=N</c> like before. While <see cref="PdfReaderSelection.UseEngineReader"/> is off (settings, "Attachments") the previous in-process
+/// reader (<see cref="PdfAttachmentAnalyzer"/>) reads indexed files instead, for one release; inputs of lower trust
+/// (<see cref="PdfReaderSelection.UntrustedInput"/>: chat uploads) always use the engine's reader. The analyzer version follows the reader, so a
+/// change reads every indexed PDF file again once.
 /// </summary>
 /// <param name="selection">The reader of the host; null: always the engine's reader (tests).</param>
 public sealed class EnginePdfAnalyzer(PdfReaderSelection? selection = null) : AttachmentAnalyzerBase
@@ -52,7 +52,7 @@ public sealed class EnginePdfAnalyzer(PdfReaderSelection? selection = null) : At
     public override string Version => UsePrevious ? previous.Version : "2.0.0";
     protected override IReadOnlyCollection<string> Formats { get; } = ["pdf"];
 
-    private bool UsePrevious => selection?.UseEngineReader == false;
+    private bool UsePrevious => selection?.EngineReaderNow == false;
 
     /// <summary>
     /// The first call in <c>Main</c> of every executable that indexes or reads attachments (server, command line): when the engine started
@@ -130,6 +130,9 @@ public sealed class EnginePdfAnalyzer(PdfReaderSelection? selection = null) : At
             MaxPages = Math.Max(limits.MaxParts, MinPages),
             MaxTextCharacters = Math.Max(limits.MaxTextCharacters, MinTextCharacters),
             MaxReadTime = limits.Timeout,
+            // Starting a helper process costs most of the time of a small file: more helpers on machines with more cores (engine default 2).
+            // ponytail: the engine starts one process per file; a helper that reads several files needs an engine change (reported in slice 1).
+            MaxHelpers = Math.Clamp(Environment.ProcessorCount / 4, 2, 4),
         };
         return readers.GetOrAdd(options, o => new Lazy<IDocumentAnalyzer>(() =>
         {
