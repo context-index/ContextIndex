@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Komutlar (üretim Compose dosyaları)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>Yedekleme ve geri dönüş yolu dahil tüm talimatlar dokümantasyonda yer alır.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Yükseltme talimatları</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex, kapsayıcı içinde güncelleme kurmaz: görüntü salt okunurdur ve bir kapsayıcıda değiştirilen program dosyaları kapsayıcı yeniden oluşturulduğunda kaybolur; böylece eski görüntü fark edilmeden yeniden çalışır. Bunun yerine görüntü etiketini değiştirin.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm, yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>PostgreSQL ile Docker Compose</value></data>

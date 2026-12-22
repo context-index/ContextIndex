@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Εντολές (αρχεία Compose παραγωγής)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Η επαναφορά στην προηγούμενη έκδοση δεν αναιρεί τις μεταβάσεις της βάσης δεδομένων: επαναφέρετε το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση (βλ. docs/UPGRADING.md). Τα μόνιμα δεδομένα δεν διαγράφονται ποτέ από μια αναβάθμιση.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Η διεργασία web δεν έχει πρόσβαση στο socket του Docker· ένας διαχειριστής δημιουργεί ξανά το κοντέινερ.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>Η τεκμηρίωση περιέχει τις πλήρεις οδηγίες, με το αντίγραφο ασφαλείας και τον τρόπο επιστροφής.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Οδηγίες αναβάθμισης</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>Το ContextIndex δεν εγκαθιστά ενημερώσεις μέσα σε κοντέινερ: η εικόνα είναι μόνο για ανάγνωση και τα αρχεία προγράμματος που αλλάζουν μέσα σε ένα κοντέινερ χάνονται όταν αυτό δημιουργηθεί ξανά, οπότε η παλιά εικόνα θα εκτελούνταν ξανά χωρίς καμία ένδειξη. Αλλάξτε αντί γι' αυτό την ετικέτα της εικόνας.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Μην δημιουργείτε ποτέ ξανά το κοντέινερ με παλαιότερη ετικέτα εικόνας μετά από αναβάθμιση: η παλαιότερη έκδοση απορρίπτει μια βάση δεδομένων που αναβάθμισε η νεότερη. Για να επιστρέψετε, επαναφέρετε πρώτα το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose με PostgreSQL</value></data>

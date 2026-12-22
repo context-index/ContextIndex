@@ -1,0 +1,34 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@using System.Globalization
+@using ContextIndex.Infrastructure.Configuration
+@inject IStringLocalizer<SharedResource> L
+@inject ContextIndexOptions Options
+@* The way to the full upgrade instructions in the upgrade section of Administration → Updates (containers, installer packages): one
+   sentence and a link to a section of the docs page "Upgrading" in the UI language and the running build's documentation version.
+   Not rendered without a documentation address (ContextIndex:Documentation:BaseUrl). The caller passes data-ui-id and data-testid
+   (attributes of the link). *@
+
+@if (Href is { } href)
+{
+    <p class="ci-help" data-testid="update-docs-hint">@L["UpdDocsHint"]</p>
+    <div class="ci-cluster">
+        <Button Variant="ButtonVariant.Secondary" Href="@href" Target="_blank" IconEnd="@Icons.External"
+                AriaLabel="@($"{L["UpdDocsLink"]} {L["ChatOpensInNewTab"]}")" @attributes="AdditionalAttributes">@L["UpdDocsLink"]</Button>
+    </div>
+}
+
+@code {
+    /// <summary>The heading id of the section of <see cref="DocumentationLinks.UpgradingPage"/> (<see cref="DocumentationLinks.UpgradingDockerAnchor"/>, …).</summary>
+    [Parameter, EditorRequired] public string Anchor { get; set; } = "";
+
+    /// <summary>Attributes of the link (data-ui-id, data-testid).</summary>
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string? Href => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, DocumentationLinks.UpgradingPage, CultureInfo.CurrentUICulture,
+        Options.Documentation.ResolveVersion()) is { } page
+        ? page + "#" + Anchor
+        : null;
+}

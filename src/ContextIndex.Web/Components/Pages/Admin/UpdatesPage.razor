@@ -153,6 +153,8 @@
                             <div class="ci-stack" data-testid="update-container" data-ui-id="admin.updates.upgrade.container">
                                 <p>@L["UpdContainerIntro"]</p>
                                 <p class="ci-help">@L["UpdContainerWhy"]</p>
+                                <UpgradeDocsLink Anchor="@DocumentationLinks.UpgradingDockerAnchor" data-ui-id="admin.updates.upgrade.container.docs"
+                                                 data-testid="update-container-docs" />
                                 @foreach (var command in install?.ManualCommands ?? [])
                                 {
                                     <CodeBlock Language="@command.Language" Title="@ContainerCommandTitle(command.Kind)" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
@@ -175,6 +177,8 @@
                                                 data-testid="update-package-release">@L["PluginReleasePage"]</Button>
                                     </div>
                                 }
+                                <UpgradeDocsLink Anchor="@DocumentationLinks.UpgradingPackagesAnchor" data-ui-id="admin.updates.upgrade.package.docs"
+                                                 data-testid="update-package-docs" />
                                 @foreach (var command in install?.ManualCommands ?? [])
                                 {
                                     <CodeBlock Language="@command.Language" Title="@L["UpdCmdPackage"]" Code="@command.Code" TestId="@("update-command-" + command.Kind)" />
