@@ -9050,11 +9050,14 @@
 {"key": "StayOnPage", "en": "Stay on this page", "hashes": {"ar":"31d93b3f","de":"4dbfab65","el":"b312cdd6","es":"f248398f","fr":"ec21541b","it":"249d6e60","pt":"2405e486","tr":"75ac014d"}}
 {"key": "StepCompleted", "en": "completed", "hashes": {"ar":"f1d6d15f","de":"6b8a6a32","el":"fe0f0ed6","es":"1e7c1eef","fr":"bae4a7b3","it":"60dd8ae8","pt":"9a77d3ff","tr":"2b88a710"}}
 {"key": "StepCreateKey", "en": "Create an API key", "hashes": {"ar":"c41d77ca","de":"baad8fc2","el":"714c9b96","es":"122bc9f1","fr":"2fe0c181","it":"8dad383c","pt":"1f37c0e6","tr":"6d11ff67"}}
+{"key": "StepDatabase", "en": "Database", "hashes": {"ar":"430e2c93","de":"4cc80701","el":"6d06037d","es":"096e3b01","fr":"2496bf94","it":"fa7fe671","pt":"f2350740","tr":"d1e00818"}}
 {"key": "StepDetails", "en": "Details", "hashes": {"ar":"bb75fc39","de":"45989de4","el":"f8c2df95","es":"c8a74ca6","fr":"17eaee48","it":"1a45b008","pt":"62c95076","tr":"70aab7b9"}}
+{"key": "StepEmbeddingModel", "en": "Embedding model", "hashes": {"ar":"e0af75f1","de":"23878ae9","el":"53e016b9","es":"7a03df0d","fr":"072ced0f","it":"fb169119","pt":"0d3d82d4","tr":"fdeafaed"}}
 {"key": "StepHasProblems", "en": "Needs attention", "hashes": {"ar":"e6745f97","de":"428b8ca7","el":"6a26cd1c","es":"5d265f24","fr":"03a08831","it":"ac4e0792","pt":"d4a130d9","tr":"3b3de59a"}}
 {"key": "StepIndexing", "en": "Indexing", "hashes": {"ar":"90492fdf","de":"8fa90ac3","el":"30774e52","es":"690a970c","fr":"a153bf96","it":"d735df01","pt":"119a317f","tr":"bf25aa17"}}
 {"key": "StepRegisterServer", "en": "Register the server with your client", "hashes": {"ar":"4c7033c4","de":"8918fedd","el":"3941d134","es":"fc2c7eef","fr":"b175bcbf","it":"7e34dd7b","pt":"9d60aeca","tr":"01851dc5"}}
 {"key": "StepReview", "en": "Review", "hashes": {"ar":"d2d4b7f9","de":"9c0f1e22","el":"5efbcc5e","es":"cb4847c8","fr":"97a4b557","it":"5807a70b","pt":"5bf157a3","tr":"d8ea10c1"}}
+{"key": "StepSchedule", "en": "Schedule", "hashes": {"ar":"7ca69f76","de":"e1ad30df","el":"9fef6f10","es":"bd7f1dbc","fr":"99cd3ee6","it":"fd8b9fa9","pt":"5346b638","tr":"e99c0f5f"}}
 {"key": "StepSources", "en": "Sources", "hashes": {"ar":"ce11b845","de":"c7860048","el":"85dc0a22","es":"30f22501","fr":"caf85b08","it":"7475e60a","pt":"ba665b51","tr":"d972535b"}}
 {"key": "StepUseCli", "en": "Use the ContextIndex CLI", "hashes": {"ar":"7184b025","de":"32e4f909","el":"36fd18b0","es":"715d8030","fr":"4df95136","it":"4e91faba","pt":"a15995a4","tr":"3ce15b1b"}}
 {"key": "StepUseCliHint", "en": "The MCP server runs as the \"mcp\" command of the CLI, on the machine where your agent runs.", "hashes": {"ar":"9deb32f5","de":"27f03bf7","el":"aca50e33","es":"8d7c7962","fr":"a2c8df4c","it":"1888a36c","pt":"c6b22e9e","tr":"bb1faa9f"}}
@@ -10464,6 +10467,9 @@
 {"key": "WholeRunHint", "en": "This run of this project, all its stages together, from its start to its end. Each stage counts with the time it really takes, so a long embedding stage keeps the bar low until it nears its end. “All running indexing” at the top takes every project indexing now together.", "hashes": {"ar":"15c34b8c","de":"60f57ea4","el":"8a71c4bc","es":"8c7a4024","fr":"3d68c30b","it":"bac951fe","pt":"bb978d8d","tr":"e8420b46"}}
 {"key": "WholeRunHintLabel", "en": "About “Whole run”", "hashes": {"ar":"1574cfb9","de":"908fe976","el":"545523f5","es":"566be685","fr":"6364a2ec","it":"33f55c51","pt":"0baf893d","tr":"32db4f77"}}
 {"key": "Why", "en": "Why", "hashes": {"ar":"c3b023d7","de":"96c8cb7c","el":"802af23f","es":"ea9540cf","fr":"d2b63ab0","it":"59fa57a8","pt":"4b194cba","tr":"f5c4d46a"}}
+{"key": "WizardDatabaseQuestion", "en": "Where should the knowledge of this project be stored?", "hashes": {"ar":"efaa943e","de":"ca65a259","el":"4b7e7b27","es":"3509ed44","fr":"7e4194b8","it":"0d36fb6c","pt":"ab171942","tr":"3db2be2b"}}
+{"key": "WizardEmbeddingQuestion", "en": "Which embedding model should this project use?", "hashes": {"ar":"a76d372f","de":"5e4548ac","el":"f1a78e61","es":"09903826","fr":"72dbdf7c","it":"ce4d0396","pt":"2d8b989d","tr":"ff44a3e7"}}
+{"key": "WizardScheduleQuestion", "en": "When should this project be indexed?", "hashes": {"ar":"10e24cff","de":"74269240","el":"2fb539c3","es":"87a32258","fr":"ab3eb90d","it":"c1291e82","pt":"4e3bb938","tr":"d87d0afe"}}
 {"key": "WizardSummaryHint", "en": "Each folder is checked against the server's source policy as you type.", "hashes": {"ar":"b150cfda","de":"0d0ddb0b","el":"773123cd","es":"5c287c99","fr":"2d143ed9","it":"6e8089ff","pt":"c6e5ac31","tr":"8a405dc8"}}
 {"key": "WorkersBusy", "en": "{0} busy", "hashes": {"ar":"72d7249c","de":"3cdfe1ac","el":"f208f560","es":"b145af8a","fr":"3692426f","it":"484afdba","pt":"b145af8a","tr":"e17933a3"}}
 {"key": "WorkersCount", "en": "{0, plural, one {# worker} other {# workers}}", "hashes": {"ar":"5065c6b9","de":"e5a53589","el":"00128dde","es":"72635095","fr":"3584c332","it":"88acde34","pt":"40b42ce0","tr":"638dfb8b"}}
