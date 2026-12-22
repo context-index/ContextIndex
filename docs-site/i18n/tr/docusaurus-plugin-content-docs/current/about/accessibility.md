@@ -54,7 +54,7 @@ Denetimin kontrol ettiği ve çalıştığını gördüğü noktalar:
   - *2.4.11 Odağın gizlenmemesi:* sabit üst çubuk ve sabit kaydetme çubuğu, odaktaki denetimi hiçbir zaman örtmez; sayfa ona
     kaydırırken ikisine de yer bırakır.
   - *2.5.7 Sürükleme hareketleri:* hiçbir şey sürükleme gerektirmez. Grafik tuvali sürüklemeden de taşınabilir: bir düğüme tıkla ve
-    seçili düğümü ortaya getiren yakınlaştırma düğmelerini kullanın; <span class="ci-ui" data-key="FitToView">Görünüme sığdır</span> grafiğin tamamını gösterir.
+    seçili düğümü ortaya getiren yakınlaştırma düğmelerini kullan; <span class="ci-ui" data-key="FitToView">Görünüme sığdır</span> grafiğin tamamını gösterir.
   - *2.5.8 Hedef boyutu:* düğmeler ve alanlar en az 32 piksel yüksekliğindedir; daha küçük bağlantılar ve bir açıklamanın (i) simgesi en
     az 24 pikseldir ya da komşularına bu mesafeyi korur.
   - *3.2.6 Tutarlı yardım:* yardım ve belgeler her zaman aynı yerde, üst çubukta ve kullanıcı menüsündedir.

@@ -26,7 +26,7 @@ para efetuar a configuração.
 | Os resultados estão desatualizados | O servidor MCP apenas lê; não efetua indexação. | Mantém o anfitrião web em execução (efetua a indexação de acordo com o respetivo agendamento) ou executa `contextindex index`. |
 | A pesquisa semântica não devolve resultados, mas a pesquisa por palavras-chave funciona | Não está instalado nenhum modelo de embedding ou os embeddings do projeto estão pendentes. | Transfere o modelo (IA → Modelos e embeddings) e deixa o projeto ser indexado. |
 
-Teste o comando manualmente, no mesmo ambiente do agente:
+Testa o comando manualmente, no mesmo ambiente do agente:
 
 ```bash
 /path/to/cli/contextindex info          # shows the data directory, the database and the projects

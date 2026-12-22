@@ -33,7 +33,7 @@ valores predefinidos estão descritos em [Executar como serviço](../administrat
 | `--no-start` | Registar (e ativar) o serviço sem o iniciar, por exemplo, para alterar primeiro a sua conta. | o serviço é iniciado |
 
 `--data` é a opção global de todos os comandos; em `service install`, indica o diretório de dados **do serviço**, e não aquele sobre o qual esta
-invocação da CLI opera. Qualquer outra opção é um erro (consulte [Argumentos e opções](./index.md#arguments-and-options)). `contextindex service`
+invocação da CLI opera. Qualquer outra opção é um erro (consulta [Argumentos e opções](./index.md#arguments-and-options)). `contextindex service`
 sem `install`, `uninstall` ou `status` apresenta as instruções de utilização acima e termina com o código de saída `2`.
 
 ## Windows {#windows}

@@ -82,7 +82,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](#delete-admin-plugins-packages-pluginid) | Eliminar un plugin instalado: revocar sus aprobaciones, desactivarlo sin reiniciar y eliminar la carpeta de su paquete. | Administrador |
 | [`GET /api/v1/admin/plugins/host-version`](#get-admin-plugins-host-version) | Plugins oficiales y esta versión de ContextIndex: si cada plugin instalado está probado, sin probar o no es compatible con esta versión, y la versión que ofrece la tienda en la nube. | Administrador |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](#post-admin-plugins-host-version-acknowledge) | Confirmar que los plugins oficiales instalados que no se han probado con esta versión de ContextIndex siguen en ejecución. | Administrador |
-| [`POST /api/v1/admin/plugins/host-version/update`](#post-admin-plugins-host-version-update) | Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébelas después). | Administrador |
+| [`POST /api/v1/admin/plugins/host-version/update`](#post-admin-plugins-host-version-update) | Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébalas después). | Administrador |
 | [`GET /api/v1/admin/plugins/licenses/{pluginId}`](#get-admin-plugins-licenses-pluginid) | El archivo de licencia instalado para un plugin y el estado de licencia que notificó el plugin. | Administrador |
 | [`PUT /api/v1/admin/plugins/licenses/{pluginId}`](#put-admin-plugins-licenses-pluginid) | Instalar (o sustituir) el archivo de licencia de un plugin; el plugin vuelve a comprobar su licencia de inmediato. | Administrador |
 | [`DELETE /api/v1/admin/plugins/licenses/{pluginId}`](#delete-admin-plugins-licenses-pluginid) | Eliminar el archivo de licencia de un plugin (los datos del plugin se conservan). | Administrador |
@@ -3200,7 +3200,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/plugins/host-version/update` {#post-admin-plugins-host-version-update}
 
-Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébelas después).
+Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébalas después).
 
 consent debe ser true (el administrador aceptó las descargas). pluginIds limita la actualización (predeterminado: todos los plugins no probados con esta versión para los que la tienda ofrece una versión). Cada paquete se descarga mediante una sesión de descarga de la cuenta de ContextIndex Cloud vinculada, se comprueba con el catálogo firmado (tamaños y SHA-256) y se instala como una carga; la versión en ejecución sigue activa hasta que se aprueba la nueva. Cada plugin se informa por separado (updated, unchanged o failed con el motivo).
 
@@ -6024,7 +6024,7 @@ curl -X DELETE \
 
 Las entradas del almacén de datos de un plugin (solo metadatos: clave, tipo, tamaño, SHA-256, versión, ETag, etiquetas, fechas; nunca los valores), por páginas.
 
-Filtros: projectId (un proyecto), pluginWide=true (solo las entradas de todo el plugin), collection (colección), prefix (inicio de la clave), tag (etiqueta). limit 1-500 (predeterminado 100); pase next como after para la página siguiente. Las entradas caducadas no se listan.
+Filtros: projectId (un proyecto), pluginWide=true (solo las entradas de todo el plugin), collection (colección), prefix (inicio de la clave), tag (etiqueta). limit 1-500 (predeterminado 100); pasa next como after para la página siguiente. Las entradas caducadas no se listan.
 
 | | |
 |---|---|

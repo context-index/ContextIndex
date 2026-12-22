@@ -83,7 +83,7 @@ ContextIndex solo acepta complementos firmados por ContextIndex. Los complemento
 <span class="ci-ui" data-key="PluginApprovalSteps">Copia la carpeta del plugin en el directorio de plugins, revísala y elige Aprobar. La aprobación está vinculada al SHA-256 del
 ensamblado y de cada archivo de dependencia. Los plugins de analizador se activan de inmediato; los plugins con conectores de origen o proveedores de embeddings, tras un reinicio. Si un archivo cambia, el plugin no se carga hasta que se vuelva a aprobar.</span>
 
-<span class="ci-ui" data-key="PluginReindexGuidance">Los analizadores solo ven los archivos que incluye una carpeta: añada las extensiones de archivo del plugin (por ejemplo, .proto) a las
+<span class="ci-ui" data-key="PluginReindexGuidance">Los analizadores solo ven los archivos que incluye una carpeta: añade las extensiones de archivo del plugin (por ejemplo, .proto) a las
 carpetas. Los archivos existentes se vuelven a analizar en la siguiente ejecución de indexación (las ejecuciones incrementales detectan los analizadores modificados), así que vuelva a indexar los proyectos después de aprobar o revocar un plugin.</span>
 
 No se ejecuta código del plugin antes de la aprobación: ContextIndex lee el id, el nombre y la versión del plugin de los metadatos del ensamblado sin
@@ -475,7 +475,7 @@ en su lugar, pero solo por acuerdo con el editor: hacen falta la configuración 
 <span class="ci-ui" data-key="PluginSeatRequestExport">Descargar solicitud</span> (un archivo de solicitud de activación, `.ciseatreq`), <span class="ci-ui" data-key="PluginSeatImport">Importar certificado de
 puesto</span> (la respuesta, `.ciseat`, como máximo 16 KB), <span class="ci-ui" data-key="PluginSeatClaim">Activar aquí</span> (un puesto reservado, localmente) y
 <span class="ci-ui" data-key="PluginSeatAttachReceipt">Adjuntar recibo de liberación</span>; el aviso en rojo no se muestra. En caso contrario se rechazan
-(<span class="ci-msg">La activación sin conexión está desactivada en este servidor: active el puesto en línea …</span>,
+(<span class="ci-msg">La activación sin conexión está desactivada en este servidor: activa el puesto en línea …</span>,
 <span class="ci-msg">Los puestos reservados solo se pueden reclamar en línea: …</span>).
 
 **Trasladar un puesto a otro dispositivo**: libera el puesto en la instalación antigua (la liberación se comunica en línea) y después activa un

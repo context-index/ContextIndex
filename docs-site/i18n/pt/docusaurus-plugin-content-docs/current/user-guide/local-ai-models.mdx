@@ -318,8 +318,8 @@ Quando altera o dispositivo de um modelo carregado, a alteração aguarda um mom
 
 | Erro | Solução |
 |---|---|
-| <span class="ci-msg">A GPU '…' não é detetada neste servidor: escolha Automático, Apenas CPU ou uma GPU detetada.</span> | A GPU está ausente (controlador, dispositivo removido). Escolhe outro dispositivo. |
-| <span class="ci-msg">A GPU '…' não consegue executar modelos (…): escolha outro dispositivo.</span> | A GPU não é utilizável (consulta o motivo). |
+| <span class="ci-msg">A GPU '…' não é detetada neste servidor: escolhe Automático, Apenas CPU ou uma GPU detetada.</span> | A GPU está ausente (controlador, dispositivo removido). Escolhe outro dispositivo. |
+| <span class="ci-msg">A GPU '…' não consegue executar modelos (…): escolhe outro dispositivo.</span> | A GPU não é utilizável (consulta o motivo). |
 | <span class="ci-msg">O modelo '…' precisa de cerca de … com … conversa(s) paralela(s) e um contexto de … tokens, mas o orçamento de memória para modelos é de …. Reduz as suas conversas paralelas ou o comprimento do contexto.</span> | O modelo não cabe no orçamento de memória com as suas definições. |
 
 Se um dispositivo fixado não puder ser usado, o cartão mostra <span class="ci-ui">Fixado em …, a correr em …</span> (ou, antes de o modelo ser
@@ -432,7 +432,7 @@ responder. As respostas em curso param agora com uma mensagem a indicar que um a
 | <span class="ci-msg">O modelo '…' não pode ser carregado agora: estão carregados … modelos (o limite) e nenhum está inativo. Escolhe outro modelo ou tenta mais tarde.</span> | Foi atingido o *Máximo de modelos carregados*. | Aguarda, ejeta um modelo ou aumenta o limite. |
 | <span class="ci-ui" data-key="AiRtMakeRoomSuggest">Não havia espaço para este modelo. Com «Descarregar modelos inativos para dar lugar», os modelos inativos são descarregados automaticamente para ele.</span> | Um carregamento foi recusado por falta de espaço. | <span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Ativar</span> leva à definição. |
 | <span class="ci-msg">Não foi possível carregar o modelo '…': …</span> | O ficheiro está danificado, o formato não é suportado ou o llama.cpp falhou. | Verifica o modelo no catálogo (Verificar), transfere-o novamente ou consulta o registo do servidor. |
-| <span class="ci-msg">O modelo '…' está a gerar uma resposta; tente novamente quando terminar.</span> | <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span> enquanto responde. | Aguarda ou usa <span class="ci-ui" data-key="AiRtEjectWait">Ejetar quando terminar</span>. |
+| <span class="ci-msg">O modelo '…' está a gerar uma resposta; tenta novamente quando terminar.</span> | <span class="ci-ui" data-key="AiDevReloadNow">Recarregar</span> enquanto responde. | Aguarda ou usa <span class="ci-ui" data-key="AiRtEjectWait">Ejetar quando terminar</span>. |
 
 ## Definições de um modelo {#settings-of-one-model}
 
@@ -518,7 +518,7 @@ de auditoria.
 |---|---|
 | <span class="ci-ui" data-key="AiEventsNone">Não há eventos neste período.</span> | Escolhe um intervalo maior ou <span class="ci-ui" data-key="AiEventsAllKinds">Todos os eventos</span>. |
 | <span class="ci-msg" data-key="AiEventsLoadFailed">Não foi possível carregar os eventos.</span> | Tenta novamente; verifica o registo do servidor. |
-| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span>, <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span>, <span class="ci-msg">O intervalo pode ter no máximo … dias.</span>, <span class="ci-msg">Estes dados são mantidos durante … dias: escolha um início posterior.</span> | Corrige o intervalo personalizado. |
+| <span class="ci-msg" data-key="RangeErrorOrder">O fim tem de ser posterior ao início.</span>, <span class="ci-msg" data-key="RangeErrorFuture">O início não pode estar no futuro.</span>, <span class="ci-msg">O intervalo pode ter no máximo … dias.</span>, <span class="ci-msg">Estes dados são mantidos durante … dias: escolhe um início posterior.</span> | Corrige o intervalo personalizado. |
 
 Quando há mais eventos do que cabem numa página, os botões por baixo da lista permitem mudar de página.
 

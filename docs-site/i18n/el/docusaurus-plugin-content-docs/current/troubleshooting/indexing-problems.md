@@ -62,7 +62,7 @@ relations; 340 chunks embedded` (με `, … pending` όταν εξακολου�
 | *network (UNC) paths are only accepted under an explicitly allowed UNC root (ContextIndex:AllowedSourceRoots).* | `\\server\share\…` χωρίς αντίστοιχο ριζικό φάκελο. | Πρόσθεσε τον κοινόχρηστο φάκελο ως ριζικό φάκελο (`ContextIndex__AllowedSourceRoots__2=\\fileserver\docs`). |
 | *the folder is not on a local fixed drive and no source roots (ContextIndex:AllowedSourceRoots) are configured.* | Windows, τοπική λειτουργία: μονάδα δικτύου, οπτική μονάδα ή μονάδα άγνωστου τύπου. | Πρόσθεσε τη μονάδα δίσκου ή τον φάκελο ως ριζικό φάκελο ή αντίγραψε τις πηγές σε τοπική μονάδα δίσκου. |
 | *the remote host is not allowed (ContextIndex:Git:AllowedRemoteHosts).* | Ένα απομακρυσμένο κατοπτρικό αντίγραφο σε host που δεν περιλαμβάνεται στη λίστα. | Πρόσθεσε τον host στο `ContextIndex:Git:AllowedRemoteHosts`. |
-| *device paths (\\?\…, \\.\…) are not accepted. …* | Μια διαδρομή συσκευής των Windows. | Εισαγάγετε μια διαδρομή μονάδας δίσκου (`C:\…`) ή μια διαδρομή UNC. |
+| *device paths (\\?\…, \\.\…) are not accepted. …* | Μια διαδρομή συσκευής των Windows. | Εισάγαγε μια διαδρομή μονάδας δίσκου (`C:\…`) ή μια διαδρομή UNC. |
 | *the path cannot be resolved by the server: a symbolic link or junction in it is broken or not accessible. …* | Ένας κατεστραμμένος σύνδεσμος στη διαδρομή. | Διόρθωσε τον σύνδεσμο ή καταχώρισε απευθείας τον προορισμό του. |
 
 Οι ριζικοί φάκελοι διαβάζονται κατά την εκκίνηση: επανεκκίνησε μετά την αλλαγή τους. Η ενότητα **Διαχείριση → Διαγνωστικά → Πολιτική φακέλων πηγών** παραθέτει κάθε

@@ -217,7 +217,7 @@
   <data name="Delete_the_partial_file_88c5b39e" xml:space="preserve"><value>Kısmi dosyayı devam ettirmek için saklamak yerine sil.</value></data>
   <data name="Delivered_90611565" xml:space="preserve"><value>Teslim edildi</value></data>
   <data name="Delivery_id_50616c5d" xml:space="preserve"><value>Teslim kimliği.</value></data>
-  <data name="Delivery_log_newest_first_32c9a12e" xml:space="preserve"><value>Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId&gt; ile sayfalayın.</value></data>
+  <data name="Delivery_log_newest_first_32c9a12e" xml:space="preserve"><value>Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId&gt; ile sayfala.</value></data>
   <data name="Dependencies_default_12061d64" xml:space="preserve"><value>Bağımlılıklar (varsayılan)</value></data>
   <data name="Dependents_9aa3b726" xml:space="preserve"><value>Bağımlı olanlar</value></data>
   <data name="Dependents_default_f7a339d1" xml:space="preserve"><value>Bağımlı olanlar (varsayılan)</value></data>
@@ -718,7 +718,7 @@ sunucuda günlüğe kaydedilir ve genel bir **500** ile yanıtlanır.</value></d
   <data name="The_shared_tables_of_825ea36d" xml:space="preserve"><value>Yönetim veritabanının paylaşılan tabloları (uyumluluk modu; izin verilmiş olmalıdır).</value></data>
   <data name="Three_levels_8acf2152" xml:space="preserve"><value>Üç düzey</value></data>
   <data name="Three_web_instances_and_05ee5ac8" xml:space="preserve"><value>Üç web örneği ve iki CLI işi</value></data>
-  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).</value></data>
+  <data name="Time_window_ending_now_064b1ee5" xml:space="preserve"><value>Şu anda biten zaman aralığı (veya bunun yerine from ve to gönder).</value></data>
   <data name="Too_Many_Requests_3850dfdb" xml:space="preserve"><value>Çok Fazla İstek</value></data>
   <data name="Top_ten_2b9fa24f" xml:space="preserve"><value>İlk on</value></data>
   <data name="Trusted_root_certificate_files_7c54bcf5" xml:space="preserve"><value>Bir profilin başvurabileceği güvenilen kök sertifika dosyaları (veri dizinindeki certificates klasöründen).</value></data>
@@ -1474,7 +1474,7 @@ Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosya
   <data name="Only_the_calls_of_87642c8a" xml:space="preserve"><value>Yalnızca bu kanalın çağrıları.</value></data>
   <data name="Only_the_calls_of_9d6e03d3" xml:space="preserve"><value>Yalnızca bu türdeki istemcilerin çağrıları.</value></data>
   <data name="Only_the_calls_of_ddde1267" xml:space="preserve"><value>Yalnızca bu kullanıcının çağrıları (yerel kullanıcı kimliği).</value></data>
-  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönderin.</value></data>
+  <data name="Period_ending_today_UTC_62b36d6a" xml:space="preserve"><value>Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönder.</value></data>
   <data name="Raw_records_21d5c9b9" xml:space="preserve"><value>Ham kayıtlar</value></data>
   <data name="Searches_in_the_web_21f03fed" xml:space="preserve"><value>Web arayüzündeki aramalar</value></data>
   <data name="Since_the_installation_48858fcc" xml:space="preserve"><value>Kurulumdan bu yana</value></data>
@@ -1487,7 +1487,7 @@ Daha büyük dosyalar atlanır ve bildirilir (asla sessizce değil); ikili dosya
   <data name="The_web_UI_d9e04b55" xml:space="preserve"><value>Web arayüzü</value></data>
   <data name="What_to_export_2c90f7a7" xml:space="preserve"><value>Dışa aktarılacak veri.</value></data>
   <data name="Your_own_token_usage_8725c24a" xml:space="preserve"><value>Bir dönemdeki kendi token kullanımın: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.</value></data>
-  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to verin (yyyy-MM-dd, UTC günleri, ikisi de dahil). Filtreler: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (API anahtarı kimliği, OAuth istemci kimliği veya MCP istemci adı), channel (ui, api, mcp, chat). Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
+  <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to ver (yyyy-MM-dd, UTC günleri, ikisi de dahil). Filtreler: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (API anahtarı kimliği, OAuth istemci kimliği veya MCP istemci adı), channel (ui, api, mcp, chat). Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
   <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to ver (yyyy-MM-dd, UTC günleri, ikisi de dahil); projectId sonucu tek bir projeyle sınırlar. Yalnızca kendi çağrıların sayılır. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
   <data name="A_free_plugin_with_0bdd69e4" xml:space="preserve"><value>Ücretsiz eklenti koşulları olan ücretsiz bir eklenti: koşullar kabul edildi</value></data>
   <data name="A_plugin_that_is_6a703e85" xml:space="preserve"><value>Bu ContextIndex ile uyumlu olmayan bir eklenti (mağazadaki uyumluluğa bak) aynı nedenle reddedilir.</value></data>

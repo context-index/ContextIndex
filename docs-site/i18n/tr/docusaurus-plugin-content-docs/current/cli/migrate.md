@@ -35,7 +35,7 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 | Diğer CLI komutları | oluşturulur | reddedilir: `contextindex migrate` komutunu çalıştır | reddedilir |
 | `contextindex mcp` | reddedilir | reddedilir | reddedilir |
 
-Web uygulamasının kendi başına yükseltme yapmasına izin verilmeyen durumlarda `migrate` komutunu kullanın: varsayılan `Safe` ayarıyla
+Web uygulamasının kendi başına yükseltme yapmasına izin verilmeyen durumlarda `migrate` komutunu kullan: varsayılan `Safe` ayarıyla
 PostgreSQL kullanıldığında, `AutomaticUpgrade=Never` ayarına sahip kurulumlarda ve geçişin yeni web sunucuları başlamadan önce ayrı bir adım olarak bir kez çalıştırıldığı merkezi dağıtımlarda.
 
 ## migrate status {#migrate-status}

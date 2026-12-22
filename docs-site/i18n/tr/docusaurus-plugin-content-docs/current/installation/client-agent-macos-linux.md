@@ -23,7 +23,7 @@ kurulumu yönetici hakları gerektirir; aracın kendisi ise her zaman oturum aç
 
 ## macOS {#macos}
 
-Bir Intel Mac'te `contextindex-agent-<version>-osx-x64.pkg` paketini kullanın; diğer her şey aynıdır.
+Bir Intel Mac'te `contextindex-agent-<version>-osx-x64.pkg` paketini kullan; diğer her şey aynıdır.
 
 ```bash
 sudo installer -pkg contextindex-agent-<version>-osx-arm64.pkg -target /
@@ -46,7 +46,7 @@ contextindex-agent add ~/src/my-app
 **Paketin yanındaki ayarlar dosyası.** Paketle aynı klasörde `contextindex-agent.json` adlı bir dosya bulunduğunda kurulum, bu dosyanın
 ayarlarını makine yapılandırmasına alır. Dosya `agent.json` biçimini kullanır (bkz. [Ayarlar](#settings)); isteğe bağlı bir
 `enrollmentCode`, bilgisayarı kurulum sırasında ekranda oturum açmış olan kullanıcı için bağlar ve asla bir dosyaya yazılmaz. Bir kod
-yalnızca bir kez ve yalnızca oluşturulduğu hesap için çalışır; bu nedenle onu yalnızca tek bir bilgisayar için kullanın, birkaç kişiye
+yalnızca bir kez ve yalnızca oluşturulduğu hesap için çalışır; bu nedenle onu yalnızca tek bir bilgisayar için kullan, birkaç kişiye
 dağıttığın bir dosyaya asla koyma:
 
 ```json

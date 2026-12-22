@@ -99,7 +99,7 @@ veya kurulumu hizmetin veri dizinine taşı.
   `ProtectHome=read-only` ayarına rağmen bu klasörü yazılabilir tutar.
 - **macOS:** `sudo contextindex service install --user <you> --data "/Users/<you>/Library/Application Support/ContextIndex" --web …`;
   arka plan hizmeti bu durumda oturum açılmadan da senin hesabınla çalışır. Ya da oturumun açıkken senin hesabınla çalışan bir launch
-  aracısı kullanın ([aşağıda](#launch-agent)).
+  aracısı kullan ([aşağıda](#launch-agent)).
 
 **Taşıma:** etkileşimli barındırıcıyı durdur ve veri dizininin tamamını hizmetin veri dizinine kopyala. Linux:
 
@@ -127,7 +127,7 @@ sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/
 sudo -u _contextindex /opt/contextindex/current/cli/contextindex --data "/Library/Application Support/ContextIndex" info      # macOS
 ```
 
-Windows'ta anahtar halkası hizmet hesabına aittir; kayıtlı gizli bilgilerle ilgili tüm işlemler için web arayüzünü kullanın.
+Windows'ta anahtar halkası hizmet hesabına aittir; kayıtlı gizli bilgilerle ilgili tüm işlemler için web arayüzünü kullan.
 Bkz. [CLI başvurusu](../cli/index.md#the-data-directory).
 
 ## Windows hizmeti {#windows-service}

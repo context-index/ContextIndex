@@ -111,7 +111,7 @@ PostgreSQL yönetim veritabanının paylaşılan bilgi tablolarını) değiştir
 [PostgreSQL'de anahtar kelime araması](../administration/database#keyword-search-on-postgresql).
 
 - **PostgreSQL** için her zamanki onaylı yükseltme gerekir: [aşağıda](#postgresql-direct-installation-or-server) açıklandığı gibi yedekle, ardından `contextindex migrate --confirm-backup` komutunu çalıştır (veya
-  `AutomaticUpgrade=Always` ayarını kullanın). O zamana kadar web barındırıcısı eski
+  `AutomaticUpgrade=Always` ayarını kullan). O zamana kadar web barındırıcısı eski
   veritabanlarını reddeder ve önceki sürüm çalışmaya devam eder.
 - Bu adım yalnızca **iki sütun ekler**; bu nedenle hızlıdır ve uzun süreli kilit almaz. Ardından sunucu, mevcut parçaları arka planda,
   işlem başına 1.000 parça olacak şekilde doldurur ve yeni dizini eşzamanlı olarak oluşturur. Arama tüm bu süreç boyunca çalışır: anahtar kelime araması,
@@ -408,7 +408,7 @@ proje veritabanı için de aynı şekilde), gerekirse `keys/` dizinini ve `datab
 | <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Yerel MCP sunucusu | MCP sunucusu, web barındırıcısından farklı bir veri dizini kullanıyordur (MCP yapılandırmasında `ContextIndex__DataDirectory` ayarını yap) veya ContextIndex hiç başlatılmamıştır. |
 | <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | `AutomaticUpgrade=Never` ayarına sahip web barındırıcısı | `contextindex migrate` komutunu çalıştır. |
 | <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Eski bir sürümün tüm süreçleri | Daha yeni sürümü kullan veya [geri al](#rollback). |
-| <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Tüm süreçler | Bağlantı, başka bir uygulamanın veritabanına yönlendirilmiştir. Boş bir veritabanı kullanın. |
+| <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Tüm süreçler | Bağlantı, başka bir uygulamanın veritabanına yönlendirilmiştir. Boş bir veritabanı kullan. |
 | `error: project '…' (…): …` ve `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Adı belirtilen proje veritabanlarında işlem başarısız olmuştur (erişilemiyor, daha yeni, geçersiz): her birinin mesajına bak. |
 
 ## Çalışma zamanı değişikliğinin sürüm notları {#release-notes-of-the-runtime-change}

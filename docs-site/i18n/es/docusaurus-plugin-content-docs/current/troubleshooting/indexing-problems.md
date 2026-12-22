@@ -206,7 +206,7 @@ Si una carpeta de un proyecto en modo de supervisión no se puede supervisar o s
 anteriores solo lo escribían en el registro y los cambios dejaban de indexarse sin aviso):
 
 - La **página del proyecto** muestra la advertencia <span class="ci-ui" data-key="WatchProblemTitle">Los cambios no se supervisan.</span> con el motivo, por ejemplo,
-  <span class="ci-msg">La carpeta '…' no se puede supervisar: se ha alcanzado el límite de supervisiones de archivos del sistema operativo (Linux: aumente
+  <span class="ci-msg">La carpeta '…' no se puede supervisar: se ha alcanzado el límite de supervisiones de archivos del sistema operativo (Linux: aumenta
   fs.inotify.max_user_watches y fs.inotify.max_user_instances). Hasta que se supervise, los cambios se indexan con ejecuciones manuales.</span>, o
   <span class="ci-msg">La carpeta '…' no se puede supervisar: …</span> y <span class="ci-msg">Se detuvo la supervisión de cambios
   de la carpeta '…': …</span> con el error del sistema operativo.

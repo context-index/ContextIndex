@@ -208,8 +208,8 @@ docker compose -f compose.release.yaml logs contextindex        # the one-time s
 
 **http://127.0.0.1:5184** adresini aç. İstekler kapsayıcıya Docker'ın port eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
 ilk çalıştırma kurulumu, her ilk çalıştırma kurulumunda olduğu gibi kurulum token'ını ister. Token'ı çerçeveli başlık alanından veya
-`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)` günlük satırından kopyalayın. Token 30 dakika geçerlidir;
-yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullanın veya
+`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)` günlük satırından kopyala. Token 30 dakika geçerlidir;
+yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullan veya
 `docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` komutunu çalıştır (önceki token artık çalışmaz).
 [Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bak.
 
@@ -287,7 +287,7 @@ docker compose $F logs contextindex          # the setup token
 
 ContextIndex, PostgreSQL sağlıklı duruma gelene kadar bekler. İlk çalıştırma kurulumu, veritabanı adımını salt okunur olarak gösterir:
 <span class="ci-msg">Veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri): PostgreSQL + pgvector.</span>
-([İlk çalıştırma kurulumu](../getting-started/first-run-setup#when-the-database-is-set-by-configuration) bölümüne bakın).
+([İlk çalıştırma kurulumu](../getting-started/first-run-setup#when-the-database-is-set-by-configuration) bölümüne bak).
 
 ### Başlatma betiğinin oluşturdukları {#what-the-init-script-creates}
 
@@ -348,7 +348,7 @@ docker compose logs contextindex                                          # the 
 ```
 
 `compose.yaml` dosyası, `docker/Dockerfile` dosyasını derleyerek `contextindex:local` görüntüsünü oluşturur ve `127.0.0.1:5184` adresinde yayımlar.
-Güvenlik sıkılaştırma seçenekleri ve ayrı bir model birimi yoktur; geliştirme ve testler için kullanın.
+Güvenlik sıkılaştırma seçenekleri ve ayrı bir model birimi yoktur; geliştirme ve testler için kullan.
 
 ## Kaynaklar ve Git {#sources-and-git}
 
@@ -390,7 +390,7 @@ Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun 
 - **Sürüm yükseltme:** `CONTEXTINDEX_VERSION` değerini yeni sürüme ayarla, `pull` ve `up -d` komutlarını çalıştır. SQLite başlangıçta yedeklenir ve sürümü yükseltilir;
   PostgreSQL için önce `pg_dump` ve `contextindex migrate --confirm-backup` gerekir. [Yükseltme](./upgrading#docker) bölümüne bak.
 - **Yedekleme:** `docker compose -f compose.release.yaml exec contextindex contextindex backup` komutu, doğrulanmış bir yedeği
-  `/data/backups` dizinine yazar; `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups` komutuyla dışarı kopyalayın.
+  `/data/backups` dizinine yazar; `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups` komutuyla dışarı kopyala.
   [Yedekleme ve geri yükleme](./backup-and-restore#docker) bölümüne bak.
 - **Yönetim → Güncellemeler** yeni sürümleri gösterir ancak kapsayıcı içinde bunları indiremez (kapsayıcıyı algılar); güncellemeyi
   her zaman yukarıdaki komutlarla sen yaparsın. ContextIndex'in Docker soketine erişimi yoktur.
@@ -401,7 +401,7 @@ Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun 
 |---|---|---|
 | `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` veya `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | `.env` dosyasında değişken eksik. | Değişkeni ekle; dosya Compose dosyalarının yanında olmalıdır (veya `--env-file` kullan). |
 | <span class="ci-msg" data-key="SetupTokenInvalid">Kurulum token'ı geçersiz.</span> | Token daha yenisiyle değiştirilmiş veya yanlış girilmiş. | En yeni token'ı günlükten kopyala veya yeni bir token oluştur: `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg" data-key="SetupTokenExpired">Kurulum token'ının süresi doldu. Yenisini isteyip gir.</span> | Token 30 dakikadan eski. | Kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullanın ve token'ı günlükten kopyalayın. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Kurulum token'ının süresi doldu. Yenisini isteyip gir.</span> | Token 30 dakikadan eski. | Kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullan ve token'ı günlükten kopyala. |
 | Kurulumdaki bağlantı testi, ana bilgisayar olarak `localhost` veya `127.0.0.1` girildiğinde başarısız oluyor | Kapsayıcının içinde `localhost`, PostgreSQL değil, ContextIndex kapsayıcısının kendisidir. | PostgreSQL aynı Compose projesindeyse hizmet adını, `postgres`, gir. PostgreSQL ana makinedeyse `host.docker.internal` gir; Linux'ta ayrıca `contextindex` hizmetine `extra_hosts: ["host.docker.internal:host-gateway"]` ekle (`docker run`: `--add-host=host.docker.internal:host-gateway`). ContextIndex doğrudan makineye kuruluysa (msi, pkg, deb, rpm, arşiv): `localhost` doğrudur. [İlk çalıştırma kurulumu → Hangi ana bilgisayar?](../getting-started/first-run-setup#which-host-docker-and-localhost) bölümüne bak. |
 | `postgres` günlüğünde `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` | İki parola aynı. | İki farklı parola seç, birimi kaldır (`docker volume rm <project>_contextindex-postgres`, yalnızca yeni ve boşsa) ve yeniden başlat. |
 | ContextIndex sürekli `postgres` hizmetini bekliyor | Başlatma betiği başarısız olduğu için sağlık kontrolü hiçbir zaman başarılı olmuyor. | `docker compose $F logs postgres` komutunu çalıştır; değişkenleri düzelt; başarısız bir başlatma işlemi eksik bir birim bırakır, bu birimi kaldır. |

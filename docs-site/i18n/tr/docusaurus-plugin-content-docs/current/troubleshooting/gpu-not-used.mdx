@@ -96,8 +96,8 @@ CUDA, ROCm veya SDK gerekmez: Vulkan, GPU sürücüsüyle birlikte gelir.
 |---|---|---|
 | <span class="ci-msg" data-key="AiGpuReason_off">GPU hızlandırma ayarlarda kapalı.</span> | <span class="ci-ui" data-key="AccelerationTitle">GPU hızlandırma</span>, <span class="ci-ui" data-key="AiGpuModeOff">Kapalı (yalnızca CPU)</span> olarak ayarlanmıştır. | Yapay zekâ → Yerel yapay zekâ modelleri → Ayarlar altında <span class="ci-ui" data-key="AiGpuModeAuto">Otomatik (fayda sağlıyorsa GPU, değilse CPU)</span> olarak ayarla. |
 | <span class="ci-msg" data-key="AiGpuReason_pinned_cpu">Modelin ayarlarında CPU'ya sabitlendi.</span> | Modelin <span class="ci-ui" data-key="AiGpuDeviceLabel">Cihaz</span> ayarı <span class="ci-ui" data-key="AiPlCpuOnly">Yalnızca CPU</span> olarak belirlenmiştir. | Model kartında <span class="ci-ui" data-key="EmbHwOptionAuto">Otomatik</span> veya bir GPU seç. |
-| <span class="ci-msg">Bu platformun GPU arka ucu yok: …</span> | Linux musl, Linux ARM64, Windows ARM64, macOS Intel. | Beklenen durumdur ([yukarıya bakın](#is-gpu-acceleration-available-on-this-system)). |
-| <span class="ci-msg" data-key="AiGpuReason_no_loader">Vulkan sürücüsü bulunamadı: GPU sürücüsünü kur veya güncelle (Vulkan'ı içerir).</span> | `vulkan-1.dll` (Windows) veya `libvulkan.so.1` (Linux) bulunamamıştır. | [Sürücüyü kurun](#install-or-update-the-driver), ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> seçeneğini kullanın. |
+| <span class="ci-msg">Bu platformun GPU arka ucu yok: …</span> | Linux musl, Linux ARM64, Windows ARM64, macOS Intel. | Beklenen durumdur ([yukarıya bak](#is-gpu-acceleration-available-on-this-system)). |
+| <span class="ci-msg" data-key="AiGpuReason_no_loader">Vulkan sürücüsü bulunamadı: GPU sürücüsünü kur veya güncelle (Vulkan'ı içerir).</span> | `vulkan-1.dll` (Windows) veya `libvulkan.so.1` (Linux) bulunamamıştır. | [Sürücüyü kur](#install-or-update-the-driver), ardından <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> seçeneğini kullan. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_failed">Vulkan sürücüsü başlatılamadı (sürücü sorunu, uzak masaüstü oturumu veya GPU erişimi olmayan bir hizmet hesabı).</span> | Vulkan yükleyicisi vardır, ancak Vulkan örneği oluşturulamamıştır. | [Uzak oturumlar, hizmetler ve kapsayıcılar](#remote-sessions-services-and-containers) bölümüne bak; sürücüyü güncelle; <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> seçeneğini kullan. |
 | <span class="ci-msg" data-key="AiGpuReason_probe_timeout">Vulkan sürücüsü zamanında yanıt vermedi.</span> | Sürücü 10 saniye içinde yanıt vermemiştir. | Sürücüyü güncelle; sürücü güncellemesinden sonra makineyi yeniden başlat; <span class="ci-ui" data-key="AiGpuRetry">GPU'yu yeniden dene</span> seçeneğini kullan. |
 | <span class="ci-msg" data-key="AiGpuReason_no_device">llama.cpp'nin kullanabileceği GPU yok (hiç yok, yazılım işleyici veya Vulkan 1.2'den eski).</span> | Vulkan hiçbir cihaz listelemiyordur, yalnızca bir yazılım işleyici (llvmpipe, SwiftShader) veya yalnızca Vulkan 1.2'den eski GPU'lar (örneğin eski Intel HD Graphics) listeliyordur. | Vulkan 1.2 destekleyen bir GPU gereklidir. Linux'ta yalnızca Mesa'nın yazılım işleyicisinin değil, gerçek sürücünün de kurulu olduğundan emin ol (`vulkaninfo --summary`). |
@@ -219,7 +219,7 @@ belleği çok daha yavaş olan paylaşılan sistem belleğine taşabilir.
 
 ## Yardım istemeden önce bilgi toplama {#collect-information-before-asking-for-help}
 
-- Paneldeki neden ve teknik ayrıntısı (nedenin altındaki küçük metni kopyalayın).
+- Paneldeki neden ve teknik ayrıntısı (nedenin altındaki küçük metni kopyala).
 - Vulkan sürümleriyle birlikte <span class="ci-ui" data-key="EmbHwGpus">Algılanan GPU'lar</span> listesi.
 - `vulkaninfo --summary` çıktısı.
 - Modelin yüklenmesi sırasındaki sunucu günlüğü: yerel çalışma zamanını (`llama.cpp Vulkan` veya `llama.cpp CPU (AVX512)`) ve her geri dönüşü belirtir.

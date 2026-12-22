@@ -278,7 +278,7 @@ uygulamalar kendilerini kaydedebiliyorsa (veya `--client-id` verilirse) OAuth, a
 yöneticiler şu yönlendirme URI'lerini girer: `http://localhost/callback`, `http://127.0.0.1/`,
 `https://vscode.dev/redirect` ve `http://localhost:8787/callback`.
 
-`logout` bu dosyalara dokunmaz; `tools remove` kullanın.
+`logout` bu dosyalara dokunmaz; `tools remove` kullan.
 
 ## Bir klasörü veya bilgisayarı kaldırma {#remove}
 
@@ -333,7 +333,7 @@ eşitlenemedi), `2` hatalı kullanım veya reddedildi, `3` sunucuya ulaşılamad
 
 | Mesaj veya belirti | Yapılacaklar |
 |---|---|
-| *Araç yalnızca HTTPS ile bağlanır* | Sunucunun `https://` adresini kullanın. Şifresiz HTTP yalnızca aynı bilgisayardaki bir sunucu için çalışır. |
+| *Araç yalnızca HTTPS ile bağlanır* | Sunucunun `https://` adresini kullan. Şifresiz HTTP yalnızca aynı bilgisayardaki bir sunucu için çalışır. |
 | *Kayıt kodu geçersiz, süresi dolmuş veya zaten kullanılmış* | Panoda yeni bir kod oluştur; bir kod yalnızca bir kez ve yalnızca senin hesabın için çalışır. |
 | *zaten 5 bağlı cihaz var* | Artık kullanmadığın bir cihazı <span class="ci-ui" data-key="AgentDevicesTitle">Cihazlarım</span> altında iptal et, ardından yeniden kaydol. |
 | *İstemci aracı kapalı* veya hemen `4` çıkış kodu | Yönetici istemci aracını kapatmıştır veya hesabına izin vermemektedir. Yöneticine başvur. |

@@ -35,7 +35,7 @@ birkaç konuda bilinçli karar vermen gerekir. Bu sayfa kontrol listesini sunar;
 - Yalnızca **HTTPS** üzerinden hizmet ver. TLS bağlantısını bir ters proxy'de (nginx, Traefik, IIS, bulut yük dengeleyicisi) sonlandır veya Kestrel'e bir sertifika ver
   (`Kestrel:Certificates:Default:Path`).
 - Bir proxy arkasında çalıştırırken proxy'yi `ContextIndex__TrustedProxies__0` veya `ContextIndex__TrustedNetworks__0` (CIDR) ayarında belirt.
-  `ContextIndex__AllowInsecureHttp=true` ayarını **yalnızca** proxy, özel bir ağda ContextIndex ile şifrelenmemiş HTTP üzerinden iletişim kuruyorsa kullanın.
+  `ContextIndex__AllowInsecureHttp=true` ayarını **yalnızca** proxy, özel bir ağda ContextIndex ile şifrelenmemiş HTTP üzerinden iletişim kuruyorsa kullan.
 - `ContextIndex__PublicBaseUrl` ayarını dışarıdan erişilen adrese ayarla. Bu, OAuth issuer değerini ve MCP kaynağını sabitler; bu ayar yoksa bu değerler
   isteğin `Host` üst bilgisinden alınır.
 - Diğer ana bilgisayar adlarına yönelik isteklerin reddedilmesi için `AllowedHosts` ayarına sunucunun adlarını (örneğin `contextindex.example.org`) gir.
@@ -65,7 +65,7 @@ birkaç konuda bilinçli karar vermen gerekir. Bu sayfa kontrol listesini sunar;
 ### Kaynaklar {#sources}
 
 - `ContextIndex:AllowedSourceRoots` ayarını yapılandır: Merkezi modda kökler ayarlanana kadar hiçbir kaynak klasör kabul edilmez. Kullanıcıların
-  ana dizinleri yerine klonlar için ayrılmış klasörler kullanın.
+  ana dizinleri yerine klonlar için ayrılmış klasörler kullan.
 - Uzak yansılar için `ContextIndex:Git:AllowedRemoteHosts` ayarıyla ana bilgisayarları kısıtla ve
   `ContextIndex:Git:SshCommand` (`ssh -i /keys/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes`) üzerinden bir dağıtım anahtarı kullan; hiçbir zaman kişisel anahtar kullanma.
 - `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` ayarını kullanmak yerine ContextIndex'i depoların sahibi olan hesapla çalıştır.
@@ -76,10 +76,10 @@ birkaç konuda bilinçli karar vermen gerekir. Bu sayfa kontrol listesini sunar;
 ### Veritabanları {#databases}
 
 - Ekip sunucusu için PostgreSQL kullan ve ContextIndex'e süper kullanıcı yerine kendine ait bir rol ver.
-- Proje veritabanları için `CREATEDB` yetkisine sahip bir hazırlık rolü (süper kullanıcı olmayan) ve bu yetkiye sahip olmayan ayrı bir **çalışma zamanı rolü** kullanın
+- Proje veritabanları için `CREATEDB` yetkisine sahip bir hazırlık rolü (süper kullanıcı olmayan) ve bu yetkiye sahip olmayan ayrı bir **çalışma zamanı rolü** kullan
   ([Veritabanı bağlantıları](./database-connections)). ContextIndex, proje veritabanlarını yalnızca çalışma zamanı rolüyle okur ve yazar.
 - Veritabanı sunucusuna bağlantıyı şifrele: <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> için *Zorunlu*,
-  <span class="ci-ui" data-key="CertificateValidation">Sertifika doğrulama</span> için *Sertifika yetkilisi ve ana bilgisayar adı* seçeneğini kullanın ve sunucunun kök sertifikası
+  <span class="ci-ui" data-key="CertificateValidation">Sertifika doğrulama</span> için *Sertifika yetkilisi ve ana bilgisayar adı* seçeneğini kullan ve sunucunun kök sertifikası
   sistemin güven deposunda bulunmuyorsa sertifikayı `<data>/certificates` dizinine yerleştir.
 - Bağlantı dizesini bir ortam değişkeninde veya gizli bilgi deposunda tut; hiçbir zaman sürüm kontrolü altındaki `appsettings.json` dosyasında tutma.
 - `ContextIndex:Database:Migrations:AutomaticUpgrade` ayarını `Safe` değerinde tut; böylece PostgreSQL şeması yalnızca bir yedeklemeyi
@@ -100,7 +100,7 @@ birkaç konuda bilinçli karar vermen gerekir. Bu sayfa kontrol listesini sunar;
   istatistikleri kapalı ([Anonim kullanım istatistikleri](./usage-statistics) veya `ContextIndex:UsageStatistics:Endpoint` ayarı boş bir
   değere ayarlanmış) ve `ContextIndex:Models:DownloadBaseUrl` ile `ContextIndex:Chat:DownloadBaseUrl` dahili bir yansıyı işaret ediyor olmalıdır.
 - Model indirmelerini güvendiğin ana bilgisayarlarla sınırlandır (`ContextIndex:Chat:AllowedDownloadHosts`).
-- Webhook'lar için HTTPS uç noktaları, SMTP için TLS kullanın ([Bildirimler](./notifications)).
+- Webhook'lar için HTTPS uç noktaları, SMTP için TLS kullan ([Bildirimler](./notifications)).
 - Yerel embedding modellerini çalıştıran ONNX Runtime, resmî derlemelerinde varsayılan olarak Microsoft için kullanım verileri toplar. ContextIndex bunu Linux ve macOS'ta ve CPU çalışma zamanlı Windows derlemelerinde ONNX Runtime başlamadan önce kapatır. Varsayılan Windows derlemesinde (DirectML) böyle bir anahtar yoktur: başlangıç olayı (çalışma zamanı sürümü, CPU, bellek) hâlâ Windows olay izlemeye yazılır; sonraki olaylar kapalıdır.
 
 ### Eklentiler {#plugins}

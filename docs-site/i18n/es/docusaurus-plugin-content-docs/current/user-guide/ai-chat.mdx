@@ -359,7 +359,7 @@ Debajo de las mediciones, <span class="ci-ui">… observaciones</span> despliega
 |---|---|
 | <span class="ci-msg" data-key="Svc_ChatContextTooSmall">La ventana de contexto del modelo es demasiado pequeña para todos los pasajes recuperados; se han omitido los de menor clasificación.</span> | La pregunta, las fuentes y el historial no cabían en el contexto del modelo; consulta [contexto demasiado pequeño](#problems). |
 | <span class="ci-msg" data-key="Svc_ChatAnswerTruncated">La respuesta alcanzó la longitud máxima y puede estar cortada; pide que continúe o aumenta la longitud de respuesta en las opciones del chat.</span> | Aumenta *Longitud máxima de respuesta* en las [opciones](#options). |
-| <span class="ci-msg" data-key="Svc_ChatNoCitationsWarning">La respuesta no cita ninguna de las fuentes recuperadas; compruébela con las evidencias antes de confiar en ella.</span> | Los modelos pequeños a veces olvidan incluir citas. |
+| <span class="ci-msg" data-key="Svc_ChatNoCitationsWarning">La respuesta no cita ninguna de las fuentes recuperadas; compruébala con las evidencias antes de confiar en ella.</span> | Los modelos pequeños a veces olvidan incluir citas. |
 | <span class="ci-msg">La respuesta menciona archivos que no forman parte de las evidencias recuperadas: ….</span> | El modelo ha mencionado archivos que no se le habían proporcionado. |
 | <span class="ci-msg" data-key="Svc_ChatNoProjectEvidence">No se encontró nada relevante en los proyectos seleccionados; la respuesta se basa en el conocimiento general del modelo.</span> | También se muestra debajo de la respuesta: <span class="ci-ui" data-key="ChatNoProjectEvidenceNote">No se encontró nada relevante en los proyectos seleccionados: esta respuesta procede del conocimiento general del modelo.</span> |
 | <span class="ci-msg" data-key="Svc_ChatMemoryShortened">Las notas de memoria no cabían en el presupuesto de memoria y se han acortado para esta respuesta.</span> | Acorta la [memoria](#memory). |
@@ -371,8 +371,8 @@ Cuando una respuesta cita identificadores que no figuraban entre sus fuentes: <s
 
 ### Datos del proyecto {#project-data}
 
-Para preguntas sobre datos concretos de tus proyectos (*¿cuántas clases hay en eShop?*, *enumere las tablas de PetClinic*, *¿dónde está OrderService.cs?*,
-*muestre docs/setup.md*), ContextIndex consulta los datos con **herramientas de solo lectura** antes de que el modelo responda, con todos los modelos. Los modelos que pueden
+Para preguntas sobre datos concretos de tus proyectos (*¿cuántas clases hay en eShop?*, *enumera las tablas de PetClinic*, *¿dónde está OrderService.cs?*,
+*muestra docs/setup.md*), ContextIndex consulta los datos con **herramientas de solo lectura** antes de que el modelo responda, con todos los modelos. Los modelos que pueden
 llamar a herramientas (<span class="ci-ui" data-key="ModelPickerTools">Puede usar los datos del proyecto</span>) también pueden solicitarlas. Encima de la respuesta, una línea por consulta indica qué se ha hecho, por
 ejemplo, <span class="ci-ui">Se consultaron las estadísticas de …</span>, <span class="ci-ui">Se listaron tus proyectos (…)</span>, <span class="ci-ui">Se consultaron … en …</span>, <span class="ci-ui">Se buscaron archivos «…» en …</span>, <span class="ci-ui">Se leyó … en …</span>, <span class="ci-ui">Se consultó la estructura de …</span> o <span class="ci-ui" data-key="ChatToolReleaseNotes">Se consultaron las notas de la versión</span>; <span class="ci-ui">· con errores</span> cuando falla. Haz clic para ver
 los datos exactos. Las preguntas sobre el propio ContextIndex utilizan [su documentación](#documentation); las preguntas sobre las novedades utilizan las notas de la versión instalada.
@@ -524,7 +524,7 @@ conversación también aparece aquí.
 Límites: una respuesta por conversación a la vez (<span class="ci-msg" data-key="Svc_ChatGenerationRunning">Ya se está generando una respuesta en esta conversación.</span>) y,
 de forma predeterminada, tres respuestas por usuario a la vez (<span class="ci-msg">Ya tienes … respuesta(s) escribiéndose. Espera a que termine una o detén una y vuelve a preguntar.</span>). Si el servidor se reinicia mientras se escribe una respuesta, se conserva lo escrito hasta ese momento y la respuesta se marca como
 <span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span>: <span class="ci-msg" data-key="Svc_ChatAnswerInterrupted">El servidor se reinició mientras se escribía esta respuesta. Se conserva la parte escrita hasta
-entonces; regenere la respuesta para obtener una completa.</span>
+entonces; regenera la respuesta para obtener una completa.</span>
 
 ### Espera de un espacio {#waiting-for-a-slot}
 
@@ -684,9 +684,9 @@ Cuando un modelo no puede responder, la respuesta fallida muestra el motivo y, d
 | <span class="ci-msg">No se pudo cargar el modelo '…': …</span> (<span class="ci-ui" data-key="ChatIssueLoadFailedTitle">No se pudo cargar el modelo</span>) | Se produjo un fallo en el archivo del modelo, la memoria o la GPU. | Cambia de modelo; los administradores pueden ver los detalles en los [eventos del modelo](./local-ai-models#model-events). |
 | <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Inténtalo de nuevo en un momento.</span> | La **cola está llena**: de forma predeterminada, pueden esperar 8 preguntas por modelo. | Vuelve a intentarlo en breve o elige un modelo libre. |
 | <span class="ci-msg">La respuesta tardó más de … segundos y se detuvo.</span> | El límite de tiempo de una respuesta (300 segundos de forma predeterminada). | Formula una pregunta más concreta, reduce la longitud de la respuesta o utiliza un modelo más rápido. |
-| <span class="ci-msg">Un administrador descargó de memoria el modelo '…' durante esta respuesta.</span> | El modelo se descargó de memoria. | Regenere la respuesta. |
+| <span class="ci-msg">Un administrador descargó de memoria el modelo '…' durante esta respuesta.</span> | El modelo se descargó de memoria. | Regenera la respuesta. |
 | <span class="ci-msg" data-key="Svc_ChatContextTooSmall">La ventana de contexto del modelo es demasiado pequeña para todos los pasajes recuperados; se han omitido los de menor clasificación.</span> | **Contexto demasiado largo**: la pregunta, el historial y las fuentes no caben en la ventana de contexto (8192 tokens de forma predeterminada). Primero se descartan los turnos anteriores y después los pasajes de menor clasificación. | Reduce *Pasajes de evidencia*, *Presupuesto de evidencias* o *Turnos anteriores*, inicia una conversación nueva o pide al administrador un contexto más largo. |
-| <span class="ci-msg">La respuesta alcanzó la longitud máxima y puede estar incompleta; …</span> | La respuesta alcanzó el límite de longitud. | Pide «continúe» o aumenta la longitud de la respuesta. |
+| <span class="ci-msg">La respuesta alcanzó la longitud máxima y puede estar incompleta; …</span> | La respuesta alcanzó el límite de longitud. | Pide «continúa» o aumenta la longitud de la respuesta. |
 | <span class="ci-msg" data-key="Svc_ChatQuestionLength">La pregunta debe contener entre 1 y 4000 caracteres.</span> | | Acorta la pregunta. |
 | <span class="ci-msg">La búsqueda en los proyectos ha fallado: …</span> | Una base de datos de proyecto no respondió. | Consulta la [base de datos de conocimiento](./projects#knowledge-database) del proyecto. |
 | <span class="ci-msg">La búsqueda web ha fallado: …</span>, <span class="ci-msg" data-key="Svc_ChatNoWebResults">La búsqueda web no ha devuelto resultados utilizables.</span> | La instancia de SearXNG no respondió o no encontró nada. | Vuelve a intentarlo; los administradores pueden probar la instancia en la configuración del chat. |

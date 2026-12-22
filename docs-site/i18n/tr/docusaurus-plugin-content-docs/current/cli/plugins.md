@@ -94,7 +94,7 @@ Tümünde çıkış kodu `2` olur; reddedilen paket denetim günlüğüne kayded
 | Mesaj | Neden ve çözüm |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Dosya yolu yanlıştır. |
-| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Paket değiştirilmiş veya hasar görmüştür. Yayıncıdan yeniden edinin. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Paket değiştirilmiş veya hasar görmüştür. Yayıncıdan yeniden al. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Eklenti, başka bir eklenti API'si veya ContextIndex sürümü gerektirir. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Dosya bozuk veya çok büyüktür. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | Paket, bildirim dosyasıyla eşleşmemektedir. |

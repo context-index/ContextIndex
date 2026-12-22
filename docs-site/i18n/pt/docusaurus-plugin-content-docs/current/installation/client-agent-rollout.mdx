@@ -139,7 +139,7 @@ utilizares o modelo administrativo, importa `ContextIndexAgent.admx` com o respe
 - **Instalação de software** (Configuração do Computador → Políticas → Definições de Software): atribui o pacote aos computadores; é
   instalado por computador no arranque seguinte. A Política de Grupo não consegue passar propriedades na linha de comandos: coloca as
   definições num `contextindex-agent.json` junto do pacote na partilha, ou cria uma transformação (`.mst`, por exemplo com o Orca) que
-  defina `SERVER_URL` e adiciona-a no separador *Modificações*.
+  define `SERVER_URL` e adiciona-a no separador *Modificações*.
 - **Modelo administrativo**: copia `ContextIndexAgent.admx` para a pasta `PolicyDefinitions` do arquivo central (ou para
   `%SystemRoot%\PolicyDefinitions`) e cada pasta de idioma com o respetivo `.adml` para `PolicyDefinitions\<language>`. As políticas
   aparecem em Configuração do Computador → Modelos Administrativos → ContextIndex → Agente cliente.

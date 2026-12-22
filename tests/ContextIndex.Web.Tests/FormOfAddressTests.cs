@@ -45,6 +45,8 @@ public sealed partial class FormOfAddressTests
         "Describa", "Eleve", "Enumere", "Escanee", "Excluya", "Exija", "Expanda", "Explore", "Extraiga", "Filtre", "Formule",
         "Implemente", "Incluya", "Libere", "Muestre", "Notifique", "Obtenga", "Ofrezca", "Omita", "Ordene", "Pase", "Permita",
         "Planifique", "Pregunte", "Proporcione", "Reduzca", "Rellene", "Resuelva", "Responda", "Restaure", "Revoque", "Suba", "Suelte",
+        "Acote", "Administre", "Cifre", "Compile", "Compre", "Convierta", "Fusione", "Incremente", "Intente", "Invite", "Limite", "Lleve",
+        "Modifique", "Pagine", "Publique", "Regenere", "Restrinja", "Sitúe", "Vacíe", "Vea", "Vincule",
     ];
 
     /// <summary>Spanish formal imperatives with a pronoun attached (tú: Inténtalo, Ábrelo, Déjalo, Úsalo).</summary>
@@ -56,6 +58,8 @@ public sealed partial class FormOfAddressTests
         "Solicítelo", "Añádala", "Añádalo", "Inícielo", "Pídaselo", "Pídale", "Dígale", "Habilítelo", "Habilítela", "Conviértalo",
         "Edítela", "Edítelo", "Trasládelo", "Actualícela", "Actualícelo", "Péguelo", "Introdúzcalo", "Apruébelo", "Establézcalo",
         "Auméntelo", "Léala", "Léalo", "Corríjala", "Corríjalo", "Elimínelo", "Elimínela", "Cópielo", "Selecciónelo", "Ejecútelos",
+        "Trasládelos", "Compruébela", "Descárguelos", "Créela", "Guárdelos", "Aplíquelos", "Revíselas", "Confírmelas", "Desactívelo",
+        "Hágala", "Apruébelas", "Modifíquela", "Léalas",
     ];
 
     /// <summary>European Portuguese formal imperatives (the third person); the tu form: Seleciona, Clica, Introduz, Escolhe, Abre.</summary>
@@ -124,7 +128,7 @@ public sealed partial class FormOfAddressTests
         "sayın", "sınırlandırın", "doldurun", "keşfedin", "bulundurun", "iletin", "gruplandırın", "paylaşın", "çağırın", "kılın",
         "gevşetin", "önerin", "çekin", "çevirin", "değerlendirin", "anlatın", "gömün", "kaydolun", "birleştirin", "reddedin", "yazdırın",
         "uzatın", "atın", "uzaklaştırın", "küçültün", "sürdürün", "gidin", "ayırın", "çizin", "dönüştürün", "sığdırın", "barındırın",
-        "dönün", "uyun", "yakınlaştırın", "eşleştirin", "türetin", "danışın", "döndürün",
+        "dönün", "uyun", "yakınlaştırın", "eşleştirin", "türetin", "danışın", "döndürün", "kullanın", "edinin", "öğrenin", "bağlanın",
     ];
 
     /// <summary>A Turkish word in lower case and with a capital first letter (İ for i, I for ı), without culture-dependent case folding.</summary>
@@ -151,6 +155,10 @@ public sealed partial class FormOfAddressTests
             // instale y active …"), and not the words that are also nouns or English ("arrastre", "active").
             new(@"(?<!\bque\b(?:[^.;:!?¿]|[.:](?!\s+\p{Lu}))*)(?<=(?:\b[yo]|,)\s+)(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
                 .Where(w => w is not ("cree" or "lea" or "use" or "siga" or "pase" or "complete" or "deje" or "suba" or "arrastre" or "active" or "configure"))) + @")(?!\p{L})"),
+            // After a colon, a semicolon or an opening parenthesis: "No se detecta: elija …", "(consulte …)"; not the words that are also
+            // English or a parameter name ("use = …", "active").
+            new(@"(?<=[:;]\s+|\()(?:" + string.Join("|", SpanishImperatives.Select(w => w.ToLowerInvariant())
+                .Where(w => w is not ("use" or "active" or "complete" or "arrastre"))) + @")(?!\p{L})"),
             // Reflexive formal imperatives: asegúrese, conéctese, regístrese (tú: asegúrate).
             new(@"(?<!\p{L})\p{L}*[áéíóú]\p{L}*[ae]se(?!\p{L})", RegexOptions.IgnoreCase),
             new(@"¿\s*(?:Desea|Quiere|Necesita|Está segur[oa])\b|\b(?:[Ss]i (?:lo )?desea|le (?:recomendamos|aconsejamos|sugerimos|pedimos|rogamos))\b"),
@@ -174,6 +182,9 @@ public sealed partial class FormOfAddressTests
             // instale e reinicie …"), and not the words that are also nouns ("um clique", "à escolha", "foi aceite").
             new(@"(?<=(?:\b(?:e|ou|depois|por favor)|,)\s+)(?<!\bque\b(?:[^.;:!?]|[.:](?!\s+\p{Lu}))*)(?:" + string.Join("|", PortugueseImperatives
                 .Select(w => w.ToLowerInvariant()).Except(PortugueseNotMidSentence)) + @")(?!\p{L})"),
+            // After a colon, a semicolon or an opening parenthesis: "Não é detetada: verifique …", "(consulte …)".
+            new(@"(?<=[:;]\s+|\()(?:" + string.Join("|", PortugueseImperatives.Select(w => w.ToLowerInvariant()).Except(PortugueseNotMidSentence))
+                + @")(?!\p{L})"),
             // With a pronoun attached (tu: Instala-o, Abre-a, Pede-lhe) and the reflexive (tu: Certifica-te).
             new(@"(?<!\p{L})(?:" + string.Join("|", PortugueseImperatives.Concat(PortugueseNounImperatives)) + @")-(?:o|a|os|as|lo|la|los|las|lhe|lhes|nos|me)(?!\p{L})", RegexOptions.IgnoreCase),
             new(@"(?<!\p{L})(?:" + string.Join("|", PortugueseReflexives) + @")-se(?!\p{L})", RegexOptions.IgnoreCase),
@@ -349,6 +360,15 @@ public sealed partial class FormOfAddressTests
     [InlineData("es", "Nunca «usted», «Elija», «Haga clic» ni «¿Desea…?».", false)]
     [InlineData("es", "El servidor registra: Use HTTPS or a TLS-terminating reverse proxy and set the base URL.", false)]
     [InlineData("es", "## Cierre de sesión inesperado", false)]
+    [InlineData("es", "La GPU no se detecta en este servidor: elija otra.", true)]
+    [InlineData("es", "No se pudo abrir (consulte el registro del servidor).", true)]
+    [InlineData("es", "La GPU no se detecta en este servidor: elige otra (consulta el registro).", false)]
+    [InlineData("fr", "Message\u00a0: <span class=\"ci-ui\">Vos conversations sont supprimées.</span>", true)]
+    [InlineData("pt", "A autenticação falhou: verifique o nome de utilizador.", true)]
+    [InlineData("pt", "A autenticação falhou: verifica o nome de utilizador (consulta o registo).", false)]
+    [InlineData("el", "[Εγκαταστήστε το πρόγραμμα](#how-to-install-the-driver-on-linux-or-in-docker).", true)]
+    [InlineData("tr", "Boş bir veritabanı kullanın.", true)]
+    [InlineData("tr", "Boş bir veritabanı kullan.", false)]
     public void The_markers_find_the_formal_forms(string code, string text, bool formal) =>
         Assert.Equal(formal, Scan(code, "test", "test", text).Any());
 
@@ -425,9 +445,18 @@ public sealed partial class FormOfAddressTests
             }
     }
 
-    /// <summary>The prose of a text: fenced code blocks, code spans, URLs, HTML comments, tags and placeholders are removed.</summary>
-    private static string Prose(string value) =>
-        NotProse().Replace(value.ReplaceLineEndings("\n"), m => m.Value.StartsWith("```", StringComparison.Ordinal) ? "\n\n" : "0");
+    /// <summary>
+    /// The prose of a text: fenced code blocks, code spans, URLs, link targets, heading ids, HTML comments, tags and placeholders are
+    /// removed. An opening tag becomes "&gt;", the start of a label or a quoted message, so a word right after it is still found.
+    /// </summary>
+    private static string Prose(string value) => NotProse().Replace(value.ReplaceLineEndings("\n"), m => m.Value switch
+    {
+        var v when v.StartsWith("```", StringComparison.Ordinal) => "\n\n",
+        ['<', var c, ..] v when char.IsLetter(c) && !v.EndsWith("/>", StringComparison.Ordinal) => ">",
+        [']', ..] => "]",
+        ['{', '#', ..] => "",
+        _ => "0",
+    });
 
     /// <summary>A word at the start of a short quotation of words: «Elija», «Haga clic», „Sie“, « vous ».</summary>
     [GeneratedRegex(@"^[«„“""][\u00a0\u202f ]?[^«»„“”""\n]{1,20}[»“”""]")]
@@ -437,7 +466,7 @@ public sealed partial class FormOfAddressTests
     [GeneratedRegex(@"\b(?:the|is|are|or|an|not|to|of|and|be|in|it|by|with|from|for|this|that|on)\b")]
     private static partial Regex EnglishWords();
 
-    [GeneratedRegex(@"```[\s\S]*?```|`[^`\n]*`|https?://[^\s)\]>""']+|<!--[\s\S]*?-->|</?[A-Za-z][^<>]*>|\{\d+(?:[,:][^{}]*)?\}")]
+    [GeneratedRegex(@"```[\s\S]*?```|`[^`\n]*`|\]\([^)\s]*\)|\{#[^}\n]*\}|https?://[^\s)\]>""']+|<!--[\s\S]*?-->|</?[A-Za-z][^<>]*>|\{\d+(?:[,:][^{}]*)?\}")]
     private static partial Regex NotProse();
 
     /// <summary>The translated texts of a Docusaurus translation file: every "message" value with its key.</summary>

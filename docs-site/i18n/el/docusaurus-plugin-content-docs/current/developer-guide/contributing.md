@@ -586,7 +586,7 @@ MB και εγκατάσταση των CUDA/cuDNN από τον χρήστη) �
    στο GitHub. Ένας αυτοφιλοξενούμενος εκτελεστής διατηρεί την κατάστασή του μεταξύ εργασιών, επομένως ένα κακόβουλο pull request θα μπορούσε να αφήσει κάτι πίσω για μια μεταγενέστερη εργασία
    έκδοσης· οι εκτελεστές που φιλοξενούνται στο GitHub απορρίπτονται μετά από κάθε εργασία.
    Το GitHub αποκλείει το `pull_request_target` σε δημόσια αποθετήρια, εκτός αν το επιτρέπει μια πολιτική συμβάντων του Actions:
-   προσθέστε την πολιτική αποθετηρίου *Allow pull_request_target for the CCA check only* (REST:
+   πρόσθεσε την πολιτική αποθετηρίου *Allow pull_request_target for the CCA check only* (REST:
    `POST /repos/{owner}/{repo}/actions/policies`) με τη διαδρομή ροής εργασίας `.github/workflows/cla.yml` και τα επιτρεπόμενα συμβάντα
    `issue_comment` και `pull_request_target`. Καμία άλλη ροή εργασίας δεν επιτρέπεται να χρησιμοποιεί το `pull_request_target`
    (`scripts/ci/check-workflows.py`), και χωρίς την πολιτική ο έλεγχος CCA δεν ξεκινά ποτέ.

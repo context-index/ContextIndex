@@ -157,7 +157,7 @@ Genellikle gizli bilgiler içeren dosyalar, uzantı ayarlarından veya klasörü
 `settings-security.xml`, Terraform durum ve değişken dosyaları (`.tfstate`, `.tfvars`),
 `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/` altındaki dosyalar ve gizli bilgi dosyaları gibi adlandırılmış yapılandırma dosyaları (`secrets.json`,
 `app.secrets.yaml`). `appsettings.json` veya `compose.yaml` gibi yapılandırma dosyaları dizinlenir; kimlik bilgilerini bu dosyalarda tutma
-(ortam değişkenleri veya bir gizli bilgi deposu kullanın). Sohbet, bir modele gönderdiği metin bölümlerindeki gizli bilgiye benzeyen değerleri maskeler ([Yapay zekâ sohbeti](../user-guide/ai-chat.mdx)).
+(ortam değişkenleri veya bir gizli bilgi deposu kullan). Sohbet, bir modele gönderdiği metin bölümlerindeki gizli bilgiye benzeyen değerleri maskeler ([Yapay zekâ sohbeti](../user-guide/ai-chat.mdx)).
 
 ## Yükseltmeden sonra yeniden analiz {#re-analysis-after-an-upgrade}
 

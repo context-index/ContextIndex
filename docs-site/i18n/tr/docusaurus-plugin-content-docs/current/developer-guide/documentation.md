@@ -71,7 +71,7 @@ Belgeler bir cihazın kullanım kılavuzu gibi yazılır: her ekran, her denetim
 kullanıcıların hem de yeni geliştiricilerin okuyabileceği biçimde açıklanır.
 
 - **Ön bilgi**: `title` ve `description`. Açıklama tek bir cümledir; arama sonucu özeti olarak da kullanılır. Sayfa bileşenleri
-  (ekran görüntülerini) içe aktarıyorsa `.mdx`, diğer durumlarda `.md` kullanın.
+  (ekran görüntülerini) içe aktarıyorsa `.mdx`, diğer durumlarda `.md` kullan.
 - Kullanıcı kılavuzunda, ürünün gezinme sırasına göre **her ekran için bir sayfa**: ekranın ne işe yaradığı ve nerede bulunduğu,
   numaralı işaretler içeren bir ekran görüntüsü, her numarayı açıklayan numaralı bir liste, ardından ayrıntılar, ayarlar, mesajlar ve çözümler, kullanım
   örnekleri ve ilgili sayfalar. Başvuru sayfaları (CLI, MCP, HTTP API) kodu izler: her komut, seçenek, araç ve hata.
@@ -199,7 +199,7 @@ listesidir; verilmezse tüm bölgeler belirtilen sırayla numaralandırılır.
    `if (Runs("<step>")) await MyAreaAsync(browser);`.
 2. Adımda bir sunucu başlat, `DocsVariant.All` üzerinde döngü kur (çalıştırmanın dilleri, açık ve koyu), sayfayı aç ve
    `<area>/<shot>` biçiminde bir ad, bölgeler ve işaretlerle `PageAsync` veya `DetailAsync` çağrısı yap. Bölgeler için `data-testid`
-   özniteliklerini veya kararlı seçicileri kullanın.
+   özniteliklerini veya kararlı seçicileri kullan.
 3. Yalnızca kendi adımını çalıştır: `--docs-steps <step>`. Oluşturucu, adımın girdilerini `src/data/screenshots.json` dosyasına birleştirir ve diğerlerini
    olduğu gibi bırakır.
 4. Görseli `<Screenshot name="<area>/<shot>" marks={…} />` ile kullan ve altındaki numaralı listede her numarayı açıkla.

@@ -220,7 +220,7 @@ Bir projenin HTTP API ve MCP kullanımı (aralık 15m … 1y veya from/to; işle
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
-| `range` | sorgu | dize | hayır | `24h` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
+| `range` | sorgu | dize | hayır | `24h` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönder).<br/>Yaygın değerler:<br/>- `15m`: Son 15 dakika<br/>- `1h`: Son bir saat<br/>- `6h`: Son 6 saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `1y`: Son bir yıl |
 | `groupBy` | sorgu | dize | hayır | `operation` | Gruplama boyutu (kullanıcı veya anahtar bazında veri yoktur).<br/>Yaygın değerler:<br/>- `operation`: Uç nokta veya MCP aracı<br/>- `status`: HTTP durum kodu<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP veya stdio |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |

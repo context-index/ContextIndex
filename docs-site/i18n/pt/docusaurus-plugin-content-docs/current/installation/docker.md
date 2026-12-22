@@ -265,7 +265,7 @@ CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
 ```
 
-Gere as palavras-passe, por exemplo com `openssl rand -hex 24`. Ambas são obrigatórias: o Compose recusa-se a arrancar sem elas
+Gera as palavras-passe, por exemplo com `openssl rand -hex 24`. Ambas são obrigatórias: o Compose recusa-se a arrancar sem elas
 (`Set CONTEXTINDEX_DB_PASSWORD in .env`, `Set CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env`).
 
 | Variável | Predefinição | Significado |

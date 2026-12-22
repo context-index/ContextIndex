@@ -218,7 +218,7 @@ diyagramı ekler.
 
 Bir dizinleme çalışmasını kuyruğa almak bir **proje yönetimi** işlemidir: proje için yönetme izni gerektirir; bunun için oturum açılmış bir tarayıcı oturumu
 ve CSRF üst bilgisi ya da `write` kapsamlı bir API anahtarı kullanılır (salt okunur bir anahtar `403` yanıtı alır). Gözetimsiz dizinleme için böyle bir anahtarı, projenin dizinleme zamanlamasını veya komut satırını
-kullanın ([contextindex index](../cli/index-command.md)).
+kullan ([contextindex index](../cli/index-command.md)).
 
 Bir betik, tarayıcı gibi oturum açabilir (yerel bir hesapla; tek oturum açma ile mümkün değildir):
 

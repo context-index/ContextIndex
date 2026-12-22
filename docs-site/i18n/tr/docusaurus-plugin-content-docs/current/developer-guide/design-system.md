@@ -71,7 +71,7 @@ Azaltılmış hareket (`prefers-reduced-motion`, `ci-rm`) ve zorunlu renkler (`f
 | Boşluk, yarıçap, hareket | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (iskelet parıltısı, temaya uyarlanır) ve `motion-glow` (uzun görev halesinin parlama gücü) |
 | Yerleşim | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
-Bileşen stillerinde doğrudan renk değerleri yerine daima token'ları kullanın.
+Bileşen stillerinde doğrudan renk değerleri yerine daima token'ları kullan.
 
 ### Kontrast (WCAG 2.2 AA) {#contrast}
 

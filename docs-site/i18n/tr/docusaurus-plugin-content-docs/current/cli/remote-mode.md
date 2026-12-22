@@ -8,7 +8,7 @@ description: "contextindex komutunu bir API anahtarıyla çalışan bir sunucunu
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 **Uzak modda** bir komut, veri dizini üzerinde kendisi çalışmak yerine çalışan bir ContextIndex sunucusunun HTTP API'sini çağırır. Bu
-modu başka bir makineden, CI işlem hatlarından ve betiklerden ve çalışan bir sunucunun bellekte tuttuğu her şey için kullanın: yüklü
+modu başka bir makineden, CI işlem hatlarından ve betiklerden ve çalışan bir sunucunun bellekte tuttuğu her şey için kullan: yüklü
 modellerin cihazları, sohbet çalışma zamanı, dizinleme çalışmaları, günlük deposu, oturum açma politikası, bildirim kanalları ve izleme.
 
 ```bash

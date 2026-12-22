@@ -14,7 +14,7 @@ API anahtarları, ayarlar, proje tanımları, denetim günlüğü** ve parolalar
 
 | Bileşen | Konum | `contextindex backup` kapsamı |
 |---|---|---|
-| Yönetim veritabanı (kullanıcılar, izinler, projeler, ayarlar, denetim, …) | SQLite `<data>/contextindex.db` veya bir PostgreSQL veritabanı | SQLite: **evet**. PostgreSQL: **hayır**, `pg_dump` kullanın |
+| Yönetim veritabanı (kullanıcılar, izinler, projeler, ayarlar, denetim, …) | SQLite `<data>/contextindex.db` veya bir PostgreSQL veritabanı | SQLite: **evet**. PostgreSQL: **hayır**, `pg_dump` kullan |
 | Proje bilgi veritabanları | SQLite `<data>/projects/*.db` veya PostgreSQL `ci_<project>_<hash>` veritabanları | SQLite: **evet**. PostgreSQL: **hayır** |
 | Anahtar halkası | `<data>/keys/` | **evet**. `database.json` dosyasının, kaydedilmiş veritabanı parolalarının, OAuth imzalama anahtarlarının ve oturum açma çerezlerinin şifresini çözer. |
 | Veritabanı seçimi | `<data>/database.json` (şifrelenmiş bağlantı dizesi) | **evet** |
@@ -124,7 +124,7 @@ Proje veritabanlarının adları Yönetim → Veritabanı bağlantıları → Pr
 
 ## Docker {#docker}
 
-**SQLite** (`compose.release.yaml`): yedek, veri birimine yazılır; dışarıya kopyalayın:
+**SQLite** (`compose.release.yaml`): yedek, veri birimine yazılır; dışarıya kopyala:
 
 ```bash
 docker compose -f compose.release.yaml exec contextindex contextindex backup
@@ -199,7 +199,7 @@ Windows'ta anahtar halkası, ContextIndex'i çalıştıran kullanıcı hesabı i
 hesap altında şifresi çözülemez: herkesin yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve şifrelenmiş `database.json` dosyası
 (kurulumda seçilen bir PostgreSQL yönetim veritabanı) okunamaz. Bu durumda PostgreSQL bağlantısını yeniden gir (veya
 yapılandırma yoluyla ayarla) ve parolayı Veritabanı bağlantıları altında yeniden kaydet. Linux ve macOS'ta anahtar halkasını taşınabilir ve şifrelenmiş hâle getirmek için bir PFX sertifikası
-(`ContextIndex:DataProtection:CertificatePath`) kullanın.
+(`ContextIndex:DataProtection:CertificatePath`) kullan.
 
 :::
 

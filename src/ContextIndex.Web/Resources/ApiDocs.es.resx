@@ -217,7 +217,7 @@
   <data name="Delete_the_partial_file_88c5b39e" xml:space="preserve"><value>Eliminar el archivo parcial en lugar de conservarlo para reanudar la descarga.</value></data>
   <data name="Delivered_90611565" xml:space="preserve"><value>Entregado</value></data>
   <data name="Delivery_id_50616c5d" xml:space="preserve"><value>Id de la entrega.</value></data>
-  <data name="Delivery_log_newest_first_32c9a12e" xml:space="preserve"><value>Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagine con ?before=&lt;nextBeforeId&gt;.</value></data>
+  <data name="Delivery_log_newest_first_32c9a12e" xml:space="preserve"><value>Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagina con ?before=&lt;nextBeforeId&gt;.</value></data>
   <data name="Dependencies_default_12061d64" xml:space="preserve"><value>Dependencias (predeterminado)</value></data>
   <data name="Dependents_9aa3b726" xml:space="preserve"><value>Dependientes</value></data>
   <data name="Dependents_default_f7a339d1" xml:space="preserve"><value>Dependientes (predeterminado)</value></data>
@@ -231,7 +231,7 @@
   <data name="Dismiss_a_proposed_memory_c8b9187c" xml:space="preserve"><value>Descartar una nota de memoria propuesta (no se almacena nada).</value></data>
   <data name="Distinguishes_approved_central_knowledge_4aaa2148" xml:space="preserve"><value>Distingue el conocimiento aprobado/central de las copias de trabajo locales de los desarrolladores.</value></data>
   <data name="Document_id_documentId_in_dfb340a2" xml:space="preserve"><value>Id del documento (documentId en los resultados de búsqueda).</value></data>
-  <data name="Document_kinds_to_include_8230d32b" xml:space="preserve"><value>Tipos de documento que se incluyen (repita el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml, o un grupo: documentation (docs), code, schema, configuration. El tipo lo determina el archivo, también en carpetas indexadas como código.</value></data>
+  <data name="Document_kinds_to_include_8230d32b" xml:space="preserve"><value>Tipos de documento que se incluyen (repite el parámetro para varios), por ejemplo markdown, csharp, sql, typescript, yaml, o un grupo: documentation (docs), code, schema, configuration. El tipo lo determina el archivo, también en carpetas indexadas como código.</value></data>
   <data name="Document_path_source_relative_4f915492" xml:space="preserve"><value>Ruta del documento: source/relative/path o relative/path dentro del proyecto.</value></data>
   <data name="Documentation_folder_indexed_every_8c3225f4" xml:space="preserve"><value>Carpeta de documentación, indexada cada hora</value></data>
   <data name="Documentation_hierarchy_with_missing_c9410e4f" xml:space="preserve"><value>Jerarquía de la documentación con detección de capítulos superiores ausentes o ambiguos.</value></data>
@@ -274,7 +274,7 @@
   <data name="Entities_per_page_1921cfa2" xml:space="preserve"><value>Entidades por página.</value></data>
   <data name="Entity_definitions_and_direct_5dfb81f3" xml:space="preserve"><value>Definiciones de entidades y relaciones directas.</value></data>
   <data name="Entity_key_key_in_8bd6649d" xml:space="preserve"><value>Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco.</value></data>
-  <data name="Entity_kinds_to_include_fb8d0bd9" xml:space="preserve"><value>Tipos de entidad que se incluyen (repita el parámetro para varios), por ejemplo table, view, class, interface, method, endpoint, feature.</value></data>
+  <data name="Entity_kinds_to_include_fb8d0bd9" xml:space="preserve"><value>Tipos de entidad que se incluyen (repite el parámetro para varios), por ejemplo table, view, class, interface, method, endpoint, feature.</value></data>
   <data name="Entity_name_or_part_8e1345cb" xml:space="preserve"><value>Nombre de la entidad o parte de él (exact=true: el nombre completo).</value></data>
   <data name="Entries_mentioning_a_timeout_8006af84" xml:space="preserve"><value>Entradas que mencionan un tiempo de espera</value></data>
   <data name="Entries_of_one_file_4272945a" xml:space="preserve"><value>Entradas de un archivo</value></data>
@@ -417,7 +417,7 @@
   <data name="Message_id_the_answer_c34430ea" xml:space="preserve"><value>Id del mensaje (la respuesta) dentro de la conversación.</value></data>
   <data name="Method_calls_01ffc5d0" xml:space="preserve"><value>Llamadas a métodos</value></data>
   <data name="Methods_and_functions_72be3156" xml:space="preserve"><value>Métodos y funciones</value></data>
-  <data name="Metrics_to_return_repeat_748afa33" xml:space="preserve"><value>Métricas que se devuelven (repita el parámetro), por ejemplo host.cpu.percent, process.cpu.percent, host.memory.used_percent.</value></data>
+  <data name="Metrics_to_return_repeat_748afa33" xml:space="preserve"><value>Métricas que se devuelven (repite el parámetro), por ejemplo host.cpu.percent, process.cpu.percent, host.memory.used_percent.</value></data>
   <data name="Microsoft_Teams_channel_warnings_3fcd3441" xml:space="preserve"><value>Canal de Microsoft Teams, advertencias y errores</value></data>
   <data name="Minimum_log_level_3db95fba" xml:space="preserve"><value>Nivel mínimo de registro.</value></data>
   <data name="Minimum_severity_of_the_3354221a" xml:space="preserve"><value>Gravedad mínima de los diagnósticos que se devuelven.</value></data>
@@ -436,7 +436,7 @@
   <data name="New_projects_use_SQLite_983554a3" xml:space="preserve"><value>Los proyectos nuevos usan SQLite</value></data>
   <data name="Newest_entries_first_eb751caa" xml:space="preserve"><value>Primero las entradas más recientes.</value></data>
   <data name="No_Content_4e47ec92" xml:space="preserve"><value>Sin contenido</value></data>
-  <data name="Node_ids_to_expand_2c043493" xml:space="preserve"><value>Ids de nodo que se expanden (repita el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:{id}). Como máximo 40.</value></data>
+  <data name="Node_ids_to_expand_2c043493" xml:space="preserve"><value>Ids de nodo que se expanden (repite el parámetro): directorios y grupos, archivos, entidades (knowledge: prefijo out: o in: para una sola dirección), proyectos (p:{id}). Como máximo 40.</value></data>
   <data name="Not_Found_0019dfc4" xml:space="preserve"><value>No encontrado</value></data>
   <data name="Not_helpful_3c4ebf31" xml:space="preserve"><value>No útil</value></data>
   <data name="Not_sent_quiet_hours_c0399989" xml:space="preserve"><value>No enviado (horas de silencio, canal deshabilitado)</value></data>
@@ -477,8 +477,8 @@
   <data name="Only_models_tagged_with_76be1f4d" xml:space="preserve"><value>Solo modelos etiquetados con este idioma (ISO 639-1).</value></data>
   <data name="Only_models_whose_file_5a1106bf" xml:space="preserve"><value>Solo modelos cuyo archivo cabe en la memoria libre (RAM o VRAM) de este servidor.</value></data>
   <data name="Only_models_with_a_88a46291" xml:space="preserve"><value>Solo modelos con licencia permisiva (Apache-2.0, MIT, ...).</value></data>
-  <data name="Only_nodes_of_these_9b799304" xml:space="preserve"><value>Solo nodos de estos tipos (repita el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva.</value></data>
-  <data name="Only_relations_of_these_462f63c1" xml:space="preserve"><value>Solo relaciones de estos tipos (repita el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.</value></data>
+  <data name="Only_nodes_of_these_9b799304" xml:space="preserve"><value>Solo nodos de estos tipos (repite el parámetro): tipos de entidad (table, class, service, endpoint, ...) o, en el grafo de archivos, tipos de archivo (csharp, markdown, ...). El foco siempre se conserva.</value></data>
+  <data name="Only_relations_of_these_462f63c1" xml:space="preserve"><value>Solo relaciones de estos tipos (repite el parámetro), por ejemplo calls, reads, writes, references, foreign_key, depends_on.</value></data>
   <data name="Only_requests_authenticated_this_88d3624c" xml:space="preserve"><value>Solo solicitudes autenticadas de esta forma.</value></data>
   <data name="Only_runs_started_this_aee0f7b9" xml:space="preserve"><value>Solo ejecuciones iniciadas de esta forma.</value></data>
   <data name="Only_runs_with_this_5ab64e86" xml:space="preserve"><value>Solo ejecuciones con este estado.</value></data>
@@ -542,7 +542,7 @@
   <data name="Qwen_instruct_models_fd36d41d" xml:space="preserve"><value>Modelos Qwen instruct</value></data>
   <data name="Range_0_to_1_a7935811" xml:space="preserve"><value>Intervalo: de {0} hasta {1}.</value></data>
   <data name="Rate_an_answer_as_da326487" xml:space="preserve"><value>Valorar una respuesta como útil ('up') o no útil ('down'); un valor vacío elimina la valoración.</value></data>
-  <data name="Rate_limit_reached_see_310f949f" xml:space="preserve"><value>Límite de frecuencia alcanzado (consulte Retry-After)</value></data>
+  <data name="Rate_limit_reached_see_310f949f" xml:space="preserve"><value>Límite de frecuencia alcanzado (consulta Retry-After)</value></data>
   <data name="Re_read_every_file_e1b95c20" xml:space="preserve"><value>Volver a leer todos los archivos en lugar de solo los modificados.</value></data>
   <data name="Re_scan_the_plugins_eca91cd4" xml:space="preserve"><value>Volver a examinar el directorio de plugins, activar los plugins aprobados que no están cargados y desactivar los plugins sin aprobación.</value></data>
   <data name="Read_a_document_by_088077ad" xml:space="preserve"><value>Leer un documento por proyecto y ruta.</value></data>
@@ -615,7 +615,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Replace_the_monitoring_settings_22127613" xml:space="preserve"><value>Sustituir la configuración de la supervisión (validada, auditada).</value></data>
   <data name="Replace_the_system_settings_607e166f" xml:space="preserve"><value>Sustituir la configuración del sistema (validada, auditada).</value></data>
   <data name="Reports_dacca3cb" xml:space="preserve"><value>Informes</value></data>
-  <data name="Request_channels_to_include_4611356a" xml:space="preserve"><value>Canales de solicitud que se incluyen (repita el parámetro).</value></data>
+  <data name="Request_channels_to_include_4611356a" xml:space="preserve"><value>Canales de solicitud que se incluyen (repite el parámetro).</value></data>
   <data name="Requires_confirmed_true_and_6cbcdc3c" xml:space="preserve"><value>Requiere confirmed=true y que confirmProjectName coincida con el nombre del proyecto. La base de datos original sigue activa hasta que se valida la nueva, el cambio es atómico, los fallos se revierten y la base de datos original nunca se elimina automáticamente.</value></data>
   <data name="Resolve_a_catalog_id_c50180ac" xml:space="preserve"><value>Resolver un id del catálogo, un archivo de repositorio o un enlace de Hugging Face en el commit fijado, el tamaño, el SHA-256 y la licencia (se muestran antes de aceptar la licencia).</value></data>
   <data name="Resource_time_series_raw_0e0f8459" xml:space="preserve"><value>Series temporales de recursos: muestras sin procesar hasta 1 h (en memoria), intervalos de un minuto hasta 2 días, agregados por hora hasta 60 días y agregados diarios a partir de ahí (intervalo 1h/24h/7d/30d/90d/1y o from/to).</value></data>
@@ -1036,7 +1036,7 @@ servidor y se responden con un **500** genérico.</value></data>
   <data name="Re_embed_on_this_8a6a06a1" xml:space="preserve"><value>Volver a generar en el dispositivo de este equipo</value></data>
   <data name="Keep_waiting_for_the_d0d012d2" xml:space="preserve"><value>Seguir esperando al dispositivo</value></data>
   <data name="API_key_cix_in_6b6b0b1d" xml:space="preserve"><value>Clave de API (cix_...) en el encabezado X-Api-Key. Las mismas claves que en el esquema Bearer. Todas las claves leen conocimiento; los endpoints de gestión necesitan una clave con el ámbito write y los de administración, una con el ámbito admin.</value></data>
-  <data name="API_key_as_Authorization_96779ff1" xml:space="preserve"><value>Clave de API como 'Authorization: Bearer cix_...' (créela en Acceso a la API en la interfaz web o con contextindex api-keys create; el secreto se muestra una sola vez). Los endpoints de gestión necesitan una clave con el ámbito write y los de administración, una con el ámbito admin. Los tokens de acceso OAuth de los clientes MCP usan el mismo encabezado y solo leen.</value></data>
+  <data name="API_key_as_Authorization_96779ff1" xml:space="preserve"><value>Clave de API como 'Authorization: Bearer cix_...' (créala en Acceso a la API en la interfaz web o con contextindex api-keys create; el secreto se muestra una sola vez). Los endpoints de gestión necesitan una clave con el ámbito write y los de administración, una con el ámbito admin. Los tokens de acceso OAuth de los clientes MCP usan el mismo encabezado y solo leen.</value></data>
   <data name="API_keys_need_the_036129ca" xml:space="preserve"><value>Las claves de API necesitan el ámbito `{0}`; los tokens de acceso OAuth reciben `403`</value></data>
   <data name="Account_7e1b0d56" xml:space="preserve"><value>Cuenta</value></data>
   <data name="Administrator_the_administrator_role_03b6d035" xml:space="preserve"><value>Administrador: el rol de administrador (sesión del navegador o una clave de API de un administrador con el ámbito `admin`).</value></data>
@@ -1383,7 +1383,7 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="A_smaller_quota_than_1f509f8b" xml:space="preserve"><value>Una cuota menor que los datos almacenados conserva los datos; las escrituras siguientes se rechazan hasta que vuelvan a caber. El valor más grande de una entrada es el ajuste del servidor ContextIndex:Plugins:DataStore:MaxValueKilobytes.</value></data>
   <data name="Delete_a_plugin_s_e13b1e72" xml:space="preserve"><value>Eliminar los datos de un plugin: todos, o los de un proyecto con projectId. No se puede deshacer; expórtalos primero.</value></data>
   <data name="Export_a_plugin_s_02d3c08d" xml:space="preserve"><value>Exportar los datos de un plugin (todos, o los de un proyecto con projectId) como JSON Lines, también después de que termine su licencia (auditado).</value></data>
-  <data name="Filters_projectId_one_project_27d79fe5" xml:space="preserve"><value>Filtros: projectId (un proyecto), pluginWide=true (solo las entradas de todo el plugin), collection (colección), prefix (inicio de la clave), tag (etiqueta). limit 1-500 (predeterminado 100); pase next como after para la página siguiente. Las entradas caducadas no se listan.</value></data>
+  <data name="Filters_projectId_one_project_27d79fe5" xml:space="preserve"><value>Filtros: projectId (un proyecto), pluginWide=true (solo las entradas de todo el plugin), collection (colección), prefix (inicio de la clave), tag (etiqueta). limit 1-500 (predeterminado 100); pasa next como after para la página siguiente. Las entradas caducadas no se listan.</value></data>
   <data name="One_plugin_s_data_7b0f76f5" xml:space="preserve"><value>Los datos de un plugin: uso por proyecto (projectId null: las entradas de todo el plugin) y por colección con su retención, y la cuota.</value></data>
   <data name="Set_the_quota_of_dccb2ba9" xml:space="preserve"><value>Definir la cuota del almacén de datos de un plugin (maxMegabytes 1-1048576, maxEntries 1-100000000); ambos null: volver a los valores predeterminados.</value></data>
   <data name="The_data_store_of_3bfc0072" xml:space="preserve"><value>El almacén de datos de cada plugin que almacena datos, tiene una cuota o está activo: entradas, tamaño, proyectos, cuota y si puede escribir.</value></data>
@@ -1490,7 +1490,7 @@ Los archivos más grandes se omiten y se notifican (nunca en silencio); los arch
   <data name="range_is_7d_30d_132f9819" xml:space="preserve"><value>range es 7d, 30d (predeterminado), 90d, 365d o all; o indica from y to (yyyy-MM-dd, días UTC, ambos incluidos). Filtros: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (id de la clave de API, id del cliente OAuth o nombre del cliente MCP), channel (ui, api, mcp, chat). Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.</value></data>
   <data name="range_is_7d_30d_ed00f129" xml:space="preserve"><value>range es 7d, 30d (predeterminado), 90d, 365d o all; o indica from y to (yyyy-MM-dd, días UTC, ambos incluidos); projectId lo limita a un proyecto. Solo se cuentan tus propias llamadas. Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.</value></data>
   <data name="A_free_plugin_with_0bdd69e4" xml:space="preserve"><value>Un plugin gratuito con condiciones de plugin gratuito: condiciones aceptadas</value></data>
-  <data name="A_plugin_that_is_6a703e85" xml:space="preserve"><value>Un plugin que no es compatible con este ContextIndex (consulte la compatibilidad en la tienda) se rechaza con el mismo motivo.</value></data>
+  <data name="A_plugin_that_is_6a703e85" xml:space="preserve"><value>Un plugin que no es compatible con este ContextIndex (consulta la compatibilidad en la tienda) se rechaza con el mismo motivo.</value></data>
   <data name="Download_and_install_the_f19b5da1" xml:space="preserve"><value>Descargar e instalar el paquete de esta versión</value></data>
   <data name="Download_every_matching_version_82395d6a" xml:space="preserve"><value>Descargar todas las versiones correspondientes (consentimiento dado)</value></data>
   <data name="Download_the_plugin_s_ad867a7f" xml:space="preserve"><value>Descargar de la tienda de la nube el paquete del plugin para exactamente esta versión de ContextIndex e instalarlo (apruébalo después).</value></data>
@@ -1547,7 +1547,7 @@ declaraciones son una capa de aprobación y de políticas, no un entorno aislado
   <data name="Share_this_plugin_s_421ea8ea" xml:space="preserve"><value>Compartir o no las estadísticas de uso de este plugin (auditado con el id del plugin y el valor anterior y el nuevo). Desactivado, el plugin queda fuera del informe al instante y se descartan los recuentos que ya había hecho; activado, vuelve a seguir el ajuste global. 404 para un plugin que no está instalado.</value></data>
   <data name="Whether_the_usage_statistics_6b40ee95" xml:space="preserve"><value>Si las estadísticas de uso están activadas y, por plugin, el interruptor «Compartir las estadísticas de uso de este plugin»: activado sigue el ajuste global (el predeterminado), desactivado excluye los contadores del plugin del informe. También si el plugin formaría parte del próximo informe.</value></data>
   <data name="Acknowledge_that_installed_first_6b040d32" xml:space="preserve"><value>Confirmar que los plugins oficiales instalados que no se han probado con esta versión de ContextIndex siguen en ejecución.</value></data>
-  <data name="Download_the_plugin_versions_b97924e8" xml:space="preserve"><value>Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébelas después).</value></data>
+  <data name="Download_the_plugin_versions_b97924e8" xml:space="preserve"><value>Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébalas después).</value></data>
   <data name="First_party_plugins_and_8d2ef2b9" xml:space="preserve"><value>Plugins oficiales y esta versión de ContextIndex: si cada plugin instalado está probado, sin probar o no es compatible con esta versión, y la versión que ofrece la tienda en la nube.</value></data>
   <data name="First_party_plugins_are_9ddb4115" xml:space="preserve"><value>Los plugins oficiales se publican con cada versión de ContextIndex con esa misma versión (hostVersion del manifiesto), pero una actualización de ContextIndex no obliga a actualizar los plugins: un plugin se ejecuta mientras esté disponible la API de plugins que necesita. compatibility.state es tested (compilado para esta versión, o verificado con ella por el trabajo de publicación según versions[].verifiedHosts del catálogo firmado), untested (se ejecuta, se recomienda actualizar) o incompatible con code y message (plugin-api, o revoked, withdrawn, below-minimum del catálogo firmado). acknowledged: un administrador confirmó que la versión sin probar sigue en ejecución. No se hace ninguna solicitud a la nube: la oferta procede del último catálogo en la nube verificado de esta versión.</value></data>
   <data name="consent_must_be_true_a51f7a2b" xml:space="preserve"><value>consent debe ser true (el administrador aceptó las descargas). pluginIds limita la actualización (predeterminado: todos los plugins no probados con esta versión para los que la tienda ofrece una versión). Cada paquete se descarga mediante una sesión de descarga de la cuenta de ContextIndex Cloud vinculada, se comprueba con el catálogo firmado (tamaños y SHA-256) y se instala como una carga; la versión en ejecución sigue activa hasta que se aprueba la nueva. Cada plugin se informa por separado (updated, unchanged o failed con el motivo).</value></data>

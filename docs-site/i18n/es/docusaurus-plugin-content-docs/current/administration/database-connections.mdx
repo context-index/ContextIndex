@@ -117,9 +117,9 @@ solucionarlo</span> debajo de la comprobación que falla:
 2. <span class="ci-ui" data-key="PgvStepInstall">1. Instalar pgvector en el servidor</span>, cuando pgvector no está instalado: una pestaña por método —Windows,
    Debian/Ubuntu, RHEL/Fedora, macOS, Docker, un servicio administrado en la nube y la consulta a un asistente de IA—, con
    <span class="ci-ui">Recomendado para este servidor: …</span> en primer lugar y los comandos para la versión de PostgreSQL detectada.
-   <span class="ci-ui" data-key="PgvOtherPlatforms">Otras plataformas (FreeBSD, Alpine, conda, compilar desde el código fuente): consulte las notas de instalación de pgvector:</span>
+   <span class="ci-ui" data-key="PgvOtherPlatforms">Otras plataformas (FreeBSD, Alpine, conda, compilar desde el código fuente): consulta las notas de instalación de pgvector:</span>
    enlaza al README de pgvector.
-3. <span class="ci-ui" data-key="PgvStepEnableNumbered">2. Habilitarlo para las bases de datos de proyecto nuevas</span>: <span class="ci-ui" data-key="PgvEnableHint">Como superusuario, cree la extensión una vez en la
+3. <span class="ci-ui" data-key="PgvStepEnableNumbered">2. Habilitarlo para las bases de datos de proyecto nuevas</span>: <span class="ci-ui" data-key="PgvEnableHint">Como superusuario, crea la extensión una vez en la
    base de datos template1. Cada base de datos nueva se copia de template1 y la hereda:</span> con el SQL, el comando `psql` para
    este servidor y una consulta para comprobar el resultado (<span class="ci-ui" data-key="PgvVerify">Comprueba el resultado en template1:</span>). Cuando pgvector está instalado
    pero no se puede utilizar: <span class="ci-ui">pgvector … está instalado en el servidor, pero las bases de datos de proyecto nuevas todavía no pueden habilitarlo: no
@@ -132,7 +132,7 @@ Encontrarás los mismos pasos, con más información de contexto, en [pgvector n
 
 <span class="ci-ui" data-key="RemoveConnection">Quitar conexión</span> pregunta <span class="ci-ui" data-key="RemoveConnectionConfirm">¿Quitar la conexión PostgreSQL? Solo se puede quitar mientras ningún proyecto
 use una base de datos PostgreSQL.</span> Mientras haya proyectos que la usen: <span class="ci-msg">El perfil de conexión lo usan … proyecto(s) (…).
-Trasládelos primero a otra base de datos.</span> Una vez quitada: <span class="ci-ui" data-key="ConnectionRemoved">Se ha quitado la conexión PostgreSQL.</span>
+Trasládalos primero a otra base de datos.</span> Una vez quitada: <span class="ci-ui" data-key="ConnectionRemoved">Se ha quitado la conexión PostgreSQL.</span>
 
 ## Nuevos proyectos {#new-projects}
 

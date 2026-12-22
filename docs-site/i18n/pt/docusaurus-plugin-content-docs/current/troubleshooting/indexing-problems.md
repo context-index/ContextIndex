@@ -206,7 +206,7 @@ Uma pasta de um projeto em modo de monitorização que não possa ser monitoriza
 anteriores apenas escreviam o problema no registo e as alterações deixavam de ser indexadas sem qualquer indicação):
 
 - A **página do projeto** apresenta o aviso <span class="ci-ui" data-key="WatchProblemTitle">As alterações não estão a ser monitorizadas.</span> com o motivo, por exemplo,
-  <span class="ci-msg">A pasta '…' não pode ser monitorizada: foi atingido o limite de monitorizações de ficheiros do sistema operativo (Linux: aumente
+  <span class="ci-msg">A pasta '…' não pode ser monitorizada: foi atingido o limite de monitorizações de ficheiros do sistema operativo (Linux: aumenta
   fs.inotify.max_user_watches e fs.inotify.max_user_instances). Até ser monitorizada, as alterações são indexadas com execuções manuais.</span>, ou
   <span class="ci-msg">A pasta '…' não pode ser monitorizada: …</span> e <span class="ci-msg">A monitorização de alterações da pasta '…'
   parou: …</span> com o erro do sistema operativo.

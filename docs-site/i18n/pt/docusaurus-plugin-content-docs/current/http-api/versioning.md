@@ -36,7 +36,7 @@ Estas são assinaladas no CHANGELOG (na aplicação: <span class="ci-ui" data-ke
 O ContextIndex não envia cabeçalhos de descontinuação nem de fim de disponibilidade. Para manter a compatibilidade:
 
 - lê as notas de versão antes de uma atualização e verifica a versão com `/api/v1/health`;
-- gere os clientes a partir do `/openapi/v1.json` da versão que executa (é gerado a partir do código dessa versão);
+- gera os clientes a partir do `/openapi/v1.json` da versão que executas (é gerado a partir do código dessa versão);
 - ignora as propriedades das respostas que o teu cliente não conhece: podem surgir novas propriedades nas versões MINOR, e as propriedades cujo valor é
   `null` são omitidas das respostas.
 

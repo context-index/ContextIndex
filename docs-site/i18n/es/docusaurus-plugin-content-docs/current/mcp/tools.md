@@ -724,7 +724,7 @@ Los agentes o prompts escritos para el servidor stdio del prototipo, implementad
 | `allProjects=true` en `search_knowledge` | Omite `projectIds`: se busca en todos los proyectos con acceso de lectura |
 | `projectId` en `search_knowledge` / `find_entities`, con los proyectos relacionados añadidos automáticamente | `projectIds` (array); los proyectos vinculados solo se incluyen con `includeLinkedProjects=true` |
 | `includeCandidates` en `analyze_impact` / `get_impact_diagram` | `includeInferred` |
-| `entityId` (`<project>:table:<name>`) | `entity`: una clave (`table:sales.orders`) o un nombre; restrinja los proyectos con `projectIds` |
+| `entityId` (`<project>:table:<name>`) | `entity`: una clave (`table:sales.orders`) o un nombre; restringe los proyectos con `projectIds` |
 | `limit` | `pageSize` + `page` (búsqueda, `find_entities`), `maxNodes` (herramientas de grafo), `limit` (`get_entity_relationships`) |
 | `get_document` con `id` / `full` | `documentId` o `projectId` + `path`, con `startLine` / `endLine` / `maxLines` |
 | Errores como `{ "error": … }` con `isError: false` | Errores como resultados de herramientas con `isError: true` |

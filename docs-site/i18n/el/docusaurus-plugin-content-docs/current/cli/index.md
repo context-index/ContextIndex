@@ -46,7 +46,7 @@ description: "Η εντολή contextindex: από πού προέρχεται, 
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Αρχική ρύθμιση, μετεγκαταστάσεις σχήματος, αντίγραφα ασφαλείας, στοιχεία εγκατάστασης, η υπηρεσία | τοπική | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Εκτυπώνει το κείμενο χρήσης | – | [παρακάτω](#usage-text) |
 
-## Από πού μπορείτε να το αποκτήσετε {#where-to-get-it}
+## Από πού μπορείς να το αποκτήσεις {#where-to-get-it}
 
 | Εγκατάσταση | Το CLI | Εκτέλεση ως |
 |---|---|---|

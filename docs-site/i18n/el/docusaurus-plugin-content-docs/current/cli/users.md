@@ -129,7 +129,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 Έξοδος: <span class="ci-msg">Password reset; the account is unlocked and existing sessions are signed out.</span> Για έναν τοπικό λογαριασμό,
 επίσης <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> Οι δεύτεροι
-παράγοντες και τα κλειδιά πρόσβασης διατηρούνται· δείτε την [reset-sign-in-methods](#reset-sign-in-methods).
+παράγοντες και τα κλειδιά πρόσβασης διατηρούνται· δες την [reset-sign-in-methods](#reset-sign-in-methods).
 
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|

@@ -13,7 +13,7 @@ Bu sayfada, kişisel kullanımın için **Windows 10 veya 11 (x64 veya ARM64)** 
 ## Gereksinimler {#requirements}
 
 - Windows x64 veya ARM üzerinde Windows (ARM64). ARM üzerinde Windows'ta `win-x64` yerine `win-arm64` dosyalarını (arşiv ve MSI)
-  kullanın; tüm adımlar aynıdır. Yerel yapay zekâ sohbeti orada CPU üzerinde çalışır ([Windows ARM64 ve Intel Mac'ler](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
+  kullan; tüm adımlar aynıdır. Yerel yapay zekâ sohbeti orada CPU üzerinde çalışır ([Windows ARM64 ve Intel Mac'ler](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 - .NET kurulumu gerekmez: arşiv, çalışma zamanını içerir.
 - İsteğe bağlı: Git bilgilerini kullanan dizinleme (dallar, commit'ler, commit edilmemiş
   değişiklikler, Git referansları, uzak yansılar) için `PATH` üzerinde [Git for Windows](https://git-scm.com/download/win).
@@ -99,7 +99,7 @@ Expand-Archive .\contextindex-<version>-win-x64.zip -DestinationPath $target
 # result: %LOCALAPPDATA%\Programs\ContextIndex\contextindex-<version>-win-x64\web and \cli
 ```
 
-Her sürüm için ayrı bir klasör kullanın: [yükseltme](./upgrading) sırasında yeni sürüm, eski sürümün yanına açılır ve hiçbir zaman çalışmakta olan dosyaların üzerine yazılmaz.
+Her sürüm için ayrı bir klasör kullan: [yükseltme](./upgrading) sırasında yeni sürüm, eski sürümün yanına açılır ve hiçbir zaman çalışmakta olan dosyaların üzerine yazılmaz.
 Kendi profiline kurulum yaptığında yönetici hakları gerekmez.
 
 ## 3. Başlat {#3-start}
@@ -130,7 +130,7 @@ Microsoft Defender SmartScreen, *Windows bilgisayarınızı korudu* mesajını g
 `Unblock-File .\contextindex-<version>-win-x64.zip`. Akıllı Uygulama Denetimi ve diğer ayrıntılar:
 [İndirilen bir dosyayı doğrulama](./verify-download#windows-smartscreen).
 
-## 4. CLI'yi PATH'e ekleyin {#4-put-the-cli-on-the-path}
+## 4. CLI'yi PATH'e ekle {#4-put-the-cli-on-the-path}
 
 Komut satırı aracı `cli\contextindex.exe` dosyasıdır. `contextindex` komutunun her terminalde çalışması ve
 kodlama ajanlarının `contextindex mcp` komutunu başlatabilmesi için klasörü kullanıcı `PATH` değişkenine ekle:
@@ -182,7 +182,7 @@ hizmeti başlatır. Ayrıntılar, seçenekler ve güncellemeler: [Hizmet olarak 
 | Konu | Nedeni |
 |---|---|
 | Hizmetin **kendi veri dizini** vardır | Varsayılan veri dizini, işlemi çalıştıran hesaba aittir. Hizmet, senin `%LOCALAPPDATA%\ContextIndex` dizinin yerine `C:\ProgramData\ContextIndex` dizinini kullanır: ilk başlatılması, kendi ilk çalıştırma kurulumu olan yeni bir kurulumdur. Mevcut kurulumunu hizmet üzerinden sunmak için [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bak. |
-| Aynı hesabı kalıcı olarak kullanın | Windows'ta anahtar halkası, ContextIndex'i çalıştıran hesap için DPAPI ile korunur. Başka bir hesap bunun şifresini çözemez: kullanıcıların yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve yönetim veritabanının PostgreSQL bağlantısı okunamaz. |
+| Aynı hesabı kalıcı olarak kullan | Windows'ta anahtar halkası, ContextIndex'i çalıştıran hesap için DPAPI ile korunur. Başka bir hesap bunun şifresini çözemez: kullanıcıların yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve yönetim veritabanının PostgreSQL bağlantısı okunamaz. |
 | CLI'yi hizmetin veri diziniyle çalıştır | `contextindex --data C:\ProgramData\ContextIndex …`. Kayıtlı gizli bilgilere ihtiyaç duyan komutlar, hizmet hesabının anahtar halkasına ihtiyaç duyar; bunlar için web arayüzünü kullan. |
 | Kaynak klasörler hizmet hesabı tarafından okunabilmelidir | *LocalService*, kullanıcı profilini okuyamaz ve ağ paylaşımlarını anonim olarak okur. Okuma erişimi ver (`icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`) veya `--account NetworkService` seçeneğini kullan. |
 | Yapay zekâ sohbetinin CPU üzerinde çalışmasını bekle | Hizmetler masaüstü oturumu olmadan çalışır; GPU sürücüsünün Vulkan yükleyicisi bu ortamda çoğu zaman kullanılamaz (*The Vulkan driver could not be initialized*). |
