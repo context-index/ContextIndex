@@ -14,6 +14,8 @@ her sürüm arşivinde de bulunur. Bu sayfa, bu sürüm için aynı içeriği g�
 
 ContextIndex'in kaynak kodu, ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`) kapsamında erişime açıktır. Aşağıdaki üçüncü taraf bileşenleri kullanır:
 
+> This product contains ContextIndex Engine, copyright © 2026 Husam Ebish, used under the ContextIndex Engine Source Available License 1.0.
+
 | Bileşen | Lisans | Kullanım |
 |---|---|---|
 | .NET, ASP.NET Core, EF Core, Microsoft.Data.Sqlite, System.Numerics.Tensors | MIT | çalışma zamanı, web, kalıcı depolama |
@@ -26,6 +28,7 @@ ContextIndex'in kaynak kodu, ContextIndex Source Available License (CISAL) 1.1 (
 | ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | *ContextIndex'i destekle* sayfasındaki bağış bağlantılarının yerel olarak kodlanan QR kodları |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | kimlik doğrulayıcı uygulamalarının yerel olarak hesaplanan zamana dayalı tek kullanımlık kodları (RFC 6238) |
 | YamlDotNet | MIT | ön bilgi |
+| ContextIndex Engine 0.1.0-preview.2: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | PDF eklerinin metni, sınırları olan ayrı bir işlemde okunur |
 | AngleSharp | MIT | HTML/SVG ayrıştırma |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | C# analizi |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | T-SQL ayrıştırma |

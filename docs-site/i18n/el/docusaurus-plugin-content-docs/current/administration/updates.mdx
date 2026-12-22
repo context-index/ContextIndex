@@ -191,9 +191,11 @@ import Screenshot from '@site/src/components/Screenshot';
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="UpdEnable">Περιοδικός έλεγχος</span> | ενεργοποιημένο (νέες εγκαταστάσεις) | | <span class="ci-ui" data-key="UpdEnableHint">Ενεργοποιημένο από προεπιλογή. Ο διακομιστής ελέγχει το GitHub Releases στο επιλεγμένο διάστημα· αν το απενεργοποιήσεις, το ContextIndex δεν πραγματοποιεί καμία σύνδεση για ενημερώσεις.</span> Μια εγκατάσταση που αναβαθμίστηκε από έκδοση στην οποία ο έλεγχος ήταν απενεργοποιημένος από προεπιλογή τον διατηρεί απενεργοποιημένο. Απενεργοποιημένο όταν η διαμόρφωση απαγορεύει τους ελέγχους. |
 | 2 | <span class="ci-ui" data-key="UpdNotify">Ειδοποίηση διαχειριστών</span> | ενεργοποιημένο | | <span class="ci-ui" data-key="UpdNotifyHint">Όταν είναι διαθέσιμη νεότερη έκδοση: ειδοποίηση εντός εφαρμογής και σήμανση στην πλοήγηση, καθώς και τα μηνύματα email, Telegram και webhook των ρυθμίσεων ειδοποιήσεων. Η ίδια η ειδοποίηση προσφέρει την απενεργοποίησή τους.</span> Μόνο διαχειριστές, από το αποθηκευμένο αποτέλεσμα (χωρίς χρήση δικτύου). Δες [Απενεργοποίηση ειδοποιήσεων ενημερώσεων](#turning-off-update-notifications). |
-| 3 | <span class="ci-ui" data-key="Channel">Κανάλι</span> | <span class="ci-ui" data-key="RnKindStable">Σταθερή</span> | <span class="ci-ui" data-key="RnKindStable">Σταθερή</span>, <span class="ci-ui" data-key="RnKindPrerelease">Προέκδοση</span> | <span class="ci-ui" data-key="UpdChannelHint">Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</span> |
+| 3 | <span class="ci-ui" data-key="Channel">Κανάλι</span> | <span class="ci-ui" data-key="RnKindStable">Σταθερή</span> | <span class="ci-ui" data-key="RnKindStable">Σταθερή</span>, <span class="ci-ui" data-key="RnKindPrerelease">Προέκδοση</span> | <span class="ci-ui" data-key="UpdChannelHint">Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις· σε μια εγκατάσταση που εκτελεί προέκδοση προσφέρει επίσης τις νεότερες προεκδόσεις, μέχρι να δημοσιευτεί νεότερη τελική έκδοση. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Διάστημα ελέγχου</span> | 24 h | 6–168 h | Πόσο συχνά εκτελείται ο περιοδικός έλεγχος. |
 | 5 | <span class="ci-ui" data-key="Save">Αποθήκευση</span> | | | Στη γραμμή αποθήκευσης που εμφανίζεται μετά από μια αλλαγή, δίπλα στην <span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span>. Αποθηκεύει και τις τέσσερις ρυθμίσεις: <span class="ci-ui" data-key="UpdSettingsSaved">Οι ρυθμίσεις ενημερώσεων αποθηκεύτηκαν.</span> |
+
+**Σε μια εγκατάσταση που εκτελεί προέκδοση** (για παράδειγμα `0.9.0-beta.6`) το κανάλι *Σταθερή* προσφέρει επίσης τις νεότερες προεκδόσεις, όσο δεν έχει δημοσιευτεί νεότερη τελική έκδοση: δεν εμφανίζεται ποτέ ως ενημερωμένη ενώ υπάρχει νεότερη beta (`0.9.0-beta.7`). Η ειδοποίηση, τα μηνύματα email, Telegram και webhook και η εγκατάσταση από την εφαρμογή ακολουθούν τον ίδιο κανόνα. Μόλις δημοσιευτεί νεότερη τελική έκδοση, η *Σταθερή* προσφέρει ξανά μόνο τελικές εκδόσεις.
 
 ## Αναβάθμιση {#upgrading}
 
@@ -247,12 +249,14 @@ import Screenshot from '@site/src/components/Screenshot';
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Η σελίδα της έκδοσης με το νέο πακέτο.
 2. Οι εντολές: ένα αντίγραφο ασφαλείας και, στη συνέχεια, το νέο πακέτο με τον διαχειριστή πακέτων, με κουμπί αντιγραφής.
+3. <span class="ci-ui" data-key="UpdDocsLink">Οδηγίες αναβάθμισης</span>: η ενότητα Πακέτα εγκατάστασης της σελίδας [Αναβάθμιση](../installation/upgrading#installer-packages), σε νέα καρτέλα.
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
@@ -373,18 +377,22 @@ import Screenshot from '@site/src/components/Screenshot';
 η παλαιότερη έκδοση απορρίπτει μια βάση δεδομένων που αναβάθμισε η νεότερη. Για να επιστρέψεις, επανάφερε πρώτα το αντίγραφο ασφαλείας που
 δημιουργήθηκε πριν από την αναβάθμιση.</span>
 
+Πάνω από τις εντολές εμφανίζεται <span class="ci-ui" data-key="UpdDocsHint">Η τεκμηρίωση περιέχει τις πλήρεις οδηγίες, με το αντίγραφο ασφαλείας και τον τρόπο επιστροφής.</span> Το κουμπί <span class="ci-ui" data-key="UpdDocsLink">Οδηγίες αναβάθμισης</span> ανοίγει την ενότητα [Αναβάθμιση: Docker](../installation/upgrading#docker) σε νέα καρτέλα· για τα πακέτα εγκατάστασης ανοίγει την ενότητα [Αναβάθμιση: Πακέτα εγκατάστασης](../installation/upgrading#installer-packages). Όταν το `ContextIndex:Documentation:BaseUrl` είναι κενό, δεν εμφανίζεται κανένα από τα δύο.
+
 <Screenshot
   name="updates/container"
   alt="Η ενότητα αναβάθμισης σε κοντέινερ: οι εντολές του Compose και η προειδοποίηση για υποβάθμιση"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Οι εντολές για το Compose (ακολουθούν το Compose με PostgreSQL και το docker run), η καθεμία με κουμπί αντιγραφής.
 2. Η προειδοποίηση να μη δημιουργείς ποτέ ξανά το κοντέινερ με παλαιότερη ετικέτα εικόνας.
+3. <span class="ci-ui" data-key="UpdDocsLink">Οδηγίες αναβάθμισης</span>: η ενότητα Docker της σελίδας [Αναβάθμιση](../installation/upgrading#docker), σε νέα καρτέλα.
 
 ### Μηνύματα {#installation-messages}
 

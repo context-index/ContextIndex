@@ -212,7 +212,7 @@ public sealed class ChatAttachmentService(
                 passage = passage[..Math.Min(passage.Length, remaining * 3)] + "\n[shortened]";
             }
             remaining -= count(passage);
-            var label = PromptBuilder.Neutralize(attachment.Name).Replace('"', '\'');
+            var label = PromptBuilder.Attribute(attachment.Name);
             text.Append("<attachment-").Append(nonce).Append(" name=\"").Append(label).Append("\">\n").Append(passage).Append("\n</attachment-").Append(nonce).Append(">\n");
         }
         if (missed && !warnings.Contains(ServiceMessages.ChatAttachmentNotUsed)) warnings.Add(ServiceMessages.ChatAttachmentNotUsed);

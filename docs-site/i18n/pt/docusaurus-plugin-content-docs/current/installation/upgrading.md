@@ -308,6 +308,21 @@ docker compose $F up -d
 
 Guarda os dumps fora dos volumes Docker.
 
+### Docker sem Compose {#docker-run}
+
+Um contentor iniciado com `docker run` ([Início rápido](./docker#quick-start)) é recriado com a nova etiqueta e as **mesmas** opções de antes (portas, volumes, ambiente); só a etiqueta muda:
+
+```bash
+docker pull ghcr.io/context-index/contextindex:<version>
+docker exec contextindex contextindex backup                # optional manual backup into the data volume
+docker stop contextindex && docker rm contextindex          # the volumes are kept
+# start it again with the SAME options as before (ports, volumes, environment), only the tag changes
+docker run -d --name contextindex --restart unless-stopped -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data -v contextindex-models:/data/models --read-only --tmpfs /tmp \
+  ghcr.io/context-index/contextindex:<version>
+docker logs -f contextindex                                 # shows the backup and the applied migrations
+```
+
 ### PostgreSQL no Docker: mudar para uma função de aplicação dedicada {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
 As sobreposições atuais do Compose criam uma **função de aplicação dedicada** quando um volume PostgreSQL é inicializado (consulta

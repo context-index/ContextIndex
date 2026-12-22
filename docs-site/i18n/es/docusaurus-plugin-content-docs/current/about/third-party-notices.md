@@ -14,6 +14,8 @@ incluye en cada archivo de versión. Esta página muestra el mismo contenido par
 
 ContextIndex es de código fuente disponible bajo la ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). Utiliza los siguientes componentes de terceros:
 
+> This product contains ContextIndex Engine, copyright © 2026 Husam Ebish, used under the ContextIndex Engine Source Available License 1.0.
+
 | Componente | Licencia | Uso |
 |---|---|---|
 | .NET, ASP.NET Core, EF Core, Microsoft.Data.Sqlite, System.Numerics.Tensors | MIT | entorno de ejecución, web, persistencia |
@@ -26,6 +28,7 @@ ContextIndex es de código fuente disponible bajo la ContextIndex Source Availab
 | ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | códigos QR de los enlaces de donación de la página *Apoyar ContextIndex*, codificados localmente |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | códigos de un solo uso basados en tiempo (RFC 6238) de las aplicaciones de autenticación, calculados localmente |
 | YamlDotNet | MIT | metadatos de cabecera |
+| ContextIndex Engine 0.1.0-preview.2: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | texto de los adjuntos PDF, leído en un proceso aparte con límites |
 | AngleSharp | MIT | análisis de HTML/SVG |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | análisis de C# |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | análisis de T-SQL |

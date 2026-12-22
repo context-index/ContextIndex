@@ -192,9 +192,11 @@ Seçenek kapalıyken yalnızca *Şimdi denetle* gönderir; `ContextIndex:Updates
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="UpdEnable">Düzenli olarak denetle</span> | açık (yeni kurulumlar) | | <span class="ci-ui" data-key="UpdEnableHint">Varsayılan olarak açık. Sunucu, seçilen aralıkta GitHub Releases'i denetler; kapatırsan ContextIndex güncellemeler için hiçbir bağlantı kurmaz.</span> Denetimin varsayılan olarak kapalı olduğu bir sürümden yükseltilen bir kurulumda denetim kapalı kalır. Yapılandırma denetimleri yasakladığında devre dışıdır. |
 | 2 | <span class="ci-ui" data-key="UpdNotify">Yöneticileri bilgilendir</span> | açık | | <span class="ci-ui" data-key="UpdNotifyHint">Daha yeni bir sürüm mevcut olduğunda: uygulama içi bir bildirim ve gezinmede bir işaret, ayrıca bildirim ayarlarındaki e-posta, Telegram ve webhook iletileri. Bildirimin kendisi bunları kapatmayı önerir.</span> Yalnızca yöneticiler için, saklanan sonuçtan (ağ bağlantısı olmadan). Bkz. [Güncelleme bildirimlerini kapatma](#turning-off-update-notifications). |
-| 3 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span>, <span class="ci-ui" data-key="RnKindPrerelease">Ön sürüm</span> | <span class="ci-ui" data-key="UpdChannelHint">Kararlı (varsayılan) yalnızca nihai sürümleri sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</span> |
+| 3 | <span class="ci-ui" data-key="Channel">Kanal</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span> | <span class="ci-ui" data-key="RnKindStable">Kararlı</span>, <span class="ci-ui" data-key="RnKindPrerelease">Ön sürüm</span> | <span class="ci-ui" data-key="UpdChannelHint">Kararlı (varsayılan) yalnızca nihai sürümleri sunar; ön sürüm çalıştıran bir kuruluma ise daha yeni bir nihai sürüm yayımlanana kadar daha yeni ön sürümleri de sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Denetim aralığı</span> | 24 saat | 6–168 saat | Düzenli denetimin ne sıklıkla çalıştığı. |
 | 5 | <span class="ci-ui" data-key="Save">Kaydet</span> | | | Bir değişiklikten sonra beliren kaydetme çubuğunda, <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span> düğmesinin yanında. Dört ayarın tümünü kaydeder: <span class="ci-ui" data-key="UpdSettingsSaved">Güncelleme ayarları kaydedildi.</span> |
+
+**Ön sürüm çalıştıran bir kuruluma** (örneğin `0.9.0-beta.6`), daha yeni bir nihai sürüm yayımlanmadığı sürece *Kararlı* kanalında da daha yeni ön sürümler sunulur: daha yeni bir beta (`0.9.0-beta.7`) varken kurulum hiçbir zaman güncel olarak gösterilmez. Bildirim, e-posta, Telegram ve webhook mesajları ve uygulamadan kurulum aynı kurala uyar. Daha yeni bir nihai sürüm yayımlandığında *Kararlı* yeniden yalnızca nihai sürümleri sunar.
 
 ## Yükseltme {#upgrading}
 
@@ -249,12 +251,14 @@ Daha fazla bilgi:
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Yeni paketin bulunduğu sürüm sayfası.
 2. Komutlar: bir yedek, ardından paket yöneticisiyle yeni paket; bir kopyalama düğmesiyle.
+3. <span class="ci-ui" data-key="UpdDocsLink">Yükseltme talimatları</span>: [Yükseltme](../installation/upgrading#installer-packages) sayfasının Kurulum paketleri bölümü, yeni bir sekmede.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
@@ -367,18 +371,22 @@ Bu nedenle sayfa, Compose, PostgreSQL ile Compose ve `docker run` için komutlar
 şu uyarıyı verir: <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturma: eski sürüm,
 yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükle.</span>
 
+Komutların üzerinde <span class="ci-ui" data-key="UpdDocsHint">Yedekleme ve geri dönüş yolu dahil tüm talimatlar dokümantasyonda yer alır.</span> cümlesi yer alır. <span class="ci-ui" data-key="UpdDocsLink">Yükseltme talimatları</span> düğmesi [Yükseltme: Docker](../installation/upgrading#docker) bölümünü yeni bir sekmede açar; kurulum paketlerinde [Yükseltme: Kurulum paketleri](../installation/upgrading#installer-packages) bölümünü açar. `ContextIndex:Documentation:BaseUrl` boş olduğunda ikisi de gizlenir.
+
 <Screenshot
   name="updates/container"
   alt="Bir kapsayıcıdaki yükseltme bölümü: Compose komutları ve sürüm düşürme uyarısı"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Compose komutları (altında PostgreSQL ile Compose ve docker run gelir); her biri bir kopyalama düğmesiyle.
 2. Kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmama uyarısı.
+3. <span class="ci-ui" data-key="UpdDocsLink">Yükseltme talimatları</span>: [Yükseltme](../installation/upgrading#docker) sayfasının Docker bölümü, yeni bir sekmede.
 
 ### Mesajlar {#installation-messages}
 

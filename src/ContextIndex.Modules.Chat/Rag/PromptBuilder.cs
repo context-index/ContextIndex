@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -137,6 +138,18 @@ public static partial class PromptBuilder
         return builder.ToString();
     }
 
+    /// <summary>
+    /// The assistant turn before the tool results: what the model wrote so far and the calls it made (their raw JSON). Both can repeat text
+    /// of a source, so they are neutralized like one.
+    /// </summary>
+    public static string ToolCallTurn(string answer, IEnumerable<string> calls)
+    {
+        var builder = new StringBuilder();
+        if (answer.Length > 0) builder.Append(Neutralize(answer)).Append('\n');
+        foreach (var call in calls) builder.Append("<tool_call>\n").Append(Neutralize(call)).Append("\n</tool_call>\n");
+        return builder.ToString().TrimEnd();
+    }
+
     /// <summary>The user turn that returns tool results to the model (each result is a delimited project data source).</summary>
     public static string ToolResponse(IReadOnlyList<ChatProjectData> results, string nonce)
     {
@@ -154,7 +167,7 @@ public static partial class PromptBuilder
     {
         var type = item.Tool == ChatTools.ReleaseNotes ? "release-notes" : item.Tool == ChatTools.Documentation ? "documentation" : "project-data";
         builder.Append("<source id=\"").Append(item.Id).Append("\" type=\"").Append(type)
-            .Append("\" tool=\"").Append(item.Tool).Append('"');
+            .Append("\" tool=\"").Append(Attribute(item.Tool)).Append('"'); // An unknown tool has the name the model made up.
         if (item.ProjectId is not null) builder.Append(" project=\"").Append(Attribute(item.ProjectId)).Append('"');
         builder.Append(">\n").Append(Neutralize(item.Text).TrimEnd()).Append('\n');
         builder.Append("</source-").Append(nonce).Append(">\n");
@@ -178,8 +191,9 @@ public static partial class PromptBuilder
         };
         foreach (var turn in history)
         {
-            messages.Add(new ChatPromptMessage(ChatPromptMessage.User, turn.Question));
-            messages.Add(new ChatPromptMessage(ChatPromptMessage.Assistant, turn.Answer));
+            // Also the earlier answer: it can repeat what a source said.
+            messages.Add(new ChatPromptMessage(ChatPromptMessage.User, Neutralize(turn.Question)));
+            messages.Add(new ChatPromptMessage(ChatPromptMessage.Assistant, Neutralize(turn.Answer)));
         }
         messages.Add(new ChatPromptMessage(ChatPromptMessage.User, CurrentTurn(question, sources, nonce) + (promptSuffix ?? "")));
         return messages;
@@ -277,20 +291,104 @@ public static partial class PromptBuilder
     /// <summary>Removes citation markers from an earlier answer (their ids referred to that turn's sources).</summary>
     public static string StripCitations(string answer) => CitationValidator.Marker().Replace(answer, "").Trim();
 
+    /// <summary>How often <see cref="Neutralize"/> defuses at most. The first pass finds everything; the second one confirms it.</summary>
+    private const int MaxDefusingPasses = 4;
+
     /// <summary>
-    /// Tag-like text that could imitate the delimiters or a chat template's control tokens (&lt;|im_end|&gt;, &lt;end_of_turn&gt;, [INST], &lt;&lt;SYS&gt;&gt;, DeepSeek's full-width bar tokens, ...) is defused
-    /// (the prompt is tokenized with special tokens); control characters (except tab/newline) are removed.
+    /// Makes untrusted text safe to put into a prompt (which is tokenized with special tokens). First the characters nobody sees are removed
+    /// (control characters except tab and newline, zero-width space, word joiner, byte order mark, soft hyphen, direction overrides and
+    /// isolates, tag characters): they must not hide a token and then disappear. Then tag-like text that could imitate the delimiters or a chat
+    /// template's control tokens (&lt;|im_end|&gt;, &lt;end_of_turn&gt;, [INST], &lt;&lt;SYS&gt;&gt;, DeepSeek's full-width bar tokens, ...) loses its
+    /// bracket, until nothing changes any more. The joiners and direction marks of Arabic, Persian and Hebrew text stay, but hide nothing.
     /// </summary>
     public static string Neutralize(string text)
     {
-        text = DelimiterLike().Replace(text, m => m.Value.Replace("<", "‹", StringComparison.Ordinal).Replace("[", "〔", StringComparison.Ordinal));
-        return new string(text.Where(c => c is '\n' or '\t' || !char.IsControl(c)).ToArray());
+        text = RemoveHidden(text);
+        for (var pass = 0; pass < MaxDefusingPasses; pass++)
+        {
+            var defused = Defuse(text);
+            if (ReferenceEquals(defused, text)) return text;
+            text = defused;
+        }
+        // Not reached as long as a defused bracket cannot complete another token; if that ever changes, no bracket is left.
+        return text.Replace('<', DefusedAngle).Replace('[', DefusedSquare);
     }
 
-    private static string Attribute(string value) => Neutralize(value).Replace("\"", "'", StringComparison.Ordinal).Replace("\n", " ", StringComparison.Ordinal);
+    private const char DefusedAngle = '\u2039';
+    private const char DefusedSquare = '\u3014';
 
-    [GeneratedRegex(@"</?\s*(?:source|system|instructions?|user|assistant|im_start|im_end|start_of_turn|end_of_turn|think|tool_call|tool_response|tools|s>|sys>|\||\uFF5C)|\[/?(?:INST|SYSTEM_PROMPT|AVAILABLE_TOOLS|TOOL_CALLS|TOOL_RESULTS)\]", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex DelimiterLike();
+    private static string RemoveHidden(string text)
+    {
+        var visible = new StringBuilder(text.Length);
+        Span<char> units = stackalloc char[2];
+        // Half a surrogate pair becomes U+FFFD (as in the tokenizer's UTF-8), so that removing a character cannot join two halves.
+        foreach (var rune in text.EnumerateRunes())
+            if (!IsHidden(rune)) visible.Append(units[..rune.EncodeToUtf16(units)]);
+        return visible.ToString();
+    }
+
+    private static bool IsHidden(Rune rune) => rune.Value switch
+    {
+        '\n' or '\t' => false,
+        0x00AD or 0x200B or 0xFEFF => true,
+        // Direction embeddings and overrides; word joiner, invisible operators, isolates and the deprecated format characters.
+        >= 0x202A and <= 0x202E or >= 0x2060 and <= 0x206F => true,
+        // Tag characters: an invisible copy of ASCII.
+        >= 0xE0000 and <= 0xE007F => true,
+        _ => Rune.GetUnicodeCategory(rune) == UnicodeCategory.Control,
+    };
+
+    /// <summary>
+    /// Invisible characters that text needs and keeps: the joiners U+200C and U+200D (Persian, Arabic, emoji), the marks U+200E, U+200F and
+    /// U+061C (right-to-left text), variation selectors, line separators and fillers. <see cref="Defuse"/> looks through them.
+    /// After <see cref="RemoveHidden"/> the surrogate U+DB40 only begins variation selectors and unassigned invisible characters.
+    /// </summary>
+    private static bool IsLookedThrough(char c) => c is '\u034F' or '\u061C' or '\u115F' or '\u1160' or '\u17B4' or '\u17B5' or >= '\u180B' and <= '\u180F'
+        or >= '\u200C' and <= '\u200F' or '\u2028' or '\u2029' or '\u3164' or >= '\uFE00' and <= '\uFE0F' or '\uFFA0' or >= '\uFFF0' and <= '\uFFFB' or '\uDB40';
+
+    /// <summary>The text with the bracket of everything token-like replaced; the same instance when there is nothing to replace.</summary>
+    private static string Defuse(string text)
+    {
+        if (text.AsSpan().IndexOfAny('<', '[') < 0) return text;
+        // What a reader sees, and where each of its characters is in the text.
+        var seen = text;
+        int[]? positions = null;
+        if (text.Any(IsLookedThrough))
+        {
+            var visible = new StringBuilder(text.Length);
+            positions = new int[text.Length];
+            for (var i = 0; i < text.Length; i++)
+            {
+                if (IsLookedThrough(text[i]))
+                {
+                    if (text[i] == '\uDB40') i++;
+                    continue;
+                }
+                positions[visible.Length] = i;
+                visible.Append(text[i]);
+            }
+            seen = visible.ToString();
+        }
+        char[]? defused = null;
+        foreach (var match in TokenLike().EnumerateMatches(seen))
+        {
+            defused ??= text.ToCharArray();
+            defused[positions?[match.Index] ?? match.Index] = seen[match.Index] == '<' ? DefusedAngle : DefusedSquare;
+        }
+        return defused is null ? text : new string(defused);
+    }
+
+    /// <summary>The value of an attribute of a source element: one line, no double quote.</summary>
+    internal static string Attribute(string value) => Neutralize(value).ReplaceLineEndings(" ").Replace('"', '\'');
+
+    // Only the bracket is matched, so a token that begins inside another one is found as well. "\s*(?:/\s*)?" and not "\s*/?\s*": that one takes
+    // quadratic time on a long run of spaces. Words that are also common in code (args, call_id, think) are matched in the spelling of the token.
+    [GeneratedRegex(
+        @"<(?=\s*(?:/\s*)?(?:source|system|instructions?|user|assistant|human(?![a-z])|im_start|im_end|start_of_turn|end_of_turn|start_of_image|end_of_image"
+        + @"|image_soft_token|think|tools|tool(?![a-z])|functions?(?![a-z])|bos>|eos>|pad>|unk>|s>|sys>|\||\uFF5C|<\s*(?:/\s*)?sys))"
+        + @"|\[(?=\s*(?:/\s*)?(?:INST|SYSTEM_PROMPT|AVAILABLE_TOOLS|TOOL_CALLS|TOOL_RESULTS|(?-i:TOOL_CONTENT|ARGS|CALL_ID|THINK))\s*\])",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex TokenLike();
 }
 
 /// <summary>What the current message gives the model: project passages and web results, and which searches were on.</summary>

@@ -327,7 +327,7 @@
   <data name="Item" xml:space="preserve"><value>Στοιχείο</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Τοπική εγκατάσταση</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Κεντρική · εγκατάσταση ομάδας</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Αρχεία που άλλαξαν ανά εκτέλεση · {0, plural, one {τελευταία # εκτέλεση} other {τελευταίες # εκτελέσεις}} · όλα τα έργα που μπορείς να διαβάσεις</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Αρχεία που άλλαξαν ανά εκτέλεση · {0, plural, one {τελευταία # εκτέλεση} other {τελευταίες # εκτελέσεις}} με αλλαγές · όλα τα έργα που μπορείς να διαβάσεις</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Ρυθμαπόδοση ευρετηρίασης</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Πρόοδος ευρετηρίασης του {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>Σε εξέλιξη</value></data>
@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Μπορείς να τις ενεργοποιήσεις ξανά στη Διαχείριση → Ενημερώσεις.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Απενεργοποίηση ειδοποιήσεων ενημερώσεων</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Κανάλι</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις· σε μια εγκατάσταση που εκτελεί προέκδοση προσφέρει επίσης τις νεότερες προεκδόσεις, μέχρι να δημοσιευτεί νεότερη τελική έκδοση. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Διάστημα ελέγχου</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>ώρ.</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις ενημερώσεων αποθηκεύτηκαν.</value></data>
@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Εντολές (αρχεία Compose παραγωγής)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Η επαναφορά στην προηγούμενη έκδοση δεν αναιρεί τις μεταβάσεις της βάσης δεδομένων: επανάφερε το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση (βλ. docs/UPGRADING.md). Τα μόνιμα δεδομένα δεν διαγράφονται ποτέ από μια αναβάθμιση.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Η διεργασία web δεν έχει πρόσβαση στο socket του Docker· ένας διαχειριστής δημιουργεί ξανά το κοντέινερ.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>Η τεκμηρίωση περιέχει τις πλήρεις οδηγίες, με το αντίγραφο ασφαλείας και τον τρόπο επιστροφής.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Οδηγίες αναβάθμισης</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>Το ContextIndex δεν εγκαθιστά ενημερώσεις μέσα σε κοντέινερ: η εικόνα είναι μόνο για ανάγνωση και τα αρχεία προγράμματος που αλλάζουν μέσα σε ένα κοντέινερ χάνονται όταν αυτό δημιουργηθεί ξανά, οπότε η παλιά εικόνα θα εκτελούνταν ξανά χωρίς καμία ένδειξη. Άλλαξε αντί γι' αυτό την ετικέτα της εικόνας.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Μην δημιουργείς ποτέ ξανά το κοντέινερ με παλαιότερη ετικέτα εικόνας μετά από αναβάθμιση: η παλαιότερη έκδοση απορρίπτει μια βάση δεδομένων που αναβάθμισε η νεότερη. Για να επιστρέψεις, επανάφερε πρώτα το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose με PostgreSQL</value></data>
@@ -6988,6 +6990,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Αρχεία Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Εικόνες (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Αρχεία PDF</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Ανάγνωση αρχείων PDF σε ξεχωριστή διεργασία</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Ενεργοποιημένο (προεπιλογή): κάθε αρχείο PDF διαβάζεται από τον αναγνώστη PDF του ContextIndex Engine σε δική του διεργασία με όρια μνήμης, χρόνου και σελίδων, ώστε ένα κατεστραμμένο ή κακόβουλο αρχείο να μην μπορεί να σταματήσει το ContextIndex. Απενεργοποιημένο: ο προηγούμενος αναγνώστης μέσα στο ContextIndex, χωρίς αυτή την προστασία, διαθέσιμος σε αυτή την έκδοση. Τα αρχεία που επισυνάπτονται στη συνομιλία διαβάζονται πάντα σε ξεχωριστή διεργασία. Μια αλλαγή διαβάζει ξανά όλα τα ευρετηριασμένα αρχεία PDF.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Αρχεία PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Αρχεία Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Βιβλίο εργασίας Excel</value></data>
@@ -7478,6 +7482,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Επιβεβαιώθηκε: συνεχίζει να εκτελείται χωρίς δοκιμή</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Τα πρόσθετα που δεν έχουν δοκιμαστεί συνεχίζουν να εκτελούνται με αυτήν την έκδοση του ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Λήψη</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Η λήψη προσθέτων από το κατάστημα χρειάζεται λογαριασμό ContextIndex Cloud: σύνδεσε πρώτα αυτόν τον διακομιστή με έναν λογαριασμό.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Η σύνδεση με λογαριασμό βρίσκεται σε εξέλιξη: έγκρινε τον κωδικό που εμφανίζεται στο ContextIndex Cloud για να κάνεις λήψη προσθέτων.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Αγορά</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Λήψη του {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>Το {0} {1} για το ContextIndex {2} κατεβαίνει από το ContextIndex Cloud, ελέγχεται με τον υπογεγραμμένο κατάλογο και εγκαθίσταται. Χρειάζεται την έγκρισή σου πριν εκτελεστεί.</value></data>

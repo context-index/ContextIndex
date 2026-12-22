@@ -305,6 +305,21 @@ docker compose $F up -d
 
 Dökümleri Docker birimlerinin dışında sakla.
 
+### Compose olmadan Docker {#docker-run}
+
+`docker run` ile başlatılan bir kapsayıcı ([Hızlı başlangıç](./docker#quick-start)), yeni etiketle ve öncekiyle **aynı** seçeneklerle (bağlantı noktaları, birimler, ortam) yeniden oluşturulur; yalnızca etiket değişir:
+
+```bash
+docker pull ghcr.io/context-index/contextindex:<version>
+docker exec contextindex contextindex backup                # optional manual backup into the data volume
+docker stop contextindex && docker rm contextindex          # the volumes are kept
+# start it again with the SAME options as before (ports, volumes, environment), only the tag changes
+docker run -d --name contextindex --restart unless-stopped -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data -v contextindex-models:/data/models --read-only --tmpfs /tmp \
+  ghcr.io/context-index/contextindex:<version>
+docker logs -f contextindex                                 # shows the backup and the applied migrations
+```
+
 ### Docker'da PostgreSQL: özel bir uygulama rolüne geçiş {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
 Güncel Compose ek yapılandırmaları, bir PostgreSQL birimi başlatılırken **özel bir uygulama rolü** oluşturur (bkz.

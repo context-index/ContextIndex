@@ -26,3 +26,7 @@ scripts/git-hooks/pre-commit text eol=lf
 # generated API reference pages as generated (collapsed in pull request diffs). The root Markdown files (README, LICENSE, ...) are not affected.
 docs-site/** linguist-documentation
 docs-site/**/http-api/reference/** linguist-generated
+*.md linguist-documentation
+*.mdx linguist-documentation
+docs/** linguist-documentation
+*.md linguist-detectable=false

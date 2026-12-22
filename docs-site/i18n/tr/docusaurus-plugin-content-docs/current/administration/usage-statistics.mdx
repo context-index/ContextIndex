@@ -465,6 +465,10 @@ koduyla `404` yanıtını verir.
   `ContextIndex-UsageStatistics/1` kullanıcı aracısı ile yapılır. İstemci konum göndermez.
 - **Kayıt**: ilk gönderimde kurulum, alıcıya kaydolur; alıcı bir `installationId` değeri ve bir gizli anahtar verir; daha sonra her
   rapor bu gizli anahtarla imzalanır (HMAC-SHA-256). Alıcı imzayı artık kabul etmediğinde ContextIndex yeniden kaydolur.
+- **İş kanıtı (proof of work)**: alıcı istediğinde ContextIndex, kaydolmadan önce küçük bir hesaplama görevini çözer. Alıcı rastgele bir
+  görev gönderir; ContextIndex bunu çözen bir sayı arar ve ikisini birlikte geri gönderir. Böylece binlerce uydurma kurulumu kaydetmek
+  pahalı hale gelir; sıradan bir bilgisayar için bu, yalnızca bir kez ve bir saniyeden kısa sürer. Kayıt yalnızca biçim numarasını (`schema`),
+  ürün sürümünü (`productVersion`) ve alıcı istediğinde bu yanıtı (`pow`) içerir: bilgisayar veya kullanıcı hakkında hiçbir şey içermez.
 - **Koruma**: her grubun hash değeri, kendi sayaçlarını ve önceki grubun hash değerini kapsar (hash zinciri); kurulumun Data Protection
   anahtarlarıyla korunan bir anahtar kullanan yerel HMAC, saklanan gruplardaki değişiklikleri algılar. Kaynak kodu herkese açık olan bir istemci,
   müdahaleye karşı tamamen korunamaz; asıl korumayı alıcının denetimleri (kurulum başına imza, rapor kimliklerinin bir kez sayılması, zincir sürekliliği, makullük ve boyut

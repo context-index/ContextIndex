@@ -14,6 +14,30 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Watch mode indexed projects although nothing had changed:** builds, Git commands, a mere listing of the folder (also by the indexing
+  itself) and files saved again with the same content each started an indexing run that found nothing, constantly with many watched
+  projects. Notifications of excluded folders, of Git's own files and of files that are not indexed are now ignored, and a run is only
+  queued when the files differ from the index; otherwise there is no run, history row, audit entry or usage count. Real changes are
+  indexed as before.
+- **Update check for beta installations:** an installation running a prerelease (for example 0.9.0-beta.6) on the default channel
+  *Stable* said it was up to date and sent no notification although a newer beta was published. It is now also offered newer
+  prereleases until a newer final release is published; the updates page, the notifications (in-app, e-mail, Telegram, webhooks) and the
+  installation from the application follow the same rule. Stored settings need no change.
+- **Indexing throughput on the Overview stayed empty:** the chart showed the last 24 indexing runs of any kind. With automatic indexing
+  every project adds a run every 30 minutes, mostly without a change, so the runs that had indexed changed files disappeared after a few
+  hours and an empty grid was left. The chart (also *Indexing activity* on the Operations dashboard) now shows the last 24 runs that
+  changed files, a small run next to a large one stays visible, and a run that ends right after the page was opened appears without a
+  reload. *Recent activity* no longer runs empty while many runs are queued.
+
+### Security
+
+- **Hidden chat control tokens:** a project file, web page, attachment or note could hide a control token of the chat model from the
+  filter with an invisible character inside it (for example `<|im_end|>` with a control character after the `<`). Invisible characters
+  are now removed first, more tokens are recognized, and earlier questions and answers and the model's own tool calls are filtered too.
+  The joiners and direction marks of Arabic, Persian and Hebrew text stay.
+
 ## [0.9.0-beta.7] - 2026-12-17
 
 ### Highlights

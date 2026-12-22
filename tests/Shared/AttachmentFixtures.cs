@@ -64,17 +64,44 @@ public static class AttachmentFixtures
     {
         var sb = new StringBuilder("%PDF-1.4\n");
         var offsets = new List<int>();
+        var length = sb.Length;
         for (var i = 0; i < objects.Count; i++)
         {
-            offsets.Add(Encoding.ASCII.GetByteCount(sb.ToString()));
-            sb.Append(CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+            offsets.Add(length);
+            var entry = string.Create(CultureInfo.InvariantCulture, $"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+            sb.Append(entry);
+            length += Encoding.ASCII.GetByteCount(entry);
         }
-        var xref = Encoding.ASCII.GetByteCount(sb.ToString());
+        var xref = length;
         sb.Append(CultureInfo.InvariantCulture, $"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
         foreach (var offset in offsets) sb.Append(offset.ToString("D10", CultureInfo.InvariantCulture)).Append(" 00000 n \n");
         sb.Append(CultureInfo.InvariantCulture, $"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R {extraTrailer} >>\nstartxref\n{xref}\n%%EOF\n");
         return Encoding.ASCII.GetBytes(sb.ToString());
     }
+
+    /// <summary>
+    /// A PDF whose page tree is <paramref name="levels"/> nodes deep with one page at the bottom. Readers that follow the tree with recursion
+    /// end their stack on it (PdfPig in-process ends the whole process); the engine's reader refuses it (more than 1,024 levels).
+    /// </summary>
+    public static byte[] NestedPageTreePdf(int levels) => RawPdf(
+    [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        .. Enumerable.Range(0, levels).Select(i =>
+            string.Create(CultureInfo.InvariantCulture, $"<< /Type /Pages /Kids [{i + 3} 0 R] /Count 1{(i > 0 ? $" /Parent {i + 1} 0 R" : "")} >>")),
+        string.Create(CultureInfo.InvariantCulture, $"<< /Type /Page /Parent {levels + 1} 0 R /MediaBox [0 0 200 200] >>"),
+    ]);
+
+    /// <summary>A one-page PDF whose page draws a form that draws the next one, <paramref name="levels"/> forms deep (the engine reads 100).</summary>
+    public static byte[] NestedFormsPdf(int levels) => RawPdf(
+    [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /XObject << /X 5 0 R >> >> /Contents 4 0 R >>",
+        "<< /Length 5 >>\nstream\n/X Do\nendstream",
+        .. Enumerable.Range(0, levels).Select(i => i + 1 < levels
+            ? string.Create(CultureInfo.InvariantCulture, $"<< /Type /XObject /Subtype /Form /BBox [0 0 200 200] /Resources << /XObject << /X {i + 6} 0 R >> >> /Length 5 >>\nstream\n/X Do\nendstream")
+            : "<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Length 3 >>\nstream\nq Q\nendstream"),
+    ]);
 
     /// <summary>
     /// A one-page PDF that places every glyph by itself, as PDF producers do: the glyphs of a line in content-stream order from left to right (or,
