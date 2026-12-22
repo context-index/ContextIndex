@@ -330,10 +330,20 @@
         intervalHours = value.Settings.IntervalHours;
     }
 
-    /// <summary>Releases of the selected channel, newest first (at most ten), always including the installed one when published.</summary>
-    private IReadOnlyList<ReleaseInfo> Timeline =>
-        status?.LastCheck?.Releases.Where(r => status.Settings.Channel == UpdateChannels.Prerelease || !r.Prerelease || r.Version == status.Installed.Semantic.Core)
-            .OrderByDescending(r => r.Semantic).Take(10).ToList() ?? [];
+    /// <summary>
+    /// Offered releases, newest first (at most ten), always including the installed one when published. The same rule as the status
+    /// (<see cref="UpdateService.OffersPrereleases"/>): a prerelease installation also sees newer prereleases on the stable channel.
+    /// </summary>
+    private IReadOnlyList<ReleaseInfo> Timeline
+    {
+        get
+        {
+            if (status?.LastCheck?.Releases is not { } releases) return [];
+            var prereleases = UpdateService.OffersPrereleases(status.Installed, status.Settings, releases);
+            return releases.Where(r => prereleases || !r.Prerelease || r.Version == status.Installed.Semantic.Core)
+                .OrderByDescending(r => r.Semantic).Take(10).ToList();
+        }
+    }
 
     private string StateName => status switch
     {
