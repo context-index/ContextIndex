@@ -42,7 +42,7 @@ public sealed class UpgradeDocsLinkTests : IAsyncDisposable
     [Fact]
     public void A_container_links_the_docker_section_of_the_upgrading_page_in_a_new_tab()
     {
-        var cut = Render(DocumentationLinks.UpgradingDockerAnchor, "admin.updates.upgrade.container.docs");
+        var cut = Render(UpgradeDocsLink.DockerAnchor, "admin.updates.upgrade.container.docs");
 
         var link = One(cut, "a[data-ui-id='admin.updates.upgrade.container.docs']");
         Assert.Equal($"https://docs.contextindex.ch/docs/{Version}installation/upgrading#docker", link.GetAttribute("href"));
@@ -57,7 +57,7 @@ public sealed class UpgradeDocsLinkTests : IAsyncDisposable
     [Fact]
     public void An_installer_package_links_the_section_about_packages()
     {
-        var cut = Render(DocumentationLinks.UpgradingPackagesAnchor, "admin.updates.upgrade.package.docs");
+        var cut = Render(UpgradeDocsLink.PackagesAnchor, "admin.updates.upgrade.package.docs");
 
         Assert.Equal($"https://docs.contextindex.ch/docs/{Version}installation/upgrading#installer-packages",
             One(cut, "a[data-ui-id='admin.updates.upgrade.package.docs']").GetAttribute("href"));
@@ -67,7 +67,7 @@ public sealed class UpgradeDocsLinkTests : IAsyncDisposable
     public void The_link_and_its_sentence_follow_the_ui_language()
     {
         UseCulture("de");
-        var cut = Render(DocumentationLinks.UpgradingDockerAnchor, "admin.updates.upgrade.container.docs");
+        var cut = Render(UpgradeDocsLink.DockerAnchor, "admin.updates.upgrade.container.docs");
 
         var link = One(cut, "a[data-ui-id='admin.updates.upgrade.container.docs']");
         Assert.Equal($"https://docs.contextindex.ch/de/docs/{Version}installation/upgrading#docker", link.GetAttribute("href"));
@@ -83,7 +83,7 @@ public sealed class UpgradeDocsLinkTests : IAsyncDisposable
     public void Nothing_is_rendered_without_a_documentation_address(string baseUrl)
     {
         options.Documentation.BaseUrl = baseUrl;
-        var cut = Render(DocumentationLinks.UpgradingDockerAnchor, "admin.updates.upgrade.container.docs");
+        var cut = Render(UpgradeDocsLink.DockerAnchor, "admin.updates.upgrade.container.docs");
 
         Assert.Empty(All(cut, "a"));
         Assert.Empty(All(cut, "[data-testid=update-docs-hint]"));
@@ -94,9 +94,9 @@ public sealed class UpgradeDocsLinkTests : IAsyncDisposable
     {
         var page = File.ReadAllText(Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web", "Components", "Pages", "Admin", "UpdatesPage.razor"));
         var container = Block(page, "admin.updates.upgrade.container\"", "admin.updates.upgrade.package\"");
-        Assert.Contains("<UpgradeDocsLink Anchor=\"@DocumentationLinks.UpgradingDockerAnchor\" data-ui-id=\"admin.updates.upgrade.container.docs\"", container);
+        Assert.Contains("<UpgradeDocsLink Anchor=\"@UpgradeDocsLink.DockerAnchor\" data-ui-id=\"admin.updates.upgrade.container.docs\"", container);
         var package = Block(page, "admin.updates.upgrade.package\"", "<UpdateInstallPanel");
-        Assert.Contains("<UpgradeDocsLink Anchor=\"@DocumentationLinks.UpgradingPackagesAnchor\" data-ui-id=\"admin.updates.upgrade.package.docs\"", package);
+        Assert.Contains("<UpgradeDocsLink Anchor=\"@UpgradeDocsLink.PackagesAnchor\" data-ui-id=\"admin.updates.upgrade.package.docs\"", package);
 
         static string Block(string text, string start, string end)
         {
@@ -109,14 +109,15 @@ public sealed class UpgradeDocsLinkTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData(DocumentationLinks.UpgradingDockerAnchor)]
-    [InlineData(DocumentationLinks.UpgradingPackagesAnchor)]
+    [InlineData(UpgradeDocsLink.DockerAnchor)]
+    [InlineData(UpgradeDocsLink.PackagesAnchor)]
     [InlineData("docker-run")]
     public void Every_language_of_the_upgrading_page_has_the_linked_section(string anchor)
     {
         var docsSite = Path.Combine(TestHost.RepositoryRoot(), "docs-site");
-        var pages = new[] { Path.Combine(docsSite, "docs", "installation", "upgrading.md") }
-            .Concat(Languages.Select(code => Path.Combine(docsSite, "i18n", code, "docusaurus-plugin-content-docs", "current", "installation", "upgrading.md")));
+        var file = UpgradeDocsLink.Page.Replace('/', Path.DirectorySeparatorChar) + ".md";
+        var pages = new[] { Path.Combine(docsSite, "docs", file) }
+            .Concat(Languages.Select(code => Path.Combine(docsSite, "i18n", code, "docusaurus-plugin-content-docs", "current", file)));
         foreach (var page in pages)
             Assert.True(Regex.IsMatch(File.ReadAllText(page), $@"^#+ .*\{{#{Regex.Escape(anchor)}\}}\s*$", RegexOptions.Multiline),
                 $"{page} has no heading with the id '{anchor}'");
