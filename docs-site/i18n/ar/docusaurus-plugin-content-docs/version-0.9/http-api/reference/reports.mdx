@@ -1,0 +1,204 @@
+---
+title: التقارير
+description: نقاط نهاية التقارير في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+إحصاءات مشاريعك والتقرير الموجز بصيغة HTML أو PDF، كما في صفحة [التقارير](../../user-guide/reports). يتطلب الوصول جلسة متصفح؛ وتغطي التقارير المشاريع التي يمكنك قراءتها.
+
+للتعرّف على كيفية قراءة هذه الصفحة وأمثلة `curl`، راجع [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | إحصاءات الفهرس والاستخدام لمشاريع المستدعي. | جلسة |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | تقرير موجز بتنسيق HTML. | جلسة |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | تقرير موجز بتنسيق PDF. | جلسة |
+
+## `GET /api/v1/reports/statistics` {#get-reports-statistics}
+
+إحصاءات الفهرس والاستخدام لمشاريع المستدعي.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/reports/statistics"
+```
+
+## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
+
+تقرير موجز بتنسيق HTML.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `text/html`: سلسلة نصية |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/reports/summary.html"
+```
+
+## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
+
+تقرير موجز بتنسيق PDF.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `projectId` | الاستعلام | سلسلة نصية | لا |  | هذا المشروع فقط (معرّف المشروع). احذفه لتشمل كل مشروع يمكنك الوصول إليه. |
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/pdf`: سلسلة نصية (byte) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -o summary.pdf \
+  "http://127.0.0.1:5184/api/v1/reports/summary.pdf"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `CountItem` {#schema-countitem}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `count` | عدد صحيح (int64) | نعم |  |
+
+### `DailyPoint` {#schema-dailypoint}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `day` | سلسلة نصية (date) | نعم |  |
+| `count` | عدد صحيح (int64) | نعم |  |
+| `averageMs` | عدد (double) | نعم |  |
+
+### `DashboardStatistics` {#schema-dashboardstatistics}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `generatedAt` | سلسلة نصية (date-time) | لا |  |
+| `periodDays` | عدد صحيح (int32) | لا |  |
+| `projectFilter` | سلسلة نصية، يقبل null | لا |  |
+| `projects` | عدد صحيح (int32) | لا |  |
+| `documents` | عدد صحيح (int64) | لا |  |
+| `markdownDocuments` | عدد صحيح (int64) | لا |  |
+| `sourceCodeFiles` | عدد صحيح (int64) | لا |  |
+| `chunks` | عدد صحيح (int64) | لا |  |
+| `entities` | عدد صحيح (int64) | لا |  |
+| `relations` | عدد صحيح (int64) | لا |  |
+| `unresolvedRelations` | عدد صحيح (int64) | لا |  |
+| `embeddedChunks` | عدد صحيح (int64) | لا |  |
+| `sections` | عدد صحيح (int64) | لا |  |
+| `documentsByKind` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
+| `entitiesByKind` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
+| `relationsByCertainty` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
+| `embeddingsByModel` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
+| `perProject` | مصفوفة من [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | لا |  |
+| `runsInPeriod` | عدد صحيح (int32) | لا |  |
+| `failedRunsInPeriod` | عدد صحيح (int32) | لا |  |
+| `fileErrorsInPeriod` | عدد صحيح (int32) | لا |  |
+| `runsByStatus` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
+| `lastSuccessfulIndex` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `searchRequests` | عدد صحيح (int64) | لا |  |
+| `searchAverageMs` | عدد (double) | لا |  |
+| `searchP95Ms` | عدد (double) | لا |  |
+| `mcpRequests` | عدد صحيح (int64) | لا |  |
+| `mcpByOperation` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
+| `requestsByChannel` | مصفوفة من [`CountItem`](#schema-countitem) | لا |  |
+| `searchesPerDay` | مصفوفة من [`DailyPoint`](#schema-dailypoint) | لا |  |
+| `databaseSizeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `storageProvider` | سلسلة نصية | لا |  |
+| `storageDescription` | سلسلة نصية | لا |  |
+
+### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `projectId` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `enabled` | قيمة منطقية | لا |  |
+| `documents` | عدد صحيح (int64) | لا |  |
+| `markdownDocuments` | عدد صحيح (int64) | لا |  |
+| `sourceCodeFiles` | عدد صحيح (int64) | لا |  |
+| `chunks` | عدد صحيح (int64) | لا |  |
+| `entities` | عدد صحيح (int64) | لا |  |
+| `relations` | عدد صحيح (int64) | لا |  |
+| `unresolvedRelations` | عدد صحيح (int64) | لا |  |
+| `embeddedChunks` | عدد صحيح (int64) | لا |  |
+| `embeddingCoverage` | عدد (double) | لا |  |
+| `contentBytes` | عدد صحيح (int64) | لا |  |
+| `lastSuccessfulIndex` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastRunStatus` | سلسلة نصية، يقبل null | لا |  |
+| `failedRuns` | عدد صحيح (int32) | لا |  |
+| `fileErrors` | عدد صحيح (int32) | لا |  |
+
+{/* END GENERATED API REFERENCE */}

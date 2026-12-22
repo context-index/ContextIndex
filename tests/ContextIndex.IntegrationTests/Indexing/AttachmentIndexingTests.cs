@@ -57,8 +57,33 @@ public sealed class AttachmentIndexingTests
         File.WriteAllBytes(Path.Combine(docs, "bomb.docx"), AttachmentFixtures.ZipBomb(64L * 1024 * 1024));
         var big = new byte[2 * 1024 * 1024 + 10];
         "%PDF-1.4\n"u8.CopyTo(big);
-        File.WriteAllBytes(Path.Combine(docs, "huge.pdf"), big);
+        File.WriteAllBytes(Path.Join(docs, "huge.pdf"), big);
         return docs;
+    }
+
+    /// <summary>A PDF that draws Arabic in visual order and presentation forms (as browsers print it) is found by the words a reader types.</summary>
+    [Theory]
+    [InlineData(TestDatabase.Sqlite)]
+    [InlineData(TestDatabase.PostgreSql)]
+    public async Task Arabic_text_of_a_pdf_is_found_by_its_words(TestDatabase database)
+    {
+        await using var env = await TestEnvironment.CreateAsync(database: database);
+        var docs = Directory.CreateDirectory(Path.Join(env.Root, "sources", "arabic")).FullName;
+        const string visual = ".ﺔﯾﻣوﯾﻟا تﺎﺑﻠطﻟا لﺟﺳ مدﺎﺧﻟا ظﻔﺣﯾ";
+        await File.WriteAllBytesAsync(Path.Join(docs, "orders.pdf"), AttachmentFixtures.GlyphPdf([visual.Select(c => c.ToString()).ToArray()]), Ct);
+        await env.CreateProjectAsync("orders", ("docs", docs, SourceKind.Documentation));
+        var run = await env.IndexAsync("orders");
+        Assert.True(run.Status is IndexRunStatus.Succeeded, run.Summary + " " + run.Error);
+
+        await env.WithScopeAsync(async sp =>
+        {
+            var response = await sp.GetRequiredService<SearchService>().SearchAsync(TestEnvironment.Admin,
+                new SearchRequest { Query = "الطلبات اليومية", Mode = SearchModes.Keyword, Projects = ["orders"] }, Ct);
+            var result = Assert.Single(response.Results);
+            Assert.Equal("Page 1", result.HeadingPath);
+            Assert.Contains("يحفظ الخادم سجل الطلبات اليومية.", result.Excerpt, StringComparison.Ordinal);
+            return true;
+        });
     }
 
     [Theory]

@@ -472,6 +472,7 @@ public sealed class MonitoringTests(SeededServerFixture fixture, PlaywrightFixtu
         await Expect(Page.GetByTestId("notification-bell")).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("resource-indicator")).ToHaveCountAsync(0);
         var navigation = Page.GetByTestId("side-nav");
+        await OpenNavSectionsAsync();
         await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = "Indexing Jobs" })).ToBeVisibleAsync();
         foreach (var name in new[] { "Operations dashboard", "System monitor", "MCP analytics", "API analytics", "Search quality", "Model performance", "Monitoring settings" })
             await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).ToHaveCountAsync(0);

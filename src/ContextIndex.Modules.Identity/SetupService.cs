@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Projects;
 using Microsoft.AspNetCore.Identity;
@@ -122,7 +123,7 @@ public sealed class SetupService(
         }
         await audit.WriteAsync(new AuditEvent { Actor = user.UserName!, ActorId = user.Id, Action = "setup.completed", Target = user.UserName,
             Details = "first administrator created; the setup token is no longer valid" }, cancellationToken);
-        logger.LogWarning("First-run setup completed: administrator '{User}' created", user.UserName);
+        logger.LogWarning("First-run setup completed: administrator '{User}' created", LogText.OneLine(user.UserName));
         return user;
     }
 

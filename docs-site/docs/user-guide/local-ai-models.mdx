@@ -44,14 +44,13 @@ is why ContextIndex can **unload idle models** to save memory and power (energy 
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Loaded models</span>: the [summary tiles](#summary-tiles) and one [card per model](#anatomy-of-a-model-card).
    It refreshes every 2 seconds while the browser tab is visible, and at once when a model changes state.
 
-The section is titled <span class="ci-ui" data-key="AiStatus">Status</span>, with the note <span class="ci-ui" data-key="AiStatusHint">The chat is off until you enable it. While
-it is off, no model and no native runtime is loaded; MCP and search are not affected.</span>
+The section is titled <span class="ci-ui" data-key="AiStatus">Status</span>, with the note <span class="ci-ui" data-key="AiStatusHint">The chat is on by default. Without an installed chat model, and while the chat is off, no model and no native runtime is loaded; MCP and search are not affected.</span>
 
 ### Enable the AI chat {#enable-the-ai-chat}
 
 | Element | What it does |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Enable the AI chat</span> | Turns the AI chat on for everybody: <span class="ci-ui" data-key="AiEnableChatHint">Signed-in users can then ask questions about the projects they can read.</span> Off by default. Turning it off unloads every model (each one after its running answers). |
+| <span class="ci-ui" data-key="AiEnableChat">Enable the AI chat</span> | Turns the AI chat on for everybody: <span class="ci-ui" data-key="AiEnableChatHint">Signed-in users can then ask questions about the projects they can read.</span> On by default (a saved setting is kept). Turning it off unloads every model (each one after its running answers). |
 
 The switch is disabled, and a note says <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">The AI chat is disabled by the server configuration
 (ContextIndex:Chat:Allowed=false).</span>, when the server's configuration forbids the chat. Only the configuration can change that.
@@ -297,14 +296,13 @@ The <span class="ci-ui" data-key="AiGpuDeviceLabel">Device</span> list on the ca
 This second, small model was pinned to the integrated GPU, to leave the dedicated GPU to the default model:
 
 1. The badge <span class="ci-ui">Pinned: Radeon 890M</span>: the model has its own device.
-2. The pin could not be used for this load, and the card says why: <span class="ci-ui">Pinned to Radeon 890M, running on RTX
-   5080</span>, here because loading onto the integrated GPU failed (<span class="ci-msg">Loading the model onto the GPU failed (often
-   too little video memory)</span>; the driver of this machine refused the device). When the planner already sees too little memory, the
-   reason is <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrated GPU: too little free system memory (it uses the system memory, so the limit is the free
-   system memory, not the GPU-visible memory).</span> An integrated GPU may use the free system memory minus a reserve for the operating
-   system (20 % of the memory, at least 2 GB). <span class="ci-ui" data-key="AiDevChange">Change device</span> opens the model's settings; <span class="ci-ui" data-key="AiRtTechnicalDetails">Technical
-   details</span> shows the planner's English detail. The model keeps the pin and uses it again at a later load when there is enough
-   free memory.
+2. The pin could not be used for this load, and the card says why: <span class="ci-ui">Pinned to Radeon 890M, running on RTX 5080</span>,
+   here because the planner saw too little free memory: <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrated GPU: too
+   little free system memory (it uses the system memory, so the limit is the free system memory, not the GPU-visible memory).</span> When
+   loading onto the pinned GPU fails instead, the card gives that reason. An integrated GPU may use the free system memory minus a reserve
+   for the operating system (20 % of the memory, at least 2 GB). <span class="ci-ui" data-key="AiDevChange">Change device</span> opens the
+   model's settings; <span class="ci-ui" data-key="AiRtTechnicalDetails">Technical details</span> shows the planner's English detail. The
+   model keeps the pin and uses it again at a later load when there is enough free memory.
 3. Its device list, showing the pinned GPU.
 4. A model with one parallel chat: <span class="ci-ui" data-key="AiRtOneSlotHint">Only 1 chat at a time: further requests from you or other users wait in the
    queue.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Increase parallel chats</span> opens the setting, and the cost of one more chat follows.
@@ -594,7 +592,7 @@ on the catalog cards, in the table of the other installed models and in the Hugg
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="The catalog filtered to models that read images: the filter, the counter and Gemma 3 with its Reads images badge"
+  alt="The catalog filtered to models that read images: the filter, the counter and a model with its Reads images badge"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -617,7 +615,7 @@ no badge is shown.
 | Ollama | The model's capabilities from `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Accepts images according to Ollama (the model’s capabilities).</span> |
 | OpenAI-compatible endpoint | The model information of `/v1/models`, where the server reports it (input modalities, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Accepts images according to the endpoint’s model information.</span> |
 
-The catalog downloads the model file only. Gemma 3 reads images once its projector file is in the model's folder: download
+The catalog's Qwen3-VL models (2B for smaller PCs, 8B for larger ones) are downloaded together with their projector and read images at once. For Gemma 3 the catalog downloads the model file only. Gemma 3 reads images once its projector file is in the model's folder: download
 `mmproj-model-f16.gguf` from the model's repository on Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) and copy it next to the model file.
 Until then the card says <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projector missing</span>: <span class="ci-ui"
 data-key="ModelVisionNeedsProjectorHint">This model reads images only with its multimodal projector file (mmproj), which is not installed:

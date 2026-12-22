@@ -66,7 +66,7 @@
 
 
                 <div class="ci-stack-sm" data-testid="plugin-store-detail-description" data-ui-id="admin.plugins.store.detail.description">
-                    @foreach (var paragraph in Paragraphs(item.LongDescription ?? item.Description))
+                    @foreach (var paragraph in Paragraphs(NameText.Or(item.LongDescription, item.Description)))
                     {
                         <p class="ci-m0">@paragraph</p>
                     }
@@ -206,6 +206,14 @@
                              data-ui-id="admin.plugins.store.detail.licensing-change">@L["Svc_CloudLicensingChangeAnnounced", item.Name, PluginCloudSection.UtcDay(changesAt)]</Callout>
                 }
 
+                @* Not linked: the cloud package of this entry could be downloaded once linked (no download button until then); the catalog's own
+                   install needs no link, so no hint when the catalog installs it. *@
+                @if (item.Cloud is { } linkCloud && item.Catalog is not { Installable: true })
+                {
+                    <PluginStoreLinkHint Items="@(new[] { linkCloud })" Linked="CloudLinked" CanLink="CloudCanLink" LinkPending="CloudLinkPending" Busy="Busy"
+                                         OnLink="() => LinkAsync(linkCloud)" UiId="admin.plugins.store.detail.needs-link" TestId="plugin-store-detail-needs-link" />
+                }
+
                 <section class="ci-stack-xs" aria-labelledby="@requirementsId" data-testid="plugin-store-detail-requirements" data-ui-id="admin.plugins.store.detail.requirements">
                     <h3 id="@requirementsId" class="ci-store-detail-h">@L["PluginStoreRequirements"]</h3>
                     @if (!item.Compatible)
@@ -298,7 +306,7 @@
                 {
                     <PluginNextActionButton Plugin="current" UiId="admin.plugins.store.detail.next-action" OnAction="s => Next(current, s)" />
                 }
-                @if ((item.Catalog?.Entry.Url ?? item.Cloud?.StoreUrl ?? item.Cloud?.Url) is { } link)
+                @if (NameText.Or(item.Catalog?.Entry.Url, NameText.Or(item.Cloud?.StoreUrl, item.Cloud?.Url)) is { } link)
                 {
                     <Button Variant="ButtonVariant.Ghost" Href="@link" Target="_blank" IconEnd="@Icons.External" data-ui-id="admin.plugins.store.detail.website">@L["PluginCatalogDetails"]</Button>
                 }
@@ -374,6 +382,10 @@
     /// <summary>The signed catalog is switched on (the "not installable" reasons and the blocked install mean something).</summary>
     [Parameter] public bool CatalogEnabled { get; set; }
     [Parameter] public bool CloudLinked { get; set; }
+    /// <summary>A link to an account can be started now (the link hint offers it).</summary>
+    [Parameter] public bool CloudCanLink { get; set; }
+    /// <summary>A link to an account waits for its approval (the link hint points to the code).</summary>
+    [Parameter] public bool CloudLinkPending { get; set; }
     [Parameter] public bool PurchasePending { get; set; }
     [Parameter] public bool Busy { get; set; }
     /// <summary>Install or update from the catalog (the browse view opens the install dialog with the free-plugin terms).</summary>
@@ -447,6 +459,9 @@
         CountFeature(item.InstalledVersion is null ? "plugin-store.action.install" : "plugin-store.action.update");
         await OnInstall.InvokeAsync(item);
     }
+
+    /// <summary>The link hint's "Link to an account": the cloud section starts the device-flow link (counted there as commerce.link.*).</summary>
+    private Task LinkAsync(CloudStoreItem item) => OnCloud.InvokeAsync(new PluginStoreCloudRequest(item, PluginStoreCloudActions.Link));
 
     private async Task CloudAsync(CloudStoreItem item, string action)
     {

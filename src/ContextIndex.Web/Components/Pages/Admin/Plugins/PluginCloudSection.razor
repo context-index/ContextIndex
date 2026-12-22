@@ -8,11 +8,14 @@
 @using ContextIndex.Infrastructure.Configuration
 @using ContextIndex.Infrastructure.Plugins
 @inject ContextIndexOptions ProductOptions
+@inject IJSRuntime JS
 
 @* The ContextIndex Cloud (release switch ContextIndex:Commerce:Enabled, off by default: then nothing is rendered and no request is made).
    Its store entries are also browsed in the plugin store (PluginStoreBrowse, merged with the catalog by plugin id): the section reports its
    store, link, running purchase and reachability (OnStoreChanged) and runs the store's buy, trial, free licence and download actions (RunAsync)
-   with its own dialogs.
+   with its own dialogs. Opening the page fetches the signed catalog first when none was fetched for this version or the last fetch is older
+   than an hour (CloudService.OpenStoreAsync); the background service checks it daily. Both only while "Check the plugin catalog
+   automatically" is on (default; saved with the licence e-mail).
    The connection (device-flow link to an account, the licence e-mail, the account's licences), the cloud's remote switches, and the store of the
    signed cloud catalog of exactly this version: free Personal licences (non-commercial confirmation with the licence terms, renewed automatically
    while online), trials (the cloud's length) and the editions with their CHF/USD prices ("+ tax" when the cloud says they exclude tax; with Stripe
@@ -26,7 +29,7 @@
                     data-testid="plugin-cloud-check" data-ui-id="admin.plugins.cloud.check">@L["CloudCheck"]</Button>
         </Actions>
         <ChildContent>
-            <div class="ci-section-inset ci-stack" data-testid="plugin-cloud-connection" data-ui-id="admin.plugins.cloud.connection">
+            <div class="ci-section-inset ci-stack" id="plugin-cloud-connection" data-testid="plugin-cloud-connection" data-ui-id="admin.plugins.cloud.connection">
                 <p class="ci-help ci-m0">@L["CloudHint"]</p>
                 @if (overview is { } o)
                 {
@@ -57,7 +60,7 @@
                     }
                     @if (o.PendingLink is { } pending)
                     {
-                        <Callout Tone="Tone.Info" Live="true" data-testid="plugin-cloud-pending" data-ui-id="admin.plugins.cloud.pending">
+                        <Callout Tone="Tone.Info" Live="true" id="plugin-cloud-pending" data-testid="plugin-cloud-pending" data-ui-id="admin.plugins.cloud.pending">
                             <ChildContent>
                                 <span>@L["CloudPendingText", Ui.Date(pending.ExpiresAt)]</span>
                                 <span class="ci-mono ci-cloud-code" data-testid="plugin-cloud-user-code">@pending.UserCode</span>
@@ -103,7 +106,9 @@
                         <TextField @bind-Value="licenseEmail" Immediate="true" Type="email" Label="@L["CloudLicenseEmail"]" HelperText="@L["CloudLicenseEmailHint"]"
                                    Id="plugin-cloud-license-email" MaxLength="254" Error="@ErrorFor("licenseEmail")" data-testid="plugin-cloud-license-email"
                                    data-ui-id="admin.plugins.cloud.license-email" />
-                        <SettingsSaveBar UiId="admin.plugins.cloud.save-bar" Dirty="@(licenseEmail != overview?.LicenseEmail)" Busy="busy" Save="SaveSettingsAsync" Discard="DiscardEmail"
+                        <Checkbox Switch="true" Value="@catalogAutoCheck" ValueChanged="v => catalogAutoCheck = v" Disabled="busy" Label="@L["CloudCatalogAutoCheck"]"
+                                  Description="@L["CloudCatalogAutoCheckHint"]" data-testid="plugin-cloud-catalog-auto-check" data-ui-id="admin.plugins.cloud.catalog-auto-check" />
+                        <SettingsSaveBar UiId="admin.plugins.cloud.save-bar" Dirty="@(licenseEmail != overview?.LicenseEmail || catalogAutoCheck != (overview?.CatalogAutoCheck ?? true))" Busy="busy" Save="SaveSettingsAsync" Discard="DiscardEmail"
                          SaveTestId="plugin-cloud-save-settings" SaveId="admin.plugins.cloud.save-settings" ErrorCount="@(ErrorFor("licenseEmail") is null ? 0 : 1)" SummaryId="plugin-cloud-license-email" />
                     </div>
                     @if (ErrorFor("cloud") is { } cloudError)
@@ -319,6 +324,14 @@
             </div>
             @if (store is { Plugins.Count: > 0 } current)
             {
+                @* Not linked: the entries that could be downloaded once linked show no download button; one hint above the list says why and links. *@
+                @if (PluginStoreLinkHint.Needed(overview?.Linked == true, current.Plugins))
+                {
+                    <div class="ci-section-inset">
+                        <PluginStoreLinkHint Items="current.Plugins" Linked="@(overview?.Linked == true)" CanLink="CanLink" LinkPending="@(overview?.PendingLink is not null)"
+                                             Busy="busy" OnLink="LinkFromStoreAsync" UiId="admin.plugins.cloud.store.needs-link" TestId="plugin-cloud-store-needs-link" />
+                    </div>
+                }
                 <DataTable Items="current.Plugins" Caption="@L["CloudStoreTitle"]" MinWidth="760px">
                     <HeaderContent>
                         <th scope="col">@L["Plugin"]</th>
@@ -689,7 +702,11 @@
     /// <summary>What the browse view shows of the cloud: the store of this version, the link, a running purchase, and whether the cloud was unreachable.</summary>
     private PluginStoreCloudState? StoreState => overview is null && store is null ? null
         : new PluginStoreCloudState(store, overview?.Linked == true, overview?.PendingPurchase is not null,
-            overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError, ManagedPayments);
+            overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError, ManagedPayments,
+            CanLink, overview?.PendingLink is not null);
+
+    /// <summary>A link to an account can be started now: not linked, none waiting for its approval, linking offered by the cloud.</summary>
+    private bool CanLink => overview is { Linked: false, PendingLink: null, LinkingAvailable: true };
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -713,6 +730,7 @@
             PluginStoreCloudActions.FreeLicense => Guarded(item, () => OpenFreeLicense(item.Id, item.Name)),
             PluginStoreCloudActions.Download => OpenInstall(item),
             PluginStoreCloudActions.Downloads => OpenArtifactsAsync(item),
+            PluginStoreCloudActions.Link => LinkFromStoreAsync(),
             _ => Task.CompletedTask,
         });
         StateHasChanged();
@@ -754,6 +772,7 @@
     private string? incompatibleName;
     private PluginCompatibilityInfo? incompatibleVerdict;
     private string? licenseEmail, freePlugin, freeName, trialEmail;
+    private bool catalogAutoCheck = true;
     private bool busy, freeOpen, trialOpen, nonCommercial, polling, disposed;
     private CloudStoreItem? buyItem;
     private string? buyEdition = "Business", buyPeriod, buyCurrency = "", buyEmail, recoverKey, recoverEmail;
@@ -771,18 +790,20 @@
     protected override async Task OnInitializedAsync()
     {
         if (!ProductOptions.Commerce.Enabled) return;
-        await LoadAsync(refresh: false);
+        await LoadAsync(refresh: false, open: true);
     }
 
-    private async Task LoadAsync(bool refresh)
+    /// <param name="open">The page opens: the signed catalog is fetched first when it was never fetched for this version or is older than an hour.</param>
+    private async Task LoadAsync(bool refresh, bool open = false)
     {
         await TryAsync(async () =>
         {
             overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, refresh, ct));
-            store = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetStoreAsync(scope, ct));
+            store = await QueryAdminAsync((sp, scope, ct) => open ? sp.Get<CloudService>().OpenStoreAsync(scope, ct) : sp.Get<CloudService>().GetStoreAsync(scope, ct));
             subscriptions = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetSubscriptionsAsync(scope, ct));
         });
         licenseEmail = overview?.LicenseEmail;
+        catalogAutoCheck = overview?.CatalogAutoCheck ?? true;
         if (overview?.PendingLink is not null && !polling) _ = PollLoopAsync();
         if (overview?.PendingPurchase is not null && !purchasePolling) _ = PurchasePollLoopAsync();
         if (overview?.Linked == true) await LoadDownloadsAsync();
@@ -869,7 +890,7 @@
     {
         busy = true;
         FieldErrors.Clear();
-        var request = new CloudSettingsRequest(licenseEmail);
+        var request = new CloudSettingsRequest(licenseEmail, catalogAutoCheck);
         await TryAsync(async () => overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().SetSettingsAsync(scope, request, ct)), L["CloudSettingsSaved"]);
         busy = false;
     }
@@ -1001,6 +1022,21 @@
         buyEmailConfirmed = false;
         buyNonCommercial = false;
         buyOpen = true;
+    }
+
+    /// <summary>
+    /// "Link to an account" of the store's hint (the list or the detail view): the same device-flow link as the connection's button; then the
+    /// code to approve (or the error) is scrolled into view, since the hint sits further down the page. No reload of the page.
+    /// </summary>
+    private async Task LinkFromStoreAsync()
+    {
+        await LinkAsync();
+        StateHasChanged();
+        try { await JS.InvokeVoidAsync("ci.reveal", overview?.PendingLink is not null ? "plugin-cloud-pending" : "plugin-cloud-connection"); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (InvalidOperationException) { }
+        catch (TaskCanceledException) { }
     }
 
     private async Task LinkFromBuyAsync()

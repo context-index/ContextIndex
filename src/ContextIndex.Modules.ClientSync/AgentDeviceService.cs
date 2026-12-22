@@ -355,6 +355,9 @@ public sealed class AgentDeviceService(
         }
         await db.SaveChangesAsync(cancellationToken);
         if (request.AutostartInstalled) usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.AutostartInstalled);
+        if (request.TrayShown) usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.TrayShown);
+        foreach (var tool in (request.AiToolsSetUp ?? []).Distinct(StringComparer.Ordinal))
+            if (ClientAgentUsage.AiTool(tool) is { } toolKey) usage?.Count(FeatureUsageKeys.Feature, toolKey);
 
         var storage = await db.ClientStorage.AsNoTracking().FirstOrDefaultAsync(s => s.OwnerUserId == device.OwnerUserId, cancellationToken);
         var sources = await db.ClientSources.AsNoTracking().Where(s => s.OwnerUserId == device.OwnerUserId).OrderBy(s => s.CreatedAt).ToListAsync(cancellationToken);
@@ -371,7 +374,7 @@ public sealed class AgentDeviceService(
             {
                 MaxFileBytes = policy.MaxFileBytes, MaxFilesPerSource = policy.MaxFilesPerSource, MaxSourcesPerUser = policy.MaxSourcesPerUser,
             },
-            Quota = new ClientQuota(storage?.StoredBytes ?? 0, storage?.QuotaOverrideBytes ?? policy.QuotaBytesPerUser),
+            Quota = new ClientQuota(storage?.StoredBytes ?? 0, policy.QuotaFor(storage).Bytes),
             Sources = sources.Select(s => new ClientSourceInfo
             {
                 SourceId = s.FolderId, ProjectId = s.ProjectId, DisplayName = s.DisplayName, RootId = s.RootId, Generation = s.Generation, ActiveDeviceId = s.DeviceId,

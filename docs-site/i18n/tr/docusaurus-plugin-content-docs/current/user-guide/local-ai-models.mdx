@@ -44,14 +44,13 @@ bu nedenle ContextIndex, bellek ve güç tasarrufu sağlamak için (enerji tasar
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Yüklü modeller</span>: [özet kutucukları](#summary-tiles) ve [her model için bir kart](#anatomy-of-a-model-card).
    Tarayıcı sekmesi görünürken 2 saniyede bir, bir modelin durumu değiştiğinde ise hemen yenilenir.
 
-Bölümün başlığı <span class="ci-ui" data-key="AiStatus">Durum</span>, altındaki not ise şöyledir: <span class="ci-ui" data-key="AiStatusHint">Siz etkinleştirene kadar sohbet kapalıdır.
-Kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</span>
+Bölümün başlığı <span class="ci-ui" data-key="AiStatus">Durum</span>, altındaki not ise şöyledir: <span class="ci-ui" data-key="AiStatusHint">Sohbet varsayılan olarak açıktır. Yüklü bir sohbet modeli yokken ve sohbet kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</span>
 
 ### Yapay zekâ sohbetini etkinleştirme {#enable-the-ai-chat}
 
 | Öğe | İşlevi |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Yapay zekâ sohbetini etkinleştir</span> | Yapay zekâ sohbetini herkes için açar: <span class="ci-ui" data-key="AiEnableChatHint">Bu durumda oturum açmış kullanıcılar okuyabildikleri projeler hakkında soru sorabilir.</span> Varsayılan olarak kapalıdır. Kapatıldığında tüm modeller bellekten çıkarılır (her biri, devam eden yanıtları tamamlandıktan sonra). |
+| <span class="ci-ui" data-key="AiEnableChat">Yapay zekâ sohbetini etkinleştir</span> | Yapay zekâ sohbetini herkes için açar: <span class="ci-ui" data-key="AiEnableChatHint">Bu durumda oturum açmış kullanıcılar okuyabildikleri projeler hakkında soru sorabilir.</span> Varsayılan olarak açıktır (kaydedilmiş bir ayar korunur). Kapatıldığında tüm modeller bellekten çıkarılır (her biri, devam eden yanıtları tamamlandıktan sonra). |
 
 Sunucu yapılandırması sohbeti yasakladığında anahtar devre dışıdır ve şu not gösterilir: <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">Yapay zekâ sohbeti sunucu yapılandırması tarafından devre dışı bırakılmış
 (ContextIndex:Chat:Allowed=false).</span> Bunu yalnızca yapılandırma değiştirebilir.
@@ -298,14 +297,14 @@ Karttaki <span class="ci-ui" data-key="AiGpuDeviceLabel">Cihaz</span> listesi, b
 Bu ikinci, küçük model, harici GPU'yu varsayılan modele bırakmak için tümleşik GPU'ya sabitlenmiştir:
 
 1. <span class="ci-ui">Sabit: Radeon 890M</span> rozeti: modelin kendi cihazı vardır.
-2. Sabitlenen cihaz bu yüklemede kullanılamadı ve kart bunun nedenini belirtir: <span class="ci-ui">Radeon 890M cihazına sabit, RTX
-   5080 üzerinde çalışıyor</span>; burada neden, tümleşik GPU'ya yüklemenin başarısız olmasıdır (<span class="ci-msg">Modelin GPU'ya yüklenmesi başarısız oldu (genellikle
-   yetersiz video belleği)</span>; bu makinenin sürücüsü cihazı reddetti). Planlayıcı zaten yetersiz bellek gördüğünde
-   neden <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Tümleşik GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır GPU'nun gördüğü bellek değil,
-   boş sistem belleğidir).</span> olur. Tümleşik GPU, boş sistem belleğinden işletim sistemi için ayrılan pay
-   (belleğin %20'si, en az 2 GB) çıkarıldıktan sonra kalan belleği kullanabilir. <span class="ci-ui" data-key="AiDevChange">Cihazı değiştir</span>, modelin ayarlarını açar; <span class="ci-ui" data-key="AiRtTechnicalDetails">Teknik
-   ayrıntılar</span>, planlayıcının İngilizce ayrıntısını gösterir. Model sabitlemeyi korur ve yeterli
-   boş bellek olduğunda sonraki bir yüklemede yeniden kullanır.
+2. Sabitlenen cihaz bu yüklemede kullanılamadı ve kart bunun nedenini belirtir: <span class="ci-ui">Radeon 890M cihazına sabit, RTX 5080
+   üzerinde çalışıyor</span>; burada neden, planlayıcının yetersiz boş bellek görmesidir:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Tümleşik GPU: boş sistem belleği çok az (sistem belleğini kullanır; sınır
+   GPU'nun gördüğü bellek değil, boş sistem belleğidir).</span> Bunun yerine sabitlenen GPU'ya yükleme başarısız olursa kart bu nedeni
+   belirtir. Tümleşik GPU, boş sistem belleğinden işletim sistemi için ayrılan pay (belleğin %20'si, en az 2 GB) çıkarıldıktan sonra kalan
+   belleği kullanabilir. <span class="ci-ui" data-key="AiDevChange">Cihazı değiştir</span>, modelin ayarlarını açar;
+   <span class="ci-ui" data-key="AiRtTechnicalDetails">Teknik ayrıntılar</span>, planlayıcının İngilizce ayrıntısını gösterir. Model
+   sabitlemeyi korur ve yeterli boş bellek olduğunda sonraki bir yüklemede yeniden kullanır.
 3. Sabitlenen GPU'yu gösteren cihaz listesi.
 4. Tek paralel sohbeti olan bir model: <span class="ci-ui" data-key="AiRtOneSlotHint">Aynı anda yalnızca 1 sohbet: sizden veya diğer kullanıcılardan gelen diğer istekler kuyrukta
    bekler.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Paralel sohbetleri artır</span> ayarı açar; ardından bir sohbet daha eklemenin maliyeti gösterilir.
@@ -594,7 +593,7 @@ kartlarında, diğer kurulu modellerin tablosunda ve Hugging Face sonuçlarında
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="Görselleri okuyan modellere göre filtrelenmiş katalog: filtre, sayaç ve Görselleri okur etiketiyle Gemma 3"
+  alt="Görselleri okuyan modellere göre filtrelenmiş katalog: filtre, sayaç ve Görselleri okur etiketiyle bir model"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -617,7 +616,7 @@ bilinmez ve etiket gösterilmez.
 | Ollama | Modelin `/api/show` üzerinden gelen yetenekleri | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Ollama’ya göre görselleri kabul eder (modelin yetenekleri).</span> |
 | OpenAI uyumlu uç nokta | Sunucu sağlıyorsa `/v1/models` model bilgileri (girdi kipleri, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Uç noktanın model bilgilerine göre görselleri kabul eder.</span> |
 
-Katalog yalnızca model dosyasını indirir. Gemma 3, projektör dosyası modelin klasöründe olduğu anda görselleri okur:
+Katalogdaki Qwen3-VL modelleri (küçük bilgisayarlar için 2B, büyükler için 8B) projektörleriyle birlikte indirilir ve görselleri hemen okur. Gemma 3 için katalog yalnızca model dosyasını indirir. Gemma 3, projektör dosyası modelin klasöründe olduğu anda görselleri okur:
 `mmproj-model-f16.gguf` dosyasını modelin Hugging Face deposundan (`ggml-org/gemma-3-4b-it-GGUF`) indirin ve model dosyasının yanına kopyalayın.
 O zamana kadar kart <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projektör eksik</span> gösterir: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Bu model görselleri yalnızca kurulu olmayan çok modlu projektör dosyasıyla (mmproj) okur: dosyayı modelin klasöründe model dosyasının yanına koyun.</span>
 

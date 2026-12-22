@@ -44,14 +44,13 @@ que ContextIndex puede **descargar de la memoria los modelos inactivos** para ah
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Modelos cargados</span>: los [indicadores de resumen](#summary-tiles) y una [tarjeta por modelo](#anatomy-of-a-model-card).
    Se actualiza cada 2 segundos mientras la pestaña del navegador está visible, y de inmediato cuando un modelo cambia de estado.
 
-La sección se titula <span class="ci-ui" data-key="AiStatus">Estado</span>, con la nota <span class="ci-ui" data-key="AiStatusHint">El chat está desactivado hasta que lo habilite. Mientras
-está desactivado, no se carga ningún modelo ni entorno de ejecución nativo; MCP y la búsqueda no se ven afectados.</span>
+La sección se titula <span class="ci-ui" data-key="AiStatus">Estado</span>, con la nota <span class="ci-ui" data-key="AiStatusHint">El chat está activado de forma predeterminada. Sin un modelo de chat instalado, y mientras el chat está desactivado, no se carga ningún modelo ni entorno de ejecución nativo; MCP y la búsqueda no se ven afectados.</span>
 
 ### Habilitar el chat de IA {#enable-the-ai-chat}
 
 | Elemento | Qué hace |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">Habilitar el chat de IA</span> | Activa el chat de IA para todos: <span class="ci-ui" data-key="AiEnableChatHint">Los usuarios que hayan iniciado sesión podrán hacer preguntas sobre los proyectos que pueden leer.</span> Está desactivado de forma predeterminada. Al desactivarlo, se descargan de la memoria todos los modelos (cada uno cuando termina sus respuestas en curso). |
+| <span class="ci-ui" data-key="AiEnableChat">Habilitar el chat de IA</span> | Activa el chat de IA para todos: <span class="ci-ui" data-key="AiEnableChatHint">Los usuarios que hayan iniciado sesión podrán hacer preguntas sobre los proyectos que pueden leer.</span> Está activado de forma predeterminada (se conserva un ajuste guardado). Al desactivarlo, se descargan de la memoria todos los modelos (cada uno cuando termina sus respuestas en curso). |
 
 El interruptor está deshabilitado y una nota indica <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">El chat de IA está deshabilitado por la configuración del servidor
 (ContextIndex:Chat:Allowed=false).</span> cuando la configuración del servidor prohíbe el chat. Solo se puede cambiar desde la configuración.
@@ -296,13 +295,14 @@ La lista <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> de l
 Este segundo modelo, de pequeño tamaño, se fijó a la GPU integrada para dejar la GPU dedicada al modelo predeterminado:
 
 1. El distintivo <span class="ci-ui">Fijado: Radeon 890M</span>: el modelo tiene su propio dispositivo.
-2. No se pudo utilizar el dispositivo fijado para esta carga y la tarjeta indica el motivo: <span class="ci-ui">Fijado en Radeon 890M, se ejecuta en
-   RTX 5080</span>, en este caso porque la carga en la GPU integrada falló (<span class="ci-msg">Error al cargar el modelo en la GPU (a menudo
-   por falta de memoria de vídeo)</span>; el controlador de este equipo rechazó el dispositivo). Cuando el planificador ya detecta que no hay suficiente memoria, el
-   motivo es <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: muy poca memoria del sistema libre (usa la memoria del sistema; el límite es la memoria del sistema libre, no la
-   memoria visible para la GPU).</span> Una GPU integrada puede utilizar la memoria libre del sistema menos una reserva para el sistema
-   operativo (20 % de la memoria, al menos 2 GB). <span class="ci-ui" data-key="AiDevChange">Cambiar el dispositivo</span> abre la configuración del modelo; <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalles
-   técnicos</span> muestra los detalles del planificador en inglés. El modelo conserva el dispositivo fijado y vuelve a utilizarlo en una carga posterior cuando hay suficiente
+2. No se pudo utilizar el dispositivo fijado para esta carga y la tarjeta indica el motivo: <span class="ci-ui">Fijado en Radeon 890M, se
+   ejecuta en RTX 5080</span>, en este caso porque el planificador detectó que no había suficiente memoria libre:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: muy poca memoria del sistema libre (usa la memoria del
+   sistema; el límite es la memoria del sistema libre, no la memoria visible para la GPU).</span> Si lo que falla es la carga en la GPU
+   fijada, la tarjeta indica ese motivo. Una GPU integrada puede utilizar la memoria libre del sistema menos una reserva para el sistema
+   operativo (20 % de la memoria, al menos 2 GB). <span class="ci-ui" data-key="AiDevChange">Cambiar el dispositivo</span> abre la
+   configuración del modelo; <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalles técnicos</span> muestra los detalles del
+   planificador en inglés. El modelo conserva el dispositivo fijado y vuelve a utilizarlo en una carga posterior cuando hay suficiente
    memoria libre.
 3. Su lista de dispositivos, que muestra la GPU fijada.
 4. Un modelo con un chat paralelo: <span class="ci-ui" data-key="AiRtOneSlotHint">Solo 1 chat a la vez: las demás solicitudes, suyas o de otros usuarios, esperan en la
@@ -591,7 +591,7 @@ tarjetas del catálogo, en la tabla de los demás modelos instalados y en los re
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="El catálogo filtrado por modelos que leen imágenes: el filtro, el contador y Gemma 3 con su distintivo Lee imágenes"
+  alt="El catálogo filtrado por modelos que leen imágenes: el filtro, el contador y un modelo con su distintivo Lee imágenes"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -614,7 +614,7 @@ desconocida y no se muestra ningún distintivo.
 | Ollama | Las capacidades del modelo según `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Acepta imágenes según Ollama (las capacidades del modelo).</span> |
 | Endpoint compatible con OpenAI | La información del modelo de `/v1/models`, cuando el servidor la da (modalidades de entrada, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Acepta imágenes según la información del modelo que da el endpoint.</span> |
 
-El catálogo solo descarga el archivo del modelo. Gemma 3 lee imágenes en cuanto su archivo de proyector está en la carpeta del modelo:
+Los modelos Qwen3-VL del catálogo (2B para equipos pequeños, 8B para equipos grandes) se descargan junto con su proyector y leen imágenes de inmediato. En el caso de Gemma 3, el catálogo solo descarga el archivo del modelo. Gemma 3 lee imágenes en cuanto su archivo de proyector está en la carpeta del modelo:
 descargue `mmproj-model-f16.gguf` del repositorio del modelo en Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) y cópielo junto al archivo del
 modelo. Hasta entonces la tarjeta indica <span class="ci-ui" data-key="ModelVisionNeedsProjector">Falta el proyector</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Este modelo solo lee imágenes con su archivo de proyector multimodal (mmproj), que no está instalado: colóquelo junto al archivo del modelo, en la carpeta del modelo.</span>
 

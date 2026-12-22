@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -133,7 +134,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         else
         {
             await UpdateAsync(db, job, StorageJobStatuses.Running, 1, "reindexing", ServiceMessages.JobRebuilding, cancellationToken);
-            run = await ReindexAsync(sp, db, job, target, catalog, cancellationToken);
+            run = await ReindexAsync(sp, db, job, target, catalog, logger, cancellationToken);
             await targetHandle.Store.CompleteImportAsync(cancellationToken);
         }
 
@@ -181,7 +182,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
 
     /// <summary>Runs the indexing pipeline with the project routed to the new database for this job only.</summary>
     private static async Task<IndexRun> ReindexAsync(IServiceProvider sp, ContextIndexDbContext db, StorageJob job, ProjectDatabase target, StorageCatalog catalog,
-        CancellationToken cancellationToken)
+        ILogger logger, CancellationToken cancellationToken)
     {
         var runs = sp.GetRequiredService<IIndexingDb>();
         var run = new IndexRun
@@ -192,14 +193,24 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         runs.IndexRuns.Add(run);
         await runs.SaveChangesAsync(cancellationToken);
         var progress = sp.GetRequiredService<IIndexProgressTracker>();
-        using (catalog.OverrideRoute(target))
+        try
         {
             // The pipeline records folder revisions in the management database; they describe the new database after the switch.
-            await sp.GetRequiredService<IndexingPipeline>().ExecuteAsync(run, cancellationToken);
+            using (catalog.OverrideRoute(target)) await sp.GetRequiredService<IndexingPipeline>().ExecuteAsync(run, cancellationToken);
         }
-        progress.Complete(job.ProjectId, run.Status.ToString());
-        run.FinishedAt = DateTimeOffset.UtcNow;
-        await runs.SaveChangesAsync(CancellationToken.None);
+        catch (Exception ex)
+        {
+            // The job rolls back; its run ends too (it stayed "Running" until the next start).
+            run.Status = ex is OperationCanceledException && cancellationToken.IsCancellationRequested ? IndexRunStatus.Interrupted : IndexRunStatus.Failed;
+            if (run.Status == IndexRunStatus.Failed) run.Error ??= ex.Message;
+            throw;
+        }
+        finally
+        {
+            progress.Complete(job.ProjectId, run.Status.ToString());
+            run.FinishedAt = DateTimeOffset.UtcNow;
+            await IndexRunFinalState.SaveAsync(sp.GetRequiredService<IServiceScopeFactory>(), runs, run, logger);
+        }
         job.Message = ServiceMessages.Format(ServiceMessages.JobReindexFinished, run.Status, run.Summary);
         await db.SaveChangesAsync(cancellationToken);
         return run;
@@ -305,7 +316,7 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
         }
         catch (Exception ex) when (!throwOnError)
         {
-            logger.LogWarning(ex, "Removing the database {Location} of {Project} failed", row.Location, row.ProjectId);
+            logger.LogWarning(ex, "Removing the database {Location} of {Project} failed", row.Location, LogText.OneLine(row.ProjectId));
             return null;
         }
     }

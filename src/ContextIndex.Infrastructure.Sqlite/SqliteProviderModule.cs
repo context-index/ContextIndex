@@ -6,10 +6,12 @@ using ContextIndex.Core.Storage;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Modules.Chat.Tools;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace ContextIndex.Infrastructure.Sqlite;
 
@@ -42,10 +44,12 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
     public IKnowledgeStore CreateKnowledgeStore(string connectionString, string? schemaConnectionString, int? maxPoolSize) =>
         new SqliteKnowledgeStore(connectionString);
 
-    /// <summary>SQLite is built in and managed; it has no external connector.</summary>
-    public void AddProviderServices(IServiceCollection services)
-    {
-    }
+    /// <summary>
+    /// SQLite is built in and managed; it has no external connector. Registers the in-memory search of the embedded documentation: every
+    /// host (web, command line, stdio MCP) gets it, also when projects are stored in PostgreSQL.
+    /// </summary>
+    public void AddProviderServices(IServiceCollection services) =>
+        services.TryAddSingleton<IDocumentationSearch, Documentation.ProductDocumentation>();
 
     public string? DatabaseFile(string connectionString)
     {
@@ -119,11 +123,21 @@ public sealed class SqliteProviderModule : IDatabaseProviderModule
         return await command.ExecuteNonQueryAsync(cancellationToken) > 0;
     }
 
-    public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, CancellationToken cancellationToken)
+    /// <summary>A file directly in the data directory and a few settings only (<see cref="SqliteEnteredConnectionString"/>).</summary>
+    public EnteredConnectionString CheckEnteredConnectionString(string connectionString, DataPaths paths) =>
+        SqliteEnteredConnectionString.Check(connectionString, paths.DataDirectory);
+
+    /// <summary>
+    /// Opens the database file and checks the SQLite version and FTS5. Only a file directly in the data directory is opened, through the
+    /// string rebuilt from the checked values; anything else is refused without touching the file system.
+    /// </summary>
+    public async Task<(bool Success, string Message)> TestConnectionAsync(string connectionString, DataPaths paths, CancellationToken cancellationToken)
     {
+        var entered = CheckEnteredConnectionString(connectionString, paths);
+        if (entered.ConnectionString is not { } checkedString) return (false, entered.Refusal ?? ServiceMessages.DbSqliteFileRefused);
         try
         {
-            await using var connection = new SqliteConnection(connectionString);
+            await using var connection = new SqliteConnection(checkedString);
             await connection.OpenAsync(cancellationToken);
             await using var command = connection.CreateCommand();
             command.CommandText = "SELECT sqlite_version(), (SELECT COUNT(*) FROM pragma_compile_options WHERE compile_options = 'ENABLE_FTS5')";

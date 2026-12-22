@@ -53,12 +53,23 @@ Ist der Server verknüpft, zeigt der Abschnitt das Konto und wer den Server wann
 nicht mit den Herausgeberschlüsseln der Plugin-Pakete. Ein Katalog, dessen Signatur nicht stimmt, wird nicht angezeigt; der zuletzt geprüfte
 bleibt. Jedes Plugin zeigt, ob eine kostenlose Lizenz angeboten wird, und die hier installierte Lizenz.
 
+Du musst es nicht wählen: Beim Öffnen des Plugin-Stores wird der Katalog geladen, wenn für diese Version noch keiner geladen wurde oder der
+letzte Abruf älter als eine Stunde ist, und die Prüfung im Hintergrund lädt ihn einmal täglich (und gleich nach einem Update auf eine andere
+Version). Offline wird die Prüfung im Hintergrund still übersprungen, und der zuletzt geprüfte Katalog bleibt.
+
+Der Schalter <span class="ci-ui" data-key="CloudCatalogAutoCheck">Plugin-Katalog automatisch prüfen</span> (neben der Lizenz-E-Mail, wird mit ihr gespeichert; standardmässig an) schaltet
+beide automatischen Prüfungen aus: Die ContextIndex Cloud wird dann für den Katalog nur mit Katalog prüfen oder Erneut versuchen kontaktiert.
+Die Änderung wird protokolliert (`cloud.settings-changed`, alt → neu). HTTP-API: `catalogAutoCheck` von `PUT /api/v1/admin/cloud/settings`;
+CLI: `contextindex cloud settings --catalog-auto-check off`.
+
 **Herunterladen** installiert das Paket des Plugins für genau diese ContextIndex-Version: Der Server öffnet mit dem verknüpften Konto eine
 Download-Sitzung (`POST <CloudUrl>/api/v1/downloads/sessions`, mit der genauen Version im Header `ContextIndex-Version`), lädt die Teile direkt über die
 Speicherlinks herunter (nur HTTPS), prüft Grösse und SHA-256 jedes Teils gegen die Sitzung **und** den signierten Katalog und installiert das
 Paket wie einen Upload: Die Herausgebersignatur wird geprüft, und das Plugin läuft erst, nachdem du es freigegeben hast
 (`cloud.package.installed`). Ein beschädigter Download oder eine fehlende Lizenz (`not-entitled`) wird mit dem Grund abgelehnt; es wird
 nichts installiert.
+
+Downloads brauchen die Verknüpfung mit einem Konto (die Download-Sitzung gehört zum Konto), auch bei kostenlosen Plugins. Solange der Server nicht verknüpft ist, zeigt der Cloud-Store keine Schaltfläche <span class="ci-ui" data-key="CloudStoreDownload">Herunterladen</span>; über der Liste steht <span class="ci-ui" data-key="CloudStoreNeedsLink">Downloads von Plugins aus dem Store brauchen ein ContextIndex-Cloud-Konto: Verknüpfe diesen Server zuerst mit einem Konto.</span> mit <span class="ci-ui" data-key="CloudLink">Mit einem Konto verknüpfen</span>: Das startet die oben beschriebene Verknüpfung und scrollt zum Code, den du freigibst. Solange die Verknüpfung auf die Freigabe wartet, steht dort <span class="ci-ui" data-key="CloudStoreNeedsLinkPending">Die Verknüpfung mit einem Konto läuft: Gib den Code unter ContextIndex Cloud frei, um Plugins herunterzuladen.</span>. Der Hinweis erscheint nur, wenn ein Plugin heruntergeladen werden könnte (kompatibel, mit einem Paket für diese Version, noch erhältlich); die [Detailansicht](./plugin-store#store-detail) des Plugin-Stores zeigt denselben Hinweis. <span class="ci-ui" data-key="PluginCatalogInstall">Installieren</span> aus dem [Plugin-Katalog](./plugins#catalog-source) braucht keine Verknüpfung.
 
 ### Plugins, die nicht kompatibel sind {#not-compatible}
 

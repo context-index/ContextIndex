@@ -49,6 +49,7 @@ public static partial class AuditActions
         new("setup.token-rejected", "A setup request with a missing, wrong or expired setup token was rejected."),
         new("setup.token-accepted", "The setup token was entered on the setup page and accepted; the browser keeps an encrypted proof until setup completes (the token is never recorded)."),
         new("setup.email-skipped", "The e-mail step of the first-run setup was skipped."),
+        new("setup.models-chosen", "The default embedding and chat models were chosen in the first-run setup and their licences accepted (model ids)."),
 
         // Users, roles, grants, API keys
         new("user.created", "A user was created (role)."),
@@ -236,6 +237,8 @@ public static partial class AuditActions
         new("embedding-profile.vector-space-decided", "An administrator answered a vector space's decision (re-embed here, continue and mark, keep waiting) after its device went missing or the machine changed."),
 
         // Chat (no questions, answers or memory text are ever recorded)
+        new("chat.attachment-added", "A file or image was attached to a chat conversation (kind and size; no name, no content)."),
+        new("chat.attachment-removed", "An attachment was removed from a chat conversation before it was sent."),
         new("chat.conversation-created", "A chat conversation was created (model, scope)."),
         new("chat.conversation-updated", "A conversation's settings were changed (model, projects, web search, reasoning, options: old → new; a new title only as changed)."),
         new("chat.conversation-deleted", "A conversation was deleted."),

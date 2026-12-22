@@ -59,6 +59,7 @@ case "${1:-}" in
     echo "| macOS, Intel ² | not available | [\`.pkg\`]($FILES/contextindex-agent-$IMAGE_TAG-osx-x64.pkg) · [\`.tar.gz\`]($FILES/contextindex-agent-$IMAGE_TAG-osx-x64.tar.gz) |"
     echo "| Linux x64 | [\`.deb\`]($FILES/contextindex-$IMAGE_TAG-linux-x64.deb) · [\`.rpm\`]($FILES/contextindex-$IMAGE_TAG-linux-x64.rpm) · [\`.tar.gz\`]($FILES/contextindex-$IMAGE_TAG-linux-x64.tar.gz) | [\`.deb\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-x64.deb) · [\`.rpm\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-x64.rpm) · [\`.tar.gz\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-x64.tar.gz) |"
     echo "| Linux ARM64 | [\`.deb\`]($FILES/contextindex-$IMAGE_TAG-linux-arm64.deb) · [\`.rpm\`]($FILES/contextindex-$IMAGE_TAG-linux-arm64.rpm) · [\`.tar.gz\`]($FILES/contextindex-$IMAGE_TAG-linux-arm64.tar.gz) | [\`.deb\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-arm64.deb) · [\`.rpm\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-arm64.rpm) · [\`.tar.gz\`]($FILES/contextindex-agent-$IMAGE_TAG-linux-arm64.tar.gz) |"
+    echo "| Docker with PostgreSQL (one start file) | [\`.zip\`]($FILES/contextindex-$IMAGE_TAG-docker.zip) | — |"
     echo "| .NET tools (.NET 11 SDK) | [\`.nupkg\`]($FILES/ContextIndex.Cli.$IMAGE_TAG.nupkg) and one package per platform | [\`.nupkg\`]($FILES/ContextIndex.Agent.$IMAGE_TAG.nupkg) and one package per platform |"
     echo
     echo "¹ Embeddings use DirectML (GPU) as on Windows x64; the local AI chat runs on the CPU only (llama.cpp has no Vulkan build for ARM64)."
@@ -89,6 +90,9 @@ case "${1:-}" in
     echo "$IMAGE:$IMAGE_TAG"
     echo "$IMAGE@$DIGEST"
     echo '```'
+    echo
+    # The NVIDIA variant has its own digest (signed and attested like this one); only the main image's digest is recorded above.
+    echo "NVIDIA GPU (\`linux/amd64\`; the start files choose it by themselves): \`$IMAGE:$IMAGE_TAG-gpu-nvidia\`"
     echo
     # Collapsed how-tos (owner 2026-12-10): pulling and running on every operating system and Docker version.
     echo "<details><summary>Pull the image (Linux, macOS, Windows; Docker and Podman)</summary>"
@@ -135,6 +139,8 @@ case "${1:-}" in
     echo
     echo "For daily use, the Compose files of the release (\`compose.release.yaml\`, with PostgreSQL: \`compose.release.postgres.yaml\`) keep the"
     echo "version in \`.env\` and harden the container (the commands use \`docker compose\`, Compose v2)."
+    echo "With PostgreSQL, \`contextindex-$IMAGE_TAG-docker.zip\` does it for you: extract it and run \`start-contextindex.ps1\` (Windows)"
+    echo "or \`sh start-contextindex.sh\` (Linux, macOS)."
     echo "Step by step: [Docker and Docker Compose](https://docs.contextindex.ch/docs/installation/docker)."
     echo
     echo "</details>"

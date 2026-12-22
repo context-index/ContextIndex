@@ -198,7 +198,7 @@
                         <td data-state="@SharingState(context, sharing)" data-plugin-id="@context.PluginId">
                             @if (context.Installed)
                             {
-                                <a class="ci-link" href="@PluginStoreLinks.Installed(context.PluginId)" data-testid="usage-plugin-sharing-open"><bdi>@(context.DisplayName ?? context.PluginId)</bdi></a>
+                                <a class="ci-link" href="@PluginStoreLinks.Installed(context.PluginId)" data-testid="usage-plugin-sharing-open"><bdi>@NameText.Or(context.DisplayName, context.PluginId)</bdi></a>
                             }
                             else
                             {

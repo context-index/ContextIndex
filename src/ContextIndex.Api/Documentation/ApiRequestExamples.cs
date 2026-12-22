@@ -255,6 +255,7 @@ public static class ApiRequestExamples
         [
             new("rename", "Rename", new UpdateConversationRequest { Title = "Order cancellation (refunds)" }),
             new("web", "Allow web search", new UpdateConversationRequest { WebSearch = true }),
+            new("documentation", "Answer from the documentation only", new UpdateConversationRequest { DocumentationOnly = true }),
         ],
         [typeof(AskRequest)] =
         [

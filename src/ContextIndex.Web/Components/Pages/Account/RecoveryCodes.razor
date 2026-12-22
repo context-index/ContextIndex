@@ -64,6 +64,11 @@ else
     </form>
 }
 
+@if (Setup)
+{
+    <p class="ci-help" data-testid="setup-version" data-ui-id="account.recovery-codes.version">@L["LicProductVersion", ContextIndex.Core.Versioning.ProductInfo.Current.Version]</p>
+}
+
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
     [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }

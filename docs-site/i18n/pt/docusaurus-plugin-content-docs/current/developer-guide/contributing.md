@@ -230,6 +230,19 @@ está selecionado, a variável de repositório `RELEASE_PUBLISHING_ENABLED` é `
 Uma execução é iniciada com **Run workflow** no separador Actions (sempre para betas e promoções) ou enviando uma tag de pré-lançamento `vX.Y.Z-PRE`
 (a tag é reutilizada, não é criada). As tags estáveis nunca iniciam o fluxo de trabalho; são criadas apenas por uma promoção.
 
+### Criar a versão da documentação {#documentation-version}
+
+A documentação existe uma vez por versão secundária (`0.9` para 0.9.0-beta.2, 0.9.0 e 0.9.1) e como *Próxima* para `main` ([Versões](./documentation.md#versions)). Crie ou atualize a versão de uma publicação **no pull request que adiciona as respetivas notas de versão**: no primeiro passo de [Publicar uma beta](#publishing-a-beta) e de [Promover uma beta a estável](#promoting-a-beta-to-stable) e na correção de [Correções urgentes a partir de uma branch de versão](#hotfixes). Assim, o commit que o pipeline compila leva a sua própria documentação. Execute o comando no commit que é publicado (numa correção urgente, na sua branch `release/X.Y`, não em `main`):
+
+```bash
+cd docs-site
+npm ci
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+Faça commit de `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` e das pastas `version-0.9` em `i18n/`. Inclua também `docs-images.config.json`: o comando regista aí a tag do repositório das imagens que a versão apresenta (a de *Próxima* ou `--images-tag <tag>`). Essa tag tem de existir antes de o site ser compilado e nunca é movida, para que as imagens continuem disponíveis para esta versão. O ícone de ajuda de uma compilação de versão publicada abre `docs/0.9/…`, o de uma compilação de desenvolvimento `docs/next/…`.
+
 ### Publicar uma beta {#publishing-a-beta}
 
 1. **Notas de versão.** Num pull request para `main`, mova as entradas de `## [Unreleased]` de `CHANGELOG.md` para
@@ -547,7 +560,7 @@ Para o proprietário do repositório, na interface web do GitHub (*Settings* exi
 simulações.
 
 1. **Conjunto de regras de branches** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, lista de exceções vazia, destinos *Include all branches*
-   e *Exclude by pattern* `dependabot/**`, `docs-screenshots` (as imagens publicadas, substituídas em
+   e *Exclude by pattern* `dependabot/**`, `docs-screenshots` (as imagens do gerador de capturas de ecrã, substituídas em
    cada regeneração) e `maintainer/**` (as branches de trabalho dos responsáveis pela manutenção; continuam a chegar a `main` apenas
    através de um pull request com todas as verificações obrigatórias).
    Regras: *Restrict deletions*; *Require a pull request before merging* com *Required approvals* **0 enquanto existir um único responsável pela manutenção** (o GitHub nunca permite que os autores aprovem o seu próprio pull

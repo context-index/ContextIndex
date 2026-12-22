@@ -19,6 +19,7 @@ chiavi API, impostazioni, definizioni dei progetti, registro di audit** e le **c
 | Portachiavi | `<data>/keys/` | **sì**. Decrittografa `database.json`, le password dei database salvate, le chiavi di firma OAuth e i cookie di accesso. |
 | Selezione del database | `<data>/database.json` (stringa di connessione crittografata) | **sì** |
 | Modelli di embedding e di chat | `<data>/models`, `<data>/chat-models` | no: possono essere scaricati di nuovo |
+| Allegati della chat | `<data>/chat-attachments` | no: copia tu la cartella se devi conservarli |
 | Plugin, mirror Git, report | `<data>/plugins`, `git-mirrors`, `reports` | no: riproducibili |
 | Dati dei plugin (orologio della licenza e altri valori dei plugin; una seconda copia si trova nel database di gestione) | `<data>/plugin-data` | no |
 | Log ([archivio dei log](../administration/observability#local-log-store)) | `<data>/logs`, o la cartella scelta in Osservabilità | no: copiali tu se devi conservarli |

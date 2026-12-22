@@ -94,6 +94,7 @@ else
     </form>
 }
 <p class="ci-help" data-testid="setup-email-later">@L["SetupEmailLater"] <a href="/admin/notifications">@L["SetupEmailLaterLink"]</a></p>
+<p class="ci-help" data-testid="setup-version" data-ui-id="account.setup.email.version">@L["LicProductVersion", ContextIndex.Core.Versioning.ProductInfo.Current.Version]</p>
 
 @code {
     [SupplyParameterFromQuery(Name = "result")] private string? ResultId { get; set; }

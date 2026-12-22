@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>إيقاف إشعارات التحديثات</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>القناة</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط، لكنها تعرض أيضًا على التثبيت الذي يشغّل إصدارًا تجريبيًا الإصدارات التجريبية الأحدث إلى أن يُنشر إصدار نهائي أحدث. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>فاصل التحقق</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>س</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات التحديث.</value></data>
@@ -2688,7 +2688,7 @@
   <data name="AiOpenChat" xml:space="preserve"><value>فتح المحادثة</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>تعذّر تحميل إدارة النماذج.</value></data>
   <data name="AiStatus" xml:space="preserve"><value>الحالة</value></data>
-  <data name="AiStatusHint" xml:space="preserve"><value>تبقى المحادثة متوقفة حتى تفعّلها. وأثناء توقفها، لا يُحمَّل أي نموذج ولا أي بيئة تشغيل أصلية؛ ولا يتأثر MCP والبحث.</value></data>
+  <data name="AiStatusHint" xml:space="preserve"><value>المحادثة مفعّلة افتراضيًا. ما دام لا يوجد نموذج محادثة مثبَّت، أو كانت المحادثة متوقفة، لا يُحمَّل أي نموذج ولا أي بيئة تشغيل أصلية؛ ولا يتأثر MCP والبحث.</value></data>
   <data name="AiEnableChat" xml:space="preserve"><value>تفعيل محادثة الذكاء الاصطناعي</value></data>
   <data name="AiEnableChatHint" xml:space="preserve"><value>يمكن بعد ذلك للمستخدمين الذين سجّلوا الدخول طرح أسئلة عن المشاريع التي يمكنهم قراءتها.</value></data>
   <data name="AiChatEnabled" xml:space="preserve"><value>محادثة الذكاء الاصطناعي مفعَّلة.</value></data>
@@ -3284,6 +3284,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>يتطلب تفعيل البحث على الويب تأكيدك أن أسئلة المستخدمين الذين يفعّلونه تُرسَل إلى مزوّد البحث.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>لم يفعّل أي مسؤول البحث على الويب.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>البحث على الويب مفعَّل لهذه المحادثة، لكن أحد المسؤولين عطّله، لذا لا تستخدم الإجابة الويب.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>لا توجد في توثيق ContextIndex صفحة عن هذا السؤال.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>فشل البحث على الويب: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>لم يُرجع البحث على الويب أي نتائج قابلة للاستخدام.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>النموذج '{0}' غير مفعَّل للمحادثة.</value></data>
@@ -4480,6 +4481,21 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>جرى البحث في ملاحظات الإصدار</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>جرى البحث في ملاحظات الإصدار: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>ملاحظات الإصدار ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>التوثيق</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>مساعدة حول ContextIndex</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>يجيب من توثيق ContextIndex فقط، مع روابط إلى صفحاته.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>توثيق ContextIndex</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>اسأل عن طريقة عمل ContextIndex ولوحة التحكم. تأتي الإجابات من التوثيق فقط، دون البحث في المشاريع أو على الويب.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>اسأل عن ContextIndex…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>كيف أضيف مشروعًا؟</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>كيف أربط وكيل البرمجة عبر MCP؟</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>كيف أنزّل نموذج ذكاء اصطناعي محليًا؟</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>كيف أنشئ نسخة احتياطية من ContextIndex؟</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>صفحات من توثيق ContextIndex المضمَّن في الإصدار المثبَّت</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>التوثيق ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>جرى البحث في التوثيق</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>جرى البحث في التوثيق: {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>صفحات التوثيق</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>اختر نموذجًا</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>يتبع النموذج الافتراضي</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>محمَّل على {0}</value></data>
@@ -5072,6 +5088,11 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} مع FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>يفتقر SQLite {0} إلى FTS5 (البحث في النص الكامل) الذي يتطلبه ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>لا يمكن فتح قاعدة بيانات SQLite: {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>يجب أن تكون قاعدة بيانات SQLite ملفًا موجودًا مباشرةً في دليل البيانات، ويتكوّن اسمه من حروف أو أرقام أو '.' أو '_' أو '-' وينتهي بـ .db أو .sqlite أو .sqlite3، مثل contextindex.db. لا يُسمح بالمجلدات الأخرى ولا بمسارات الشبكة ولا بالروابط ولا بقواعد البيانات في الذاكرة؛ ويمكن تحديد قاعدة بيانات في موضع آخر في الإعدادات (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>هذا الإعداد في سلسلة اتصال SQLite غير مسموح به هنا. لا يمكن ضبط سوى Data Source وMode (ReadWriteCreate أو ReadWrite) وCache (Default أو Private) وForeign Keys وPooling.</value></data>
+  <data name="Svc_DbPgSettingRefused" xml:space="preserve"><value>هذا الإعداد في سلسلة اتصال PostgreSQL غير مسموح به هنا. لا يمكن ضبط سوى Host وPort وDatabase وUsername وPassword وSSL Mode وTrust Server Certificate وRoot Certificate (ملف في مجلد الشهادات في دليل البيانات) وTimeout وCommand Timeout وMaximum Pool Size، كلٌّ منها مرة واحدة فقط؛ ويمكن ضبط الإعدادات الأخرى في الإعدادات (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>يجب أن تكون قيمة Host اسم مضيف واحدًا أو عنوان IP واحدًا، مثل postgres أو localhost أو db.example.org. لا يُسمح بقوائم المضيفين ولا بمنفذ داخل Host ولا بمسارات مقابس Unix؛ حدِّد المنفذ باستخدام Port.</value></data>
+  <data name="Svc_DbPgPoolSizeRange" xml:space="preserve"><value>يجب أن تكون قيمة Maximum Pool Size بين 1 و1000.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>جارٍ البدء</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>التغييرات غير مراقَبة.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>فشلت مراقبة التغييرات في {0}</value></data>
@@ -7003,6 +7024,8 @@
   <data name="CloudLicenceUntil" xml:space="preserve"><value>حتى {0}</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>البريد الإلكتروني للترخيص</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>حساب هذا التثبيت الذي تُفعَّل له المقاعد. إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء.</value></data>
+  <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>التحقق من كتالوج المكوّنات الإضافية تلقائيًا</value></data>
+  <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>عند فتح متجر المكوّنات الإضافية ومرة كل يوم. عند الإيقاف: لا يُتّصل بـ ContextIndex Cloud لجلب الكتالوج إلا عبر التحقق من الكتالوج أو إعادة المحاولة.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>الربط بحساب</value></data>
   <data name="CloudLinkHint" xml:space="preserve"><value>يوفّر ربط هذا الخادم بحساب في ContextIndex Cloud تراخيص مكوّناته الإضافية. أما تراخيص Personal المجانية فلا تحتاج إلى حساب.</value></data>
   <data name="CloudLinked" xml:space="preserve"><value>مرتبط بـ {0}</value></data>
@@ -7354,6 +7377,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>الإعدادات</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>سمة</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>واجهة المستخدم التي تضيفها المكوّنات الإضافية: الصفحات والأقسام والبطاقات وعناصر الشريط العلوي والإعدادات والسمات.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>البحث في توثيق ContextIndex: الصفحات والإعدادات والميزات، مع روابط إلى الصفحات.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>تحليلات الوحدات النصية</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>حجم السياق الذي أعاده الفهرس إلى عملاء الذكاء الاصطناعي، وعدد الوحدات النصية التي كانوا سيقرؤونها دونه. أعداد فقط: لا يُخزَّن أي استعلام أو مقطع أو اسم ملف.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>الاستدعاءات</value></data>
@@ -7454,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>تم التأكيد: يواصل العمل دون اختبار</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>تواصل المكوّنات الإضافية غير المختبَرة عملها مع هذا الإصدار من ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>يتطلب تنزيل المكوّنات الإضافية من المتجر حسابًا في ContextIndex Cloud: اربط هذا الخادم بحساب أولًا.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>ربط الخادم بحساب قيد التنفيذ: وافق على الرمز المعروض ضمن ContextIndex Cloud لتنزيل المكوّنات الإضافية.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>شراء</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>تنزيل {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>يُنزَّل {0} {1} لإصدار ContextIndex {2} من ContextIndex Cloud، ويُتحقَّق منه وفق الكتالوج الموقَّع ثم يُثبَّت. ويحتاج إلى اعتمادك قبل أن يعمل.</value></data>
@@ -7929,6 +7955,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>أدخل رمز الإعداد الصالح لمرة واحدة الذي عرضه ContextIndex في وحدة التحكم أو في السجل.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>أدخل بيانات خادم PostgreSQL مع pgvector. يجب أن تنجح كل الفحوص قبل استخدامه.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>اختر ما إذا كان هذا التثبيت يشارك إحصاءات استخدام مجهولة الهوية.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>النماذج</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>اختر النماذج المحلية التي يستخدمها ContextIndex افتراضيًا: نموذج للبحث (التضمين) ونموذج للمحادثة. النماذج الموصى بها لهذا الخادم محددة مسبقًا.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>نموذج المحادثة</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>هذا الخادم: ذاكرة بحجم {0}، وعدد خيوط المعالج {1}.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>بطاقة الرسوميات: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>تعذّر التعرّف على عتاد هذا الخادم.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>أصغر نموذج، لأن عتاد هذا الخادم محدود أو غير معروف</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>توازن جيد بين الجودة والسرعة على هذا الخادم</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>مناسب لبطاقة الرسوميات في هذا الخادم</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>جودة بحث أفضل: لدى هذا الخادم ما يكفي ويزيد من الذاكرة وخيوط المعالج</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>أصغر نموذج، لأن المساحة الحرة على القرص قليلة</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>تبدأ التنزيلات عند إنشاء حساب المسؤول وتستمر في الخلفية، فلا حاجة إلى الانتظار. ومن دون اتصال بالإنترنت يكتمل الإعداد مع ذلك: نزِّل النماذج لاحقًا من {0}، في الصفحتين {1} و{2}.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>أوافق على تراخيص النماذج المختارة</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>تراخيص النماذج</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>اختر نموذج التضمين.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>اختر نموذج المحادثة.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>وافق على تراخيص النماذج المختارة للمتابعة.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>داخل الحاوية يشير localhost إلى الحاوية نفسها، لا إلى خادم قاعدة البيانات. أدخل اسم الخدمة في Compose (مثل postgres) أو host.docker.internal.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>توجد كلمة مرور محفوظة لهذا الإعداد (مشفّرة ولا تُرسل إلى المتصفح أبدًا): اترك الحقل فارغًا لاستخدامها.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>عرض كل الفحوص</value></data>
@@ -8190,6 +8233,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>استخدام حصة السياسة ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>الحصة</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>حُفظت حصة المستخدم {0}.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>حصة المجموعة {0}</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>حصة التخزين لكل مجموعة (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>سطر لكل مجموعة: المجموعة = الحجم بالميغابايت (MB). تُطبَّق أولًا الحصة الخاصة بالمستخدم، ثم أكبر حصة بين مجموعات موفر الهوية التي ينتمي إليها، ثم حصة التخزين لكل مستخدم.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>اكتب مجموعة واحدة في كل سطر بالصيغة: المجموعة = MB، ودون تكرار أي مجموعة.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>تعليق</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>تعليق المساحة الشخصية للمستخدم {0}</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>هل تريد تعليق المساحة الشخصية للمستخدم {0}؟ ستتوقف أجهزتها عن المزامنة فورًا، وتبقى المشاريع قابلة للبحث لمالكها. يمكنك استئناف المساحة لاحقًا.</value></data>
@@ -8280,4 +8327,65 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>صرِّح بمن يستخدم ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>تصريح الترخيص المجاني غير مقدَّم</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>صرِّح بمن يستخدم ContextIndex قبل طلب ترخيص مجاني: use = person-private أو person-project أو organisation (أو قدِّم التصريح في صفحة ContextIndex Cloud). لم يُرسَل أي شيء.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>إضافة صورة</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>إضافة ملف</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>إزالة المرفق {0}</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>تحتاج الصور في المحادثة إلى المكوّن الإضافي Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>تحتاج الملفات في المحادثة إلى المكوّن الإضافي Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>ثبِّت المكوّن الإضافي Chat attachments وفعِّله، ثم شغِّله ضمن الإدارة &gt; المكوّنات الإضافية &gt; نقاط التوسعة.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>اطلب من أحد المسؤولين تثبيت المكوّن الإضافي Chat attachments وتشغيله.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>فتح متجر المكوّنات الإضافية</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>مرفقات المحادثة</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>مدمج: لا تقبل المحادثة إلا النص؛ ويذكر الزرّان «إضافة صورة» و«إضافة ملف» المكوّن الإضافي المطلوب.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>الملف فارغ أو أكبر من {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>لا يمكن إرفاق هذا النوع من الملفات.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>تحتاج المرفقات من هذا النوع إلى المكوّن الإضافي Chat attachments.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>لم يُقبل الملف: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>تعذّر على المكوّن الإضافي استلام الملف. حاول مرة أخرى أو راجع المسؤول.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>لا يمكن إرسال أكثر من {0} من المرفقات مع سؤال واحد.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>ستتجاوز المرفقات المساحة المتاحة للتخزين وهي {0}. احذف المحادثات التي لم تعد تحتاج إليها.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>لم يُعثر على المرفق.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>لا يستطيع النموذج '{0}' قراءة الصور. اختر نموذجًا يقرأ الصور أو أزِل الصور.</value></data>
+  <data name="Svc_ChatAttachmentImageUnreadable" xml:space="preserve"><value>تعذّر على النموذج المحلي قراءة صورة. استخدم صورة بصيغة PNG أو JPEG.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>لم يُستخدم أحد الصور أو الملفات المرفقة في هذه الإجابة.</value></data>
+  <data name="AgentUsageTitle" xml:space="preserve"><value>استخدامك</value></data>
+  <data name="AgentUsageHint" xml:space="preserve"><value>ما زامنته حواسيبك وما فهرسه الخادم خلال هذه الفترة. أرقام فقط.</value></data>
+  <data name="AgentTabUsage" xml:space="preserve"><value>الاستخدام</value></data>
+  <data name="AgentUsageTeamsTitle" xml:space="preserve"><value>الاستخدام حسب الفريق</value></data>
+  <data name="AgentUsageTeamsHint" xml:space="preserve"><value>الفريق مجموعة في موفّر الهوية كما تُسجَّل عند تسجيل دخول المستخدمين المنتمين إليها. والمستخدم المنتمي إلى عدة مجموعات يُحتسب في كل منها.</value></data>
+  <data name="AgentUsageNoTeams" xml:space="preserve"><value>لا توجد فرق</value></data>
+  <data name="AgentUsageNoTeamsHint" xml:space="preserve"><value>تظهر الفرق عندما يسجّل مستخدمون ينتمون إلى مجموعات في موفّر الهوية دخولهم ويربطون حاسوبًا.</value></data>
+  <data name="AgentUsageUsersTitle" xml:space="preserve"><value>الاستخدام حسب المستخدم</value></data>
+  <data name="AgentUsageUsersHint" xml:space="preserve"><value>أرقام فقط: لا أسماء مجلدات ولا مسارات ولا محتوى إطلاقًا.</value></data>
+  <data name="AgentUsageNoUsers" xml:space="preserve"><value>لا يوجد استخدام بعد</value></data>
+  <data name="AgentUsageNoUsersHint" xml:space="preserve"><value>يظهر الاستخدام بعد أن يربط المستخدمون حاسوبًا.</value></data>
+  <data name="AgentUsageSyncs" xml:space="preserve"><value>عمليات المزامنة</value></data>
+  <data name="AgentUsageFailedSyncs" xml:space="preserve"><value>عمليات المزامنة الفاشلة</value></data>
+  <data name="AgentUsageFilesSynced" xml:space="preserve"><value>الملفات المزامَنة</value></data>
+  <data name="AgentUsageUploaded" xml:space="preserve"><value>البيانات المرفوعة</value></data>
+  <data name="AgentUsageIndexRuns" xml:space="preserve"><value>عمليات الفهرسة</value></data>
+  <data name="AgentUsageIndexingTime" xml:space="preserve"><value>مدة الفهرسة</value></data>
+  <data name="AgentUsageTeam" xml:space="preserve"><value>الفريق</value></data>
+  <data name="TopBarDownloads" xml:space="preserve"><value>تنزيلات النماذج</value></data>
+  <data name="TopBarDownloadsRunning" xml:space="preserve"><value>تنزيلات النماذج ({0} قيد التنفيذ)</value></data>
+  <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>لا توجد تنزيلات جارية أو حديثة.</value></data>
+  <data name="TopBarIndexing" xml:space="preserve"><value>تشغيلات الفهرسة</value></data>
+  <data name="TopBarIndexingRunning" xml:space="preserve"><value>تشغيلات الفهرسة ({0} قيد التنفيذ)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>استعراض</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>اختيار مجلد</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>المجلدات الموجودة على الخادم التي يُسمح لـ ContextIndex بفهرستها. تُعرض أسماء المجلدات فقط، ولا تُعرض الملفات أبدًا.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>مجلدات حاسوبك المشتركة مع ContextIndex في Docker. تُعرض أسماء المجلدات فقط، ولا تُعرض الملفات أبدًا.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>للأعلى</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>مجلدات البداية</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>لا توجد مجلدات للاختيار منها هنا. اكتب المسار في الحقل بدلًا من ذلك.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>لا يحتوي هذا المجلد على مجلدات فرعية.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>غير مسموح به</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>لا تقبل سياسة المصادر على هذا الخادم هذا المجلد نفسه. افتح أحد مجلداته الفرعية.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>تُعرض أول {0} مجلد فقط. اكتب بقية المسار في الحقل.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>هل ينقصك مجلد؟ شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضفه: يُعاد تشغيل ContextIndex مع المجلد الجديد وتبقى بياناتك محفوظة.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>أدخل مسار مجلد مطلقًا لا يحتوي على '..' وليس مسار شبكة أو مسار جهاز.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>المجلد غير موجود أو لا يستطيع الخادم قراءته.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>يقع هذا المجلد خارج المجلدات التي يُسمح لهذا الخادم بفهرستها.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>اختيار هذا المجلد</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} مجلد على حاسوبك لا يستطيع ContextIndex في Docker رؤيته. شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضف هذا المجلد أو مجلدًا أعلى منه، أو اربطه في ملف Compose، ثم اختره مرة أخرى.</value></data>
 </root>

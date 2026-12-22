@@ -40,7 +40,7 @@ public sealed class MonitoringStoreTests
         // straddled a minute boundary, and the observations then landed in two minute buckets).
         var minute = Resolution.Floor(DateTimeOffset.UtcNow, Resolution.Minute);
         telemetry.UtcNow = () => minute.AddSeconds(30);
-        for (var i = 1; i <= 3; i++) telemetry.Record(Api("GET /api/v1/search", 200, i * 10, "alpha"));
+        for (var i = 1; i <= 3; i++) telemetry.Record(Api("GET /api/v1/search", 200, i * 10.0, "alpha"));
         metrics.Add("host.cpu.percent", 20, minute.AddSeconds(10));
         await flush.FlushAsync(CancellationToken.None);
         telemetry.Record(Api("GET /api/v1/search", 200, 40, "alpha"));

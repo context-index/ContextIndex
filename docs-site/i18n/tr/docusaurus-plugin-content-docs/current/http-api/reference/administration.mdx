@@ -57,6 +57,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | Proje izni atamaları (kullanıcılar, roller, gruplar). | Yönetici |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | Geçerli kaynak klasör politikası (izin verilen kök dizinler, reddedilen veri dizini, uzak sunucular) ve bu politikayı ihlal eden kayıtlı klasörler, bunları düzelten yapılandırmayla birlikte. | Yönetici |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | Bir klasör yolunu (veya gitMode=RemoteMirror ile uzak bir URL'yi) hiçbir şey kaydetmeden kaynak politikasına göre denetle. | Yönetici |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | Bir yöneticinin kaynak klasör olarak seçebileceği klasörleri her seferinde bir düzey listeler (yalnızca klasör adları, asla dosyalar). | Yönetici |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | Denetim günlüğü (en yeni önce); aktör, eylem, alan, kanal, hedef ve zamana göre filtrelenebilir. | Yönetici |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | Denetim günlüğünü GET /admin/audit filtreleriyle CSV (varsayılan) veya JSON olarak dışa aktar (en yeni önce, en fazla 100.000 kayıt; denetim kaydına alınır). | Yönetici |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | Hugging Face'te ONNX dışa aktarımı olan embedding modellerini arar (feature-extraction ve sentence-similarity; iki giden HTTPS isteği): dil, çok dilli, serbest lisans, tahmini boyut ve hassasiyet filtreleri; indirme, beğeni veya güncellemeye göre sıralama. | Yönetici |
@@ -128,7 +129,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Bu kurulumu bir ContextIndex Cloud hesabına bağlamayı başlat (cihaz akışı): tarayıcıda onaylanacak kodu döndürür. | Yönetici |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Bu kurulumun ContextIndex Cloud hesabıyla bağlantısını kaldır (veya süren bir bağlamayı iptal et); kurulu lisanslar korunur. | Yönetici |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Bağlamanın onaylanıp onaylanmadığını bir kez denetle (bulutun belirlediği aralığa uyulur); onaylandıysa örnek token'ı şifrelenmiş olarak saklanır. | Yönetici |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Lisans e-postasını ayarla: bu kurulumda koltukların etkinleştirildiği hesap (boş: işlemi yapan yönetici). | Yönetici |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Lisans e-postasını (bu kurulumda koltukların etkinleştirildiği hesap; boş: işlemi yapan yönetici) ve imzalı kataloğun otomatik denetlenip denetlenmeyeceğini (catalogAutoCheck, varsayılan olarak açık; belirtilmezse: değişmez) ayarla. | Yönetici |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | Bulut mağazası: tam olarak bu ContextIndex sürümünün doğrulanmış kataloğu ve burada kurulu ve lisanslı olanlar. | Yönetici |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Bu ContextIndex sürümünün imzalı bulut kataloğunu getir ve bulutun lisans anahtarıyla doğrula (hiçbir şey kurulmaz). | Yönetici |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Ücretsiz bir Personal lisansının ticari olmayan kullanım onayıyla birlikte gösterilen güncel lisans koşulları (sürüm ve bağlantı). | Yönetici |
@@ -2124,6 +2125,42 @@ Bir klasör yolunu (veya gitMode=RemoteMirror ile uzak bir URL'yi) hiçbir şey 
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+Bir yöneticinin kaynak klasör olarak seçebileceği klasörleri her seferinde bir düzey listeler (yalnızca klasör adları, asla dosyalar).
+
+path olmadan: başlangıç klasörleri (Docker ana makinesinden bağlanan klasörler, yoksa izin verilen kaynak kökleri, yoksa yerel sürücüler). path ile (bir sunucu yolu veya bağlanmış bir klasörün ana makine yolu): alt klasörleri. displayPath, Docker'daki ana makine yoludur; path değerini kaydedin. selectable: kaynak ilkesi klasörü kabul eder. Başlangıç klasöründen çıkan bağlantılar, ağ yolları ve korumalı konumlar asla listelenmez. Salt okunur API anahtarları reddedilir.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `path` | sorgu | dize | hayır |  | Alt klasörleri listelenen klasör (bir sunucu yolu veya Docker ana makinesinden bağlanmış bir klasörün ana makine yolu); boş: başlangıç klasörleri. |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -5187,7 +5224,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Lisans e-postasını ayarla: bu kurulumda koltukların etkinleştirildiği hesap (boş: işlemi yapan yönetici).
+Lisans e-postasını (bu kurulumda koltukların etkinleştirildiği hesap; boş: işlemi yapan yönetici) ve imzalı kataloğun otomatik denetlenip denetlenmeyeceğini (catalogAutoCheck, varsayılan olarak açık; belirtilmezse: değişmez) ayarla.
 
 | | |
 |---|---|
@@ -7947,6 +7984,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `tokenUnreadable` | mantıksal | evet |  |
 | `freeLicenses` | [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) dizisi | evet |  |
 | `suggestedEmail` | dize, null olabilir | hayır |  |
+| `catalogAutoCheck` | mantıksal | hayır | Varsayılan: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +8030,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | Özellik | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
 | `licenseEmail` | dize, null olabilir | evet |  |
+| `catalogAutoCheck` | mantıksal, null olabilir | hayır |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
@@ -8047,6 +8086,7 @@ Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` 
 | `compatibility` | [`PluginCompatibilityInfo`](#schema-plugincompatibilityinfo), null olabilir | hayır |  |
 | `publishedAt` | dize (date-time), null olabilir | hayır |  |
 | `downloadable` | mantıksal | hayır |  |
+| `downloadNeedsLink` | mantıksal | hayır |  |
 | `storeCategory` | dize, null olabilir | hayır |  |
 | `longDescription` | dize, null olabilir | hayır |  |
 | `license` | dize, null olabilir | hayır |  |
@@ -9003,6 +9043,33 @@ Paketin bir cihaz için kullanabileceği bir sağlayıcı.
 |---|---|---|---|
 | `keys` | dize dizisi, null olabilir | evet |  |
 | `projectId` | dize, null olabilir | evet |  |
+
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `path` | dize | evet |  |
+| `displayPath` | dize | evet |  |
+| `selectable` | mantıksal | evet |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+Tür: şu değerlerden biri: `Invalid`, `NotAllowed`, `NotFound`, null olabilir.
+
+### `FolderListing` {#schema-folderlisting}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `path` | dize, null olabilir | hayır |  |
+| `displayPath` | dize, null olabilir | hayır |  |
+| `parent` | dize, null olabilir | hayır |  |
+| `selectable` | mantıksal | hayır |  |
+| `folders` | [`FolderBrowseEntry`](#schema-folderbrowseentry) dizisi | hayır |  |
+| `truncated` | mantıksal | hayır |  |
+| `hostFolders` | mantıksal | hayır |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem), null olabilir | hayır |  |
+| `message` | dize, null olabilir | hayır |  |
 
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
@@ -10904,7 +10971,7 @@ Bir proje bileşimi: birlikte aranan üye projelerden (bölümlerden) oluşan te
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-Tür: şu değerlerden biri: `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`.
+Tür: şu değerlerden biri: `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`, `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

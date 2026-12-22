@@ -2,10 +2,12 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
-import {copyFile, mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, writeFile} from 'node:fs/promises';
 import {existsSync, readFileSync} from 'node:fs';
-import {readScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
+import {readImagesConfig, readScreenshots, registryPath, metadataPath} from './scripts/current-screenshots.cjs';
+import {docsVersionOptions, readVersions, versionRoutes} from './scripts/docs-versions.cjs';
 import {writeReleaseNotesPages} from './scripts/release-notes.cjs';
+import {imageBase} from './src/components/imageUrl';
 import {themeInlineScript} from './src/components/themeChoice';
 import path from 'node:path';
 import type {Config, LoadContext, Plugin} from '@docusaurus/types';
@@ -26,6 +28,12 @@ const LICENSE_URL = 'https://github.com/context-index/ContextIndex/blob/main/LIC
  */
 const SITE_URL = process.env.DOCS_URL ?? 'https://docs.contextindex.ch';
 const BASE_URL = process.env.DOCS_BASE_URL ?? '/';
+
+/**
+ * The optional version folder of a documentation address (docs/next/…, docs/0.9/…; the latest release has none): the section tabs below are
+ * active in every version (src/theme/Navbar), and their links keep the version that is open (src/theme/NavbarItem).
+ */
+const V = '(?:next/|[0-9]+\\.[0-9]+/)?';
 
 /** The nine UI languages of the product. English is the source of the documentation. */
 const LOCALES = ['en', 'de', 'fr', 'es', 'it', 'pt', 'tr', 'el', 'ar'];
@@ -57,37 +65,36 @@ const codeTheme = {
 };
 
 /*
- * The screenshots (docs-site/README.md, "Screenshots") are not part of main: `npm run fetch-screenshots` puts the branch
- * docs-screenshots into docs-site/screenshots (img/docs/<name>.<lang>.<theme>.webp). A production build copies them once to the root of
- * the build output and every language links them there (BASE_URL + img/docs/…): a static folder would be copied into the output of
- * each of the nine languages. The development server serves the folder as a static directory of its own language.
+ * The screenshots (docs-site/README.md, "Screenshots") are not part of the site: they are in a public repository of their own, and every
+ * page links them there. docs-images.config.json names the repository, the host and the tag of each version; src/components/imageUrl.ts
+ * builds the addresses. Nothing is copied into the build.
+ *
+ * The global data of this plugin holds, per version of the documentation, the base address of its images and the screenshots with their
+ * path, size and marks: `current` (Next, the registry of main) and each cut version (versioned_screenshots/version-<name>.json, the
+ * captures its pages showed when it was cut; docs-versions.cjs).
+ *
+ * The development server prefers the local images of docs-site/screenshots (the generator's output, `npm run fetch-screenshots`) when the
+ * folder exists, so new captures can be looked at before they are published; only for Next, because the folder holds one set.
  */
-const SCREENSHOTS_DIR = 'screenshots';
-const DEVELOPMENT = process.env.NODE_ENV !== 'production';
+const LOCAL_SCREENSHOTS = 'screenshots';
+const USE_LOCAL_SCREENSHOTS = process.env.NODE_ENV !== 'production' && existsSync(path.join(__dirname, LOCAL_SCREENSHOTS));
 
-/** Publish current captures once, under the root shared by all locales. */
+/** Gives the pages the screenshots of every version in the build's language. */
 function screenshotsPlugin(context: LoadContext): Plugin {
-  const files: string[] = [];
   return {
     name: 'ci-screenshots',
     getPathsToWatch: () => [registryPath, metadataPath],
-    loadContent() {
-      const {data, available} = readScreenshots(context.i18n.currentLocale);
-      files.splice(0, files.length, ...available);
-      return data;
-    },
-    async contentLoaded({content, actions}) {
-      actions.setGlobalData(content as Record<string, unknown>);
-    },
-    async postBuild({outDir}) {
-      const {currentLocale, defaultLocale, localeConfigs} = context.i18n;
-      const inSubfolder = currentLocale !== defaultLocale && path.basename(outDir) === (localeConfigs[currentLocale]?.path ?? currentLocale);
-      const root = inSubfolder ? path.dirname(outDir) : outDir;
-      for (const file of files) {
-        const destination = path.join(root, file);
-        await mkdir(path.dirname(destination), {recursive: true});
-        await copyFile(path.join(context.siteDir, SCREENSHOTS_DIR, file), destination);
+    async contentLoaded({actions}) {
+      const images = readImagesConfig(context.siteDir);
+      const data: Record<string, unknown> = {};
+      for (const version of ['current', ...readVersions(context.siteDir)]) {
+        const local = USE_LOCAL_SCREENSHOTS && version === 'current';
+        data[version] = {
+          base: local ? context.baseUrl : imageBase(images, version),
+          shots: readScreenshots(version, context.i18n.currentLocale, context.siteDir),
+        };
       }
+      actions.setGlobalData(data);
     },
   };
 }
@@ -103,6 +110,24 @@ function themeSyncPlugin(context: LoadContext): Plugin {
     name: 'ci-theme-sync',
     getClientModules: () => [path.join(__dirname, 'src/clientModules/themeSync.ts')],
     injectHtmlTags: () => ({headTags: [{tagName: 'script', innerHTML: themeInlineScript(`theme${namespace}`, type)}]}),
+  };
+}
+
+/** The search reads its index compressed, as `npm run build` stores it (scripts/compress-search-index.mjs, scripts/search-index-loader.cjs). */
+function compressedSearchIndexPlugin(): Plugin {
+  return {
+    name: 'ci-compressed-search-index',
+    configureWebpack: () => ({
+      module: {
+        rules: [
+          {
+            test: /docusaurus-search-local[\\/]dist[\\/]client[\\/]client[\\/]theme[\\/]worker\.js$/,
+            enforce: 'pre',
+            use: [path.join(__dirname, 'scripts/search-index-loader.cjs')],
+          },
+        ],
+      },
+    }),
   };
 }
 
@@ -122,7 +147,7 @@ function getStartedLabel(context: LoadContext): string {
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]!);
 
 /*
- * "/docs/" (every document lives below it) lands on the getting-started page. "/docs" is a page of the site (src/pages/docs.tsx), but a
+ * "/docs/" (every document lives below it) lands on the getting-started page, and so does the folder of each other version (/docs/next). "/docs" is a page of the site (src/pages/docs.tsx), but a
  * static host serves "/docs/" from docs/index.html, which no route produces: GitHub Pages answered 404. This writes that file in each
  * language: a redirect that keeps the query (?ci-theme) and the fragment, with a refresh and a plain link when scripts do not run.
  */
@@ -130,12 +155,11 @@ function docsIndexPlugin(context: LoadContext): Plugin {
   return {
     name: 'ci-docs-index',
     async postBuild({outDir}) {
-      const target = `${context.baseUrl}docs/getting-started`;
       const label = escapeHtml(getStartedLabel(context));
       const {currentLocale, localeConfigs} = context.i18n;
       const lang = escapeHtml(localeConfigs[currentLocale]?.htmlLang ?? currentLocale);
       const dir = localeConfigs[currentLocale]?.direction === 'rtl' ? 'rtl' : 'ltr';
-      const html = `<!DOCTYPE html>
+      const page = (target: string) => `<!DOCTYPE html>
 <html lang="${lang}" dir="${dir}">
 <head>
 <meta charset="utf-8">
@@ -148,8 +172,12 @@ function docsIndexPlugin(context: LoadContext): Plugin {
 <body><a href="${escapeHtml(target)}">${label}</a></body>
 </html>
 `;
-      await mkdir(path.join(outDir, 'docs'), {recursive: true});
-      await writeFile(path.join(outDir, 'docs', 'index.html'), html, 'utf8');
+      // docs/ leads to the latest version; every other version's folder (docs/next, docs/0.9) to its getting-started page.
+      for (const route of versionRoutes(context.siteDir)) {
+        const folder = route.path ? `docs/${route.path}` : 'docs';
+        await mkdir(path.join(outDir, folder), {recursive: true});
+        await writeFile(path.join(outDir, folder, 'index.html'), page(`${context.baseUrl}${folder}/getting-started`), 'utf8');
+      }
     },
   };
 }
@@ -164,15 +192,13 @@ const config: Config = {
   title: 'ContextIndex',
   tagline: 'Project knowledge, ready for your AI agents.',
   favicon: 'img/brand/favicon.svg',
-  staticDirectories: DEVELOPMENT && existsSync(path.join(__dirname, SCREENSHOTS_DIR)) ? ['static', SCREENSHOTS_DIR] : ['static'],
-  // Where the screenshots are linked from: the root of the site in a build, the development server's own static folder otherwise.
+  staticDirectories: USE_LOCAL_SCREENSHOTS ? ['static', LOCAL_SCREENSHOTS] : ['static'],
   customFields: {
-    screenshotBaseUrl: DEVELOPMENT ? null : BASE_URL,
     websiteOrigin: WEBSITE_ORIGIN,
     performanceOrigin: PERFORMANCE_ORIGIN,
     licenseUrl: LICENSE_URL,
   },
-  plugins: [screenshotsPlugin, themeSyncPlugin, docsIndexPlugin],
+  plugins: [screenshotsPlugin, themeSyncPlugin, docsIndexPlugin, compressedSearchIndexPlugin],
   url: SITE_URL,
   baseUrl: BASE_URL,
   trailingSlash: false,
@@ -187,7 +213,8 @@ const config: Config = {
   },
 
   // Preview phase: not indexed by search engines. The site loads nothing from third parties (no analytics, no font CDN, no
-  // external search service). The one exception: the home page's intro video loads from YouTube, only after a click.
+  // external search service), with two exceptions: the screenshots come from their repository on GitHub (docs-images.config.json), and
+  // the home page's intro video loads from YouTube, only after a click.
   noIndex: true,
 
   i18n: {
@@ -214,6 +241,9 @@ const config: Config = {
           routeBasePath: 'docs',
           sidebarPath: './sidebars.ts',
           breadcrumbs: true,
+          // One version per minor release, cut at release time (docs-site/README.md, "Versions"): the latest release is the unprefixed
+          // /docs, older ones /docs/<name>, main /docs/next. Nothing here while no version is cut.
+          ...docsVersionOptions(__dirname),
         },
         blog: false,
         // The website's fonts, tokens, top bar and footer (copied 1:1), then the documentation's pages in the same visual language.
@@ -259,15 +289,15 @@ const config: Config = {
         height: 34,
       },
       items: [
-        {to: '/docs/getting-started', label: 'Get started', position: 'left', activeBaseRegex: '/docs/(getting-started|installation)(/|$)'},
-        {to: '/docs/user-guide', label: 'User guide', position: 'left', activeBaseRegex: '/docs/user-guide(/|$)'},
-        {to: '/docs/administration', label: 'Administration', position: 'left', activeBaseRegex: '/docs/(administration|plugins)(/|$)'},
-        {to: '/docs/developer-guide', label: 'Developers', position: 'left', activeBaseRegex: '/docs/developer-guide(/|$)'},
+        {to: '/docs/getting-started', label: 'Get started', position: 'left', activeBaseRegex: '/docs/' + V + '(getting-started|installation)(/|$)'},
+        {to: '/docs/user-guide', label: 'User guide', position: 'left', activeBaseRegex: '/docs/' + V + 'user-guide(/|$)'},
+        {to: '/docs/administration', label: 'Administration', position: 'left', activeBaseRegex: '/docs/' + V + '(administration|plugins)(/|$)'},
+        {to: '/docs/developer-guide', label: 'Developers', position: 'left', activeBaseRegex: '/docs/' + V + 'developer-guide(/|$)'},
         {
           to: '/docs/cli',
           label: 'Reference',
           position: 'left',
-          activeBaseRegex: '/docs/(cli|mcp|http-api|troubleshooting|benchmarks|release-notes|about)(/|$)',
+          activeBaseRegex: '/docs/' + V + '(cli|mcp|http-api|troubleshooting|benchmarks|release-notes|about)(/|$)',
         },
       ],
     },

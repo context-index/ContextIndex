@@ -102,6 +102,7 @@ dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait 
 | `CONTEXTINDEX_TEST_GPU_PLACEMENT=1` | يشغّل اختبارات توزيع النماذج على الأجهزة؛ يحدد `CONTEXTINDEX_TEST_SECOND_MODEL` النموذج الثاني (الافتراضي `qwen3-4b-q4km`). |
 | `CONTEXTINDEX_TEST_PINNED_MODELS_DIR` | مجلد يحتوي على ملفّي Qwen3 4B وGemma 3 4B من الكتالوج: لاختبار تثبيت كل نموذج على جهاز معيّن. |
 | `CONTEXTINDEX_TEST_PARALLEL_MODELS_DIR` | مجلد يحتوي على ملفّي Qwen3 1.7B وGemma 3 4B من الكتالوج: لاختبار نموذجين ومحادثات متوازية. |
+| `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | مجلد يحتوي على ملفي Qwen3-VL 2B من الكتالوج (النموذج وملف الإسقاط)؛ مع `CONTEXTINDEX_TEST_VISION_IMAGE` (صورة PNG يظهر فيها العدد 4417): يقرأ نموذج حقيقي صورة مرفقة. يشغّله `CONTEXTINDEX_TEST_VISION_CPU=1` من دون بطاقة الرسوميات. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | اختبارات تقدّم تحميل النموذج (`CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS` للنتائج). |
 
 لا تنزّل هذه الاختبارات أي شيء: ضع ملفات النماذج هناك بنفسك (مثلًا باستخدام CLI، عبر [`contextindex models`](../cli/models.md)، أو

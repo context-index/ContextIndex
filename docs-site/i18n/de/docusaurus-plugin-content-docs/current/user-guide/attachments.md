@@ -27,6 +27,10 @@ Anhang mit: Du kannst ihn im Browser öffnen oder herunterladen.
 Texterkennung in Bildern und gescannten PDF-Seiten (OCR) gehört nicht dazu: Ein gescanntes PDF wird nur mit seinem
 Namen und seiner Seitenstruktur indiziert (sein Lauf führt es mit dem Hinweis auf, dass es keine Textebene hat).
 
+Arabischer, hebräischer, persischer und Urdu-Text in PDF-Dateien wird in Lesereihenfolge indexiert. Ein PDF speichert eine solche Zeile meist so,
+wie sie gezeichnet wird, von links nach rechts; ContextIndex stellt die Reihenfolge wieder her und wandelt arabische Präsentationsformen in normale
+Buchstaben um, damit eine Suche ihre Wörter findet.
+
 ## Was indiziert wird {#what-is-indexed}
 
 | Typ | Dateien | Indiziert | Anker einer Passage | Standardmässige maximale Grösse |

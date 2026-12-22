@@ -57,6 +57,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/admin/permissions`](#get-admin-permissions) | Παραχωρήσεις δικαιωμάτων έργου (χρήστες, ρόλοι, ομάδες). | Διαχειριστής |
 | [`GET /api/v1/admin/source-policy`](#get-admin-source-policy) | Ισχύουσα πολιτική φακέλων πηγών (επιτρεπόμενοι ριζικοί φάκελοι, απαγορευμένος κατάλογος δεδομένων, απομακρυσμένοι hosts) και οι καταχωρισμένοι φάκελοι που την παραβιάζουν, με τη διαμόρφωση που τους διορθώνει. | Διαχειριστής |
 | [`GET /api/v1/admin/source-policy/check`](#get-admin-source-policy-check) | Έλεγχος μιας διαδρομής φακέλου (ή μιας απομακρυσμένης URL με gitMode=RemoteMirror) έναντι της πολιτικής πηγών χωρίς να αποθηκευτεί τίποτα. | Διαχειριστής |
+| [`GET /api/v1/admin/source-policy/folders`](#get-admin-source-policy-folders) | Παραθέτει τους φακέλους που μπορεί να επιλέξει ένας διαχειριστής ως φακέλους πηγών, ένα επίπεδο τη φορά (μόνο ονόματα φακέλων, ποτέ αρχεία). | Διαχειριστής |
 | [`GET /api/v1/admin/audit`](#get-admin-audit) | Αρχείο ελέγχου (τα νεότερα πρώτα), με φίλτρα κατά εκτελούντα, ενέργεια, περιοχή, κανάλι, στόχο και χρόνο. | Διαχειριστής |
 | [`GET /api/v1/admin/audit/export`](#get-admin-audit-export) | Εξαγωγή του αρχείου ελέγχου ως CSV (προεπιλογή) ή JSON με τα φίλτρα του GET /admin/audit (τα νεότερα πρώτα, έως 100.000 εγγραφές· καταγράφεται στον έλεγχο). | Διαχειριστής |
 | [`GET /api/v1/admin/models/huggingface/search`](#get-admin-models-huggingface-search) | Αναζήτηση στο Hugging Face για μοντέλα ενσωματώσεων με εξαγωγή ONNX (feature-extraction και sentence-similarity· δύο εξερχόμενα αιτήματα HTTPS): φίλτρα για γλώσσα, πολύγλωσσα, ελαστική άδεια, εκτιμώμενο μέγεθος και ακρίβεια· ταξινόμηση κατά λήψεις, likes ή ενημέρωση. | Διαχειριστής |
@@ -128,7 +129,7 @@ toc_max_heading_level: 2
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Ξεκινά τη σύνδεση αυτής της εγκατάστασης με έναν λογαριασμό ContextIndex Cloud (device flow): επιστρέφει τον κωδικό προς έγκριση στο πρόγραμμα περιήγησης. | Διαχειριστής |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Αποσυνδέει αυτή την εγκατάσταση από τον λογαριασμό ContextIndex Cloud (ή ακυρώνει μια σύνδεση σε εξέλιξη)· οι εγκατεστημένες άδειες χρήσης διατηρούνται. | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/link/poll`](#post-admin-cloud-link-poll) | Ελέγχει μία φορά αν η σύνδεση εγκρίθηκε (τηρεί το διάστημα του cloud)· αν εγκρίθηκε, το διακριτικό της εγκατάστασης (instance token) αποθηκεύεται κρυπτογραφημένο. | Διαχειριστής |
-| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Ορίζει το e-mail άδειας: τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις (κενό: ο διαχειριστής που ενεργεί). | Διαχειριστής |
+| [`PUT /api/v1/admin/cloud/settings`](#put-admin-cloud-settings) | Ορίζει το e-mail άδειας (τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις· κενό: ο διαχειριστής που ενεργεί) και αν ο υπογεγραμμένος κατάλογος ελέγχεται αυτόματα (catalogAutoCheck, ενεργό από προεπιλογή· αν παραλειφθεί: αμετάβλητο). | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/store`](#get-admin-cloud-store) | Το κατάστημα cloud: ο επαληθευμένος κατάλογος ακριβώς αυτής της έκδοσης του ContextIndex με ό,τι είναι εγκατεστημένο και αδειοδοτημένο εδώ. | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/refresh`](#post-admin-cloud-store-refresh) | Ανακτά τον υπογεγραμμένο κατάλογο cloud αυτής της έκδοσης του ContextIndex και τον επαληθεύει με το κλειδί αδειών του cloud (δεν εγκαθίσταται τίποτα). | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/terms`](#get-admin-cloud-terms) | Οι τρέχοντες όροι άδειας χρήσης (έκδοση και σύνδεσμος), που εμφανίζονται με την επιβεβαίωση μη εμπορικής χρήσης μιας δωρεάν άδειας Personal. | Διαχειριστής |
@@ -2124,6 +2125,42 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 ```bash
 curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   "http://127.0.0.1:5184/api/v1/admin/source-policy/check"
+```
+
+## `GET /api/v1/admin/source-policy/folders` {#get-admin-source-policy-folders}
+
+Παραθέτει τους φακέλους που μπορεί να επιλέξει ένας διαχειριστής ως φακέλους πηγών, ένα επίπεδο τη φορά (μόνο ονόματα φακέλων, ποτέ αρχεία).
+
+Χωρίς path: οι φάκελοι εκκίνησης (οι φάκελοι που είναι προσαρτημένοι από τον κεντρικό υπολογιστή Docker, αλλιώς οι επιτρεπόμενες ρίζες πηγών, αλλιώς οι τοπικοί δίσκοι). Με path (διαδρομή του διακομιστή ή διαδρομή κεντρικού υπολογιστή ενός προσαρτημένου φακέλου): οι υποφάκελοί του. Το displayPath είναι η διαδρομή του κεντρικού υπολογιστή στο Docker· καταχωρίστε το path. selectable: η πολιτική πηγών δέχεται τον φάκελο. Σύνδεσμοι που βγαίνουν από τον φάκελο εκκίνησης, διαδρομές δικτύου και προστατευμένες τοποθεσίες δεν παρατίθενται ποτέ. Τα κλειδιά API μόνο ανάγνωσης απορρίπτονται.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `path` | ερώτημα | συμβολοσειρά | όχι |  | Ο φάκελος του οποίου παρατίθενται οι υποφάκελοι (διαδρομή του διακομιστή ή η διαδρομή κεντρικού υπολογιστή ενός φακέλου προσαρτημένου από τον κεντρικό υπολογιστή Docker)· κενό: οι φάκελοι εκκίνησης. |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`FolderListing`](#schema-folderlisting) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/source-policy/folders"
 ```
 
 ## `GET /api/v1/admin/audit` {#get-admin-audit}
@@ -5187,7 +5224,7 @@ curl -X POST \
 
 ## `PUT /api/v1/admin/cloud/settings` {#put-admin-cloud-settings}
 
-Ορίζει το e-mail άδειας: τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις (κενό: ο διαχειριστής που ενεργεί).
+Ορίζει το e-mail άδειας (τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις· κενό: ο διαχειριστής που ενεργεί) και αν ο υπογεγραμμένος κατάλογος ελέγχεται αυτόματα (catalogAutoCheck, ενεργό από προεπιλογή· αν παραλειφθεί: αμετάβλητο).
 
 | | |
 |---|---|
@@ -7947,6 +7984,7 @@ curl -X DELETE \
 | `tokenUnreadable` | λογική τιμή | ναι |  |
 | `freeLicenses` | πίνακας από [`CloudFreeLicenseInfo`](#schema-cloudfreelicenseinfo) | ναι |  |
 | `suggestedEmail` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `catalogAutoCheck` | λογική τιμή | όχι | Προεπιλογή: `true`. |
 
 ### `CloudPackageInstallRequest` {#schema-cloudpackageinstallrequest}
 
@@ -7992,6 +8030,7 @@ curl -X DELETE \
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
 |---|---|---|---|
 | `licenseEmail` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `catalogAutoCheck` | λογική τιμή, με δυνατότητα null | όχι |  |
 
 ### `CloudStatus` {#schema-cloudstatus}
 
@@ -8047,6 +8086,7 @@ curl -X DELETE \
 | `compatibility` | [`PluginCompatibilityInfo`](#schema-plugincompatibilityinfo), με δυνατότητα null | όχι |  |
 | `publishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
 | `downloadable` | λογική τιμή | όχι |  |
+| `downloadNeedsLink` | λογική τιμή | όχι |  |
 | `storeCategory` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `longDescription` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 | `license` | συμβολοσειρά, με δυνατότητα null | όχι |  |
@@ -9003,6 +9043,33 @@ curl -X DELETE \
 |---|---|---|---|
 | `keys` | πίνακας συμβολοσειρών, με δυνατότητα null | ναι |  |
 | `projectId` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `FolderBrowseEntry` {#schema-folderbrowseentry}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `name` | συμβολοσειρά | ναι |  |
+| `path` | συμβολοσειρά | ναι |  |
+| `displayPath` | συμβολοσειρά | ναι |  |
+| `selectable` | λογική τιμή | ναι |  |
+
+### `FolderBrowseProblem` {#schema-folderbrowseproblem}
+
+Τύπος: μία από τις τιμές `Invalid`, `NotAllowed`, `NotFound`, με δυνατότητα null.
+
+### `FolderListing` {#schema-folderlisting}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `path` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `displayPath` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `parent` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `selectable` | λογική τιμή | όχι |  |
+| `folders` | πίνακας από [`FolderBrowseEntry`](#schema-folderbrowseentry) | όχι |  |
+| `truncated` | λογική τιμή | όχι |  |
+| `hostFolders` | λογική τιμή | όχι |  |
+| `problem` | [`FolderBrowseProblem`](#schema-folderbrowseproblem), με δυνατότητα null | όχι |  |
+| `message` | συμβολοσειρά, με δυνατότητα null | όχι |  |
 
 ### `FreePluginTermsAcceptance` {#schema-freeplugintermsacceptance}
 
@@ -10904,7 +10971,7 @@ curl -X DELETE \
 
 ### `SourcePathViolationReason` {#schema-sourcepathviolationreason}
 
-Τύπος: μία από τις τιμές `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`.
+Τύπος: μία από τις τιμές `Required`, `InvalidCharacters`, `DevicePath`, `Relative`, `Unresolvable`, `UncNotAllowed`, `DataDirectory`, `OutsideAllowedRoots`, `LinkOutsideAllowedRoots`, `NoRootsConfigured`, `NotLocalFixedDrive`, `DoesNotExist`, `RemoteNotSupported`, `RemoteHostNotAllowed`, `InstallationDirectory`, `HostFolderNotShared`.
 
 ### `SourcePolicyFolderViolation` {#schema-sourcepolicyfolderviolation}
 

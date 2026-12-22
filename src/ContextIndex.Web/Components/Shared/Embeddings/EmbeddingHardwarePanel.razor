@@ -352,7 +352,7 @@
                     }
                     else
                     {
-                        <td colspan="@(VectorSpacesOnly ? 2 : 4)" class="ci-muted ci-xs" data-testid="embedding-hardware-server">@L["EmbHwServer", context.Endpoint ?? context.Provider]</td>
+                        <td colspan="@(VectorSpacesOnly ? 2 : 4)" class="ci-muted ci-xs" data-testid="embedding-hardware-server">@L["EmbHwServer", NameText.Or(context.Endpoint, context.Provider)]</td>
                     }
                 </RowTemplate>
                 <EmptyContent><EmptyState Compact="true" Icon="@Icons.Cube" Title="@L["NoProfiles"]" /></EmptyContent>

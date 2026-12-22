@@ -152,7 +152,12 @@ public abstract class EndpointChatBackend(IHttpClientFactory httpClientFactory, 
     /// <summary>A property of a JSON object (null for arrays and values, where the indexer would throw).</summary>
     protected static JsonNode? Child(JsonNode? node, string name) => node is JsonObject value ? value[name] : null;
 
-    protected static IEnumerable<object> Messages(GenerationRequest request) => request.Messages.Select(m => new { role = m.Role, content = m.Content });
+    /// <summary>The messages as both endpoints read them; <paramref name="withImages"/> builds a message that carries images their way.</summary>
+    protected static IEnumerable<object> Messages(GenerationRequest request, Func<ChatPromptMessage, object> withImages) =>
+        request.Messages.Select(m => m.Images is { Count: > 0 } ? withImages(m) : new { role = m.Role, content = m.Content });
+
+    /// <summary>Attached images are sent to Ollama and OpenAI-compatible endpoints.</summary>
+    public bool AcceptsImages => true;
 }
 
 /// <summary>Ollama (<c>/api/tags</c>, streaming <c>/api/chat</c>).</summary>
@@ -228,7 +233,10 @@ public sealed class OllamaChatBackend(IHttpClientFactory httpClientFactory, ILog
         {
             Content = JsonContent.Create(new
             {
-                model = request.Model.Name, messages = Messages(request), stream = true,
+                model = request.Model.Name, messages = Messages(request, m => new
+                {
+                    role = m.Role, content = m.Content, images = m.Images!.Select(i => Convert.ToBase64String(i.Data)).ToArray(),
+                }), stream = true,
                 options = new { temperature = request.Temperature, num_predict = request.MaxOutputTokens, num_ctx = request.Settings.ContextLength },
             }, options: Json),
         };
@@ -307,7 +315,12 @@ public sealed class OpenAiCompatibleChatBackend(IHttpClientFactory httpClientFac
         {
             Content = JsonContent.Create(new
             {
-                model = request.Model.Name, messages = Messages(request), stream = true, temperature = request.Temperature, max_tokens = request.MaxOutputTokens,
+                model = request.Model.Name, messages = Messages(request, m => new
+                {
+                    role = m.Role,
+                    content = m.Images!.Select(i => (object)new { type = "image_url", image_url = new { url = $"data:{i.MediaType};base64,{Convert.ToBase64String(i.Data)}" } })
+                        .Prepend(new { type = "text", text = m.Content }).ToArray(),
+                }), stream = true, temperature = request.Temperature, max_tokens = request.MaxOutputTokens,
                 stream_options = new { include_usage = true },
             }, options: Json),
         };

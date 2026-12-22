@@ -231,6 +231,19 @@ selezionata, la variabile del repository `RELEASE_PUBLISHING_ENABLED` è `true` 
 Un'esecuzione viene avviata con **Esegui workflow** nella scheda Azioni (sempre per beta e promozioni) oppure tramite il push di un tag di prerelease `vX.Y.Z-PRE`
 (il tag viene riutilizzato, non creato). I tag stabili non avviano mai il workflow; vengono creati solo tramite una promozione.
 
+### Creare la versione della documentazione {#documentation-version}
+
+La documentazione esiste una volta per versione minore (`0.9` per 0.9.0-beta.2, 0.9.0 e 0.9.1) e come *Prossima versione* per `main` ([Versioni](./documentation.md#versions)). Crea o aggiorna la versione di un rilascio **nella pull request che ne aggiunge le note di rilascio**: nel primo passaggio di [Pubblicazione di una beta](#publishing-a-beta) e di [Promozione di una beta a versione stabile](#promoting-a-beta-to-stable) e nella correzione di [Hotfix da un branch di rilascio](#hotfixes). Così il commit che la pipeline compila porta con sé la propria documentazione. Esegui il comando sul commit che viene rilasciato (per un hotfix sul suo branch `release/X.Y`, non su `main`):
+
+```bash
+cd docs-site
+npm ci
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+Includi nel commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` e le cartelle `version-0.9` sotto `i18n/`. Includi anche `docs-images.config.json`: il comando vi registra il tag del repository delle immagini mostrato dalla versione (quello di *Prossima versione* oppure `--images-tag <tag>`). Il tag deve esistere prima della compilazione del sito e non viene mai spostato, così le immagini restano disponibili per questa versione. L'icona della guida di una build di rilascio apre `docs/0.9/…`, quella di una build di sviluppo `docs/next/…`.
+
 ### Pubblicazione di una beta {#publishing-a-beta}
 
 1. **Note di rilascio.** In una pull request verso `main`, sposta le voci di `## [Unreleased]` in `CHANGELOG.md` sotto
@@ -548,7 +561,7 @@ Per il proprietario del repository, nell'interfaccia web di GitHub (*Impostazion
 un'esecuzione di prova.
 
 1. **Set di regole per i branch** `all-branches-pull-requests-only` (*Impostazioni → Regole → Set di regole → Nuovo set di regole per i branch*), *Attivo*, elenco delle esenzioni
-   vuoto, destinazioni *Includi tutti i branch* ed *Escludi per modello* `dependabot/**`, `docs-screenshots` (le immagini pubblicate,
+   vuoto, destinazioni *Includi tutti i branch* ed *Escludi per modello* `dependabot/**`, `docs-screenshots` (le immagini del generatore di screenshot,
    sostituite a ogni rigenerazione) e `maintainer/**` (i branch di lavoro dei manutentori; raggiungono comunque `main` solo tramite una
    pull request con tutti i controlli obbligatori).
    Regole: *Limita le eliminazioni*; *Richiedi una pull request

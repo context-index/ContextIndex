@@ -53,11 +53,22 @@ Dalla CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `context
 non con le chiavi degli editori dei pacchetti di plugin. Un catalogo che non supera la verifica non viene mostrato; resta l'ultimo verificato. Ogni
 plugin mostra se è offerta una licenza gratuita e la licenza installata qui.
 
+Non è necessario sceglierlo: aprendo lo store dei plugin il catalogo viene scaricato quando per questa versione non è ancora stato scaricato o
+l'ultimo download risale a più di un'ora fa, e il controllo in background lo scarica una volta al giorno (e subito dopo un aggiornamento a
+un'altra versione). Offline il controllo in background viene saltato senza errori e resta l'ultimo catalogo verificato.
+
+L'interruttore <span class="ci-ui" data-key="CloudCatalogAutoCheck">Verifica automaticamente il catalogo dei plugin</span> (accanto all'e-mail di licenza, salvato con essa; attivo per impostazione
+predefinita) disattiva entrambe le verifiche automatiche: ContextIndex Cloud viene allora contattato per il catalogo solo con Verifica il catalogo
+o Riprova. La modifica viene registrata nell'audit (`cloud.settings-changed`, vecchio → nuovo). API HTTP: `catalogAutoCheck` di
+`PUT /api/v1/admin/cloud/settings`; CLI: `contextindex cloud settings --catalog-auto-check off`.
+
 **Scarica** installa il pacchetto del plugin per esattamente questa versione di ContextIndex: il server apre una sessione di download con l'account
 collegato (`POST <CloudUrl>/api/v1/downloads/sessions`, con la versione esatta nell'header `ContextIndex-Version`), scarica le parti direttamente dai link di
 archiviazione (solo HTTPS), verifica dimensione e SHA-256 di ogni parte rispetto alla sessione **e** al catalogo firmato, e installa il pacchetto
 come un caricamento: la firma dell'editore viene verificata e il plugin viene eseguito solo dopo che lo hai approvato (`cloud.package.installed`).
 Un download danneggiato o una licenza mancante (`not-entitled`) vengono rifiutati con il loro motivo; non viene installato nulla.
+
+I download richiedono il collegamento a un account (la sessione di download appartiene all'account), anche per i plugin gratuiti. Finché il server non è collegato, lo store cloud non mostra il pulsante <span class="ci-ui" data-key="CloudStoreDownload">Scarica</span>; sopra l'elenco compare <span class="ci-ui" data-key="CloudStoreNeedsLink">Per scaricare plugin dallo store serve un account ContextIndex Cloud: collega prima questo server a un account.</span> con <span class="ci-ui" data-key="CloudLink">Collega a un account</span>, che avvia il collegamento descritto sopra e scorre fino al codice da approvare. Mentre il collegamento attende l'approvazione, compare <span class="ci-ui" data-key="CloudStoreNeedsLinkPending">Il collegamento a un account è in corso: approva il codice mostrato in ContextIndex Cloud per scaricare i plugin.</span>. L'avviso appare solo quando un plugin potrebbe essere scaricato (compatibile, con un pacchetto per questa versione, ancora in vendita); la [vista dei dettagli](./plugin-store#store-detail) dello store dei plugin mostra lo stesso avviso. <span class="ci-ui" data-key="PluginCatalogInstall">Installa</span> dal [catalogo dei plugin](./plugins#catalog-source) non richiede alcun collegamento.
 
 ### Plugin non compatibili {#not-compatible}
 

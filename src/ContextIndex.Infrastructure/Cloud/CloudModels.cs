@@ -22,6 +22,7 @@ public sealed class CloudUnavailableException(string message) : InvalidOperation
 /// <param name="CompletedPurchase">The last completed purchase with its licence key, shown until it is dismissed.</param>
 /// <param name="SuggestedEmail">The e-mail Checkout is prefilled with (the licence e-mail or the acting administrator's); the administrator confirms it.</param>
 /// <param name="PurchaseNeedsLink">The cloud runs in accounts mode: paid plugins need a linked account before the purchase.</param>
+/// <param name="CatalogAutoCheck">The signed catalog is checked automatically (when the store opens and daily); false: only on request.</param>
 public sealed record CloudOverview(
     bool Enabled,
     string? CloudHost,
@@ -51,7 +52,8 @@ public sealed record CloudOverview(
     CloudPendingPurchase? PendingPurchase = null,
     CloudCompletedPurchase? CompletedPurchase = null,
     string? SuggestedEmail = null,
-    bool PurchaseNeedsLink = false)
+    bool PurchaseNeedsLink = false,
+    bool CatalogAutoCheck = true)
 {
     /// <summary>The overview while the release switch is off.</summary>
     public static CloudOverview Disabled(string hostVersion) =>
@@ -171,6 +173,12 @@ public sealed record CloudStoreItem(
     public bool Downloadable { get; init; }
 
     /// <summary>
+    /// The package for this exact version would be downloadable (compatible, published, not retired), but this installation is not linked to a
+    /// ContextIndex Cloud account: downloads need the link, so the store says so and offers the link.
+    /// </summary>
+    public bool DownloadNeedsLink { get; init; }
+
+    /// <summary>
     /// The plugin can be bought in the store (for sale and compatible). A paid plugin that is not compatible keeps <see cref="ForSale"/> but is not
     /// purchasable: the reason (<see cref="Compatibility"/>) is shown before any purchase or trial.
     /// </summary>
@@ -263,7 +271,8 @@ public sealed record CloudTrialRequest(string? Email = null);
 
 /// <summary>The cloud settings of this installation.</summary>
 /// <param name="LicenseEmail">The e-mail seats are activated for (an enabled account of this installation); null = the acting administrator's.</param>
-public sealed record CloudSettingsRequest(string? LicenseEmail);
+/// <param name="CatalogAutoCheck">Check the signed catalog automatically (when the store opens and daily; default on); null keeps the current value.</param>
+public sealed record CloudSettingsRequest(string? LicenseEmail, bool? CatalogAutoCheck = null);
 
 /// <summary>A licence the cloud issued (free licence, trial) and how its seat was activated.</summary>
 /// <param name="Activation">What happened to the seat: <c>activated</c>, or the reason it was not.</param>

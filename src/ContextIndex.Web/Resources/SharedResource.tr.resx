@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Bunları Yönetim → Güncellemeler altından yeniden açabilirsiniz.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Güncelleme bildirimlerini kapat</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Kanal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Kararlı (varsayılan) yalnızca nihai sürümleri sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Kararlı (varsayılan) yalnızca nihai sürümleri sunar; ön sürüm çalıştıran bir kuruluma ise daha yeni bir nihai sürüm yayımlanana kadar daha yeni ön sürümleri de sunar. Ön sürüm kanalı sürüm adaylarını ve beta sürümlerini de sunar: yeni sürümleri erkenden denemek için, örneğin bir test sunucusunda.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Denetim aralığı</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>sa</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Güncelleme ayarları kaydedildi.</value></data>
@@ -2688,7 +2688,7 @@
   <data name="AiOpenChat" xml:space="preserve"><value>Sohbeti aç</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>Model yönetimi yüklenemedi.</value></data>
   <data name="AiStatus" xml:space="preserve"><value>Durum</value></data>
-  <data name="AiStatusHint" xml:space="preserve"><value>Siz etkinleştirene kadar sohbet kapalıdır. Kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</value></data>
+  <data name="AiStatusHint" xml:space="preserve"><value>Sohbet varsayılan olarak açıktır. Yüklü bir sohbet modeli yokken ve sohbet kapalıyken hiçbir model ve yerel çalışma zamanı yüklenmez; MCP ve arama etkilenmez.</value></data>
   <data name="AiEnableChat" xml:space="preserve"><value>Yapay zekâ sohbetini etkinleştir</value></data>
   <data name="AiEnableChatHint" xml:space="preserve"><value>Bu durumda oturum açmış kullanıcılar okuyabildikleri projeler hakkında soru sorabilir.</value></data>
   <data name="AiChatEnabled" xml:space="preserve"><value>Yapay zekâ sohbeti etkin.</value></data>
@@ -3284,6 +3284,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Web aramasını etkinleştirmek, bunu açan kullanıcıların sorularının arama sağlayıcısına gönderileceğinin onaylanmasını gerektirir.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Web araması bir yönetici tarafından etkinleştirilmemiş.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Web araması bu konuşma için açık, ancak bir yönetici tarafından devre dışı bırakıldı; yanıt web'i kullanmıyor.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>ContextIndex dokümantasyonunda bu soruyla ilgili bir sayfa yok.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>Web araması başarısız oldu: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>Web araması kullanılabilir bir sonuç döndürmedi.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>'{0}' modeli sohbet için etkinleştirilmemiş.</value></data>
@@ -4480,6 +4481,21 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Sürüm notlarına bakıldı</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Sürüm notlarına bakıldı: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Sürüm notları ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>Dokümantasyon</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>ContextIndex yardımı</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>Yalnızca ContextIndex dokümantasyonundan, sayfalarının bağlantılarıyla yanıt verir.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>ContextIndex dokümantasyonu</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>ContextIndex'in ve panelinin nasıl çalıştığını sorun. Yanıtlar yalnızca dokümantasyondan gelir; projelerinizde ve web'de arama yapılmaz.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>ContextIndex hakkında sorun…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>Nasıl proje eklerim?</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>Kodlama ajanımı MCP üzerinden nasıl bağlarım?</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>Yerel bir yapay zekâ modelini nasıl indiririm?</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>ContextIndex'i nasıl yedeklerim?</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Yüklü sürümle birlikte gelen ContextIndex dokümantasyonundan sayfalar</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Dokümantasyon ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>Dokümantasyona bakıldı</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>Dokümantasyona bakıldı: {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>Dokümantasyon sayfaları</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>Model seçin</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Varsayılan modeli izler</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>{0} üzerinde yüklü</value></data>
@@ -5072,6 +5088,11 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0}, FTS5 ile.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0}, ContextIndex'in gerektirdiği FTS5 (tam metin arama) özelliğine sahip değil.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>SQLite veritabanı açılamıyor: {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>SQLite veritabanı, doğrudan veri dizininde bulunan ve adı harf, rakam, '.', '_' veya '-' karakterlerinden oluşup .db, .sqlite ya da .sqlite3 ile biten bir dosya olmalıdır; örneğin contextindex.db. Başka klasörlere, ağ yollarına, bağlantılara ve bellek içi veritabanlarına izin verilmez; başka bir konumdaki veritabanı yapılandırmada ayarlanabilir (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>Bu SQLite bağlantı dizesi ayarına burada izin verilmez. Yalnızca Data Source, Mode (ReadWriteCreate veya ReadWrite), Cache (Default veya Private), Foreign Keys ve Pooling ayarlanabilir.</value></data>
+  <data name="Svc_DbPgSettingRefused" xml:space="preserve"><value>Bu PostgreSQL bağlantı dizesi ayarına burada izin verilmez. Yalnızca Host, Port, Database, Username, Password, SSL Mode, Trust Server Certificate, Root Certificate (veri dizininin certificates klasöründeki bir dosya), Timeout, Command Timeout ve Maximum Pool Size ayarlanabilir; her biri yalnızca bir kez. Diğer ayarlar yapılandırmada ayarlanabilir (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>Host tek bir ana bilgisayar adı veya IP adresi olmalıdır; örneğin postgres, localhost veya db.example.org. Ana bilgisayar listelerine, Host içinde bir porta ve Unix soket yollarına izin verilmez; portu Port ile ayarlayın.</value></data>
+  <data name="Svc_DbPgPoolSizeRange" xml:space="preserve"><value>Maximum Pool Size 1 ile 1000 arasında olmalıdır.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Başlatılıyor</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Değişiklikler izlenmiyor.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Değişiklik izleme başarısız oldu: {0}</value></data>
@@ -7003,6 +7024,8 @@
   <data name="CloudLicenceUntil" xml:space="preserve"><value>{0} tarihine kadar</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>Lisans e-postası</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Bu kurulumda koltukların etkinleştirildiği hesap. Boşsa: işlemi yapan yönetici.</value></data>
+  <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Eklenti kataloğunu otomatik denetle</value></data>
+  <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>Eklenti mağazası açıldığında ve günde bir kez. Kapalı: ContextIndex Cloud'a katalog için yalnızca Kataloğu denetle veya Yeniden dene ile başvurulur.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Bir hesaba bağla</value></data>
   <data name="CloudLinkHint" xml:space="preserve"><value>Bu sunucuyu bir ContextIndex Cloud hesabına bağlamak, eklentilerinin lisanslarını sağlar. Ücretsiz Personal lisansları hesap gerektirmez.</value></data>
   <data name="CloudLinked" xml:space="preserve"><value>{0} hesabına bağlı</value></data>
@@ -7354,6 +7377,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Ayarlar</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>Eklentilerin eklediği kullanıcı arayüzü: sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayarlar ve temalar.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>ContextIndex dokümantasyonunda arama: sayfalar, ayarlar ve özellikler, sayfa bağlantılarıyla birlikte.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>Token analizi</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Dizinin yapay zekâ istemcilerine ne kadar bağlam döndürdüğü ve bu istemcilerin dizin olmadan kaç token okuyacağı. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Çağrılar</value></data>
@@ -7454,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Onaylandı: test edilmeden çalışmaya devam ediyor</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Test edilmemiş eklentiler bu ContextIndex sürümüyle çalışmaya devam ediyor.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>İndir</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Mağazadan eklenti indirmek için bir ContextIndex Cloud hesabı gerekir: önce bu sunucuyu bir hesaba bağlayın.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Bir hesaba bağlama işlemi sürüyor: eklenti indirmek için ContextIndex Cloud altında gösterilen kodu onaylayın.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Satın al</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>İndir: {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>ContextIndex {2} için {0} {1} ContextIndex Cloud'dan indirilir, imzalı katalogla karşılaştırılarak denetlenir ve kurulur. Çalışmadan önce onayınızı gerektirir.</value></data>
@@ -7929,6 +7955,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>ContextIndex'in konsolda veya günlükte gösterdiği tek kullanımlık kurulum token'ını girin.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>pgvector içeren bir PostgreSQL sunucusu girin. Kullanılmadan önce tüm denetimlerin geçmesi gerekir.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>Bu kurulumun anonim kullanım istatistiklerini paylaşıp paylaşmayacağını seçin.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>Modeller</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>ContextIndex'in varsayılan olarak kullandığı yerel modelleri seçin: biri arama (embedding), biri sohbet için. Bu sunucu için önerilenler zaten seçili.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>Sohbet modeli</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>Bu sunucu: {0} bellek, {1} işlemci iş parçacığı.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>Ekran kartı: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>Bu sunucunun donanımı algılanamadı.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>bu sunucunun donanımı sınırlı veya bilinmediği için en küçüğü</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>bu sunucuda kalite ile hız arasında iyi bir denge</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>bu sunucunun ekran kartına uygun</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>daha iyi arama kalitesi: bu sunucuda bol bellek ve işlemci iş parçacığı var</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>diskte boş alan az olduğu için en küçüğü</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>İndirmeler yönetici oluşturulunca başlar ve arka planda sürer; beklemeniz gerekmez. İnternet erişimi olmasa da kurulum tamamlanır: modelleri daha sonra {0} altında, {1} ve {2} sayfalarından indirin.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>Seçilen modellerin lisanslarını kabul ediyorum</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>Model lisansları</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>Bir embedding modeli seçin.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>Bir sohbet modeli seçin.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>Devam etmek için seçilen modellerin lisanslarını kabul edin.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>Bir kapsayıcının içinde localhost kapsayıcının kendisidir, veritabanı sunucunuz değildir. Compose hizmet adını (örneğin postgres) veya host.docker.internal adresini girin.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>Bu kurulum için bir parola saklanıyor (şifreli, asla geri gönderilmez): kullanmak için alanı boş bırakın.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>Tüm denetimleri göster</value></data>
@@ -8190,6 +8233,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>İlkedeki kotayı kullan ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>Kota</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>{0} kullanıcısının kotası kaydedildi.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>{0} grubunun kotası</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>Grup başına depolama kotası (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>Her satıra bir grup: grup = MB. Önce kullanıcının kendi kotası, sonra kimlik sağlayıcıdaki gruplarının en büyük kotası, sonra kullanıcı başına depolama kotası uygulanır.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>Her satıra bir grubu grup = MB biçiminde yazın; her grup yalnızca bir kez yer alsın.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>Askıya al</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>{0} kullanıcısının kişisel alanını askıya al</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>{0} kullanıcısının kişisel alanı askıya alınsın mı? Cihazları eşitlemeyi hemen durdurur; projeler sahibi tarafından aranabilir kalır. Alanı daha sonra sürdürebilirsiniz.</value></data>
@@ -8280,4 +8327,65 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>ContextIndex'i kimin kullandığını belirtin</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Ücretsiz lisans beyanı eksik</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Ücretsiz bir lisans istenmeden önce ContextIndex'i kimin kullandığını belirtin: use = person-private, person-project veya organisation (ya da beyanı ContextIndex Cloud sayfasında yapın). Hiçbir şey gönderilmedi.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Resim ekle</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Dosya ekle</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>{0} ekini kaldır</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Sohbette resimler için Chat attachments eklentisi gerekir</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Sohbette dosyalar için Chat attachments eklentisi gerekir</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Chat attachments eklentisini kurup etkinleştirin, ardından Yönetim &gt; Eklentiler &gt; Genişletme noktaları altında devreye alın.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Bir yöneticiden Chat attachments eklentisini kurup devreye almasını isteyin.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Eklenti mağazasını aç</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Sohbet ekleri</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Yerleşik: sohbet yalnızca metin alır; "Resim ekle" ve "Dosya ekle" gereken eklentinin adını söyler.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>Dosya boş veya {0} boyutundan büyük.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Bu tür bir dosya eklenemez.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Bu tür ekler için Chat attachments eklentisi gerekir.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>Dosya kabul edilmedi: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>Eklenti dosyayı alamadı. Yeniden deneyin veya yöneticinize başvurun.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Bir soruyla en fazla {0} ek gönderilebilir.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Ekleriniz, saklayabileceğiniz {0} sınırını aşardı. Artık gerekmeyen konuşmaları silin.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>Ek bulunamadı.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>'{0}' modeli resim okuyamıyor. Resim okuyan bir model seçin veya resimleri kaldırın.</value></data>
+  <data name="Svc_ChatAttachmentImageUnreadable" xml:space="preserve"><value>Yerel model bir görseli okuyamadı. PNG veya JPEG bir görsel kullanın.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Eklenen bir resim veya dosya bu yanıtta kullanılmadı.</value></data>
+  <data name="AgentUsageTitle" xml:space="preserve"><value>Kullanımınız</value></data>
+  <data name="AgentUsageHint" xml:space="preserve"><value>Bu dönemde bilgisayarlarınızın eşitledikleri ve sunucunun dizinledikleri. Yalnızca sayılar.</value></data>
+  <data name="AgentTabUsage" xml:space="preserve"><value>Kullanım</value></data>
+  <data name="AgentUsageTeamsTitle" xml:space="preserve"><value>Ekibe göre kullanım</value></data>
+  <data name="AgentUsageTeamsHint" xml:space="preserve"><value>Ekip, kullanıcıları oturum açtığında kaydedilen bir kimlik sağlayıcı grubudur. Birden fazla gruptaki kullanıcı her birinde sayılır.</value></data>
+  <data name="AgentUsageNoTeams" xml:space="preserve"><value>Ekip yok</value></data>
+  <data name="AgentUsageNoTeamsHint" xml:space="preserve"><value>Kimlik sağlayıcı grupları olan kullanıcılar oturum açıp bir bilgisayar bağladığında ekipler görünür.</value></data>
+  <data name="AgentUsageUsersTitle" xml:space="preserve"><value>Kullanıcıya göre kullanım</value></data>
+  <data name="AgentUsageUsersHint" xml:space="preserve"><value>Yalnızca sayılar: asla klasör adları, yollar veya içerik.</value></data>
+  <data name="AgentUsageNoUsers" xml:space="preserve"><value>Henüz kullanım yok</value></data>
+  <data name="AgentUsageNoUsersHint" xml:space="preserve"><value>Kullanım, kullanıcılar bir bilgisayar bağladıktan sonra görünür.</value></data>
+  <data name="AgentUsageSyncs" xml:space="preserve"><value>Eşitlemeler</value></data>
+  <data name="AgentUsageFailedSyncs" xml:space="preserve"><value>Başarısız eşitlemeler</value></data>
+  <data name="AgentUsageFilesSynced" xml:space="preserve"><value>Eşitlenen dosyalar</value></data>
+  <data name="AgentUsageUploaded" xml:space="preserve"><value>Yüklenen</value></data>
+  <data name="AgentUsageIndexRuns" xml:space="preserve"><value>Dizinleme çalıştırmaları</value></data>
+  <data name="AgentUsageIndexingTime" xml:space="preserve"><value>Dizinleme süresi</value></data>
+  <data name="AgentUsageTeam" xml:space="preserve"><value>Ekip</value></data>
+  <data name="TopBarDownloads" xml:space="preserve"><value>Model indirmeleri</value></data>
+  <data name="TopBarDownloadsRunning" xml:space="preserve"><value>Model indirmeleri ({0} sürüyor)</value></data>
+  <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>Süren veya yakın zamanda biten indirme yok.</value></data>
+  <data name="TopBarIndexing" xml:space="preserve"><value>Dizinleme çalışmaları</value></data>
+  <data name="TopBarIndexingRunning" xml:space="preserve"><value>Dizinleme çalışmaları ({0} sürüyor)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Gözat</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Klasör seçin</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Sunucuda ContextIndex'in dizinleyebileceği klasörler. Yalnızca klasör adları gösterilir, dosyalar asla gösterilmez.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Bilgisayarınızda Docker'daki ContextIndex ile paylaşılan klasörler. Yalnızca klasör adları gösterilir, dosyalar asla gösterilmez.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Yukarı</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Başlangıç klasörleri</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Burada seçilebilecek klasör yok. Bunun yerine yolu alana yazın.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Bu klasörde alt klasör yok.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>İzin verilmiyor</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>Bu sunucunun kaynak ilkesi bu klasörün kendisini kabul etmiyor. Alt klasörlerinden birini açın.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Yalnızca ilk {0} klasör gösteriliyor. Yolun geri kalanını alana yazın.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Bir klasör mü eksik? Başlatma dosyasını (start-contextindex) yeniden çalıştırıp klasörü ekleyin: ContextIndex yeni klasörle yeniden başlar ve verilerinizi korur.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>'..' içermeyen, ağ yolu veya aygıt yolu olmayan mutlak bir klasör yolu girin.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>Klasör yok ya da sunucu klasörü okuyamıyor.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Bu klasör, bu sunucunun dizinleyebileceği klasörlerin dışında.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Bu klasörü seç</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0}, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</value></data>
 </root>

@@ -19,6 +19,7 @@ API keys, settings, project definitions, audit log** and the **keys** that encry
 | Key ring | `<data>/keys/` | **yes**. It decrypts `database.json`, the saved database passwords, the OAuth signing keys and the sign-in cookies. |
 | Database selection | `<data>/database.json` (encrypted connection string) | **yes** |
 | Embedding and chat models | `<data>/models`, `<data>/chat-models` | no: they can be downloaded again |
+| Chat attachments | `<data>/chat-attachments` | no: copy the folder yourself if you must keep them |
 | Plugins, Git mirrors, reports | `<data>/plugins`, `git-mirrors`, `reports` | no: reproducible |
 | Plugin data (license clock and other plugin values; a second copy is in the management database) | `<data>/plugin-data` | no |
 | Logs ([log store](../administration/observability#local-log-store)) | `<data>/logs`, or the folder chosen on Observability | no: copy them yourself if you must keep them |

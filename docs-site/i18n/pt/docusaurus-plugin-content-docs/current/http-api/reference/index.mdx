@@ -96,11 +96,11 @@ e outras ferramentas também as possam ler:
 | [Bases de dados de projeto](./reference/project-databases) | 15 | Sessão, Administrador |
 | [Chaves de API](./reference/api-keys) | 3 | Sessão |
 | [Relatórios](./reference/reports) | 3 | Sessão |
-| [Chat](./reference/chat) | 23 | Sessão |
+| [Chat](./reference/chat) | 26 | Sessão |
 | [Monitorização](./reference/monitoring) | 12 | Sessão |
 | [As minhas notificações](./reference/my-notifications) | 10 | Sessão |
 | [Conta](./reference/account) | 3 | Leitura, Sessão |
-| [Administração](./reference/administration) | 173 | Administrador |
+| [Administração](./reference/administration) | 174 | Administrador |
 | [Utilizadores e acesso](./reference/users-and-access) | 11 | Administrador |
 | [Métodos de início de sessão](./reference/sign-in-methods) | 5 | Administrador |
 | [Administração do chat](./reference/chat-administration) | 28 | Administrador |
@@ -108,12 +108,12 @@ e outras ferramentas também as possam ler:
 | [Administração das notificações](./reference/notification-administration) | 14 | Administrador |
 | [Conectores de base de dados](./reference/database-connectors) | 7 | Administrador |
 | [Base de dados de gestão](./reference/management-database) | 3 | Administrador |
-| [Agente cliente](./reference/client-agent) | 26 | Sessão, Administrador |
+| [Agente cliente](./reference/client-agent) | 28 | Sessão, Administrador |
 | [Registos](./reference/logs) | 9 | Administrador |
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-425 endpoints em 24 grupos.
+431 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -193,6 +193,9 @@ e outras ferramentas também as possam ler:
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Mudar o nome de uma conversa ou alterar o respetivo modelo, âmbito, modos de resposta (projectSearch, webSearch) ou opções de geração (os campos null não são alterados; um modelo vazio seleciona a predefinição; o modelo escolhido fica pré-selecionado para a próxima conversa do autor do pedido). | Chat | Sessão |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Eliminar uma conversa com todas as respetivas mensagens. | Chat | Sessão |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Fazer uma pergunta (ou regenerate=true: substituir a última resposta); a resposta é transmitida como server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Chat | Sessão |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | Os anexos de uma conversa, do mais antigo para o mais recente: a aguardar a pergunta seguinte (messageId null) ou enviados com uma. Nunca o respetivo conteúdo. | Chat | Sessão |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Anexar uma imagem ou um ficheiro (multipart/form-data, um ficheiro) à pergunta seguinte; o tipo é determinado pelo conteúdo. Requer um plugin ativo do ponto de extensão chat-attachments. | Chat | Sessão |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Remover um anexo ainda não enviado (os enviados são eliminados com a respetiva conversa). | Chat | Sessão |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Parar a resposta que está a ser gerada (a resposta parcial é guardada com o estado stopped). | Chat | Sessão |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Marcar a conversa como vista: a sua última resposta deixa de estar por ver (a lista de conversas e o distintivo do chat acompanham). | Chat | Sessão |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | As notas de memória da conversa (Markdown) e se são fornecidas ao modelo. | Chat | Sessão |
@@ -271,6 +274,7 @@ e outras ferramentas também as possam ler:
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Concessões de permissões de projeto (utilizadores, funções, grupos). | Administração | Administrador |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Política efetiva das pastas de origem (raízes permitidas, diretório de dados negado, anfitriões remotos) e as pastas registadas que a violam, com a configuração que as corrige. | Administração | Administrador |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Verificar um caminho de pasta (ou um URL remoto com gitMode=RemoteMirror) em relação à política de origens, sem guardar nada. | Administração | Administrador |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Lista as pastas que um administrador pode escolher como pastas de origem, um nível de cada vez (apenas nomes de pastas, nunca ficheiros). | Administração | Administrador |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Registo de auditoria (mais recentes primeiro), filtrável por ator, ação, área, canal, alvo e hora. | Administração | Administrador |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Exportar o registo de auditoria em CSV (predefinição) ou JSON com os filtros de GET /admin/audit (mais recentes primeiro, no máximo 100 000 entradas; auditado). | Administração | Administrador |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Pesquisar no Hugging Face modelos de embeddings com exportação ONNX (feature-extraction e sentence-similarity; dois pedidos HTTPS de saída): filtros por língua, multilingue, licença permissiva, tamanho estimado e precisão; ordenação por transferências, gostos ou atualização. | Administração | Administrador |
@@ -342,7 +346,7 @@ e outras ferramentas também as possam ler:
 | [`POST /api/v1/admin/cloud/link`](./reference/administration#post-admin-cloud-link) | Iniciar a vinculação desta instalação a uma conta do ContextIndex Cloud (fluxo de dispositivo): devolve o código a aprovar no navegador. | Administração | Administrador |
 | [`DELETE /api/v1/admin/cloud/link`](./reference/administration#delete-admin-cloud-link) | Desvincular esta instalação da conta do ContextIndex Cloud (ou cancelar uma vinculação em curso); as licenças instaladas são mantidas. | Administração | Administrador |
 | [`POST /api/v1/admin/cloud/link/poll`](./reference/administration#post-admin-cloud-link-poll) | Verificar uma vez se a vinculação foi aprovada (respeita o intervalo da nuvem); se tiver sido, o token de instância é armazenado encriptado. | Administração | Administrador |
-| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | Definir o e-mail da licença: a conta desta instalação para a qual os lugares são ativados (vazio: o administrador que age). | Administração | Administrador |
+| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | Definir o e-mail da licença (a conta desta instalação para a qual os lugares são ativados; vazio: o administrador que age) e se o catálogo assinado é consultado automaticamente (catalogAutoCheck, ativo por predefinição; omitido: sem alterações). | Administração | Administrador |
 | [`GET /api/v1/admin/cloud/store`](./reference/administration#get-admin-cloud-store) | A loja da nuvem: o catálogo verificado exatamente desta versão do ContextIndex, com o que está instalado e licenciado aqui. | Administração | Administrador |
 | [`POST /api/v1/admin/cloud/store/refresh`](./reference/administration#post-admin-cloud-store-refresh) | Obter o catálogo da nuvem assinado desta versão do ContextIndex e verificá-lo com a chave de licença da nuvem (não é instalado nada). | Administração | Administrador |
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Os termos de licença atuais (versão e ligação), apresentados com a confirmação de utilização não comercial de uma licença Personal gratuita. | Administração | Administrador |
@@ -504,6 +508,7 @@ e outras ferramentas também as possam ler:
 | [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Os seus dispositivos do agente cliente: nome, plataforma, versão do agente, última atividade, como foram registados (os revogados com includeRevoked=true). | Agente cliente | Sessão |
 | [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Mudar o nome de um dos seus dispositivos do agente cliente (auditado antigo → novo). | Agente cliente | Sessão |
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Revogar um dos seus dispositivos do agente cliente: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Sessão |
+| [`GET /api/v1/account/agent/usage`](./reference/client-agent#get-account-agent-usage) | A sua utilização do agente cliente nos últimos dias (30 por predefinição, no máximo a retenção de dados de utilização): computadores, pastas, armazenamento, sincronizações, carregamentos e tempo de indexação. | Agente cliente | Sessão |
 | [`GET /api/v1/account/agent/connect/{userCode}`](./reference/client-agent#get-account-agent-connect-usercode) | O pedido de ligação pendente de um agente cliente com este código de utilizador: nome do dispositivo, plataforma, versão do agente e endereço (apenas sessões do navegador). | Agente cliente | Sessão |
 | [`POST /api/v1/account/agent/connect/{userCode}/approve`](./reference/client-agent#post-account-agent-connect-usercode-approve) | Aprovar o pedido de ligação de um agente cliente: o agente passa a ser o seu dispositivo e recebe o respetivo token de dispositivo uma única vez (apenas sessões do navegador). | Agente cliente | Sessão |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](./reference/client-agent#post-account-agent-connect-usercode-deny) | Recusar o pedido de ligação de um agente cliente: o agente deixa de esperar e não recebe nenhum token de dispositivo (apenas sessões do navegador). | Agente cliente | Sessão |
@@ -511,6 +516,7 @@ e outras ferramentas também as possam ler:
 | [`GET /api/v1/account/agent/downloads/{fileName}`](./reference/client-agent#get-account-agent-downloads-filename) | Transferir um pacote do agente cliente (ou SHA256SUMS.txt) do espelho deste servidor; o pacote é o ficheiro da versão publicada, nunca alterado. | Agente cliente | Sessão |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Os dispositivos do agente cliente de todos os utilizadores (só metadados: proprietário, nome, plataforma, versão do agente, registo, última atividade, revogação). | Agente cliente | Administrador |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Revogar o dispositivo do agente cliente de qualquer utilizador: o seu token de dispositivo deixa de funcionar no pedido seguinte. | Agente cliente | Administrador |
+| [`GET /api/v1/admin/client-agents/usage`](./reference/client-agent#get-admin-client-agents-usage) | Utilização do agente cliente por utilizador e por equipa (grupo do fornecedor de identidade) nos últimos dias, com o total; apenas números, sem nomes de pastas nem conteúdo. | Agente cliente | Administrador |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | A política do agente cliente: ativado ou desativado, quem o pode usar, quotas e limites, exclusões, análise de segredos, validade de códigos e tokens, indexação pessoal, atualizações. | Agente cliente | Administrador |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Substitui a política do agente cliente (validada; os erros de campo indicam a propriedade a alterar; auditada antigo → novo). | Agente cliente | Administrador |
 | [`GET /api/v1/admin/client-agents/packages`](./reference/client-agent#get-admin-client-agents-packages) | Os pacotes do agente cliente neste servidor: versão, origem (obtidos ou importados), assinatura do proprietário verificada, ficheiros com SHA-256, progresso da obtenção. | Agente cliente | Administrador |

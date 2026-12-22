@@ -25,7 +25,7 @@ internal static class McpTestSupport
         "get_build_state", "search_knowledge", "get_document", "get_json_value", "get_document_hierarchy", "get_table_details", "find_entities", "get_entity_relationships",
         "trace_dependencies", "analyze_impact", "get_impact_diagram", "get_project_information", "get_indexing_status",
         "get_architecture_map", "get_file_dependencies", "get_cross_project_map", "get_project_structure", "list_plugin_data", "export_plugin_data", "get_token_usage_summary",
-        "list_ui_contributions",
+        "list_ui_contributions", "search_documentation",
     ];
 
     /// <summary>Required arguments per tool (from the JSON input schema).</summary>
@@ -52,6 +52,7 @@ internal static class McpTestSupport
         ["export_plugin_data"] = ["pluginId"],
         ["get_token_usage_summary"] = [],
         ["list_ui_contributions"] = [],
+        ["search_documentation"] = ["query"],
     };
 
     public static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -167,6 +168,15 @@ internal static class McpTestSupport
     public static async Task AssertEveryToolWorksAsync(McpClient client, bool expectSemantic)
     {
         await CitationProtocol.CheckDiscoveryAsync(client);
+        // search_documentation: the embedded documentation of this build, with page links; nothing of the indexed corpus.
+        var documentation = await CallOkAsync(client, "search_documentation", new() { ["query"] = "add a project", ["limit"] = 3 });
+        var sections = documentation.GetProperty("results").EnumerateArray().ToList();
+        Assert.InRange(sections.Count, 1, 3);
+        Assert.All(sections, s => Assert.StartsWith("https://docs.contextindex.ch/docs/", s.GetProperty("url").GetString(), StringComparison.Ordinal));
+        var uncovered = await CallOkAsync(client, "search_documentation", new() { ["query"] = "zzqxv" });
+        Assert.Empty(uncovered.GetProperty("results").EnumerateArray());
+        Assert.Contains("does not cover", uncovered.GetProperty("note").GetString(), StringComparison.Ordinal);
+
         // search_knowledge
         var search = await CallOkAsync(client, "search_knowledge", new() { ["query"] = "orders", ["pageSize"] = 5 });
         Assert.Equal("orders", search.GetProperty("query").GetString());

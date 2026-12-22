@@ -230,6 +230,19 @@ aktiviert, die Repository-Variable `RELEASE_PUBLISHING_ENABLED` ist `true`, und 
 Ein Lauf wird mit **Run workflow** im Tab Actions gestartet (immer für Betas und Hochstufungen) oder durch das Pushen eines Prerelease-Tags `vX.Y.Z-PRE`
 (der Tag wird wiederverwendet, nicht erstellt). Stabile Tags starten den Workflow niemals; sie werden ausschliesslich durch eine Hochstufung erstellt.
 
+### Die Dokumentationsversion erstellen {#documentation-version}
+
+Die Dokumentation gibt es einmal pro Minor-Release (`0.9` für 0.9.0-beta.2, 0.9.0 und 0.9.1) und als *Nächste Version* für `main` ([Versionen](./documentation.md#versions)). Erstelle oder aktualisiere die Version eines Releases **im Pull Request, der seine Versionshinweise hinzufügt**: im ersten Schritt von [Eine Beta veröffentlichen](#publishing-a-beta) und von [Eine Beta zur stabilen Version hochstufen](#promoting-a-beta-to-stable) sowie bei der Korrektur eines [Hotfixes](#hotfixes). So trägt der Commit, den die Pipeline baut, seine eigene Dokumentation. Führe den Befehl auf dem Commit aus, der veröffentlicht wird (bei einem Hotfix auf seinem Branch `release/X.Y`, nicht auf `main`):
+
+```bash
+cd docs-site
+npm ci
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+Committe `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` und die Ordner `version-0.9` unter `i18n/`. Committe auch `docs-images.config.json`: Der Befehl trägt dort das Tag des Bilder-Repositorys ein, das die Version zeigt (das der *Nächsten Version* oder `--images-tag <tag>`). Dieses Tag muss vorhanden sein, bevor die Website gebaut wird, und wird nie verschoben, damit die Bilder für diese Version verfügbar bleiben. Das Hilfe-Symbol eines Release-Builds öffnet `docs/0.9/…`, das eines Entwicklungs-Builds `docs/next/…`.
+
 ### Eine Beta veröffentlichen {#publishing-a-beta}
 
 1. **Versionshinweise.** Verschiebe in einem Pull Request nach `main` die Einträge unter `## [Unreleased]` in `CHANGELOG.md` nach
@@ -547,7 +560,7 @@ Für den Repository-Inhaber in der GitHub-Weboberfläche (*Settings* erfordert d
 ein Probelauf.
 
 1. **Branch-Regelsatz** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, leere Ausnahmeliste,
-   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`, `docs-screenshots` (die veröffentlichten Bilder, die bei
+   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`, `docs-screenshots` (die Bilder des Screenshot-Generators, die bei
    jeder Neuerzeugung ersetzt werden) und `maintainer/**` (Arbeits-Branches der Maintainer; auch sie erreichen `main` nur über einen
    Pull Request mit allen erforderlichen Prüfungen).
    Regeln: *Restrict deletions*; *Require a pull request

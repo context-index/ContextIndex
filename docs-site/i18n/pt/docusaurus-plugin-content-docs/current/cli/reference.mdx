@@ -11,7 +11,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 
 **Local**: neste processo, sobre o diretório de dados (sem servidor nem chave de API). **Remoto**: a HTTP API de um servidor em execução (`--server` ou `CONTEXTINDEX_SERVER` e uma chave de API). Todos os comandos aceitam também `--json` (saída JSON), `--help` e, no modo local, `--data`; os comandos remotos aceitam `--server` e `--api-key-file`; os comandos que alteram algo aceitam `--yes` (confirmar sem perguntar).
 
-428 comandos em 52 grupos.
+433 comandos em 52 grupos.
 
 | Comando | Modo | Resumo |
 |---|---|---|
@@ -149,6 +149,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`agents areas resume`](#agents-areas-resume) | Remoto | Retomar uma área pessoal suspensa (administradores). |
 | [`agents areas delete`](#agents-areas-delete) | Remoto | Eliminar já a área pessoal de um utilizador: os seus projetos pessoais, pastas sincronizadas e conteúdo carregado (administradores). |
 | [`agents areas quota`](#agents-areas-quota) | Remoto | Definir uma quota de armazenamento própria para um utilizador em vez da quota da política (administradores). |
+| [`agents usage show`](#agents-usage-show) | Remoto | Mostrar a utilização do agente cliente nos últimos dias (a sua; com --all por utilizador e por equipa para administradores). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Remoto | Diagnóstico de um dispositivo do agente cliente (administradores): último contacto, token, versão, pastas, sessões, problemas. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Remoto | Diagnóstico da área pessoal e dos dispositivos de um utilizador (administradores): política, quota, saída do utilizador, sessões, problemas. |
 | [`models list`](#models-list) | Local ou remoto | Modelos de embedding (catálogo integrado e Hugging Face) e se estão instalados. |
@@ -203,6 +204,9 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`chat delete`](#chat-delete) | Remoto | Elimina uma conversa. |
 | [`chat delete-all`](#chat-delete-all) | Remoto | Elimina todas as suas conversas. |
 | [`chat ask`](#chat-ask) | Remoto | Faz uma pergunta e apresenta a resposta à medida que é transmitida (--regenerate responde novamente à última pergunta). |
+| [`chat attachments list`](#chat-attachments-list) | Remoto | As imagens e os ficheiros de uma conversa, pendentes e enviados (nunca o respetivo conteúdo). |
+| [`chat attachments add`](#chat-attachments-add) | Remoto | Anexar uma imagem ou um ficheiro à pergunta seguinte (requer o plugin para o seu tipo). |
+| [`chat attachments remove`](#chat-attachments-remove) | Remoto | Remover um anexo ainda não enviado. |
 | [`chat stop`](#chat-stop) | Remoto | Interrompe a resposta em curso. |
 | [`chat feedback`](#chat-feedback) | Remoto | Avalia uma resposta. |
 | [`chat consent`](#chat-consent) | Remoto | Responde a um pedido de acesso a projetos do chat (--allow ou --decline). |
@@ -353,6 +357,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`storage connections`](#storage-connections) | Local ou remoto | Pools de ligações e orçamentos das bases de dados. |
 | [`source-policy show`](#source-policy-show) | Remoto | A política das pastas de origem (raízes permitidas, anfitriões remotos) e as pastas que a violam. |
 | [`source-policy check`](#source-policy-check) | Remoto | Verifica um caminho de pasta (ou --remote url) em relação à política de origens, sem guardar. |
+| [`source-policy folders`](#source-policy-folders) | Remoto | Lista as pastas que pode escolher como pastas de origem (sem caminho: as pastas iniciais). |
 | [`support`](#support) | Local | As ligações de suporte desta instalação (página Ajuda e suporte). |
 | [`plugins licenses`](#plugins-licenses) | Local ou remoto | Licenças de plugins instaladas com o respetivo estado (válida, expira em breve, período de tolerância, lugar não ativado, hardware alterado, …). |
 | [`plugins license`](#plugins-license) | Local ou remoto | Uma licença: estado, cliente, prazo, lugares, correspondência de conta e associação ao hardware. |
@@ -427,7 +432,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`cloud link`](#cloud-link) | Remoto | Vincular o servidor a uma conta do ContextIndex Cloud: mostra o código a aprovar no navegador (fluxo de dispositivo). |
 | [`cloud link-poll`](#cloud-link-poll) | Remoto | Verificar uma vez se a vinculação foi aprovada (o token de instância é então armazenado encriptado no servidor). |
 | [`cloud unlink`](#cloud-unlink) | Remoto | Desvincular o servidor da respetiva conta do ContextIndex Cloud (ou cancelar uma vinculação em curso); as licenças instaladas são mantidas. |
-| [`cloud settings`](#cloud-settings) | Remoto | Definir o e-mail da licença: a conta da instalação para a qual os lugares são ativados. |
+| [`cloud settings`](#cloud-settings) | Remoto | Definir o e-mail da licença (a conta da instalação para a qual os lugares são ativados) e a consulta automática do catálogo. |
 | [`cloud store`](#cloud-store) | Remoto | A loja da nuvem: o catálogo verificado desta versão do ContextIndex, com o que está instalado e licenciado aqui. |
 | [`cloud store-refresh`](#cloud-store-refresh) | Remoto | Obter o catálogo da nuvem assinado desta versão do ContextIndex e verificá-lo com a chave de licença da nuvem. |
 | [`cloud terms`](#cloud-terms) | Remoto | Os termos de licença atuais (versão e ligação) a que a confirmação de utilização não comercial se refere. |
@@ -2770,7 +2775,7 @@ contextindex agents policy show
 Alterar a política do agente cliente (administradores; as opções omitidas mantêm o seu valor).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--group-quota-mb <list>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2786,6 +2791,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--allowed-groups <list>` | Grupos do fornecedor de identidade que o podem usar, separados por vírgulas. |
 | `--allowed-users <list>` | Identificadores ou nomes de utilizador que o podem usar, separados por vírgulas. |
 | `--quota-mb <number>` | Quota de armazenamento por utilizador em MB. |
+| `--group-quota-mb <list>` | Quotas de armazenamento de grupos do fornecedor de identidade como grupo=MB, separadas por vírgulas; substitui todas (vazio: nenhuma). |
 | `--max-file-mb <number>` | Maior ficheiro que o agente envia, em MB. |
 | `--max-devices <number>` | Dispositivos por utilizador. |
 | `--max-folders <number>` | Pastas sincronizadas por utilizador. |
@@ -2949,6 +2955,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | A quota em MB. |
 | `--policy` | Voltar a usar a quota por utilizador da política. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+Mostrar a utilização do agente cliente nos últimos dias (a sua; com --all por utilizador e por equipa para administradores).
+
+Apenas números: computadores, pastas, armazenamento, sincronizações, carregamentos e tempo de indexação; nunca nomes de pastas nem conteúdo. Uma equipa é um grupo do fornecedor de identidade; um utilizador de vários grupos conta em cada um.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| Auditado | Nenhum |
+
+| Opção | Descrição |
+|---|---|
+| `--all` | A utilização de todos os utilizadores e equipas (administradores). |
+| `--days <number>` | A duração do período em dias (30 por predefinição, no máximo a retenção de dados de utilização do servidor). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 
@@ -3736,7 +3763,7 @@ contextindex chat show <conversation>
 Cria uma conversa.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3780,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | Um projeto que pesquisa (repetível). (repetível) |
 | `--project-search <true\|false>` | Pesquisa nos projetos. |
 | `--web-search <true\|false>` | Pesquisa na web. |
+| `--documentation-only <true\|false>` | Responder apenas com base na documentação do ContextIndex. |
 | `--show-reasoning <true\|false>` | Mostra o raciocínio do modelo. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3788,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 Muda o nome de uma conversa ou altera o seu modelo, projetos e modos.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3805,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | Um projeto que pesquisa (repetível). (repetível) |
 | `--project-search <true\|false>` | Pesquisa nos projetos. |
 | `--web-search <true\|false>` | Pesquisa na web. |
+| `--documentation-only <true\|false>` | Responder apenas com base na documentação do ContextIndex. |
 | `--show-reasoning <true\|false>` | Mostra o raciocínio do modelo. |
 
 ### `contextindex chat delete` {#chat-delete}
@@ -3825,6 +3854,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | Responde novamente à última pergunta. |
 | `--consent-message <id>` | Continua após um pedido de acesso a projetos. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+As imagens e os ficheiros de uma conversa, pendentes e enviados (nunca o respetivo conteúdo).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| Auditado | Nenhum |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+Anexar uma imagem ou um ficheiro à pergunta seguinte (requer o plugin para o seu tipo).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| Auditado | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+Remover um anexo ainda não enviado.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| Auditado | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 
@@ -6995,6 +7066,20 @@ contextindex source-policy check <path> [--remote <url>]
 |---|---|
 | `--remote <url>` | Verifica o URL de um repositório remoto. |
 
+### `contextindex source-policy folders` {#source-policy-folders}
+
+Lista as pastas que pode escolher como pastas de origem (sem caminho: as pastas iniciais).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| Modo | Remoto |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| Auditado | Nenhum |
+
 ## `support` {#support}
 
 ### `contextindex support` {#support}
@@ -7618,10 +7703,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-Definir o e-mail da licença: a conta da instalação para a qual os lugares são ativados.
+Definir o e-mail da licença (a conta da instalação para a qual os lugares são ativados) e a consulta automática do catálogo.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7633,6 +7718,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | Opção | Descrição |
 |---|---|
 | `--license-email <e-mail>` | O e-mail de uma conta ativada; omita-o para utilizar o do administrador que age. |
+| `--catalog-auto-check <on\|off>` | Consultar o catálogo assinado ao abrir a loja e uma vez por dia (on, a predefinição) ou apenas a pedido (off); o e-mail da licença mantém-se, a menos que seja indicado --license-email. |
 
 ### `contextindex cloud store` {#cloud-store}
 

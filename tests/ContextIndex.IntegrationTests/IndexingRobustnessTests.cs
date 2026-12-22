@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Diagnostics;
+using ContextIndex.Core.Events;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
@@ -13,6 +14,7 @@ using ContextIndex.Core.Storage;
 using ContextIndex.Core.Text;
 using ContextIndex.Infrastructure.Connectors;
 using ContextIndex.Infrastructure.Git;
+using ContextIndex.IntegrationTests.Indexing;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Analysis;
@@ -194,6 +196,196 @@ public sealed class IndexingRobustnessTests
         Assert.Contains(folderId, await env.WithScopeAsync(sp => sp.GetRequiredService<IKnowledgeIndexWriter>().GetSourceIdsAsync("legacy", CancellationToken.None)));
         await env.IndexAsync("legacy");
         Assert.Empty(await env.WithScopeAsync(sp => sp.GetRequiredService<IKnowledgeIndexWriter>().GetSourceIdsAsync("legacy", CancellationToken.None)));
+    }
+
+    // ------------------------------------------------------------------ a database that refuses the state of a run
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static bool IsFinal(IndexRun r) => r.Status is not (IndexRunStatus.Queued or IndexRunStatus.Running or IndexRunStatus.Paused);
+
+    private static IndexingCoordinator Coordinator(TestEnvironment env) => new(
+        env.Services.GetRequiredService<IServiceScopeFactory>(), env.Services.GetRequiredService<IIndexProgressTracker>(),
+        new IndexingOptions { EnableBackgroundScheduling = false, MaxConcurrentRuns = 1 },
+        env.Services.GetRequiredService<Microsoft.Extensions.Logging.ILogger<IndexingCoordinator>>());
+
+    private static async Task WaitUntilAsync(Func<Task<bool>> condition, string what)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!await condition())
+        {
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(90), "Timed out waiting for " + what);
+            await Task.Delay(50, Ct);
+        }
+    }
+
+    private static async Task<IndexRun> WaitForEndAsync(TestEnvironment env, IndexingCoordinator coordinator, Guid runId)
+    {
+        await WaitUntilAsync(async () => await IndexRunFaults.RunAsync(env, runId, Ct) is { FinishedAt: not null } run && IsFinal(run) && !coordinator.IsRunning(run.ProjectId),
+            "the final state");
+        return await IndexRunFaults.RunAsync(env, runId, Ct);
+    }
+
+    private static async Task DocsProjectAsync(TestEnvironment env, string id, bool enabledFolder = true)
+    {
+        var folder = Path.Combine(env.Root, "sources", id);
+        Directory.CreateDirectory(folder);
+        await File.WriteAllTextAsync(Path.Combine(folder, "doc.md"), "# Doc\n\nContent.\n", Ct);
+        await env.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().CreateAsync(TestEnvironment.Admin, new Project
+        {
+            Id = id, Name = id, IndexingMode = IndexingMode.Manual,
+            Folders = [new SourceFolder { Name = "docs", Path = folder, Kind = SourceKind.Documentation, GitMode = GitMode.None, Enabled = enabledFolder }],
+        }));
+    }
+
+    /// <summary>Queues a run of project "p", waits for its end and returns it as stored, with the number of its audit entries about the end.</summary>
+    private static async Task<(IndexRun Run, int Audited)> IndexToTheEndAsync(TestEnvironment env)
+    {
+        using var coordinator = Coordinator(env);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            var run = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            return (await WaitForEndAsync(env, coordinator, run.Id), await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task A_final_save_that_fails_is_tried_again()
+    {
+        var faults = new FailingRunWrites { FailFirst = 2 };
+        var logs = new LogCapture();
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s =>
+        {
+            s.AddInterceptor(faults);
+            s.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(logs);
+        });
+        await DocsProjectAsync(env, "p");
+        var (run, audited) = await IndexToTheEndAsync(env);
+        Assert.Equal((IndexRunStatus.Succeeded, 1, 1), (run.Status, run.FilesAdded, audited));
+        Assert.Equal(3, faults.Matches); // refused twice, then written
+        Assert.Contains(logs.Entries, e => e.StartsWith("Warning", StringComparison.Ordinal) && e.Contains(run.Id.ToString(), StringComparison.Ordinal));
+    }
+
+    /// <summary>The final state cannot be saved at all: logged, the worker goes on, and the next start marks the run once.</summary>
+    [Fact]
+    public async Task A_final_state_that_cannot_be_saved_is_marked_interrupted_by_the_next_start()
+    {
+        var faults = new FailingRunWrites();
+        var logs = new LogCapture();
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s =>
+        {
+            s.AddInterceptor(faults);
+            s.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(logs);
+        });
+        await DocsProjectAsync(env, "lost");
+        await DocsProjectAsync(env, "p");
+        IndexRun run;
+        using (var coordinator = Coordinator(env))
+        {
+            await coordinator.StartAsync(Ct);
+            run = await coordinator.EnqueueAsync("lost", IndexTrigger.Api, false, "a", Ct);
+            await WaitUntilAsync(() => Task.FromResult(faults.Matches > 0 && !coordinator.IsRunning("lost")), "the worker to give up");
+            Assert.Equal(IndexRunStatus.Running, (await IndexRunFaults.RunAsync(env, run.Id, Ct)).Status);
+            Assert.True(faults.Matches > 1, "the save was tried again");
+            Assert.Contains(logs.Entries, e => e.StartsWith("Error", StringComparison.Ordinal) && e.Contains(run.Id.ToString(), StringComparison.Ordinal));
+            // Not audited as finished: the start that marks it does that.
+            Assert.Equal(0, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+
+            faults.FailFirst = 0;
+            var next = await coordinator.EnqueueAsync("p", IndexTrigger.Api, false, "a", Ct);
+            Assert.Equal(IndexRunStatus.Succeeded, (await WaitForEndAsync(env, coordinator, next.Id)).Status);
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        // Two more starts; each is over with its recovery when it works on a new run.
+        for (var start = 0; start < 2; start++) Assert.Equal(IndexRunStatus.Succeeded, (await IndexToTheEndAsync(env)).Run.Status);
+        Assert.Equal(IndexRunStatus.Interrupted, (await IndexRunFaults.RunAsync(env, run.Id, Ct)).Status);
+        Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, run.Id, "indexing.run-finished", Ct));
+    }
+
+    /// <summary>A diagnostic the database refuses stays in the run's database context: every later save through that context fails too.</summary>
+    [Fact]
+    public async Task A_refused_diagnostic_does_not_keep_the_run_from_ending()
+    {
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddInterceptor(new FailingRunWrites { States = [], Diagnostics = true }));
+        await DocsProjectAsync(env, "p", enabledFolder: false);
+        var (run, audited) = await IndexToTheEndAsync(env);
+        Assert.Equal((IndexRunStatus.Succeeded, 1), (run.Status, audited));
+    }
+
+    [Fact]
+    public async Task Two_exceptions_in_a_row_leave_one_final_state_with_the_first_error()
+    {
+        var faults = new FailingRunWrites { FailFirst = 1 };
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s =>
+        {
+            s.AddInterceptor(faults);
+            s.AddEventHook(e => e is IndexRunStarted ? throw new IOException("simulated: no event bus") : Task.CompletedTask);
+        });
+        await DocsProjectAsync(env, "p");
+        var (run, audited) = await IndexToTheEndAsync(env);
+        Assert.Equal((IndexRunStatus.Failed, "simulated: no event bus", 1), (run.Status, run.Error, audited));
+        Assert.Equal(2, faults.Matches);
+    }
+
+    [Fact]
+    public async Task A_run_whose_start_cannot_be_saved_fails()
+    {
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s =>
+            s.AddInterceptor(new FailingRunWrites { States = [nameof(IndexRunStatus.Running)], FailFirst = 1 }));
+        await DocsProjectAsync(env, "p");
+        var (run, audited) = await IndexToTheEndAsync(env);
+        Assert.Equal((IndexRunStatus.Failed, 1), (run.Status, audited));
+        Assert.False(string.IsNullOrEmpty(run.Error));
+    }
+
+    /// <summary>
+    /// Recovery whose first save fails is tried again (else no stale run is marked and no queued run is worked on until the next start). A run
+    /// stopped between its final state and its end time gets the end time and its audit entry, and keeps its state.
+    /// </summary>
+    [Fact]
+    public async Task Recovery_at_start_is_tried_again_and_completes_half_finished_runs()
+    {
+        var faults = new FailingRunWrites { States = [nameof(IndexRunStatus.Interrupted)], FailFirst = 1 };
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddInterceptor(faults));
+        await DocsProjectAsync(env, "p");
+        var started = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var stale = new IndexRun { ProjectId = "p", Status = IndexRunStatus.Running, StartedAt = started };
+        var half = new IndexRun { ProjectId = "p", Status = IndexRunStatus.Succeeded, StartedAt = started };
+        var paused = new IndexRun { ProjectId = "other", Status = IndexRunStatus.Paused, StartedAt = started };
+        var queued = new IndexRun { ProjectId = "p", Status = IndexRunStatus.Queued, Trigger = IndexTrigger.Api };
+        await env.WithScopeAsync(async sp =>
+        {
+            var db = sp.GetRequiredService<IIndexingDb>();
+            db.IndexRuns.AddRange(stale, half, paused, queued);
+            return await db.SaveChangesAsync(Ct);
+        });
+        using var coordinator = Coordinator(env);
+        await coordinator.StartAsync(Ct);
+        try
+        {
+            Assert.Equal(IndexRunStatus.Succeeded, (await WaitForEndAsync(env, coordinator, queued.Id)).Status);
+        }
+        finally
+        {
+            await coordinator.StopAsync(CancellationToken.None);
+        }
+        Assert.Equal(2, faults.Matches);
+        var interrupted = await IndexRunFaults.RunAsync(env, stale.Id, Ct);
+        Assert.Equal(IndexRunStatus.Interrupted, interrupted.Status);
+        Assert.NotNull(interrupted.FinishedAt);
+        var completed = await IndexRunFaults.RunAsync(env, half.Id, Ct);
+        Assert.Equal(IndexRunStatus.Succeeded, completed.Status);
+        Assert.NotNull(completed.FinishedAt);
+        var untouched = await IndexRunFaults.RunAsync(env, paused.Id, Ct);
+        Assert.Equal(IndexRunStatus.Paused, untouched.Status);
+        Assert.Null(untouched.FinishedAt);
+        foreach (var id in new[] { stale.Id, half.Id, queued.Id })
+            Assert.Equal(1, await IndexRunFaults.AuditCountAsync(env, id, "indexing.run-finished", Ct));
     }
 
     private static async Task GitAsync(string directory, params string[] args)

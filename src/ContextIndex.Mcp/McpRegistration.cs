@@ -11,7 +11,9 @@ public static class McpRegistration
     public const string ServerName = "contextindex";
     public const string Instructions =
         "ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, " +
-        "source code, database schemas and their relationships). Start with search_knowledge; open full text with " +
+        "source code, database schemas and their relationships). For questions about ContextIndex itself (its dashboard, " +
+        "settings and features) call search_documentation first and do not guess a feature it does not describe. " +
+        "For the indexed projects start with search_knowledge; open full text with " +
         "get_document; use get_table_details, get_entity_relationships, trace_dependencies and analyze_impact for " +
         "structural questions. For sub-projects, solutions, workspaces, modules, layers and how a project is organized call " +
         "get_project_structure (get_project_information lists source folders, not sub-projects). For one value of a large JSON file call " +

@@ -7,15 +7,20 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Chat;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Analytics;
+using ContextIndex.Modules.Chat.Attachments;
+using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Chat.Web;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Microsoft.Net.Http.Headers;
 
 namespace ContextIndex.Api;
 
@@ -130,6 +135,30 @@ public static class ChatEndpoints
                              "(404 unknown conversation, 409 disabled chat / unavailable model / a generation already running, 400 invalid question).")
             .Produces<ChatStreamEvent>(StatusCodes.Status200OK, "text/event-stream")
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        chat.MapGet("/conversations/{id:guid}/attachments", async (HttpContext http, ChatAttachmentService service, Guid id) =>
+                Results.Ok(await service.ListAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted)))
+            .WithSummary("The attachments of a conversation, oldest first: waiting for the next question (messageId null) or sent with one. Never their content.")
+            .Produces<IReadOnlyList<ChatAttachment>>();
+
+        chat.MapPost("/conversations/{id:guid}/attachments", async (HttpContext http, ChatAttachmentService service, ChatOptions options, Guid id) =>
+            {
+                var scope = await http.GetAccessScopeAsync();
+                var (name, content) = await ReadUploadAsync(http, options.MaxAttachmentBytes);
+                var added = await service.AddAsync(scope, id, name, content, http.RequestAborted);
+                return Results.Created($"/api/v1/chat/conversations/{id}/attachments", added);
+            })
+            .Audited("chat.attachment-added").WithSummary("Attach an image or a file (multipart/form-data, one file) to the next question; the type is decided " +
+                         "by the content. Needs an active plugin of the extension point chat-attachments.")
+            .Accepts<IFormFile>("multipart/form-data").Produces<ChatAttachment>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status409Conflict);
+
+        chat.MapDelete("/conversations/{id:guid}/attachments/{attachmentId:guid}", async (HttpContext http, ChatAttachmentService service, Guid id, Guid attachmentId) =>
+            {
+                await service.RemoveAsync(await http.GetAccessScopeAsync(), id, attachmentId, http.RequestAborted);
+                return Results.NoContent();
+            })
+            .Audited("chat.attachment-removed").WithSummary("Remove an attachment that was not sent yet (sent ones are deleted with their conversation).")
+            .Produces(StatusCodes.Status204NoContent);
 
         chat.MapPost("/conversations/{id:guid}/stop", async (HttpContext http, ChatService service, Guid id) =>
             {
@@ -404,5 +433,39 @@ public static class ChatEndpoints
                 return Results.NoContent();
             })
             .Audited("chat.secret-removed").WithSummary("Remove a stored secret.").Produces(StatusCodes.Status204NoContent);
+    }
+
+    /// <summary>
+    /// The first file of a multipart upload, read up to one byte over the limit. A body without one, too large or broken gives no more than
+    /// that: <see cref="ChatAttachmentService.AddAsync"/> refuses it like every other upload.
+    /// </summary>
+    private static async Task<(string? Name, byte[] Content)> ReadUploadAsync(HttpContext http, long maxBytes)
+    {
+        if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size) size.MaxRequestBodySize = maxBytes + 64 * 1024;
+        using var content = new MemoryStream();
+        string? name = null;
+        try
+        {
+            if (MediaTypeHeaderValue.TryParse(http.Request.ContentType, out var type) && type.MediaType.Equals("multipart/form-data", StringComparison.OrdinalIgnoreCase)
+                && HeaderUtilities.RemoveQuotes(type.Boundary).Value is { Length: > 0 and <= 200 } boundary)
+            {
+                var reader = new MultipartReader(boundary, http.Request.Body);
+                while (await reader.ReadNextSectionAsync(http.RequestAborted) is { } section)
+                {
+                    if (!ContentDispositionHeaderValue.TryParse(section.ContentDisposition, out var disposition)
+                        || !(disposition.FileName.HasValue || disposition.FileNameStar.HasValue)) continue;
+                    name = HeaderUtilities.RemoveQuotes(disposition.FileNameStar.HasValue ? disposition.FileNameStar : disposition.FileName).Value;
+                    var buffer = new byte[81920];
+                    int read;
+                    while (content.Length <= maxBytes && (read = await section.Body.ReadAsync(buffer, http.RequestAborted)) > 0) content.Write(buffer, 0, read);
+                    break;
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException)
+        {
+            return (name, []);
+        }
+        return (name, content.ToArray());
     }
 }

@@ -80,11 +80,11 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [قواعد بيانات المشاريع](./reference/project-databases) | 15 | جلسة، مسؤول |
 | [مفاتيح API](./reference/api-keys) | 3 | جلسة |
 | [التقارير](./reference/reports) | 3 | جلسة |
-| [المحادثة](./reference/chat) | 23 | جلسة |
+| [المحادثة](./reference/chat) | 26 | جلسة |
 | [المراقبة](./reference/monitoring) | 12 | جلسة |
 | [إشعاراتي](./reference/my-notifications) | 10 | جلسة |
 | [الحساب](./reference/account) | 3 | قراءة، جلسة |
-| [الإدارة](./reference/administration) | 173 | مسؤول |
+| [الإدارة](./reference/administration) | 174 | مسؤول |
 | [المستخدمون والوصول](./reference/users-and-access) | 11 | مسؤول |
 | [طرق تسجيل الدخول](./reference/sign-in-methods) | 5 | مسؤول |
 | [إدارة المحادثة](./reference/chat-administration) | 28 | مسؤول |
@@ -92,12 +92,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [إدارة الإشعارات](./reference/notification-administration) | 14 | مسؤول |
 | [موصلات قواعد البيانات](./reference/database-connectors) | 7 | مسؤول |
 | [قاعدة بيانات الإدارة](./reference/management-database) | 3 | مسؤول |
-| [وكيل العميل](./reference/client-agent) | 26 | جلسة، مسؤول |
+| [وكيل العميل](./reference/client-agent) | 28 | جلسة، مسؤول |
 | [السجلات](./reference/logs) | 9 | مسؤول |
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
-425 نقطة نهاية في 24 مجموعة.
+431 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -177,6 +177,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | إعادة تسمية محادثة أو تغيير نموذجها أو نطاقها أو أوضاع الإجابة (projectSearch وwebSearch) أو خيارات التوليد (لا تتغير الحقول ذات القيمة null؛ ويختار النموذج الفارغ النموذج الافتراضي؛ ويُحدَّد النموذج المختار مسبقًا في المحادثة التالية للمستدعي). | المحادثة | جلسة |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | حذف محادثة مع جميع رسائلها. | المحادثة | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | طرح سؤال (أو regenerate=true: استبدال الإجابة الأخيرة)؛ تُبَث الإجابة على هيئة أحداث مرسَلة من الخادم (started، tool، evidence، web، queued، generating، reasoning، token، consent-required، done \| error). | المحادثة | جلسة |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | مرفقات المحادثة، الأقدم أولاً: المنتظرة للسؤال التالي (messageId يساوي null) أو المرسلة مع سؤال. لا يُعاد محتواها أبداً. | المحادثة | جلسة |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | إرفاق صورة أو ملف (multipart/form-data، ملف واحد) بالسؤال التالي، ويُحدَّد النوع من المحتوى. يتطلب مكوّناً إضافياً نشطاً لنقطة التوسعة chat-attachments. | المحادثة | جلسة |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | إزالة مرفق لم يُرسَل بعد (المرفقات المرسلة تُحذف مع محادثتها). | المحادثة | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | إيقاف الإجابة الجاري توليدها (تُخزَّن الإجابة الجزئية بالحالة stopped). | المحادثة | جلسة |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | وسم المحادثة بأنها مقروءة: لم تعد إجابتها الأخيرة غير مقروءة (وتتحدّث قائمة المحادثات وشارة المحادثة تبعًا لذلك). | المحادثة | جلسة |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | ملاحظات ذاكرة المحادثة (Markdown) وما إذا كانت تُقدَّم للنموذج. | المحادثة | جلسة |
@@ -255,6 +258,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | منح أذونات المشروع (المستخدمون، والأدوار، والمجموعات). | الإدارة | مسؤول |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | سياسة مجلدات المصادر الفعلية (الجذور المسموح بها، ودليل البيانات المحظور، والمضيفات البعيدة) والمجلدات المسجَّلة التي تخالفها، مع الإعدادات التي تصلحها. | الإدارة | مسؤول |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | التحقق من مسار مجلد (أو عنوان URL بعيد مع gitMode=RemoteMirror) وفق سياسة المصادر دون حفظ أي شيء. | الإدارة | مسؤول |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | يسرد المجلدات التي يجوز للمسؤول اختيارها مجلدات مصادر، مستوى واحدًا في كل مرة (أسماء المجلدات فقط، ولا ملفات أبدًا). | الإدارة | مسؤول |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | سجل التدقيق (الأحدث أولًا)، قابل للتصفية حسب المنفّذ والإجراء والمجال والقناة والهدف والوقت. | الإدارة | مسؤول |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | تصدير سجل التدقيق بصيغة CSV (الافتراضية) أو JSON بعوامل تصفية GET /admin/audit (الأحدث أولًا، 100,000 سجل على الأكثر؛ يُسجَّل في سجل التدقيق). | الإدارة | مسؤول |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | البحث في Hugging Face عن نماذج تضمين ذات تصدير ONNX (feature-extraction وsentence-similarity؛ طلبان صادران عبر HTTPS): عوامل تصفية للغة، ومتعدد اللغات، والترخيص المتساهل، والحجم التقديري، والدقة؛ والترتيب حسب التنزيلات أو الإعجابات أو التحديث. | الإدارة | مسؤول |
@@ -326,7 +330,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`POST /api/v1/admin/cloud/link`](./reference/administration#post-admin-cloud-link) | بدء ربط هذا التثبيت بحساب في ContextIndex Cloud (تدفق الجهاز): يعيد الرمز الذي يجب اعتماده في المتصفح. | الإدارة | مسؤول |
 | [`DELETE /api/v1/admin/cloud/link`](./reference/administration#delete-admin-cloud-link) | إلغاء ربط هذا التثبيت بحساب ContextIndex Cloud (أو إلغاء ربط قيد التنفيذ)؛ ويُحتفظ بالتراخيص المثبَّتة. | الإدارة | مسؤول |
 | [`POST /api/v1/admin/cloud/link/poll`](./reference/administration#post-admin-cloud-link-poll) | التحقق مرة واحدة مما إذا كان الربط قد اعتُمد (مع مراعاة الفاصل الزمني الذي تحدده السحابة)؛ وعند اعتماده يُخزَّن رمز المثيل مشفَّرًا. | الإدارة | مسؤول |
-| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | تعيين البريد الإلكتروني للترخيص: حساب هذا التثبيت الذي تُفعَّل له المقاعد (إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء). | الإدارة | مسؤول |
+| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | تعيين البريد الإلكتروني للترخيص (حساب هذا التثبيت الذي تُفعَّل له المقاعد؛ إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء) وتحديد ما إذا كان التحقق من الكتالوج الموقَّع يجري تلقائيًا (catalogAutoCheck، مفعَّل افتراضيًا؛ إن أُغفل: يبقى دون تغيير). | الإدارة | مسؤول |
 | [`GET /api/v1/admin/cloud/store`](./reference/administration#get-admin-cloud-store) | متجر السحابة: الكتالوج الموثَّق لهذا الإصدار تحديدًا من ContextIndex، مع ما هو مثبَّت ومرخَّص هنا. | الإدارة | مسؤول |
 | [`POST /api/v1/admin/cloud/store/refresh`](./reference/administration#post-admin-cloud-store-refresh) | جلب كتالوج السحابة الموقَّع لهذا الإصدار من ContextIndex والتحقق منه بمفتاح الترخيص الخاص بالسحابة (دون تثبيت أي شيء). | الإدارة | مسؤول |
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | شروط الترخيص الحالية (الإصدار والرابط)، وتُعرض مع تأكيد الاستخدام غير التجاري لترخيص Personal المجاني. | الإدارة | مسؤول |
@@ -488,6 +492,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | أجهزتك لوكيل العميل: الاسم والمنصة ورقم إصدار الوكيل وآخر ظهور وطريقة تسجيلها (والمُبطلة منها مع includeRevoked=true). | وكيل العميل | جلسة |
 | [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | إعادة تسمية أحد أجهزتك لوكيل العميل (يُسجَّل في التدقيق القديم → الجديد). | وكيل العميل | جلسة |
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | إبطال أحد أجهزتك لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | وكيل العميل | جلسة |
+| [`GET /api/v1/account/agent/usage`](./reference/client-agent#get-account-agent-usage) | استخدامك لوكيل العميل خلال الأيام الأخيرة (الافتراضي 30، وبحد أقصى مدة الاحتفاظ ببيانات الاستخدام): الأجهزة والمجلدات ومساحة التخزين وعمليات المزامنة والملفات المرفوعة ووقت الفهرسة. | وكيل العميل | جلسة |
 | [`GET /api/v1/account/agent/connect/{userCode}`](./reference/client-agent#get-account-agent-connect-usercode) | طلب الاتصال المنتظر لوكيل العميل الذي يحمل رمز المستخدم هذا: اسم الجهاز، والمنصة، وإصدار الوكيل، والعنوان (جلسات المتصفح فقط). | وكيل العميل | جلسة |
 | [`POST /api/v1/account/agent/connect/{userCode}/approve`](./reference/client-agent#post-account-agent-connect-usercode-approve) | الموافقة على طلب اتصال وكيل العميل: يصبح الوكيل جهازك ويتلقى رمز جهازه مرة واحدة (جلسات المتصفح فقط). | وكيل العميل | جلسة |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](./reference/client-agent#post-account-agent-connect-usercode-deny) | رفض طلب اتصال وكيل العميل: يتوقف الوكيل عن الانتظار ولا يتلقى أي رمز جهاز (جلسات المتصفح فقط). | وكيل العميل | جلسة |
@@ -495,6 +500,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/account/agent/downloads/{fileName}`](./reference/client-agent#get-account-agent-downloads-filename) | تنزيل حزمة من حزم وكيل العميل (أو SHA256SUMS.txt) من النسخة المحفوظة على هذا الخادم؛ الحزمة هي ملف الإصدار دون أي تعديل. | وكيل العميل | جلسة |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط: المالك والاسم والمنصة ورقم إصدار الوكيل وتاريخ التسجيل وآخر ظهور والإبطال). | وكيل العميل | مسؤول |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | إبطال جهاز وكيل العميل لأي مستخدم: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | وكيل العميل | مسؤول |
+| [`GET /api/v1/admin/client-agents/usage`](./reference/client-agent#get-admin-client-agents-usage) | استخدام وكيل العميل لكل مستخدم ولكل فريق (مجموعة موفر الهوية) خلال الأيام الأخيرة، مع الإجمالي؛ أرقام فقط دون أسماء المجلدات أو محتواها. | وكيل العميل | مسؤول |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات. | وكيل العميل | مسؤول |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة). | وكيل العميل | مسؤول |
 | [`GET /api/v1/admin/client-agents/packages`](./reference/client-agent#get-admin-client-agents-packages) | حزم وكيل العميل على هذا الخادم: الإصدار، والمصدر (مجلوبة أو مستوردة)، وتوقيع المالك المُتحقق منه، والملفات مع SHA-256، وتقدم الجلب. | وكيل العميل | مسؤول |

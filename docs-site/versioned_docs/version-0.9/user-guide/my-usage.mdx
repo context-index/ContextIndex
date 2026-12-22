@@ -1,0 +1,175 @@
+---
+title: My usage
+description: Your own AI chat usage (questions, tokens, speed, ratings, tool calls) and your own MCP tool calls per API key and OAuth client, over a time range.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**My usage** shows what you yourself used: your questions to the [AI chat](./ai-chat) with their tokens, answer times and ratings, and
+the MCP tool calls of your API keys, OAuth clients and sessions. Nobody else's data appears here, and administrators see the same page
+for themselves; the usage of all users is in [AI chat analytics](./chat-analytics) and [MCP analytics](./mcp-analytics).
+
+Open it in the sidebar under **Monitoring → My usage** (address `/account/usage`). Every signed-in user sees it.
+
+:::info[What is recorded]
+
+For every chat answer ContextIndex keeps a usage record: the time, the model, the token counts, the durations, the tool calls and your
+rating. The text of the question and of the answer is not part of it. For MCP, the request statistics of the HTTP endpoint are used
+(count, errors, durations, the size of the returned text).
+
+:::
+
+## The AI chat tab {#the-ai-chat-tab}
+
+<Screenshot
+  name="my-usage/page"
+  alt="My usage with the AI chat tab: export, time range, tabs, the key figures and the token chart"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'range'},
+    {n: 3, region: 'tabs'},
+    {n: 4, region: 'totals'},
+    {n: 5, region: 'charts'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="ExportCsv">Export CSV</span> downloads your chat usage of the selected range as `my-chat-usage.csv` (without question or answer texts). Shown on
+   the AI chat tab only. <span class="ci-ui" data-key="Refresh">Refresh</span> next to it reads the data again.
+2. The [time range](#time-range). Default <span class="ci-ui" data-key="Range30d">30 days</span>.
+3. The tabs <span class="ci-ui" data-key="MyUsageChat">AI chat</span> and <span class="ci-ui" data-key="AuditChannelMcp">MCP</span>.
+4. The key figures (see the table below). Above them: <span class="ci-ui">From … to …. Usage data is kept for … days (usage
+   retention).</span>
+5. <span class="ci-ui" data-key="ChatUsageTokensPerDay">Tokens over time</span>: prompt tokens and answer tokens, stacked. Below it <span class="ci-ui" data-key="ChatUsageByModel">By
+   model</span> (tokens and questions per model), <span class="ci-ui" data-key="ChatUsageQuestionsPerDay">Questions and errors over time</span> and the table
+   <span class="ci-ui" data-key="ChatUsageByModel">By model</span>.
+
+| Tile | Shows |
+|---|---|
+| <span class="ci-ui" data-key="ChatConversations">Conversations</span> | Conversations with at least one question in the range. |
+| <span class="ci-ui" data-key="ChatUsageQuestions">Questions</span> | Questions asked. |
+| <span class="ci-ui" data-key="ChatUsageTokens">Tokens</span> | All tokens; below <span class="ci-ui">… prompt · … answer</span>. The prompt contains your question, the conversation so far and the passages the chat found. |
+| <span class="ci-ui" data-key="ChatUsageSpeed">Speed</span> | Answer tokens per second (<span class="ci-ui" data-key="ChatTokensPerSecond">tokens/s</span>). |
+| <span class="ci-ui" data-key="ChatUsageLatency">Answer time</span> | Average time until the answer was complete; below <span class="ci-ui">p95 … · first token …</span>. |
+| <span class="ci-ui" data-key="ChatUsageErrors">Errors</span> | Answers that failed; below <span class="ci-ui">… stopped</span> (answers you stopped). |
+| <span class="ci-ui" data-key="ChatUsageFeedback">Helpful / not helpful</span> | Your ratings (<span class="ci-ui" data-key="ChatUsageFeedbackHint">Ratings of the answers</span>). |
+| <span class="ci-ui" data-key="ChatUsageTools">Tool calls</span> | Searches and lookups the chat made in the projects; below <span class="ci-ui">… web searches</span>. |
+
+The table <span class="ci-ui" data-key="ChatUsageByModel">By model</span> repeats these figures per model (<span class="ci-ui" data-key="AiRtModelColumn">Model</span>,
+<span class="ci-ui" data-key="ChatConversations">Conversations</span>, <span class="ci-ui" data-key="ChatUsageQuestions">Questions</span>, <span class="ci-ui" data-key="ChatUsagePromptTokens">Prompt tokens</span>,
+<span class="ci-ui" data-key="ChatUsageAnswerTokens">Answer tokens</span>, <span class="ci-ui" data-key="ChatUsageSpeed">Speed</span>, <span class="ci-ui" data-key="ChatUsageLatency">Answer time</span>,
+<span class="ci-ui" data-key="ChatUsageErrors">Errors</span>, <span class="ci-ui" data-key="ChatUsageFeedback">Helpful / not helpful</span>, <span class="ci-ui" data-key="ChatUsageTools">Tool calls</span>), 10, 25
+or 50 rows per page.
+
+Without questions in the range: <span class="ci-ui" data-key="ChatUsageEmpty">No chat usage in this period</span> — <span class="ci-ui" data-key="ChatUsageEmptyHint">Every answer of the AI
+chat is counted here (tokens, time, ratings), without its text.</span>
+
+## The MCP tab {#the-mcp-tab}
+
+<Screenshot
+  name="my-usage/mcp"
+  alt="The MCP tab: requests, error rate, P95 and estimated tokens, the request analytics and the table by API key and OAuth client"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'analytics'},
+    {n: 3, region: 'clients'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="MyUsageMcpHint">MCP tool calls of your API keys, OAuth clients and sessions (estimated tokens of the returned text).</span>
+
+1. <span class="ci-ui" data-key="BudgetCategoryRequests">Requests</span>, <span class="ci-ui" data-key="ErrorRate">Error rate</span>, <span class="ci-ui" data-key="LatencyP95">P95</span> (the duration that 95 %
+   of the calls stayed below) and <span class="ci-ui" data-key="MyUsageMcpTokens">Tokens (estimated)</span>: <span class="ci-ui" data-key="MyUsageMcpTokensHint">Text returned to the MCP clients,
+   about 4 characters per token</span>.
+2. The request analytics of your calls, grouped by <span class="ci-ui" data-key="GroupBy_operation">Endpoint / tool</span>: totals, <span class="ci-ui" data-key="RequestTrend">Requests
+   and errors</span>, <span class="ci-ui" data-key="LatencyTrend">Latency trend</span>, <span class="ci-ui" data-key="StatusDistribution">Status codes</span>, the slowest tools and the
+   table of the tools. The same view is explained in detail on [MCP analytics](./mcp-analytics).
+3. <span class="ci-ui" data-key="MyUsageMcpByClient">By API key and OAuth client</span>: <span class="ci-ui" data-key="MyUsageMcpClient">Key or client</span> (<span class="ci-ui">API key
+   …</span> with the key's name and prefix, <span class="ci-ui">OAuth client …</span>, or <span class="ci-ui" data-key="MyUsageMcpSession">Signed-in
+   session</span>), <span class="ci-ui" data-key="BudgetCategoryRequests">Requests</span>, <span class="ci-ui" data-key="ErrorRate">Error rate</span> and <span class="ci-ui" data-key="MyUsageMcpTokens">Tokens
+   (estimated)</span>.
+
+Calls are counted for the user who owns the API key or who authorized the OAuth client. With no calls in the range the tables say
+<span class="ci-ui" data-key="NoData">No data.</span>
+
+## The Tokens tab {#the-tokens-tab}
+
+<Screenshot
+  name="my-usage/tokens"
+  pending
+  alt="The Tokens tab: calls, tokens returned, the estimate without the index, tokens saved, the tokens per day and the table by channel"
+  marks={[
+    {n: 1, region: 'totals'},
+    {n: 2, region: 'chart'},
+    {n: 3, region: 'channels'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="MyUsageTokensHint">Your own searches, MCP tool calls, chat answers and API reads: the context they returned and the tokens you would have read without the index.</span>
+
+The tab shows the [token analytics](./token-analytics) of your own calls:
+
+1. <span class="ci-ui" data-key="LanguageFeatureCalls">Calls</span>, <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens returned</span>, <span class="ci-ui" data-key="TokenAnalyticsNaive">Without the index (estimate)</span>
+   and <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens saved (estimate)</span>.
+2. <span class="ci-ui" data-key="TokenAnalyticsPerDay">Tokens per day</span>.
+3. <span class="ci-ui" data-key="TokenAnalyticsByChannel">By channel</span>.
+
+ [How tokens are counted](./token-analytics#how-tokens-are-counted) explains the estimates. The
+token analytics count whole UTC days, so the presets <span class="ci-ui" data-key="Range1h">1 h</span> and <span class="ci-ui" data-key="Range24h">24 h</span> show today.
+When an administrator turned the collection off, the tab says so; your earlier figures stay.
+
+## Time range {#time-range}
+
+<Screenshot
+  name="my-usage/range"
+  alt="The time range picker with its presets and the custom range open: From, Until, Apply"
+  marks={[
+    {n: 1, region: 'presets'},
+    {n: 2, region: 'from'},
+    {n: 3, region: 'until'},
+    {n: 4, region: 'apply'},
+  ]}
+/>
+
+1. The presets <span class="ci-ui" data-key="Range1h">1 h</span>, <span class="ci-ui" data-key="Range24h">24 h</span>, <span class="ci-ui" data-key="Range7d">7 days</span>,
+   <span class="ci-ui" data-key="Range30d">30 days</span>, <span class="ci-ui" data-key="Range90d">90 days</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 year</span> and
+   <span class="ci-ui" data-key="RangeCustom">Custom</span>. A preset longer than the kept history is disabled (<span class="ci-ui">Longer than the
+   retention of … days</span>).
+2. <span class="ci-ui" data-key="RangeFrom">From</span>: date and time.
+3. <span class="ci-ui" data-key="RangeUntil">Until</span>: date and time; an end in the future is set to now.
+4. <span class="ci-ui" data-key="RangeApply">Apply</span> or <span class="ci-ui" data-key="Cancel">Cancel</span>. Below: <span class="ci-ui">Times in …. Up to … days back
+   (the retention of this data).</span> A custom range is then shown as a button with its start and end; select it to change it.
+
+The range is kept in the address (`?range=7d`, or `from` and `to` for a custom range), so a link opens the same view.
+
+| Message | Solution |
+|---|---|
+| <span class="ci-msg" data-key="RangeErrorDate">Enter a date and time.</span> | Fill in both fields. |
+| <span class="ci-msg" data-key="RangeErrorOrder">The end must be after the start.</span> | Correct the order. |
+| <span class="ci-msg" data-key="RangeErrorFuture">The start cannot be in the future.</span> | Choose an earlier start. |
+| <span class="ci-msg">The range can be at most … days long.</span> | Shorten the range. |
+| <span class="ci-msg">This data is kept for … days: choose a later start.</span> | Start within the retention. |
+
+## How long the data is kept {#retention}
+
+| Data | Kept for | Set in |
+|---|---|---|
+| Chat usage | 90 days by default (<span class="ci-ui" data-key="UsageRetentionDays">Usage retention (days)</span>, 1–3,650) | [Settings](../administration/settings) |
+| MCP request statistics (daily) | 1,825 days by default | [Monitoring settings](../administration/monitoring) |
+
+The page allows the longer of the two as the range; chat figures before the usage retention are simply empty.
+
+## Use cases {#use-cases}
+
+- **How much do I use the chat?** <span class="ci-ui" data-key="Range30d">30 days</span>, then the tiles *Questions* and *Tokens*.
+- **Which of my agents is busiest?** The MCP tab, table <span class="ci-ui" data-key="MyUsageMcpByClient">By API key and OAuth client</span>. Give every agent its own
+  API key (see [API access](./api-access)) to tell them apart.
+- **Is a model faster for me?** Compare *Speed* and *Answer time* in the table *By model*.
+
+## Related pages {#related-pages}
+
+- [AI chat](./ai-chat) and [API access](./api-access).
+- [AI chat analytics](./chat-analytics) and [MCP analytics](./mcp-analytics): the same figures for all users (administrators).

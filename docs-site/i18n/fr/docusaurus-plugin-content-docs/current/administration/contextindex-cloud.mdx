@@ -53,12 +53,24 @@ Depuis la CLI : `contextindex cloud link --wait`, `contextindex cloud show`, `c
 et non avec les clés des éditeurs de paquets de plugins. Un catalogue dont la vérification échoue n'est pas affiché ; le dernier catalogue vérifié
 reste en place. Chaque plugin indique si une licence gratuite est proposée et la licence installée ici.
 
+Vous n'avez pas besoin de le choisir : l'ouverture de la boutique de plugins télécharge le catalogue lorsqu'aucun n'a encore été téléchargé pour
+cette version ou que le dernier téléchargement date de plus d'une heure, et la vérification en arrière-plan le télécharge une fois par jour (et
+juste après une mise à jour vers une autre version). Hors ligne, la vérification en arrière-plan est ignorée sans erreur et le dernier catalogue
+vérifié reste en place.
+
+Le commutateur <span class="ci-ui" data-key="CloudCatalogAutoCheck">Vérifier automatiquement le catalogue de plugins</span> (à côté de l'e-mail de licence, enregistré avec lui ; activé par
+défaut) désactive les deux vérifications automatiques : ContextIndex Cloud n'est alors contacté pour le catalogue qu'avec Vérifier le catalogue
+ou Réessayer. Le changement est audité (`cloud.settings-changed`, ancien → nouveau). API HTTP : `catalogAutoCheck` de
+`PUT /api/v1/admin/cloud/settings` ; CLI : `contextindex cloud settings --catalog-auto-check off`.
+
 **Télécharger** installe le paquet du plugin pour exactement cette version de ContextIndex : le serveur ouvre une session de téléchargement avec le
 compte lié (`POST <CloudUrl>/api/v1/downloads/sessions`, avec la version exacte dans l'en-tête `ContextIndex-Version`), télécharge les parties directement
 depuis les liens de stockage (HTTPS uniquement), vérifie la taille et le SHA-256 de chaque partie par rapport à la session **et** au catalogue
 signé, puis installe le paquet comme un téléversement : la signature de l'éditeur est vérifiée et le plugin ne s'exécute qu'après votre
 approbation (`cloud.package.installed`). Un téléchargement endommagé ou une licence manquante (`not-entitled`) est refusé
 avec sa raison ; rien n'est installé.
+
+Les téléchargements nécessitent la liaison à un compte (la session de téléchargement appartient au compte), y compris pour les plugins gratuits. Tant que le serveur n'est pas lié, la boutique cloud n'affiche aucun bouton <span class="ci-ui" data-key="CloudStoreDownload">Télécharger</span> ; au-dessus de la liste, elle indique <span class="ci-ui" data-key="CloudStoreNeedsLink">Le téléchargement de plugins depuis la boutique nécessite un compte ContextIndex Cloud : liez d'abord ce serveur à un compte.</span> avec <span class="ci-ui" data-key="CloudLink">Lier à un compte</span>, qui lance la liaison décrite plus haut et fait défiler la page jusqu'au code à approuver. Tant que la liaison attend son approbation, elle indique <span class="ci-ui" data-key="CloudStoreNeedsLinkPending">La liaison à un compte est en cours : approuvez le code affiché sous ContextIndex Cloud pour télécharger des plugins.</span>. Ce message n'apparaît que lorsqu'un plugin pourrait être téléchargé (compatible, avec un paquet pour cette version, toujours proposé) ; la [vue détaillée](./plugin-store#store-detail) de la boutique de plugins affiche le même message. <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span> depuis le [catalogue de plugins](./plugins#catalog-source) ne nécessite aucune liaison.
 
 ### Plugins qui ne sont pas compatibles {#not-compatible}
 

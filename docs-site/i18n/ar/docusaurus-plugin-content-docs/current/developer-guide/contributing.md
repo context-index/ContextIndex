@@ -171,6 +171,19 @@ flowchart LR
 
 يبدأ التشغيل عبر **Run workflow** في علامة تبويب Actions (دائمًا لإصدارات بيتا والترقيات)، أو بدفع وسم إصدار تجريبي `vX.Y.Z-PRE` (يُعاد استخدام الوسم ولا يُنشأ). لا تبدأ الوسوم المستقرة سير العمل أبدًا؛ ولا تُنشأ إلا عبر ترقية.
 
+### إنشاء إصدار التوثيق {#documentation-version}
+
+يوجد التوثيق مرة واحدة لكل إصدار فرعي (`0.9` للإصدارات 0.9.0-beta.2 و0.9.0 و0.9.1) وبصيغة *الإصدار القادم* للفرع `main` ([الإصدارات](./documentation.md#versions)). أنشئ إصدار التوثيق الخاص بإصدار منشور أو حدّثه **في طلب السحب الذي يضيف ملاحظات إصداره**: في الخطوة الأولى من [نشر إصدار بيتا](#publishing-a-beta) ومن [ترقية إصدار بيتا إلى إصدار مستقر](#promoting-a-beta-to-stable)، وفي إصلاح [الإصلاحات العاجلة من فرع إصدار](#hotfixes). وبذلك يحمل الإيداع الذي يبنيه مسار الإصدار توثيقه الخاص. نفّذ الأمر على الإيداع الذي يجري إصداره (وفي الإصلاح العاجل على فرعه `release/X.Y` لا على `main`):
+
+```bash
+cd docs-site
+npm ci
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+أودِع الملفات `versions.json` و`versioned_docs/` و`versioned_sidebars/` و`versioned_screenshots/` ومجلدات `version-0.9` ضمن `i18n/`. وأودِع أيضًا `docs-images.config.json`: إذ يسجّل الأمر فيه وسم مستودع الصور الذي يعرضه الإصدار (وسم *الإصدار القادم* أو `--images-tag <tag>`). ويجب أن يكون هذا الوسم موجودًا قبل بناء الموقع، ولا يُنقل أبدًا، لتبقى الصور متاحة لهذا الإصدار. تفتح أيقونة المساعدة في إصدار منشور `docs/0.9/…`، وفي بناء تطويري `docs/next/…`.
+
 ### نشر إصدار بيتا {#publishing-a-beta}
 
 1. **ملاحظات الإصدار.** في طلب سحب إلى `main`، انقل إدخالات `## [Unreleased]` من `CHANGELOG.md` إلى
@@ -477,7 +490,7 @@ MB، مع تثبيت المستخدم لـ CUDA/cuDNN)، وWindows ML (يتطل�
 تشغيلًا تجريبيًا.
 
 1. **مجموعة قواعد الفروع** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*)، بحالة *Active*، وقائمة تجاوز
-   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**` و`docs-screenshots` (الصور المنشورة التي تُستبدل عند كل إعادة توليد)
+   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**` و`docs-screenshots` (صور مولّد لقطات الشاشة التي تُستبدل عند كل إعادة توليد)
    و`maintainer/**` (فروع العمل الخاصة بالقائمين على الصيانة؛ ومع ذلك لا تصل إلى `main` إلا عبر طلب سحب يجتاز كل الفحوصات المطلوبة).
    القواعد: *Restrict deletions*؛ و*Require a pull request
    before merging* مع ضبط *Required approvals* على **0 ما دام هناك قائم واحد على الصيانة** (لا يسمح GitHub أبدًا لمؤلف طلب السحب بالموافقة على

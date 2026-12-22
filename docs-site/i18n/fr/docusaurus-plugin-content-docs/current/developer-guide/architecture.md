@@ -308,7 +308,7 @@ L'explorateur (`/graph` dans l'interface, `/api/v1/graph/explorer/…`, les outi
 
 ## L'environnement d'exécution du chat {#the-chat-runtime}
 
-Le chat IA facultatif (désactivé par défaut) se trouve dans `ContextIndex.Modules.Chat`. Son fonctionnement pour l'utilisateur est décrit dans
+Le chat IA facultatif (activé par défaut) se trouve dans `ContextIndex.Modules.Chat`. Son fonctionnement pour l'utilisateur est décrit dans
 [Chat IA](../user-guide/ai-chat.mdx) et [Modèles d'IA locaux](../user-guide/local-ai-models).
 
 ```mermaid

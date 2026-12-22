@@ -176,7 +176,8 @@ public sealed class ChatSettingsStore(IServiceScopeFactory scopeFactory) : IChat
             using var document = JsonDocument.Parse(json);
             return document.RootElement.TryGetProperty("runtime", out _) ? settings : Upgrade(settings, document.RootElement);
         }
-        catch (JsonException) { return new ChatSettings(); }
+        // Unreadable: an administrator saved something that cannot be read now, so the chat stays off until it is saved again.
+        catch (JsonException) { return new ChatSettings { Enabled = false }; }
     }
 
     /// <summary>

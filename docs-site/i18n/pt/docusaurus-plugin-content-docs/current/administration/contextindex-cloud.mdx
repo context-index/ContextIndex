@@ -53,12 +53,23 @@ A partir da CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `c
 mantém-se o último verificado. Cada plugin mostra
 se é oferecida uma licença gratuita e a licença instalada aqui.
 
+Não precisa de o escolher: ao abrir a loja de plugins, o catálogo é transferido quando ainda não foi transferido para esta versão ou a última
+transferência tem mais de uma hora, e a verificação em segundo plano transfere-o uma vez por dia (e logo após uma atualização para outra
+versão). Sem ligação, a verificação em segundo plano é ignorada sem erros e mantém-se o último catálogo verificado.
+
+O interruptor <span class="ci-ui" data-key="CloudCatalogAutoCheck">Consultar o catálogo de plugins automaticamente</span> (junto ao e-mail da licença, guardado com ele; ativo por predefinição)
+desativa ambas as verificações automáticas: o ContextIndex Cloud passa a ser contactado para o catálogo apenas com Consultar o catálogo ou
+Tentar novamente. A alteração é auditada (`cloud.settings-changed`, antigo → novo). API HTTP: `catalogAutoCheck` de
+`PUT /api/v1/admin/cloud/settings`; CLI: `contextindex cloud settings --catalog-auto-check off`.
+
 **Transferir** instala o pacote do plugin para exatamente esta versão do ContextIndex: o servidor abre uma sessão de transferência com a conta
 vinculada (`POST <CloudUrl>/api/v1/downloads/sessions`, com a versão exata no cabeçalho `ContextIndex-Version`), transfere as partes diretamente das
 ligações de armazenamento (apenas HTTPS), verifica o tamanho e o SHA-256 de cada parte em relação à sessão **e** ao catálogo assinado e instala
 o pacote como um carregamento: a assinatura do editor é verificada e o plugin só é executado depois de o aprovar (`cloud.package.installed`). Uma
 transferência danificada ou uma licença em falta (`not-entitled`) é recusada com o respetivo motivo; não é
 instalado nada.
+
+As transferências precisam da vinculação a uma conta (a sessão de transferência pertence à conta), também para os plugins gratuitos. Enquanto o servidor não estiver vinculado, a loja da nuvem não mostra o botão <span class="ci-ui" data-key="CloudStoreDownload">Transferir</span>; acima da lista indica <span class="ci-ui" data-key="CloudStoreNeedsLink">Para transferir plugins da loja é necessária uma conta do ContextIndex Cloud: vincule primeiro este servidor a uma conta.</span> com <span class="ci-ui" data-key="CloudLink">Vincular a uma conta</span>, que inicia a vinculação descrita acima e desloca a página até ao código a aprovar. Enquanto a vinculação aguarda a aprovação, indica <span class="ci-ui" data-key="CloudStoreNeedsLinkPending">A vinculação a uma conta está em curso: aprove o código apresentado em ContextIndex Cloud para transferir plugins.</span>. O aviso só aparece quando um plugin poderia ser transferido (compatível, com um pacote para esta versão, ainda à venda); a [vista de detalhe](./plugin-store#store-detail) da loja de plugins mostra o mesmo aviso. <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span> a partir do [catálogo de plugins](./plugins#catalog-source) não precisa de vinculação.
 
 ### Plugins que não são compatíveis {#not-compatible}
 

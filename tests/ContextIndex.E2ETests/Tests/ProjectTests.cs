@@ -119,15 +119,15 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         // Missing, relative and non-existent paths are rejected by the server.
         await SaveAsync();
         await Expect(folder.GetByText("An absolute folder path is required.")).ToBeVisibleAsync();
-        await folder.GetByLabel("Absolute path").FillAsync("relative/docs");
+        await folder.GetByLabel("Absolute path", new() { Exact = true }).FillAsync("relative/docs");
         await SaveAsync();
         await Expect(folder.GetByText("The path must be absolute (as seen by the server).")).ToBeVisibleAsync();
-        await folder.GetByLabel("Absolute path").FillAsync(Path.Combine(Server.Root, "does-not-exist"));
+        await folder.GetByLabel("Absolute path", new() { Exact = true }).FillAsync(Path.Combine(Server.Root, "does-not-exist"));
         await SaveAsync();
         await Expect(folder.GetByText("The folder does not exist or is not accessible to the server.")).ToBeVisibleAsync();
 
         // Invalid extension.
-        await folder.GetByLabel("Absolute path").FillAsync(docs);
+        await folder.GetByLabel("Absolute path", new() { Exact = true }).FillAsync(docs);
         await folder.GetByLabel("Include extensions").FillAsync("md, t*t");
         await SaveAsync();
         await Expect(folder.GetByText("'.t*t' is not a valid file extension (e.g. .md).")).ToBeVisibleAsync();
@@ -146,7 +146,7 @@ public sealed class ProjectTests(SeededServerFixture fixture, PlaywrightFixture 
         // Persisted (reload).
         await GotoAsync("/projects/folders-test?tab=sources");
         folder = Folder("docs");
-        await Expect(folder.GetByLabel("Absolute path")).ToHaveValueAsync(docs);
+        await Expect(folder.GetByLabel("Absolute path", new() { Exact = true })).ToHaveValueAsync(docs);
         await Expect(folder.GetByLabel("Include extensions")).ToHaveValueAsync(".md, .txt");
         await Expect(folder.GetByLabel("Exclude patterns")).ToHaveValueAsync("drafts/\n*.tmp");
         var stored = await Server.WithScopeAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(AppServer.AdminScope, "folders-test"));
