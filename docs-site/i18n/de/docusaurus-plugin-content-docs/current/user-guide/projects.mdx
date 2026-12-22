@@ -68,8 +68,10 @@ zu geben.</span>
 
 ## Ein Projekt hinzufügen {#add-a-project}
 
-<span class="ci-ui" data-key="NewProject">Neues Projekt</span> (Administratoren) öffnet <span class="ci-ui" data-key="AddAProject">Projekt hinzufügen</span> (`/projects/new`), einen Assistenten mit vier
-Schritten: **Details**, **Quellen**, **Indizierung** und **Überprüfen**. Vor dem letzten Schritt wird nichts gespeichert.
+<span class="ci-ui" data-key="NewProject">Neues Projekt</span> (Administratoren) öffnet <span class="ci-ui" data-key="AddAProject">Projekt hinzufügen</span> (`/projects/new`), einen Assistenten mit sechs
+Schritten: **Details**, **Quellen**, **Zeitplan**, **Datenbank**, **Embedding-Modell** und **Überprüfen**. Jeder Schritt stellt eine Frage. Beim Wechsel des
+Schritts (<span class="ci-ui" data-key="Next">Weiter</span>, <span class="ci-ui" data-key="Back">Zurück</span> oder ein Schritt der Schrittanzeige) wird der neue Schritt von oben angezeigt, und der Cursor steht
+auf seiner Überschrift. Vor dem letzten Schritt wird nichts gespeichert.
 
 <Screenshot
   name="projects/wizard-details"
@@ -94,7 +96,8 @@ Schritten: **Details**, **Quellen**, **Indizierung** und **Überprüfen**. Vor d
    Projekte zu unterscheiden.
 5. Die **Zusammenfassung**: Name und ID sowie die Anzahl der Ordner mit dem Status <span class="ci-ui" data-key="FoldersAccepted">akzeptiert</span>, <span class="ci-ui" data-key="FoldersUnchecked">noch nicht
    geprüft</span> oder <span class="ci-ui" data-key="FoldersRejected">abgelehnt</span>. <span class="ci-ui" data-key="WizardSummaryHint">Jeder Ordner wird beim Tippen gegen die Quellrichtlinie des Servers
-   geprüft.</span>
+   geprüft.</span> Darunter die Auswahl der Schritte <span class="ci-ui" data-key="StepSchedule">Zeitplan</span>, <span class="ci-ui" data-key="StepDatabase">Datenbank</span> und
+   <span class="ci-ui" data-key="StepEmbeddingModel">Embedding-Modell</span>; bis du sie änderst, steht dort die Vorauswahl.
 6. <span class="ci-ui" data-key="Back">Zurück</span> und <span class="ci-ui" data-key="Next">Weiter</span>; im letzten Schritt <span class="ci-ui" data-key="CreateOnly">Projekt erstellen</span> und
    <span class="ci-ui" data-key="CreateAndIndex">Erstellen und Indizierung starten</span>.
 
@@ -238,19 +241,18 @@ Am Ende des Schritts steht <span class="ci-ui" data-key="FileTypesExclusions">Da
 
 <span class="ci-ui" data-key="Continue">Weiter</span> prüft jeden noch nicht geprüften Pfad und fährt nur fort, wenn kein Ordner abgelehnt wird.
 
-### Schritt 3 · Indizierung {#step-indexing}
+### Schritt 3 · Zeitplan {#step-schedule}
 
 <Screenshot
-  name="projects/wizard-indexing"
-  alt="Schritt Indizierung: der Zeitplan, die Wissensdatenbank und das Embedding-Modell"
+  name="projects/wizard-schedule"
+  alt="Schritt Zeitplan: die Frage, wann das Projekt indiziert wird, mit ihren Auswahlmöglichkeiten, und die bisherige Auswahl in der Zusammenfassung"
   marks={[
     {n: 1, region: 'schedule'},
-    {n: 2, region: 'database'},
-    {n: 3, region: 'embedding'},
+    {n: 2, region: 'choices'},
   ]}
 />
 
-1. <span class="ci-ui" data-key="IndexingSchedule">Indizierungsplan</span> – <span class="ci-ui">Wann ContextIndex den Index dieses Projekts aktualisiert.</span>
+1. <span class="ci-ui" data-key="WizardScheduleQuestion">Wann soll dieses Projekt indiziert werden?</span> – <span class="ci-ui">Wann ContextIndex den Index dieses Projekts aktualisiert.</span>
 
    | Auswahl | Bedeutung |
    |---|---|
@@ -261,7 +263,20 @@ Am Ende des Schritts steht <span class="ci-ui" data-key="FileTypesExclusions">Da
    | <span class="ci-ui">Alle 5 Min.</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Empfohlen für gemeinsam genutzte Instanzen</span> |
    | <span class="ci-ui" data-key="ScheduleCustom">Eigenes Intervall</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Beliebiges Intervall von 1 Minute bis zu einer Woche.</span> Feld <span class="ci-ui" data-key="IntervalMinutes">Intervall (Minuten)</span>, 1 bis 10,080. |
 
-2. <span class="ci-ui" data-key="KnowledgeDatabase">Wissensdatenbank</span> – <span class="ci-ui" data-key="NewProjectDatabaseHint">Jedes Projekt erhält eine eigene Datenbank. PostgreSQL verwendet die eingerichtete
+2. Die Zusammenfassung zeigt die Auswahl dieses Schritts und der beiden nächsten.
+
+### Schritt 4 · Datenbank {#step-database}
+
+<Screenshot
+  name="projects/wizard-database"
+  alt="Schritt Datenbank: die Frage, wo das Wissen gespeichert wird, mit SQLite und PostgreSQL"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardDatabaseQuestion">Wo soll das Wissen dieses Projekts gespeichert werden?</span> – <span class="ci-ui" data-key="NewProjectDatabaseHint">Jedes Projekt erhält eine eigene Datenbank. PostgreSQL verwendet die eingerichtete
    Verbindung; ohne deine Bestätigung wird nie auf eine andere Datenbank ausgewichen.</span>
 
    | Auswahl | Bedeutung |
@@ -271,11 +286,25 @@ Am Ende des Schritts steht <span class="ci-ui" data-key="FileTypesExclusions">Da
    | <span class="ci-ui" data-key="StorageShared">Gemeinsame Datenbank</span> | Nur mit `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">Kompatibilitätsmodus: die gemeinsamen Tabellen der Verwaltungsdatenbank.</span> |
 
    Vorausgewählt ist der Standard aus [Datenbankverbindungen](../administration/database-connections).
-3. <span class="ci-ui" data-key="EmbeddingModelOverride">Embedding-Modell für dieses Projekt</span> – <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Standard folgt dem Standardprofil des Systems. Ein anderes
+2. Die Zusammenfassung zeigt die gewählte Datenbank.
+
+### Schritt 5 · Embedding-Modell {#step-embedding}
+
+<Screenshot
+  name="projects/wizard-embedding"
+  alt="Schritt Embedding-Modell: die Frage, welches Embedding-Modell das Projekt verwendet, mit dem Standardmodell des Systems"
+  marks={[
+    {n: 1, region: 'embedding'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardEmbeddingQuestion">Welches Embedding-Modell soll dieses Projekt verwenden?</span> – <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">Standard folgt dem Standardprofil des Systems. Ein anderes
    Modell gilt nur für dieses Projekt und kann später geändert werden.</span> Die Auswahlmöglichkeiten werden unter [Modelle &
    Embeddings](./models-and-embeddings) erklärt.
+2. Die Zusammenfassung zeigt das gewählte Modell.
 
-### Schritt 4 · Überprüfen {#step-review}
+### Schritt 6 · Überprüfen {#step-review}
 
 <Screenshot
   name="projects/wizard-review"
@@ -287,8 +316,8 @@ Am Ende des Schritts steht <span class="ci-ui" data-key="FileTypesExclusions">Da
   ]}
 />
 
-1. Alle deine Angaben: Name und ID, Beschreibung, die Code- und Dokumentationsordner (Name · Pfad), Indizierungsmodus, Embedding-Modell und
-   Datenbank.
+1. Alle deine Angaben: Name und ID, Beschreibung, die Code- und Dokumentationsordner (Name · Pfad), Indizierungsmodus, Datenbank und
+   Embedding-Modell.
 2. Zwei Hinweise: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex durchsucht die Ordner nicht vor dem Speichern: Dateianzahlen, übersprungene Dateien und Fehler meldet
    der erste Indizierungslauf.</span> und <span class="ci-ui" data-key="SourcesReadOnlyHint">Die Quellen bleiben schreibgeschützt: ContextIndex verändert oder löscht nie Dateien in
    diesen Ordnern.</span>

@@ -49,8 +49,13 @@ public sealed class ConsoleFlowTests(ServerFixture fixture, PlaywrightFixture pl
         await Expect(next).ToBeEnabledAsync();
         await next.ClickAsync();
 
-        // Indexing schedule (server default) and review.
-        await next.ClickAsync();
+        // Schedule (server default), database (SQLite), embedding model (system default) and review.
+        await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", "schedule");
+        foreach (var step in new[] { "database", "embedding", "review" })
+        {
+            await next.ClickAsync();
+            await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", step);
+        }
         var summary = Page.GetByRole(AriaRole.Complementary, new() { Name = "Project summary" });
         await Expect(summary).ToContainTextAsync("flow-shop");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Create and start indexing" }).ClickAsync();

@@ -181,7 +181,73 @@ public sealed class FormValidationUiTests : IAsyncDisposable
         Assert.Null(One(cut, "[data-testid=folders-documentation]").GetAttribute("data-invalid"));
         Assert.Null(All(cut, ".ci-step")[1].GetAttribute("data-invalid"));
         Click(cut, "Next");
-        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=project-storage]")));
+        cut.WaitForAssertion(() => Assert.NotEmpty(All(cut, "[data-testid=project-schedule]")));
+    }
+
+    [Fact]
+    public void Every_step_asks_one_question_and_a_step_change_brings_the_new_step_into_view()
+    {
+        var module = context.JSInterop.SetupModule("./js/wizard.js");
+        module.SetupVoid("showStep", "wizard-step").SetVoidResult();
+        var cut = RenderWizard();
+        string Step() => One(cut, "#wizard-step").GetAttribute("data-step")!;
+        string Heading() => One(cut, "#wizard-step h2").TextContent.Trim();
+        int Requests() => module.Invocations.Count(i => i.Identifier == "showStep");
+
+        Assert.Equal(["Details", "Sources", "Schedule", "Database", "Embedding model", "Review"],
+            All(cut, ".ci-step .ci-step-label").Select(l => l.TextContent.Trim()));
+        Assert.Equal(["details", "sources", "schedule", "database", "embedding", "review"], All(cut, ".ci-step").Select(l => l.GetAttribute("data-ui-key")));
+
+        // A failed "Next" keeps the step: the error summary moves the focus, the step is not scrolled.
+        Click(cut, "Next");
+        Assert.Equal("details", Step());
+        Assert.Equal(0, Requests());
+
+        cut.FindAll("#project-name").Single().Input("Billing");
+        Click(cut, "Next");
+        cut.WaitForAssertion(() => Assert.Equal("sources", Step()));
+        cut.WaitForAssertion(() => Assert.Equal(1, Requests()));
+        for (var rows = All(cut, "button[aria-label^='Remove folder']").Count; rows > 0; rows--)
+            cut.FindAll("button[aria-label^='Remove folder']")[0].Click();
+        Assert.Empty(All(cut, "[data-testid=source-folder-row]"));
+
+        // One question per step; the summary card names the choices of the later steps from the start.
+        Click(cut, "Next");
+        cut.WaitForAssertion(() => Assert.Equal("schedule", Step()));
+        Assert.Equal("When should this project be indexed?", Heading());
+        Assert.Single(All(cut, "#wizard-step .ci-section"));
+        Assert.Empty(All(cut, "[data-testid=project-storage]"));
+        Assert.NotEmpty(All(cut, "[data-ui-id='projects.new.indexing.mode']"));
+        var choices = One(cut, "[data-testid=wizard-summary-choices]");
+        Assert.Equal("System default", choices.QuerySelector("[data-ui-key=schedule]")!.TextContent.Trim());
+        Assert.Equal("SQLite", choices.QuerySelector("[data-ui-key=database]")!.TextContent.Trim());
+
+        Click(cut, "Next");
+        cut.WaitForAssertion(() => Assert.Equal("database", Step()));
+        Assert.Equal("Where should the knowledge of this project be stored?", Heading());
+        Assert.Single(All(cut, "#wizard-step .ci-section"));
+        Assert.NotEmpty(All(cut, "[data-ui-id='projects.new.database.provider']"));
+
+        Click(cut, "Next");
+        cut.WaitForAssertion(() => Assert.Equal("embedding", Step()));
+        Assert.Equal("Which embedding model should this project use?", Heading());
+        Assert.Single(All(cut, "#wizard-step .ci-section"));
+        Assert.NotEmpty(All(cut, "[data-testid=project-embedding]"));
+
+        // Back and the stepper change the step too; every change asks once for the scroll and the focus.
+        Click(cut, "Back");
+        cut.WaitForAssertion(() => Assert.Equal("database", Step()));
+        All(cut, ".ci-step button")[2].Click();
+        cut.WaitForAssertion(() => Assert.Equal("schedule", Step()));
+        All(cut, ".ci-step button")[5].Click();
+        cut.WaitForAssertion(() => Assert.Equal("review", Step()));
+        cut.WaitForAssertion(() => Assert.Equal(7, Requests()));
+        Assert.All(module.Invocations.Where(i => i.Identifier == "showStep"), i => Assert.Equal("wizard-step", i.Arguments[0]));
+
+        // The review lists the choices in the order of the steps.
+        Assert.Equal(["Name", "Code folders", "Documentation folders", "Indexing mode", "Knowledge database", "Embedding model for this project"],
+            All(cut, "[data-testid=wizard-review] dt").Select(d => d.TextContent.Trim()));
+        Assert.Equal("System default", One(cut, "[data-testid=review-schedule]").TextContent.Trim());
     }
 
     [Fact]

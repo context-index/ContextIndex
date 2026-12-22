@@ -66,8 +66,10 @@ I lettori senza progetti visualizzano <span class="ci-ui" data-key="NoProjectsYe
 
 ## Aggiungere un progetto {#add-a-project}
 
-<span class="ci-ui" data-key="NewProject">Nuovo progetto</span> (amministratori) apre <span class="ci-ui" data-key="AddAProject">Aggiungi un progetto</span> (`/projects/new`), una procedura guidata in quattro
-passaggi: **Dettagli**, **Sorgenti**, **Indicizzazione** e **Riepilogo**. Non viene salvato nulla prima dell'ultimo passaggio.
+<span class="ci-ui" data-key="NewProject">Nuovo progetto</span> (amministratori) apre <span class="ci-ui" data-key="AddAProject">Aggiungi un progetto</span> (`/projects/new`), una procedura guidata in sei
+passaggi: **Dettagli**, **Sorgenti**, **Pianificazione**, **Database**, **Modello di embedding** e **Riepilogo**. Ogni passaggio pone una sola
+domanda. Quando il passaggio cambia (<span class="ci-ui" data-key="Next">Avanti</span>, <span class="ci-ui" data-key="Back">Indietro</span> o un passaggio dell'indicatore dei passaggi), il nuovo
+passaggio viene mostrato dall'inizio e il cursore si trova sul suo titolo. Non viene salvato nulla prima dell'ultimo passaggio.
 
 <Screenshot
   name="projects/wizard-details"
@@ -89,7 +91,8 @@ passaggi: **Dettagli**, **Sorgenti**, **Indicizzazione** e **Riepilogo**. Non vi
    compare negli indirizzi, nelle chiamate API e negli strumenti MCP.
 4. <span class="ci-ui" data-key="Description">Descrizione</span> (facoltativa, massimo 2000 caratteri). Compare negli elenchi e aiuta la chat IA e i client MCP
    a distinguere i progetti.
-5. Il **riepilogo**: il nome e l'id, e il numero di cartelle con stato <span class="ci-ui" data-key="FoldersAccepted">accettata</span>, <span class="ci-ui" data-key="FoldersUnchecked">non ancora verificata</span> o <span class="ci-ui" data-key="FoldersRejected">rifiutata</span>. <span class="ci-ui" data-key="WizardSummaryHint">Ogni cartella viene verificata rispetto ai criteri sulle sorgenti del server durante la digitazione.</span>
+5. Il **riepilogo**: il nome e l'id, e il numero di cartelle con stato <span class="ci-ui" data-key="FoldersAccepted">accettata</span>, <span class="ci-ui" data-key="FoldersUnchecked">non ancora verificata</span> o <span class="ci-ui" data-key="FoldersRejected">rifiutata</span>. <span class="ci-ui" data-key="WizardSummaryHint">Ogni cartella viene verificata rispetto ai criteri sulle sorgenti del server durante la digitazione.</span> Sotto, le scelte dei passaggi <span class="ci-ui" data-key="StepSchedule">Pianificazione</span>, <span class="ci-ui" data-key="StepDatabase">Database</span> e
+   <span class="ci-ui" data-key="StepEmbeddingModel">Modello di embedding</span>, quelle preselezionate finché non le cambi.
 6. <span class="ci-ui" data-key="Back">Indietro</span> e <span class="ci-ui" data-key="Next">Avanti</span>; nell'ultimo passaggio <span class="ci-ui" data-key="CreateOnly">Crea progetto</span> e
    <span class="ci-ui" data-key="CreateAndIndex">Crea e avvia indicizzazione</span>.
 
@@ -226,19 +229,18 @@ In fondo al passaggio, <span class="ci-ui" data-key="FileTypesExclusions">Tipi d
 
 <span class="ci-ui" data-key="Next">Avanti</span> verifica tutti i percorsi non ancora verificati e prosegue solo se nessuna cartella è rifiutata.
 
-### Passaggio 3 · Indicizzazione {#step-indexing}
+### Passaggio 3 · Pianificazione {#step-schedule}
 
 <Screenshot
-  name="projects/wizard-indexing"
-  alt="Passaggio Indicizzazione: la pianificazione, il database della conoscenza e il modello di embedding"
+  name="projects/wizard-schedule"
+  alt="Passaggio Pianificazione: la domanda su quando indicizzare il progetto, con le sue opzioni, e le scelte fatte finora nel riepilogo"
   marks={[
     {n: 1, region: 'schedule'},
-    {n: 2, region: 'database'},
-    {n: 3, region: 'embedding'},
+    {n: 2, region: 'choices'},
   ]}
 />
 
-1. <span class="ci-ui" data-key="IndexingSchedule">Pianificazione dell'indicizzazione</span> — <span class="ci-ui">Quando ContextIndex aggiorna l'indice di questo progetto.</span>
+1. <span class="ci-ui" data-key="WizardScheduleQuestion">Quando va indicizzato questo progetto?</span> — <span class="ci-ui">Quando ContextIndex aggiorna l'indice di questo progetto.</span>
 
    | Opzione | Significato |
    |---|---|
@@ -249,7 +251,20 @@ In fondo al passaggio, <span class="ci-ui" data-key="FileTypesExclusions">Tipi d
    | <span class="ci-ui">Ogni 5 min</span> | <span class="ci-ui" data-key="ScheduleRecommendedShared">Consigliato per istanze condivise</span> |
    | <span class="ci-ui" data-key="ScheduleCustom">Intervallo personalizzato</span> | <span class="ci-ui" data-key="ScheduleCustomHint">Qualsiasi intervallo da 1 minuto a una settimana.</span> Campo <span class="ci-ui" data-key="IntervalMinutes">Intervallo (minuti)</span>, da 1 a 10.080. |
 
-2. <span class="ci-ui" data-key="KnowledgeDatabase">Database della conoscenza</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Ogni progetto ottiene un proprio database. PostgreSQL usa la connessione configurata; nulla passa a un altro database senza la tua conferma.</span>
+2. Il riepilogo mostra la scelta di questo passaggio e dei due successivi.
+
+### Passaggio 4 · Database {#step-database}
+
+<Screenshot
+  name="projects/wizard-database"
+  alt="Passaggio Database: la domanda su dove archiviare la conoscenza, con SQLite e PostgreSQL"
+  marks={[
+    {n: 1, region: 'database'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardDatabaseQuestion">Dove va archiviata la conoscenza di questo progetto?</span> — <span class="ci-ui" data-key="NewProjectDatabaseHint">Ogni progetto ottiene un proprio database. PostgreSQL usa la connessione configurata; nulla passa a un altro database senza la tua conferma.</span>
 
    | Opzione | Significato |
    |---|---|
@@ -258,10 +273,24 @@ In fondo al passaggio, <span class="ci-ui" data-key="FileTypesExclusions">Tipi d
    | <span class="ci-ui" data-key="StorageShared">Database condiviso</span> | Solo con `ContextIndex:Storage:AllowSharedStorage`: <span class="ci-ui" data-key="NewProjectSharedHint">Modalità di compatibilità: le tabelle condivise del database di gestione.</span> |
 
    L'opzione preselezionata è quella predefinita in [Connessioni ai database](../administration/database-connections).
-3. <span class="ci-ui" data-key="EmbeddingModelOverride">Modello di embedding per questo progetto</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">L'opzione Predefinito segue il profilo predefinito di sistema. Un altro modello si applica solo a questo progetto e può essere cambiato in seguito.</span> Le opzioni sono descritte in [Modelli ed
-   embedding](./models-and-embeddings).
+2. Il riepilogo mostra il database scelto.
 
-### Passaggio 4 · Riepilogo {#step-review}
+### Passaggio 5 · Modello di embedding {#step-embedding}
+
+<Screenshot
+  name="projects/wizard-embedding"
+  alt="Passaggio Modello di embedding: la domanda su quale modello di embedding usa il progetto, con il modello predefinito di sistema"
+  marks={[
+    {n: 1, region: 'embedding'},
+    {n: 2, region: 'choices'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="WizardEmbeddingQuestion">Quale modello di embedding deve usare questo progetto?</span> — <span class="ci-ui" data-key="ProjectEmbeddingCreateHint">L'opzione Predefinito segue il profilo predefinito di sistema. Un altro modello si applica solo a questo progetto e può essere cambiato in seguito.</span> Le opzioni sono descritte in [Modelli ed
+   embedding](./models-and-embeddings).
+2. Il riepilogo mostra il modello scelto.
+
+### Passaggio 6 · Riepilogo {#step-review}
 
 <Screenshot
   name="projects/wizard-review"
@@ -273,8 +302,8 @@ In fondo al passaggio, <span class="ci-ui" data-key="FileTypesExclusions">Tipi d
   ]}
 />
 
-1. Tutte le tue scelte: nome e id, descrizione, cartelle di codice e documentazione (nome · percorso), modalità di indicizzazione, modello di embedding e
-   database.
+1. Tutte le tue scelte: nome e id, descrizione, cartelle di codice e documentazione (nome · percorso), modalità di indicizzazione, database e
+   modello di embedding.
 2. Due note: <span class="ci-ui" data-key="NoDryRunHint">ContextIndex non analizza le cartelle prima del salvataggio: numero di file, file ignorati ed errori vengono riportati dalla prima esecuzione di indicizzazione.</span> e <span class="ci-ui" data-key="SourcesReadOnlyHint">Le sorgenti restano in sola lettura: ContextIndex non modifica né elimina mai i file in queste cartelle.</span>
 3. <span class="ci-ui" data-key="CreateOnly">Crea progetto</span> salva il progetto; <span class="ci-ui" data-key="CreateAndIndex">Crea e avvia indicizzazione</span> (disattivato in assenza di cartelle)
    mette anche in coda la prima esecuzione. Entrambi aprono la pagina del nuovo progetto e mostrano la conferma <span class="ci-ui" data-key="ProjectCreatedIndexing">Progetto creato. L'indicizzazione è stata messa in coda.</span>, <span class="ci-ui" data-key="ProjectCreatedWithFolders">Progetto creato con le sue cartelle sorgente.</span> o <span class="ci-ui" data-key="ProjectCreated">Progetto creato. Ora aggiungere le cartelle sorgente.</span>
