@@ -246,12 +246,14 @@ Entrambe le modalità terminano con l'avviso <span class="ci-ui" data-key="UpdRo
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. La pagina del rilascio con il nuovo pacchetto.
 2. I comandi: un backup, poi il nuovo pacchetto con il gestore di pacchetti, con un pulsante di copia.
+3. <span class="ci-ui" data-key="UpdDocsLink">Istruzioni per l'aggiornamento</span>: la sezione Pacchetti di installazione di [Aggiornamento](../installation/upgrading#installer-packages), in una nuova scheda.
 
 | Messaggio | Causa | Soluzione |
 |---|---|---|
@@ -363,18 +365,22 @@ Per questo la pagina mostra i comandi (scaricare il nuovo tag, ricreare il conta
 <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Non ricreare mai il container con un tag dell'immagine precedente dopo un aggiornamento: la versione precedente rifiuta un database
 aggiornato da quella più recente. Per tornare indietro, ripristinare innanzitutto il backup eseguito prima dell'aggiornamento.</span>
 
+Sopra i comandi compare <span class="ci-ui" data-key="UpdDocsHint">La documentazione contiene le istruzioni complete, con il backup e il modo per tornare indietro.</span> Il pulsante <span class="ci-ui" data-key="UpdDocsLink">Istruzioni per l'aggiornamento</span> apre [Aggiornamento: Docker](../installation/upgrading#docker) in una nuova scheda; per i pacchetti di installazione apre [Aggiornamento: Pacchetti di installazione](../installation/upgrading#installer-packages). Entrambi sono nascosti quando `ContextIndex:Documentation:BaseUrl` è vuoto.
+
 <Screenshot
   name="updates/container"
   alt="La sezione di aggiornamento in un container: i comandi di Compose e l'avviso contro il ritorno a una versione precedente"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. I comandi per Compose (sotto seguono Compose con PostgreSQL e docker run), ognuno con un pulsante per copiarlo.
 2. L'avviso di non ricreare mai il container con un tag dell'immagine precedente.
+3. <span class="ci-ui" data-key="UpdDocsLink">Istruzioni per l'aggiornamento</span>: la sezione Docker di [Aggiornamento](../installation/upgrading#docker), in una nuova scheda.
 
 ### Messaggi {#installation-messages}
 
