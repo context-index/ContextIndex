@@ -20,6 +20,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   *Stable* said it was up to date and sent no notification although a newer beta was published. It is now also offered newer
   prereleases until a newer final release is published; the updates page, the notifications (in-app, e-mail, Telegram, webhooks) and the
   installation from the application follow the same rule. Stored settings need no change.
+- **Indexing throughput on the Overview stayed empty:** the chart showed the last 24 indexing runs of any kind. With automatic indexing
+  every project adds a run every 30 minutes, mostly without a change, so the runs that had indexed changed files disappeared after a few
+  hours and an empty grid was left. The chart (also *Indexing activity* on the Operations dashboard) now shows the last 24 runs that
+  changed files, a small run next to a large one stays visible, and a run that ends right after the page was opened appears without a
+  reload. *Recent activity* no longer runs empty while many runs are queued.
 
 ### Security
 

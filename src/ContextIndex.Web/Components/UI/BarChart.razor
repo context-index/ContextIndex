@@ -29,15 +29,16 @@
                 {
                     var bar = Bars[i];
                     var x = i * Slot + Gap / 2;
-                    var top = Y(bar.Value);
-                    var stackTop = Y(bar.Value + bar.Secondary);
+                    // A value above zero is always visible, also next to a bar a thousand times higher.
+                    var top = bar.Value > 0 ? Math.Min(Y(bar.Value), Height - MinBarHeight) : Y(bar.Value);
+                    var stackHeight = Math.Max(1.5, Y(bar.Value) - Y(bar.Value + bar.Secondary) - 1);
                     <g>
                         <title>@($"{bar.Label}: {Format(bar.Value)}{(bar.Secondary > 0 ? $" · {SecondaryLabel} {Format(bar.Secondary)}" : "")}{(string.IsNullOrEmpty(bar.Detail) ? "" : " · " + bar.Detail)}")</title>
                         <rect x="@N(x)" y="@N(top)" width="@N(BarWidth)" height="@N(Math.Max(0, Height - top))" rx="2"
                               class="@(bar.Highlight ? "ci-barchart-bar-hl" : "ci-barchart-bar")" />
                         @if (bar.Secondary > 0)
                         {
-                            <rect x="@N(x)" y="@N(stackTop)" width="@N(BarWidth)" height="@N(Math.Max(1.5, top - stackTop - 1))" rx="1.5" class="ci-barchart-bar-secondary" />
+                            <rect x="@N(x)" y="@N(top - 1 - stackHeight)" width="@N(BarWidth)" height="@N(stackHeight)" rx="1.5" class="ci-barchart-bar-secondary" />
                         }
                     </g>
                 }
@@ -67,6 +68,7 @@
 
 @code {
     private const double Width = 600;
+    private const double MinBarHeight = 2;
 
     [Parameter, EditorRequired] public IReadOnlyList<ChartBar> Bars { get; set; } = [];
     /// <summary>Name of the chart (caption of the data table).</summary>

@@ -70,10 +70,11 @@ Large numbers are shortened (`12.4k`). What *verified* and *inferred* mean is ex
 
 ## Indexing throughput {#indexing-throughput}
 
-A bar per indexing run of the last 24 runs of all your projects (<span class="ci-ui">Files changed per run · last … runs · all
-projects you can read</span>): the green part counts the files added, changed, deleted or renamed (<span
+A bar per indexing run, for the last 24 runs of all your projects that changed files (<span class="ci-ui">Files changed per run · last … runs with
+changes · all projects you can read</span>): the green part counts the files added, changed, deleted or renamed (<span
 class="ci-ui" data-key="FilesChangedShort">Changed</span>), the red part the files that failed (<span class="ci-ui" data-key="AccelerationState_failed">Failed</span>). A running run is highlighted.
-Hover a bar for the project, the time and the numbers. Queued runs are not shown.
+Hover a bar for the project, the time and the numbers. Queued runs and runs
+that found nothing to change (most scheduled runs) are not shown; [Indexing Jobs](./indexing-jobs) lists every run.
 
 ## System health {#system-health}
 
