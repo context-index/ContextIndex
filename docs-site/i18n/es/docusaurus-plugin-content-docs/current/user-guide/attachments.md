@@ -39,8 +39,10 @@ puede detener el servidor: el archivo aparece como <span class="ci-ui" data-key=
 el problema (por ejemplo, un árbol de páginas o dibujos anidados a más profundidad de la que sigue el lector) y se lee el archivo siguiente.
 Los archivos adjuntados en el chat siempre se leen así.
 
-El proceso aparte cuesta tiempo: iniciarlo ocupa la mayor parte del tiempo de un archivo pequeño, por lo que una carpeta con muchos archivos
-PDF pequeños se indexa varias veces más despacio que con el lector anterior dentro del proceso del servidor. En comparación con ese lector:
+Las carpetas indexadas comparten estos procesos: un proceso lee hasta 100 archivos uno tras otro y termina después de ellos, a más tardar a
+los 5 minutos, por lo que en nuestras mediciones una carpeta con muchos archivos PDF pequeños se indexa al menos tan rápido como con el
+lector anterior dentro del proceso del servidor. Un archivo adjuntado en el chat siempre recibe un proceso nuevo propio, que no lee ningún
+otro archivo. En comparación con ese lector:
 
 - Un archivo PDF con más de 10000 páginas o 8 millones de caracteres de texto no se indexa (el lector anterior indexaba su primera parte).
 - Las páginas sin texto (páginas escaneadas) no son una parte propia; el número de páginas del adjunto es el de su última página con texto.

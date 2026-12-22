@@ -41,9 +41,10 @@ fermare il server: il file viene elencato come <span class="ci-ui" data-key="Fil
 problema (ad esempio un albero di pagine o disegni annidati più in profondità di quanto il lettore li segua) e viene letto il file
 successivo. I file allegati nella chat vengono sempre letti in questo modo.
 
-Il processo separato costa tempo: avviarlo richiede la maggior parte del tempo di un file piccolo, quindi una cartella con molti piccoli file
-PDF viene indicizzata parecchie volte più lentamente che con il lettore precedente all'interno del processo del server. Rispetto a quel
-lettore:
+Le cartelle indicizzate condividono questi processi: un processo legge fino a 100 file uno dopo l'altro e poi termina, al più tardi dopo 5
+minuti, quindi nelle nostre misurazioni una cartella con molti piccoli file PDF viene indicizzata almeno con la stessa velocità del lettore
+precedente all'interno del processo del server. Un file allegato nella chat riceve sempre un nuovo processo proprio, che non legge nessun
+altro file. Rispetto a quel lettore:
 
 - Un file PDF con più di 10.000 pagine o 8 milioni di caratteri di testo non viene indicizzato (il lettore precedente ne indicizzava la prima
   parte).

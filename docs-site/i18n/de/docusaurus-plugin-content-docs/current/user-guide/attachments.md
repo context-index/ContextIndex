@@ -39,8 +39,10 @@ deshalb nicht anhalten: Die Datei wird als <span class="ci-ui" data-key="FileLim
 Problem aufgeführt (zum Beispiel ein Seitenbaum oder Zeichnungen, die tiefer verschachtelt sind, als der Leser ihnen folgt), und die nächste
 Datei wird gelesen. Im Chat angehängte Dateien werden immer so gelesen.
 
-Der eigene Prozess kostet Zeit: Sein Start braucht den grössten Teil der Zeit einer kleinen Datei, deshalb wird ein Ordner mit vielen kleinen
-PDF-Dateien um ein Mehrfaches langsamer indexiert als mit dem vorherigen Leser im Serverprozess. Im Vergleich zu diesem Leser:
+Indexierte Ordner teilen sich diese Prozesse: Ein Prozess liest bis zu 100 Dateien nacheinander und endet danach, spätestens nach 5 Minuten,
+deshalb wird ein Ordner mit vielen kleinen PDF-Dateien in unseren Messungen mindestens so schnell indexiert wie mit dem vorherigen Leser im
+Serverprozess. Eine im Chat angehängte Datei bekommt immer einen neuen eigenen Prozess, der keine andere Datei liest. Im Vergleich zu diesem
+Leser:
 
 - Eine PDF-Datei mit mehr als 10000 Seiten oder 8 Millionen Zeichen Text wird nicht indexiert (der vorherige Leser indexierte ihren ersten
   Teil).

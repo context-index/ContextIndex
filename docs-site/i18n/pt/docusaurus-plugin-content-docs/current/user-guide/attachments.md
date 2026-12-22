@@ -39,8 +39,10 @@ malicioso não consegue parar o servidor: o ficheiro é listado como <span class
 com o limite ou o problema (por exemplo, uma árvore de páginas ou desenhos aninhados a uma profundidade maior do que a que o leitor segue) e é
 lido o ficheiro seguinte. Os ficheiros anexados no chat são sempre lidos desta forma.
 
-O processo separado custa tempo: iniciá-lo ocupa a maior parte do tempo de um ficheiro pequeno, pelo que uma pasta com muitos ficheiros PDF
-pequenos é indexada várias vezes mais devagar do que com o leitor anterior dentro do processo do servidor. Em comparação com esse leitor:
+As pastas indexadas partilham estes processos: um processo lê até 100 ficheiros, um após o outro, e termina depois deles, o mais tardar ao
+fim de 5 minutos, pelo que, nas nossas medições, uma pasta com muitos ficheiros PDF pequenos é indexada pelo menos tão depressa como com o
+leitor anterior dentro do processo do servidor. Um ficheiro anexado no chat recebe sempre um processo novo próprio, que não lê nenhum outro
+ficheiro. Em comparação com esse leitor:
 
 - Um ficheiro PDF com mais de 10000 páginas ou 8 milhões de caracteres de texto não é indexado (o leitor anterior indexava a sua primeira
   parte).
