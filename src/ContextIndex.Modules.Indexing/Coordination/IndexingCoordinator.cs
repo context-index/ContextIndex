@@ -100,6 +100,13 @@ public sealed class IndexingCoordinator(
     private readonly SemaphoreSlim enqueueGate = new(1, 1);
     private readonly IndexingLaneSlots laneSlots = new();
     private volatile bool watchersDirty = true;
+    /// <summary>Per project: files the last finished run left as they are (<see cref="IndexingPipeline.LeftOut"/>), so they do not count as changes.</summary>
+    private readonly ConcurrentDictionary<string, IReadOnlySet<string>> leftOut = new(StringComparer.Ordinal);
+    /// <summary>Checks for changes in progress, the projects whose check has not begun to look yet, and how many checks may look at once.</summary>
+    private readonly ConcurrentDictionary<Task, byte> changeChecks = new();
+    private readonly ConcurrentDictionary<string, byte> waitingChecks = new(StringComparer.Ordinal);
+    private readonly SemaphoreSlim changeCheckSlots = new(Math.Max(1, options.MaxConcurrentRuns));
+    private CancellationToken stopping;
 
     public IReadOnlyCollection<Guid> RunningRuns => running.Keys.ToList();
 
@@ -267,6 +274,7 @@ public sealed class IndexingCoordinator(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        stopping = stoppingToken;
         await RecoverAsync(stoppingToken);
         var workers = Enumerable.Range(0, Math.Max(1, options.MaxConcurrentRuns)).Select(_ => WorkerAsync(stoppingToken)).ToList();
         if (options.EnableBackgroundScheduling) workers.Add(SchedulerAsync(stoppingToken));
@@ -281,6 +289,7 @@ public sealed class IndexingCoordinator(
         finally
         {
             DisposeWatchers();
+            await Task.WhenAll(changeChecks.Keys);
         }
     }
 
@@ -531,7 +540,9 @@ public sealed class IndexingCoordinator(
                 if (!claimed) return;
                 startFailures.TryRemove(runId, out _);
                 await PublishAsync(scope, new IndexRunStarted(run), stoppingToken);
-                await scope.ServiceProvider.GetRequiredService<IndexingPipeline>().ExecuteAsync(run, cts.Token);
+                var pipeline = scope.ServiceProvider.GetRequiredService<IndexingPipeline>();
+                await pipeline.ExecuteAsync(run, cts.Token);
+                leftOut[run.ProjectId] = pipeline.LeftOut;
                 if (run.Status is IndexRunStatus.Running or IndexRunStatus.Queued) throw new InvalidOperationException("The indexing pipeline ended without a final state.");
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -632,7 +643,7 @@ public sealed class IndexingCoordinator(
         foreach (var project in projects.Where(p => EffectiveMode(p, settings) == IndexingMode.Watch))
         {
             var list = new List<FileSystemWatcher>();
-            foreach (var folder in project.Folders.Where(f => f.Enabled && f.GitMode is GitMode.Auto or GitMode.WorkingTree or GitMode.None && Directory.Exists(f.Path)))
+            foreach (var folder in project.Folders.Where(f => WatchedPaths.Watches(f) && Directory.Exists(f.Path)))
             {
                 var filter = FileFilter.Create(folder, settings);
                 if (options.PollForChanges?.Invoke(folder.Path) == true)
@@ -646,21 +657,19 @@ public sealed class IndexingCoordinator(
                     var projectId = project.Id;
                     var folderName = folder.Name;
                     var root = folder.Path;
-                    void OnChange(string fullPath)
+                    void OnChange(string fullPath, WatcherChangeTypes change)
                     {
-                        var relative = Path.GetRelativePath(root, fullPath).Replace('\\', '/');
-                        if (relative.StartsWith(".git/", StringComparison.Ordinal) || relative == ".git") return;
-                        if (!filter.IsIncluded(relative) && Path.HasExtension(relative)) return;
+                        if (!WatchedPaths.MayChangeIndex(root, fullPath, change, filter)) return;
                         ScheduleDebounced(projectId, TimeSpan.FromSeconds(Math.Max(1, settings.WatchDebounceSeconds)));
                     }
-                    watcher.Changed += (_, e) => OnChange(e.FullPath);
-                    watcher.Created += (_, e) => OnChange(e.FullPath);
-                    watcher.Deleted += (_, e) => OnChange(e.FullPath);
-                    watcher.Renamed += (_, e) => { OnChange(e.OldFullPath); OnChange(e.FullPath); };
+                    watcher.Changed += (_, e) => OnChange(e.FullPath, WatcherChangeTypes.Changed);
+                    watcher.Created += (_, e) => OnChange(e.FullPath, WatcherChangeTypes.Created);
+                    watcher.Deleted += (_, e) => OnChange(e.FullPath, WatcherChangeTypes.Deleted);
+                    watcher.Renamed += (_, e) => { OnChange(e.OldFullPath, WatcherChangeTypes.Deleted); OnChange(e.FullPath, WatcherChangeTypes.Created); };
                     watcher.Error += (_, e) =>
                     {
                         var error = e.GetException();
-                        logger.LogWarning(error, "File watcher error for {Project}; scheduling a full scan", projectId);
+                        logger.LogWarning(error, "File watcher error for {Project}; checking the whole folder", projectId);
                         ScheduleDebounced(projectId, TimeSpan.FromSeconds(5));
                         // A buffer overflow only loses events (the scan catches up); any other error stops the watcher: report it and set
                         // the watchers up again at the next scheduler cycle.
@@ -772,12 +781,83 @@ public sealed class IndexingCoordinator(
     private void FireDebounced(string projectId)
     {
         if (debounce.TryRemove(projectId, out var timer)) timer.Dispose();
-        ContextIndex.Core.Diagnostics.ProductMetrics.WatchEvent(projectId);
-        _ = Task.Run(async () =>
+        // A check that has not begun to look finds this change too.
+        if (!waitingChecks.TryAdd(projectId, 0)) return;
+        var check = Task.Run(() => QueueIfChangedAsync(projectId, stopping));
+        changeChecks[check] = 0;
+        _ = check.ContinueWith(done => changeChecks.TryRemove(done, out _), TaskScheduler.Default);
+    }
+
+    /// <summary>
+    /// Queues a run when the project's watched folders differ from its index. Notifications say that something happened, not that a run would
+    /// change anything (a file written with the same content, a file <c>.gitignore</c> excludes, a buffer overflow); a run without a change
+    /// would still show as indexing and leave a run record, audit entries and a usage count. Never throws.
+    /// </summary>
+    private async Task QueueIfChangedAsync(string projectId, CancellationToken cancellationToken)
+    {
+        try
         {
-            try { await EnqueueAsync(projectId, IndexTrigger.Watch, false, "watcher"); }
-            catch (Exception ex) { logger.LogWarning(ex, "Could not queue watch-triggered indexing for {Project}", projectId); }
-        });
+            do
+            {
+                // What changed during a run is compared with what the run stored.
+                await RunEndedAsync(projectId, cancellationToken);
+                await changeCheckSlots.WaitAsync(cancellationToken);
+                try
+                {
+                    waitingChecks.TryRemove(projectId, out _);
+                    if (!await HasChangesAsync(projectId, cancellationToken))
+                    {
+                        logger.LogDebug("Nothing to index in {Project}: the watched files are the indexed ones", projectId);
+                        return;
+                    }
+                }
+                finally
+                {
+                    changeCheckSlots.Release();
+                }
+            }
+            while (IsRunning(projectId)); // It started while the files were compared: compare again when it has ended.
+            ContextIndex.Core.Diagnostics.ProductMetrics.WatchEvent(projectId);
+            await EnqueueAsync(projectId, IndexTrigger.Watch, false, "watcher", cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Could not queue watch-triggered indexing for {Project}", projectId);
+        }
+    }
+
+    private async Task RunEndedAsync(string projectId, CancellationToken cancellationToken)
+    {
+        while (runningProjects.TryGetValue(projectId, out var runId))
+        {
+            if (completions.TryGetValue(runId, out var done)) await done.Task.WaitAsync(cancellationToken);
+            else await Task.Delay(TimeSpan.FromMilliseconds(100), cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Whether a run has something to do: the last one did not finish its work (or there is none), or the files differ from the index. A check
+    /// that fails counts as a change: the run then reports the problem.
+    /// </summary>
+    private async Task<bool> HasChangesAsync(string projectId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var last = await scope.ServiceProvider.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking().Where(r => r.ProjectId == projectId)
+                .OrderByDescending(r => r.QueuedAt).Select(r => (IndexRunStatus?)r.Status).FirstOrDefaultAsync(cancellationToken);
+            if (last is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors)) return true;
+            return await scope.ServiceProvider.GetRequiredService<IndexingPipeline>()
+                .HasChangesAsync(projectId, leftOut.GetValueOrDefault(projectId) ?? new HashSet<string>(), cancellationToken);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "The watched folders of {Project} could not be compared with its index; indexing it", projectId);
+            return true;
+        }
     }
 
     private void DisposeWatchers()
@@ -793,6 +873,7 @@ public sealed class IndexingCoordinator(
     public async Task HandleAsync(ProjectChanged domainEvent, CancellationToken cancellationToken)
     {
         watchersDirty = true;
+        leftOut.TryRemove(domainEvent.ProjectId, out _);
         if (domainEvent.Change == "deleted")
         {
             if (runningProjects.TryGetValue(domainEvent.ProjectId, out var runId)) await CancelAsync(runId, cancellationToken);
@@ -831,6 +912,8 @@ public sealed class IndexingCoordinator(
     public Task HandleAsync(SettingsChanged domainEvent, CancellationToken cancellationToken)
     {
         watchersDirty = true;
+        // Other limits or exclusions: files that were left out may be indexed now.
+        leftOut.Clear();
         return Task.CompletedTask;
     }
 
@@ -853,6 +936,7 @@ public sealed class IndexingCoordinator(
         foreach (var timer in debounce.Values) timer.Dispose();
         foreach (var cts in running.Values) cts.Dispose();
         enqueueGate.Dispose();
+        changeCheckSlots.Dispose();
         base.Dispose();
     }
 }

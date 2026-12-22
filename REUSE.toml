@@ -19,6 +19,13 @@ precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
 SPDX-License-Identifier = "LicenseRef-CISAL-1.1"
 
+# The notice of ContextIndex Engine (its licence, section 6.3), delivered with the programs that contain the engine's packages.
+[[annotations]]
+path = ["src/ContextIndex.Analyzers/licenses/ContextIndex-Engine-NOTICE.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Husam Ebish"
+SPDX-License-Identifier = "LicenseRef-ContextIndex-Engine-1.0"
+
 [[annotations]]
 path = ["src/ContextIndex.Web/wwwroot/lib/cytoscape/**"]
 precedence = "override"

@@ -327,7 +327,7 @@
   <data name="Item" xml:space="preserve"><value>Öğe</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Yerel örnek</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Merkezi · ekip örneği</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Çalışma başına değişen dosyalar · son {0, plural, one {# çalışma} other {# çalışma}} · okuyabildiğiniz tüm projeler</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Çalışma başına değişen dosyalar · değişiklik içeren son {0, plural, one {# çalışma} other {# çalışma}} · okuyabildiğiniz tüm projeler</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Dizinleme işlem hızı</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Dizinleme ilerlemesi: {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>Devam ediyor</value></data>
@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Komutlar (üretim Compose dosyaları)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Önceki sürüme geri dönmek veritabanı taşımalarını geri almaz: yükseltmeden önce alınan yedeği geri yükleyin (bkz. docs/UPGRADING.md). Kalıcı veriler bir yükseltme ile asla silinmez.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Web işleminin Docker soketine erişimi yok; kapsayıcıyı bir yönetici yeniden oluşturur.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>Yedekleme ve geri dönüş yolu dahil tüm talimatlar dokümantasyonda yer alır.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Yükseltme talimatları</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex, kapsayıcı içinde güncelleme kurmaz: görüntü salt okunurdur ve bir kapsayıcıda değiştirilen program dosyaları kapsayıcı yeniden oluşturulduğunda kaybolur; böylece eski görüntü fark edilmeden yeniden çalışır. Bunun yerine görüntü etiketini değiştirin.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Bir yükseltmeden sonra kapsayıcıyı asla daha eski bir görüntü etiketiyle yeniden oluşturmayın: eski sürüm, yeni sürümün yükselttiği bir veritabanını reddeder. Geri dönmek için ilk olarak yükseltmeden önce alınan yedeği geri yükleyin.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>PostgreSQL ile Docker Compose</value></data>
@@ -6988,6 +6990,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel dosyaları (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Görseller (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF dosyaları</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>PDF dosyalarını ayrı bir işlemde oku</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Açık (varsayılan): her PDF dosyası, ContextIndex Engine'in PDF okuyucusu tarafından bellek, süre ve sayfa sınırları olan kendi işleminde okunur; böylece hasarlı veya kötü amaçlı bir dosya ContextIndex'i durduramaz. Kapalı: ContextIndex içindeki önceki okuyucu; bu korumaya sahip değildir ve bu sürümde kullanılabilir. Sohbete eklenen dosyalar her zaman ayrı bir işlemde okunur. Bir değişiklik dizine eklenmiş tüm PDF dosyalarını yeniden okur.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint dosyaları (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Word dosyaları (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Excel çalışma kitabı</value></data>

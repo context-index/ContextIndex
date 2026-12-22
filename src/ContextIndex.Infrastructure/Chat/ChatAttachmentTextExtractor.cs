@@ -36,6 +36,8 @@ public sealed class ChatAttachmentTextExtractor(AnalyzerRegistry analyzers) : IC
         var context = new AnalysisContext { ProjectId = "chat", SourceName = "chat", SourceKind = file.SourceKind, DocumentKey = "document:" + file.RelativePath };
         // Fresh circuit breakers: a broken upload never counts against the analyzers of an indexing run or of the next upload.
         using var breakers = analyzers.BeginRun();
+        // An upload is an input of lower trust: its PDF file is always read by the engine's reader in a helper process, whatever the setting.
+        using var untrusted = PdfReaderSelection.UntrustedInput();
         if (analyzers.BinaryAnalyzerFor(file.Descriptor) is not { } analyzer) return null;
         var (primary, _, _) = await analyzers.AnalyzeBinaryAsync(analyzer, context, file, Limits, cancellationToken);
         if (primary is null || primary.Skipped) return null;

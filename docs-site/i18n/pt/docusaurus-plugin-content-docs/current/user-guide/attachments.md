@@ -31,6 +31,29 @@ O texto árabe, hebraico, persa e urdu dos ficheiros PDF é indexado pela ordem 
 desenhada, da esquerda para a direita; o ContextIndex repõe a ordem e converte as formas de apresentação árabes em letras normais, para que uma
 pesquisa encontre as suas palavras.
 
+## Como são lidos os ficheiros PDF {#pdf-reader}
+
+O ContextIndex lê cada ficheiro PDF com o leitor de PDF do ContextIndex Engine, num processo próprio de curta duração com limites de memória
+(1 GB), tempo (o limite de tempo por ficheiro), páginas (10000) e texto (8 milhões de caracteres). Por isso, um ficheiro danificado ou
+malicioso não consegue parar o servidor: o ficheiro é listado como <span class="ci-ui" data-key="FileLimitReason_unreadable">Ilegível</span>
+com o limite ou o problema (por exemplo, uma árvore de páginas ou desenhos aninhados a uma profundidade maior do que a que o leitor segue) e é
+lido o ficheiro seguinte. Os ficheiros anexados no chat são sempre lidos desta forma.
+
+As pastas indexadas partilham estes processos: um processo lê até 100 ficheiros, um após o outro, e termina depois deles, o mais tardar ao
+fim de 5 minutos, pelo que, nas nossas medições, uma pasta com muitos ficheiros PDF pequenos é indexada pelo menos tão depressa como com o
+leitor anterior dentro do processo do servidor. Um ficheiro anexado no chat recebe sempre um processo novo próprio, que não lê nenhum outro
+ficheiro. Em comparação com esse leitor:
+
+- Um ficheiro PDF com mais de 10000 páginas ou 8 milhões de caracteres de texto não é indexado (o leitor anterior indexava a sua primeira
+  parte).
+- As páginas sem texto (páginas digitalizadas) não são uma parte própria; o número de páginas do anexo é o da sua última página com texto.
+  O autor, o assunto e a versão PDF do ficheiro não são registados.
+- Um ficheiro com uma página danificada é ignorado como ilegível (o leitor anterior omitia apenas essa página).
+
+Desativar <span class="ci-ui" data-key="AttachmentPdfEngineReader">Ler os ficheiros PDF num processo separado</span> repõe o leitor anterior
+para as pastas indexadas, sem esta proteção; mantém-se nesta versão e depois é removido. Uma alteração volta a ler uma vez todos os ficheiros
+PDF indexados.
+
 ## O que é indexado {#what-is-indexed}
 
 | Tipo | Ficheiros | Indexado | Âncora de uma passagem | Tamanho máximo predefinido |
@@ -129,6 +152,7 @@ Administração → Definições → <span class="ci-ui" data-key="Attachments">
 | <span class="ci-ui" data-key="AttachmentsEnabled">Indexar anexos</span> | ativado | desativar remove os anexos indexados na próxima execução |
 | Ficheiros PDF, Word, PowerPoint, Excel, imagens: ativado/desativado e <span class="ci-ui" data-key="AttachmentMaxSize">Tamanho máximo</span> | ativado; 100, 50, 200, 50, 25 MB | De 1 MB a 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Também em pastas de código</span> | desativado | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Ler os ficheiros PDF num processo separado</span> | ativado | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Limite de tempo por ficheiro</span> | 120 s | De 10 a 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validade das ligações de transferência</span> | 10 min | De 1 a 60 min |
 
