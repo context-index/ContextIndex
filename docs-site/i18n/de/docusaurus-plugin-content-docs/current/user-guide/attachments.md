@@ -33,23 +33,24 @@ Buchstaben um, damit eine Suche ihre Wörter findet.
 
 ## Wie PDF-Dateien gelesen werden {#pdf-reader}
 
-Standardmässig liest ContextIndex PDF-Dateien in seinem eigenen Prozess.
-<span class="ci-ui" data-key="AttachmentPdfEngineReader">PDF-Dateien in einem eigenen Prozess lesen</span> liest stattdessen jede PDF-Datei mit
-dem PDF-Leser von ContextIndex Engine, in einem eigenen, kurzlebigen Prozess mit Grenzen für Speicher (1 GB), Zeit (das Zeitlimit pro Datei),
-Seiten (10000) und Text (8 Millionen Zeichen). Eine beschädigte oder bösartige Datei kann den Server dann nicht anhalten: Die Datei wird als
-<span class="ci-ui" data-key="FileLimitReason_unreadable">Unlesbar</span> mit der Grenze oder dem Problem aufgeführt (zum Beispiel ein
-Seitenbaum oder Zeichnungen, die tiefer verschachtelt sind, als der Leser ihnen folgt), und die nächste Datei wird gelesen. Höchstens zwei
-PDF-Dateien werden gleichzeitig gelesen.
+ContextIndex liest jede PDF-Datei mit dem PDF-Leser von ContextIndex Engine, in einem eigenen, kurzlebigen Prozess mit Grenzen für Speicher
+(1 GB), Zeit (das Zeitlimit pro Datei), Seiten (10000) und Text (8 Millionen Zeichen). Eine beschädigte oder bösartige Datei kann den Server
+deshalb nicht anhalten: Die Datei wird als <span class="ci-ui" data-key="FileLimitReason_unreadable">Unlesbar</span> mit der Grenze oder dem
+Problem aufgeführt (zum Beispiel ein Seitenbaum oder Zeichnungen, die tiefer verschachtelt sind, als der Leser ihnen folgt), und die nächste
+Datei wird gelesen. Im Chat angehängte Dateien werden immer so gelesen.
 
-Der eigene Prozess kostet Zeit: Bei einem Ordner mit 200 kleinen PDF-Dateien dauerte das Indexieren etwa 16-mal so lange wie mit dem Leser im
-Prozess. Schalte ihn dort ein, wo PDF-Dateien aus Quellen kommen, denen du nicht vertraust. Eine Änderung liest alle indexierten PDF-Dateien
-einmal neu ein. Mit dem eigenen Prozess gilt:
+Der eigene Prozess kostet Zeit: Sein Start braucht den grössten Teil der Zeit einer kleinen Datei, deshalb wird ein Ordner mit vielen kleinen
+PDF-Dateien um ein Mehrfaches langsamer indexiert als mit dem vorherigen Leser im Serverprozess. Im Vergleich zu diesem Leser:
 
-- Eine PDF-Datei mit mehr als 10000 Seiten oder 8 Millionen Zeichen Text wird nicht indexiert (der Leser im Prozess indexiert ihren ersten
+- Eine PDF-Datei mit mehr als 10000 Seiten oder 8 Millionen Zeichen Text wird nicht indexiert (der vorherige Leser indexierte ihren ersten
   Teil).
 - Seiten ohne Text (gescannte Seiten) sind kein eigener Teil; die Seitenzahl des Anhangs ist die seiner letzten Seite mit Text. Autor, Thema
   und PDF-Version der Datei werden nicht erfasst.
-- Eine Datei mit einer beschädigten Seite wird als unlesbar übersprungen (der Leser im Prozess lässt nur diese Seite aus).
+- Eine Datei mit einer beschädigten Seite wird als unlesbar übersprungen (der vorherige Leser liess nur diese Seite aus).
+
+Schaltest du <span class="ci-ui" data-key="AttachmentPdfEngineReader">PDF-Dateien in einem eigenen Prozess lesen</span> aus, liest der
+vorherige Leser die indexierten Ordner wieder, ohne diesen Schutz; er bleibt in diesem Release erhalten und wird danach entfernt. Eine
+Änderung liest alle indexierten PDF-Dateien einmal neu ein.
 
 ## Was indiziert wird {#what-is-indexed}
 
@@ -146,7 +147,7 @@ Administration → Einstellungen → <span class="ci-ui" data-key="Attachments">
 | <span class="ci-ui" data-key="AttachmentsEnabled">Anhänge indizieren</span> | ein | aus entfernt die indizierten Anhänge im nächsten Lauf |
 | PDF-, Word-, PowerPoint-, Excel-Dateien, Bilder: ein/aus und <span class="ci-ui" data-key="AttachmentMaxSize">Maximale Grösse</span> | ein; 100, 50, 200, 50, 25 MB | 1 MB bis 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Auch in Codeordnern</span> | aus | |
-| <span class="ci-ui" data-key="AttachmentPdfEngineReader">PDF-Dateien in einem eigenen Prozess lesen</span> | aus | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">PDF-Dateien in einem eigenen Prozess lesen</span> | ein | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Zeitlimit pro Datei</span> | 120 s | 10 bis 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Download-Links gültig für</span> | 10 min | 1 bis 60 min |
 

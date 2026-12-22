@@ -19,7 +19,7 @@ namespace ContextIndex.Analyzers;
 /// <summary>Catalog of the built-in analyzers. Hosts register these instances like plugins.</summary>
 public static class BuiltInAnalyzers
 {
-    /// <param name="pdfReader">Which reader the PDF analyzer uses (<see cref="Attachments.EnginePdfAnalyzer"/>; null: the in-process reader).</param>
+    /// <param name="pdfReader">Which reader the PDF analyzer uses (<see cref="Attachments.EnginePdfAnalyzer"/>; null: a selection of its own, the engine's reader).</param>
     public static IReadOnlyList<IContentAnalyzer> ContentAnalyzers(Core.Indexing.PdfReaderSelection? pdfReader = null) =>
     [
         new MarkdownAnalyzer(),

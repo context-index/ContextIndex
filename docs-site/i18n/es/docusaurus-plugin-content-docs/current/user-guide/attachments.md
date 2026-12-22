@@ -33,23 +33,23 @@ encuentre sus palabras.
 
 ## Cómo se leen los archivos PDF {#pdf-reader}
 
-De forma predeterminada, ContextIndex lee los archivos PDF dentro de su propio proceso.
-<span class="ci-ui" data-key="AttachmentPdfEngineReader">Leer los archivos PDF en un proceso aparte</span> lee en cambio cada archivo PDF con
-el lector de PDF de ContextIndex Engine, en un proceso propio de corta duración con límites de memoria (1 GB), tiempo (el límite de tiempo por
-archivo), páginas (10000) y texto (8 millones de caracteres). Así, un archivo dañado o malicioso no puede detener el servidor: el archivo
-aparece como <span class="ci-ui" data-key="FileLimitReason_unreadable">Ilegible</span> con el límite o el problema (por ejemplo, un árbol de
-páginas o dibujos anidados a más profundidad de la que sigue el lector) y se lee el archivo siguiente. Como máximo se leen dos archivos PDF a
-la vez.
+ContextIndex lee cada archivo PDF con el lector de PDF de ContextIndex Engine, en un proceso propio de corta duración con límites de memoria
+(1 GB), tiempo (el límite de tiempo por archivo), páginas (10000) y texto (8 millones de caracteres). Por eso un archivo dañado o malicioso no
+puede detener el servidor: el archivo aparece como <span class="ci-ui" data-key="FileLimitReason_unreadable">Ilegible</span> con el límite o
+el problema (por ejemplo, un árbol de páginas o dibujos anidados a más profundidad de la que sigue el lector) y se lee el archivo siguiente.
+Los archivos adjuntados en el chat siempre se leen así.
 
-El proceso aparte cuesta tiempo: en una carpeta de 200 archivos PDF pequeños, la indexación tardó unas 16 veces más que con el lector dentro
-del proceso. Actívelo donde los archivos PDF provengan de fuentes en las que no confíe. Un cambio vuelve a leer una vez todos los archivos PDF
-indexados. Con el proceso aparte:
+El proceso aparte cuesta tiempo: iniciarlo ocupa la mayor parte del tiempo de un archivo pequeño, por lo que una carpeta con muchos archivos
+PDF pequeños se indexa varias veces más despacio que con el lector anterior dentro del proceso del servidor. En comparación con ese lector:
 
-- Un archivo PDF con más de 10000 páginas o 8 millones de caracteres de texto no se indexa (el lector dentro del proceso indexa su primera
-  parte).
+- Un archivo PDF con más de 10000 páginas o 8 millones de caracteres de texto no se indexa (el lector anterior indexaba su primera parte).
 - Las páginas sin texto (páginas escaneadas) no son una parte propia; el número de páginas del adjunto es el de su última página con texto.
   No se registran el autor, el asunto ni la versión PDF del archivo.
-- Un archivo con una página dañada se omite como ilegible (el lector dentro del proceso solo omite esa página).
+- Un archivo con una página dañada se omite como ilegible (el lector anterior solo omitía esa página).
+
+Desactivar <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leer los archivos PDF en un proceso aparte</span> devuelve el lector
+anterior para las carpetas indexadas, sin esta protección; se mantiene en esta versión y después se elimina. Un cambio vuelve a leer una vez
+todos los archivos PDF indexados.
 
 ## Qué se indexa {#what-is-indexed}
 
@@ -149,7 +149,7 @@ Administración → Configuración → <span class="ci-ui" data-key="Attachments
 | <span class="ci-ui" data-key="AttachmentsEnabled">Indexar adjuntos</span> | activado | desactivarlo elimina los adjuntos indexados en la siguiente ejecución |
 | Archivos PDF, Word, PowerPoint, Excel, imágenes: activado/desactivado y <span class="ci-ui" data-key="AttachmentMaxSize">Tamaño máximo</span> | activado; 100, 50, 200, 50, 25 MB | de 1 MB a 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">También en carpetas de código</span> | desactivado | |
-| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leer los archivos PDF en un proceso aparte</span> | desactivado | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leer los archivos PDF en un proceso aparte</span> | activado | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Tiempo límite por archivo</span> | 120 s | de 10 a 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validez de los enlaces de descarga</span> | 10 min | de 1 a 60 min |
 
