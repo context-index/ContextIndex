@@ -33,6 +33,29 @@ Il testo arabo, ebraico, persiano e urdu dei file PDF viene indicizzato nell'ord
 come viene disegnata, da sinistra a destra; ContextIndex ripristina l'ordine e converte le forme di presentazione arabe in lettere normali, in modo
 che una ricerca ne trovi le parole.
 
+## Come vengono letti i file PDF {#pdf-reader}
+
+ContextIndex legge ogni file PDF con il lettore PDF di ContextIndex Engine, in un proprio processo di breve durata con limiti di memoria
+(1 GB), tempo (il limite di tempo per file), pagine (10.000) e testo (8 milioni di caratteri). Un file danneggiato o malevolo non può quindi
+fermare il server: il file viene elencato come <span class="ci-ui" data-key="FileLimitReason_unreadable">Illeggibile</span> con il limite o il
+problema (ad esempio un albero di pagine o disegni annidati più in profondità di quanto il lettore li segua) e viene letto il file
+successivo. I file allegati nella chat vengono sempre letti in questo modo.
+
+Le cartelle indicizzate condividono questi processi: un processo legge fino a 100 file uno dopo l'altro e poi termina, al più tardi dopo 5
+minuti, quindi nelle nostre misurazioni una cartella con molti piccoli file PDF viene indicizzata almeno con la stessa velocità del lettore
+precedente all'interno del processo del server. Un file allegato nella chat riceve sempre un nuovo processo proprio, che non legge nessun
+altro file. Rispetto a quel lettore:
+
+- Un file PDF con più di 10.000 pagine o 8 milioni di caratteri di testo non viene indicizzato (il lettore precedente ne indicizzava la prima
+  parte).
+- Le pagine senza testo (pagine scansionate) non sono una parte a sé; il numero di pagine dell'allegato è quello della sua ultima pagina con
+  testo. Autore, oggetto e versione PDF del file non vengono registrati.
+- Un file con una pagina danneggiata viene saltato come illeggibile (il lettore precedente tralasciava solo quella pagina).
+
+Se disattivi <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i file PDF in un processo separato</span>, il lettore precedente
+torna a leggere le cartelle indicizzate, senza questa protezione; resta disponibile in questa versione e poi viene rimosso. Una modifica
+rilegge una volta tutti i file PDF indicizzati.
+
 ## Cosa viene indicizzato {#what-is-indexed}
 
 | Tipo | File | Indicizzato | Ancora di un passaggio | Dimensione massima predefinita |
@@ -130,6 +153,7 @@ Amministrazione → Impostazioni → <span class="ci-ui" data-key="Attachments">
 | <span class="ci-ui" data-key="AttachmentsEnabled">Indicizza allegati</span> | attivo | disattivandolo, l'esecuzione successiva rimuove gli allegati indicizzati |
 | File PDF, Word, PowerPoint, Excel, immagini: attivo/disattivo e <span class="ci-ui" data-key="AttachmentMaxSize">Dimensione massima</span> | attivo; 100, 50, 200, 50, 25 MB | da 1 MB a 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Anche nelle cartelle di codice</span> | disattivato | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i file PDF in un processo separato</span> | attivo | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Limite di tempo per file</span> | 120 s | da 10 a 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validità dei link di download</span> | 10 min | da 1 a 60 min |
 

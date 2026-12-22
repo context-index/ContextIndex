@@ -252,12 +252,14 @@ copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. La página de la versión con el nuevo paquete.
 2. Los comandos: una copia de seguridad y luego el nuevo paquete con el gestor de paquetes, con un botón para copiar.
+3. <span class="ci-ui" data-key="UpdDocsLink">Instrucciones de actualización</span>: la sección Paquetes de instalación de [Actualización](../installation/upgrading#installer-packages), en una pestaña nueva.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
@@ -369,18 +371,22 @@ Por ello, la página muestra los comandos (descargar la nueva etiqueta, volver a
 advierte: <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Nunca vuelva a crear el contenedor con una etiqueta de imagen anterior después de una actualización: la versión anterior rechaza una
 base de datos que la más reciente ha actualizado. Para volver atrás, restaure primero la copia de seguridad realizada antes de la actualización.</span>
 
+Encima de los comandos aparece <span class="ci-ui" data-key="UpdDocsHint">La documentación contiene las instrucciones completas, con la copia de seguridad y la forma de volver atrás.</span> El botón <span class="ci-ui" data-key="UpdDocsLink">Instrucciones de actualización</span> abre [Actualización: Docker](../installation/upgrading#docker) en una pestaña nueva; con paquetes de instalación abre [Actualización: Paquetes de instalación](../installation/upgrading#installer-packages). Ninguno de los dos aparece cuando `ContextIndex:Documentation:BaseUrl` está vacío.
+
 <Screenshot
   name="updates/container"
   alt="La sección de actualización en un contenedor: los comandos de Compose y la advertencia contra la vuelta a una versión anterior"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Los comandos para Compose (debajo siguen Compose con PostgreSQL y docker run), cada uno con un botón para copiar.
 2. La advertencia de no volver a crear nunca el contenedor con una etiqueta de imagen anterior.
+3. <span class="ci-ui" data-key="UpdDocsLink">Instrucciones de actualización</span>: la sección Docker de [Actualización](../installation/upgrading#docker), en una pestaña nueva.
 
 ### Mensajes {#installation-messages}
 

@@ -13,6 +13,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ContextIndex.Modules.Indexing.Coordination;
 
+/// <summary>Which runs <see cref="IndexStatusService.GetRunsAsync"/> reads. The limit counts only these runs.</summary>
+public enum IndexRunFilter
+{
+    /// <summary>Every run.</summary>
+    All,
+    /// <summary>Runs that ended, with any result.</summary>
+    Finished,
+    /// <summary>
+    /// Runs with an added, changed, deleted, renamed or failed file, and the running ones. Scheduled runs mostly find nothing to change (one
+    /// per project and interval, by default every 30 minutes): among the newest runs of any kind they displace the runs that did.
+    /// </summary>
+    WithFileChanges,
+}
+
 public sealed record IndexRunSummary
 {
     public required Guid Id { get; init; }
@@ -297,13 +311,21 @@ public sealed class IndexStatusService(IIndexingDb db, IProjectsDb projectsDb, I
     }
 
     /// <param name="manageableOnly">Only projects the caller can manage (the management API); otherwise readable projects, redacted.</param>
+    /// <param name="filter">Which runs count (the filter runs in the database, before the limit).</param>
     public async Task<IReadOnlyList<IndexRunSummary>> GetRunsAsync(AccessScope scope, string? projectId, int limit, CancellationToken cancellationToken,
-        bool manageableOnly = false)
+        bool manageableOnly = false, IndexRunFilter filter = IndexRunFilter.All)
     {
         var all = await projectsDb.Projects.AsNoTracking().Select(p => p.Id).ToListAsync(cancellationToken);
         var ids = all.Where(manageableOnly ? scope.CanManage : scope.CanRead).Where(p => projectId is null || p == projectId).ToList();
-        var runs = await db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId))
-            .OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(limit, 1, 500)).ToListAsync(cancellationToken);
+        var query = db.IndexRuns.AsNoTracking().Where(r => ids.Contains(r.ProjectId));
+        query = filter switch
+        {
+            IndexRunFilter.Finished => query.Where(r => r.FinishedAt != null),
+            IndexRunFilter.WithFileChanges => query.Where(r => r.Status == IndexRunStatus.Running || r.Status != IndexRunStatus.Queued
+                && (r.FilesAdded > 0 || r.FilesChanged > 0 || r.FilesDeleted > 0 || r.FilesRenamed > 0 || r.FilesFailed > 0)),
+            _ => query,
+        };
+        var runs = await query.OrderByDescending(r => r.QueuedAt).Take(Math.Clamp(limit, 1, 500)).ToListAsync(cancellationToken);
         return await new Redaction(projectsDb, scope).RunsAsync(runs.Select(IndexRunSummary.From), cancellationToken);
     }
 

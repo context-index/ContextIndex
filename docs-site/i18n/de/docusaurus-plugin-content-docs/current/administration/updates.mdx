@@ -250,12 +250,14 @@ vor dem Upgrade erstellte Sicherung wieder her (siehe docs/UPGRADING.md). Ein Up
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Die Release-Seite mit dem neuen Paket.
 2. Die Befehle: eine Sicherung, dann das neue Paket mit dem Paketmanager, mit einer Kopierschaltfläche.
+3. <span class="ci-ui" data-key="UpdDocsLink">Upgrade-Anleitung</span>: der Abschnitt Installationspakete von [Upgrade](../installation/upgrading#installer-packages), in einem neuen Tab.
 
 | Meldung | Ursache | Lösung |
 |---|---|---|
@@ -365,18 +367,22 @@ Ein Container wird absichtlich nie an Ort und Stelle aktualisiert:
 Deshalb zeigt die Seite die Befehle (den neuen Tag pullen, den Container neu erstellen) für Compose, Compose mit PostgreSQL und `docker run` und
 warnt: <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Erstelle den Container nach einem Upgrade nie mit einem älteren Image-Tag neu: Die ältere Version lehnt eine Datenbank ab, die die neuere aktualisiert hat. Um zurückzukehren, stelle zuerst die vor dem Upgrade erstellte Sicherung wieder her.</span>
 
+Über den Befehlen heisst es: <span class="ci-ui" data-key="UpdDocsHint">Die vollständige Anleitung mit Sicherung und Weg zurück steht in der Dokumentation.</span> Die Schaltfläche <span class="ci-ui" data-key="UpdDocsLink">Upgrade-Anleitung</span> öffnet [Upgrade: Docker](../installation/upgrading#docker) in einem neuen Tab; bei Installationspaketen öffnet sie [Upgrade: Installationspakete](../installation/upgrading#installer-packages). Ist `ContextIndex:Documentation:BaseUrl` leer, fehlen beide.
+
 <Screenshot
   name="updates/container"
   alt="Der Upgrade-Abschnitt in einem Container: die Compose-Befehle und die Warnung vor einem Downgrade"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Die Befehle für Compose (darunter folgen Compose mit PostgreSQL und docker run), jeweils mit einer Kopierschaltfläche.
 2. Die Warnung, den Container nie mit einem älteren Image-Tag neu zu erstellen.
+3. <span class="ci-ui" data-key="UpdDocsLink">Upgrade-Anleitung</span>: der Abschnitt Docker von [Upgrade](../installation/upgrading#docker), in einem neuen Tab.
 
 ### Meldungen {#installation-messages}
 

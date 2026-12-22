@@ -308,6 +308,21 @@ docker compose $F up -d
 
 Store the dumps outside the Docker volumes.
 
+### Docker without Compose {#docker-run}
+
+A container started with `docker run` ([Quick start](./docker#quick-start)) is recreated with the new tag and the **same** options as before (ports, volumes, environment); only the tag changes:
+
+```bash
+docker pull ghcr.io/context-index/contextindex:<version>
+docker exec contextindex contextindex backup                # optional manual backup into the data volume
+docker stop contextindex && docker rm contextindex          # the volumes are kept
+# start it again with the SAME options as before (ports, volumes, environment), only the tag changes
+docker run -d --name contextindex --restart unless-stopped -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data -v contextindex-models:/data/models --read-only --tmpfs /tmp \
+  ghcr.io/context-index/contextindex:<version>
+docker logs -f contextindex                                 # shows the backup and the applied migrations
+```
+
 ### PostgreSQL in Docker: switch to a dedicated application role {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
 The current Compose overlays create a **dedicated application role** when a PostgreSQL volume is initialized (see

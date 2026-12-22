@@ -327,7 +327,7 @@
   <data name="Item" xml:space="preserve"><value>Élément</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Instance locale</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Centrale · instance d'équipe</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Fichiers modifiés par exécution · {0, plural, one {# dernière exécution} other {# dernières exécutions}} · tous les projets que vous pouvez lire</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Fichiers modifiés par exécution · {0, plural, one {# dernière exécution} other {# dernières exécutions}} avec modifications · tous les projets que vous pouvez lire</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Débit d'indexation</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Progression de l'indexation de {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>En cours</value></data>
@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Commandes (fichiers Compose de production)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Revenir à la version précédente n'annule pas les migrations de base de données : restaurez la sauvegarde effectuée avant la mise à niveau (voir docs/UPGRADING.md). Les données persistantes ne sont jamais supprimées par une mise à niveau.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>Le processus web n'a pas accès au socket Docker ; un administrateur recrée le conteneur.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>La documentation contient les instructions complètes, avec la sauvegarde et le retour en arrière.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Instructions de mise à niveau</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex n'installe pas de mises à jour à l'intérieur d'un conteneur : l'image est en lecture seule, et les fichiers de programme modifiés dans un conteneur sont perdus lorsqu'il est recréé, si bien que l'ancienne image s'exécuterait à nouveau sans que personne ne le remarque. Changez plutôt le tag de l'image.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Ne recréez jamais le conteneur avec un tag d'image plus ancien après une mise à niveau : l'ancienne version refuse une base de données que la nouvelle a mise à niveau. Pour revenir en arrière, restaurez d'abord la sauvegarde effectuée avant la mise à niveau.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose avec PostgreSQL</value></data>
@@ -6988,6 +6990,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Fichiers Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Fichiers image (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Fichiers PDF</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Lire les fichiers PDF dans un processus séparé</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Activé (par défaut) : le lecteur PDF de ContextIndex Engine lit chaque fichier PDF dans un processus propre avec des limites de mémoire, de temps et de pages, afin qu'un fichier endommagé ou malveillant ne puisse pas arrêter ContextIndex. Désactivé : l'ancien lecteur intégré à ContextIndex, sans cette protection, conservé pour cette version. Les fichiers joints dans le chat sont toujours lus dans un processus séparé. Un changement relit tous les fichiers PDF indexés.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Fichiers PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Fichiers Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Classeur Excel</value></data>

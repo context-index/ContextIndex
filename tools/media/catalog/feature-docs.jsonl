@@ -5009,6 +5009,7 @@
 {"feature": "admin.settings.attachments.link-minutes", "page": "user-guide/attachments", "rules": ["quote AttachmentLinkMinutes"]}
 {"feature": "admin.settings.attachments.pdf", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "admin.settings.attachments.pdf", "page": "user-guide/attachments", "rules": ["quote AttachmentMaxSize"]}
+{"feature": "admin.settings.attachments.pdf.engine-reader", "page": "user-guide/attachments", "rules": ["quote AttachmentPdfEngineReader"]}
 {"feature": "admin.settings.attachments.pdf.max", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "admin.settings.attachments.pdf.max", "page": "user-guide/attachments", "rules": ["quote AttachmentMaxSize"]}
 {"feature": "admin.settings.attachments.powerpoint", "page": "administration/settings", "rules": ["screenshot settings/page"]}
@@ -5316,6 +5317,7 @@
 {"feature": "admin.updates.upgrade.cancel", "page": "administration/updates", "rules": ["quote Cancel","quote UpdDownloadCancelled","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.cancel", "page": "user-guide/my-notifications", "rules": ["quote Cancel"]}
 {"feature": "admin.updates.upgrade.container", "page": "administration/updates", "rules": ["quote UpdCmdComposePostgres","quote UpdCmdDocker","quote UpdContainerCommands","screenshot updates/container","screenshot updates/package"]}
+{"feature": "admin.updates.upgrade.container.docs", "page": "administration/updates", "rules": ["quote UpdDocsHint","quote UpdDocsLink","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.upgrade.download", "page": "administration/updates", "rules": ["quote UpdDownload","quote UpdDownloadHint","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.failed", "page": "administration/updates", "rules": ["screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.install", "page": "administration/plugins", "rules": ["child admin.updates.upgrade.install.discard"]}
@@ -5338,6 +5340,7 @@
 {"feature": "admin.updates.upgrade.manual-commands", "page": "administration/updates", "rules": ["quote UpdManualCommands","screenshot updates/install","screenshot updates/package"]}
 {"feature": "admin.updates.upgrade.manual-steps", "page": "administration/updates", "rules": ["quote UpdManualSteps","quote UpdStepExtract","quote UpdStepStart","screenshot updates/package","screenshot updates/security-release"]}
 {"feature": "admin.updates.upgrade.package", "page": "administration/updates", "rules": ["quote UpdCmdPackage","quote UpdPackageIntro","quote UpdRollbackWarning","screenshot updates/container","screenshot updates/package","screenshot updates/security-release"]}
+{"feature": "admin.updates.upgrade.package.docs", "page": "administration/updates", "rules": ["quote UpdDocsHint","quote UpdDocsLink","screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.upgrade.package.release-page", "page": "administration/plugins", "rules": ["quote PluginReleasePage"]}
 {"feature": "admin.updates.upgrade.package.release-page", "page": "administration/updates", "rules": ["screenshot updates/package","screenshot updates/page","screenshot updates/security-release"]}
 {"feature": "admin.updates.upgrade.progress", "page": "administration/updates", "rules": ["screenshot updates/package"]}
@@ -5881,7 +5884,7 @@
 {"feature": "config", "page": "administration/settings", "rules": ["child config.monitoring.budget-indexing-cpu"]}
 {"feature": "config", "page": "administration/sign-in-methods", "rules": ["child config.general","child config.general.findings","child config.general.public-base-url"]}
 {"feature": "config", "page": "administration/single-sign-on", "rules": ["child config.oidc.authority","child config.oidc.auto-provision","child config.oidc.client"]}
-{"feature": "config", "page": "administration/updates", "rules": ["child config.database","child config.database.automatic-upgrade","child config.updates"]}
+{"feature": "config", "page": "administration/updates", "rules": ["child config.database","child config.database.automatic-upgrade","child config.documentation"]}
 {"feature": "config", "page": "administration/usage-statistics", "rules": ["child config.usage-statistics","child config.usage-statistics.endpoint","child config.usage-statistics.max-batches"]}
 {"feature": "config", "page": "administration/users-and-access", "rules": ["child config.general","child config.general.findings","child config.general.public-base-url"]}
 {"feature": "config", "page": "cli/backup", "rules": ["child config.database","child config.database.backup-directory"]}
@@ -6048,9 +6051,11 @@
 {"feature": "config.database.provider", "page": "mcp/connect-a-client", "rules": ["setting ContextIndex:Database:Provider"]}
 {"feature": "config.database.provider", "page": "troubleshooting/mcp-connection", "rules": ["setting ContextIndex:Database:Provider"]}
 {"feature": "config.documentation", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
+{"feature": "config.documentation", "page": "administration/updates", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation", "page": "mcp/tools", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation", "page": "user-guide/interface", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation.base-url", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
+{"feature": "config.documentation.base-url", "page": "administration/updates", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation.base-url", "page": "mcp/tools", "rules": ["setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.documentation.base-url", "page": "user-guide/interface", "rules": ["screenshot interface/user-menu","setting ContextIndex:Documentation:BaseUrl"]}
 {"feature": "config.embeddings", "page": "administration/configuration-reference", "rules": ["setting ContextIndex:Embeddings:Acceleration","setting ContextIndex:Embeddings:DeviceId","setting ContextIndex:Embeddings:DirectMlFeed"]}
