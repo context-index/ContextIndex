@@ -2351,6 +2351,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandos (archivos Compose de producción)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Volver a la versión anterior no revierte las migraciones de la base de datos: restaure la copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING.md). Una actualización nunca elimina los datos persistentes.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>El proceso web no tiene acceso al socket de Docker; un administrador vuelve a crear el contenedor.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>La documentación contiene las instrucciones completas, con la copia de seguridad y la forma de volver atrás.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Instrucciones de actualización</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex no instala actualizaciones dentro de un contenedor: la imagen es de solo lectura y los archivos del programa modificados en un contenedor se pierden cuando este se vuelve a crear, por lo que la imagen anterior volvería a ejecutarse sin aviso. Cambie la etiqueta de la imagen en su lugar.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Nunca vuelva a crear el contenedor con una etiqueta de imagen anterior después de una actualización: la versión anterior rechaza una base de datos que la más reciente ha actualizado. Para volver atrás, restaure primero la copia de seguridad realizada antes de la actualización.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose con PostgreSQL</value></data>
