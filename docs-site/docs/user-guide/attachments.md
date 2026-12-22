@@ -30,6 +30,27 @@ its name and page structure only (its run lists it with the note that it has no 
 Arabic, Hebrew, Persian and Urdu text in PDF files is indexed in reading order. A PDF usually stores such a line as it is drawn, from left to
 right; ContextIndex puts it back and turns Arabic presentation forms into ordinary letters, so that a search finds its words.
 
+## How PDF files are read {#pdf-reader}
+
+ContextIndex reads every PDF file with the PDF reader of ContextIndex Engine, in a short-lived process of its own with limits for memory
+(1 GB), time (the time limit per file), pages (10,000) and text (8 million characters). A damaged or hostile file therefore cannot stop the
+server: the file is listed as <span class="ci-ui" data-key="FileLimitReason_unreadable">Unreadable</span> with the limit or the problem (for
+example a page tree or drawings nested deeper than the reader follows), and the next file is read. Files attached in the chat are always read
+this way.
+
+Indexed folders share these processes: one process reads up to 100 files one after the other and ends after them, at the latest after 5
+minutes, so in our measurements a folder of many small PDF files is indexed at least as fast as by the previous reader inside the server
+process. A file attached in the chat always gets a new process of its own, which reads no other file. Compared with that reader:
+
+- A PDF file with more than 10,000 pages or 8 million characters of text is not indexed (the previous reader indexed its first part).
+- Pages without text (scanned pages) are no part of their own; the attachment's number of pages is that of its last page with text. The
+  author, subject and PDF version of the file are not recorded.
+- A file with a damaged page is skipped as unreadable (the previous reader left out only that page).
+
+Turning <span class="ci-ui" data-key="AttachmentPdfEngineReader">Read PDF files in a separate process</span> off brings back the previous
+reader for indexed folders, without the protection; it stays for this release and is then removed. A change reads every indexed PDF file
+again once.
+
 ## What is indexed {#what-is-indexed}
 
 | Type | Files | Indexed | Anchor of a passage | Default maximum size |
@@ -125,6 +146,7 @@ Administration → Settings → <span class="ci-ui" data-key="Attachments">Attac
 | <span class="ci-ui" data-key="AttachmentsEnabled">Index attachments</span> | on | off removes the indexed attachments in the next run |
 | PDF, Word, PowerPoint, Excel files, images: on/off and <span class="ci-ui" data-key="AttachmentMaxSize">Maximum size</span> | on; 100, 50, 200, 50, 25 MB | 1 MB to 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Also in code folders</span> | off | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Read PDF files in a separate process</span> | on | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Time limit per file</span> | 120 s | 10 to 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Download links valid for</span> | 10 min | 1 to 60 min |
 

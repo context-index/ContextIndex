@@ -333,7 +333,7 @@
   <data name="Item" xml:space="preserve"><value>Elemento</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Instancia local</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Central · instancia de equipo</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Archivos modificados por ejecución · {0, plural, one {última # ejecución} other {últimas # ejecuciones}} · todos los proyectos que puede leer</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Archivos modificados por ejecución · {0, plural, one {última # ejecución} other {últimas # ejecuciones}} con cambios · todos los proyectos que puede leer</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Rendimiento de la indexación</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Progreso de la indexación de {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>En curso</value></data>
@@ -2346,7 +2346,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Puede volver a activarlas en Administración → Actualizaciones.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Desactivar las notificaciones de actualizaciones</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Estable (la opción predeterminada) solo ofrece versiones finales. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Estable (la opción predeterminada) solo ofrece versiones finales; a una instalación que ejecuta una versión preliminar también le ofrece las versiones preliminares más recientes, hasta que se publique una versión final más reciente. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervalo de comprobación</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Configuración de actualizaciones guardada.</value></data>
@@ -2357,6 +2357,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandos (archivos Compose de producción)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Volver a la versión anterior no revierte las migraciones de la base de datos: restaure la copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING.md). Una actualización nunca elimina los datos persistentes.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>El proceso web no tiene acceso al socket de Docker; un administrador vuelve a crear el contenedor.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>La documentación contiene las instrucciones completas, con la copia de seguridad y la forma de volver atrás.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Instrucciones de actualización</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex no instala actualizaciones dentro de un contenedor: la imagen es de solo lectura y los archivos del programa modificados en un contenedor se pierden cuando este se vuelve a crear, por lo que la imagen anterior volvería a ejecutarse sin aviso. Cambie la etiqueta de la imagen en su lugar.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Nunca vuelva a crear el contenedor con una etiqueta de imagen anterior después de una actualización: la versión anterior rechaza una base de datos que la más reciente ha actualizado. Para volver atrás, restaure primero la copia de seguridad realizada antes de la actualización.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose con PostgreSQL</value></data>
@@ -6994,6 +6996,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Archivos de Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Imágenes (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Archivos PDF</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Leer los archivos PDF en un proceso aparte</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Activado (predeterminado): el lector de PDF de ContextIndex Engine lee cada archivo PDF en un proceso propio con límites de memoria, tiempo y páginas, de modo que un archivo dañado o malicioso no puede detener ContextIndex. Desactivado: el lector anterior dentro de ContextIndex, sin esta protección, disponible en esta versión. Los archivos adjuntados en el chat siempre se leen en un proceso aparte. Un cambio vuelve a leer todos los archivos PDF indexados.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Archivos de PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Archivos de Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Libro de Excel</value></data>
@@ -7484,6 +7488,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmado: sigue en ejecución sin probar</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Los plugins sin probar siguen en ejecución con esta versión de ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Descargar</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Para descargar plugins de la tienda se necesita una cuenta de ContextIndex Cloud: vincule primero este servidor a una cuenta.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>La vinculación con una cuenta está en curso: apruebe el código que se muestra en ContextIndex Cloud para descargar plugins.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Comprar</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Descargar {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} para ContextIndex {2} se descarga de ContextIndex Cloud, se comprueba con el catálogo firmado y se instala. Necesita su aprobación antes de ejecutarse.</value></data>

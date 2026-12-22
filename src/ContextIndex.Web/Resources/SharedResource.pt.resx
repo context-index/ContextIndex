@@ -333,7 +333,7 @@
   <data name="Item" xml:space="preserve"><value>Item</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Instância local</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Central · instância de equipa</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Ficheiros alterados por execução · {0, plural, one {última # execução} other {últimas # execuções}} · todos os projetos que pode ler</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Ficheiros alterados por execução · {0, plural, one {última # execução} other {últimas # execuções}} com alterações · todos os projetos que pode ler</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Débito de indexação</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Progresso da indexação de {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>Em curso</value></data>
@@ -2346,7 +2346,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Pode voltar a ativá-las em Administração → Atualizações.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Desativar as notificações de atualizações</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Estável (a predefinição) oferece apenas versões finais. Pré-lançamento também oferece versões candidatas e betas: para testar novas versões mais cedo, por exemplo num servidor de testes.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Estável (a predefinição) oferece apenas versões finais; a uma instalação que executa uma versão de pré-lançamento também oferece as versões de pré-lançamento mais recentes, até ser publicada uma versão final mais recente. Pré-lançamento também oferece versões candidatas e betas: para testar novas versões mais cedo, por exemplo num servidor de testes.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervalo de verificação</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Definições de atualização guardadas.</value></data>
@@ -2357,6 +2357,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Comandos (ficheiros Compose de produção)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Reverter para a versão anterior não reverte as migrações da base de dados: restaure a cópia de segurança feita antes da atualização (consulte docs/UPGRADING.md). Os dados persistentes nunca são eliminados por uma atualização.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>O processo web não tem acesso ao socket do Docker; um administrador recria o contentor.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>A documentação contém as instruções completas, com a cópia de segurança e a forma de voltar atrás.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Instruções de atualização</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>O ContextIndex não instala atualizações dentro de um contentor: a imagem é só de leitura, e os ficheiros do programa alterados num contentor perdem-se quando este é recriado, pelo que a imagem antiga voltaria a ser executada sem aviso. Altere antes a etiqueta da imagem.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Nunca recrie o contentor com uma etiqueta de imagem mais antiga após uma atualização: a versão mais antiga recusa uma base de dados que a versão mais recente atualizou. Para voltar atrás, restaure primeiro a cópia de segurança feita antes da atualização.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose com PostgreSQL</value></data>
@@ -6994,6 +6996,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Ficheiros Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Imagens (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Ficheiros PDF</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Ler os ficheiros PDF num processo separado</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Ativado (predefinição): o leitor de PDF do ContextIndex Engine lê cada ficheiro PDF num processo próprio com limites de memória, tempo e páginas, para que um ficheiro danificado ou malicioso não possa parar o ContextIndex. Desativado: o leitor anterior dentro do ContextIndex, sem esta proteção, disponível nesta versão. Os ficheiros anexados no chat são sempre lidos num processo separado. Uma alteração volta a ler todos os ficheiros PDF indexados.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Ficheiros PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Ficheiros Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Livro do Excel</value></data>
@@ -7484,6 +7488,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmado: continua em execução sem teste</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Os plugins não testados continuam em execução com esta versão do ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Transferir</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Para transferir plugins da loja é necessária uma conta do ContextIndex Cloud: vincule primeiro este servidor a uma conta.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>A vinculação a uma conta está em curso: aprove o código apresentado em ContextIndex Cloud para transferir plugins.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Comprar</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Transferir {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} para o ContextIndex {2} é transferido do ContextIndex Cloud, verificado em relação ao catálogo assinado e instalado. Precisa da sua aprovação antes de ser executado.</value></data>

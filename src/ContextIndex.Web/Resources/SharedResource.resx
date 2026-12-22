@@ -333,7 +333,7 @@
   <data name="Item" xml:space="preserve"><value>Item</value></data>
   <data name="InstanceLocal" xml:space="preserve"><value>Local instance</value></data>
   <data name="InstanceCentral" xml:space="preserve"><value>Central · team instance</value></data>
-  <data name="IndexingThroughputHint" xml:space="preserve"><value>Files changed per run · last {0, plural, one {# run} other {# runs}} · all projects you can read</value></data>
+  <data name="IndexingThroughputHint" xml:space="preserve"><value>Files changed per run · last {0, plural, one {# run} other {# runs}} with changes · all projects you can read</value></data>
   <data name="IndexingThroughput" xml:space="preserve"><value>Indexing throughput</value></data>
   <data name="IndexingProgressOf" xml:space="preserve"><value>Indexing progress of {0}</value></data>
   <data name="InProgress" xml:space="preserve"><value>In progress</value></data>
@@ -2357,7 +2357,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>You can turn them on again under Administration → Updates.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Turn off update notifications</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Channel</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Stable (the default) offers final releases only. Prerelease also offers release candidates and betas: for testing new versions early, for example on a staging server.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stable (the default) offers final releases only; an installation that runs a prerelease is also offered newer prereleases until a newer final release is published. Prerelease also offers release candidates and betas: for testing new versions early, for example on a staging server.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Check interval</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Update settings saved.</value></data>
@@ -2368,6 +2368,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Commands (production Compose files)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Rolling back to the previous version does not roll back database migrations: restore the backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>The web process has no access to the Docker socket; an administrator recreates the container.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>The documentation has the full instructions, with the backup and the way back.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Upgrade instructions</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex does not install updates inside a container: the image is read-only, and program files changed in a container are lost when it is recreated, so the old image would silently run again. Change the image tag instead.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Never recreate the container with an older image tag after an upgrade: the older version refuses a database that the newer one upgraded. To go back, restore the backup made before the upgrade first.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose with PostgreSQL</value></data>
@@ -7054,6 +7056,8 @@
   <data name="AttachmentsEnabled" xml:space="preserve"><value>Index attachments</value></data>
   <data name="AttachmentsEnabledHint" xml:space="preserve"><value>Off: no attachment is indexed, and the next run removes the attachments indexed so far.</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF files</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Read PDF files in a separate process</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>On (default): every PDF file is read by the PDF reader of ContextIndex Engine in a process of its own with limits for memory, time and pages, so a damaged or hostile file cannot stop ContextIndex. Off: the previous reader inside ContextIndex, without this protection, kept for this release. Files attached in the chat are always read in a separate process. A change reads every indexed PDF file again.</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Word files (.docx)</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint files (.pptx)</value></data>
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel files (.xlsx)</value></data>
@@ -7497,6 +7501,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmed: keeps running untested</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>The untested plugins keep running with this ContextIndex version.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Downloading plugins from the store needs a ContextIndex Cloud account: link this server to an account first.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Linking to an account is in progress: approve the code shown under ContextIndex Cloud to download plugins.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Buy</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Download {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} for ContextIndex {2} is downloaded from the ContextIndex Cloud, checked against the signed catalog and installed. It needs your approval before it runs.</value></data>

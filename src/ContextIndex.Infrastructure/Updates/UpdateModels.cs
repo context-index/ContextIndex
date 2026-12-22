@@ -44,7 +44,10 @@ public sealed record UpdateSettings
     /// installations; administrators turn it off under Administration → Updates, a deployment forbids it with <see cref="UpdateOptions.Allowed"/>.
     /// </summary>
     public bool Enabled { get; init; } = true;
-    /// <summary><see cref="UpdateChannels.Stable"/> (default) or <see cref="UpdateChannels.Prerelease"/>.</summary>
+    /// <summary>
+    /// <see cref="UpdateChannels.Stable"/> (default) or <see cref="UpdateChannels.Prerelease"/>. An installation that runs a prerelease is
+    /// also offered newer prereleases on the stable channel until a newer final release exists (<see cref="UpdateService.OffersPrereleases"/>).
+    /// </summary>
     public string Channel { get; init; } = UpdateChannels.Stable;
     public int IntervalHours { get; init; } = 24;
     /// <summary>
@@ -206,12 +209,12 @@ public sealed record UpdateStatus
     public required bool AllowedByConfiguration { get; init; }
     public string? Repository { get; init; }
     public UpdateCheckState? LastCheck { get; init; }
-    /// <summary>Highest release of the selected channel, when a check succeeded.</summary>
+    /// <summary>Highest offered release (the selected channel, see <see cref="UpdateService.OffersPrereleases"/>), when a check succeeded.</summary>
     public ReleaseInfo? Latest { get; init; }
     public bool UpdateAvailable { get; init; }
     /// <summary>At least one of <see cref="Newer"/> has a Security section in its notes (<see cref="ReleaseInfo.Security"/>).</summary>
     public bool SecurityUpdate { get; init; }
-    /// <summary>Releases newer than the installed version in the selected channel (newest first).</summary>
+    /// <summary>Offered releases newer than the installed version (newest first; same rule as <see cref="Latest"/>).</summary>
     public IReadOnlyList<ReleaseInfo> Newer { get; init; } = [];
     /// <summary>Warning codes for the UI (see <see cref="UpdateWarnings"/>).</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];

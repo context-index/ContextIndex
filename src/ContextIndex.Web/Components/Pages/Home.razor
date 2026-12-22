@@ -237,6 +237,10 @@ else
     private string? query;
     private string? loadError;
     private DateTime lastLoad;
+    private bool reloading;
+    private bool reloadRequested;
+    /// <summary>Runs that end shortly after each other are read together, at most this often.</summary>
+    private static readonly TimeSpan ReloadInterval = TimeSpan.FromSeconds(2);
 
     protected override async Task OnInitializedAsync()
     {
@@ -249,7 +253,37 @@ else
             await TryAsync(async () => await GetScopeAsync());
             return;
         }
-        await LoadAsync();
+        await ReloadAsync();
+    }
+
+    /// <summary>
+    /// Loads the page's data; a request while a load runs or right after one is not dropped but served by one more load after
+    /// <see cref="ReloadInterval"/> (a run of a few changed files ends within a second or two of the previous load).
+    /// </summary>
+    private async Task ReloadAsync()
+    {
+        reloadRequested = true;
+        if (reloading) return;
+        reloading = true;
+        try
+        {
+            while (reloadRequested)
+            {
+                var wait = lastLoad + ReloadInterval - DateTime.UtcNow;
+                if (wait > TimeSpan.Zero) await Task.Delay(wait, Aborted);
+                reloadRequested = false;
+                await LoadAsync();
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException) when (Aborted.IsCancellationRequested)
+        {
+            // The page was left.
+        }
+        finally
+        {
+            reloading = false;
+        }
     }
 
     private async Task LoadAsync()
@@ -260,27 +294,29 @@ else
             var scope = await GetScopeAsync();
             // The overview shows no usage breakdown (per day / channel / tool): those queries are skipped.
             stats = await WithServicesAsync((sp, ct) => sp.Get<StatisticsService>().GetAsync(scope, null, 30, includeUsageBreakdown: false, ct));
-            var (projects, status, runs, policy) = await WithServicesAsync(async (sp, ct) =>
+            var (projects, status, changes, finished, policy) = await WithServicesAsync(async (sp, ct) =>
             (
                 await sp.Get<ProjectService>().ListAsync(scope, ct),
                 await sp.Get<IndexStatusService>().GetAsync(scope, null, 0, ct),
-                await sp.Get<IndexStatusService>().GetRunsAsync(scope, null, 24, ct),
+                await sp.Get<IndexStatusService>().GetRunsAsync(scope, null, 24, ct, filter: IndexRunFilter.WithFileChanges),
+                await sp.Get<IndexStatusService>().GetRunsAsync(scope, null, 6, ct, filter: IndexRunFilter.Finished),
                 scope.IsAdministrator ? await sp.Get<SourcePolicyService>().GetReportAsync(scope, ct) : null
             ));
             if (policy is not null) sourcePolicy = policy;
-            Build(projects, status, runs);
+            Build(projects, status, changes, finished);
         });
         if (!ok && stats is null) loadError = L["OverviewLoadFailed"];
         lastLoad = DateTime.UtcNow;
     }
 
-    private void Build(IReadOnlyList<Project> projects, IndexingStatus status, IReadOnlyList<IndexRunSummary> runs)
+    private void Build(IReadOnlyList<Project> projects, IndexingStatus status, IReadOnlyList<IndexRunSummary> changes,
+        IReadOnlyList<IndexRunSummary> finished)
     {
         var byId = projects.ToDictionary(p => p.Id);
         folderCount = projects.Sum(p => p.Folders.Count);
         rows = stats!.PerProject.Select(s => new ProjectRow(s, byId.GetValueOrDefault(s.ProjectId))).ToList();
 
-        throughput = runs.Where(r => r.Status != "Queued").OrderBy(r => r.QueuedAt).Select(r => new ChartBar(
+        throughput = changes.OrderBy(r => r.QueuedAt).Select(r => new ChartBar(
             $"{r.ProjectId} · {Ui.Date(r.StartedAt ?? r.QueuedAt)}",
             r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed, r.FilesFailed,
             Highlight: r.Status == "Running")).ToList();
@@ -328,7 +364,7 @@ else
                 CurrentScope?.IsAdministrator == true ? "/admin/models" : "/indexing", L["Check"], Tone.Info, Icons.Chip));
         attention = needs;
 
-        activity = runs.Where(r => r.FinishedAt is not null).OrderByDescending(r => r.FinishedAt).Take(6).Select(r => new ActivityEntry(
+        activity = finished.OrderByDescending(r => r.FinishedAt).Select(r => new ActivityEntry(
             Ui.Time(r.FinishedAt),
             L["ActivityRun", RunStatusText(r.Status), byId.GetValueOrDefault(r.ProjectId)?.Name ?? r.ProjectId],
             L["ActivityRunDetail", (r.FilesAdded + r.FilesChanged + r.FilesDeleted + r.FilesRenamed).ToString("N0"), r.ChunksEmbedded.ToString("N0"), Durations.Format(L, r.DurationSeconds)],
@@ -413,8 +449,8 @@ else
 
     private void OnCompleted(string _) => InvokeAsync(async () =>
     {
-        if (DateTime.UtcNow - lastLoad > TimeSpan.FromSeconds(2)) await LoadAsync();
         StateHasChanged();
+        await ReloadAsync();
     });
 
     protected override void OnDispose()

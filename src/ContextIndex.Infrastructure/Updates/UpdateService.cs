@@ -174,6 +174,19 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
         return due;
     }
 
+    /// <summary>
+    /// Whether prereleases are offered: always on the <see cref="UpdateChannels.Prerelease"/> channel; on the stable channel also to an
+    /// installation that runs a prerelease (or a development build) as long as no final release newer than it is published. Without this a
+    /// beta on the default channel was told "up to date" while a newer beta existed (owner report 2026-12-21: every release so far is a
+    /// prerelease). Once a newer final release exists, the stable channel offers final releases only again, so such an installation moves
+    /// to it. The status, the notifications (in-app, e-mail, Telegram, webhooks), the installation from the application and the release
+    /// list of the updates page all use this rule.
+    /// </summary>
+    public static bool OffersPrereleases(ProductBuild installed, UpdateSettings settings, IEnumerable<ReleaseInfo> releases) =>
+        settings.Channel == UpdateChannels.Prerelease
+        || (installed.Semantic.IsPrerelease
+            && !releases.Any(r => !r.Prerelease && SemanticVersion.TryParse(r.Version, out var version) && version > installed.Semantic));
+
     /// <summary>Pure evaluation of a check result against the installed build (unit-tested).</summary>
     public static UpdateStatus Evaluate(ProductBuild installed, UpdateSettings settings, UpdateCheckState? state, bool allowed, string? repository, DeploymentKind deployment,
         string? packageSource = null)
@@ -181,7 +194,8 @@ public sealed class UpdateService(IServiceScopeFactory scopes, GitHubReleaseClie
         var warnings = new List<string>();
         if (installed.IsDevelopmentBuild) warnings.Add(UpdateWarnings.DevelopmentBuild);
         var releases = state?.Releases ?? [];
-        var channel = releases.Where(r => settings.Channel == UpdateChannels.Prerelease || !r.Prerelease)
+        var prereleases = OffersPrereleases(installed, settings, releases);
+        var channel = releases.Where(r => prereleases || !r.Prerelease)
             .Where(r => SemanticVersion.TryParse(r.Version, out _)).OrderByDescending(r => r.Semantic).ToList();
         var latest = channel.FirstOrDefault();
         var newer = channel.Where(r => r.Semantic > installed.Semantic).ToList();

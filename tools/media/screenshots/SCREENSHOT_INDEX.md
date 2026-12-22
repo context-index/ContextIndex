@@ -2,12 +2,12 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-505 screenshots, 9036 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `958436c6`.
+506 screenshots, 9054 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `5b05335d`.
 
 | Status | Variants |
 |---|---|
-| valid | 7002 |
-| outdated | 1980 |
+| valid | 7380 |
+| outdated | 1620 |
 | missing | 54 |
 | failed | 0 |
 
@@ -96,45 +96,45 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/attachment-plugin` | detail | `/chat/{…}` | ChatAttachmentBar | 8 | 21 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/background` | detail | `/chat` | ChatPage | 59 | 10 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/composer` | detail | `/chat/{…}` | ChatPage | 59 | 50 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/documentation` | detail | `/chat/{…}` | ChatAnswer | 22 | 113 | workspace | 0/18 |  |
-| `chat/header` | detail | `/chat/{…}` | ChatPage | 59 | 3 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/memory` | detail | `/chat/{…}` | ChatPage | 59 | 37 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 59 | 53 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/options` | detail | `/chat/{…}` | ChatPage | 59 | 29 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/page` | page | `/chat` | ChatPage | 107 | 213 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 16 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 14 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 0/18 |  |
-| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/scope` | detail | `/chat/{…}` | ChatPage | 59 | 22 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 59 | 7 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/sources` | detail | `/chat/{…}` | ChatPage | 59 | 34 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/stop` | detail | `/chat/{…}` | ChatPage | 59 | 41 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 59 | 51 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/unseen` | detail | `/chat` | ChatPage | 59 | 8 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/attachment-plugin` | detail | `/chat/{…}` | ChatAttachmentBar | 8 | 21 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/background` | detail | `/chat` | ChatPage | 59 | 10 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/composer` | detail | `/chat/{…}` | ChatPage | 59 | 50 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/documentation` | detail | `/chat/{…}` | ChatAnswer | 22 | 113 | workspace | 18/18 |  |
+| `chat/header` | detail | `/chat/{…}` | ChatPage | 59 | 3 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/memory` | detail | `/chat/{…}` | ChatPage | 59 | 37 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 59 | 53 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/options` | detail | `/chat/{…}` | ChatPage | 59 | 29 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/page` | page | `/chat` | ChatPage | 107 | 213 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 16 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 14 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 18/18 |  |
+| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/scope` | detail | `/chat/{…}` | ChatPage | 59 | 22 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 59 | 7 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/sources` | detail | `/chat/{…}` | ChatPage | 59 | 34 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/stop` | detail | `/chat/{…}` | ChatPage | 59 | 41 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 59 | 51 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/unseen` | detail | `/chat` | ChatPage | 59 | 8 | workspace | 18/18 | user-guide/ai-chat.mdx |
 | `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 59 | 39 | models | 18/18 | user-guide/ai-chat.mdx |
-| `chat/welcome` | page | `/chat` | ChatPage | 107 | 218 | workspace | 0/18 | user-guide/ai-chat.mdx |
-| `chat/welcome-documentation` | page | `/chat` | ChatPage | 107 | 822 | workspace | 0/18 | user-guide/ai-chat.mdx |
+| `chat/welcome` | page | `/chat` | ChatPage | 107 | 218 | workspace | 18/18 | user-guide/ai-chat.mdx |
+| `chat/welcome-documentation` | page | `/chat` | ChatPage | 107 | 822 | workspace | 18/18 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat-analytics/by-model` | detail | `/monitoring/chat` | ChatUsageView | 21 | 26 | admin | 18/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/by-user` | detail | `/monitoring/chat` | ChatAnalyticsPage | 30 | 29 | admin | 18/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/page` | page | `/monitoring/chat` | ChatAnalyticsPage | 109 | 218 | admin | 18/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/totals` | detail | `/monitoring/chat` | ChatUsageView | 21 | 31 | admin | 18/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/by-model` | detail | `/monitoring/chat` | ChatUsageView | 21 | 26 | admin | 0/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/by-user` | detail | `/monitoring/chat` | ChatAnalyticsPage | 30 | 29 | admin | 0/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/page` | page | `/monitoring/chat` | ChatAnalyticsPage | 109 | 218 | admin | 0/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/totals` | detail | `/monitoring/chat` | ChatUsageView | 21 | 31 | admin | 0/18 | user-guide/chat-analytics.mdx |
 
 ### client-agents
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `client-agents/account-approve` | page |  | Home | 83 | 542 | admin | 18/18 | user-guide/client-agent.mdx |
+| `client-agents/account-approve` | page |  | Home | 83 | 542 | admin | 0/18 | user-guide/client-agent.mdx |
 | `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 18/18 | user-guide/client-agent.mdx |
 | `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 84 | 511 | admin | 18/18 | user-guide/client-agent.mdx |
 | `client-agents/account-usage` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 18/18 | user-guide/client-agent.mdx |
@@ -153,7 +153,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `dark-mode/dialog-done` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 9/9 |  |
 | `dark-mode/dialog-ready` | detail | `/` | DarkModePluginDialog | 11 | 48 | admin | 9/9 |  |
-| `dark-mode/overview` | page | `/` | Home | 83 | 274 | admin | 18/18 | plugins/dark-mode.mdx |
+| `dark-mode/overview` | page | `/` | Home | 83 | 274 | admin | 0/18 | plugins/dark-mode.mdx |
 | `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 69 | 2 | admin | 18/18 | plugins/dark-mode.mdx |
 
 ### database
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 382 | 6502 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 382 | 6502 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 384 | 6502 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 384 | 6502 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 382 | 6502 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 384 | 6502 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -233,47 +233,47 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 382 | 6502 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 384 | 6502 | admin | 0/18 |  |
 
 ### explorer
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `explorer/entity` | page | `/explore/entity` | EntityPage | 95 | 203 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/entity-tab-diagram` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 48 | 45 | workspace | 0/18 |  |
-| `explorer/entity-tab-impact` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 50 | workspace | 0/18 |  |
-| `explorer/entity-tab-overview` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 13 | workspace | 0/18 |  |
-| `explorer/entity-tab-relationships` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 46 | workspace | 0/18 |  |
-| `explorer/entity-tab-trace` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 77 | workspace | 0/18 |  |
-| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 76 | 170 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/page` | page | `/explore` | ExplorePage | 83 | 201 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/table` | page | `/explore/table` | TablePage | 86 | 176 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/table-tab-columns` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 22 | workspace | 0/18 |  |
-| `explorer/table-tab-definitions` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 21 | workspace | 0/18 |  |
-| `explorer/table-tab-relationships` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 37 | workspace | 0/18 |  |
+| `explorer/entity` | page | `/explore/entity` | EntityPage | 95 | 203 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/entity-tab-diagram` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 48 | 45 | workspace | 18/18 |  |
+| `explorer/entity-tab-impact` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 50 | workspace | 18/18 |  |
+| `explorer/entity-tab-overview` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 13 | workspace | 18/18 |  |
+| `explorer/entity-tab-relationships` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 46 | workspace | 18/18 |  |
+| `explorer/entity-tab-trace` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 77 | workspace | 18/18 |  |
+| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 76 | 170 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/page` | page | `/explore` | ExplorePage | 83 | 201 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/table` | page | `/explore/table` | TablePage | 86 | 176 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/table-tab-columns` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 22 | workspace | 18/18 |  |
+| `explorer/table-tab-definitions` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 21 | workspace | 18/18 |  |
+| `explorer/table-tab-relationships` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 37 | workspace | 18/18 |  |
 
 ### graph
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 95 | 202 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 5 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 95 | 204 | workspace | 0/18 |  |
-| `graph/evidence` | detail |  | GraphExplorerView | 36 | 13 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/files` | page | `/graph/files` | GraphExplorerPage | 95 | 219 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 225 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/landing` | page | `/graph` | GraphExplorerPage | 95 | 170 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 9 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/reset-expansions` | detail |  | GraphExplorerPage | 45 | 29 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 254 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 17 | workspace | 0/18 | user-guide/graph-explorer.mdx |
+| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 95 | 202 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 5 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 95 | 204 | workspace | 18/18 |  |
+| `graph/evidence` | detail |  | GraphExplorerView | 36 | 13 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/files` | page | `/graph/files` | GraphExplorerPage | 95 | 219 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 225 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/landing` | page | `/graph` | GraphExplorerPage | 95 | 170 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 9 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/reset-expansions` | detail |  | GraphExplorerPage | 45 | 29 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 254 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 17 | workspace | 18/18 | user-guide/graph-explorer.mdx |
 
 ### impact
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `impact/page` | page | `/impact` | ImpactPage | 91 | 215 | workspace | 0/18 | user-guide/impact-analysis.mdx |
-| `impact/report` | detail | `/impact?key=` | ImpactReportView | 25 | 35 | workspace | 0/18 | user-guide/impact-analysis.mdx |
+| `impact/page` | page | `/impact` | ImpactPage | 91 | 215 | workspace | 18/18 | user-guide/impact-analysis.mdx |
+| `impact/report` | detail | `/impact?key=` | ImpactReportView | 25 | 35 | workspace | 18/18 | user-guide/impact-analysis.mdx |
 
 ### indexing
 
@@ -292,24 +292,24 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `interface/build-state` | detail | `/` | UserMenu | 9 | 3 | workspace | 0/18 |  |
+| `interface/build-state` | detail | `/` | UserMenu | 9 | 3 | workspace | 18/18 |  |
 | `interface/collapsed` | page | `/` | Home | 83 | 254 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/dark-mode-dialog` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 9/9 | user-guide/interface.mdx |
 | `interface/dark-mode-dialog-not-approved` | detail | `/` | DarkModePluginDialog | 11 | 39 | admin | 9/9 |  |
 | `interface/dark-mode-notice` | detail | `/` | ThemeNotice | 12 | 5 | admin | 9/9 | user-guide/interface.mdx |
-| `interface/indexing-menu` | detail | `/` | IndexingActivityMenu | 8 | 18 | workspace | 0/18 |  |
-| `interface/language` | detail | `/` | LanguageSwitch | 4 | 14 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/model-downloads-menu` | detail | `/` | ModelDownloadsMenu | 8 | 23 | workspace | 0/18 |  |
-| `interface/notifications` | detail | `/` | NotificationBell | 15 | 61 | workspace | 0/18 | user-guide/interface.mdx |
+| `interface/indexing-menu` | detail | `/` | IndexingActivityMenu | 8 | 18 | workspace | 18/18 |  |
+| `interface/language` | detail | `/` | LanguageSwitch | 4 | 14 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/model-downloads-menu` | detail | `/` | ModelDownloadsMenu | 8 | 23 | workspace | 18/18 |  |
+| `interface/notifications` | detail | `/` | NotificationBell | 15 | 61 | workspace | 18/18 | user-guide/interface.mdx |
 | `interface/phone` | detail | `/` | Home | 35 | 361 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/phone-menu` | detail | `/` | Home | 35 | 361 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/search` | page | `/` | Home | 83 | 299 | workspace | 0/18 | user-guide/interface.mdx |
 | `interface/shell` | page | `/` | Home | 86 | 270 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/sidenav` | detail | `/` | AppShell | 13 | 140 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/switcher` | detail | `/` | Menu | 5 | 2 | workspace | 0/18 | user-guide/interface.mdx |
+| `interface/sidenav` | detail | `/` | AppShell | 13 | 140 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/switcher` | detail | `/` | Menu | 5 | 2 | workspace | 18/18 | user-guide/interface.mdx |
 | `interface/theme-switch` | detail | `/` | ThemeToggle | 69 | 9 | admin | 9/9 | user-guide/interface.mdx |
-| `interface/topbar` | detail | `/` | TopBar | 69 | 13 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/user-menu` | detail | `/` | UserMenu | 9 | 33 | workspace | 0/18 | user-guide/interface.mdx |
+| `interface/topbar` | detail | `/` | TopBar | 69 | 13 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/user-menu` | detail | `/` | UserMenu | 9 | 33 | workspace | 18/18 | user-guide/interface.mdx |
 | `interface/user-menu-cloud` | detail | `/admin/plugins/store` | UserMenuCloudItem | 9 | 38 | admin | 18/18 | administration/contextindex-cloud.mdx |
 
 ### license
@@ -371,10 +371,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `my-usage/mcp` | page | `/account/usage` | MyUsagePage | 112 | 218 | admin | 18/18 | user-guide/my-usage.mdx |
-| `my-usage/page` | page | `/account/usage` | MyUsagePage | 112 | 214 | admin | 18/18 | user-guide/my-usage.mdx |
-| `my-usage/range` | detail | `/account/usage` | MyUsagePage | 64 | 31 | admin | 18/18 | user-guide/my-usage.mdx |
-| `my-usage/tokens` | page | `/account/usage` | MyUsagePage | 112 | 205 | admin | 18/18 | user-guide/my-usage.mdx |
+| `my-usage/mcp` | page | `/account/usage` | MyUsagePage | 112 | 218 | admin | 0/18 | user-guide/my-usage.mdx |
+| `my-usage/page` | page | `/account/usage` | MyUsagePage | 112 | 214 | admin | 0/18 | user-guide/my-usage.mdx |
+| `my-usage/range` | detail | `/account/usage` | MyUsagePage | 64 | 31 | admin | 0/18 | user-guide/my-usage.mdx |
+| `my-usage/tokens` | page | `/account/usage` | MyUsagePage | 112 | 205 | admin | 0/18 | user-guide/my-usage.mdx |
 
 ### notifications
 
@@ -429,9 +429,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `operations/health` | detail | `/operations` | OperationsDashboardPage | 31 | 70 | admin | 18/18 | user-guide/operations-dashboard.mdx |
-| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 31 | 28 | admin | 18/18 | user-guide/operations-dashboard.mdx |
-| `operations/page` | page | `/operations` | OperationsDashboardPage | 82 | 313 | admin | 18/18 | user-guide/operations-dashboard.mdx |
+| `operations/health` | detail | `/operations` | OperationsDashboardPage | 31 | 70 | admin | 0/18 | user-guide/operations-dashboard.mdx |
+| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 31 | 28 | admin | 0/18 | user-guide/operations-dashboard.mdx |
+| `operations/page` | page | `/operations` | OperationsDashboardPage | 82 | 313 | admin | 0/18 | user-guide/operations-dashboard.mdx |
 
 ### overview
 
@@ -444,7 +444,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 18/18 |  |
+| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 0/18 |  |
 
 ### plugin-ui
 
@@ -452,9 +452,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `plugin-ui/admin-list` | detail | `/admin/plugins/features?point=ui-contributions` | PluginUiContributionsSection | 7 | 19 | admin | 18/18 | administration/plugin-ui.mdx |
 | `plugin-ui/download` | detail | `/` | PluginContribution | 16 | 14 | admin | 18/18 | administration/plugin-ui.mdx |
-| `plugin-ui/error-card` | detail | `/operations` | OperationsDashboardPage | 36 | 9 | admin | 18/18 | administration/plugin-ui.mdx |
-| `plugin-ui/home-card` | detail | `/` | Home | 35 | 1 | admin | 18/18 | administration/plugin-ui.mdx |
-| `plugin-ui/home-section` | detail | `/` | Home | 35 | 3 | admin | 18/18 | administration/plugin-ui.mdx |
+| `plugin-ui/error-card` | detail | `/operations` | OperationsDashboardPage | 36 | 9 | admin | 0/18 | administration/plugin-ui.mdx |
+| `plugin-ui/home-card` | detail | `/` | Home | 35 | 1 | admin | 0/18 | administration/plugin-ui.mdx |
+| `plugin-ui/home-section` | detail | `/` | Home | 35 | 3 | admin | 0/18 | administration/plugin-ui.mdx |
 | `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 5 | admin | 18/18 | user-guide/my-notifications.mdx |
 | `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 6 | 12 | admin | 18/18 | administration/notifications.mdx |
 | `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 75 | 156 | admin | 18/18 | administration/plugin-ui.mdx |
@@ -478,14 +478,15 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 18/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 25 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-catalog-auto-check` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 236 | admin | 18/18 |  |
-| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 236 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 236 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 34 | 6 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 7 | admin | 18/18 |  |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-catalog-auto-check` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 |  |
+| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 6 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 7 | admin | 0/18 |  |
+| `plugins/cloud-store-needs-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 379 | admin | 0/18 |  |
 | `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 18/18 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 18/18 | administration/plugin-data.mdx |
@@ -502,7 +503,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 200 | admin | 18/18 |  |
 | `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 18/18 |  |
 | `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 18/18 | administration/plugins.mdx |
-| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 18/18 |  |
 | `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 18/18 | administration/plugins.mdx |
@@ -521,17 +522,18 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/permission-endpoint` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 20 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 45 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/settings` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 131 | admin | 18/18 |  |
-| `plugins/store` | detail |  | PluginStoreBrowse | 50 | 78 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 55 | 6 | admin | 18/18 |  |
-| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 74 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 317 | admin | 18/18 | administration/contextindex-cloud.mdx |
-| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 38 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 50 | 34 | admin | 18/18 | administration/plugin-store.mdx |
-| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 18/18 |  |
-| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 42 | 57 | admin | 18/18 |  |
-| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 42 | 317 | admin | 18/18 |  |
+| `plugins/store` | detail |  | PluginStoreBrowse | 51 | 78 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 6 | admin | 0/18 |  |
+| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 74 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/store-detail-needs-link` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 |  |
+| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 38 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 34 | admin | 0/18 | administration/plugin-store.mdx |
+| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 0/18 |  |
+| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 43 | 57 | admin | 0/18 |  |
+| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
-| `plugins/test-index-download` | detail |  | PluginCloudSection | 34 | 11 | admin | 18/18 |  |
+| `plugins/test-index-download` | detail |  | PluginCloudSection | 35 | 11 | admin | 0/18 |  |
 | `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 18/18 | administration/plugins.mdx |
 
 ### profile
@@ -549,40 +551,38 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `projects/change-database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 53 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/change-database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 53 | workspace | 18/18 | user-guide/projects.mdx |
 | `projects/compositions` | detail | `/projects/my-blog#compositions` | PluginCompositionsSection | 26 | 14 | admin | 18/18 |  |
-| `projects/database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 34 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 107 | 320 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 16 | 33 | workspace | 0/18 | user-guide/large-files.md |
-| `projects/folder` | detail |  | FolderEditor | 18 | 65 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/links` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 14 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/list` | page | `/projects` | ProjectListPage | 79 | 206 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 34 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 107 | 320 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 16 | 33 | workspace | 18/18 | user-guide/large-files.md |
+| `projects/folder` | detail |  | FolderEditor | 18 | 65 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/links` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 14 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/list` | page | `/projects` | ProjectListPage | 79 | 206 | workspace | 18/18 | user-guide/projects.mdx |
 | `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 42 | 39 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 31 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/savebar` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 7 | workspace | 0/18 |  |
-| `projects/savebar-dirty` | detail | `/projects/fastapi?tab=sources` | SettingsSaveBar | 7 | 7 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 31 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/savebar` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 7 | workspace | 18/18 |  |
+| `projects/savebar-dirty` | detail | `/projects/fastapi?tab=sources` | SettingsSaveBar | 7 | 7 | workspace | 18/18 | user-guide/projects.mdx |
 | `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 91 | 299 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/statistics-tab-indexing` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 91 | workspace | 0/18 |  |
 | `projects/statistics-tab-overview` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 146 | workspace | 0/18 |  |
 | `projects/statistics-tab-quality` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 50 | workspace | 0/18 |  |
 | `projects/statistics-tab-usage` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 70 | 65 | workspace | 0/18 |  |
-| `projects/structure` | detail | `/projects/eshop?tab=overview` | ProjectStructurePanel | 13 | 25 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/tab-indexing` | detail |  | ProjectDetailPage | 64 | 116 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/tab-overview` | detail |  | ProjectDetailPage | 64 | 74 | workspace | 0/18 |  |
-| `projects/tab-search` | detail |  | ProjectDetailPage | 64 | 91 | workspace | 0/18 |  |
-| `projects/tab-settings` | detail |  | ProjectDetailPage | 64 | 64 | workspace | 0/18 |  |
-| `projects/tab-sources` | detail |  | ProjectDetailPage | 64 | 83 | workspace | 0/18 |  |
-| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 65 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-browse` | detail | `/projects/new` | FolderBrowseButton | 9 | 23 | workspace | 0/18 |  |
-| `projects/wizard-database` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 110 | 201 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-embedding` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 110 | 213 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 34 | 22 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 19 | 14 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 84 | 222 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-schedule` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 84 | 238 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/structure` | detail | `/projects/eshop?tab=overview` | ProjectStructurePanel | 13 | 25 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/tab-indexing` | detail |  | ProjectDetailPage | 64 | 116 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/tab-overview` | detail |  | ProjectDetailPage | 64 | 74 | workspace | 18/18 |  |
+| `projects/tab-search` | detail |  | ProjectDetailPage | 64 | 91 | workspace | 18/18 |  |
+| `projects/tab-settings` | detail |  | ProjectDetailPage | 64 | 64 | workspace | 18/18 |  |
+| `projects/tab-sources` | detail |  | ProjectDetailPage | 64 | 83 | workspace | 18/18 |  |
+| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 65 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-browse` | detail | `/projects/new` | FolderBrowseButton | 9 | 23 | workspace | 18/18 |  |
+| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 110 | 201 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 110 | 213 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 34 | 22 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 19 | 14 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-indexing` | page | `/projects/new` | ProjectCreatePage | 84 | 272 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 84 | 222 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 84 | 238 | workspace | 18/18 | user-guide/projects.mdx |
 
 ### release-notes
 
@@ -595,26 +595,26 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `reports/page` | page | `/reports` | ReportsPage | 87 | 192 | admin | 18/18 | user-guide/reports.mdx |
-| `reports/tab-api-mcp` | detail | `/reports?tab=search` | ReportsPage | 33 | 19 | admin | 18/18 |  |
-| `reports/tab-indexing` | detail | `/reports?tab=search` | ReportsPage | 33 | 60 | admin | 18/18 |  |
-| `reports/tab-knowledge` | detail | `/reports?tab=search` | ReportsPage | 33 | 28 | admin | 18/18 |  |
-| `reports/tab-search` | detail | `/reports?tab=search` | ReportsPage | 33 | 21 | admin | 18/18 |  |
-| `reports/tiles` | detail | `/reports?tab=search` | ReportsPage | 33 | 6 | admin | 18/18 | user-guide/reports.mdx |
+| `reports/page` | page | `/reports` | ReportsPage | 87 | 192 | admin | 0/18 | user-guide/reports.mdx |
+| `reports/tab-api-mcp` | detail | `/reports?tab=search` | ReportsPage | 33 | 19 | admin | 0/18 |  |
+| `reports/tab-indexing` | detail | `/reports?tab=search` | ReportsPage | 33 | 60 | admin | 0/18 |  |
+| `reports/tab-knowledge` | detail | `/reports?tab=search` | ReportsPage | 33 | 28 | admin | 0/18 |  |
+| `reports/tab-search` | detail | `/reports?tab=search` | ReportsPage | 33 | 21 | admin | 0/18 |  |
+| `reports/tiles` | detail | `/reports?tab=search` | ReportsPage | 33 | 6 | admin | 0/18 | user-guide/reports.mdx |
 
 ### search
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search/attachment` | page | `/documents/…` | DocumentPage | 75 | 207 | workspace | 0/18 | user-guide/attachments.md |
-| `search/attachment-link` | detail | `/documents/{…}` | DocumentPage | 21 | 21 | workspace | 0/18 | user-guide/attachments.md |
-| `search/document` | page | `/documents/…` | DocumentPage | 75 | 200 | workspace | 0/18 | user-guide/search.mdx |
-| `search/document-load-more` | detail | `/documents/{…}` | AttachmentCard, DocumentPage | 21 | 71 | workspace | 0/18 | user-guide/search.mdx |
-| `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 0/18 | user-guide/search.mdx |
-| `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 0/18 | user-guide/search.mdx |
-| `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 0/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 382 | 6502 | workspace | 0/18 |  |
-| `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 0/18 | user-guide/search.mdx |
+| `search/attachment` | page | `/documents/…` | DocumentPage | 75 | 207 | workspace | 18/18 | user-guide/attachments.md |
+| `search/attachment-link` | detail | `/documents/{…}` | DocumentPage | 21 | 21 | workspace | 18/18 | user-guide/attachments.md |
+| `search/document` | page | `/documents/…` | DocumentPage | 75 | 200 | workspace | 18/18 | user-guide/search.mdx |
+| `search/document-load-more` | detail | `/documents/{…}` | AttachmentCard, DocumentPage | 21 | 71 | workspace | 18/18 | user-guide/search.mdx |
+| `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 18/18 | user-guide/search.mdx |
+| `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
+| `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 18/18 | user-guide/search.mdx |
+| `search/reranked` | detail |  |  (unresolved) | 384 | 6502 | workspace | 0/18 |  |
+| `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
 
@@ -628,25 +628,26 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
+| `settings/attachments` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 327 | admin | 0/18 |  |
 | `settings/code-extensions` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 82 | admin | 18/18 |  |
-| `settings/embedding-scope` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 50 | admin | 18/18 | administration/indexing-performance.mdx |
-| `settings/file-types` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 18/18 | administration/settings.mdx |
-| `settings/graph` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 18/18 | administration/settings.mdx |
-| `settings/indexing` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 29 | admin | 18/18 | administration/settings.mdx |
-| `settings/page` | page | `/admin/settings` | SettingsPage | 91 | 201 | admin | 18/18 | administration/settings.mdx |
-| `settings/privacy` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 38 | admin | 18/18 | administration/settings.mdx |
-| `settings/privacy-scope` | detail | `/admin/settings?tab=general` | PrivacyScopeNotice | 7 | 17 | admin | 18/18 | administration/settings.mdx |
-| `settings/resource-limits` | detail | `/admin/settings?tab=general` | ResourceLimitsPanel | 14 | 70 | admin | 18/18 | administration/resource-limits.mdx |
-| `settings/save-bar` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 11 | admin | 18/18 |  |
-| `settings/search` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 22 | admin | 18/18 | administration/settings.mdx |
-| `settings/search-reranking` | detail | `/admin/settings?tab=general` | SearchRerankingSection | 14 | 16 | admin | 18/18 | administration/settings.mdx |
-| `settings/tab-code-extensions` | page | `/admin/settings?tab=code-extensions` | SettingsPage | 91 | 222 | admin | 18/18 |  |
-| `settings/tab-general` | page | `/admin/settings?tab=general` | SettingsPage | 91 | 201 | admin | 18/18 |  |
-| `settings/tab-indexing-search` | page | `/admin/settings?tab=indexing-search` | SettingsPage | 91 | 286 | admin | 18/18 |  |
-| `settings/tab-privacy-retention` | page | `/admin/settings?tab=privacy-retention` | SettingsPage | 91 | 184 | admin | 18/18 |  |
-| `settings/token-analytics` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 16 | admin | 18/18 | administration/settings.mdx |
-| `settings/validation` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 25 | admin | 18/18 | administration/settings.mdx |
-| `settings/validation-summary` | detail | `/admin/settings?tab=general` | ErrorSummary | 5 | 5 | admin | 18/18 | administration/settings.mdx |
+| `settings/embedding-scope` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 50 | admin | 0/18 | administration/indexing-performance.mdx |
+| `settings/file-types` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 0/18 | administration/settings.mdx |
+| `settings/graph` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 0/18 | administration/settings.mdx |
+| `settings/indexing` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 29 | admin | 0/18 | administration/settings.mdx |
+| `settings/page` | page | `/admin/settings` | SettingsPage | 91 | 201 | admin | 0/18 | administration/settings.mdx |
+| `settings/privacy` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 38 | admin | 0/18 | administration/settings.mdx |
+| `settings/privacy-scope` | detail | `/admin/settings?tab=general` | PrivacyScopeNotice | 7 | 17 | admin | 0/18 | administration/settings.mdx |
+| `settings/resource-limits` | detail | `/admin/settings?tab=general` | ResourceLimitsPanel | 14 | 70 | admin | 0/18 | administration/resource-limits.mdx |
+| `settings/save-bar` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 11 | admin | 0/18 |  |
+| `settings/search` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 22 | admin | 0/18 | administration/settings.mdx |
+| `settings/search-reranking` | detail | `/admin/settings?tab=general` | SearchRerankingSection | 14 | 16 | admin | 0/18 | administration/settings.mdx |
+| `settings/tab-code-extensions` | page | `/admin/settings?tab=code-extensions` | SettingsPage | 91 | 222 | admin | 0/18 |  |
+| `settings/tab-general` | page | `/admin/settings?tab=general` | SettingsPage | 91 | 201 | admin | 0/18 |  |
+| `settings/tab-indexing-search` | page | `/admin/settings?tab=indexing-search` | SettingsPage | 91 | 286 | admin | 0/18 |  |
+| `settings/tab-privacy-retention` | page | `/admin/settings?tab=privacy-retention` | SettingsPage | 91 | 184 | admin | 0/18 |  |
+| `settings/token-analytics` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 16 | admin | 0/18 | administration/settings.mdx |
+| `settings/validation` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 25 | admin | 0/18 | administration/settings.mdx |
+| `settings/validation-summary` | detail | `/admin/settings?tab=general` | ErrorSummary | 5 | 5 | admin | 0/18 | administration/settings.mdx |
 
 ### setup
 
@@ -704,7 +705,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `support/page` | page | `/support` | SupportPage | 73 | 171 | workspace | 0/18 | user-guide/support.mdx |
+| `support/page` | page | `/support` | SupportPage | 73 | 171 | workspace | 18/18 | user-guide/support.mdx |
 
 ### system-monitor
 
@@ -750,17 +751,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 18/18 | administration/updates.mdx |
-| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 18/18 | administration/updates.mdx |
+| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 21 | admin | 0/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 34 | 22 | admin | 0/18 | administration/updates.mdx |
 | `updates/notification-turn-off` | detail |  | NotificationBell | 15 | 64 | admin | 18/18 | administration/updates.mdx |
-| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 188 | admin | 18/18 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 82 | 203 | admin | 18/18 | administration/updates.mdx |
-| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 18/18 |  |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 82 | 209 | admin | 18/18 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 18/18 | administration/updates.mdx |
-| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 82 | 209 | admin | 18/18 |  |
-| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 82 | 203 | admin | 18/18 |  |
-| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 82 | 166 | admin | 18/18 |  |
+| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 191 | admin | 0/18 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 83 | 203 | admin | 0/18 | administration/updates.mdx |
+| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 7 | admin | 0/18 |  |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 83 | 209 | admin | 0/18 | administration/updates.mdx |
+| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 30 | admin | 0/18 | administration/updates.mdx |
+| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 83 | 209 | admin | 0/18 |  |
+| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 83 | 203 | admin | 0/18 |  |
+| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 83 | 166 | admin | 0/18 |  |
 
 ### usage-statistics
 
@@ -890,16 +891,16 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | PluginSettingsPage | `plugins/approval-help`, `plugins/approval-records`, `plugins/catalog-save-bar`, `plugins/license-settings-save-bar`, `plugins/loading`, `plugins/settings` |
 | PluginStoreBrowse | `plugins/store`, `plugins/store-empty`, `plugins/store-offline` |
 | PluginStoreCard | `plugins/store-test-card` |
-| PluginStoreDetail | `plugins/store-detail`, `plugins/store-detail-licensing-change`, `plugins/store-test-detail`, `plugins/store-untested` |
+| PluginStoreDetail | `plugins/store-detail`, `plugins/store-detail-licensing-change`, `plugins/store-detail-needs-link`, `plugins/store-test-detail`, `plugins/store-untested` |
 | PluginStoreGrid | `plugin-store/card-states` |
-| PluginStorePage | `plugins/cloud-settings-save-bar`, `plugins/store-cloud-link` |
+| PluginStorePage | `plugins/cloud-settings-save-bar`, `plugins/cloud-store-needs-link`, `plugins/store-cloud-link` |
 | PluginTabs | `plugins/tabs` |
 | PluginUiContributionsSection | `plugin-ui/admin-list` |
 | PluginsPage | `plugins/install`, `plugins/overview`, `plugins/page` |
 | PrivacyScopeNotice | `settings/privacy-scope` |
 | ProcessPanel | `system-monitor/process` |
 | ProfilePage | `plugin-ui/settings`, `profile/account`, `profile/password-fields`, `profile/recovery-codes` |
-| ProjectCreatePage | `projects/wizard-database`, `projects/wizard-details`, `projects/wizard-embedding`, `projects/wizard-errors`, `projects/wizard-filetypes`, `projects/wizard-review`, `projects/wizard-schedule`, `projects/wizard-sources` |
+| ProjectCreatePage | `projects/wizard-details`, `projects/wizard-errors`, `projects/wizard-filetypes`, `projects/wizard-indexing`, `projects/wizard-review`, `projects/wizard-sources` |
 | ProjectDatabasePanel | `projects/change-database`, `projects/database` |
 | ProjectDetailPage | `projects/detail`, `projects/links`, `projects/savebar`, `projects/tab-indexing`, `projects/tab-overview`, `projects/tab-search`, `projects/tab-settings`, `projects/tab-sources` |
 | ProjectEmbeddingsPanel | `embeddings/change-model`, `embeddings/projects` |
@@ -920,7 +921,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | SearchResultCard | `search/result` |
 | Section | `my-notifications/matrix`, `my-notifications/quiet-hours`, `my-notifications/targets`, `users/accounts`, `users/sign-in-methods` |
 | SensorsPanel | `system-monitor/sensors` |
-| SettingsPage | `settings/embedding-scope`, `settings/file-types`, `settings/graph`, `settings/indexing`, `settings/page`, `settings/privacy`, `settings/save-bar`, `settings/search`, `settings/tab-code-extensions`, `settings/tab-general`, `settings/tab-indexing-search`, `settings/tab-privacy-retention`, `settings/token-analytics`, `settings/validation` |
+| SettingsPage | `settings/attachments`, `settings/embedding-scope`, `settings/file-types`, `settings/graph`, `settings/indexing`, `settings/page`, `settings/privacy`, `settings/save-bar`, `settings/search`, `settings/tab-code-extensions`, `settings/tab-general`, `settings/tab-indexing-search`, `settings/tab-privacy-retention`, `settings/token-analytics`, `settings/validation` |
 | SettingsSaveBar | `projects/savebar-dirty` |
 | Setup | `setup/page` |
 | SetupEmail | `setup/email` |
@@ -955,100 +956,100 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 505 |
-| Routes | 505 |
-| Icon | 502 |
-| Button | 487 |
-| FrameSweep | 487 |
-| Callout | 473 |
-| Badge | 448 |
-| Dialog | 430 |
-| PluginTeaser | 407 |
-| Section | 394 |
-| TextField | 377 |
-| ErrorState | 372 |
-| LogoProgress | 362 |
+| App | 506 |
+| Routes | 506 |
+| Icon | 503 |
+| Button | 488 |
+| FrameSweep | 488 |
+| Callout | 474 |
+| Badge | 449 |
+| Dialog | 431 |
+| PluginTeaser | 408 |
+| Section | 395 |
+| TextField | 378 |
+| ErrorState | 373 |
+| LogoProgress | 363 |
 | BrandWordmark | 360 |
-| Skeleton | 359 |
-| Checkbox | 357 |
-| Orbit | 355 |
-| StatusChip | 355 |
+| Skeleton | 360 |
+| Checkbox | 358 |
+| Orbit | 356 |
+| StatusChip | 356 |
 | BrandedPageTitle | 351 |
 | PageHeader | 318 |
 | CopyButton | 310 |
-| EmptyState | 306 |
-| Pagination | 302 |
-| Card | 292 |
-| Select | 292 |
-| SelectOption | 292 |
-| DataTable | 287 |
-| SortHeader | 287 |
-| CodeBlock | 272 |
-| IndexScan | 246 |
-| TabBar | 234 |
-| TabPanel | 234 |
-| Tabs | 234 |
+| EmptyState | 305 |
+| Pagination | 305 |
+| Select | 293 |
+| SelectOption | 293 |
+| Card | 291 |
+| DataTable | 290 |
+| SortHeader | 290 |
+| CodeBlock | 271 |
+| IndexScan | 245 |
+| TabBar | 235 |
+| TabPanel | 235 |
+| Tabs | 235 |
 | ProgressBar | 231 |
-| RadioCards | 230 |
-| Menu | 218 |
-| MenuItem | 218 |
-| NumberField | 197 |
-| Kbd | 191 |
-| ErrorSummary | 163 |
-| PageTabs | 162 |
+| RadioCards | 231 |
+| Menu | 216 |
+| MenuItem | 216 |
+| NumberField | 198 |
+| Kbd | 190 |
+| ErrorSummary | 164 |
+| PageTabs | 163 |
 | Drawer | 159 |
-| BrandMark | 157 |
-| PluginSettingField | 156 |
-| SettingsSaveBar | 151 |
-| LanguageSwitch | 143 |
-| SegmentedControl | 143 |
-| Avatar | 142 |
-| TopBarSettingsDialog | 142 |
-| MadeInSwitzerland | 140 |
-| PluginLifecycleSteps | 140 |
-| DarkModePluginDialog | 135 |
-| PluginOfferDialog | 135 |
-| NotificationBell | 133 |
-| UserMenu | 133 |
-| UserMenuCloudItem | 133 |
-| ActivityMenu | 132 |
-| SideNav | 132 |
-| SideNavSection | 132 |
-| AppShell | 131 |
-| ConfirmHost | 131 |
-| IndexingActivityMenu | 131 |
-| InstanceCard | 131 |
-| ModelDownloadsMenu | 131 |
-| ProjectSwitcher | 131 |
-| ThemeNotice | 131 |
-| Breadcrumbs | 130 |
-| FeatureUsageTracker | 130 |
-| GlobalSearch | 130 |
-| HelpLink | 130 |
-| Highlight | 130 |
-| MainLayout | 130 |
-| PluginNavSection | 130 |
-| PluginTopBarItems | 130 |
-| ReconnectModal | 130 |
-| RedirectToLogin | 130 |
-| ShellBreadcrumbs | 130 |
-| ShellSidebar | 130 |
-| ShellTopBar | 130 |
-| SystemIndicator | 130 |
-| ThemeToggle | 130 |
-| ToastHost | 130 |
-| TopBar | 130 |
-| WhatsNewNotice | 130 |
+| BrandMark | 155 |
+| PluginSettingField | 155 |
+| SettingsSaveBar | 154 |
+| SegmentedControl | 145 |
+| LanguageSwitch | 141 |
+| Avatar | 140 |
+| TopBarSettingsDialog | 140 |
+| MadeInSwitzerland | 138 |
+| PluginLifecycleSteps | 138 |
+| DarkModePluginDialog | 133 |
+| PluginOfferDialog | 133 |
+| NotificationBell | 131 |
+| UserMenu | 131 |
+| UserMenuCloudItem | 131 |
+| ActivityMenu | 130 |
+| SideNav | 130 |
+| SideNavSection | 130 |
+| AppShell | 129 |
+| ConfirmHost | 129 |
+| IndexingActivityMenu | 129 |
+| InstanceCard | 129 |
+| ModelDownloadsMenu | 129 |
+| ProjectSwitcher | 129 |
+| ThemeNotice | 129 |
+| Breadcrumbs | 128 |
+| FeatureUsageTracker | 128 |
+| GlobalSearch | 128 |
+| HelpLink | 128 |
+| Highlight | 128 |
+| MainLayout | 128 |
+| PluginNavSection | 128 |
+| PluginTopBarItems | 128 |
+| ReconnectModal | 128 |
+| RedirectToLogin | 128 |
+| ShellBreadcrumbs | 128 |
+| ShellSidebar | 128 |
+| ShellTopBar | 128 |
+| SystemIndicator | 128 |
+| ThemeToggle | 128 |
+| ToastHost | 128 |
+| TopBar | 128 |
+| WhatsNewNotice | 128 |
 | Disclosure | 116 |
-| FilterChip | 116 |
+| FilterChip | 115 |
 | StatTile | 107 |
 | Breathe | 106 |
-| SearchField | 95 |
+| SearchField | 96 |
 | RowAction | 88 |
 | RowActions | 88 |
 | Truncated | 69 |
 | LineChart | 62 |
-| NpuPluginDialog | 60 |
+| NpuPluginDialog | 61 |
 | RunStatusChip | 59 |
 | LiveDeviceMark | 55 |
 | ThinkingShimmer | 55 |
@@ -1068,27 +1069,27 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginAccelerationSection | 46 |
 | ModelResourceLimits | 45 |
 | ModelResourceLimitsDialog | 45 |
-| Stepper | 45 |
-| StorageBadge | 45 |
 | UsageStatisticsExplanation | 45 |
+| Stepper | 43 |
+| StorageBadge | 43 |
 | BarList | 42 |
+| PluginStatusChip | 42 |
 | BarChart | 40 |
-| PluginStatusChip | 40 |
+| PluginNextActionButton | 40 |
 | Tooltip | 40 |
 | ChatLiveUsage | 38 |
-| PluginNextActionButton | 38 |
 | Assemble | 37 |
-| EmbeddingModelPicker | 37 |
 | Setup | 37 |
 | SetupWizard | 37 |
 | UsageStatisticsSetupOption | 37 |
 | ModelRuntimePanel | 36 |
+| EmbeddingModelPicker | 35 |
 | ModelDeviceSelect | 35 |
 | CertaintyBadge | 34 |
+| PluginApprovePanel | 34 |
 | GpuAccelerationStatus | 33 |
 | PluginDevicePoolSection | 33 |
 | ModelRuntimeEditor | 32 |
-| PluginApprovePanel | 32 |
 | RuntimeSettingsFields | 32 |
 | AiModelsPage | 31 |
 | AttachmentCard | 31 |
@@ -1100,6 +1101,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | MeterRow | 30 |
 | RequestAnalyticsView | 30 |
 | Sparkline | 30 |
+| FreeLicenseDeclarationFields | 28 |
 | GpuDeviceCard | 28 |
 | GpuKindBadge | 28 |
 | GpuPanel | 28 |
@@ -1111,19 +1113,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | CoreGrid | 27 |
 | CpuPanel | 27 |
 | DisksPanel | 27 |
+| FreePluginTermsNotice | 27 |
 | MemoryPanel | 27 |
 | NetworkPanel | 27 |
+| PluginTabs | 27 |
 | ProcessPanel | 27 |
 | SensorsPanel | 27 |
 | ContainerPanel | 26 |
-| FreeLicenseDeclarationFields | 26 |
-| PluginTabs | 26 |
+| FreeLicenseDeclarationGate | 26 |
 | SystemMonitorPage | 26 |
 | TopBarSettingsButton | 26 |
 | AssistantMark | 25 |
-| FreePluginTermsNotice | 25 |
 | PluginLicensePanel | 25 |
 | PluginLicenseSeats | 25 |
+| PluginSettingsSection | 25 |
 | PluginUsageSharingSwitch | 25 |
 | AttachmentList | 24 |
 | AuraBorder | 24 |
@@ -1133,8 +1136,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Consent | 24 |
 | EmbeddingSpeedBlock | 24 |
 | EmbeddingSpeedEstimate | 24 |
-| FolderBrowseButton | 24 |
-| FreeLicenseDeclarationGate | 24 |
+| FreeLicenseDeclarationPanel | 24 |
 | HfEmbeddingChecks | 24 |
 | HfEmbeddingHitCard | 24 |
 | HfEmbeddingSection | 24 |
@@ -1143,7 +1145,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ModelCapabilityIcons | 24 |
 | ModelHardwareCompatibility | 24 |
 | ModelSupportLink | 24 |
-| PluginSettingsSection | 24 |
+| PluginSettingsSlot | 24 |
 | QrCode | 24 |
 | SourcesFlyIn | 24 |
 | SparkMorph | 24 |
@@ -1151,18 +1153,19 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | AmbiguousCandidates | 23 |
 | AuthLayout | 23 |
 | BrandLogo | 23 |
+| CodeExtensionRegistries | 23 |
 | Constellation | 23 |
 | EmbeddingLiveUsage | 23 |
-| FolderEditor | 23 |
-| PathInput | 23 |
-| PluginSettingsSlot | 23 |
+| PluginIncompatibleDialog | 23 |
 | StaticThemeToggle | 23 |
 | TestOutcome | 23 |
 | ChatAttachmentBar | 22 |
 | ChatQueueHint | 22 |
-| CodeExtensionRegistries | 22 |
 | EvidencePanel | 22 |
-| FreeLicenseDeclarationPanel | 22 |
+| FolderBrowseButton | 22 |
+| PluginCloudSection | 22 |
+| PluginCompatibilityStateBadge | 22 |
+| PluginStoreLinkHint | 22 |
 | ChatConversationState | 21 |
 | ChatMemoryEditor | 21 |
 | ChatModelChip | 21 |
@@ -1172,20 +1175,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ChatSources | 21 |
 | ChatThinkHint | 21 |
 | ChatThinkToggle | 21 |
+| FolderEditor | 21 |
 | NotificationTypeMatrix | 21 |
-| PluginIncompatibleDialog | 21 |
+| PathInput | 21 |
+| PrivacyScopeNotice | 21 |
 | ProjectEmbeddingsPanel | 21 |
+| ResourceLimitsPanel | 21 |
 | RunsTable | 21 |
+| SearchRerankingSection | 21 |
 | TokenBudgetMeter | 21 |
 | ActivityList | 20 |
 | DevelopmentMailNotice | 20 |
 | PluginAttentionStrip | 20 |
-| PluginCloudSection | 20 |
-| PluginCompatibilityStateBadge | 20 |
 | PluginInstalledList | 20 |
-| PrivacyScopeNotice | 20 |
-| ResourceLimitsPanel | 20 |
-| SearchRerankingSection | 20 |
+| SettingsPage | 20 |
 | AccelerationPackSuggestions | 19 |
 | AcceleratorHints | 19 |
 | DirectMlRedistributablePanel | 19 |
@@ -1200,11 +1203,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | NotificationsPage | 19 |
 | NpuAccelerationPanel | 19 |
 | PluginApprovalDialog | 19 |
+| PluginCatalogSection | 19 |
 | PluginDataSection | 19 |
-| SettingsPage | 19 |
 | SourcePolicyPanel | 19 |
 | EdgeTable | 18 |
-| PluginCatalogSection | 18 |
+| PluginStoreCard | 18 |
 | PluginUiContributionsSection | 18 |
 | ProjectDatabasePanel | 17 |
 | AgentUsageTiles | 16 |
@@ -1215,7 +1218,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Home | 16 |
 | McpCredentialsPanel | 16 |
 | PluginCompositionsSection | 16 |
-| PluginStoreCard | 16 |
+| PluginStoreDetail | 16 |
 | ProjectStructurePanel | 16 |
 | DevelopersPage | 15 |
 | ExplorerTable | 15 |
@@ -1228,9 +1231,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | TokenUsageSummaryView | 15 |
 | UpdateInstallPanel | 15 |
 | UpdatesPage | 15 |
+| UpgradeDocsLink | 15 |
 | FileLimitsPanel | 14 |
-| PluginStoreDetail | 14 |
-| SourceFolderRow | 14 |
 | ChatUsageView | 13 |
 | ClientAgentPackagesPanel | 13 |
 | ClientAgentUsagePanel | 13 |
@@ -1239,7 +1241,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ImpactReportView | 13 |
 | McpAnalyticsPage | 13 |
 | PluginPermissionsPanel | 13 |
-| ProjectCreatePage | 13 |
 | ProjectUsagePanel | 13 |
 | AuthenticatorSetupView | 12 |
 | DatabaseConnectionUsage | 12 |
@@ -1248,6 +1249,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | GraphExplorerPage | 12 |
 | GraphWorkbench | 12 |
 | PluginLicensesSection | 12 |
+| PluginStoreGrid | 12 |
+| SourceFolderRow | 12 |
 | UsageStatisticsPanel | 12 |
 | DatabaseConnectionsPage | 11 |
 | EntityPage | 11 |
@@ -1257,7 +1260,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginExtensionPointsSection | 11 |
 | PluginInstalledDetails | 11 |
 | PluginSettingsPage | 11 |
-| PluginStoreGrid | 11 |
+| PluginStoreBrowse | 11 |
+| ProjectCreatePage | 11 |
 | ProjectStatisticsPage | 11 |
 | RecoveryCodeList | 11 |
 | ReportsPage | 11 |
@@ -1272,7 +1276,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | IndexingPage | 10 |
 | MonitoringSettingsPage | 10 |
 | PluginDetailPage | 10 |
-| PluginStoreBrowse | 10 |
 | Recover | 10 |
 | ResetPassword | 10 |
 
@@ -1280,116 +1283,96 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `chat/answer` | all | outdated | changed: capture |
-| `chat/attachment-plugin` | all | outdated | changed: capture |
-| `chat/background` | all | outdated | changed: capture |
-| `chat/composer` | all | outdated | changed: capture |
-| `chat/consent` | all | outdated | changed: capture |
-| `chat/documentation` | all | outdated | changed: capture |
-| `chat/header` | all | outdated | changed: capture |
-| `chat/memory` | all | outdated | changed: capture |
-| `chat/model-issue` | all | outdated | changed: capture |
-| `chat/options` | all | outdated | changed: capture |
-| `chat/page` | all | outdated | changed: capture |
-| `chat/picker` | all | outdated | changed: capture |
-| `chat/picker-busy` | all | outdated | changed: capture |
-| `chat/picker-vision` | all | outdated | changed: capture |
-| `chat/queued` | all | outdated | changed: capture |
-| `chat/scope` | all | outdated | changed: capture |
-| `chat/sidebar` | all | outdated | changed: capture |
-| `chat/sources` | all | outdated | changed: capture |
-| `chat/stop` | all | outdated | changed: capture |
-| `chat/think-hint` | all | outdated | changed: capture |
-| `chat/unseen` | all | outdated | changed: capture |
-| `chat/welcome` | all | outdated | changed: capture |
-| `chat/welcome-documentation` | all | outdated | changed: capture |
-| `embeddings/accelerators` | all | outdated | changed: code, style, text |
-| `embeddings/calibration` | all | outdated | changed: code, style, text |
-| `embeddings/nvidia-vulkan` | all | outdated | changed: code, style, text |
-| `embeddings/vulkan-driver` | all | outdated | changed: code, style, text |
-| `explorer/entity` | all | outdated | changed: capture |
-| `explorer/entity-tab-diagram` | all | outdated | changed: capture |
-| `explorer/entity-tab-impact` | all | outdated | changed: capture |
-| `explorer/entity-tab-overview` | all | outdated | changed: capture |
-| `explorer/entity-tab-relationships` | all | outdated | changed: capture |
-| `explorer/entity-tab-trace` | all | outdated | changed: capture |
-| `explorer/hierarchy` | all | outdated | changed: capture |
-| `explorer/page` | all | outdated | changed: capture |
-| `explorer/table` | all | outdated | changed: capture |
-| `explorer/table-tab-columns` | all | outdated | changed: capture |
-| `explorer/table-tab-definitions` | all | outdated | changed: capture |
-| `explorer/table-tab-relationships` | all | outdated | changed: capture |
-| `graph/architecture` | all | outdated | changed: capture |
-| `graph/canvas-toolbar` | all | outdated | changed: capture |
-| `graph/cross-project` | all | outdated | changed: capture |
-| `graph/evidence` | all | outdated | changed: capture |
-| `graph/files` | all | outdated | changed: capture |
-| `graph/knowledge` | all | outdated | changed: capture |
-| `graph/landing` | all | outdated | changed: capture |
-| `graph/mermaid` | all | outdated | changed: capture |
-| `graph/reset-expansions` | all | outdated | changed: capture |
-| `graph/table` | all | outdated | changed: capture |
-| `graph/toolbar` | all | outdated | changed: capture |
-| `impact/page` | all | outdated | changed: capture |
-| `impact/report` | all | outdated | changed: capture |
-| `interface/build-state` | all | outdated | changed: capture |
-| `interface/collapsed` | all | outdated | changed: capture |
-| `interface/indexing-menu` | all | outdated | changed: capture |
-| `interface/language` | all | outdated | changed: capture |
-| `interface/model-downloads-menu` | all | outdated | changed: capture |
-| `interface/notifications` | all | outdated | changed: capture |
-| `interface/phone` | all | outdated | changed: capture |
-| `interface/phone-menu` | all | outdated | changed: capture |
-| `interface/search` | all | outdated | changed: capture |
-| `interface/shell` | all | outdated | changed: capture |
-| `interface/sidenav` | all | outdated | changed: capture |
-| `interface/switcher` | all | outdated | changed: capture |
-| `interface/topbar` | all | outdated | changed: capture |
-| `interface/user-menu` | all | outdated | changed: capture |
-| `overview/health` | all | outdated | changed: capture |
-| `overview/page` | all | outdated | changed: capture |
-| `projects/change-database` | all | outdated | changed: capture |
-| `projects/database` | all | outdated | changed: capture |
-| `projects/detail` | all | outdated | changed: capture |
-| `projects/file-limits` | all | outdated | changed: capture |
-| `projects/folder` | all | outdated | changed: capture |
-| `projects/links` | all | outdated | changed: capture |
-| `projects/list` | all | outdated | changed: capture |
-| `projects/quality` | all | outdated | changed: capture |
-| `projects/range-custom` | all | outdated | changed: capture |
-| `projects/savebar` | all | outdated | changed: capture |
-| `projects/savebar-dirty` | all | outdated | changed: capture |
-| `projects/statistics` | all | outdated | changed: capture |
-| `projects/statistics-tab-indexing` | all | outdated | changed: capture |
-| `projects/statistics-tab-overview` | all | outdated | changed: capture |
-| `projects/statistics-tab-quality` | all | outdated | changed: capture |
-| `projects/statistics-tab-usage` | all | outdated | changed: capture |
-| `projects/structure` | all | outdated | changed: capture |
-| `projects/tab-indexing` | all | outdated | changed: capture |
-| `projects/tab-overview` | all | outdated | changed: capture |
-| `projects/tab-search` | all | outdated | changed: capture |
-| `projects/tab-settings` | all | outdated | changed: capture |
-| `projects/tab-sources` | all | outdated | changed: capture |
-| `projects/usage` | all | outdated | changed: capture |
-| `projects/wizard-browse` | all | outdated | changed: capture |
-| `projects/wizard-database` | all | missing | not generated yet |
-| `projects/wizard-details` | all | outdated | changed: code, style, capture |
-| `projects/wizard-embedding` | all | missing | not generated yet |
-| `projects/wizard-errors` | all | outdated | changed: code, style, capture |
-| `projects/wizard-filetypes` | all | outdated | changed: code, style, capture |
-| `projects/wizard-folder` | all | outdated | changed: capture |
-| `projects/wizard-review` | all | outdated | changed: code, style, capture |
-| `projects/wizard-schedule` | all | missing | not generated yet |
-| `projects/wizard-sources` | all | outdated | changed: code, style, capture |
+| `chat-analytics/by-model` | all | outdated | changed: code |
+| `chat-analytics/by-user` | all | outdated | changed: code |
+| `chat-analytics/page` | all | outdated | changed: code |
+| `chat-analytics/totals` | all | outdated | changed: code |
+| `client-agents/account-approve` | all | outdated | changed: code, text |
+| `dark-mode/overview` | all | outdated | changed: code |
+| `embeddings/accelerators` | all | outdated | changed: code, text |
+| `embeddings/calibration` | all | outdated | changed: code, text |
+| `embeddings/nvidia-vulkan` | all | outdated | changed: code, text |
+| `embeddings/vulkan-driver` | all | outdated | changed: code, text |
+| `interface/collapsed` | all | outdated | changed: code |
+| `interface/phone` | all | outdated | changed: code, text |
+| `interface/phone-menu` | all | outdated | changed: code, text |
+| `interface/search` | all | outdated | changed: code |
+| `interface/shell` | all | outdated | changed: code |
+| `my-usage/mcp` | all | outdated | changed: code |
+| `my-usage/page` | all | outdated | changed: code |
+| `my-usage/range` | all | outdated | changed: code |
+| `my-usage/tokens` | all | outdated | changed: code |
+| `operations/health` | all | outdated | changed: code |
+| `operations/kpis` | all | outdated | changed: code |
+| `operations/page` | all | outdated | changed: code |
+| `overview/health` | all | outdated | changed: code |
+| `overview/page` | all | outdated | changed: code |
+| `plugin-store/card-states` | all | outdated | changed: code |
+| `plugin-ui/error-card` | all | outdated | changed: code |
+| `plugin-ui/home-card` | all | outdated | changed: code |
+| `plugin-ui/home-section` | all | outdated | changed: code |
+| `plugins/cloud-artifacts` | all | outdated | changed: code, capture |
+| `plugins/cloud-catalog-auto-check` | all | outdated | changed: code, text |
+| `plugins/cloud-free-licence-declaration` | all | outdated | changed: capture |
+| `plugins/cloud-free-licence-declaration-dialog` | all | outdated | changed: capture |
+| `plugins/cloud-install-free-terms` | all | outdated | changed: code, text |
+| `plugins/cloud-licensing-change` | all | outdated | changed: code, text |
+| `plugins/cloud-pending` | all | outdated | changed: code, capture |
+| `plugins/cloud-settings-save-bar` | all | outdated | changed: code |
+| `plugins/cloud-store-needs-link` | all | missing | not generated yet |
+| `plugins/free-licence-declaration-notification` | all | outdated | changed: capture |
+| `plugins/store` | all | outdated | changed: code |
+| `plugins/store-cloud-link` | all | outdated | changed: code |
+| `plugins/store-detail` | all | outdated | changed: code |
+| `plugins/store-detail-licensing-change` | all | outdated | changed: code, text |
+| `plugins/store-detail-needs-link` | all | missing | not generated yet |
+| `plugins/store-empty` | all | outdated | changed: code |
+| `plugins/store-offline` | all | outdated | changed: code |
+| `plugins/store-test-card` | all | outdated | changed: code |
+| `plugins/store-test-detail` | all | outdated | changed: code |
+| `plugins/store-untested` | all | outdated | changed: code, text |
+| `plugins/test-index-download` | all | outdated | changed: code |
+| `projects/quality` | all | outdated | changed: code |
+| `projects/statistics` | all | outdated | changed: code |
+| `projects/statistics-tab-indexing` | all | outdated | changed: code |
+| `projects/statistics-tab-overview` | all | outdated | changed: code |
+| `projects/statistics-tab-quality` | all | outdated | changed: code |
+| `projects/statistics-tab-usage` | all | outdated | changed: code |
 | `release-notes/new-for-you` | all | outdated | changed: code |
-| `release-notes/page` | all | outdated | changed: code, capture |
-| `search/attachment` | all | outdated | changed: capture |
-| `search/attachment-link` | all | outdated | changed: capture |
-| `search/document` | all | outdated | changed: capture |
-| `search/document-load-more` | all | outdated | changed: capture |
-| `search/empty` | all | outdated | changed: capture |
-| `search/filters` | all | outdated | changed: capture |
-| `search/page` | all | outdated | changed: capture |
-| `search/reranked` | all | outdated | changed: code, style, text, capture |
-| `search/result` | all | outdated | changed: capture |
-| `support/page` | all | outdated | changed: capture |
+| `release-notes/page` | all | outdated | changed: code |
+| `reports/page` | all | outdated | changed: code |
+| `reports/tab-api-mcp` | all | outdated | changed: code |
+| `reports/tab-indexing` | all | outdated | changed: code |
+| `reports/tab-knowledge` | all | outdated | changed: code |
+| `reports/tab-search` | all | outdated | changed: code |
+| `reports/tiles` | all | outdated | changed: code |
+| `search/reranked` | all | outdated | changed: code, text |
+| `settings/attachments` | all | missing | not generated yet |
+| `settings/embedding-scope` | all | outdated | changed: code, capture |
+| `settings/file-types` | all | outdated | changed: code, capture |
+| `settings/graph` | all | outdated | changed: code, capture |
+| `settings/indexing` | all | outdated | changed: code, capture |
+| `settings/page` | all | outdated | changed: code, capture |
+| `settings/privacy` | all | outdated | changed: code, capture |
+| `settings/privacy-scope` | all | outdated | changed: capture |
+| `settings/resource-limits` | all | outdated | changed: capture |
+| `settings/save-bar` | all | outdated | changed: code, capture |
+| `settings/search` | all | outdated | changed: code, capture |
+| `settings/search-reranking` | all | outdated | changed: capture |
+| `settings/tab-code-extensions` | all | outdated | changed: code, capture |
+| `settings/tab-general` | all | outdated | changed: code, capture |
+| `settings/tab-indexing-search` | all | outdated | changed: code, capture |
+| `settings/tab-privacy-retention` | all | outdated | changed: code, capture |
+| `settings/token-analytics` | all | outdated | changed: code, capture |
+| `settings/validation` | all | outdated | changed: code, capture |
+| `settings/validation-summary` | all | outdated | changed: capture |
+| `updates/container` | all | outdated | changed: code, capture |
+| `updates/install` | all | outdated | changed: code |
+| `updates/package` | all | outdated | changed: code, text, capture |
+| `updates/page` | all | outdated | changed: code, text |
+| `updates/save-bar` | all | outdated | changed: code |
+| `updates/security-release` | all | outdated | changed: code |
+| `updates/settings` | all | outdated | changed: code, text |
+| `updates/tab-available` | all | outdated | changed: code |
+| `updates/tab-current` | all | outdated | changed: code, text |
+| `updates/tab-history` | all | outdated | changed: code |
