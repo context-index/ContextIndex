@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-505 screenshots, 9036 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `4816fa6a`.
+506 screenshots, 9054 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `72238289`.
 
 | Status | Variants |
 |---|---|
-| valid | 8514 |
-| outdated | 486 |
-| missing | 36 |
+| valid | 8190 |
+| outdated | 810 |
+| missing | 54 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 383 | 6500 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 383 | 6500 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 383 | 6500 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -233,7 +233,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 18/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 18/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 383 | 6498 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 383 | 6500 | admin | 0/18 |  |
 
 ### explorer
 
@@ -613,7 +613,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 383 | 6498 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 383 | 6500 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -628,25 +628,26 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
+| `settings/attachments` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 327 | admin | 0/18 |  |
 | `settings/code-extensions` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 82 | admin | 18/18 |  |
-| `settings/embedding-scope` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 50 | admin | 18/18 | administration/indexing-performance.mdx |
-| `settings/file-types` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 18/18 | administration/settings.mdx |
-| `settings/graph` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 18/18 | administration/settings.mdx |
-| `settings/indexing` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 29 | admin | 18/18 | administration/settings.mdx |
-| `settings/page` | page | `/admin/settings` | SettingsPage | 91 | 201 | admin | 18/18 | administration/settings.mdx |
-| `settings/privacy` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 38 | admin | 18/18 | administration/settings.mdx |
-| `settings/privacy-scope` | detail | `/admin/settings?tab=general` | PrivacyScopeNotice | 7 | 17 | admin | 18/18 | administration/settings.mdx |
-| `settings/resource-limits` | detail | `/admin/settings?tab=general` | ResourceLimitsPanel | 14 | 70 | admin | 18/18 | administration/resource-limits.mdx |
-| `settings/save-bar` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 11 | admin | 18/18 |  |
-| `settings/search` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 22 | admin | 18/18 | administration/settings.mdx |
-| `settings/search-reranking` | detail | `/admin/settings?tab=general` | SearchRerankingSection | 14 | 16 | admin | 18/18 | administration/settings.mdx |
-| `settings/tab-code-extensions` | page | `/admin/settings?tab=code-extensions` | SettingsPage | 91 | 222 | admin | 18/18 |  |
-| `settings/tab-general` | page | `/admin/settings?tab=general` | SettingsPage | 91 | 201 | admin | 18/18 |  |
-| `settings/tab-indexing-search` | page | `/admin/settings?tab=indexing-search` | SettingsPage | 91 | 286 | admin | 18/18 |  |
-| `settings/tab-privacy-retention` | page | `/admin/settings?tab=privacy-retention` | SettingsPage | 91 | 184 | admin | 18/18 |  |
-| `settings/token-analytics` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 16 | admin | 18/18 | administration/settings.mdx |
-| `settings/validation` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 25 | admin | 18/18 | administration/settings.mdx |
-| `settings/validation-summary` | detail | `/admin/settings?tab=general` | ErrorSummary | 5 | 5 | admin | 18/18 | administration/settings.mdx |
+| `settings/embedding-scope` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 50 | admin | 0/18 | administration/indexing-performance.mdx |
+| `settings/file-types` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 0/18 | administration/settings.mdx |
+| `settings/graph` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 0/18 | administration/settings.mdx |
+| `settings/indexing` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 29 | admin | 0/18 | administration/settings.mdx |
+| `settings/page` | page | `/admin/settings` | SettingsPage | 91 | 201 | admin | 0/18 | administration/settings.mdx |
+| `settings/privacy` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 38 | admin | 0/18 | administration/settings.mdx |
+| `settings/privacy-scope` | detail | `/admin/settings?tab=general` | PrivacyScopeNotice | 7 | 17 | admin | 0/18 | administration/settings.mdx |
+| `settings/resource-limits` | detail | `/admin/settings?tab=general` | ResourceLimitsPanel | 14 | 70 | admin | 0/18 | administration/resource-limits.mdx |
+| `settings/save-bar` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 11 | admin | 0/18 |  |
+| `settings/search` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 22 | admin | 0/18 | administration/settings.mdx |
+| `settings/search-reranking` | detail | `/admin/settings?tab=general` | SearchRerankingSection | 14 | 16 | admin | 0/18 | administration/settings.mdx |
+| `settings/tab-code-extensions` | page | `/admin/settings?tab=code-extensions` | SettingsPage | 91 | 222 | admin | 0/18 |  |
+| `settings/tab-general` | page | `/admin/settings?tab=general` | SettingsPage | 91 | 201 | admin | 0/18 |  |
+| `settings/tab-indexing-search` | page | `/admin/settings?tab=indexing-search` | SettingsPage | 91 | 286 | admin | 0/18 |  |
+| `settings/tab-privacy-retention` | page | `/admin/settings?tab=privacy-retention` | SettingsPage | 91 | 184 | admin | 0/18 |  |
+| `settings/token-analytics` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 16 | admin | 0/18 | administration/settings.mdx |
+| `settings/validation` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 25 | admin | 0/18 | administration/settings.mdx |
+| `settings/validation-summary` | detail | `/admin/settings?tab=general` | ErrorSummary | 5 | 5 | admin | 0/18 | administration/settings.mdx |
 
 ### setup
 
@@ -920,7 +921,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | SearchResultCard | `search/result` |
 | Section | `my-notifications/matrix`, `my-notifications/quiet-hours`, `my-notifications/targets`, `users/accounts`, `users/sign-in-methods` |
 | SensorsPanel | `system-monitor/sensors` |
-| SettingsPage | `settings/embedding-scope`, `settings/file-types`, `settings/graph`, `settings/indexing`, `settings/page`, `settings/privacy`, `settings/save-bar`, `settings/search`, `settings/tab-code-extensions`, `settings/tab-general`, `settings/tab-indexing-search`, `settings/tab-privacy-retention`, `settings/token-analytics`, `settings/validation` |
+| SettingsPage | `settings/attachments`, `settings/embedding-scope`, `settings/file-types`, `settings/graph`, `settings/indexing`, `settings/page`, `settings/privacy`, `settings/save-bar`, `settings/search`, `settings/tab-code-extensions`, `settings/tab-general`, `settings/tab-indexing-search`, `settings/tab-privacy-retention`, `settings/token-analytics`, `settings/validation` |
 | SettingsSaveBar | `projects/savebar-dirty` |
 | Setup | `setup/page` |
 | SetupEmail | `setup/email` |
@@ -955,51 +956,51 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 505 |
-| Routes | 505 |
-| Icon | 502 |
-| Button | 487 |
-| FrameSweep | 487 |
-| Callout | 473 |
-| Badge | 448 |
-| Dialog | 430 |
-| PluginTeaser | 407 |
-| Section | 394 |
-| TextField | 377 |
-| ErrorState | 372 |
-| LogoProgress | 362 |
-| BrandWordmark | 359 |
-| Skeleton | 359 |
-| Checkbox | 357 |
-| Orbit | 355 |
-| StatusChip | 355 |
-| BrandedPageTitle | 350 |
-| PageHeader | 317 |
+| App | 506 |
+| Routes | 506 |
+| Icon | 503 |
+| Button | 488 |
+| FrameSweep | 488 |
+| Callout | 474 |
+| Badge | 449 |
+| Dialog | 431 |
+| PluginTeaser | 408 |
+| Section | 395 |
+| TextField | 378 |
+| ErrorState | 373 |
+| LogoProgress | 363 |
+| BrandWordmark | 360 |
+| Skeleton | 360 |
+| Checkbox | 358 |
+| Orbit | 356 |
+| StatusChip | 356 |
+| BrandedPageTitle | 351 |
+| PageHeader | 318 |
 | CopyButton | 310 |
 | EmptyState | 305 |
-| Pagination | 304 |
-| Select | 292 |
-| SelectOption | 292 |
-| Card | 290 |
-| DataTable | 289 |
-| SortHeader | 289 |
+| Pagination | 305 |
+| Select | 293 |
+| SelectOption | 293 |
+| Card | 291 |
+| DataTable | 290 |
+| SortHeader | 290 |
 | CodeBlock | 271 |
-| IndexScan | 244 |
-| TabBar | 234 |
-| TabPanel | 234 |
-| Tabs | 234 |
+| IndexScan | 245 |
+| TabBar | 235 |
+| TabPanel | 235 |
+| Tabs | 235 |
 | ProgressBar | 231 |
-| RadioCards | 230 |
+| RadioCards | 231 |
 | Menu | 216 |
 | MenuItem | 216 |
-| NumberField | 197 |
+| NumberField | 198 |
 | Kbd | 190 |
-| ErrorSummary | 163 |
-| PageTabs | 162 |
+| ErrorSummary | 164 |
+| PageTabs | 163 |
 | Drawer | 159 |
 | BrandMark | 155 |
-| PluginSettingField | 154 |
-| SettingsSaveBar | 153 |
+| PluginSettingField | 155 |
+| SettingsSaveBar | 154 |
 | SegmentedControl | 145 |
 | LanguageSwitch | 141 |
 | Avatar | 140 |
@@ -1048,7 +1049,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | RowActions | 88 |
 | Truncated | 69 |
 | LineChart | 62 |
-| NpuPluginDialog | 60 |
+| NpuPluginDialog | 61 |
 | RunStatusChip | 59 |
 | LiveDeviceMark | 55 |
 | ThinkingShimmer | 55 |
@@ -1125,6 +1126,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | AssistantMark | 25 |
 | PluginLicensePanel | 25 |
 | PluginLicenseSeats | 25 |
+| PluginSettingsSection | 25 |
 | PluginUsageSharingSwitch | 25 |
 | AttachmentList | 24 |
 | AuraBorder | 24 |
@@ -1143,7 +1145,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ModelCapabilityIcons | 24 |
 | ModelHardwareCompatibility | 24 |
 | ModelSupportLink | 24 |
-| PluginSettingsSection | 24 |
+| PluginSettingsSlot | 24 |
 | QrCode | 24 |
 | SourcesFlyIn | 24 |
 | SparkMorph | 24 |
@@ -1151,15 +1153,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | AmbiguousCandidates | 23 |
 | AuthLayout | 23 |
 | BrandLogo | 23 |
+| CodeExtensionRegistries | 23 |
 | Constellation | 23 |
 | EmbeddingLiveUsage | 23 |
 | PluginIncompatibleDialog | 23 |
-| PluginSettingsSlot | 23 |
 | StaticThemeToggle | 23 |
 | TestOutcome | 23 |
 | ChatAttachmentBar | 22 |
 | ChatQueueHint | 22 |
-| CodeExtensionRegistries | 22 |
 | EvidencePanel | 22 |
 | FolderBrowseButton | 22 |
 | PluginCloudSection | 22 |
@@ -1177,16 +1178,17 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | FolderEditor | 21 |
 | NotificationTypeMatrix | 21 |
 | PathInput | 21 |
+| PrivacyScopeNotice | 21 |
 | ProjectEmbeddingsPanel | 21 |
+| ResourceLimitsPanel | 21 |
 | RunsTable | 21 |
+| SearchRerankingSection | 21 |
 | TokenBudgetMeter | 21 |
 | ActivityList | 20 |
 | DevelopmentMailNotice | 20 |
 | PluginAttentionStrip | 20 |
 | PluginInstalledList | 20 |
-| PrivacyScopeNotice | 20 |
-| ResourceLimitsPanel | 20 |
-| SearchRerankingSection | 20 |
+| SettingsPage | 20 |
 | AccelerationPackSuggestions | 19 |
 | AcceleratorHints | 19 |
 | DirectMlRedistributablePanel | 19 |
@@ -1203,7 +1205,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginApprovalDialog | 19 |
 | PluginCatalogSection | 19 |
 | PluginDataSection | 19 |
-| SettingsPage | 19 |
 | SourcePolicyPanel | 19 |
 | EdgeTable | 18 |
 | PluginStoreCard | 18 |
@@ -1310,3 +1311,22 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `release-notes/new-for-you` | all | outdated | changed: code |
 | `release-notes/page` | all | outdated | changed: code |
 | `search/reranked` | all | outdated | changed: code, text |
+| `settings/attachments` | all | missing | not generated yet |
+| `settings/embedding-scope` | all | outdated | changed: code, capture |
+| `settings/file-types` | all | outdated | changed: code, capture |
+| `settings/graph` | all | outdated | changed: code, capture |
+| `settings/indexing` | all | outdated | changed: code, capture |
+| `settings/page` | all | outdated | changed: code, capture |
+| `settings/privacy` | all | outdated | changed: code, capture |
+| `settings/privacy-scope` | all | outdated | changed: capture |
+| `settings/resource-limits` | all | outdated | changed: capture |
+| `settings/save-bar` | all | outdated | changed: code, capture |
+| `settings/search` | all | outdated | changed: code, capture |
+| `settings/search-reranking` | all | outdated | changed: capture |
+| `settings/tab-code-extensions` | all | outdated | changed: code, capture |
+| `settings/tab-general` | all | outdated | changed: code, capture |
+| `settings/tab-indexing-search` | all | outdated | changed: code, capture |
+| `settings/tab-privacy-retention` | all | outdated | changed: code, capture |
+| `settings/token-analytics` | all | outdated | changed: code, capture |
+| `settings/validation` | all | outdated | changed: code, capture |
+| `settings/validation-summary` | all | outdated | changed: capture |
