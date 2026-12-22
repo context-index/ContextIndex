@@ -352,7 +352,11 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
             await remove.First.ClickAsync();
             await Expect(remove).ToHaveCountAsync(count - 1);
         }
-        await next.ClickAsync();
+        foreach (var step in new[] { "schedule", "database", "embedding" })
+        {
+            await next.ClickAsync();
+            await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", step);
+        }
         cards = Page.GetByTestId("project-embedding").GetByTestId("embedding-default-group").GetByTestId("embedding-choice");
         // The click returns before the next step is rendered: measure the two cards once they are there.
         await Expect(cards).ToHaveCountAsync(2);

@@ -16,10 +16,13 @@ export function showStep(id) {
     const heading = step.querySelector("h1, h2, h3, h4") ?? step;
     if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // The top bar is sticky: html carries scroll-padding-top for it (css/base.css).
-    const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    // The top bar is sticky: html carries scroll-padding-top for its one-row height (css/base.css). On phones it wraps to more rows, so
+    // its real height counts as well.
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const bar = document.querySelector(".ci-shell-topbar");
+    const clear = Math.max(padding, bar ? bar.offsetHeight + 12 : 0);
     const top = step.getBoundingClientRect().top;
-    if (top < clear || top > window.innerHeight / 2) step.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    if (top < clear || top > window.innerHeight / 2) window.scrollBy({ top: top - clear, behavior: reduce ? "auto" : "smooth" });
     heading.focus({ preventScroll: true });
     return true;
 }
