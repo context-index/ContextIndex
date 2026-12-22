@@ -296,14 +296,15 @@ Die Liste <span class="ci-ui" data-key="AiGpuDeviceLabel">Gerät</span> auf der 
 Dieses zweite, kleine Modell wurde an die integrierte GPU angeheftet, um die dedizierte GPU dem Standardmodell zu überlassen:
 
 1. Die Kennzeichnung <span class="ci-ui">Angeheftet: Radeon 890M</span>: Das Modell hat ein eigenes Gerät.
-2. Die angeheftete GPU konnte bei diesem Laden nicht verwendet werden, und die Karte nennt den Grund: <span class="ci-ui">Angeheftet an Radeon 890M, läuft auf RTX
-   5080</span>, hier, weil das Laden auf die integrierte GPU fehlgeschlagen ist (<span class="ci-msg">Das Laden des Modells auf die GPU ist fehlgeschlagen (oft
-   zu wenig Grafikspeicher)</span>; der Treiber dieses Rechners hat das Gerät abgelehnt). Wenn der Planer bereits zu wenig Speicher erkennt, lautet der
-   Grund <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrierte GPU: zu wenig freier Arbeitsspeicher (sie nutzt den Arbeitsspeicher des Systems; die Grenze ist der freie Arbeitsspeicher,
-   nicht der für die GPU sichtbare Speicher).</span> Eine integrierte GPU darf den freien Arbeitsspeicher abzüglich einer Reserve für das
-   Betriebssystem nutzen (20 % des Speichers, mindestens 2 GB). <span class="ci-ui" data-key="AiDevChange">Gerät ändern</span> öffnet die Einstellungen des Modells; <span class="ci-ui" data-key="AiRtTechnicalDetails">Technische
-   Details</span> zeigt die englische Detailangabe des Planers. Das Modell behält die Zuordnung bei und verwendet die GPU bei einem späteren Laden wieder, wenn genügend
-   freier Speicher vorhanden ist.
+2. Die angeheftete GPU konnte bei diesem Laden nicht verwendet werden, und die Karte nennt den Grund: <span class="ci-ui">Angeheftet an
+   Radeon 890M, läuft auf RTX 5080</span>, hier, weil der Planer zu wenig freien Speicher erkannt hat:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrierte GPU: zu wenig freier Arbeitsspeicher (sie nutzt den
+   Arbeitsspeicher des Systems; die Grenze ist der freie Arbeitsspeicher, nicht der für die GPU sichtbare Speicher).</span> Schlägt
+   stattdessen das Laden auf die angeheftete GPU fehl, nennt die Karte diesen Grund. Eine integrierte GPU darf den freien Arbeitsspeicher
+   abzüglich einer Reserve für das Betriebssystem nutzen (20 % des Speichers, mindestens 2 GB).
+   <span class="ci-ui" data-key="AiDevChange">Gerät ändern</span> öffnet die Einstellungen des Modells;
+   <span class="ci-ui" data-key="AiRtTechnicalDetails">Technische Details</span> zeigt die englische Detailangabe des Planers. Das Modell
+   behält die Zuordnung bei und verwendet die GPU bei einem späteren Laden wieder, wenn genügend freier Speicher vorhanden ist.
 3. Seine Geräteliste, die die angeheftete GPU zeigt.
 4. Ein Modell mit einem parallelen Chat: <span class="ci-ui" data-key="AiRtOneSlotHint">Nur 1 Chat gleichzeitig: weitere Anfragen von dir oder anderen Benutzern warten in der
    Warteschlange.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Parallele Chats erhöhen</span> öffnet die Einstellung; danach folgt der Speicherbedarf eines weiteren Chats.

@@ -1004,7 +1004,7 @@ public sealed class ChatService(
                         }
                         // The model called tools: run them (read-only, authorized), give the results back and let it continue.
                         var results = new List<ChatProjectData>();
-                        var calls = new StringBuilder();
+                        var calls = new List<string>();
                         foreach (var raw in splitter.ToolCalls.Take(MaxToolCallsPerRound))
                         {
                             var (name, arguments) = ParseToolCall(raw);
@@ -1016,11 +1016,11 @@ public sealed class ChatService(
                             var data = ToData(result, projectData.Count + 1, ChatToolTriggers.Model, count);
                             projectData.Add(data);
                             results.Add(data);
-                            calls.Append("<tool_call>\n").Append(raw.Length > 2000 ? raw[..2000] : raw).Append("\n</tool_call>\n");
+                            calls.Add(raw.Length > 2000 ? raw[..2000] : raw);
                             await channel.Writer.WriteAsync(new ChatStreamEvent { Type = ChatStreamEventTypes.Tool, ConversationId = conversationId, ProjectData = data },
                                 CancellationToken.None);
                         }
-                        turn.Add(new ChatPromptMessage(ChatPromptMessage.Assistant, (answer.Length > 0 ? answer + "\n" : "") + calls.ToString().TrimEnd()));
+                        turn.Add(new ChatPromptMessage(ChatPromptMessage.Assistant, PromptBuilder.ToolCallTurn(answer.ToString(), calls)));
                         turn.Add(new ChatPromptMessage(ChatPromptMessage.User, PromptBuilder.ToolResponse(results, Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(8)))));
                     }
                 }

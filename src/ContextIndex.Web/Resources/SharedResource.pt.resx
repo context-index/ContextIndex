@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Pode voltar a ativá-las em Administração → Atualizações.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Desativar as notificações de atualizações</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Estável (a predefinição) oferece apenas versões finais. Pré-lançamento também oferece versões candidatas e betas: para testar novas versões mais cedo, por exemplo num servidor de testes.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Estável (a predefinição) oferece apenas versões finais; a uma instalação que executa uma versão de pré-lançamento também oferece as versões de pré-lançamento mais recentes, até ser publicada uma versão final mais recente. Pré-lançamento também oferece versões candidatas e betas: para testar novas versões mais cedo, por exemplo num servidor de testes.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervalo de verificação</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Definições de atualização guardadas.</value></data>
@@ -7478,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmado: continua em execução sem teste</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Os plugins não testados continuam em execução com esta versão do ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Transferir</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Para transferir plugins da loja é necessária uma conta do ContextIndex Cloud: vincule primeiro este servidor a uma conta.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>A vinculação a uma conta está em curso: aprove o código apresentado em ContextIndex Cloud para transferir plugins.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Comprar</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Transferir {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} para o ContextIndex {2} é transferido do ContextIndex Cloud, verificado em relação ao catálogo assinado e instalado. Precisa da sua aprovação antes de ser executado.</value></data>

@@ -497,6 +497,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var freePlugin = !retired && p.FreeLicense?.Available == true;
             // The plugin's licensing settings (2026-12-11): only what the entry offers is shown (an older cloud sends none: the members above decide).
             var licensing = LicensingOf(p);
+            // The package of this version could be downloaded; the download itself needs the link to an account (its session is charged to the account).
+            var packaged = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible;
             var personalMode = licensing?.Personal;
             var prices = (p.Prices ?? []).Where(x => x.Edition is { Length: > 0 }).Select(x => new CloudStorePrice(x.Edition!, x.Name, x.Interval, x.SeatType ?? "device",
                 Math.Max(1, x.Seats), Math.Max(1, x.MaxQuantity),
@@ -516,7 +518,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
                 IsTest = p.IsTest,
                 FreeLicenseAvailable = freePlugin,
                 Compatibility = compatibility,
-                Downloadable = !retired && p.Package?.ArtifactId is { Length: > 0 } && compatibility.Compatible && state.Linked,
+                Downloadable = packaged && state.Linked,
+                DownloadNeedsLink = packaged && !state.Linked,
                 Purchasable = !retired && p.ForSale && (p.IsTest || commerce?.SalesOpen != false) && compatibility.Compatible,
                 Builds = p.Builds == "any" ? "any" : "official",
                 PublishedAt = p.PublishedAt,

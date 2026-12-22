@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Puede volver a activarlas en Administración → Actualizaciones.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Desactivar las notificaciones de actualizaciones</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Estable (la opción predeterminada) solo ofrece versiones finales. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Estable (la opción predeterminada) solo ofrece versiones finales; a una instalación que ejecuta una versión preliminar también le ofrece las versiones preliminares más recientes, hasta que se publique una versión final más reciente. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervalo de comprobación</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Configuración de actualizaciones guardada.</value></data>
@@ -7478,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmado: sigue en ejecución sin probar</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Los plugins sin probar siguen en ejecución con esta versión de ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Descargar</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Para descargar plugins de la tienda se necesita una cuenta de ContextIndex Cloud: vincule primero este servidor a una cuenta.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>La vinculación con una cuenta está en curso: apruebe el código que se muestra en ContextIndex Cloud para descargar plugins.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Comprar</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Descargar {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} para ContextIndex {2} se descarga de ContextIndex Cloud, se comprueba con el catálogo firmado y se instala. Necesita su aprobación antes de ejecutarse.</value></data>

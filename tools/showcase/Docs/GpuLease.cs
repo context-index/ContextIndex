@@ -10,8 +10,8 @@ namespace ContextIndex.Showcase.Docs;
 /// models of one of them take its GPUs and, for the integrated GPU, its system memory. When several apps loaded models at once, how
 /// their loads were placed depended on the others (one language's pinned model on the integrated GPU, another's on the CPU, a third's
 /// on the dedicated GPU), and the screenshots and logs of the languages differed. Under the lease every language loads its models
-/// alone, in the same way. (On a machine with little free memory the pinned model does not fit on the integrated GPU and runs on the
-/// dedicated one: the state that ai-models/card-pinned documents.)
+/// alone, in the same way. (The model pinned to the integrated GPU runs on the dedicated one, the state that ai-models/card-pinned
+/// documents, however much memory is free: <see cref="DocsSystemMemory"/>.)
 /// <para>
 /// The lease is a lock file next to the shared model cache, held from before the first model load of a step until its host is disposed
 /// (declare it before the host). The other processes go on indexing, capturing the administration pages or composing, and wait without

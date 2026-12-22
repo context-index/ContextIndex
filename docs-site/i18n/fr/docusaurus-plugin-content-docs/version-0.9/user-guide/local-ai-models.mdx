@@ -296,14 +296,15 @@ La liste <span class="ci-ui" data-key="AiGpuDeviceLabel">Appareil</span> de la f
 Ce deuxième modèle, de petite taille, a été épinglé sur le GPU intégré pour laisser le GPU dédié au modèle par défaut :
 
 1. Le badge <span class="ci-ui">Épinglé : Radeon 890M</span> : le modèle a son propre appareil.
-2. L'appareil épinglé n'a pas pu être utilisé pour ce chargement, et la fiche en indique la raison : <span class="ci-ui">Épinglé sur Radeon 890M, s'exécute sur RTX
-   5080</span>, ici parce que le chargement sur le GPU intégré a échoué (<span class="ci-msg">Le chargement du modèle sur le GPU a échoué (souvent
-   trop peu de mémoire vidéo)</span> ; le pilote de cette machine a refusé l'appareil). Lorsque le planificateur constate déjà un manque de mémoire, la
-   raison est <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU intégré : trop peu de mémoire système libre (il utilise la mémoire du système ; la limite est la mémoire
-   système libre, pas la mémoire visible par le GPU).</span> Un GPU intégré peut utiliser la mémoire système libre, déduction faite d'une réserve pour le système
-   d'exploitation (20 % de la mémoire, au moins 2 Go). <span class="ci-ui" data-key="AiDevChange">Changer d'appareil</span> ouvre les paramètres du modèle ; <span class="ci-ui" data-key="AiRtTechnicalDetails">Détails
-   techniques</span> affiche les détails du planificateur en anglais. Le modèle conserve l'épinglage et le réutilise lors d'un chargement ultérieur lorsque la
-   mémoire libre est suffisante.
+2. L'appareil épinglé n'a pas pu être utilisé pour ce chargement, et la fiche en indique la raison : <span class="ci-ui">Épinglé sur
+   Radeon 890M, s'exécute sur RTX 5080</span>, ici parce que le planificateur a constaté un manque de mémoire libre :
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU intégré : trop peu de mémoire système libre (il utilise la mémoire du
+   système ; la limite est la mémoire système libre, pas la mémoire visible par le GPU).</span> Si c'est le chargement sur le GPU épinglé
+   qui échoue, la fiche indique cette raison. Un GPU intégré peut utiliser la mémoire système libre, déduction faite d'une réserve pour le
+   système d'exploitation (20 % de la mémoire, au moins 2 Go). <span class="ci-ui" data-key="AiDevChange">Changer d'appareil</span> ouvre
+   les paramètres du modèle ; <span class="ci-ui" data-key="AiRtTechnicalDetails">Détails techniques</span> affiche les détails du
+   planificateur en anglais. Le modèle conserve l'épinglage et le réutilise lors d'un chargement ultérieur lorsque la mémoire libre est
+   suffisante.
 3. Sa liste d'appareils, qui affiche le GPU épinglé.
 4. Un modèle avec une discussion parallèle : <span class="ci-ui" data-key="AiRtOneSlotHint">Une seule discussion à la fois : les autres demandes, les vôtres ou celles d'autres utilisateurs, attendent dans la
    file.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Augmenter les discussions parallèles</span> ouvre le paramètre, suivi du coût d'une discussion supplémentaire.

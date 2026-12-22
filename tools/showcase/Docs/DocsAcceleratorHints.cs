@@ -42,9 +42,13 @@ public static class DocsAcceleratorHints
     /// <summary>The state the host shows (set around its captures only).</summary>
     public static volatile Hint Shown;
 
-    /// <summary>Wraps the host's Vulkan probe, pack suggestions, Vulkan driver decision and embedding hardware overview.</summary>
+    /// <summary>
+    /// Wraps the host's Vulkan probe, pack suggestions, Vulkan driver decision and embedding hardware overview, and gives its chat backend
+    /// the memory of <see cref="DocsSystemMemory"/> (always, not only while a hint is shown).
+    /// </summary>
     public static void Register(IServiceCollection services)
     {
+        DocsSystemMemory.Register(services);
         services.AddSingleton<IGpuProbe>(sp => new Probe(ActivatorUtilities.CreateInstance<VulkanGpuProbe>(sp)));
         services.AddScoped<IAccelerationPackSuggestions>(sp => new Suggestions(ActivatorUtilities.CreateInstance<AccelerationPackSuggestionService>(sp)));
         services.AddSingleton<IVulkanDriverInstructions>(new Instructions(SystemVulkanDriverInstructions.Instance));

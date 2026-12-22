@@ -238,12 +238,11 @@ La documentación existe una vez por versión menor (`0.9` para 0.9.0-beta.2, 0.
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots
 npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
 npm run docs-version -- check
 ```
 
-Incluya en el commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` y las carpetas `version-0.9` de `i18n/`. El comando imprime además dos comandos `git` para la rama de imágenes (una etiqueta `docs-screenshots-0.9`); el propietario los ejecuta antes de compilar el sitio, para que las imágenes que cambien más adelante sigan disponibles para esta versión. El icono de ayuda de una compilación de versión publicada abre `docs/0.9/…` y el de una compilación de desarrollo `docs/next/…`.
+Incluya en el commit `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` y las carpetas `version-0.9` de `i18n/`. Incluya también `docs-images.config.json`: el comando anota en él la etiqueta del repositorio de imágenes que muestra la versión (la de *Próxima versión* o `--images-tag <tag>`). Esa etiqueta debe existir antes de compilar el sitio y nunca se mueve, para que las imágenes sigan disponibles para esta versión. El icono de ayuda de una compilación de versión publicada abre `docs/0.9/…` y el de una compilación de desarrollo `docs/next/…`.
 
 ### Publicar una beta {#publishing-a-beta}
 
@@ -563,7 +562,7 @@ Para el propietario del repositorio, en la interfaz web de GitHub (*Configuraci�
 una ejecución de prueba.
 
 1. **Conjunto de reglas de ramas** `all-branches-pull-requests-only` (*Configuración → Reglas → Conjuntos de reglas → Nuevo conjunto de reglas de ramas*), *Activo*, lista de excepciones
-   vacía, destinos *Incluir todas las ramas* y *Excluir por patrón* `dependabot/**`, `docs-screenshots` (las imágenes publicadas, que se
+   vacía, destinos *Incluir todas las ramas* y *Excluir por patrón* `dependabot/**`, `docs-screenshots` (las imágenes del generador de capturas, que se
    sustituyen en cada regeneración) y `maintainer/**` (las ramas de trabajo de los responsables de mantenimiento; aun así solo llegan a
    `main` mediante una solicitud de incorporación de cambios con todas las comprobaciones obligatorias).
    Reglas: *Restringir eliminaciones*; *Exigir una solicitud de incorporación de cambios

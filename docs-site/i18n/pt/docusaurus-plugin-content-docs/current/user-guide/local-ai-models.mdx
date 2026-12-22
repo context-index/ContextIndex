@@ -296,14 +296,14 @@ A lista <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> no ca
 Este segundo modelo, de pequena dimensão, foi fixado na GPU integrada, para deixar a GPU dedicada para o modelo predefinido:
 
 1. O distintivo <span class="ci-ui">Fixado: Radeon 890M</span>: o modelo tem o seu próprio dispositivo.
-2. Não foi possível usar o dispositivo fixado neste carregamento, e o cartão indica o motivo: <span class="ci-ui">Fixado em Radeon 890M, a correr em RTX
-   5080</span>, neste caso porque o carregamento na GPU integrada falhou (<span class="ci-msg">O carregamento do modelo na GPU falhou (muitas vezes
-   pouca memória de vídeo)</span>; o controlador desta máquina recusou o dispositivo). Quando o planeador já deteta memória insuficiente, o
-   motivo é <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: pouca memória do sistema livre (usa a memória do sistema; o limite é a memória do sistema
-   livre, não a memória visível para a GPU).</span> Uma GPU integrada pode usar a memória livre do sistema menos uma reserva para o sistema
-   operativo (20 % da memória, pelo menos 2 GB). <span class="ci-ui" data-key="AiDevChange">Alterar o dispositivo</span> abre as definições do modelo; <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalhes
-   técnicos</span> mostra os detalhes do planeador em inglês. O modelo mantém a fixação e volta a usá-la num carregamento posterior quando houver
-   memória livre suficiente.
+2. Não foi possível usar o dispositivo fixado neste carregamento, e o cartão indica o motivo: <span class="ci-ui">Fixado em Radeon 890M, a
+   correr em RTX 5080</span>, neste caso porque o planeador detetou pouca memória livre:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: pouca memória do sistema livre (usa a memória do sistema; o
+   limite é a memória do sistema livre, não a memória visível para a GPU).</span> Se, em vez disso, o carregamento na GPU fixada falhar, o
+   cartão indica esse motivo. Uma GPU integrada pode usar a memória livre do sistema menos uma reserva para o sistema operativo (20 % da
+   memória, pelo menos 2 GB). <span class="ci-ui" data-key="AiDevChange">Alterar o dispositivo</span> abre as definições do modelo;
+   <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalhes técnicos</span> mostra os detalhes do planeador em inglês. O modelo mantém
+   a fixação e volta a usá-la num carregamento posterior quando houver memória livre suficiente.
 3. A sua lista de dispositivos, que mostra a GPU fixada.
 4. Um modelo com uma conversa paralela: <span class="ci-ui" data-key="AiRtOneSlotHint">Apenas 1 conversa de cada vez: os outros pedidos, seus ou de outros utilizadores, aguardam na
    fila.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Aumentar as conversas paralelas</span> abre a definição, seguida do custo de mais uma conversa.

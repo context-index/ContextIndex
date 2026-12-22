@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>يمكنك إعادة تشغيلها من الإدارة ← التحديثات.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>إيقاف إشعارات التحديثات</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>القناة</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>تعرض القناة المستقرة (الافتراضية) الإصدارات النهائية فقط، لكنها تعرض أيضًا على التثبيت الذي يشغّل إصدارًا تجريبيًا الإصدارات التجريبية الأحدث إلى أن يُنشر إصدار نهائي أحدث. وتعرض قناة الإصدارات التجريبية أيضًا الإصدارات المرشحة وإصدارات بيتا، لاختبار الإصدارات الجديدة مبكرًا، على خادم اختبار مثلًا.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>فاصل التحقق</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>س</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>حُفظت إعدادات التحديث.</value></data>
@@ -7478,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>تم التأكيد: يواصل العمل دون اختبار</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>تواصل المكوّنات الإضافية غير المختبَرة عملها مع هذا الإصدار من ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>تنزيل</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>يتطلب تنزيل المكوّنات الإضافية من المتجر حسابًا في ContextIndex Cloud: اربط هذا الخادم بحساب أولًا.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>ربط الخادم بحساب قيد التنفيذ: وافق على الرمز المعروض ضمن ContextIndex Cloud لتنزيل المكوّنات الإضافية.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>شراء</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>تنزيل {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>يُنزَّل {0} {1} لإصدار ContextIndex {2} من ContextIndex Cloud، ويُتحقَّق منه وفق الكتالوج الموقَّع ثم يُثبَّت. ويحتاج إلى اعتمادك قبل أن يعمل.</value></data>

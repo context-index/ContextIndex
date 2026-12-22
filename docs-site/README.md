@@ -14,8 +14,9 @@ them.
 ## Requirements
 
 - Node.js 20 or later (Node 24 is used for development). The site is the only part of the repository that needs Node.
-- No network access at runtime: the site loads no fonts, scripts or search services from third parties. The one exception is the intro
-  video on the home page, which loads from YouTube (`youtube-nocookie.com`) only after a click. Fonts are the product's own
+- The site loads no fonts, scripts or search services from third parties. Two things come from outside: the screenshots, from their
+  public repository on GitHub (see [Screenshots](#screenshots)), and the intro video on the home page, from YouTube
+  (`youtube-nocookie.com`) only after a click. Fonts are the product's own
   files (`src/ContextIndex.Web/wwwroot/fonts`, bundled at build time), search is a local index built with the site
   ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)).
 
@@ -24,7 +25,6 @@ them.
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots        # the screenshots (branch docs-screenshots) into docs-site/screenshots; again after they change
 npm run start                    # English, http://127.0.0.1:3000/, reloads on every change
 npm run start -- --locale ar     # one other language (de, fr, es, it, pt, tr, el, ar); Arabic is right-to-left
 ```
@@ -46,13 +46,14 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `sidebars.ts` | The information architecture: every section and page in reading order. Add new pages here. |
 | `i18n/<locale>/` | Translations: `docusaurus-plugin-content-docs/current/` (pages), `code.json` (texts of the React components, the top bar and the footer), `docusaurus-theme-classic/navbar.json` (the section tabs), `docusaurus-plugin-content-docs/current.json` (sidebar labels). |
 | `src/css/` | The look of contextindex.ch. `fonts.css`, `tokens.css` and `site.css` are the website's fonts, design tokens, top bar, section tabs and footer, copied 1:1 (change them together with the website and the performance site); `custom.css` maps Docusaurus' Infima theme onto those tokens and restyles the pages: sidebar, table of contents, article type, links, code, tables, admonitions, cards, search, pagination, focus, motion, right-to-left. |
-| `src/components/` | `Screenshot` (theme- and language-aware screenshots; checks their numbered callouts against the page), `MadeInSwitzerland` (the website's footer line with the inline SVG heart and Swiss flag), `siteLinks.ts` (the addresses of the website and the performance site, the languages and flags of the language menu), `themeChoice.ts` (the theme choice shared with the other sites, see below). |
+| `src/components/` | `Screenshot` (theme- and language-aware screenshots; checks their numbered callouts against the page), `MadeInSwitzerland` (the website's footer line with the inline SVG heart and Swiss flag), `siteLinks.ts` (the addresses of the website and the performance site, the languages and flags of the language menu), `imageUrl.ts` (the addresses of the screenshots, built only here), `themeChoice.ts` (the theme choice shared with the other sites, see below). |
 | `src/clientModules/` | `themeSync.ts`: keeps the theme menu's choice and adds it to the links to the other contextindex.ch sites. |
 | `src/theme/` | Two replaced theme components. `Navbar`: the website's top bar (logo, Home, How it works, Performance, Docs, the language menu, the theme menu), the documentation's sections as a row of section tabs below it (from `themeConfig.navbar.items`) with the search, and the menu on narrow screens. `Footer`: the website's footer. |
 | `src/pages/` | The home page, and `/docs`, which leads to the getting-started page (the build also writes `docs/index.html` for `/docs/`). |
+| `docs-images.config.json` | Where the screenshots are: the images repository, its address and the tag of each version. See "Screenshots". |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
-| `screenshots/` | Not in main (ignored by Git): the screenshots, fetched from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). See "Screenshots". |
-| `scripts/` | `fetch-screenshots.mjs` (the screenshots into `screenshots/`), `check-screenshots.mjs` (reports the number of publishable variants before each build), `docs-version.mjs` (the release step of the versions), `docs-versions.cjs` (their layout), `fetch-version-screenshots.mjs`, `compress-search-index.mjs` with `search-index-loader.cjs`, `check-site-size.mjs` (see [Versions](#versions)). |
+| `screenshots/` | Ignored by Git, only for work on the screenshots: the generator's images, from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). Building and previewing the site do not need it. |
+| `scripts/` | `fetch-screenshots.mjs` (the generator's images into `screenshots/`), `check-screenshots.mjs` (reports how many variants each version shows before each build), `check-built-images.mjs` (the screenshots of the built pages in a browser), `docs-version.mjs` (the release step of the versions), `docs-versions.cjs` (their layout), `compress-search-index.mjs` with `search-index-loader.cjs`, `check-site-size.mjs` (see [Versions](#versions)). |
 | `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` | The cut versions of the documentation; absent until the first release is cut. See [Versions](#versions). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
 | `static/img/flags/` | The nine flags of the language menu (flag-icons, MIT, the same files as the product and the website). |
@@ -108,9 +109,9 @@ cause and its solution, readable by users and by new developers.
 
   `name` is a screenshot of the generator. The images are finished compositions: the numbered highlights are drawn in by the
   generator, which also decides which regions are numbered (`tools/showcase/Docs/DocsScenario.cs`). `marks` repeats those numbers
-  for the reader of the source. The page displays a capture when the registry marks that language and theme valid, the
-  image matches its registered SHA-256, and its numbered regions match the page. Otherwise readers see a translated
-  availability notice and the original caption. Every screenshot has a light and a dark capture: the dark site theme shows the dark
+  for the reader of the source. The page displays a capture when the registry marks that language and theme valid and its
+  numbered regions match the page. Otherwise readers see a translated availability notice and the original caption. An image that
+  cannot be loaded is replaced by a translated text with its `alt` text. Every screenshot has a light and a dark capture: the dark site theme shows the dark
   capture, and the light one while there is no usable dark capture (not generated yet, not valid, or its marks differ from the page);
   the few screenshots of ContextIndex without a dark theme are light only and show their light capture in both themes
   (`src/components/screenshotThemes.ts`, tested with `npm test`).
@@ -131,23 +132,56 @@ nine languages (the dark theme is the Dark Mode plugin's, taken with its documen
 languages and `--themes dark` to one theme (the others are kept); `--docs-steps setup` or `--docs-steps models`
 renews one part; `--compose-only` renders the images again from the last captures (template work, no app).
 
-**The images are not in main.** They change with every UI change and exist in nine languages and two themes (about 2,000 files), so
-they live on the orphan branch `docs-screenshots` (only `img/docs/<name>.<lang>.<theme>.webp` and a README), and main keeps only
-`src/data/screenshots.json`. `docs-site/screenshots/` (ignored by Git) holds them locally:
+**The images are in a repository of their own**, not in main and not in the site. They change with every UI change and exist in nine
+languages and two themes (about 9,000 files, 1 GB), more than a GitHub Pages site may hold. The public repository
+`context-index/contextindex-docs-screenshots` contains only the images (`img/docs/<name>.<lang>.<theme>.webp`) with a README and the
+licence, and has **one tag per release** (`docs-0.9.0-beta.7`). Every page links its images there and the browser loads them into the page.
+Main keeps `src/data/screenshots.json` (sizes and marks, so the page reserves the room before an image arrives) and the registry.
+
+`docs-images.config.json` is the only place that says where the images are:
+
+| Key | Meaning |
+|---|---|
+| `repository` | The images repository, `<owner>/<name>`. |
+| `base` | The address of its files, https with a slash at the end. Placeholders: `{repository}`, `{owner}`, `{name}`, `{tag}`. For jsDelivr `https://cdn.jsdelivr.net/gh/{repository}@{tag}/` (check its size limits first); for GitHub Pages of the images repository `https://{owner}.github.io/{name}/`, which serves a single state for every version. |
+| `tags` | The tag each version of the documentation shows: `current` (Next) and every cut version. |
+
+`src/components/imageUrl.ts` builds every address from it. The checks need no build:
 
 ```bash
-npm run fetch-screenshots                  # a copy of img/docs of the branch: for building and previewing
+npm test                                              # among others the address of every screenshot, language and theme
+npm run check-images                                  # pages, registry, metadata and configuration agree
+npm run check-images -- --images <folder>             # and the folder has every image with the registered content
+npm run check-images -- --remote                      # and the tags of the images repository have every image
+npm run check-built-images                            # after a build: five pages in Chrome
+```
+
+`check-images` fails for a page that names a screenshot without an image; `--allow-missing` makes that a warning (CI, because new captures
+are made in a later pass and the page shows its notice until then).
+
+**Publishing images** is a step of the release, after the generator run and the registry are final. Both scripts write nothing to GitHub:
+
+```bash
+node scripts/docs-images/scan-images.mjs --images <folder> --terms <file>     # nothing private in names, metadata or (--ocr) pictures
+node scripts/docs-images/release-images.mjs --images <folder> --repo <clone of the images repository> --tag docs-0.9.0-beta.7
+```
+
+The second one puts exactly the images the pages show into one commit with the tag and prints the `git push` commands. Push the images
+first, then merge the change of `docs-images.config.json`. Never move a published tag: the pages of a version rely on it.
+
+**For the generator**, `docs-site/screenshots/` (ignored by Git) holds the working set, the orphan branch `docs-screenshots`:
+
+```bash
+npm run fetch-screenshots                  # a copy of img/docs of the branch
 npm run fetch-screenshots -- --worktree    # a Git worktree of the branch: for the generator, commit the images there
-npm run check-screenshots                  # report available and pending variants
 ```
 
 `fetch-screenshots` fetches the branch from `origin` and copies the remote's branch, or the local branch when it is ahead (images
-committed here and not pushed yet). Options: `--remote`, `--branch`, `--depth 1` (shallow, used by CI), `--ref <ref>` (no fetch).
-After a generator run: commit the images in `docs-site/screenshots` (one commit per language is fine) and `src/data/screenshots.json` in
-main; **push `docs-screenshots` first**, then main, so main never lists images the branch does not have.
+committed here and not pushed yet). Options: `--remote`, `--branch`, `--depth 1` (shallow), `--ref <ref>` (no fetch).
+While the folder exists, `npm run start` shows its images in Next instead of the published ones, so new captures can be checked first.
 
-The production build copies verified images to `build/img/docs`, shared by all languages and versions, each named by its content (see [Versions](#versions)).
-The GitHub Pages workflow builds every locale on docs changes to main and on manual dispatch.
+The GitHub Pages workflow builds every locale on docs changes to main, on pull requests that change the docs (without publishing) and on
+manual dispatch, and then opens five built pages in a browser to check their images.
 To publish, select **Settings → Pages → Build and deployment → Source → GitHub Actions** and run **Docs site** on main.
 The workflow checks the publishing source before uploading or deploying. The public site is `https://docs.contextindex.ch/`,
 the custom domain of the repository's Pages (DNS: CNAME `docs` to `context-index.github.io`); the former addresses under
@@ -185,7 +219,8 @@ version of its minor and the next minor starts a new one. Its files (`scripts/do
 | `versioned_docs/version-<name>/` | The English pages as they were when the version was cut. |
 | `versioned_sidebars/version-<name>-sidebars.json` | `sidebars.ts`, evaluated. |
 | `i18n/<code>/docusaurus-plugin-content-docs/version-<name>/` and `version-<name>.json` | The translated pages and the sidebar labels. |
-| `versioned_screenshots/version-<name>.json` | The screenshots the pages showed: name, language and theme, the SHA-256 of the image, its size and numbered marks, the commit of `docs-screenshots` and the tag `docs-screenshots-<name>`. |
+| `versioned_screenshots/version-<name>.json` | The screenshots the pages showed: name, language and theme, the file and its SHA-256, its size and numbered marks. |
+| `docs-images.config.json`, `tags.<name>` | The tag of the images repository that holds them. |
 
 The generated release notes page (`docs/release-notes.md`) is not part of a snapshot: the build writes it into every version
 (`scripts/release-notes.cjs`), so each version lists every release.
@@ -199,20 +234,15 @@ minor: on its `release/X.Y` branch, not on main; the step copies the pages as th
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots                      # the images of the current captures; the step reads their hashes
 npm run docs-version -- cut 0.9.0-beta.7       # creates the version 0.9, or updates it
 npm run docs-version -- check                  # every file of every version is there, no folder is unlisted
 ```
 
-Commit what it wrote (`versions.json`, `versioned_*`, the version folders of `i18n/`). It also prints the commands that keep the images
-reachable; the owner runs them once per cut, before the site is built, because main's images change after the cut:
+Commit what it wrote (`versions.json`, `versioned_*`, the version folders of `i18n/`, `docs-images.config.json`). The version shows the
+images of the tag main shows at the cut; `--images-tag <tag>` names another one. The tag must be in the images repository before the
+site is built (see [Screenshots](#screenshots)).
 
-```bash
-git tag -f docs-screenshots-0.9 <commit of docs-screenshots>
-git push -f origin docs-screenshots-0.9
-```
-
-Rehearse on a copy: `cp -r docs-site /tmp/site-copy` (without `node_modules`, `build` and `screenshots`; the registry
+Rehearse on a copy: `cp -r docs-site /tmp/site-copy` (without `node_modules` and `build`; the registry
 `../tools/media/screenshots/screenshots.registry.json` must exist next to the copy), then
 `node scripts/docs-version.mjs cut 0.9.0 --site /tmp/site-copy/docs-site --allow-missing-screenshots`. `--dry-run` only reports.
 `tests/docs-versions.test.mjs` does this on a small throwaway site (`npm test`).
@@ -220,17 +250,10 @@ Rehearse on a copy: `cp -r docs-site /tmp/site-copy` (without `node_modules`, `b
 A version is not rebuilt from its own source: the components of `src/` are shared by all versions. Keep their properties backward
 compatible (an old page must keep rendering), and correct a version's pages only for an error in a published release.
 
-### Screenshots and the size of the site
+### The size of the site
 
-The images are the bulk of the site (about 700 MB for one version), and GitHub Pages accepts 1 GB. Two measures keep versions cheap:
-
-- **One file per content.** The build publishes every image once, as `img/docs/<first 16 hex digits of its SHA-256>.webp`, whichever
-  language, theme or version shows it (`scripts/current-screenshots.cjs`, `servedPath`). A version adds only the images that differ from
-  every other version. The development server still serves `screenshots/` under the images' own names.
-- **Old images stay on the branch.** A version's manifest records the content hash of each image. The images of main change after the
-  cut, so `npm run fetch-version-screenshots` (CI: `--strict`) takes those that no longer exist among the current ones from the tag
-  `docs-screenshots-<version>` into `screenshots/versions/<hash>.webp`; every image is checked against its hash. Nothing is copied into
-  `versioned_*`, and no image of a version is stored twice. A page whose image is missing shows the usual "being prepared" notice.
+GitHub Pages accepts 1 GB. The screenshots are not part of the site (a build that contains one fails), so a version costs only its pages,
+scripts and search index in nine languages: about 650 MB for Next and one version.
 
 The search indexes (one per language and version, 14 to 22 MB of JSON each) are stored compressed: after the build,
 `scripts/compress-search-index.mjs` replaces every `search-index.json` with `search-index.json.gz`, about a quarter of the size, and the
@@ -240,8 +263,7 @@ that line. `docusaurus build` without the npm script leaves the plain files, whi
 
 `npm run build` fails when the build is larger than `DOCS_MAX_SITE_MB` (default 950) and always prints where the bytes are
 (`scripts/check-site-size.mjs`). Every version also adds the HTML of nine languages (the pages, the search index): when the budget runs
-out, build fewer versions with `DOCS_ONLY_VERSIONS=current,0.10` (comma-separated, `current` is Next; the latest release is always built),
-or shrink the images. Hosting images outside the artefact, for example as release assets, would need a second origin and was not chosen.
+out, build fewer versions with `DOCS_ONLY_VERSIONS=current,0.10` (comma-separated, `current` is Next; the latest release is always built).
 
 ### The application's Help links
 

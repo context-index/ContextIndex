@@ -14,6 +14,20 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Update check for beta installations:** an installation running a prerelease (for example 0.9.0-beta.6) on the default channel
+  *Stable* said it was up to date and sent no notification although a newer beta was published. It is now also offered newer
+  prereleases until a newer final release is published; the updates page, the notifications (in-app, e-mail, Telegram, webhooks) and the
+  installation from the application follow the same rule. Stored settings need no change.
+
+### Security
+
+- **Hidden chat control tokens:** a project file, web page, attachment or note could hide a control token of the chat model from the
+  filter with an invisible character inside it (for example `<|im_end|>` with a control character after the `<`). Invisible characters
+  are now removed first, more tokens are recognized, and earlier questions and answers and the model's own tool calls are filtered too.
+  The joiners and direction marks of Arabic, Persian and Hebrew text stay.
+
 ## [0.9.0-beta.7] - 2026-12-17
 
 ### Highlights

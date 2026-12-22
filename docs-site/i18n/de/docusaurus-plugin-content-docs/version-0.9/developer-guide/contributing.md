@@ -237,12 +237,11 @@ Die Dokumentation gibt es einmal pro Minor-Release (`0.9` für 0.9.0-beta.2, 0.9
 ```bash
 cd docs-site
 npm ci
-npm run fetch-screenshots
 npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
 npm run docs-version -- check
 ```
 
-Committe `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` und die Ordner `version-0.9` unter `i18n/`. Der Befehl gibt ausserdem zwei `git`-Befehle für den Bilder-Branch aus (ein Tag `docs-screenshots-0.9`); der Eigentümer führt sie aus, bevor die Website gebaut wird, damit die Bilder, die sich später ändern, für diese Version verfügbar bleiben. Das Hilfe-Symbol eines Release-Builds öffnet `docs/0.9/…`, das eines Entwicklungs-Builds `docs/next/…`.
+Committe `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` und die Ordner `version-0.9` unter `i18n/`. Committe auch `docs-images.config.json`: Der Befehl trägt dort das Tag des Bilder-Repositorys ein, das die Version zeigt (das der *Nächsten Version* oder `--images-tag <tag>`). Dieses Tag muss vorhanden sein, bevor die Website gebaut wird, und wird nie verschoben, damit die Bilder für diese Version verfügbar bleiben. Das Hilfe-Symbol eines Release-Builds öffnet `docs/0.9/…`, das eines Entwicklungs-Builds `docs/next/…`.
 
 ### Eine Beta veröffentlichen {#publishing-a-beta}
 
@@ -561,7 +560,7 @@ Für den Repository-Inhaber in der GitHub-Weboberfläche (*Settings* erfordert d
 ein Probelauf.
 
 1. **Branch-Regelsatz** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, leere Ausnahmeliste,
-   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`, `docs-screenshots` (die veröffentlichten Bilder, die bei
+   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`, `docs-screenshots` (die Bilder des Screenshot-Generators, die bei
    jeder Neuerzeugung ersetzt werden) und `maintainer/**` (Arbeits-Branches der Maintainer; auch sie erreichen `main` nur über einen
    Pull Request mit allen erforderlichen Prüfungen).
    Regeln: *Restrict deletions*; *Require a pull request

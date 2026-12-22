@@ -72,7 +72,7 @@
                         </dd>
                     </div>
                     <div><dt>@L["AiNativeRuntime"]</dt><dd class="ci-mono">@(LocalStatus?.NativeLibrary ?? L["AiNativeNotLoaded"])</dd></div>
-                    <div><dt>@L["AiMemory"]</dt><dd class="ci-mono">@L["AiMemoryValue", Ui.Bytes(overview.AvailableMemoryBytes), overview.ProcessorCount]</dd></div>
+                    <div><dt>@L["AiMemory"]</dt><dd class="ci-mono ci-mono-text">@L["AiMemoryValue", BidiText.Ltr(Ui.Bytes(overview.AvailableMemoryBytes)), overview.ProcessorCount]</dd></div>
                 </dl>
                 @if (overview.Acceleration is { } acceleration)
                 {

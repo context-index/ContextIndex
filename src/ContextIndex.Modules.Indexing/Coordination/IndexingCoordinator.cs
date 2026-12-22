@@ -87,6 +87,8 @@ public sealed class IndexingCoordinator(
     private readonly ConcurrentDictionary<string, Guid> runningProjects = new(StringComparer.Ordinal);
     /// <summary>Running runs whose cancellation is a pause (they end as <see cref="IndexRunStatus.Paused"/>).</summary>
     private readonly ConcurrentDictionary<Guid, byte> pausing = new();
+    /// <summary>Queued runs whose start failed, with the number of failures (<see cref="StartFailedAsync"/>).</summary>
+    private readonly ConcurrentDictionary<Guid, int> startFailures = new();
     private readonly ConcurrentDictionary<string, List<FileSystemWatcher>> watchers = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, Timer> debounce = new(StringComparer.Ordinal);
     // Folders in watch mode that are checked periodically (no change notifications), with the fingerprint of their files at the last check.
@@ -132,21 +134,16 @@ public sealed class IndexingCoordinator(
                     await db.SaveChangesAsync(cancellationToken);
                 }
                 // A user's request that a queued run absorbs is still that user's action; the system's own triggers are not repeated.
-                if (!IndexRunAudit.IsSystemTrigger(trigger)) await AuditAsync(scope, IndexRunAudit.Queued(queued, merged: true), cancellationToken);
+                if (!IndexRunAudit.IsSystemTrigger(trigger)) await AuditAsync(scope, IndexRunAudit.Queued(queued, merged: true));
                 return queued;
             }
             // A paused run is continued by a user's request; the system's own triggers leave it paused (it absorbs them).
-            var paused = await db.IndexRuns.Where(r => r.ProjectId == projectId && r.Status == IndexRunStatus.Paused)
+            var paused = await db.IndexRuns.AsNoTracking().Where(r => r.ProjectId == projectId && r.Status == IndexRunStatus.Paused)
                 .OrderByDescending(r => r.QueuedAt).FirstOrDefaultAsync(cancellationToken);
-            if (paused is not null)
+            if (paused is not null && (IndexRunAudit.IsSystemTrigger(trigger) || trigger == IndexTrigger.ConfigurationChange)) return paused;
+            if (paused is not null && await RequeuePausedAsync(db, paused, fullRebuild, cancellationToken))
             {
-                if (IndexRunAudit.IsSystemTrigger(trigger) || trigger == IndexTrigger.ConfigurationChange) return paused;
-                paused.FullRebuild |= fullRebuild;
-                paused.Status = IndexRunStatus.Queued;
-                paused.Summary = null;
-                await db.SaveChangesAsync(cancellationToken);
-                await queue.Writer.WriteAsync(paused.Id, cancellationToken);
-                await AuditAsync(scope, IndexRunAudit.Resumed(paused, byRequest: false), cancellationToken);
+                await AuditAsync(scope, IndexRunAudit.Resumed(paused, byRequest: false));
                 Engine.IndexingUsage.Resumed(scope.ServiceProvider);
                 logger.LogInformation("Resumed paused indexing run {RunId} for {Project} ({Trigger})", paused.Id, LogText.OneLine(projectId), trigger);
                 return paused;
@@ -154,9 +151,10 @@ public sealed class IndexingCoordinator(
             var run = new IndexRun { ProjectId = projectId, Trigger = trigger, FullRebuild = fullRebuild, RequestedBy = requestedBy };
             db.IndexRuns.Add(run);
             await db.SaveChangesAsync(cancellationToken);
-            await queue.Writer.WriteAsync(run.Id, cancellationToken);
-            await PublishAsync(scope, new IndexRunQueued(run), cancellationToken);
-            await AuditAsync(scope, IndexRunAudit.Queued(run, merged: false), cancellationToken);
+            // The run is stored: from here on a caller that goes away (a cancelled request) must not keep it from the workers or the audit log.
+            queue.Writer.TryWrite(run.Id);
+            await AuditAsync(scope, IndexRunAudit.Queued(run, merged: false));
+            await PublishAsync(scope, new IndexRunQueued(run), CancellationToken.None);
             logger.LogInformation("Queued indexing run {RunId} for {Project} ({Trigger}, full={Full})", run.Id, LogText.OneLine(projectId), trigger, fullRebuild);
             return run;
         }
@@ -168,49 +166,67 @@ public sealed class IndexingCoordinator(
 
     public async Task<bool> CancelAsync(Guid runId, CancellationToken cancellationToken = default)
     {
-        if (running.TryGetValue(runId, out var cts))
-        {
-            await cts.CancelAsync();
-            if (running.ContainsKey(runId) && runningProjects.FirstOrDefault(p => p.Value == runId).Key is { } runningProject)
-            {
-                using var auditScope = scopeFactory.CreateScope();
-                await AuditAsync(auditScope, IndexRunAudit.Cancelled(runId, runningProject, running: true), cancellationToken);
-                Engine.IndexingUsage.Cancelled(auditScope.ServiceProvider);
-            }
-            return true;
-        }
+        if (await CancelRunningAsync(runId)) return true;
         using var scope = scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
-        var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, cancellationToken);
-        if (run is null || run.Status is not (IndexRunStatus.Queued or IndexRunStatus.Paused)) return false;
-        run.Status = IndexRunStatus.Cancelled;
-        run.FinishedAt = DateTimeOffset.UtcNow;
-        run.Summary = "Cancelled before start.";
-        await db.SaveChangesAsync(cancellationToken);
-        await AuditAsync(scope, IndexRunAudit.Cancelled(runId, run.ProjectId, running: false), cancellationToken);
+        var projectId = await db.IndexRuns.Where(r => r.Id == runId).Select(r => r.ProjectId).FirstOrDefaultAsync(cancellationToken);
+        if (projectId is null) return false;
+        var cancelled = await db.IndexRuns.Where(r => r.Id == runId && (r.Status == IndexRunStatus.Queued || r.Status == IndexRunStatus.Paused))
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, IndexRunStatus.Cancelled).SetProperty(r => r.FinishedAt, (DateTimeOffset?)DateTimeOffset.UtcNow)
+                .SetProperty(r => r.Summary, "Cancelled before start."), cancellationToken);
+        // Nothing to cancel: the run ended, or a worker started it in the meantime.
+        if (cancelled == 0) return await CancelRunningAsync(runId);
+        await AuditAsync(scope, IndexRunAudit.Cancelled(runId, projectId, running: false));
+        return true;
+    }
+
+    private async Task<bool> CancelRunningAsync(Guid runId)
+    {
+        if (!running.TryGetValue(runId, out var cts)) return false;
+        // Cancelling a run that is being paused ends it.
+        pausing.TryRemove(runId, out _);
+        try { await cts.CancelAsync(); }
+        catch (ObjectDisposedException) { return false; /* the run ended meanwhile */ }
+        if (running.ContainsKey(runId) && runningProjects.FirstOrDefault(p => p.Value == runId).Key is { } runningProject)
+        {
+            using var scope = scopeFactory.CreateScope();
+            await AuditAsync(scope, IndexRunAudit.Cancelled(runId, runningProject, running: true));
+            Engine.IndexingUsage.Cancelled(scope.ServiceProvider);
+        }
         return true;
     }
 
     public async Task<bool> PauseAsync(Guid runId, CancellationToken cancellationToken = default)
     {
+        if (await PauseRunningAsync(runId)) return true;
         using var scope = scopeFactory.CreateScope();
-        if (running.TryGetValue(runId, out var cts) && runningProjects.FirstOrDefault(p => p.Value == runId).Key is { } runningProject)
-        {
-            pausing[runId] = 0;
-            var current = progress.Get(runningProject);
-            if (current is not null && current.RunId == runId) progress.Report(current with { Phase = IndexPhases.Pausing, UpdatedAt = DateTimeOffset.UtcNow });
-            await cts.CancelAsync();
-            await AuditAsync(scope, IndexRunAudit.Paused(runId, runningProject, current?.Phase), cancellationToken);
-            Engine.IndexingUsage.Paused(scope.ServiceProvider);
-            return true;
-        }
         var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
-        var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, cancellationToken);
-        if (run is null || run.Status != IndexRunStatus.Queued) return false;
-        run.Status = IndexRunStatus.Paused;
-        run.Summary = "Paused before start.";
-        await db.SaveChangesAsync(cancellationToken);
-        await AuditAsync(scope, IndexRunAudit.Paused(runId, run.ProjectId, run.Phase), cancellationToken);
+        var run = await db.IndexRuns.AsNoTracking().FirstOrDefaultAsync(r => r.Id == runId, cancellationToken);
+        if (run is null) return false;
+        var paused = await db.IndexRuns.Where(r => r.Id == runId && r.Status == IndexRunStatus.Queued)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, IndexRunStatus.Paused).SetProperty(r => r.Summary, "Paused before start."), cancellationToken);
+        // Not queued: the run ended, or a worker started it in the meantime.
+        if (paused == 0) return await PauseRunningAsync(runId);
+        await AuditAsync(scope, IndexRunAudit.Paused(runId, run.ProjectId, run.Phase));
+        return true;
+    }
+
+    private async Task<bool> PauseRunningAsync(Guid runId)
+    {
+        if (!running.TryGetValue(runId, out var cts) || runningProjects.FirstOrDefault(p => p.Value == runId).Key is not { } runningProject) return false;
+        pausing[runId] = 0;
+        var current = progress.Get(runningProject);
+        if (current is not null && current.RunId == runId) progress.Report(current with { Phase = IndexPhases.Pausing, UpdatedAt = DateTimeOffset.UtcNow });
+        try { await cts.CancelAsync(); }
+        catch (ObjectDisposedException)
+        {
+            // The run ended meanwhile.
+            pausing.TryRemove(runId, out _);
+            return false;
+        }
+        using var scope = scopeFactory.CreateScope();
+        await AuditAsync(scope, IndexRunAudit.Paused(runId, runningProject, current?.Phase));
+        Engine.IndexingUsage.Paused(scope.ServiceProvider);
         return true;
     }
 
@@ -221,13 +237,9 @@ public sealed class IndexingCoordinator(
         {
             using var scope = scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
-            var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, cancellationToken);
-            if (run is null || run.Status != IndexRunStatus.Paused) return null;
-            run.Status = IndexRunStatus.Queued;
-            run.Summary = null;
-            await db.SaveChangesAsync(cancellationToken);
-            await queue.Writer.WriteAsync(run.Id, cancellationToken);
-            await AuditAsync(scope, IndexRunAudit.Resumed(run, byRequest: true), cancellationToken);
+            var run = await db.IndexRuns.AsNoTracking().FirstOrDefaultAsync(r => r.Id == runId, cancellationToken);
+            if (run is null || !await RequeuePausedAsync(db, run, fullRebuild: false, cancellationToken)) return null;
+            await AuditAsync(scope, IndexRunAudit.Resumed(run, byRequest: true));
             Engine.IndexingUsage.Resumed(scope.ServiceProvider);
             logger.LogInformation("Resumed indexing run {RunId} for {Project}", run.Id, run.ProjectId);
             return run;
@@ -236,6 +248,21 @@ public sealed class IndexingCoordinator(
         {
             enqueueGate.Release();
         }
+    }
+
+    /// <summary>Queues a stored paused run again and hands it to the workers; false when it is not paused any more.</summary>
+    private async Task<bool> RequeuePausedAsync(IIndexingDb db, IndexRun run, bool fullRebuild, CancellationToken cancellationToken)
+    {
+        var full = run.FullRebuild || fullRebuild;
+        var queued = await db.IndexRuns.Where(r => r.Id == run.Id && r.Status == IndexRunStatus.Paused)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, IndexRunStatus.Queued).SetProperty(r => r.Summary, (string?)null)
+                .SetProperty(r => r.FullRebuild, full), cancellationToken);
+        if (queued == 0) return false;
+        run.Status = IndexRunStatus.Queued;
+        run.Summary = null;
+        run.FullRebuild = full;
+        queue.Writer.TryWrite(run.Id);
+        return true;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -261,21 +288,22 @@ public sealed class IndexingCoordinator(
     {
         try
         {
-            using var scope = scopeFactory.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
-            var stale = await db.IndexRuns.Where(r => r.Status == IndexRunStatus.Running).ToListAsync(stoppingToken);
-            foreach (var run in stale)
+            for (var attempt = 0; ; attempt++)
             {
-                run.Status = IndexRunStatus.Interrupted;
-                run.FinishedAt = DateTimeOffset.UtcNow;
-                run.Summary = "Interrupted by an application restart.";
+                try
+                {
+                    await RecoverRunsAsync(stoppingToken);
+                    break;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException && attempt < IndexRunFinalState.RetryDelays.Count)
+                {
+                    logger.LogWarning(ex, "Indexing recovery at startup failed (attempt {Attempt}); trying again", attempt + 1);
+                }
+                await Task.Delay(IndexRunFinalState.RetryDelays[attempt], stoppingToken);
             }
-            var queued = await db.IndexRuns.Where(r => r.Status == IndexRunStatus.Queued).OrderBy(r => r.QueuedAt).ToListAsync(stoppingToken);
-            await db.SaveChangesAsync(stoppingToken);
-            foreach (var run in stale) await AuditAsync(scope, IndexRunAudit.Finished(run), stoppingToken);
-            foreach (var run in queued) await queue.Writer.WriteAsync(run.Id, stoppingToken);
 
             if (!options.EnableBackgroundScheduling) return;
+            using var scope = scopeFactory.CreateScope();
             var settings = await scope.ServiceProvider.GetRequiredService<ISettingsStore>().GetAsync(stoppingToken);
             if (!settings.IndexOnStartup) return;
             var projectsDb = scope.ServiceProvider.GetRequiredService<IProjectsDb>();
@@ -293,6 +321,33 @@ public sealed class IndexingCoordinator(
         }
     }
 
+    /// <summary>
+    /// Ends the runs an earlier process left without an end and hands the queued runs to the workers: a run that was still running is
+    /// interrupted; a run stopped between its final state and its end time keeps its state.
+    /// </summary>
+    private async Task RecoverRunsAsync(CancellationToken stoppingToken)
+    {
+        List<IndexRun> stale;
+        List<Guid> queued;
+        using (var scope = scopeFactory.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+            stale = await db.IndexRuns.Where(r => r.Status == IndexRunStatus.Running
+                || (r.FinishedAt == null && r.Status != IndexRunStatus.Queued && r.Status != IndexRunStatus.Paused)).ToListAsync(stoppingToken);
+            foreach (var run in stale)
+            {
+                run.FinishedAt = DateTimeOffset.UtcNow;
+                if (run.Status != IndexRunStatus.Running) continue;
+                run.Status = IndexRunStatus.Interrupted;
+                run.Summary = "Interrupted by an application restart.";
+            }
+            queued = await db.IndexRuns.Where(r => r.Status == IndexRunStatus.Queued).OrderBy(r => r.QueuedAt).Select(r => r.Id).ToListAsync(stoppingToken);
+            await db.SaveChangesAsync(stoppingToken);
+        }
+        foreach (var runId in queued) queue.Writer.TryWrite(runId);
+        foreach (var run in stale) await AuditFinishedAsync(run);
+    }
+
     private async Task WorkerAsync(CancellationToken stoppingToken)
     {
         await foreach (var runId in queue.Reader.ReadAllAsync(stoppingToken))
@@ -307,9 +362,95 @@ public sealed class IndexingCoordinator(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Indexing worker failed for run {RunId}", runId);
+                await StartFailedAsync(runId, ex, stoppingToken);
             }
         }
+    }
+
+    /// <summary>The waits before a queued run whose start failed is tried again; after the last one it fails.</summary>
+    private static readonly TimeSpan[] StartRetryDelays = [TimeSpan.FromSeconds(0.5), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5)];
+
+    /// <summary>Hands a queued run to the workers again after <paramref name="delay"/>.</summary>
+    private void OfferLater(Guid runId, TimeSpan delay, CancellationToken stoppingToken) =>
+        _ = Task.Delay(delay, stoppingToken).ContinueWith(_ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+
+    /// <summary>
+    /// An exception before a queued run started (reading it, its lane, the schedule policy, the lease). Without this the run stayed queued with
+    /// nobody working on it, and absorbed every later request for its project until the next start: it is tried again a few times, then it fails.
+    /// </summary>
+    private async Task StartFailedAsync(Guid runId, Exception error, CancellationToken stoppingToken)
+    {
+        var failures = startFailures.AddOrUpdate(runId, 1, (_, count) => count + 1);
+        if (failures <= StartRetryDelays.Length)
+        {
+            logger.LogWarning(error, "Indexing run {RunId} could not be started (attempt {Attempt}); trying again", runId, failures);
+            OfferLater(runId, StartRetryDelays[failures - 1], stoppingToken);
+            return;
+        }
+        logger.LogError(error, "Indexing run {RunId} could not be started after {Attempts} attempts", runId, failures);
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
+            var run = await db.IndexRuns.FirstOrDefaultAsync(r => r.Id == runId, CancellationToken.None);
+            if (run is not null && await ClaimAsync(db, run))
+            {
+                run.Status = IndexRunStatus.Failed;
+                run.Error = error.Message;
+                await FinishAsync(db, run);
+            }
+            startFailures.TryRemove(runId, out _);
+        }
+        catch (Exception ex)
+        {
+            // The database does not answer: the run is still queued there.
+            logger.LogError(ex, "Indexing run {RunId} could not be marked as failed; trying again", runId);
+            OfferLater(runId, StartRetryDelays[^1], stoppingToken);
+        }
+    }
+
+    /// <summary>
+    /// Takes a queued run: one conditional update, so a run that was cancelled, paused or taken by another worker since it was read is not
+    /// started. False when it is no longer queued.
+    /// </summary>
+    private static async Task<bool> ClaimAsync(IIndexingDb db, IndexRun run)
+    {
+        run.StartedAt = DateTimeOffset.UtcNow;
+        var started = run.StartedAt;
+        var claimed = await db.IndexRuns.Where(r => r.Id == run.Id && r.Status == IndexRunStatus.Queued)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, IndexRunStatus.Running).SetProperty(r => r.StartedAt, started), CancellationToken.None);
+        if (claimed == 0) return false;
+        run.Status = IndexRunStatus.Running;
+        return true;
+    }
+
+    /// <summary>
+    /// Ends a run in its final state: saved (with retries), then announced and audited once. False when the state could not be saved; the
+    /// next start then marks the run as interrupted and writes its audit entry.
+    /// </summary>
+    private async Task<bool> FinishAsync(IIndexingDb db, IndexRun run)
+    {
+        run.FinishedAt = DateTimeOffset.UtcNow;
+        if (!await IndexRunFinalState.SaveAsync(scopeFactory, db, run, logger)) return false;
+        try
+        {
+            using var scope = scopeFactory.CreateScope();
+            await PublishAsync(scope, new IndexRunCompleted(run), CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "The end of indexing run {RunId} could not be announced", run.Id);
+        }
+        await AuditFinishedAsync(run);
+        logger.LogInformation("Indexing run {RunId} for {Project} finished: {Status}. {Summary}", run.Id, run.ProjectId, run.Status, run.Summary);
+        return true;
+    }
+
+    /// <summary>The audit entry of a run's end, through a database context of its own (a failed save stays in the run's context).</summary>
+    private async Task AuditFinishedAsync(IndexRun run)
+    {
+        using var scope = scopeFactory.CreateScope();
+        await AuditAsync(scope, IndexRunAudit.Finished(run));
     }
 
     private async Task ProcessAsync(Guid runId, CancellationToken stoppingToken)
@@ -324,7 +465,7 @@ public sealed class IndexingCoordinator(
         if (lane is not null && !laneSlots.TryEnter(lane, run.Id))
         {
             logger.LogDebug("Run {RunId} of {Project} waits for a slot of the {Lane} lane", run.Id, run.ProjectId, lane.Name);
-            _ = Task.Delay(LaneRetryDelay, stoppingToken).ContinueWith(_ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            OfferLater(runId, LaneRetryDelay, stoppingToken);
             return;
         }
         try
@@ -349,24 +490,31 @@ public sealed class IndexingCoordinator(
         // The indexing schedule plugin (indexing-schedule extension point) may defer the run; without one it starts now.
         if (await IndexingAdmissionGate.DeferAsync(scope.ServiceProvider, run, db, running.Keys.ToList(), logger, stoppingToken) is { } retry)
         {
-            _ = Task.Delay(retry, stoppingToken).ContinueWith(_ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            OfferLater(runId, retry, stoppingToken);
             return;
         }
         if (!runningProjects.TryAdd(run.ProjectId, run.Id))
         {
             // Another worker is indexing this project; retry shortly.
-            _ = Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ContinueWith(
-                _ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            OfferLater(runId, TimeSpan.FromSeconds(5), stoppingToken);
             return;
         }
         // Cross-process lease: the CLI (or another host on the same data directory) may be indexing this project.
-        var lease = paths is null ? null : ProjectIndexLease.TryAcquire(paths, run.ProjectId);
+        ProjectIndexLease? lease;
+        try
+        {
+            lease = paths is null ? null : ProjectIndexLease.TryAcquire(paths, run.ProjectId);
+        }
+        catch
+        {
+            runningProjects.TryRemove(run.ProjectId, out _);
+            throw;
+        }
         if (paths is not null && lease is null)
         {
             runningProjects.TryRemove(run.ProjectId, out _);
             logger.LogInformation("Project {Project} is being indexed by another process; run {RunId} waits", run.ProjectId, run.Id);
-            _ = Task.Delay(TimeSpan.FromSeconds(15), stoppingToken).ContinueWith(
-                _ => queue.Writer.TryWrite(runId), TaskScheduler.Default);
+            OfferLater(runId, TimeSpan.FromSeconds(15), stoppingToken);
             return;
         }
         using var leaseScope = lease;
@@ -376,35 +524,43 @@ public sealed class IndexingCoordinator(
         running[run.Id] = cts;
         try
         {
-            run.Status = IndexRunStatus.Running;
-            run.StartedAt = DateTimeOffset.UtcNow;
-            await db.SaveChangesAsync(stoppingToken);
-            await PublishAsync(scope, new IndexRunStarted(run), stoppingToken);
-            var pipeline = scope.ServiceProvider.GetRequiredService<IndexingPipeline>();
+            var claimed = false;
             try
             {
-                await pipeline.ExecuteAsync(run, cts.Token);
+                claimed = await ClaimAsync(db, run);
+                if (!claimed) return;
+                startFailures.TryRemove(runId, out _);
+                await PublishAsync(scope, new IndexRunStarted(run), stoppingToken);
+                await scope.ServiceProvider.GetRequiredService<IndexingPipeline>().ExecuteAsync(run, cts.Token);
+                if (run.Status is IndexRunStatus.Running or IndexRunStatus.Queued) throw new InvalidOperationException("The indexing pipeline ended without a final state.");
             }
             catch (OperationCanceledException) when (cts.IsCancellationRequested)
             {
-                run.Status = stoppingToken.IsCancellationRequested ? IndexRunStatus.Interrupted
-                    : pausing.ContainsKey(run.Id) ? IndexRunStatus.Paused
-                    : IndexRunStatus.Cancelled;
+                run.Status = StoppedStatus(runId, stoppingToken);
+            }
+            catch (Exception ex)
+            {
+                // The pipeline handles its own failures: this one came before it, or out of its clean-up.
+                logger.LogError(ex, "Indexing run {RunId} for {Project} failed outside the pipeline", run.Id, run.ProjectId);
+                // The clean-up of a cancelled run failed: it ends as it was asked to.
+                if (run.Status == IndexRunStatus.Cancelled && cts.IsCancellationRequested) run.Status = StoppedStatus(runId, stoppingToken);
+                else
+                {
+                    run.Status = IndexRunStatus.Failed;
+                    run.Error ??= ex.Message;
+                }
             }
             if (run.Status == IndexRunStatus.Paused)
             {
                 // Not finished: resuming continues the same run (its checkpoints and the idempotent writes say what is left).
                 run.Summary = $"Paused ({run.Phase ?? "-"}): {run.FilesProcessed} files processed, {run.ChunksEmbedded} vectors stored. Resume to continue.";
                 run.FinishedAt = null;
-                await db.SaveChangesAsync(CancellationToken.None);
-                logger.LogInformation("Indexing run {RunId} for {Project} paused. {Summary}", run.Id, run.ProjectId, run.Summary);
+                if (await IndexRunFinalState.SaveAsync(scopeFactory, db, run, logger))
+                    logger.LogInformation("Indexing run {RunId} for {Project} paused. {Summary}", run.Id, run.ProjectId, run.Summary);
                 return;
             }
-            run.FinishedAt = DateTimeOffset.UtcNow;
-            await db.SaveChangesAsync(CancellationToken.None);
-            await PublishAsync(scope, new IndexRunCompleted(run), CancellationToken.None);
-            await AuditAsync(scope, IndexRunAudit.Finished(run), CancellationToken.None);
-            logger.LogInformation("Indexing run {RunId} for {Project} finished: {Status}. {Summary}", run.Id, run.ProjectId, run.Status, run.Summary);
+            // A run whose start could not be saved, and its failure neither, is still queued in the database: it is tried again.
+            if (!await FinishAsync(db, run) && !claimed) OfferLater(runId, StartRetryDelays[^1], stoppingToken);
         }
         finally
         {
@@ -416,6 +572,12 @@ public sealed class IndexingCoordinator(
             done.TrySetResult();
         }
     }
+
+    /// <summary>The state of a run whose work was stopped: by the end of the application, by a pause, or by a cancellation.</summary>
+    private IndexRunStatus StoppedStatus(Guid runId, CancellationToken stoppingToken) =>
+        stoppingToken.IsCancellationRequested ? IndexRunStatus.Interrupted
+        : pausing.ContainsKey(runId) ? IndexRunStatus.Paused
+        : IndexRunStatus.Cancelled;
 
     private async Task SchedulerAsync(CancellationToken stoppingToken)
     {
@@ -651,15 +813,9 @@ public sealed class IndexingCoordinator(
         using (var scope = scopeFactory.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<IIndexingDb>();
-            var queued = await db.IndexRuns.Where(r => r.ProjectId == projectId && (r.Status == IndexRunStatus.Queued || r.Status == IndexRunStatus.Paused))
-                .ToListAsync(cancellationToken);
-            foreach (var run in queued)
-            {
-                run.Status = IndexRunStatus.Cancelled;
-                run.FinishedAt = DateTimeOffset.UtcNow;
-                run.Summary = "Cancelled: the project is being deleted.";
-            }
-            await db.SaveChangesAsync(cancellationToken);
+            await db.IndexRuns.Where(r => r.ProjectId == projectId && (r.Status == IndexRunStatus.Queued || r.Status == IndexRunStatus.Paused))
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, IndexRunStatus.Cancelled).SetProperty(r => r.FinishedAt, (DateTimeOffset?)DateTimeOffset.UtcNow)
+                    .SetProperty(r => r.Summary, "Cancelled: the project is being deleted."), cancellationToken);
         }
         if (!runningProjects.TryGetValue(projectId, out var runId)) return;
         if (running.TryGetValue(runId, out var cts)) await cts.CancelAsync();
@@ -681,11 +837,14 @@ public sealed class IndexingCoordinator(
     private static Task PublishAsync<T>(IServiceScope scope, T domainEvent, CancellationToken cancellationToken) where T : IDomainEvent =>
         scope.ServiceProvider.GetService<IDomainEventPublisher>()?.PublishAsync(domainEvent, cancellationToken) ?? Task.CompletedTask;
 
-    /// <summary>Writes an indexing audit entry; a failing audit log is logged and never fails or blocks the run.</summary>
-    private async Task AuditAsync(IServiceScope scope, Core.Auditing.AuditEvent auditEvent, CancellationToken cancellationToken)
+    /// <summary>
+    /// Writes an indexing audit entry; a failing audit log is logged and never fails or blocks the run. Not cancellable: what it records has
+    /// already happened.
+    /// </summary>
+    private async Task AuditAsync(IServiceScope scope, Core.Auditing.AuditEvent auditEvent)
     {
-        try { await IndexRunAudit.WriteAsync(scope.ServiceProvider, auditEvent, cancellationToken); }
-        catch (Exception ex) when (ex is not OperationCanceledException) { logger.LogWarning(ex, "Audit entry {Action} could not be written", auditEvent.Action); }
+        try { await IndexRunAudit.WriteAsync(scope.ServiceProvider, auditEvent, CancellationToken.None); }
+        catch (Exception ex) { logger.LogWarning(ex, "Audit entry {Action} could not be written", auditEvent.Action); }
     }
 
     public override void Dispose()

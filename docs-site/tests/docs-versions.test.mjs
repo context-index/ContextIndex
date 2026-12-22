@@ -7,8 +7,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
-import {spawnSync} from 'node:child_process';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -49,12 +48,11 @@ function makeSite(options = {}) {
   const metadata = {};
   for (const [id, bytes] of Object.entries(images)) {
     const file = `img/docs/${id}.en.light.webp`;
-    mkdirSync(path.dirname(path.join(site, 'screenshots', file)), {recursive: true});
-    writeFileSync(path.join(site, 'screenshots', file), bytes);
     shots.push({id, variants: {'en.light': {status: 'valid', file, sha256: sha(bytes)}, 'en.dark': {status: 'pending', file: `img/docs/${id}.en.dark.webp`}}});
     metadata[id] = {en: {light: {src: file, width: 800, height: 400, kind: 'detail', marks: []}}};
   }
   write('src/data/screenshots.json', JSON.stringify(metadata));
+  write('docs-images.config.json', JSON.stringify({repository: 'example/images', base: 'https://images.example/{repository}/{tag}/', tags: {current: 'docs-next'}}));
   mkdirSync(path.join(root, 'tools/media/screenshots'), {recursive: true});
   writeFileSync(path.join(root, 'tools/media/screenshots/screenshots.registry.json'), JSON.stringify({shots}));
   return {root, site, images, cleanup: () => rmSync(root, {recursive: true, force: true})};
@@ -108,19 +106,21 @@ test('the latest release is /docs, older ones /docs/<name>, main /docs/next; DOC
   }
 });
 
-test('images are served by content: the same bytes are one file, whatever their name', () => {
-  const a = sha('same');
-  assert.equal(versions.servedPath(a), `img/docs/${a.slice(0, 16)}.webp`);
-  assert.equal(versions.versionImagePath(a), `versions/${a.slice(0, 16)}.webp`);
-  assert.throws(() => versions.servedPath('abc'), /Not a SHA-256/);
-  const {site, cleanup} = makeSite({images: {'a/one': Buffer.from('same'), 'b/copy': Buffer.from('same')}});
+test('the pages get the path, size and marks of each image from the registry; a variant without a current capture stays null', () => {
+  const {root, site, cleanup} = makeSite();
   try {
-    const current = screenshots.readScreenshots('en', site);
-    assert.equal(current.available.length, 1, 'two names with the same content are published once');
-    assert.equal(current.data['a/one'].en.light.src, versions.servedPath(a));
-    assert.equal(current.data['b/copy'].en.light.src, versions.servedPath(a));
-    assert.equal(current.data['a/one'].en.dark, null, 'a pending variant stays null');
-    assert.equal(screenshots.readScreenshots('en', site, true).data['a/one'].en.light.src, 'img/docs/a/one.en.light.webp', 'the development server serves the files as they are');
+    const shots = screenshots.readScreenshots('current', 'en', site);
+    assert.deepEqual(shots['a/one'].en.light, {src: 'img/docs/a/one.en.light.webp', width: 800, height: 400, kind: 'detail', marks: []});
+    assert.equal(shots['a/one'].en.dark, null, 'a pending variant stays null');
+    assert.deepEqual(screenshots.readScreenshots('current', 'de', site)['a/one'], {}, 'the name stays known in a language without variants');
+    assert.deepEqual(screenshots.countScreenshots('current', site), {total: 4, available: 2, themes: {light: {total: 2, available: 2}, dark: {total: 2, available: 0}}});
+
+    // An outdated capture is not shown, although its image is in the images repository.
+    const registryFile = path.join(root, 'tools/media/screenshots/screenshots.registry.json');
+    const registry = JSON.parse(readFileSync(registryFile, 'utf8'));
+    registry.shots[0].variants['en.light'].status = 'outdated';
+    writeFileSync(registryFile, JSON.stringify(registry));
+    assert.equal(screenshots.readScreenshots('current', 'en', site)['a/one'].en.light, null);
   } finally {
     cleanup();
   }
@@ -129,7 +129,7 @@ test('images are served by content: the same bytes are one file, whatever their 
 test('cutting a version copies the pages, the translations, the sidebars and the screenshots, and not the generated release notes', async () => {
   const {site, cleanup} = makeSite();
   try {
-    const result = await cut(site, '0.9.0-beta.7', {screenshotsRef: 'abc1234', log: quiet});
+    const result = await cut(site, '0.9.0-beta.7', {log: quiet});
     assert.equal(result.name, '0.9');
     assert.equal(result.existed, false);
     assert.deepEqual(listFiles(path.join(site, 'versioned_docs/version-0.9')), ['guide', 'guide/page.mdx', 'intro.md']);
@@ -144,10 +144,9 @@ test('cutting a version copies the pages, the translations, the sidebars and the
       {docs: ['intro', {type: 'category', label: 'Guide', items: ['guide/page']}]});
     const manifest = JSON.parse(readFileSync(path.join(site, 'versioned_screenshots/version-0.9.json'), 'utf8'));
     assert.equal(manifest.release, '0.9.0-beta.7');
-    assert.equal(manifest.screenshotsTag, 'docs-screenshots-0.9');
-    assert.equal(manifest.screenshotsCommit, 'abc1234');
     assert.equal(manifest.shots['a/one'].en.light.sha256, sha('image one'));
     assert.equal(manifest.shots['a/one'].en.dark, null);
+    assert.deepEqual(screenshots.readImagesConfig(site).tags, {current: 'docs-next', '0.9': 'docs-next'}, 'the version shows the tag main shows');
     assert.deepEqual(versions.checkVersions(site), []);
     // The current pages are untouched.
     assert.ok(existsSync(path.join(site, 'docs/release-notes.md')));
@@ -159,17 +158,17 @@ test('cutting a version copies the pages, the translations, the sidebars and the
 test('a patch release updates the version of its minor; the next minor is added before it', async () => {
   const {site, cleanup} = makeSite();
   try {
-    await cut(site, '0.9.0', {screenshotsRef: 'abc1234', log: quiet});
+    await cut(site, '0.9.0', {log: quiet});
     writeFileSync(path.join(site, 'docs/intro.md'), '# Intro, fixed in 0.9.1\n');
     rmSync(path.join(site, 'docs/guide'), {recursive: true});
-    const patch = await cut(site, '0.9.1', {screenshotsRef: 'def5678', log: quiet});
+    const patch = await cut(site, '0.9.1', {log: quiet});
     assert.equal(patch.existed, true);
     assert.deepEqual(versions.readVersions(site), ['0.9']);
     assert.equal(readFileSync(path.join(site, 'versioned_docs/version-0.9/intro.md'), 'utf8'), '# Intro, fixed in 0.9.1\n');
     assert.ok(!existsSync(path.join(site, 'versioned_docs/version-0.9/guide')), 'a page that no longer exists is gone from the version');
     assert.equal(JSON.parse(readFileSync(path.join(site, 'versioned_screenshots/version-0.9.json'), 'utf8')).release, '0.9.1');
 
-    await cut(site, '0.10.0-beta.1', {screenshotsRef: 'abc1234', log: quiet});
+    await cut(site, '0.10.0-beta.1', {log: quiet});
     assert.deepEqual(versions.readVersions(site), ['0.10', '0.9']);
     assert.deepEqual(versions.checkVersions(site), []);
   } finally {
@@ -181,14 +180,17 @@ test('a dry run writes nothing; without screenshots a cut fails unless it is a r
   const {site, cleanup} = makeSite();
   try {
     const messages = [];
-    await cut(site, '0.9.0', {dryRun: true, screenshotsRef: 'abc1234', log: message => messages.push(message)});
+    await cut(site, '0.9.0', {dryRun: true, log: message => messages.push(message)});
     assert.ok(!existsSync(path.join(site, 'versions.json')));
     assert.ok(!existsSync(path.join(site, 'versioned_docs')));
     assert.match(messages.join('\n'), /\[dry run\] Documentation version 0\.9 cut for 0\.9\.0: 2 English files/);
 
-    rmSync(path.join(site, 'screenshots'), {recursive: true});
-    await assert.rejects(cut(site, '0.9.0', {screenshotsRef: 'abc1234', log: quiet}), /No screenshot is available/);
-    await cut(site, '0.9.0', {screenshotsRef: 'abc1234', allowMissingScreenshots: true, log: quiet});
+    await assert.rejects(cut(site, '0.9.0', {imagesTag: '../x', log: quiet}), /not a tag name/);
+    assert.ok(!existsSync(path.join(site, 'versions.json')), 'a tag that cannot be used stops the cut before it writes');
+
+    writeFileSync(path.join(site, 'src/data/screenshots.json'), '{}');
+    await assert.rejects(cut(site, '0.9.0', {log: quiet}), /No screenshot of the registry is valid/);
+    await cut(site, '0.9.0', {allowMissingScreenshots: true, log: quiet});
     const manifest = JSON.parse(readFileSync(path.join(site, 'versioned_screenshots/version-0.9.json'), 'utf8'));
     assert.equal(manifest.shots['a/one'].en.light, null);
   } finally {
@@ -199,11 +201,14 @@ test('a dry run writes nothing; without screenshots a cut fails unless it is a r
 test('the check finds a missing file and a folder that versions.json does not list', async () => {
   const {site, cleanup} = makeSite();
   try {
-    await cut(site, '0.9.0', {screenshotsRef: 'abc1234', log: quiet});
+    await cut(site, '0.9.0', {log: quiet});
     rmSync(path.join(site, 'versioned_sidebars/version-0.9-sidebars.json'));
     rmSync(path.join(site, 'i18n/de/docusaurus-plugin-content-docs/version-0.9.json'));
     mkdirSync(path.join(site, 'versioned_docs/version-0.8'));
+    writeFileSync(path.join(site, 'docs-images.config.json'), JSON.stringify({tags: {current: 'docs-next', '0.8': 'docs-old'}}));
     const problems = versions.checkVersions(site);
+    assert.ok(problems.some(p => /no tag for the images of "0\.9"/.test(p)), problems.join('\n'));
+    assert.ok(problems.some(p => /config\.json: "0\.8" is not listed/.test(p)), problems.join('\n'));
     assert.ok(problems.some(p => /missing versioned_sidebars/.test(p)), problems.join('\n'));
     assert.ok(problems.some(p => /missing i18n.de.docusaurus-plugin-content-docs.version-0\.9\.json/.test(p)), problems.join('\n'));
     assert.ok(problems.some(p => /version-0\.8 is not listed in versions\.json/.test(p)), problems.join('\n'));
@@ -215,7 +220,7 @@ test('the check finds a missing file and a folder that versions.json does not li
 test('the release notes page is generated into every version, and the generated pages are not committed', async () => {
   const {root, site, cleanup} = makeSite();
   try {
-    await cut(site, '0.9.0', {screenshotsRef: 'abc1234', log: quiet});
+    await cut(site, '0.9.0', {log: quiet});
     writeFileSync(path.join(root, 'CHANGELOG.md'), '# Changelog\n\n## [0.9.0] - 2030-01-02\n\n### Added\n\n- Something.\n');
     const written = releaseNotes.writeReleaseNotesPages(site);
     assert.equal(written.length, versions.LOCALES.length * 2, 'the current pages and those of version 0.9, in every language');
@@ -232,52 +237,30 @@ test('the release notes page is generated into every version, and the generated 
   assert.ok(ignored.includes('/i18n/*/docusaurus-plugin-content-docs/version-*/release-notes.md'));
 });
 
-test('a version shares every image whose content did not change and needs only the others', async () => {
-  const {site, images, cleanup} = makeSite();
+test('a version keeps its own images and tag when those of main change', async () => {
+  const {root, site, cleanup} = makeSite();
   try {
-    await cut(site, '0.9.0', {screenshotsRef: 'abc1234', log: quiet});
-    const unchanged = screenshots.readVersionScreenshots('0.9', 'en', site);
-    assert.equal(unchanged.missing, 0);
-    assert.deepEqual(unchanged.available.map(item => item.to).sort(), [sha(images['a/one']), sha(images['a/two'])].map(versions.servedPath).sort());
-
-    // Next gets a new image for a/one: the old one is not part of the current files any more.
-    const next = Buffer.from('image one, redrawn');
-    const registryFile = path.join(path.dirname(site), 'tools/media/screenshots/screenshots.registry.json');
+    await cut(site, '0.9.0', {imagesTag: 'docs-0.9.0', log: quiet});
+    // Next redraws a/one with another size, and loses a/two.
+    const metadataFile = path.join(site, 'src/data/screenshots.json');
+    const metadata = JSON.parse(readFileSync(metadataFile, 'utf8'));
+    metadata['a/one'].en.light.width = 640;
+    delete metadata['a/two'];
+    writeFileSync(metadataFile, JSON.stringify(metadata));
+    const registryFile = path.join(root, 'tools/media/screenshots/screenshots.registry.json');
     const registry = JSON.parse(readFileSync(registryFile, 'utf8'));
-    registry.shots[0].variants['en.light'].sha256 = sha(next);
+    registry.shots.pop();
     writeFileSync(registryFile, JSON.stringify(registry));
-    writeFileSync(path.join(site, 'screenshots/img/docs/a/one.en.light.webp'), next);
 
-    const changed = screenshots.readVersionScreenshots('0.9', 'en', site);
-    assert.equal(changed.missing, 1, 'the image of a/one as it was cut is gone from the current files');
-    assert.equal(changed.data['a/one'].en.light, null, 'its page shows the notice until the image is fetched');
-    assert.equal(changed.data['a/two'].en.light.src, versions.servedPath(sha(images['a/two'])));
-
-    // The fetched image (scripts/fetch-version-screenshots.mjs) is found by its content, and served at the same path as everywhere else.
-    mkdirSync(path.join(site, 'screenshots/versions'), {recursive: true});
-    writeFileSync(path.join(site, 'screenshots', versions.versionImagePath(sha(images['a/one']))), images['a/one']);
-    const fetched = screenshots.readVersionScreenshots('0.9', 'en', site);
-    assert.equal(fetched.missing, 0);
-    assert.equal(fetched.data['a/one'].en.light.src, versions.servedPath(sha(images['a/one'])));
-    assert.equal(fetched.data['a/one'].en.light.width, 800);
-
-    // A corrupt copy is not accepted.
-    writeFileSync(path.join(site, 'screenshots', versions.versionImagePath(sha(images['a/one']))), 'tampered');
-    assert.equal(screenshots.readVersionScreenshots('0.9', 'en', site).missing, 1);
-  } finally {
-    cleanup();
-  }
-});
-
-test('two versions and Next that show the same image publish it once', async () => {
-  const {site, cleanup} = makeSite();
-  try {
-    await cut(site, '0.9.0', {screenshotsRef: 'abc1234', log: quiet});
-    await cut(site, '0.10.0', {screenshotsRef: 'abc1234', log: quiet});
-    const published = new Map();
-    const lists = [screenshots.readScreenshots('en', site).available, ...['0.9', '0.10'].map(name => screenshots.readVersionScreenshots(name, 'en', site).available)];
-    for (const list of lists) for (const {from, to} of list) published.set(to, from);
-    assert.equal(published.size, 2, 'two distinct images, however many versions show them');
+    const next = screenshots.readScreenshots('current', 'en', site);
+    const version = screenshots.readScreenshots('0.9', 'en', site);
+    assert.equal(next['a/one'].en.light.width, 640);
+    assert.equal(next['a/two'], undefined);
+    assert.equal(version['a/one'].en.light.width, 800);
+    assert.equal(version['a/two'].en.light.src, 'img/docs/a/two.en.light.webp');
+    assert.equal(version['a/one'].en.light.sha256, undefined, 'the pages do not carry the hashes');
+    const {tags} = screenshots.readImagesConfig(site);
+    assert.deepEqual(tags, {current: 'docs-next', '0.9': 'docs-0.9.0'});
   } finally {
     cleanup();
   }
@@ -286,67 +269,14 @@ test('two versions and Next that show the same image publish it once', async () 
 test('the release step is documented where maintainers look', () => {
   const readme = readFileSync(path.join(siteDir, 'README.md'), 'utf8');
   assert.match(readme, /npm run docs-version -- cut/);
-  assert.match(readme, /docs-screenshots-<version>/);
-});
-
-test('fetch-version-screenshots takes the images that changed since the cut from the version\'s tag and checks their content', async () => {
-  const {site, images, cleanup} = makeSite();
-  try {
-    await cut(site, '0.9.0', {screenshotsRef: 'abc1234', log: quiet});
-    // The script finds its site from its own location: rehearse with a copy of the scripts inside the throwaway site.
-    cpSync(path.join(siteDir, 'scripts'), path.join(site, 'scripts'), {recursive: true});
-    const git = (...args) => {
-      const result = spawnSync('git', args, {cwd: site, encoding: 'utf8'});
-      assert.equal(result.status, 0, `git ${args.join(' ')}: ${result.stderr}`);
-      return result.stdout.trim();
-    };
-    const fetchImages = () => spawnSync(process.execPath, ['scripts/fetch-version-screenshots.mjs', '--strict'], {cwd: site, encoding: 'utf8'});
-    const target = path.join(site, 'screenshots', versions.versionImagePath(sha(images['a/one'])));
-
-    // The branch docs-screenshots as it was at the cut: img/docs/<name>.<lang>.<theme>.webp at its root, tagged for the version.
-    git('init', '-q');
-    git('config', 'user.email', 'docs@example.invalid');
-    git('config', 'user.name', 'Docs test');
-    git('config', 'commit.gpgsign', 'false');
-    mkdirSync(path.join(site, 'img/docs/a'), {recursive: true});
-    writeFileSync(path.join(site, 'img/docs/a/one.en.light.webp'), images['a/one']);
-    git('add', 'img/docs/a/one.en.light.webp');
-    git('commit', '-q', '-m', 'cut');
-    git('tag', versions.screenshotsTag('0.9'));
-
-    // Next redraws a/one: the version needs its old image.
-    const registryFile = path.join(path.dirname(site), 'tools/media/screenshots/screenshots.registry.json');
-    const registry = JSON.parse(readFileSync(registryFile, 'utf8'));
-    const redrawn = Buffer.from('image one, redrawn');
-    registry.shots[0].variants['en.light'].sha256 = sha(redrawn);
-    writeFileSync(registryFile, JSON.stringify(registry));
-    writeFileSync(path.join(site, 'screenshots/img/docs/a/one.en.light.webp'), redrawn);
-    assert.equal(screenshots.readVersionScreenshots('0.9', 'en', site).missing, 1);
-
-    const done = fetchImages();
-    assert.equal(done.status, 0, done.stdout + done.stderr);
-    assert.match(done.stdout, /Version 0\.9: fetched 1 of 1 images/);
-    assert.deepEqual(readFileSync(target), images['a/one']);
-    assert.equal(screenshots.readVersionScreenshots('0.9', 'en', site).missing, 0);
-    assert.match(fetchImages().stdout, /Version 0\.9: all 2 screenshots are available/, 'a second run has nothing to fetch');
-
-    // The tag no longer holds the recorded content: nothing is accepted, and CI (--strict) fails.
-    rmSync(target);
-    writeFileSync(path.join(site, 'img/docs/a/one.en.light.webp'), 'something else');
-    git('commit', '-q', '-a', '-m', 'other content');
-    git('tag', '-f', versions.screenshotsTag('0.9'));
-    const failed = fetchImages();
-    assert.equal(failed.status, 1, failed.stdout);
-    assert.match(failed.stdout, /not in refs\/tags\/docs-screenshots-0\.9 with the recorded content/);
-    assert.ok(!existsSync(target));
-  } finally {
-    cleanup();
-  }
+  assert.match(readme, /docs-images\.config\.json/);
 });
 
 test('the site size check names where the bytes are', async () => {
-  const {measure, groupOf} = await import('../scripts/check-site-size.mjs');
-  assert.equal(groupOf('img/docs/0123456789abcdef.webp'), 'images (shared by all versions)');
+  const {measure, groupOf, SCREENSHOTS} = await import('../scripts/check-site-size.mjs');
+  assert.equal(groupOf('img/docs/0123456789abcdef.webp'), SCREENSHOTS);
+  assert.equal(groupOf('de/img/docs/a/b.de.light.webp'), SCREENSHOTS);
+  assert.equal(groupOf('img/brand/favicon.svg'), 'en/other');
   assert.equal(groupOf('docs/user-guide/search/index.html'), 'docs (latest)');
   assert.equal(groupOf('docs/next/user-guide/search.html'), 'docs/next');
   assert.equal(groupOf('docs/0.9/cli.html'), 'docs/0.9');

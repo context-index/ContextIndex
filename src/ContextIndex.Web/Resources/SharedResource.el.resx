@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Μπορείτε να τις ενεργοποιήσετε ξανά στη Διαχείριση → Ενημερώσεις.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Απενεργοποίηση ειδοποιήσεων ενημερώσεων</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Κανάλι</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις· σε μια εγκατάσταση που εκτελεί προέκδοση προσφέρει επίσης τις νεότερες προεκδόσεις, μέχρι να δημοσιευτεί νεότερη τελική έκδοση. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Διάστημα ελέγχου</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>ώρ.</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις ενημερώσεων αποθηκεύτηκαν.</value></data>
@@ -7478,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Επιβεβαιώθηκε: συνεχίζει να εκτελείται χωρίς δοκιμή</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Τα πρόσθετα που δεν έχουν δοκιμαστεί συνεχίζουν να εκτελούνται με αυτήν την έκδοση του ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Λήψη</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Η λήψη προσθέτων από το κατάστημα χρειάζεται λογαριασμό ContextIndex Cloud: συνδέστε πρώτα αυτόν τον διακομιστή με έναν λογαριασμό.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Η σύνδεση με λογαριασμό βρίσκεται σε εξέλιξη: εγκρίνετε τον κωδικό που εμφανίζεται στο ContextIndex Cloud για να κάνετε λήψη προσθέτων.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Αγορά</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Λήψη του {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>Το {0} {1} για το ContextIndex {2} κατεβαίνει από το ContextIndex Cloud, ελέγχεται με τον υπογεγραμμένο κατάλογο και εγκαθίσταται. Χρειάζεται την έγκρισή σας πριν εκτελεστεί.</value></data>

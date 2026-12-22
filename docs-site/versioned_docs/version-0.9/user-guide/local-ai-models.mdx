@@ -296,14 +296,13 @@ The <span class="ci-ui" data-key="AiGpuDeviceLabel">Device</span> list on the ca
 This second, small model was pinned to the integrated GPU, to leave the dedicated GPU to the default model:
 
 1. The badge <span class="ci-ui">Pinned: Radeon 890M</span>: the model has its own device.
-2. The pin could not be used for this load, and the card says why: <span class="ci-ui">Pinned to Radeon 890M, running on RTX
-   5080</span>, here because loading onto the integrated GPU failed (<span class="ci-msg">Loading the model onto the GPU failed (often
-   too little video memory)</span>; the driver of this machine refused the device). When the planner already sees too little memory, the
-   reason is <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrated GPU: too little free system memory (it uses the system memory, so the limit is the free
-   system memory, not the GPU-visible memory).</span> An integrated GPU may use the free system memory minus a reserve for the operating
-   system (20 % of the memory, at least 2 GB). <span class="ci-ui" data-key="AiDevChange">Change device</span> opens the model's settings; <span class="ci-ui" data-key="AiRtTechnicalDetails">Technical
-   details</span> shows the planner's English detail. The model keeps the pin and uses it again at a later load when there is enough
-   free memory.
+2. The pin could not be used for this load, and the card says why: <span class="ci-ui">Pinned to Radeon 890M, running on RTX 5080</span>,
+   here because the planner saw too little free memory: <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrated GPU: too
+   little free system memory (it uses the system memory, so the limit is the free system memory, not the GPU-visible memory).</span> When
+   loading onto the pinned GPU fails instead, the card gives that reason. An integrated GPU may use the free system memory minus a reserve
+   for the operating system (20 % of the memory, at least 2 GB). <span class="ci-ui" data-key="AiDevChange">Change device</span> opens the
+   model's settings; <span class="ci-ui" data-key="AiRtTechnicalDetails">Technical details</span> shows the planner's English detail. The
+   model keeps the pin and uses it again at a later load when there is enough free memory.
 3. Its device list, showing the pinned GPU.
 4. A model with one parallel chat: <span class="ci-ui" data-key="AiRtOneSlotHint">Only 1 chat at a time: further requests from you or other users wait in the
    queue.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Increase parallel chats</span> opens the setting, and the cost of one more chat follows.

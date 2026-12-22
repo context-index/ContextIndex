@@ -8,6 +8,7 @@ using ContextIndex.Infrastructure.LlamaCpp;
 using ContextIndex.Modules.Chat;
 using ContextIndex.Modules.Chat.Models;
 using ContextIndex.Modules.Chat.Runtime;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ContextIndex.IntegrationTests.Chat;
@@ -108,6 +109,44 @@ public sealed class LlamaCppPlacementTests : IDisposable
         var igpu = Assert.Single(budgets, b => b.Device.StableId == Igpu.StableId);
         Assert.Equal((false, GpuFallbackReasons.DeviceInitFailed), (igpu.Usable, igpu.Reason));
         Assert.True(Assert.Single(budgets, b => b.Device.StableId == Rtx.StableId).Usable);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(24)]
+    [InlineData(90)]
+    public async Task The_screenshot_generator_s_memory_moves_a_model_pinned_to_the_integrated_gpu_to_the_dedicated_one(int freeGb)
+    {
+        // llama.cpp offers both GPUs; with the machine's own figure the free memory of the moment decided which one the documentation showed.
+        var (backend, runtime) = Create([Rtx, Igpu], new LlamaDevice("Vulkan0", Rtx.Name, "gpu", 15 * Gb, 16 * Gb), new LlamaDevice("Vulkan1", Igpu.Name, "igpu", 12 * Gb, 16 * Gb));
+        using var owner = backend;
+        var machine = new SystemMemory(96 * Gb, freeGb * Gb);
+        backend.SystemMemoryProvider = () => ContextIndex.Showcase.Docs.DocsSystemMemory.Scarce(machine);
+        var placement = await backend.LoadInstanceAsync(Load(Small, InstanceTarget.OnDevice(Igpu, pinned: true)), CancellationToken.None);
+        Assert.True(placement.UsesGpu, placement.Reason);
+        Assert.Equal((Rtx.Name, GpuFallbackReasons.NoSystemMemory, false), (placement.DeviceName, placement.Notice, placement.Pinned));
+        Assert.Equal(["Vulkan0"], runtime.Loads.Where(l => l.GpuLayers > 0).Select(l => l.Device));
+        // The memory budget (a share of the total) is the machine's.
+        Assert.Equal(machine.TotalBytes, backend.AvailableMemoryBytes);
+    }
+
+    [Fact]
+    public async Task The_screenshot_generator_s_hosts_use_that_memory_for_every_chat_load()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IChatModelStore>(new Store(directory));
+        services.AddSingleton(new ChatOptions());
+        services.AddSingleton<ILlamaRuntime>(new FakeLlamaRuntime());
+        services.AddSingleton<IGpuProbe>(new FakeGpuProbe(new GpuProbeResult { LoaderFound = true, InstanceVersion = "1.4.0", Devices = [Rtx, Igpu] }));
+        services.AddLlamaCppChat();
+        ContextIndex.Showcase.Docs.DocsSystemMemory.Register(services);
+        await using var provider = services.BuildServiceProvider();
+        // The backend the runtime and the administration resolve is the one with the stand-in.
+        var backend = Assert.IsType<LlamaCppChatBackend>(provider.GetRequiredService<IChatBackend>());
+        Assert.Same(provider.GetRequiredService<LlamaCppChatBackend>(), backend);
+        var memory = backend.Memory();
+        Assert.Equal(memory.ReserveBytes, memory.FreeBytes);
     }
 
     [Fact]

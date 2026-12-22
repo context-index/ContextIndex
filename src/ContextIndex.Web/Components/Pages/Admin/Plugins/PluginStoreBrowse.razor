@@ -124,7 +124,7 @@
 </Section>
 
 <PluginStoreDetail @ref="detailDrawer" OnChanged="LoadAsync" @bind-Open="detailOpen" Listing="detail" Logo="@(detail is null ? null : logos.GetValueOrDefault(detail.Id))" Screenshots="screenshots" Theme="@theme"
-                   CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" ManagedPayments="@(Cloud?.ManagedPayments == true)" SalesOpen="SalesOpen" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
+                   CatalogEnabled="@(catalog?.Enabled == true)" CloudLinked="@(Cloud?.Linked == true)" CloudCanLink="@(Cloud?.CanLink == true)" CloudLinkPending="@(Cloud?.LinkPending == true)" ManagedPayments="@(Cloud?.ManagedPayments == true)" SalesOpen="SalesOpen" PurchasePending="@(Cloud?.PurchasePending == true)" Busy="busy"
                    OnInstall="OpenInstall" OnIncompatible="ShowIncompatible" OnCloud="CloudAsync" />
 
 <Dialog @bind-Open="installOpen" Title="@L["PluginCatalogInstallTitle", installing?.Entry.Name ?? ""]" Size="DialogSize.Medium" Icon="@Icons.Download" TestId="plugin-catalog-install-dialog">

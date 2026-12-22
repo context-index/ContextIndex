@@ -295,13 +295,14 @@ La lista <span class="ci-ui" data-key="AiGpuDeviceLabel">Dispositivo</span> de l
 Este segundo modelo, de pequeño tamaño, se fijó a la GPU integrada para dejar la GPU dedicada al modelo predeterminado:
 
 1. El distintivo <span class="ci-ui">Fijado: Radeon 890M</span>: el modelo tiene su propio dispositivo.
-2. No se pudo utilizar el dispositivo fijado para esta carga y la tarjeta indica el motivo: <span class="ci-ui">Fijado en Radeon 890M, se ejecuta en
-   RTX 5080</span>, en este caso porque la carga en la GPU integrada falló (<span class="ci-msg">Error al cargar el modelo en la GPU (a menudo
-   por falta de memoria de vídeo)</span>; el controlador de este equipo rechazó el dispositivo). Cuando el planificador ya detecta que no hay suficiente memoria, el
-   motivo es <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: muy poca memoria del sistema libre (usa la memoria del sistema; el límite es la memoria del sistema libre, no la
-   memoria visible para la GPU).</span> Una GPU integrada puede utilizar la memoria libre del sistema menos una reserva para el sistema
-   operativo (20 % de la memoria, al menos 2 GB). <span class="ci-ui" data-key="AiDevChange">Cambiar el dispositivo</span> abre la configuración del modelo; <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalles
-   técnicos</span> muestra los detalles del planificador en inglés. El modelo conserva el dispositivo fijado y vuelve a utilizarlo en una carga posterior cuando hay suficiente
+2. No se pudo utilizar el dispositivo fijado para esta carga y la tarjeta indica el motivo: <span class="ci-ui">Fijado en Radeon 890M, se
+   ejecuta en RTX 5080</span>, en este caso porque el planificador detectó que no había suficiente memoria libre:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">GPU integrada: muy poca memoria del sistema libre (usa la memoria del
+   sistema; el límite es la memoria del sistema libre, no la memoria visible para la GPU).</span> Si lo que falla es la carga en la GPU
+   fijada, la tarjeta indica ese motivo. Una GPU integrada puede utilizar la memoria libre del sistema menos una reserva para el sistema
+   operativo (20 % de la memoria, al menos 2 GB). <span class="ci-ui" data-key="AiDevChange">Cambiar el dispositivo</span> abre la
+   configuración del modelo; <span class="ci-ui" data-key="AiRtTechnicalDetails">Detalles técnicos</span> muestra los detalles del
+   planificador en inglés. El modelo conserva el dispositivo fijado y vuelve a utilizarlo en una carga posterior cuando hay suficiente
    memoria libre.
 3. Su lista de dispositivos, que muestra la GPU fijada.
 4. Un modelo con un chat paralelo: <span class="ci-ui" data-key="AiRtOneSlotHint">Solo 1 chat a la vez: las demás solicitudes, suyas o de otros usuarios, esperan en la

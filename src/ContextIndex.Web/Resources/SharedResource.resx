@@ -2351,7 +2351,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>You can turn them on again under Administration → Updates.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Turn off update notifications</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Channel</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Stable (the default) offers final releases only. Prerelease also offers release candidates and betas: for testing new versions early, for example on a staging server.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Stable (the default) offers final releases only; an installation that runs a prerelease is also offered newer prereleases until a newer final release is published. Prerelease also offers release candidates and betas: for testing new versions early, for example on a staging server.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Check interval</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Update settings saved.</value></data>
@@ -7491,6 +7491,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmed: keeps running untested</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>The untested plugins keep running with this ContextIndex version.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Download</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Downloading plugins from the store needs a ContextIndex Cloud account: link this server to an account first.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Linking to an account is in progress: approve the code shown under ContextIndex Cloud to download plugins.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Buy</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Download {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} for ContextIndex {2} is downloaded from the ContextIndex Cloud, checked against the signed catalog and installed. It needs your approval before it runs.</value></data>
