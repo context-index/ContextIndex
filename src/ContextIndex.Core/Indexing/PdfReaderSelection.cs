@@ -25,6 +25,9 @@ public sealed class PdfReaderSelection
     /// <summary>True when the engine's reader reads now: the setting, or an <see cref="UntrustedInput"/> scope.</summary>
     public bool EngineReaderNow => useEngine || untrusted.Value;
 
+    /// <summary>True inside an <see cref="UntrustedInput"/> scope: the PDF reader then never reuses a helper process (one per file).</summary>
+    public static bool InUntrustedInput => untrusted.Value;
+
     /// <summary>Until disposed, PDF files of this call (and the calls it starts) are read by the engine's reader in a helper process.</summary>
     public static IDisposable UntrustedInput()
     {
