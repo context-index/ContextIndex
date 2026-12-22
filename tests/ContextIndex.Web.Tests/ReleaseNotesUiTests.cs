@@ -462,7 +462,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
 
     [Theory]
     [InlineData("de", "Neu seit deinem letzten Besuch: Die Hinweise zu den Versionen nach v0.8.0 sind unten markiert. Neue Versionen: 1.", "Neu für dich")]
-    [InlineData("pt", "Novidades desde a sua última visita: as notas das versões posteriores a v0.8.0 estão assinaladas abaixo. Novas versões: 1.", "Novo para si")]
+    [InlineData("pt", "Novidades desde a tua última visita: as notas das versões posteriores a v0.8.0 estão assinaladas abaixo. Novas versões: 1.", "Novo para ti")]
     public void The_new_version_marks_are_localized(string language, string summary, string badge)
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);

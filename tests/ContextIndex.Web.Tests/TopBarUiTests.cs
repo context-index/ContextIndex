@@ -110,12 +110,12 @@ public sealed class TopBarUiTests : IAsyncDisposable
     [InlineData("en", "Do you like ContextIndex? Support the project")]
     [InlineData("de", "Gefällt dir ContextIndex? Unterstütze das Projekt")]
     [InlineData("ar", "هل أعجبك ContextIndex؟ ادعم المشروع")]
-    [InlineData("fr", "Vous aimez ContextIndex ? Soutenez le projet")]
+    [InlineData("fr", "Tu aimes ContextIndex ? Soutiens le projet")]
     [InlineData("it", "Ti piace ContextIndex? Sostieni il progetto")]
-    [InlineData("es", "¿Le gusta ContextIndex? Apoye el proyecto")]
-    [InlineData("pt", "Gosta do ContextIndex? Apoie o projeto")]
-    [InlineData("el", "Σας αρέσει το ContextIndex; Υποστηρίξτε το έργο")]
-    [InlineData("tr", "ContextIndex'i beğendiniz mi? Projeyi destekleyin")]
+    [InlineData("es", "¿Te gusta ContextIndex? Apoya el proyecto")]
+    [InlineData("pt", "Gostas do ContextIndex? Apoia o projeto")]
+    [InlineData("el", "Σου αρέσει το ContextIndex; Υποστήριξε το έργο")]
+    [InlineData("tr", "ContextIndex'i beğendin mi? Projeyi destekle")]
     public void The_heart_is_named_in_every_ui_language(string culture, string label)
     {
         UseCulture(culture);
