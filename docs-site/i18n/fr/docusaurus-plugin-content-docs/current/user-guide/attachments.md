@@ -32,6 +32,30 @@ Le texte arabe, hébreu, persan et ourdou des fichiers PDF est indexé dans l'or
 qu'elle est dessinée, de gauche à droite ; ContextIndex rétablit l'ordre et convertit les formes de présentation arabes en lettres ordinaires, pour
 qu'une recherche trouve ses mots.
 
+## Comment les fichiers PDF sont lus {#pdf-reader}
+
+ContextIndex lit chaque fichier PDF avec le lecteur PDF de ContextIndex Engine, dans un processus propre de courte durée avec des limites de
+mémoire (1 Go), de temps (la limite de temps par fichier), de pages (10 000) et de texte (8 millions de caractères). Un fichier endommagé ou
+malveillant ne peut donc pas arrêter le serveur : le fichier est listé comme
+<span class="ci-ui" data-key="FileLimitReason_unreadable">Illisible</span> avec la limite ou le problème (par exemple une arborescence de
+pages ou des dessins imbriqués plus profondément que le lecteur ne les suit), et le fichier suivant est lu. Les fichiers joints dans le chat
+sont toujours lus de cette façon.
+
+Les dossiers indexés partagent ces processus : un processus lit jusqu'à 100 fichiers l'un après l'autre et se termine ensuite, au plus tard
+après 5 minutes, si bien que, dans nos mesures, un dossier contenant beaucoup de petits fichiers PDF est indexé au moins aussi vite qu'avec
+l'ancien lecteur intégré au processus du serveur. Un fichier joint dans le chat reçoit toujours un nouveau processus propre, qui ne lit
+aucun autre fichier. Par rapport à ce lecteur :
+
+- Un fichier PDF de plus de 10 000 pages ou de 8 millions de caractères de texte n'est pas indexé (l'ancien lecteur en indexait la première
+  partie).
+- Les pages sans texte (pages numérisées) ne forment pas de partie propre ; le nombre de pages de la pièce jointe est celui de sa dernière
+  page avec du texte. L'auteur, le sujet et la version PDF du fichier ne sont pas enregistrés.
+- Un fichier comportant une page endommagée est ignoré comme illisible (l'ancien lecteur omettait seulement cette page).
+
+Désactiver <span class="ci-ui" data-key="AttachmentPdfEngineReader">Lire les fichiers PDF dans un processus séparé</span> rétablit l'ancien
+lecteur pour les dossiers indexés, sans cette protection ; il reste disponible dans cette version, puis il est supprimé. Un changement relit
+une fois tous les fichiers PDF indexés.
+
 ## Ce qui est indexé {#what-is-indexed}
 
 | Type | Fichiers | Indexé | Ancre d'un passage | Taille maximale par défaut |
@@ -131,6 +155,7 @@ Administration → Paramètres → <span class="ci-ui" data-key="Attachments">Pi
 | <span class="ci-ui" data-key="AttachmentsEnabled">Indexer les pièces jointes</span> | activé | désactivé supprime les pièces jointes indexées lors de la prochaine exécution |
 | Fichiers PDF, Word, PowerPoint, Excel, images : activé/désactivé et <span class="ci-ui" data-key="AttachmentMaxSize">Taille maximale</span> | activé : 100, 50, 200, 50, 25 Mo | de 1 Mo à 4 Go |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Aussi dans les dossiers de code</span> | désactivé | |
+| <span class="ci-ui" data-key="AttachmentPdfEngineReader">Lire les fichiers PDF dans un processus séparé</span> | activé | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Délai maximal par fichier</span> | 120 s | de 10 à 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validité des liens de téléchargement</span> | 10 min | de 1 à 60 min |
 

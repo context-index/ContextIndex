@@ -162,6 +162,9 @@ audit event for every new state-changing action (G12) and keeps the usage meters
 4. **Quality regressions no test catches:** Arabic PDF text, Office text (footnotes, comments), search ranking. Mitigation: fixture diffs and
    the search quality measurement in slices 1, 2 and 7.
 5. **Throughput:** one PDF helper process per document (`MaxHelpers` 2) on large PDF folders; to be measured in slice 1.
+   Measured in slice 1 (2026-12-22, engine `0.1.0-preview.2`, `AttachmentBenchmarkTests`, 200 PDF files of 5 pages, Release, 20 logical
+   processors): one helper per file 136-138 ms per file, 100 files per helper (`MaxDocumentsPerHelper`, now used for folder indexing) 9-10 ms
+   per file, the previous in-process reader 19-29 ms per file. Chat uploads keep one helper per file.
 6. **Native crashes stay in-process:** TreeSitter, SQLite, ONNX Runtime and llama.cpp run inside the host (engine `LIMITS.md`). Only PDF gains
    isolation.
 7. **Double maintenance** (engine `docs/SYNC.md`): until a slice lands, fixes to copied areas must be ported both ways.
