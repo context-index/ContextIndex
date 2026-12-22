@@ -43,7 +43,6 @@ public sealed class PdfHelperPublishTests(ITestOutputHelper output)
             output.WriteLine(measured);
             await File.AppendAllLinesAsync(Path.Combine(Path.GetTempPath(), "contextindex-pdf-helper-publish.txt"), [measured], TestContext.Current.CancellationToken);
 
-            Assert.StartsWith("contextindex-pdf-1\n", answer, StringComparison.Ordinal);
             Assert.Contains("zqxhelperpage", answer, StringComparison.Ordinal);
             Assert.Contains("\"Number\":2", answer, StringComparison.Ordinal);
         }
@@ -53,26 +52,41 @@ public sealed class PdfHelperPublishTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>Starts the program as the engine starts a helper: arguments, the file with its length on standard input, which stays open.</summary>
+    /// <summary>
+    /// Starts the program as the engine starts a helper (engine 0.1.0-preview.2 protocol): the helper writes its ready line, then takes a request
+    /// (its number and length, 8 and 4 bytes little-endian, then the file) and answers with the same number, the length and the text as JSON.
+    /// The input stays open until the answer is read; the helper ends when its input ends.
+    /// </summary>
     private static async Task<string> HelperAsync(string path, byte[] pdf)
     {
         using var process = Process.Start(new ProcessStartInfo(path, ["--contextindex-pdf-helper", "10000", "8000000"])
         {
             UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
         })!;
-        var errors = process.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
-        var length = new byte[4];
-        BinaryPrimitives.WriteInt32LittleEndian(length, pdf.Length);
-        await process.StandardInput.BaseStream.WriteAsync(length, TestContext.Current.CancellationToken);
-        await process.StandardInput.BaseStream.WriteAsync(pdf, TestContext.Current.CancellationToken);
-        await process.StandardInput.BaseStream.FlushAsync(TestContext.Current.CancellationToken);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         timeout.CancelAfter(TimeSpan.FromMinutes(1));
-        var answer = new MemoryStream();
-        await process.StandardOutput.BaseStream.CopyToAsync(answer, timeout.Token);
+        var errors = process.StandardError.ReadToEndAsync(timeout.Token);
+        var stdout = process.StandardOutput.BaseStream;
+        var ready = new byte["contextindex-pdf-2\n".Length];
+        await stdout.ReadExactlyAsync(ready, timeout.Token);
+        Assert.Equal("contextindex-pdf-2\n", Encoding.UTF8.GetString(ready));
+
+        const long request = 0x1234_5678_9abc_def0;
+        var header = new byte[12];
+        BinaryPrimitives.WriteInt64LittleEndian(header, request);
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(8), pdf.Length);
+        await process.StandardInput.BaseStream.WriteAsync(header, timeout.Token);
+        await process.StandardInput.BaseStream.WriteAsync(pdf, timeout.Token);
+        await process.StandardInput.BaseStream.FlushAsync(timeout.Token);
+
+        await stdout.ReadExactlyAsync(header, timeout.Token);
+        Assert.Equal(request, BinaryPrimitives.ReadInt64LittleEndian(header));
+        var answer = new byte[BinaryPrimitives.ReadInt32LittleEndian(header.AsSpan(8))];
+        await stdout.ReadExactlyAsync(answer, timeout.Token);
+        process.StandardInput.Close();
         await process.WaitForExitAsync(timeout.Token);
-        Assert.True(process.ExitCode == 0, $"exit {process.ExitCode}: {await errors}");
-        return Encoding.UTF8.GetString(answer.ToArray());
+        Assert.True(await errors is "", "standard error: " + await errors);
+        return Encoding.UTF8.GetString(answer);
     }
 
     private async Task<int> RunAsync(string file, IReadOnlyList<string> arguments)
