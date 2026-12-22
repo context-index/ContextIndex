@@ -39,8 +39,10 @@ durduramaz: dosya, sınır veya sorunla birlikte <span class="ci-ui" data-key="F
 (örneğin okuyucunun izlediğinden daha derin iç içe geçmiş bir sayfa ağacı veya çizimler) ve sonraki dosya okunur. Sohbete eklenen dosyalar
 her zaman bu şekilde okunur.
 
-Ayrı işlem zaman alır: başlatılması küçük bir dosyanın süresinin büyük kısmını kaplar; bu yüzden çok sayıda küçük PDF dosyası içeren bir
-klasör, sunucu işlemi içindeki önceki okuyucuya göre birkaç kat daha yavaş dizine eklenir. O okuyucuyla karşılaştırıldığında:
+Dizine eklenen klasörler bu işlemleri paylaşır: bir işlem en fazla 100 dosyayı art arda okur ve ardından, en geç 5 dakika sonra sona erer;
+bu yüzden ölçümlerimizde çok sayıda küçük PDF dosyası içeren bir klasör, sunucu işlemi içindeki önceki okuyucuyla en az aynı hızda dizine
+eklenir. Sohbete eklenen bir dosya her zaman yalnızca kendisine ait yeni bir işlem alır ve bu işlem başka hiçbir dosyayı okumaz. O
+okuyucuyla karşılaştırıldığında:
 
 - 10.000 sayfadan veya 8 milyon karakter metinden fazlasını içeren bir PDF dosyası dizine eklenmez (önceki okuyucu ilk kısmını dizine
   ekliyordu).

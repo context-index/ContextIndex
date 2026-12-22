@@ -38,8 +38,9 @@ server: the file is listed as <span class="ci-ui" data-key="FileLimitReason_unre
 example a page tree or drawings nested deeper than the reader follows), and the next file is read. Files attached in the chat are always read
 this way.
 
-The separate process costs time: starting it takes most of the time of a small file, so a folder of many small PDF files is indexed several
-times more slowly than by the previous reader inside the server process. Compared with that reader:
+Indexed folders share these processes: one process reads up to 100 files one after the other and ends after them, at the latest after 5
+minutes, so in our measurements a folder of many small PDF files is indexed at least as fast as by the previous reader inside the server
+process. A file attached in the chat always gets a new process of its own, which reads no other file. Compared with that reader:
 
 - A PDF file with more than 10,000 pages or 8 million characters of text is not indexed (the previous reader indexed its first part).
 - Pages without text (scanned pages) are no part of their own; the attachment's number of pages is that of its last page with text. The

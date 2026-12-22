@@ -41,9 +41,10 @@ malveillant ne peut donc pas arrêter le serveur : le fichier est listé comme
 pages ou des dessins imbriqués plus profondément que le lecteur ne les suit), et le fichier suivant est lu. Les fichiers joints dans le chat
 sont toujours lus de cette façon.
 
-Le processus séparé coûte du temps : son démarrage prend l'essentiel du temps d'un petit fichier, si bien qu'un dossier contenant beaucoup de
-petits fichiers PDF est indexé plusieurs fois plus lentement qu'avec l'ancien lecteur intégré au processus du serveur. Par rapport à ce
-lecteur :
+Les dossiers indexés partagent ces processus : un processus lit jusqu'à 100 fichiers l'un après l'autre et se termine ensuite, au plus tard
+après 5 minutes, si bien que, dans nos mesures, un dossier contenant beaucoup de petits fichiers PDF est indexé au moins aussi vite qu'avec
+l'ancien lecteur intégré au processus du serveur. Un fichier joint dans le chat reçoit toujours un nouveau processus propre, qui ne lit
+aucun autre fichier. Par rapport à ce lecteur :
 
 - Un fichier PDF de plus de 10 000 pages ou de 8 millions de caractères de texte n'est pas indexé (l'ancien lecteur en indexait la première
   partie).
