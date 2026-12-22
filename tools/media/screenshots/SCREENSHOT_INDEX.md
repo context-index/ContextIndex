@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 8514 |
-| outdated | 486 |
+| valid | 8334 |
+| outdated | 666 |
 | missing | 36 |
 | failed | 0 |
 
@@ -750,17 +750,17 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 18/18 | administration/updates.mdx |
-| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 18/18 | administration/updates.mdx |
+| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 21 | admin | 0/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 33 | 22 | admin | 0/18 | administration/updates.mdx |
 | `updates/notification-turn-off` | detail |  | NotificationBell | 15 | 64 | admin | 18/18 | administration/updates.mdx |
-| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 188 | admin | 18/18 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 82 | 203 | admin | 18/18 | administration/updates.mdx |
-| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 18/18 |  |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 82 | 209 | admin | 18/18 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 18/18 | administration/updates.mdx |
-| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 82 | 209 | admin | 18/18 |  |
-| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 82 | 203 | admin | 18/18 |  |
-| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 82 | 166 | admin | 18/18 |  |
+| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 33 | 188 | admin | 0/18 | administration/updates.mdx |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 82 | 203 | admin | 0/18 | administration/updates.mdx |
+| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 7 | admin | 0/18 |  |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 82 | 209 | admin | 0/18 | administration/updates.mdx |
+| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 33 | 30 | admin | 0/18 | administration/updates.mdx |
+| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 82 | 209 | admin | 0/18 |  |
+| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 82 | 203 | admin | 0/18 |  |
+| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 82 | 166 | admin | 0/18 |  |
 
 ### usage-statistics
 
@@ -1310,3 +1310,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `release-notes/new-for-you` | all | outdated | changed: code |
 | `release-notes/page` | all | outdated | changed: code |
 | `search/reranked` | all | outdated | changed: code, text |
+| `updates/container` | all | outdated | changed: code |
+| `updates/install` | all | outdated | changed: code |
+| `updates/package` | all | outdated | changed: code, text |
+| `updates/page` | all | outdated | changed: code, text |
+| `updates/save-bar` | all | outdated | changed: code |
+| `updates/security-release` | all | outdated | changed: code |
+| `updates/settings` | all | outdated | changed: code, text |
+| `updates/tab-available` | all | outdated | changed: code |
+| `updates/tab-current` | all | outdated | changed: code, text |
+| `updates/tab-history` | all | outdated | changed: code |
