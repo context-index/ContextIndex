@@ -104,6 +104,8 @@ internal sealed class RunState
     // Phase timings (wall clock of each phase; reads, parses and stores are summed over files and workers).
     /// <summary>Files the scan skipped because they are larger than the effective maximum file size.</summary>
     public int SkippedTooLarge { get; set; }
+    /// <summary>The files this run left as they are (<see cref="IndexingPipeline.LeftOut"/>); written by the scan and the committer.</summary>
+    public HashSet<string> LeftOut { get; } = new(StringComparer.Ordinal);
     /// <summary>Files indexed with a limit (analyzer structure caps, streamed source code, the per-file embedding limit).</summary>
     public int LimitedFiles { get; set; }
     /// <summary>Files read as a stream (larger than 16 MB).</summary>
