@@ -14,6 +14,8 @@ description: "مكوّنات الجهات الخارجية المرفقة مع C
 
 ContextIndex متاح المصدر بموجب ContextIndex Source Available License (CISAL) 1.1 (`LICENSE.md`). ويستخدم مكوّنات الجهات الخارجية التالية:
 
+> This product contains ContextIndex Engine, copyright © 2026 Husam Ebish, used under the ContextIndex Engine Source Available License 1.0.
+
 | المكوّن | الترخيص | الاستخدام |
 |---|---|---|
 | .NET، ASP.NET Core، EF Core، Microsoft.Data.Sqlite، System.Numerics.Tensors | MIT | بيئة التشغيل، الويب، التخزين الدائم |
@@ -26,6 +28,7 @@ ContextIndex متاح المصدر بموجب ContextIndex Source Available Lice
 | ZXing.Net 0.16.11 (Michael Jahn، https://github.com/micjahn/ZXing.Net) | Apache-2.0 | رموز QR لروابط التبرع في صفحة *دعم ContextIndex*، تُرمَّز محليًا |
 | Otp.NET 1.4.1 (Kyle Spearrin، https://github.com/kspearrin/Otp.NET) | MIT | رموز تطبيقات المصادقة القائمة على الوقت والمخصّصة للاستخدام مرة واحدة (RFC 6238)، تُحتسب محليًا |
 | YamlDotNet | MIT | البيانات الوصفية الافتتاحية |
+| ContextIndex Engine 0.1.0-preview.2: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | نص مرفقات PDF، يُقرأ في عملية منفصلة بحدود |
 | AngleSharp | MIT | التحليل النحوي لـ HTML/SVG |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | تحليل C# |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | التحليل النحوي لـ T-SQL |

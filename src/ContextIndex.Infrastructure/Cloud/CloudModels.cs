@@ -173,6 +173,12 @@ public sealed record CloudStoreItem(
     public bool Downloadable { get; init; }
 
     /// <summary>
+    /// The package for this exact version would be downloadable (compatible, published, not retired), but this installation is not linked to a
+    /// ContextIndex Cloud account: downloads need the link, so the store says so and offers the link.
+    /// </summary>
+    public bool DownloadNeedsLink { get; init; }
+
+    /// <summary>
     /// The plugin can be bought in the store (for sale and compatible). A paid plugin that is not compatible keeps <see cref="ForSale"/> but is not
     /// purchasable: the reason (<see cref="Compatibility"/>) is shown before any purchase or trial.
     /// </summary>

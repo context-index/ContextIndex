@@ -308,6 +308,21 @@ docker compose $F up -d
 
 Αποθήκευσε τα αρχεία εξαγωγής εκτός των τόμων Docker.
 
+### Docker χωρίς Compose {#docker-run}
+
+Ένα κοντέινερ που ξεκίνησε με `docker run` ([Γρήγορη εκκίνηση](./docker#quick-start)) δημιουργείται ξανά με τη νέα ετικέτα και τις **ίδιες** επιλογές όπως πριν (θύρες, τόμοι, περιβάλλον)· αλλάζει μόνο η ετικέτα:
+
+```bash
+docker pull ghcr.io/context-index/contextindex:<version>
+docker exec contextindex contextindex backup                # optional manual backup into the data volume
+docker stop contextindex && docker rm contextindex          # the volumes are kept
+# start it again with the SAME options as before (ports, volumes, environment), only the tag changes
+docker run -d --name contextindex --restart unless-stopped -p 127.0.0.1:5184:8080 \
+  -v contextindex-data:/data -v contextindex-models:/data/models --read-only --tmpfs /tmp \
+  ghcr.io/context-index/contextindex:<version>
+docker logs -f contextindex                                 # shows the backup and the applied migrations
+```
+
 ### PostgreSQL σε Docker: μετάβαση σε αποκλειστικό ρόλο εφαρμογής {#postgresql-in-docker-switch-to-a-dedicated-application-role}
 
 Τα τρέχοντα αρχεία επικάλυψης Compose δημιουργούν έναν **αποκλειστικό ρόλο εφαρμογής** κατά την αρχικοποίηση ενός τόμου PostgreSQL (βλ.

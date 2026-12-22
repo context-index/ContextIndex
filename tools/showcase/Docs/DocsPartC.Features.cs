@@ -453,6 +453,7 @@ public sealed partial class DocsPartC
             {
                 { "compose", "[data-testid=update-command-compose]" },
                 { "downgrade", "[data-testid=update-container-downgrade]" },
+                { "docs", "[data-testid=update-container-docs]" },
             });
         }
         finally
@@ -482,6 +483,7 @@ public sealed partial class DocsPartC
             {
                 { "release", "[data-testid=update-package-release]" },
                 { "commands", "[data-testid=update-command-deb]" },
+                { "docs", "[data-testid=update-package-docs]" },
             });
         }
         finally

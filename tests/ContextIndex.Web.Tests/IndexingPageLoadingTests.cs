@@ -260,6 +260,7 @@ public sealed class IndexingPageLoadingTests : IAsyncDisposable
             ArgumentNullException.ThrowIfNull(targetMethod);
             if (targetMethod.Name == nameof(IKnowledgeIndexReader.GetStatisticsAsync))
                 return Task.FromResult(statistics.Get((IReadOnlyCollection<string>)args![0]!, (CancellationToken)args[1]!));
+            if (targetMethod.Name == nameof(IKnowledgeIndexReader.GetStorageInfoAsync)) return Task.FromResult(new StorageInfo("SQLite", 1024, "test"));
             var type = targetMethod.ReturnType;
             if (type == typeof(void)) return null;
             if (type == typeof(Task)) return Task.CompletedTask;

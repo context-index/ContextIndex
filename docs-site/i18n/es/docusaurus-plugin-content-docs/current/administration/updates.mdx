@@ -192,9 +192,11 @@ Con el interruptor desactivado, solo *Comprobar ahora* la envía; con `ContextIn
 |---|---|---|---|---|
 | 1 | <span class="ci-ui" data-key="UpdEnable">Comprobar periódicamente</span> | activado (instalaciones nuevas) | | <span class="ci-ui" data-key="UpdEnableHint">Activado de forma predeterminada. El servidor consulta GitHub Releases con el intervalo elegido; si lo desactiva, ContextIndex no establece ninguna conexión para actualizaciones.</span> Una instalación actualizada desde una versión en la que la comprobación estaba desactivada de forma predeterminada la mantiene desactivada. Está deshabilitado cuando la configuración prohíbe las comprobaciones. |
 | 2 | <span class="ci-ui" data-key="UpdNotify">Notificar a los administradores</span> | activado | | <span class="ci-ui" data-key="UpdNotifyHint">Cuando hay una versión más reciente disponible: una notificación en la aplicación y una marca en la navegación, además de los mensajes de correo electrónico, Telegram y webhook de la configuración de notificaciones. La propia notificación permite desactivarlo.</span> Solo para administradores, a partir del resultado almacenado (sin utilizar la red). Consulta [Desactivar las notificaciones de actualizaciones](#turning-off-update-notifications). |
-| 3 | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="RnKindStable">Estable</span> | <span class="ci-ui" data-key="RnKindStable">Estable</span>, <span class="ci-ui" data-key="RnKindPrerelease">Versión preliminar</span> | <span class="ci-ui" data-key="UpdChannelHint">Estable (la opción predeterminada) solo ofrece versiones finales. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</span> |
+| 3 | <span class="ci-ui" data-key="Channel">Canal</span> | <span class="ci-ui" data-key="RnKindStable">Estable</span> | <span class="ci-ui" data-key="RnKindStable">Estable</span>, <span class="ci-ui" data-key="RnKindPrerelease">Versión preliminar</span> | <span class="ci-ui" data-key="UpdChannelHint">Estable (la opción predeterminada) solo ofrece versiones finales; a una instalación que ejecuta una versión preliminar también le ofrece las versiones preliminares más recientes, hasta que se publique una versión final más reciente. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</span> |
 | 4 | <span class="ci-ui" data-key="UpdInterval">Intervalo de comprobación</span> | 24 h | 6–168 h | Con qué frecuencia se ejecuta la comprobación periódica. |
 | 5 | <span class="ci-ui" data-key="Save">Guardar</span> | | | En la barra de guardado que aparece tras un cambio, junto a <span class="ci-ui" data-key="DiscardChanges">Descartar cambios</span>. Guarda los cuatro ajustes: <span class="ci-ui" data-key="UpdSettingsSaved">Configuración de actualizaciones guardada.</span> |
+
+**A una instalación que ejecuta una versión preliminar** (por ejemplo `0.9.0-beta.6`) el canal *Estable* también le ofrece las versiones preliminares más recientes, mientras no se publique una versión final más reciente: nunca se muestra como actualizada mientras exista una beta más reciente (`0.9.0-beta.7`). La notificación, los mensajes de correo electrónico, Telegram y webhook y la instalación desde la aplicación siguen la misma regla. En cuanto se publica una versión final más reciente, *Estable* vuelve a ofrecer solo versiones finales.
 
 ## Actualización {#upgrading}
 
@@ -250,12 +252,14 @@ copia de seguridad realizada antes de la actualización (consulte docs/UPGRADING
   marks={[
     {n: 1, region: 'release'},
     {n: 2, region: 'commands'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. La página de la versión con el nuevo paquete.
 2. Los comandos: una copia de seguridad y luego el nuevo paquete con el gestor de paquetes, con un botón para copiar.
+3. <span class="ci-ui" data-key="UpdDocsLink">Instrucciones de actualización</span>: la sección Paquetes de instalación de [Actualización](../installation/upgrading#installer-packages), en una pestaña nueva.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
@@ -367,18 +371,22 @@ Por ello, la página muestra los comandos (descargar la nueva etiqueta, volver a
 advierte: <span class="ci-ui" data-key="UpdContainerDowngradeWarning">Nunca vuelvas a crear el contenedor con una etiqueta de imagen anterior después de una actualización: la versión anterior rechaza una
 base de datos que la más reciente ha actualizado. Para volver atrás, restaura primero la copia de seguridad realizada antes de la actualización.</span>
 
+Encima de los comandos aparece <span class="ci-ui" data-key="UpdDocsHint">La documentación contiene las instrucciones completas, con la copia de seguridad y la forma de volver atrás.</span> El botón <span class="ci-ui" data-key="UpdDocsLink">Instrucciones de actualización</span> abre [Actualización: Docker](../installation/upgrading#docker) en una pestaña nueva; con paquetes de instalación abre [Actualización: Paquetes de instalación](../installation/upgrading#installer-packages). Ninguno de los dos aparece cuando `ContextIndex:Documentation:BaseUrl` está vacío.
+
 <Screenshot
   name="updates/container"
   alt="La sección de actualización en un contenedor: los comandos de Compose y la advertencia contra la vuelta a una versión anterior"
   marks={[
     {n: 1, region: 'compose'},
     {n: 2, region: 'downgrade'},
+    {n: 3, region: 'docs'},
   ]}
   pending
 />
 
 1. Los comandos para Compose (debajo siguen Compose con PostgreSQL y docker run), cada uno con un botón para copiar.
 2. La advertencia de no volver a crear nunca el contenedor con una etiqueta de imagen anterior.
+3. <span class="ci-ui" data-key="UpdDocsLink">Instrucciones de actualización</span>: la sección Docker de [Actualización](../installation/upgrading#docker), en una pestaña nueva.
 
 ### Mensajes {#installation-messages}
 
