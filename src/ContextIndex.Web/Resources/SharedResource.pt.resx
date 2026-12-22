@@ -6990,6 +6990,8 @@
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Ficheiros Excel (.xlsx)</value></data>
   <data name="AttachmentTypeImages" xml:space="preserve"><value>Imagens (.png, .jpg, .gif, .webp, .bmp)</value></data>
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Ficheiros PDF</value></data>
+  <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Ler os ficheiros PDF num processo separado</value></data>
+  <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Ativado (predefinição): o leitor de PDF do ContextIndex Engine lê cada ficheiro PDF num processo próprio com limites de memória, tempo e páginas, para que um ficheiro danificado ou malicioso não possa parar o ContextIndex. Desativado: o leitor anterior dentro do ContextIndex, sem esta proteção, disponível nesta versão. Os ficheiros anexados no chat são sempre lidos num processo separado. Uma alteração volta a ler todos os ficheiros PDF indexados.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Ficheiros PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Ficheiros Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Livro do Excel</value></data>

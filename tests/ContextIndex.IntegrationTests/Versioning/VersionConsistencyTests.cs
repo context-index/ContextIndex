@@ -20,8 +20,11 @@ public sealed class VersionConsistencyTests(VersionConsistencyTests.Fixture fixt
     [Fact]
     public void Every_contextindex_assembly_has_the_same_informational_version()
     {
+        // The ContextIndex.Engine.* assemblies are the separately released engine packages (their own version, docs/design/ENGINE-ADOPTION.md):
+        // they are not product assemblies and do not follow the product version.
         var files = Directory.GetFiles(AppContext.BaseDirectory, "ContextIndex.*.dll")
-            .Where(f => !Path.GetFileName(f).Contains("Tests", StringComparison.Ordinal) && !Path.GetFileName(f).Contains("TestIdentity", StringComparison.Ordinal))
+            .Where(f => !Path.GetFileName(f).Contains("Tests", StringComparison.Ordinal) && !Path.GetFileName(f).Contains("TestIdentity", StringComparison.Ordinal)
+                && !Path.GetFileName(f).StartsWith("ContextIndex.Engine", StringComparison.Ordinal))
             .ToList();
         Assert.True(files.Count >= 10, string.Join(", ", files));
         var versions = files.ToDictionary(f => Path.GetFileName(f), f => AssemblyName.GetAssemblyName(f).Version);

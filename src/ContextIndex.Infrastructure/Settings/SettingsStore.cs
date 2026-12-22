@@ -44,7 +44,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
             // Settings stored by an earlier version get the defaults added since (new code extensions, exclusions).
             cached = (row is null ? new SystemSettings() : JsonSerializer.Deserialize<SystemSettings>(row.Value, Json) ?? new SystemSettings()).UpgradeDefaults();
             cachedAt = DateTimeOffset.UtcNow;
-            ApplyLimits(cached);
+            ApplyLimits(cached, scope.ServiceProvider);
             return cached.Clone();
         }
         finally
@@ -82,7 +82,7 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
         await db.SaveChangesAsync(cancellationToken);
         cached = settings.Clone();
         cachedAt = DateTimeOffset.UtcNow;
-        ApplyLimits(settings);
+        ApplyLimits(settings, scope.ServiceProvider);
         // Every change path (UI, HTTP API) goes through this method, so the audit entry is written here.
         if (scope.ServiceProvider.GetService<IAuditLog>() is { } audit && ConfigurationAudit.DescribeChanges(previous, settings) is { } changes)
         {
@@ -100,10 +100,12 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
 
     /// <summary>
     /// Applies the CPU and GPU limits of the stored settings to the running process: the indexing CPU budget, the resource limits of every
-    /// consumer (<see cref="ResourceLimits"/>) and, on Windows, the GPU scheduling priority of background work.
+    /// consumer (<see cref="ResourceLimits"/>), on Windows the GPU scheduling priority of background work, and the PDF reader of this host
+    /// (<see cref="PdfReaderSelection"/>).
     /// </summary>
-    private static void ApplyLimits(SystemSettings settings)
+    private static void ApplyLimits(SystemSettings settings, IServiceProvider services)
     {
+        if (services.GetService<PdfReaderSelection>() is { } pdf) pdf.UseEngineReader = settings.AttachmentPdfEngineReader;
         IndexingCpuBudget.Configure(settings.IndexingMaxCpuPercent);
         ResourceLimits.Configure(settings);
         GpuSchedulingPriority.Apply(settings.BackgroundPriority);

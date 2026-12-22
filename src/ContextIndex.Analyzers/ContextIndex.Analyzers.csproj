@@ -18,10 +18,19 @@
     <PackageReference Include="Microsoft.SqlServer.TransactSql.ScriptDom" />
     <PackageReference Include="TreeSitter.DotNet" />
     <PackageReference Include="PdfPig" />
+    <!-- The PDF reader of ContextIndex Engine (helper process with limits, docs/design/ENGINE-ADOPTION.md, slice 1). -->
+    <PackageReference Include="ContextIndex.Engine.Analyzers.Pdf" />
     <PackageReference Include="DocumentFormat.OpenXml" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- ContextIndex Engine licence, sections 5.3 and 6.3: every app that contains the engine is delivered with its notice and a copy of the
+         licence. Copied to the output of every program that references this project (server, command-line tool, container image). -->
+    <None Include="..\..\LICENSES\LicenseRef-ContextIndex-Engine-1.0.md" Link="licenses\LicenseRef-ContextIndex-Engine-1.0.md"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="licenses\ContextIndex-Engine-NOTICE.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
