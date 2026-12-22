@@ -133,7 +133,8 @@ public sealed partial class MediaCli
                            images, the registry and the indexes stay unchanged; the run has its own journal run-journal.<tag>.jsonl)
               find-by-source <file>...     screenshots and videos that depend on a file
               deps <id>                    the full dependencies of one screenshot
-              validate [--published]       registry consistency (with --published: against the screenshot branch)
+              validate [--published]       registry consistency (with --published: against the clone of the images
+                                           repository, --target dir, default docs-site/screenshots)
               index                        rebuild SCREENSHOT_INDEX.md and VIDEO_INDEX.md
               config                       the effective configuration (tools/media/media.config.json over the defaults)
               sync [--base rev] [--strict]  after every product change: statuses, catalog fingerprints and flags, links, translation
@@ -152,7 +153,7 @@ public sealed partial class MediaCli
                                            features without a documentation page, pages whose features changed since their last edit,
                                            missing language pages (read only; sync records them in the catalog)
               ingest --captures <dir>      take the runtime evidence of a capture run into the registry
-              baseline --commit rev [--branch b] [--generator current]  record the published images' checksums with the fingerprints of rev
+              baseline --commit rev [--branch b] [--target dir] [--generator current]  record the published images' checksums with the fingerprints of rev
             """);
         return 0;
     }
@@ -500,7 +501,7 @@ public sealed partial class MediaCli
             WorkDirectory = workPath,
             CacheDirectory = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache")),
             StagingDirectory = Path.GetFullPath(Value("--staging") ?? Path.Combine(work, "media-staging")),
-            TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, "docs-site", "screenshots")),
+            TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, config.Screenshots.Checkout)),
             MetadataFile = Path.GetFullPath(Value("--metadata") ?? Path.Combine(root, config.Screenshots.SiteMetadata)),
             PostgresAdmin = Value("--postgres-admin") ?? Environment.GetEnvironmentVariable("CONTEXTINDEX_DOCS_POSTGRES_ADMIN"),
             Journal = new RunJournal(new FileJournalStore(JournalPath(work, tag))),
@@ -641,7 +642,7 @@ public sealed partial class MediaCli
         var builder = new RegistryBuilder(config, root);
         IReadOnlyCollection<string>? branch = null;
         if (Has("--published"))
-            branch = Git.Run(root, "ls-tree", "-r", "--name-only", "-z", config.Screenshots.Branch).Split('\0', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+            branch = Git.Run(ImagesCheckout(), "ls-tree", "-r", "--name-only", "-z", "HEAD").Split('\0', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
         var videos = VideoRegistry.Load(VideoRegistryPath);
         var videoRefs = videos.Compositions.SelectMany(c => c.Scenes.SelectMany(s => s.Screenshots.Select(x => x.Id))).ToHashSet(StringComparer.Ordinal);
         var indexPath = Path.Combine(root, config.Screenshots.Index);
@@ -661,6 +662,14 @@ public sealed partial class MediaCli
         var errors = findings.Count(f => f.Severity == "error");
         output($"validate: {errors} error(s), {warnings.Count} warning(s); {registry.Shots.Count} screenshots, {registry.Shots.Sum(s => s.Variants.Count)} variants, {videos.Compositions.Count} video compositions");
         return errors > 0 ? 1 : 0;
+    }
+
+    /// <summary>The clone of the images repository (<c>--target</c>, default docs-site/screenshots).</summary>
+    private string ImagesCheckout()
+    {
+        var directory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, config.Screenshots.Checkout));
+        return Git.IsCheckout(directory) ? directory
+            : throw new ArgumentException($"{directory} is not a clone of {config.Screenshots.Repository}: npm run fetch-screenshots in docs-site/, or --target <clone>");
     }
 
     private int Index()
@@ -709,13 +718,14 @@ public sealed partial class MediaCli
     private static IEnumerable<string> Strings(JsonNode? node) => node is JsonArray a ? a.Select(x => x!.GetValue<string>()) : [];
 
     /// <summary>
-    /// Records the published state: the checksum of every image on the screenshot branch and the dependency fingerprint of the commit
+    /// Records the published state: the checksum of every image in the clone of the images repository and the dependency fingerprint of the commit
     /// whose sources it was generated from. Used once to take over existing images, and after importing images made outside the tool.
     /// </summary>
     private int Baseline()
     {
         var commit = Value("--commit") ?? throw new ArgumentException("--commit <rev>: the commit the published images were generated from");
-        var branch = Value("--branch") ?? config.Screenshots.Branch;
+        var branch = Value("--branch") ?? "HEAD";
+        var images = ImagesCheckout();
         var registry = ScreenshotRegistry.Load(RegistryPath);
         using var at = new GitTreeFiles(root, commit);
         var model = Model(at, registry);
@@ -723,10 +733,10 @@ public sealed partial class MediaCli
         // --generator current: the generator's parts (capture engine, scenario data, capture calls, composition) are taken from the
         // working tree, for generator changes that are known not to change any pixel (stated in the commit that runs this).
         var generator = Value("--generator") == "current" ? new ShotSet(Model(new WorkingTreeFiles(root), registry), registry) : null;
-        using var published = new GitTreeFiles(root, branch);
+        using var published = new GitTreeFiles(images, branch);
         var dates = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var language in registry.Languages)
-            dates[language.Code] = Git.Run(root, "log", "-1", "--format=%cs", branch, "--", $"img/docs/*.{language.Code}.*").Trim();
+            dates[language.Code] = Git.Run(images, "log", "-1", "--format=%cs", branch, "--", $"img/docs/*.{language.Code}.*").Trim();
         var recorded = 0;
         foreach (var shot in registry.Shots)
             foreach (var (key, variant) in shot.Variants)
@@ -759,7 +769,7 @@ public sealed partial class MediaCli
                 else first[variant.Sha256] = key;
             }
         }
-        output($"baseline: {recorded} published variants recorded with the fingerprints of {at.Revision[..12]} (branch {branch})");
+        output($"baseline: {recorded} published variants recorded with the fingerprints of {at.Revision[..12]} ({images}, {branch})");
         if (!DryRun) registry.Save(RegistryPath);
         return 0;
     }

@@ -22,7 +22,7 @@ public static class ScreenshotIndexWriter
                      + string.Join(", ", registry.Languages.Select(l => l.Direction == "rtl" ? l.Code + " (RTL)" : l.Code))
                      + $"; themes: {string.Join(", ", registry.DefaultThemes ?? registry.Themes)}"
                      + (registry.DefaultThemes is { } defaults && registry.Themes.Except(defaults).Any() ? $", {string.Join(", ", registry.Themes.Except(defaults))} on the pages that need it" : "")
-                     + "). Images: branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; "
+                     + $"). Images: repository `{registry.Storage.Repository}`, branch `{registry.Storage.Branch}`, `{registry.Storage.Pattern}`; "
                      + $"metadata: `{registry.Storage.Metadata}`. Sources scanned at `{registry.ScannedAt?[..Math.Min(8, registry.ScannedAt.Length)] ?? "?"}`.");
         b.AppendLine();
         b.AppendLine($"| Status | Variants |");

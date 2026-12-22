@@ -560,8 +560,8 @@ Für den Repository-Inhaber in der GitHub-Weboberfläche (*Settings* erfordert d
 ein Probelauf.
 
 1. **Branch-Regelsatz** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, leere Ausnahmeliste,
-   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`, `docs-screenshots` (die Bilder des Screenshot-Generators, die bei
-   jeder Neuerzeugung ersetzt werden) und `maintainer/**` (Arbeits-Branches der Maintainer; auch sie erreichen `main` nur über einen
+   Ziele *Include all branches* und *Exclude by pattern* `dependabot/**`
+   und `maintainer/**` (Arbeits-Branches der Maintainer; auch sie erreichen `main` nur über einen
    Pull Request mit allen erforderlichen Prüfungen).
    Regeln: *Restrict deletions*; *Require a pull request
    before merging* mit *Required approvals* **0, solange es nur einen Maintainer gibt** (GitHub lässt Autoren nie ihren eigenen Pull

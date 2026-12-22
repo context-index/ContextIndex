@@ -528,7 +528,7 @@
             .map(([k, val]) => h('div', { class: 'fact' }, h('b', null, k), h('span', null, val)))) : null);
       };
       draw();
-      root.append(card('Image', big, meta.images ? null : h('p', { class: 'small muted' }, 'Images are on the docs-screenshots branch: serve the viewer with --images <checkout> or --images-ref docs-screenshots.')));
+      root.append(card('Image', big, meta.images ? null : h('p', { class: 'small muted' }, 'Images are in a repository of their own: run npm run fetch-screenshots in docs-site/, or serve the viewer with --images <clone>.')));
       root.append(card(`Variants (${asset.variants.length})`, h('div', { class: 'table-wrap' }, matrix), h('div', { style: 'margin-top:12px' }, table)));
     } else if (asset.variants.length) {
       root.append(card(`Outputs (${asset.variants.length})`, h('div', { class: 'table-wrap' }, h('table', null,
