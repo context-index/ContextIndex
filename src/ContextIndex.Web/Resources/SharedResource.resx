@@ -2362,6 +2362,8 @@
   <data name="UpdContainerCommands" xml:space="preserve"><value>Commands (production Compose files)</value></data>
   <data name="UpdRollbackWarning" xml:space="preserve"><value>Rolling back to the previous version does not roll back database migrations: restore the backup made before the upgrade (see docs/UPGRADING.md). Persistent data is never deleted by an upgrade.</value></data>
   <data name="UpdNoDockerSocket" xml:space="preserve"><value>The web process has no access to the Docker socket; an administrator recreates the container.</value></data>
+  <data name="UpdDocsHint" xml:space="preserve"><value>The documentation has the full instructions, with the backup and the way back.</value></data>
+  <data name="UpdDocsLink" xml:space="preserve"><value>Upgrade instructions</value></data>
   <data name="UpdContainerWhy" xml:space="preserve"><value>ContextIndex does not install updates inside a container: the image is read-only, and program files changed in a container are lost when it is recreated, so the old image would silently run again. Change the image tag instead.</value></data>
   <data name="UpdContainerDowngradeWarning" xml:space="preserve"><value>Never recreate the container with an older image tag after an upgrade: the older version refuses a database that the newer one upgraded. To go back, restore the backup made before the upgrade first.</value></data>
   <data name="UpdCmdComposePostgres" xml:space="preserve"><value>Docker Compose with PostgreSQL</value></data>
