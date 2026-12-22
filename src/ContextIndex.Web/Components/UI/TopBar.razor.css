@@ -54,6 +54,20 @@
     .ci-topbar ::deep .ci-langpick-code, .ci-topbar ::deep .ci-langpick-chevron { display: none; }
     .ci-topbar ::deep .ci-langpick-trigger { width: var(--ci-control-h); padding: 0; justify-content: center; }
 }
+/* While the activity icons (ActivityMenu) are shown below 1440 px, other tools make room: the resource indicator becomes its icon, on
+   phones the help icon goes (the user menu keeps the Documentation entry) and then the indicator unless it warns. Should that not be
+   enough, the tools take a second row instead of leaving the window. */
+@media (max-width: 1439.98px) {
+    .ci-topbar-tools:has(.ci-activity:not(.ci-activity-idle)) ::deep .ci-sysind:not(.ci-sysind-extra) { width: var(--ci-control-h); padding: 0; justify-content: center; }
+    .ci-topbar-tools:has(.ci-activity:not(.ci-activity-idle)) ::deep .ci-sysind:not(.ci-sysind-extra) .ci-sysind-text { display: none; }
+}
+@media (max-width: 519.98px) {
+    .ci-topbar-tools { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .ci-topbar-tools:has(.ci-activity:not(.ci-activity-idle)) ::deep .ci-topbar-help { display: none; }
+}
+@media (max-width: 419.98px) {
+    .ci-topbar-tools:has(.ci-activity:not(.ci-activity-idle)) ::deep .ci-sysind:not(.ci-sysind-warning) { display: none; }
+}
 @media (max-width: 359.98px) {
     .ci-topbar ::deep .ci-topbar-help { display: none; }
 }

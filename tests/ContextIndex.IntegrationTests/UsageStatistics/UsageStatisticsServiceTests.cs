@@ -101,7 +101,7 @@ public sealed class UsageStatisticsServiceTests
                     Timestamp = at, UserId = SentinelUser, Model = "local:qwen3-4b-q4km", NewConversation = true, ProjectSearch = true, CompletionTokens = 300,
                     PromptTokens = 1000, DurationMs = 11000, FirstTokenMs = 1000, ToolCalls = 2, WebSearches = 1,
                 },
-                new ChatUsageRecord { Timestamp = at, UserId = SentinelUser, Model = "local:" + SentinelModel, Status = "error", CompletionTokens = 10, DurationMs = 100, FirstTokenMs = 50 });
+                new ChatUsageRecord { Timestamp = at, UserId = SentinelUser, Model = "local:" + SentinelModel, DocumentationOnly = true, Status = "error", CompletionTokens = 10, DurationMs = 100, FirstTokenMs = 50 });
             db.ChatModelEvents.AddRange(
                 new ChatModelEventRecord { At = at, Model = "local:qwen3-4b-q4km", Kind = ModelRuntimeEventKinds.AutoLoaded, Detail = "GPU NVIDIA GeForce RTX 4090, 36/36 layers, 2 parallel; load 800 ms", Actor = SentinelUser },
                 new ChatModelEventRecord { At = at, Model = "local:" + SentinelModel, Kind = ModelRuntimeEventKinds.LoadFailed, Detail = SentinelPath },
@@ -171,6 +171,7 @@ public sealed class UsageStatisticsServiceTests
             ["chat.tools{kind=project_tools}"] = 2,
             ["chat.tools{kind=web_search}"] = 1,
             ["chat.tools{kind=project_search}"] = 1,
+            ["chat.tools{kind=documentation_mode}"] = 1,
             ["ai.model_loads{device=vulkan-nvidia,model=qwen3-4b-q4km}"] = 1,
             ["ai.model_load_failures{model=local-custom}"] = 1,
             ["ai.model_downloads{model=qwen3-4b-q4km}"] = 1,

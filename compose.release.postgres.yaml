@@ -25,10 +25,11 @@ services:
       CONTEXTINDEX_DB_USER: ${CONTEXTINDEX_DB_USER:-contextindex}
       CONTEXTINDEX_DB_NAME: contextindex
       CONTEXTINDEX_DB_PASSWORD: ${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
-      # Optional runtime role without CREATEDB for the saved PostgreSQL connection (Administration -> Database connections ->
-      # runtime user): project databases then grant it read/write access only and use the application role for schema work.
-      # CONTEXTINDEX_DB_RUNTIME_USER: contextindex_runtime
-      # CONTEXTINDEX_DB_RUNTIME_PASSWORD: ${CONTEXTINDEX_DB_RUNTIME_PASSWORD:?Set CONTEXTINDEX_DB_RUNTIME_PASSWORD in .env}
+      # Optional runtime role without CREATEDB (created when the password is set; the start files set it): project databases grant
+      # it read/write access only and use the application role for schema work. Without the start file, enter it as the runtime
+      # user of the saved PostgreSQL connection (Administration -> Database connections).
+      CONTEXTINDEX_DB_RUNTIME_USER: ${CONTEXTINDEX_DB_RUNTIME_USER:-contextindex_runtime}
+      CONTEXTINDEX_DB_RUNTIME_PASSWORD: ${CONTEXTINDEX_DB_RUNTIME_PASSWORD:-}
     volumes:
       - contextindex-postgres:/var/lib/postgresql/data
       # Runs only when the data volume is empty (first start).
@@ -49,6 +50,13 @@ services:
       ContextIndex__Database__Provider: PostgreSql
       # The application role, never the superuser.
       ContextIndex__Database__ConnectionString: Host=postgres;Database=contextindex;Username=${CONTEXTINDEX_DB_USER:-contextindex};Password=${CONTEXTINDEX_DB_PASSWORD:?Set CONTEXTINDEX_DB_PASSWORD in .env}
+      # start-contextindex sets CONTEXTINDEX_PROJECTS_ON_POSTGRES=true in a new .env: the first start then saves this server under
+      # Administration -> Database connections and makes it the default for new projects. Later starts change nothing.
+      ContextIndex__Storage__BundledPostgres__Enabled: ${CONTEXTINDEX_PROJECTS_ON_POSTGRES:-false}
+      ContextIndex__Storage__BundledPostgres__Username: ${CONTEXTINDEX_DB_USER:-contextindex}
+      ContextIndex__Storage__BundledPostgres__Password: ${CONTEXTINDEX_DB_PASSWORD}
+      ContextIndex__Storage__BundledPostgres__RuntimeUsername: ${CONTEXTINDEX_DB_RUNTIME_USER:-contextindex_runtime}
+      ContextIndex__Storage__BundledPostgres__RuntimePassword: ${CONTEXTINDEX_DB_RUNTIME_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy

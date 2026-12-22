@@ -3,6 +3,7 @@
 @* SPDX-FileCopyrightText: 2026 Husam Ebish *@
 @* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
 @using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Tools
 @inject IStringLocalizer<SharedResource> L
 @* The sources of one answer, grouped by kind (project data of the read-only tools, projects, web, memory). Shown in the chat page's side sheet; the selected source shows its
    excerpt (the exact text given to the model). *@
@@ -10,7 +11,7 @@
     @if (Message.ProjectData.Count > 0)
     {
         <section class="ci-chat-source-group" aria-labelledby="@($"{id}-d")" data-testid="chat-source-group-data">
-            <h3 id="@($"{id}-d")" class="ci-chat-source-group-title"><Icon Path="@(Message.ProjectData.All(d => d.Tool == ChatTools.ReleaseNotes) ? Icons.Megaphone : Icons.Database)" Size="14" />@(Message.ProjectData.All(d => d.Tool == ChatTools.ReleaseNotes) ? L["ChatSourcesReleaseNotes", Message.ProjectData.Count] : L["ChatSourcesProjectData", Message.ProjectData.Count])</h3>
+            <h3 id="@($"{id}-d")" class="ci-chat-source-group-title"><Icon Path="@ChatToolText.Origin(Message.ProjectData).Icon" Size="14" />@L[SourcesTitleKey, Message.ProjectData.Count]</h3>
             <ol class="ci-chat-source-list" role="list">
                 @foreach (var data in Message.ProjectData)
                 {
@@ -33,6 +34,16 @@
                                 <Badge Variant="BadgeVariant.Outline">@L["ChatTruncated"]</Badge>
                             }
                         </div>
+                        @if (data.Tool == ChatTools.Documentation)
+                        {
+                            foreach (var docPage in DocumentationTool.Links(data.Text))
+                            {
+                                <a class="ci-link ci-chat-web-title" href="@docPage.Url" target="_blank" rel="noopener noreferrer">
+                                    @docPage.Title <Icon Path="@Icons.External" Size="12" />
+                                    <span class="visually-hidden">@L["ChatOpensInNewTab"]</span>
+                                </a>
+                            }
+                        }
                         @if (data.ProjectIds.Count > 0)
                         {
                             <p class="ci-help ci-mono ci-m0 ci-break" data-testid="chat-data-projects">@string.Join(", ", data.ProjectIds)</p>
@@ -194,6 +205,13 @@
     [Parameter] public long BudgetTokens { get; set; } = 3000;
     [Parameter] public IReadOnlyDictionary<string, string>? ProjectNames { get; set; }
     [Parameter] public EventCallback<string> OnSelect { get; set; }
+
+    private string SourcesTitleKey => ChatToolText.Origin(Message.ProjectData).LabelKey switch
+    {
+        "ChatOriginReleaseNotes" => "ChatSourcesReleaseNotes",
+        "ChatOriginDocumentation" => "ChatSourcesDocumentation",
+        _ => "ChatSourcesProjectData",
+    };
 
     private string NameOf(ChatEvidence evidence) =>
         ProjectNames?.TryGetValue(evidence.ProjectId, out var name) == true ? name : evidence.ProjectName ?? evidence.ProjectId;

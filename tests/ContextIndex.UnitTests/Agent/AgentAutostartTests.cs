@@ -166,6 +166,7 @@ public sealed class AgentAutostartTests : IDisposable
         Assert.Equal(File.ReadAllText(Path.Combine(root, "contrib", "windows-agent", "contextindex-agent.task.xml")).ReplaceLineEndings("\n"), AgentServiceDefinition.TaskTemplate());
         Assert.Equal(File.ReadAllText(Path.Combine(root, "contrib", "launchd-agent", "local.contextindex.agent.plist")).ReplaceLineEndings("\n"), AgentServiceDefinition.LaunchAgentTemplate());
         Assert.Equal(File.ReadAllText(Path.Combine(root, "contrib", "systemd-agent", "contextindex-agent.service")).ReplaceLineEndings("\n"), AgentServiceDefinition.SystemdUnitTemplate());
+        Assert.Equal(File.ReadAllText(Path.Combine(root, "packaging", "agent-linux", "contextindex-agent-tray.desktop")).ReplaceLineEndings("\n"), AgentServiceDefinition.TrayEntryTemplate());
     }
 
     // ---- operations with a fake process runner -----------------------------------------------------------------------------------------
@@ -256,6 +257,9 @@ public sealed class AgentAutostartTests : IDisposable
         var unit = Path.Combine(home, ".config", "systemd", "user", "contextindex-agent.service");
         Assert.True(File.Exists(unit));
         Assert.Contains("ExecStart=/opt/contextindex-agent/contextindex-agent run --background", File.ReadAllText(unit), StringComparison.Ordinal);
+        // The desktop starts the tray icon: the unit starts before DISPLAY is set.
+        var trayEntry = Path.Combine(home, ".config", "autostart", "contextindex-agent-tray.desktop");
+        Assert.Contains("\nExec=\"/opt/contextindex-agent/contextindex-agent\" tray\n", File.ReadAllText(trayEntry), StringComparison.Ordinal);
         Assert.True(status.Installed);
         Assert.True(status.Enabled);
         Assert.Equal(["systemctl --user daemon-reload", "systemctl --user enable --now contextindex-agent.service", "systemctl --user is-enabled contextindex-agent.service"],
@@ -263,6 +267,7 @@ public sealed class AgentAutostartTests : IDisposable
 
         Assert.True(autostart.Uninstall(allUsers: false));
         Assert.False(File.Exists(unit));
+        Assert.False(File.Exists(trayEntry));
         Assert.Contains("systemctl --user disable --now contextindex-agent.service", runner.Calls);
         Assert.Equal("systemctl --user daemon-reload", runner.Calls[^1]);
     }
@@ -379,14 +384,14 @@ public sealed class AgentAutostartTests : IDisposable
         try
         {
             // Not enrolled: it waits (holding the run lock), it does not end.
-            await WaitUntilAsync(() => File.Exists(host.Paths.RunLockFile) && IsLocked(host.Paths.RunLockFile), stop.Token);
+            await WaitUntilAsync(run, () => File.Exists(host.Paths.RunLockFile) && IsLocked(host.Paths.RunLockFile), stop.Token);
             Assert.False(run.IsCompleted);
             var second = await host.RunAsync("run", "--background");
             Assert.Equal(0, second.Exit); // a second start ends at once
 
             host.Write("README.md", "background sync");
             await host.EnrollAndAddAsync();
-            await WaitUntilAsync(() => host.Server.Sources.Count == 1 && host.Source.Manifest.ContainsKey("README.md"), stop.Token, () => Log(host));
+            await WaitUntilAsync(run, () => host.Server.Sources.Count == 1 && host.Source.Manifest.ContainsKey("README.md"), stop.Token, () => Log(host));
             Assert.True(host.Server.Hellos.Any(h => h.AutostartInstalled), "the background start was not reported");
             Assert.Single(host.Server.Hellos, h => h.AutostartInstalled);
         }
@@ -409,7 +414,7 @@ public sealed class AgentAutostartTests : IDisposable
         var run = Task.Run(() => AgentApplication.RunAsync(["run", "--background"], TextWriter.Null, TextWriter.Null, new StringReader(""), true, host.Environment, stop.Token));
         try
         {
-            await WaitUntilAsync(() => host.Server.Requests.Count(r => r.EndsWith("/hello", StringComparison.Ordinal)) >= 2, stop.Token);
+            await WaitUntilAsync(run, () => host.Server.Requests.Count(r => r.EndsWith("/hello", StringComparison.Ordinal)) >= 2, stop.Token);
             await Task.Delay(300, stop.Token);
             Assert.False(run.IsCompleted, "the background run ended after the refusal");
             // The refused token is not retried every poll.
@@ -450,7 +455,7 @@ public sealed class AgentAutostartTests : IDisposable
         var run = Task.Run(() => AgentApplication.RunAsync(["run", "--background"], TextWriter.Null, TextWriter.Null, new StringReader(""), true, host.Environment, stop.Token));
         try
         {
-            await WaitUntilAsync(() => host.Server.Token is not null && host.Server.Hellos.Count > 0, stop.Token);
+            await WaitUntilAsync(run, () => host.Server.Token is not null && host.Server.Hellos.Count > 0, stop.Token);
             Assert.False(File.Exists(host.Paths.PendingEnrollmentFile));
         }
         finally
@@ -553,10 +558,12 @@ public sealed class AgentAutostartTests : IDisposable
         }
     }
 
-    private static async Task WaitUntilAsync(Func<bool> condition, CancellationToken cancellationToken, Func<string>? diagnostics = null)
+    /// <summary>Waits for the condition; fails at once (with its exit code and log) when the background run ended, which it never does by itself.</summary>
+    private static async Task WaitUntilAsync(Task<int> run, Func<bool> condition, CancellationToken cancellationToken, Func<string>? diagnostics = null)
     {
         while (!condition())
         {
+            if (run.IsCompleted) Assert.Fail($"The background run ended with {(run.IsCompletedSuccessfully ? "exit code " + run.Result : run.Exception)}. " + diagnostics?.Invoke());
             if (cancellationToken.IsCancellationRequested) Assert.Fail("Timed out. " + diagnostics?.Invoke());
             await Task.Delay(25, CancellationToken.None);
         }

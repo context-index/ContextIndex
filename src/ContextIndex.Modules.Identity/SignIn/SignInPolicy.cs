@@ -210,8 +210,23 @@ public static class PhoneNumbers
         var trimmed = input.Trim();
         if (trimmed.StartsWith("00", StringComparison.Ordinal)) trimmed = "+" + trimmed[2..];
         var chars = trimmed.Where(c => !(char.IsWhiteSpace(c) || c is '-' or '.' or '(' or ')' or '/')).ToArray();
-        var value = new string(chars);
-        return IsE164(value) ? value : null;
+        return Canonical(new string(chars));
+    }
+
+    /// <summary>The characters of a number after its <c>+</c>. <see cref="Canonical"/> takes each character from here, not from the input.</summary>
+    private const string Digits = "0123456789";
+
+    /// <summary>
+    /// The E.164 number <paramref name="value"/> rebuilt from <c>+</c> and <see cref="Digits"/>; null when it is not one. SMS requests carry only
+    /// this rebuilt number, never the text that was entered or stored.
+    /// </summary>
+    public static string? Canonical(string? value)
+    {
+        if (value is null || !IsE164(value)) return null;
+        var rebuilt = new char[value.Length];
+        rebuilt[0] = '+';
+        for (var i = 1; i < value.Length; i++) rebuilt[i] = Digits[Digits.IndexOf(value[i], StringComparison.Ordinal)];
+        return new string(rebuilt);
     }
 
     /// <summary>The number with all but the country prefix and the last two digits hidden ("+41 ••••••• 67").</summary>

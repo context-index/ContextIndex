@@ -16,6 +16,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const {readVersions, docsDir, localeDocsDir} = require('./docs-versions.cjs');
 
 const REPOSITORY_URL = 'https://github.com/context-index/ContextIndex';
 const DOC_ID = 'release-notes';
@@ -166,24 +167,31 @@ function renderPage(versions, locale, texts) {
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 
-/** Where the page of a language goes: docs/ for English, the translated docs of the language otherwise. */
-function pagePath(siteDir, locale) {
+/**
+ * Where the page of a language goes: docs/ for English, the translated docs of the language otherwise; for a cut version of the
+ * documentation (docs-versions.cjs) below versioned_docs/ and the version folders of i18n. A version has the page too (its sidebar
+ * lists it), and the page always lists every release, not only those up to the version.
+ */
+function pagePath(siteDir, locale, version = 'current') {
+  if (version !== 'current') return path.join(locale === 'en' ? docsDir(siteDir, version) : localeDocsDir(siteDir, locale, version), `${DOC_ID}.md`);
   return locale === 'en'
     ? path.join(siteDir, 'docs', `${DOC_ID}.md`)
     : path.join(siteDir, 'i18n', locale, 'docusaurus-plugin-content-docs', 'current', `${DOC_ID}.md`);
 }
 
-/** Writes the page of every language from the changelog (default: the repository's CHANGELOG.md); returns the files written. */
+/** Writes the page of every language, in the current docs and in every cut version, from the changelog (default: the repository's CHANGELOG.md); returns the files written. */
 function writeReleaseNotesPages(siteDir, changelog = path.join(siteDir, '..', 'CHANGELOG.md')) {
   const versions = parseChangelog(fs.readFileSync(changelog, 'utf8'));
   const written = [];
   for (const locale of LOCALES) {
-    const file = pagePath(siteDir, locale);
     const page = renderPage(versions, locale, readTexts(siteDir, locale));
-    fs.mkdirSync(path.dirname(file), {recursive: true});
-    // Unchanged pages are not rewritten: the development server would rebuild for nothing.
-    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== page) fs.writeFileSync(file, page, 'utf8');
-    written.push(file);
+    for (const docsVersion of ['current', ...readVersions(siteDir)]) {
+      const file = pagePath(siteDir, locale, docsVersion);
+      fs.mkdirSync(path.dirname(file), {recursive: true});
+      // Unchanged pages are not rewritten: the development server would rebuild for nothing.
+      if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== page) fs.writeFileSync(file, page, 'utf8');
+      written.push(file);
+    }
   }
   return written;
 }

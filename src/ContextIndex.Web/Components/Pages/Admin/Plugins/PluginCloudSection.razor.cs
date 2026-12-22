@@ -10,6 +10,7 @@ public partial class PluginCloudSection
     {
         this.FieldErrors.Remove("licenseEmail");
         this.licenseEmail = this.overview?.LicenseEmail;
+        this.catalogAutoCheck = this.overview?.CatalogAutoCheck ?? true;
     }
 
     // The free-licence declaration (owner decisions 2026-12-12): shown and changed on this page, asked by the dialogs that lead to the first free

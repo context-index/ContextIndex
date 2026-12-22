@@ -17,6 +17,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | أجهزتك لوكيل العميل: الاسم والمنصة ورقم إصدار الوكيل وآخر ظهور وطريقة تسجيلها (والمُبطلة منها مع includeRevoked=true). | جلسة |
 | [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | إعادة تسمية أحد أجهزتك لوكيل العميل (يُسجَّل في التدقيق القديم → الجديد). | جلسة |
 | [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | إبطال أحد أجهزتك لوكيل العميل: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | جلسة |
+| [`GET /api/v1/account/agent/usage`](#get-account-agent-usage) | استخدامك لوكيل العميل خلال الأيام الأخيرة (الافتراضي 30، وبحد أقصى مدة الاحتفاظ ببيانات الاستخدام): الأجهزة والمجلدات ومساحة التخزين وعمليات المزامنة والملفات المرفوعة ووقت الفهرسة. | جلسة |
 | [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | طلب الاتصال المنتظر لوكيل العميل الذي يحمل رمز المستخدم هذا: اسم الجهاز، والمنصة، وإصدار الوكيل، والعنوان (جلسات المتصفح فقط). | جلسة |
 | [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | الموافقة على طلب اتصال وكيل العميل: يصبح الوكيل جهازك ويتلقى رمز جهازه مرة واحدة (جلسات المتصفح فقط). | جلسة |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | رفض طلب اتصال وكيل العميل: يتوقف الوكيل عن الانتظار ولا يتلقى أي رمز جهاز (جلسات المتصفح فقط). | جلسة |
@@ -24,6 +25,7 @@ toc_max_heading_level: 2
 | [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | تنزيل حزمة من حزم وكيل العميل (أو SHA256SUMS.txt) من النسخة المحفوظة على هذا الخادم؛ الحزمة هي ملف الإصدار دون أي تعديل. | جلسة |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | أجهزة وكيل العميل لجميع المستخدمين (البيانات الوصفية فقط: المالك والاسم والمنصة ورقم إصدار الوكيل وتاريخ التسجيل وآخر ظهور والإبطال). | مسؤول |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | إبطال جهاز وكيل العميل لأي مستخدم: يتوقف الرمز المميز للجهاز عن العمل بدءًا من طلبه التالي. | مسؤول |
+| [`GET /api/v1/admin/client-agents/usage`](#get-admin-client-agents-usage) | استخدام وكيل العميل لكل مستخدم ولكل فريق (مجموعة موفر الهوية) خلال الأيام الأخيرة، مع الإجمالي؛ أرقام فقط دون أسماء المجلدات أو محتواها. | مسؤول |
 | [`GET /api/v1/admin/client-agents/policy`](#get-admin-client-agents-policy) | سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات. | مسؤول |
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | يستبدل سياسة وكيل العميل (مع التحقق من صحتها؛ تسمّي أخطاء الحقول الخاصية التي يجب تغييرها؛ ويُسجَّل التغيير في سجل التدقيق من القيمة القديمة → الجديدة). | مسؤول |
 | [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | حزم وكيل العميل على هذا الخادم: الإصدار، والمصدر (مجلوبة أو مستوردة)، وتوقيع المالك المُتحقق منه، والملفات مع SHA-256، وتقدم الجلب. | مسؤول |
@@ -254,6 +256,40 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/agent/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
+```
+
+## `GET /api/v1/account/agent/usage` {#get-account-agent-usage}
+
+استخدامك لوكيل العميل خلال الأيام الأخيرة (الافتراضي 30، وبحد أقصى مدة الاحتفاظ ببيانات الاستخدام): الأجهزة والمجلدات ومساحة التخزين وعمليات المزامنة والملفات المرفوعة ووقت الفهرسة.
+
+| | |
+|---|---|
+| الوصول | الجلسة: مستخدم مسجَّل الدخول، أو مفتاح API بالنطاق `write`. وتتحقق نقاط نهاية المشروع أيضًا من الإذن على ذلك المشروع ([من يمكنه استدعاء ماذا](../authentication#who-may-call-what)). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `write`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ClientAgentOwnUsage`](#schema-clientagentownusage) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/account/agent/usage"
 ```
 
 ## `GET /api/v1/account/agent/connect/{userCode}` {#get-account-agent-connect-usercode}
@@ -503,6 +539,40 @@ curl -X DELETE \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/devices/b2e4d6f8-1a3c-4e5f-8a9b-0c1d2e3f4a5b"
 ```
 
+## `GET /api/v1/admin/client-agents/usage` {#get-admin-client-agents-usage}
+
+استخدام وكيل العميل لكل مستخدم ولكل فريق (مجموعة موفر الهوية) خلال الأيام الأخيرة، مع الإجمالي؛ أرقام فقط دون أسماء المجلدات أو محتواها.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `days` | الاستعلام | عدد صحيح (int32) | لا | `30` | عدد الأيام السابقة بدءًا من الآن.<br/>النطاق: من 1 إلى 3660. |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ClientAgentUsageReport`](#schema-clientagentusagereport) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/client-agents/usage"
+```
+
 ## `GET /api/v1/admin/client-agents/policy` {#get-admin-client-agents-policy}
 
 سياسة وكيل العميل: التشغيل أو الإيقاف، ومن يحق له استخدامه، والحصص والحدود، والاستثناءات، وفحص الأسرار، ومدد صلاحية الرموز ورموز الوصول، والفهرسة الشخصية، والتحديثات.
@@ -565,6 +635,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   ],
   "allowedUsers": [],
   "quotaBytesPerUser": 5368709120,
+  "groupQuotaBytes": {},
   "maxFileBytes": 52428800,
   "maxFilesPerSource": 200000,
   "maxSourcesPerUser": 10,
@@ -607,7 +678,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
+  -d '{"enabled":true,"allowedRoles":[],"allowedGroups":["engineering"],"allowedUsers":[],"quotaBytesPerUser":5368709120,"groupQuotaBytes":{},"maxFileBytes":52428800,"maxFilesPerSource":200000,"maxSourcesPerUser":10,"maxDevicesPerUser":5,"extraExcludePatterns":[],"secretScan":"skip","enrollmentCodeMinutes":15,"installerCodeDays":7,"tokenRotationDays":7,"deviceInactiveDays":90,"offboardingRetentionDays":30,"staleDeviceDays":14,"quotaWarningPercent":90,"adminContentAccess":false,"personalIndexing":{"maxConcurrentRuns":1,"cpuLimitPercent":50,"debounceSeconds":60,"storageProvider":"sqlite"},"autoUpdate":"notify"}' \
   "http://127.0.0.1:5184/api/v1/admin/client-agents/policy"
 ```
 
@@ -1198,6 +1269,15 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `lastRunStatus` | [`IndexRunStatus`](#schema-indexrunstatus)، يقبل null | نعم |  |
 | `lastRunFilesFailed` | عدد صحيح (int32) | نعم |  |
 
+### `ClientAgentOwnUsage` {#schema-clientagentownusage}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `days` | عدد صحيح (int32) | نعم |  |
+| `since` | سلسلة نصية (date-time) | نعم |  |
+| `quotaBytes` | عدد صحيح (int64) | نعم |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | نعم |  |
+
 ### `ClientAgentPersonalIndexing` {#schema-clientagentpersonalindexing}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1216,6 +1296,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `allowedGroups` | مصفوفة من السلاسل النصية | لا |  |
 | `allowedUsers` | مصفوفة من السلاسل النصية | لا |  |
 | `quotaBytesPerUser` | عدد صحيح (int64) | لا |  |
+| `groupQuotaBytes` | خريطة من السلاسل النصية إلى قيم من النوع عدد صحيح (int64) | لا |  |
 | `maxFileBytes` | عدد صحيح (int64) | لا |  |
 | `maxFilesPerSource` | عدد صحيح (int32) | لا |  |
 | `maxSourcesPerUser` | عدد صحيح (int32) | لا |  |
@@ -1258,6 +1339,41 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `lastCommittedAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
 | `errors` | مصفوفة من [`ClientAgentErrorCount`](#schema-clientagenterrorcount) | نعم |  |
 
+### `ClientAgentTeamUsage` {#schema-clientagentteamusage}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `team` | سلسلة نصية | نعم |  |
+| `users` | عدد صحيح (int32) | نعم |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | نعم |  |
+
+### `ClientAgentUsageCounts` {#schema-clientagentusagecounts}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `devices` | عدد صحيح (int32) | نعم |  |
+| `projects` | عدد صحيح (int32) | نعم |  |
+| `folders` | عدد صحيح (int32) | نعم |  |
+| `files` | عدد صحيح (int64) | نعم |  |
+| `storedBytes` | عدد صحيح (int64) | نعم |  |
+| `syncs` | عدد صحيح (int32) | نعم |  |
+| `failedSyncs` | عدد صحيح (int32) | نعم |  |
+| `filesSynced` | عدد صحيح (int64) | نعم |  |
+| `uploadedBytes` | عدد صحيح (int64) | نعم |  |
+| `indexRuns` | عدد صحيح (int32) | نعم |  |
+| `indexingSeconds` | عدد (double) | نعم |  |
+| `lastSyncAt` | سلسلة نصية (date-time)، يقبل null | نعم |  |
+
+### `ClientAgentUsageReport` {#schema-clientagentusagereport}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `days` | عدد صحيح (int32) | نعم |  |
+| `since` | سلسلة نصية (date-time) | نعم |  |
+| `users` | مصفوفة من [`ClientAgentUserUsage`](#schema-clientagentuserusage) | نعم |  |
+| `teams` | مصفوفة من [`ClientAgentTeamUsage`](#schema-clientagentteamusage) | نعم |  |
+| `total` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | نعم |  |
+
 ### `ClientAgentUserDiagnostics` {#schema-clientagentuserdiagnostics}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -1273,6 +1389,16 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `devices` | مصفوفة من [`ClientAgentDeviceDiagnostics`](#schema-clientagentdevicediagnostics) | نعم |  |
 | `sessions` | [`ClientAgentSessionStats`](#schema-clientagentsessionstats) | نعم |  |
 | `problems` | مصفوفة من [`ClientAgentProblem`](#schema-clientagentproblem) | نعم |  |
+
+### `ClientAgentUserUsage` {#schema-clientagentuserusage}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `userId` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية، يقبل null | نعم |  |
+| `teams` | مصفوفة من السلاسل النصية | نعم |  |
+| `quotaBytes` | عدد صحيح (int64) | نعم |  |
+| `usage` | [`ClientAgentUsageCounts`](#schema-clientagentusagecounts) | نعم |  |
 
 ### `CreateEnrollmentCodeRequest` {#schema-createenrollmentcoderequest}
 
@@ -1318,6 +1444,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `deletionDueAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
 | `rawBytes` | عدد صحيح (int64) | لا | القيمة الافتراضية: `0`. |
 | `ownerName` | سلسلة نصية، يقبل null | لا |  |
+| `quotaSource` | سلسلة نصية | لا | القيمة الافتراضية: `default`. |
+| `quotaGroup` | سلسلة نصية، يقبل null | لا |  |
+| `policyQuotaBytes` | عدد صحيح (int64) | لا | القيمة الافتراضية: `0`. |
 
 ### `PersonalProjectMetadata` {#schema-personalprojectmetadata}
 

@@ -36,6 +36,8 @@ Roller ve proje erişimi [Kullanıcılar ve Erişim](../administration/users-and
 
 :::
 
+Geniş ekranlarda sayfa içeriği kenar çubuğu ile pencere kenarı arasında ortalanır.
+
 ## Kenar çubuğu {#the-sidebar}
 
 <Screenshot
@@ -82,6 +84,8 @@ Roller ve proje erişimi [Kullanıcılar ve Erişim](../administration/users-and
    yapıldı</span> metnini okur.
 
 Rolünüz için hiçbir öğe içermeyen bölümler, başlıklarıyla birlikte gösterilmez.
+
+Bir başlığa tıklamak (ya da <kbd>Enter</kbd> veya <kbd>Space</kbd>) bölümü açar veya kapatır. Başlangıçta yalnızca ilk bölüm açıktır; vurgulanan giriş görünür kalsın diye bulunduğunuz sayfanın bölümü de açıktır. Bu tarayıcı hangi bölümleri açtığınızı veya kapattığınızı hatırlar; başka bir sayfaya geçmek hiçbir bölümü kapatmaz.
 
 Bulunduğunuz sayfanın öğesi vurgulanır. Bazı öğelerde **rozet** bulunur:
 
@@ -150,6 +154,13 @@ Sayfa kaydırılırken üst çubuk yerinde kalır.
 Tema ile hesabınız arasındaki soru işaretli düğme, bulunduğunuz sayfanın [yardımını](#help) açar.
 
 Bildirimler ile dil arasındaki kalp (<span class="ci-ui" data-key="TopBarSupport">ContextIndex'i beğendiniz mi? Projeyi destekleyin</span>) [ContextIndex'i destekleyin](./support) sayfasını açar; destek sayfası kapatıldığında görünmez.
+
+Bildirimlerin yanındaki iki simge arka planda neyin çalıştığını gösterir; bir şey çalıştığı sürece her birinde bir sayaç bulunur:
+
+- <span class="ci-ui" data-key="TopBarDownloads">Model indirmeleri</span> (yalnızca yöneticiler): süren sohbet ve embedding modeli indirmeleri ile son bir gün içinde bitenler, ilerlemeleriyle birlikte. Sohbet modeli [Yerel yapay zekâ modelleri](./local-ai-models) sayfasını, embedding modeli [Modeller ve Embedding'ler](./models-and-embeddings) sayfasını açar.
+- <span class="ci-ui" data-key="TopBarIndexing">Dizinleme çalışmaları</span>: okuyabildiğiniz projelerde şu anda dizinleme yapan çalışmalar; proje adı, aşama ve ilerlemeyle (en yeni 100). Her çalışma kendi [sayfasını](./indexing-jobs) açar.
+
+İkisi de kendiliğinden güncellenir. 1440 pikselden dar pencerelerde listeleyecek bir şeyi olmayan simge gizlenir; simgelerden biri göründüğü sürece kaynak göstergesi yalnızca simgesine küçülür.
 
 ### İçerik haritası {#breadcrumbs}
 
@@ -469,7 +480,7 @@ açmış her kullanıcı sayfayı açabilir. Kenar çubuğu daraltıldığında 
 />
 
 1. Daraltıldığında kenar çubuğunda logo, öğelerin simgeleri, kalp ve bayrak görünür. Her simgenin adı araç ipucu olarak gösterilir;
-   ekran okuyucular adları okumaya devam eder.
+   ekran okuyucular adları okumaya devam eder. Orada tüm bölümler açıktır.
 2. <span class="ci-ui" data-key="ExpandNavigation">Gezinmeyi genişlet</span>, kenar çubuğunun tamamını geri getirir.
 
 Daraltma, örneğin [graf gezgini](./graph-explorer) için sayfaya daha fazla genişlik sağlar. En az

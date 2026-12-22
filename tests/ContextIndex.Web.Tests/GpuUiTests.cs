@@ -181,5 +181,63 @@ public sealed class GpuUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=gpu-platform-info]"));
     }
 
+    /// <summary>
+    /// rtl.css makes .ci-mono left-to-right (paths, identifiers); a translated sentence in it follows the page (ci-mono-text), and its Latin values
+    /// are isolated (U+2066 … U+2069), so Arabic does not show "من 25 25" or "GB 2.1".
+    /// </summary>
+    [Fact]
+    public void Arabic_sentences_follow_the_page_and_isolate_their_sizes()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ar");
+        var status = new AccelerationStatus
+        {
+            Backend = GpuBackends.Vulkan, Effective = true, DeviceName = Discrete.Name, DeviceKind = GpuDeviceKind.Discrete, LayersOffloaded = 25, TotalLayers = 25,
+            VramUsedBytes = 2L << 30, VramFreeBytes = 12L << 30, VramTotalBytes = 16L << 30, Threads = 4, Devices = [Discrete], Probed = true,
+            SelfTest = new GpuSelfTest { Device = Discrete.Name, Passed = true, AllLayers = true, GpuTokensPerSecond = 151.4, CpuTokensPerSecond = 24.4 },
+        };
+        var cut = context.Render<GpuAccelerationStatus>(p => p.Add(s => s.Status, status));
+        foreach (var id in new[] { "gpu-layers", "gpu-vram", "gpu-selftest" })
+            Assert.Equal(["ci-mono", "ci-mono-text"], One(cut, $"[data-testid={id}]").ClassList);
+        Assert.Equal("25 من 25", One(cut, "[data-testid=gpu-layers]").TextContent.Trim());
+        Assert.Equal("\u20662.0 GB\u2069 مستخدمة · \u206612.0 GB\u2069 حرة من \u206616.0 GB\u2069", One(cut, "[data-testid=gpu-vram]").TextContent.Trim());
+        Assert.EndsWith("\u2066Vulkan 1.4.325\u2069 · \u206616.0 GB\u2069 · \u206612.0 GB\u2069 حرة", One(cut, "[data-testid=gpu-device-item]").TextContent.Trim(),
+            StringComparison.Ordinal);
+
+        var planned = context.Render<GpuAccelerationStatus>(p => p.Add(s => s.Status, status with { VramUsedBytes = null, EstimatedVramBytes = 3L << 30 }));
+        Assert.Equal("≈ \u20663.0 GB\u2069 مطلوبة · \u206612.0 GB\u2069 حرة", One(planned, "[data-testid=gpu-vram]").TextContent.Trim());
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("el")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("it")]
+    [InlineData("pt")]
+    [InlineData("tr")]
+    public void Left_to_right_languages_get_no_direction_marks(string code)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(code);
+        var cut = context.Render<GpuAccelerationStatus>(p => p.Add(s => s.Status, new AccelerationStatus
+        {
+            Backend = GpuBackends.Vulkan, Effective = true, LayersOffloaded = 25, TotalLayers = 25, VramUsedBytes = 2L << 30, VramFreeBytes = 12L << 30,
+            VramTotalBytes = 16L << 30, Devices = [Discrete], Probed = true,
+        }));
+        Assert.DoesNotContain(cut.Markup, c => c is >= '\u2066' and <= '\u2069');
+        Assert.Contains("2.0 GB", One(cut, "[data-testid=gpu-vram]").TextContent, StringComparison.Ordinal);
+    }
+
+    /// <summary>The style rule behind ci-mono-text, and every component that combines it with a translated text.</summary>
+    [Fact]
+    public void The_style_sheet_lets_translated_monospace_text_follow_the_page()
+    {
+        var web = Path.Combine(TestHost.RepositoryRoot(), "src", "ContextIndex.Web");
+        var rtl = File.ReadAllText(Path.Combine(web, "wwwroot", "css", "rtl.css"));
+        Assert.Contains("[dir=\"rtl\"] .ci-mono.ci-mono-text { direction: rtl; }", rtl, StringComparison.Ordinal);
+        Assert.Contains("<dd class=\"ci-mono ci-mono-text\">@L[\"AiMemoryValue\", BidiText.Ltr(",
+            File.ReadAllText(Path.Combine(web, "Components", "Pages", "Admin", "AiModelsPage.razor")), StringComparison.Ordinal);
+    }
+
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }

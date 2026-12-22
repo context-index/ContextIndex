@@ -22,7 +22,7 @@
             <p class="ci-page-header-desc" data-testid="overview-summary">
                 @L["OverviewSummaryProjects", stats.Projects]
                 · @L["OverviewSummaryLastIndex"] <span class="ci-mono">@(stats.LastSuccessfulIndex is { } last ? Ui.Relative(L, last) : "–")</span>
-                · @L["OverviewSummaryRunning", Progress.Current.Count]
+                · @L["OverviewSummaryRunning", Progress.CurrentFor(CurrentScope).Count]
                 · @L["OverviewSummaryAttention", attention.Count]
             </p>
         }
@@ -323,7 +323,7 @@ else
         if (sourcePolicy is { Violations.Count: > 0 } policy)
             needs.Add(new AttentionItem(L["SourcePolicyViolationsTitle", policy.Violations.Count], L["SourcePolicyViolationsHint"],
                 "/admin/diagnostics#source-policy", L["Diagnostics"], Tone.Warning, Icons.Shield));
-        if (backlog > 0 && !Progress.Current.Any())
+        if (backlog > 0 && !Progress.CurrentFor(CurrentScope).Any())
             needs.Add(new AttentionItem(L["AttentionBacklog", backlog.ToString("N0")], L["AttentionBacklogHint"],
                 CurrentScope?.IsAdministrator == true ? "/admin/models" : "/indexing", L["Check"], Tone.Info, Icons.Chip));
         attention = needs;

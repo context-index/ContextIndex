@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
+using ContextIndex.Modules.Monitoring.Observability;
 using ContextIndex.Modules.Monitoring.SystemResources;
 using ContextIndex.Modules.Notifications;
 using ContextIndex.Modules.Notifications.Channels;
@@ -207,6 +208,9 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
         return new LogMailResult(error is null, error, attachment.Length);
     }
 
+    /// <summary>The channels of log entries with a name in the UI resources (<c>LogsChannel_&lt;name&gt;</c>).</summary>
+    private static readonly string[] KnownChannels = ["ui", "api", "mcp", "oauth", "background"];
+
     private EmailContent BuildMail(LogMailRequest request, long count, long bytes, string requestedBy, string culture)
     {
         var language = CultureInfo.GetCultureInfo(culture);
@@ -224,11 +228,20 @@ public sealed class LogStoreService(LogStore store, LogStoreReader reader, IAudi
         }
         Add("LogsFrom", "From", query?.From?.ToString("g", language) ?? request.FilesFrom?.ToString("d", language));
         Add("LogsTo", "To", query?.To?.ToString("g", language) ?? request.FilesTo?.ToString("d", language));
-        if (query?.MinLevel is { } level) Add("LogsMinLevel", "Level", T("LogLevel_" + level, level));
+        // The level and channel filters are free text in the request: only the level the reader applies and the known channel names are looked
+        // up (from constants, so request text never becomes a resource key or a format string); another channel is shown as it was entered.
+        if (query?.MinLevel is { } minLevel)
+        {
+            var level = ObservabilityLogLevels.All[ObservabilityLogLevels.Ordinal(minLevel)];
+            Add("LogsMinLevel", "Level", T("LogLevel_" + level, level));
+        }
         Add("LogsCategory", "Category", query?.Category);
         Add("LogsTraceId", "Trace id", query?.TraceId);
         Add("LogsProject", "Project", query?.ProjectId);
-        if (query?.Channel is { } channel) Add("LogsChannel", "Channel", T("LogsChannel_" + channel, channel));
+        if (query?.Channel?.Trim() is { Length: > 0 } channel)
+            Add("LogsChannel", "Channel", KnownChannels.FirstOrDefault(c => string.Equals(c, channel, StringComparison.OrdinalIgnoreCase)) is { } known
+                ? T("LogsChannel_" + known, known)
+                : channel);
         if (!string.IsNullOrWhiteSpace(query?.Text)) Add("LogsText", "Search text", T("Enabled", "Enabled"));
         if (query?.UserId is not null) Add("LogsUser", "User", T("Enabled", "Enabled"));
         Add("MailLogRequestedBy", "Requested by", requestedBy);

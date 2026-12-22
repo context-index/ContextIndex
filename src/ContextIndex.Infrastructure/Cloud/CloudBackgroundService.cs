@@ -12,7 +12,7 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// <summary>
 /// Web host only, and only while the release switch is on (<c>ContextIndex:Commerce:Enabled</c>): every
 /// <see cref="CommerceOptions.CheckIntervalMinutes"/> (default hourly) it renews the free Personal licences that are due, fetches the linked
-/// account's licences (daily, and every pass while one is in its last 7 days or in grace) and refreshes the cloud's status
+/// account's licences (daily, and every pass while one is in its last 7 days or in grace), checks the signed catalog (daily) and refreshes the cloud's status
 /// (<see cref="CloudService.RunMaintenanceAsync"/>). Offline a pass is skipped quietly; the first contact after being offline also sends the
 /// pending usage statistics when the user enabled them (<see cref="CloudConnectivity"/>).
 /// </summary>

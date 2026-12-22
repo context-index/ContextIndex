@@ -106,7 +106,7 @@ public static class PluginStoreCategories
     [
         ("npu-acceleration", Acceleration), ("execution-providers", Acceleration), (PluginCapabilities.ModelPlacement, Acceleration),
         (PluginCapabilities.EmbeddingPlacement, Acceleration), ("embedding-cache", Acceleration),
-        ("vector-search", Search), ("vector-space-builder", Search), ("search-reranker", Search), (PluginCapabilities.EmbeddingProvider, Search),
+        ("vector-search", Search), ("vector-space-builder", Search), ("search-reranker", Search), ("chat-attachments", Search), (PluginCapabilities.EmbeddingProvider, Search),
         ("branding", Appearance), ("ui-contributions", Appearance), ("top-bar-indicators", Appearance),
         ("indexing-analytics", Analytics), ("savings-report", Analytics), ("feature-map", Analytics),
         (PluginCapabilities.SourceConnector, Connectors), ("mcp-tools", Connectors), ("notification-types", Connectors),
@@ -711,7 +711,8 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
             CatalogId, parsed.Version, trust);
         if (verification.State != PackageSignatureState.Trusted)
         {
-            logger.LogWarning("The plugin catalog at {Url} is not signed by a trusted publisher ({State}): {Detail}", url, verification.State, verification.Detail);
+            logger.LogWarning("The plugin catalog at {Url} is not signed by a trusted publisher ({State}): {Detail}", url, SignatureProblem(verification.State),
+                verification.Detail);
             return ([], verification, parsed.Version, "The catalog is not signed by a trusted publisher: " + verification.Detail, "signature", null);
         }
         var entries = (parsed.Plugins ?? []).Where(p => !p.Test && p.State != "test" && p.LatestVersion?.Status != "test" && p.Package?.Status != "test")
@@ -775,6 +776,15 @@ public sealed class PluginCatalogService(ExtensionStateStore state, IHttpClientF
 
     private string? Allowed(string? url) => url is not null && Uri.TryCreate(url, UriKind.Absolute, out var uri) && IsAllowedAddress(uri) ? url : null;
     private static string Clip(string text, int max = 300) => text.Length > max ? text[..max] : text;
+
+    /// <summary>What is wrong with a catalog signature, as one of these fixed texts for logs (instead of the state value itself).</summary>
+    internal static string SignatureProblem(PackageSignatureState state) => state switch
+    {
+        PackageSignatureState.Unsigned => "no signature",
+        PackageSignatureState.Invalid => "the signature does not verify",
+        PackageSignatureState.Untrusted => "signed with a key that is not in the trust store",
+        _ => "signature accepted",
+    };
 
     private sealed record CatalogIndex(string? Format, int FormatVersion, string? Version, List<CatalogPlugin>? Plugins, string? Deployment = null);
 

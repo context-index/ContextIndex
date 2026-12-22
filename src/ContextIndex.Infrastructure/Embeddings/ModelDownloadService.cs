@@ -35,6 +35,33 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
 {
     private readonly ConcurrentDictionary<string, ModelInstallState> active = new(StringComparer.OrdinalIgnoreCase);
 
+    private readonly ConcurrentDictionary<string, DateTimeOffset> updated = new(StringComparer.OrdinalIgnoreCase);
+    private long announced;
+
+    /// <summary>A download of this process started, moved on or ended, or its model was deleted (the top bar).</summary>
+    public event Action? Changed;
+
+    /// <summary>The downloads of this process, running and ended, with the time of their last change.</summary>
+    public IReadOnlyList<(ModelInstallState State, DateTimeOffset UpdatedAt)> Recent() =>
+        active.Select(p => (p.Value, updated.GetValueOrDefault(p.Key))).ToList();
+
+    private void Set(ModelInstallState state)
+    {
+        active[state.ModelId] = state;
+        var now = DateTimeOffset.UtcNow;
+        updated[state.ModelId] = now;
+        // Called for every 64 KB: progress is announced four times a second at most, the start and the end always.
+        if (state.Downloading && state.Progress > 0 && now.UtcTicks - Interlocked.Read(ref announced) < TimeSpan.TicksPerMillisecond * 250) return;
+        Interlocked.Exchange(ref announced, now.UtcTicks);
+        Announce();
+    }
+
+    private void Announce()
+    {
+        try { Changed?.Invoke(); }
+        catch (Exception ex) { logger.LogDebug(ex, "A download listener failed"); }
+    }
+
     public ModelInstallState GetState(string modelId)
     {
         if (active.TryGetValue(modelId, out var state) && state.Downloading) return state;
@@ -59,7 +86,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         var model = (ModelCatalog.IsBuiltIn(modelId) ? ModelCatalog.Find(modelId) : null) ?? throw new ArgumentException($"Unknown model '{modelId}'.");
         if (model.RequiresLicenseAcceptance && !licenseAccepted) throw new ModelLicenseNotAcceptedException(model);
         if (active.TryGetValue(model.Id, out var state) && state.Downloading) return false;
-        active[model.Id] = new ModelInstallState(model.Id, false, true, 0, null, 0);
+        Set(new ModelInstallState(model.Id, false, true, 0, null, 0));
         _ = Task.Run(async () =>
         {
             try { await DownloadAsync(model, CancellationToken.None, licenseAccepted: true); }
@@ -108,7 +135,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
                         done += read;
                         var fraction = Math.Min(0.99, (double)done / Math.Max(1, model.TotalBytes));
                         progress?.Report(fraction);
-                        active[model.Id] = new ModelInstallState(model.Id, false, true, fraction, null, done);
+                        Set(new ModelInstallState(model.Id, false, true, fraction, null, done));
                     }
                 }
                 var hash = await HashAsync(path, cancellationToken);
@@ -119,7 +146,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             Directory.Move(staging, target);
             // Each outcome is audited before its state is published: whoever sees it (the page, a test) finds the audit entry as well.
             await AuditAsync("model.download-completed", model.Id, true, $"{model.TotalBytes / 1024 / 1024} MB, checksums verified");
-            active[model.Id] = new ModelInstallState(model.Id, true, false, 1, null, done);
+            Set(new ModelInstallState(model.Id, true, false, 1, null, done));
             embeddings.Invalidate();
             progress?.Report(1);
             logger.LogInformation("Model {Model} installed in {Directory}", model.Id, target);
@@ -129,7 +156,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         {
             await AuditAsync("model.download-failed", model.Id, false, cancellationToken.IsCancellationRequested ? "cancelled"
                 : ex is InvalidDataException or HttpRequestException ? ex.Message : ex.GetType().Name);
-            active[model.Id] = new ModelInstallState(model.Id, false, false, 0, ex.Message, 0);
+            Set(new ModelInstallState(model.Id, false, false, 0, ex.Message, 0));
             await DeleteStagingAsync(staging);
             if (notifications is not null && !cancellationToken.IsCancellationRequested)
                 // Local I/O errors can name server paths: only checksum/size and HTTP errors are passed on as the reason.
@@ -205,6 +232,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         if (!Directory.Exists(directory)) return false;
         Directory.Delete(directory, recursive: true);
         active.TryRemove(model.Id, out _);
+        Announce();
         HfEmbeddingModels.Remove(model.Id);
         logger.LogInformation("Model {Model} deleted from {Directory}", model.Id, directory);
         return true;

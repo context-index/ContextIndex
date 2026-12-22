@@ -7,7 +7,7 @@ description: "Todos os comandos do contextindex-agent, o agente cliente que sinc
 
 Esta página é gerada a partir das definições de comandos do agente, pelo que corresponde sempre a `contextindex-agent --help` e a `contextindex-agent <command> --help`. O agente é executado para um utilizador do sistema operativo, comunica por HTTPS com os endpoints `/api/agent/v1` do servidor com o seu próprio token do dispositivo e só carrega os ficheiros que o servidor indexaria.
 
-12 comandos. Todos os comandos aceitam `--json` (saída JSON) e `--help`; os comandos que pedem confirmação antes de uma ação destrutiva aceitam `--yes`.
+14 comandos. Todos os comandos aceitam `--json` (saída JSON) e `--help`; os comandos que pedem confirmação antes de uma ação destrutiva aceitam `--yes`.
 
 | Comando | Resumo |
 |---|---|
@@ -20,9 +20,11 @@ Esta página é gerada a partir das definições de comandos do agente, pelo que
 | [`run`](#run) | Executa em primeiro plano: vigia as pastas sincronizadas, sincroniza as alterações depois de estabilizarem, volta a analisar periodicamente e envia um sinal de atividade; termina com Ctrl+C. |
 | [`pause`](#pause) | Pausa a sincronização de todas as pastas sincronizadas (ou de uma); as alterações são recolhidas após resume. |
 | [`resume`](#resume) | Retoma a sincronização das pastas em pausa. |
+| [`tray`](#tray) | Mostrar o ícone de estado do agente na área de notificação, na barra de menus ou no painel deste ambiente de trabalho. |
 | [`logout`](#logout) | Revoga este dispositivo no servidor e elimina o token do dispositivo e o estado local deste utilizador do sistema operativo. |
 | [`configure`](#configure) | Apresenta as definições efetivas e a sua origem, ou altera as definições deste utilizador do sistema operativo ou do computador. |
 | [`autostart`](#autostart) | Arranca o agente em segundo plano a cada início de sessão deste utilizador do sistema (ou de todos os utilizadores), remove esse arranque ou mostra-o. |
+| [`tools`](#tools) | Configurar o servidor MCP do ContextIndex da empresa no Claude Code, no VS Code e no Cursor deste utilizador do sistema operativo, apresentar essa configuração ou removê-la. |
 
 ## Definições {#settings}
 
@@ -224,6 +226,21 @@ contextindex-agent resume [dir]
 | API do servidor | Nenhum |
 | Auditado no servidor | Nenhum |
 
+## `contextindex-agent tray` {#tray}
+
+Mostrar o ícone de estado do agente na área de notificação, na barra de menus ou no painel deste ambiente de trabalho.
+
+O menu mostra o servidor, a conta, as pastas sincronizadas, as alterações em espera e a última sincronização, e permite ligar (com a aprovação no navegador), pausar e retomar, abrir o painel de controlo e ocultar o ícone. 'run --background' inicia-o sozinho num ambiente de trabalho; CONTEXTINDEX_AGENT_TRAY=0 desativa-o. Sem ambiente de trabalho termina com o código de saída 1 e o agente funciona como antes. O Linux precisa do GTK 3 e do libayatana-appindicator3 da distribuição; o GNOME mostra o ícone com a sua extensão AppIndicator.
+
+```text
+contextindex-agent tray
+```
+
+| | |
+|---|---|
+| API do servidor | Nenhum |
+| Auditado no servidor | Nenhum |
+
 ## `contextindex-agent logout` {#logout}
 
 Revoga este dispositivo no servidor e elimina o token do dispositivo e o estado local deste utilizador do sistema operativo.
@@ -290,3 +307,28 @@ contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
 |---|---|
 | `--all-users` | Para todos os utilizadores deste computador em vez de apenas este utilizador do sistema (requer uma linha de comandos com privilégios elevados ou root). |
 | `--start` | Com install: arranca também o agente agora (apenas este utilizador do sistema). |
+
+## `contextindex-agent tools` {#tools}
+
+Configurar o servidor MCP do ContextIndex da empresa no Claude Code, no VS Code e no Cursor deste utilizador do sistema operativo, apresentar essa configuração ou removê-la.
+
+A ferramenta é claude, vscode, cursor ou all (todas as ferramentas encontradas para este utilizador do sistema operativo). Sem este comando nada é escrito. No ficheiro de configuração de utilizador da ferramenta só é adicionada, alterada ou removida a entrada chamada contextindex; os outros servidores e definições mantêm-se, o ficheiro anterior é guardado como cópia de segurança e um ficheiro que não seja JSON simples (incluindo comentários) fica intacto. Não é escrita nenhuma palavra-passe, token de dispositivo nem chave de API: com OAuth a ferramenta inicia a sua sessão através do navegador; com api-key a entrada apenas indica de onde a ferramenta lê a sua chave de API só de leitura.
+
+```text
+contextindex-agent tools <list|setup|remove> [tool] [--dry-run] [--auth <oauth|api-key>] [--client-id <id>] [--replace] [--server <url>] [--proxy <url>] [--extra-root-certificate <file>]
+```
+
+| | |
+|---|---|
+| API do servidor | `GET /.well-known/oauth-authorization-server` |
+| Auditado no servidor | Nenhum |
+
+| Opção | Descrição |
+|---|---|
+| `--dry-run` | Com setup ou remove: apresentar que ficheiros seriam alterados e como, sem escrever nada. |
+| `--auth <oauth\|api-key>` | Com setup: como a ferramenta inicia sessão (predefinição: oauth quando o servidor permite que as aplicações se registem sozinhas; caso contrário, api-key). |
+| `--client-id <id>` | Com setup e OAuth: o ID de cliente registado pelo seu administrador, para um servidor sem autorregisto. |
+| `--replace` | Com setup: substituir um servidor chamado contextindex que aponta para outro sítio. |
+| `--server <url>` | O endereço do servidor (predefinição: o servidor no qual este computador está registado; caso contrário, o configurado). |
+| `--proxy <url>` | Utiliza este proxy HTTP nesta execução em vez do configurado (predefinição: o proxy do sistema). |
+| `--extra-root-certificate <file>` | Confia neste certificado de raiz PEM ou DER nesta execução, além dos do sistema. |

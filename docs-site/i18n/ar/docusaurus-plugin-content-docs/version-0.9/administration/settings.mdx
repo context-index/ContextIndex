@@ -1,0 +1,397 @@
+---
+title: الإعدادات
+description: الإعدادات الافتراضية على مستوى التثبيت للفهرسة والبحث والتقطيع وأنواع الملفات والرسوم البيانية والخصوصية والاحتفاظ. كل حقل مع قيمته الافتراضية ونطاقه وتأثيره ورسالة التحقق منه.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+تضم علامة التبويب العامة الإعدادات الافتراضية للفهرسة والمرفقات وإعدادات الإضافات. لضبط الأداء والترتيب وحدود الرسم البياني، افتح **الفهرسة والبحث**. تتحكم **الخصوصية والاحتفاظ** في جمع البيانات، وتعرض **إضافات الكود البرمجي** أنواع الملفات والمحللات واللغات ومزوّدي التضمين.
+
+تحتوي **الإعدادات** على القيم الافتراضية التي تسري على التثبيت بأكمله: كيفية فهرسة المشاريع عندما لا تحدد إعداداتها بنفسها، وسلوك البحث والرسوم البيانية، والملفات التي تُقرأ، ومدة الاحتفاظ ببيانات الاستخدام والتدقيق والتشخيص.
+
+افتحها من الشريط الجانبي ضمن **الإدارة ← الإعدادات** (العنوان `/admin/settings`). لا تظهر إلا للمسؤولين. تُخزَّن القيم في قاعدة بيانات الإدارة (وليس في `appsettings.json`)، لذا تكون موحَّدة لكل عملية تستخدم قاعدة البيانات هذه: خادم الويب وCLI وخادم MCP. أما مفاتيح إعدادات الخادم فأمر آخر، وتجدها في [مرجع الإعدادات](./configuration-reference).
+
+<Screenshot
+  name="settings/page"
+  alt="صفحة الإعدادات: الأزرار، والإعدادات الافتراضية للفهرسة، والتبويبات"
+  marks={[
+    {n: 1, region: 'actions'},
+    {n: 2, region: 'indexing'},
+    {n: 3, region: 'tabs'},
+  ]}
+/>
+
+1. الأزرار: <span class="ci-ui" data-key="RestoreDefaults">استعادة الإعدادات الافتراضية</span> و<span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span>
+   و<span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> (راجع [الحفظ](#saving)).
+2. <span class="ci-ui" data-key="IndexingDefaults">الإعدادات الافتراضية للفهرسة</span>: [كيفية فهرسة المشاريع وتوقيتها](#indexing-defaults).
+3. التبويبات:
+   - <span class="ci-ui" data-key="General">عام</span>: هذا العرض (1 و2).
+   - <span class="ci-ui" data-key="SettingsTabIndexingSearch">الفهرسة والبحث</span>: <span class="ci-ui" data-key="SearchDefaults">الإعدادات الافتراضية للبحث</span> مع <span class="ci-ui" data-key="Chunking">التقطيع</span> ([البحث وحجم المقاطع](#search-defaults))؛ <span class="ci-ui" data-key="GraphLimits">حدود الرسم البياني</span> ([حجم إجابات الرسم البياني](#graph-limits)).
+   - <span class="ci-ui" data-key="PrivacyRetention">الخصوصية والاحتفاظ بالبيانات</span>: [نصوص الاستعلامات والاحتفاظ وإحصاءات الاستخدام](#privacy-and-retention).
+   - <span class="ci-ui" data-key="SettingsTabCodeExtensions">إضافات الكود البرمجي</span>: <span class="ci-ui" data-key="FileTypes">أنواع الملفات</span> ([الملفات التي تُقرأ والتي تُتخطّى](#file-types)).
+
+يظهر الوصف التالي: <span class="ci-ui" data-key="SettingsSubtitle">الإعدادات الافتراضية على مستوى النظام للفهرسة والبحث والرسوم البيانية والخصوصية.</span> وتظهر أسفل النموذج ملاحظة تقول: <span class="ci-ui" data-key="SettingsApplyHint">تسري التغييرات على تشغيل الفهرسة التالي وعلى عمليات البحث الجديدة.</span>
+
+## الحفظ {#saving}
+
+| الزر | وظيفته |
+|---|---|
+| <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> | يتحقق من كل قيمة ويحفظ النموذج بأكمله. ثم تظهر الرسالة: <span class="ci-ui" data-key="AiSettingsSaved">حُفظت الإعدادات.</span> ويُسجَّل التغيير في سجل التدقيق باسمك. |
+| <span class="ci-ui" data-key="DiscardChanges">تجاهل التغييرات</span> | يعيد قراءة القيم المحفوظة، فتضيع التغييرات غير المحفوظة. |
+| <span class="ci-ui" data-key="RestoreDefaults">استعادة الإعدادات الافتراضية</span> | يطرح السؤال <span class="ci-ui" data-key="RestoreDefaultsConfirm">هل تريد تحميل القيم الافتراضية في النموذج؟ لن يُحفظ شيء حتى تنقر على حفظ.</span> ويملأ النموذج بالقيم الافتراضية المضمَّنة الموضَّحة في الجداول أدناه. انقر على <span class="ci-ui" data-key="PluginCredentialSave">حفظ</span> للاحتفاظ بها. |
+
+يُتحقق من القيم عند الحفظ. يُظهر كل حقل فيه مشكلة رسالتَها أسفله، ويعرض عنوان قسمه عدد المشكلات فيه، ويسرد ملخص أعلى الصفحة كل المشكلات، وينقل النقر على أحد بنود الملخص التركيز إلى الحقل المعني.
+
+<Screenshot
+  name="settings/validation"
+  alt="قيمة مرفوضة: يعرض عنوان القسم عدد المشكلات ويعرض الحقل الرسالة"
+  marks={[
+    {n: 1, region: 'invalid'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. عنوان القسم مع عدد المشكلات.
+2. الحقل مع الرسالة: هنا تبلغ قيمة <span class="ci-ui" data-key="DefaultPageSize">حجم الصفحة الافتراضي</span> 20، وهي أعلى من قيمة <span class="ci-ui" data-key="MaxPageSize">الحد الأقصى لحجم الصفحة</span> البالغة 10.
+
+<Screenshot name="settings/validation-summary" alt="ملخص كل المشكلات أعلى الصفحة" />
+
+## الإعدادات الافتراضية للفهرسة {#indexing-defaults}
+
+<Screenshot
+  name="settings/indexing"
+  alt="الإعدادات الافتراضية للفهرسة: الوضع والفاصل الزمني ومهلة تجميع التغييرات وإعادة المحاولة وحجم الملف وحد استخدام المعالج وبدء التشغيل والفهرسة التلقائية بعد التنزيل وخلط أشجار العمل"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'interval'},
+    {n: 3, region: 'debounce'},
+    {n: 4, region: 'retries'},
+    {n: 5, region: 'file-size'},
+    {n: 6, region: 'cpu'},
+    {n: 7, region: 'startup'},
+    {n: 8, region: 'after-download'},
+    {n: 9, region: 'worktrees'},
+  ]}
+/>
+
+| # | إعداد | القيمة الافتراضية | النطاق | التأثير |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DefaultIndexingMode">وضع الفهرسة الافتراضي</span> | <span class="ci-ui" data-key="IndexingModeInterval">فاصل زمني</span> | <span class="ci-ui" data-key="IndexingModeManual">يدوي</span>، <span class="ci-ui" data-key="IndexingModeInterval">فاصل زمني</span>، <span class="ci-ui" data-key="IndexingModeWatch">المراقبة</span> | وضع كل مشروع اختير له *الإعداد الافتراضي للنظام*. *يدوي*: لا يبدأ تشغيل إلا عندما يبدؤه أحدهم. *فاصل زمني*: كل مدة يحددها *الفاصل الزمني (بالدقائق)*. *المراقبة*: بعد وقت قصير من تغيّر الملفات (راجع *مهلة تجميع تغييرات المراقبة*). |
+| 2 | <span class="ci-ui" data-key="IntervalMinutes">الفاصل الزمني (بالدقائق)</span> | 30 | 1–10080 | الفاصل الزمني للمشاريع التي تعمل بوضع الفاصل الزمني وليس لها فاصل زمني خاص بها. |
+| 3 | <span class="ci-ui" data-key="WatchDebounceSeconds">مهلة تجميع تغييرات المراقبة (بالثواني)</span> | 5 | 1–600 | في وضع المراقبة، المدة التي ينتظرها ContextIndex بعد آخر تغيير في الملفات قبل أن يبدأ تشغيلًا، بحيث تؤدي مجموعة تغييرات متتابعة (مثل استخراج فرع أو إجراء بناء) إلى تشغيل واحد. |
+| 4 | <span class="ci-ui" data-key="MaxRetryAttempts">عدد مرات إعادة المحاولة</span> | 3 | 1–10 | عدد مرات محاولة قراءة ملف أو معالجته عند فشل ذلك بسبب خطأ عابر (ملف يقفله برنامج آخر، أو خطأ إدخال/إخراج وجيز). تزداد مدد الانتظار: 0.2، 0.6، 1.8 ثانية، … ويُبلَّغ عن الملف الذي يستمر فشله في تشخيص التشغيل. |
+| 5 | <span class="ci-ui" data-key="MaxFileSizeKb">الحد الأقصى لحجم الملف (KB)</span> | 262144 ‏(256 MB) | 1–4194304 ‏(4 GB) | القيمة الافتراضية للخادم لأكبر ملف يُفهرس. يمكن للمشروع تعيين حدّه الخاص (صفحة المشروع، *الملفات الكبيرة*) وللمجلد حدّه الخاص (إعدادات المجلد؛ و0 تعني الوراثة)، والأولوية للأكثر تحديدًا. تُتخطّى الملفات الأكبر وتُسرد في صفحة التشغيل مع زر يرفع حدّ المجلد، ولا يحدث ذلك بصمت أبدًا. وعند تجاوز 50 MB يشرح تحذير الكلفة (زمن الفهرسة، ومساحة القرص، والتضمين). راجع [الملفات الكبيرة](../user-guide/large-files.md). |
+| 6 | <span class="ci-ui" data-key="IndexingMaxCpuPercent">حد استخدام المعالج للفهرسة</span> | 50 % | 10–100 %، بزيادات قدرها 5 | <span class="ci-ui" data-key="IndexingMaxCpuPercentHint">النسبة من كل مؤشرات ترابط المعالج التي يمكن للفهرسة استخدامها مجتمعة (كل المشاريع). البحث والمحادثة والواجهة غير محدودة. الافتراضي 50 %.</span> يضيف الحقل توضيحًا لما يعنيه ذلك على هذا الخادم، مثل <span class="ci-ui">على هذا الخادم: 12 من أصل 24 مؤشر ترابط للمعالج.</span> يسري التغيير فورًا، بما في ذلك على التشغيلات الجارية. |
+| 7 | <span class="ci-ui" data-key="IndexOnStartup">الفهرسة عند بدء التشغيل</span> | مفعَّل | مفعَّل / متوقف | عند بدء تشغيل الخادم، يبدأ تشغيل فهرسة لكل مشروع مفعَّل لا يعمل بالوضع اليدوي (المشغّل *بدء التشغيل*). أما التشغيلات التي أُضيفت إلى قائمة الانتظار قبل إعادة التشغيل فتُنفَّذ في جميع الأحوال. |
+| 8 | <span class="ci-ui" data-key="AutoIndexAfterModelDownload">الفهرسة تلقائيًا بعد تنزيل نموذج</span> | مفعَّل | مفعَّل / متوقف | <span class="ci-ui" data-key="AutoIndexAfterModelDownloadHint">يُدرج تشغيلات فهرسة في قائمة الانتظار للمشاريع التي تستخدم النموذج المنزَّل ولا تزال فيها مقاطع دون متجهات (باستثناء المشاريع في الوضع اليدوي).</span> |
+| 9 | <span class="ci-ui" data-key="WorktreeMixingPolicy">خلط أشجار العمل/الفروع لمستودع واحد في مشروع</span> | <span class="ci-ui">تلقائي (حاليًا: …)</span> | تلقائي، <span class="ci-ui" data-key="WorktreeMixingWarn">السماح مع التحذير</span>، <span class="ci-ui" data-key="WorktreeMixingBlock">حظر</span> | <span class="ci-ui" data-key="WorktreeMixingPolicyHint">يحذّر الخيار التلقائي في الوضع المحلي ويحظر في الوضع المركزي. يرفض الحظر حفظ مثل هذه المشاريع ويتخطى فهرسة الموجود منها.</span> يوضح الخيار معنى *تلقائي* في هذا التثبيت. |
+
+:::info[كيفية عمل حد استخدام المعالج]
+
+الحد هو عدد مؤشرات ترابط الفهرسة التي يُسمح لها بإجراء الحسابات في الوقت نفسه: النسبة مضروبة في عدد المعالجات المنطقية، وبحد أدنى مؤشر ترابط واحد.
+كل جزء من الفهرسة يستهلك CPU بكثافة (قراءة الملفات وتحليلها، وحساب بصمات التجزئة لأشجار العمل، وتقسيم المقاطع إلى وحدات نصية (tokens) وتضمينها) يشغل موضعًا واحدًا من هذه المواضع أثناء إجراء الحسابات، على مستوى كل المشاريع معًا، ويعمل بأولوية أقل من العادية. ولا تنتظر عمليات البحث والمحادثة وواجهة الويب هذه المواضع مطلقًا. لتقييد العملية بأكملها أيضًا، استخدم ميزانيات الموارد في الإعدادات
+(`ContextIndex:Monitoring:Budgets:IndexingCpuLimitPercent` و`…:MaxConcurrentIndexingRuns`، وراجع
+[مرجع الإعدادات](./configuration-reference)).
+
+:::
+
+## أداء الفهرسة {#indexing-performance}
+
+يتحكّم القسم <span class="ci-ui" data-key="IndexingPerformance">أداء الفهرسة</span> في طريقة استخدام التشغيل لموارد الجهاز: عمّال التحليل، وحجم دفعات الكتابة، وعدد مرات
+حفظ التقدّم، وموعد بدء التضمين، ودفعات التضمين والدفعات المُعدّة مسبقًا والدفعات المتزامنة، ومجدول التضمين، وبناء فهرس المتجهات في
+PostgreSQL، ونطاق التضمين الاختياري للمستودعات الضخمة. تعني القيمة `0` الاختيار التلقائي، ويعرض كل حقل ما يختاره الوضع التلقائي على
+هذا الخادم. تجد كل إعداد ونطاقه وتأثيره في صفحة [أداء الفهرسة](./indexing-performance).
+
+## الإعدادات الافتراضية للبحث {#search-defaults}
+
+<Screenshot
+  name="settings/search"
+  alt="الإعدادات الافتراضية للبحث: وضع البحث وحجم الصفحة الافتراضي والأقصى وحجم المقطع المستهدف والأقصى"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'page-size'},
+    {n: 3, region: 'max-page-size'},
+    {n: 4, region: 'chunk-target'},
+    {n: 5, region: 'chunk-max'},
+  ]}
+/>
+
+| # | إعداد | القيمة الافتراضية | النطاق | التأثير |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DefaultSearchMode">وضع البحث الافتراضي</span> | <span class="ci-ui" data-key="ModeHybrid">هجين</span> | <span class="ci-ui" data-key="ModeHybrid">هجين</span>، <span class="ci-ui" data-key="ModeKeyword">كلمات مفتاحية</span>، <span class="ci-ui" data-key="ModeSemantic">دلالي</span> | الوضع الذي تبدأ به صفحة [البحث](../user-guide/search). |
+| 2 | <span class="ci-ui" data-key="DefaultPageSize">حجم الصفحة الافتراضي</span> | 10 | 1–50، دون تجاوز الحد الأقصى | عدد النتائج في الصفحة عندما لا يحدد البحث عددًا (صفحة البحث وHTTP API وMCP). |
+| 3 | <span class="ci-ui" data-key="MaxPageSize">الحد الأقصى لحجم الصفحة</span> | 50 | 1–50 | أكبر عدد من النتائج يمكن أن تحتويه صفحة واحدة؛ وتحصل الطلبات التي تطلب عددًا أكبر على هذا العدد. |
+| – | <span class="ci-ui" data-key="TestFilePenalty">خفض ترتيب ملفات الاختبار</span> | 10 % | 0–50 %، والقيمة 0 توقف ذلك | <span class="ci-ui" data-key="TestFilePenaltyHint">عندما يذكر البحث رمزًا معرَّفًا في ملف مصدري، تنخفض درجة النتائج في ملفات الاختبار (tests/ و*Tests.cs و*_test.go وtest_*.py و*.spec.ts …) بهذه النسبة، فيظهر التعريف أولًا. لا يتأثر البحث عن الاختبارات. القيمة 0 توقف ذلك.</span> الإعداد `SearchTestFilePenaltyPercent` (`searchTestFilePenaltyPercent` في `PUT /api/v1/admin/settings`). راجع [التعريفات قبل اختباراتها](../user-guide/search#definitions-before-tests). |
+| 4 | <span class="ci-ui" data-key="ChunkTargetCharacters">الحجم المستهدف للمقطع (بالأحرف)</span> | 1200 | 200–8000، بزيادات قدرها 100 | الحجم الذي تستهدفه المحلِّلات عند تقسيم المستندات والكود البرمجي إلى مقاطع (chunks). ويحصل كل مقطع على متجه واحد. |
+| 5 | <span class="ci-ui" data-key="ChunkMaxCharacters">الحد الأقصى لحجم المقطع (بالأحرف)</span> | 2400 | لا يقل عن الحجم المستهدف ولا يزيد على 16000 | لا يتجاوز أي مقطع هذا الحجم. |
+
+<span class="ci-ui" data-key="ChunkingHint">يؤدي تغيير أحجام المقاطع إلى إعادة تقطيع المستندات وإعادة تضمينها في إعادة البناء الكاملة التالية.</span> تجعل المقاطع الأصغر النتائج أكثر دقة والفهرس أكبر حجمًا؛ وتوفر المقاطع الأكبر سياقًا أوسع لكل نتيجة. وتحتفظ الملفات التي لم تتغير بمقاطعها حتى إعادة بناء كاملة (صفحة المشروع، <span class="ci-ui" data-key="FullRebuild">إعادة بناء كاملة</span>).
+
+## إعادة ترتيب نتائج البحث {#search-reranking}
+
+يختار القسم <span class="ci-ui" data-key="RerankTitle">إعادة ترتيب نتائج البحث</span> مكوّنًا إضافيًا لإعادة الترتيب يعيد ترتيب أوائل نتائج البحث بعد الترتيب
+المدمج (نقطة التوسعة `search-reranker`، وواجهة API للمكوّنات الإضافية 1.6)، مثلًا باستخدام نموذج cross-encoder. ولا يأتي ContextIndex بمُعيد
+ترتيب خاص به: <span class="ci-ui" data-key="RerankNoPlugins">لا يوفّر أي مكوّن إضافي نشط مُعيدَ ترتيب. تحتفظ نتائج البحث بالترتيب المدمج.</span>
+
+<Screenshot
+  name="settings/search-reranking"
+  alt="قسم إعادة ترتيب نتائج البحث: مُعيد الترتيب، والنتائج المراد إعادة ترتيبها، والحد الزمني، وشرح الرجوع إلى الترتيب المدمج"
+  marks={[
+    {n: 1, region: 'no-plugins'},
+    {n: 2, region: 'reranker'},
+    {n: 3, region: 'top-k'},
+    {n: 4, region: 'time-limit'},
+    {n: 5, region: 'explanation'},
+  ]}
+/>
+
+| # | إعداد | القيمة الافتراضية | النطاق | التأثير |
+|---|---|---|---|---|
+| 1 | – | – | – | يظهر ما دام لا يساهم أي مكوّن إضافي نشط بمُعيد ترتيب؛ وتكون قائمة مُعيدات الترتيب عندئذ معطَّلة. |
+| 2 | <span class="ci-ui" data-key="RerankReranker">مُعيد الترتيب</span> | <span class="ci-ui" data-key="RerankNone">لا شيء (الترتيب المدمج)</span> | مُعيدات الترتيب في المكوّنات الإضافية النشطة | <span class="ci-ui" data-key="RerankRerankerHint">يُستخدم لكل مشروع ليس له اختيار خاص به. يسري الاختيار فورًا، ويسري top-k والحد الزمني عند الحفظ.</span> ويُسجَّل التغيير في سجل التدقيق بوصفه `extension-point.selection-changed`. |
+| 3 | <span class="ci-ui" data-key="RerankTopK">النتائج المراد إعادة ترتيبها (top-k)</span> | 50 | 2–200 | <span class="ci-ui" data-key="RerankTopKHint">أوائل النتائج التي يعيد مُعيد الترتيب ترتيبها (2-200)، وتحتفظ النتائج التالية بالترتيب المدمج.</span> الإعداد `SearchRerankTopK` (`searchRerankTopK` في `PUT /api/v1/admin/settings`). |
+| 4 | <span class="ci-ui" data-key="RerankTimeLimit">الحد الزمني</span> | 1500 ms | 50–30000 ms | <span class="ci-ui" data-key="RerankTimeLimitHint">إذا استغرق مُعيد الترتيب وقتًا أطول (50-30000 ms)، يجيب البحث بالترتيب المدمج.</span> الإعداد `SearchRerankTimeoutMs` (`searchRerankTimeoutMs`). |
+| 5 | – | – | – | <span class="ci-ui" data-key="RerankExplain">إذا كان مُعيد الترتيب بطيئًا جدًا أو أخفق أو أعطى إجابة غير صالحة، يحتفظ البحث بصمت بالترتيب المدمج ويسجّل سجل التدقيق هذا الرجوع (مرة واحدة في الساعة على الأكثر). يستخدم مُعيد الترتيب حدود المعالج وGPU الخاصة بالتضمين وأولوية الخلفية (حدود الموارد).</span> |
+
+ما دام مكوّن إضافي يوفّر مُعيد ترتيب، يتيح الخيار <span class="ci-ui" data-key="ObsSet_knowledge_size">لكل مشروع</span> أن يستخدم المشروع مُعيد ترتيب آخر: اختر
+<span class="ci-ui" data-key="Project">المشروع</span> ثم <span class="ci-ui" data-key="RerankProjectReranker">مُعيد ترتيب هذا المشروع</span>، أو <span class="ci-ui" data-quote="partial">مثل جميع
+المشاريع</span> ليتبع الاختيار أعلاه. <span class="ci-ui" data-key="RerankProjectOverrideHint">يمكن أن يستخدم المشروع مُعيد ترتيب آخر. لا يُعاد ترتيب البحث في عدة مشاريع إلا إذا
+استخدمت جميعها مُعيد الترتيب نفسه.</span> وتُجرى الاختيارات نفسها من **الإدارة ← المكوّنات الإضافية ← نقاط التوسعة**، أو باستخدام
+`PUT /api/v1/admin/extension-points/{point}/selection` (`point` = `search-reranker`) أو `contextindex extensions select search-reranker <key>
+[--project <id>]`. وللاطلاع على شكل البحث المعاد ترتيبه: [إعادة الترتيب](../user-guide/search#reranking).
+
+## أنواع الملفات {#file-types}
+
+<Screenshot
+  name="settings/file-types"
+  alt="أنواع الملفات: امتدادات ملفات التوثيق وامتدادات ملفات الكود البرمجي وأنماط الاستثناء العامة"
+  marks={[
+    {n: 1, region: 'documentation'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'exclude'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="DocumentationExtensions">امتدادات ملفات التوثيق</span>: تُقرأ في مجلدات التوثيق. القيم الافتراضية:
+   `.md, .markdown, .txt, .html, .htm, .mmd, .mermaid, .svg` (وكذلك `.sql`، الذي يُعامَل بوصفه تعريفات جداول موثَّقة).
+2. <span class="ci-ui" data-key="CodeExtensions">امتدادات ملفات الكود البرمجي</span>: تُقرأ في مجلدات الكود، إلى جانب ملفات README بصيغتي Markdown والنص العادي. تغطي القائمة الافتراضية كل اللغات التي يحللها ContextIndex (C# وSQL وDart وTypeScript وJavaScript وPython وGo وJava وKotlin وسائر اللغات المدعومة، وملفات الإعدادات وملفات بيانات البناء مثل `.csproj` و`.sln` و`.props`). وإلى جانب هذه الامتدادات، تقرأ مجلدات الكود التي ليست لها قائمة امتدادات خاصة ملفات البناء المعروفة التي لا تحمل امتدادًا (`Dockerfile` و`Makefile` و…) والبرامج النصية التي لا تحمل امتدادًا في مجلدات `scripts/`.
+3. <span class="ci-ui" data-key="GlobalExcludePatterns">أنماط الاستثناء العامة</span>: تُتخطّى الملفات والمجلدات المطابقة لها في كل مجلد من كل مشروع. <span class="ci-ui" data-key="ExcludePatternsHint">نمط واحد بأسلوب gitignore في كل سطر، مثل drafts/ أو *.tmp</span>. تتخطّى القائمة الافتراضية مجلدات التحكم في الإصدارات وبيئات التطوير المتكاملة (`.git/` و`.vs/`
+   و`.idea/` و`.vscode/`)، ومخرجات البناء (`bin/` و`obj/` و`build/` و`dist/` و`out/` و`target/`)، والتبعيات (`node_modules/`
+   و`vendor/` و`Pods/` ومجلدات حزم NuGet القديمة `**/packages/*.[0-9]*.[0-9]*/` وبيئات Python الافتراضية وذاكراتها المؤقتة)، والكود المولَّد (`*.g.cs` و`*.designer.cs` و`*.pb.go` و`*_pb2.py` و…)، والملفات المصغَّرة والمجمَّعة، وخرائط <span class="ci-ui" data-key="Origin">المصدر</span> وملفات القفل.
+
+تُكتب الامتدادات <span class="ci-ui" data-key="ExtensionsListHint">مفصولة بفواصل، مثل .md, .txt</span>. تُضاف النقطة المفقودة وتُحوَّل أحرف القائمة إلى أحرف صغيرة عند الحفظ. يمكن لكل مجلد مصدر تضييق هذا النطاق أكثر باستخدام امتداداته وأنماطه الخاصة، وتُراعى ملفات `.gitignore` عندما يكون ذلك محددًا في إعدادات المجلد (صفحة المشروع، إعدادات المجلد).
+
+:::note[إعدادات افتراضية تتوسع مع الإصدارات الجديدة]
+
+عندما يدعم إصدار جديد لغات إضافية، فإنه يضيف امتداداتها وأنماط استثنائها إلى القوائم المخزَّنة مرة واحدة (ولا يُزال شيء مما أضفته). أما القائمة التي غيَّرتها بأي صورة فتبقى فيما عدا ذلك كما هي.
+
+:::
+
+## المرفقات {#attachments}
+
+<span class="ci-ui" data-key="Attachments">المرفقات</span>: ملفات PDF وWord وPowerPoint وExcel والصور في مجلدات التوثيق والمجلدات المختلطة،
+ولكل نوع تشغيل أو إيقاف وحدّ أقصى للحجم خاص به (القيم الافتراضية 100 و50 و200 و50 و25 MB، ومن 1 MB إلى 4 GB)، وهل تفهرسها مجلدات الكود
+البرمجي أيضًا (معطَّل)، والمهلة المحددة لاستخراج النص من كل ملف (120 ثانية)، ومدة صلاحية روابط التنزيل (10 دقائق). راجع
+[المرفقات](../user-guide/attachments.md#settings).
+
+## حدود الرسم البياني {#graph-limits}
+
+<Screenshot
+  name="settings/graph"
+  alt="حدود الرسم البياني: العمق الافتراضي والأقصى وحد العقد الافتراضي والأقصى"
+  marks={[
+    {n: 1, region: 'depth'},
+    {n: 2, region: 'max-depth'},
+    {n: 3, region: 'nodes'},
+    {n: 4, region: 'max-nodes'},
+  ]}
+/>
+
+| # | إعداد | القيمة الافتراضية | النطاق | التأثير |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="GraphDefaultDepth">العمق الافتراضي</span> | 3 | من 1 إلى الحد الأقصى للعمق | عدد خطوات العلاقات التي تتبعها إجابة الرسم البياني من نقطة بدايتها عندما لا يحدد الطلب عمقًا (API الرسم البياني وأدوات الرسم البياني في MCP). يبدأ [مستكشف الرسم البياني](../user-guide/graph-explorer) بخطوتين على الأكثر في عرض المعرفة وبخطوة واحدة في العروض الأخرى. |
+| 2 | <span class="ci-ui" data-key="GraphMaxDepth">الحد الأقصى للعمق</span> | 8 | 1–20 | تُخفَّض الأعماق المطلوبة الأكبر إلى هذه القيمة. |
+| 3 | <span class="ci-ui" data-key="GraphDefaultNodeLimit">حد العقد الافتراضي</span> | 100 | من 1 إلى الحد الأقصى لعدد العقد | عدد العقد في إجابة الرسم البياني عندما لا يحدد الطلب حدًا. |
+| 4 | <span class="ci-ui" data-key="GraphMaxNodeLimit">الحد الأقصى لعدد العقد</span> | 1000 | 1–5000 | أكبر عدد من العقد يمكن أن تحتويه إجابة واحدة (وأربعة أضعافه من الحواف في مستكشف الرسم البياني). |
+
+تنتج الحدود الأعلى رسومًا بيانية أشمل وإجابات أبطأ وأكثر استهلاكًا للموارد؛ وعادةً ما تعمل تطبيقات الذكاء الاصطناعي المتصلة عبر MCP على نحو أفضل مع الرسوم البيانية الأصغر.
+
+## الخصوصية والاحتفاظ بالبيانات {#privacy-and-retention}
+
+توجد ملاحظة في أعلى هذا القسم تبيّن بكلمات واضحة موضوعه، لأن بعض المسؤولين خلطوا بينه وبين إحصاءات الاستخدام التي تُشارَك مع المطوّر. وهما
+ليسا الشيء نفسه.
+
+<Screenshot
+  name="settings/privacy-scope"
+  pending
+  alt="الملاحظة في أعلى «الخصوصية والاحتفاظ»: ما يحفظه هذا الخادم محلياً، ومَن يطّلع عليه، وإحصاءات الاستخدام المستقلة"
+  marks={[
+    {n: 1, region: 'local'},
+    {n: 2, region: 'who'},
+    {n: 3, region: 'shared'},
+    {n: 4, region: 'usage-statistics'},
+  ]}
+/>
+
+- **<span class="ci-ui" data-key="PrivacyScopeTitle">السجلات المحفوظة على هذا الخادم</span>.** <span class="ci-ui" data-key="PrivacyScopeLocal">يحدّد هذا القسم المدة التي يحتفظ فيها هذا الخادم بسجلاته: أحداث الاستخدام وتحليلات الوحدات النصية وتشخيصات الفهرسة وسجل التدقيق. أما سجل المحادثات وملفات السجلات فلكلٍّ منهما مدة احتفاظ خاصة (انظر أدناه). وتبقى هذه البيانات كلها في قاعدة بيانات هذا التثبيت وفي مجلد سجلاته.</span> ولا يُرسَل أي من ذلك إلى أي جهة.
+- **مَن يطّلع عليها.** <span class="ci-ui" data-key="PrivacyScopeWho">مَن يطّلع عليها: يطّلع المسؤولون على سجل التدقيق والسجلات والتشخيصات واستخدام جميع المستخدمين، ويطّلع كل مستخدم على محادثاته واستخدامه هو في صفحة «استخدامي».</span>
+- **ما الذي يغادر الخادم.** <span class="ci-ui" data-key="PrivacyScopeShared">أما ما يُشارَك مع المطوّر دون الكشف عن الهوية، إن سمحتَ بذلك، فله إعداد مستقل: إحصاءات الاستخدام.</span> وتربط الملاحظة مباشرةً بها، وبـ[الاحتفاظ بالمحادثات](../user-guide/ai-chat) وبـ[الاحتفاظ
+  بالسجلات](./observability#local-log-store)، فتكون الصفحة المناسبة على بُعد نقرة واحدة.
+
+كما يحمل كل حقل احتفاظ أدناه سطراً مساعداً يبيّن بالضبط ما الذي يُحذَف ومتى.
+
+<Screenshot
+  name="settings/privacy"
+  alt="الخصوصية والاحتفاظ بالبيانات: تسجيل نص استعلامات البحث ومدد الاحتفاظ الثلاث ورابط إحصاءات الاستخدام"
+  marks={[
+    {n: 1, region: 'query-text'},
+    {n: 2, region: 'usage'},
+    {n: 3, region: 'audit'},
+    {n: 4, region: 'diagnostics'},
+    {n: 5, region: 'statistics'},
+  ]}
+/>
+
+| # | إعداد | القيمة الافتراضية | النطاق | التأثير |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="RecordQueryText">تسجيل نص استعلامات البحث</span> | متوقف | مفعَّل / متوقف | <span class="ci-ui" data-key="RecordQueryTextHint">معطَّل افتراضيًا: لا يُحتفظ إلا بالأعداد والأزمنة.</span> عند التفعيل: يُخزَّن نص كل بحث مع سجل استخدامه، لتتمكن صفحة [جودة البحث](../user-guide/search-quality) من سرد الاستعلامات الأكثر تكرارًا التي لا تعطي نتائج. |
+| 2 | <span class="ci-ui" data-key="UsageRetentionDays">مدة الاحتفاظ ببيانات الاستخدام (بالأيام)</span> | 90 | 1–3650 | تُحذف سجلات استخدام البحث والطلبات وبيانات تحليلات المحادثة التي يتجاوز عمرها هذه المدة. |
+| 3 | <span class="ci-ui" data-key="AuditRetentionDays">حذف سجلات التدقيق بعد (أيام)</span> | 0 | 0، أو 30–3650 | <span class="ci-ui" data-key="AuditRetentionHint">تُحذَف كل يوم نهائيًا سجلات التدقيق الأقدم من هذه المدة. القيمة 0 تحتفظ بها إلى الأبد (الافتراضي)، ويتطلب تفعيل الحذف تأكيدًا ثانيًا.</span> ينطبق ذلك على إدخالات [سجل التدقيق](./security-and-audit#how-long-entries-are-kept). عند تفعيل الحذف أو تقصير المدة، يظهر طلب تأكيد بعنوان <span class="ci-ui" data-key="AuditCleanupConfirmTitle">حذف سجلات التدقيق تلقائيًا</span> قبل الحفظ؛ ويُسجَّل التغيير وكل عملية تنظيف في سجل التدقيق. |
+| 4 | <span class="ci-ui" data-key="DiagnosticsRetentionDays">مدة الاحتفاظ بالتشخيص (بالأيام)</span> | 30 | 1–3650 | تُحذف بيانات تشخيص تشغيلات الفهرسة (الملفات المتخطّاة والتي فشلت، والتحذيرات) التي يتجاوز عمرها هذه المدة. |
+| 5 | <span class="ci-ui" data-key="UsageStatsTitle">إحصاءات استخدام مجهولة الهوية</span> | | | <span class="ci-ui" data-key="UsageStatsSettingsHint">إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex: اطّلع على ما يُرسَل بالضبط، أو أرسل الآن، أو أوقفها.</span> يفتح زر <span class="ci-ui" data-key="NavUsageStatistics">إحصاءات الاستخدام</span> [صفحتها الخاصة](./usage-statistics). |
+
+تُنفَّذ عمليات الحذف ضمن مهمة صيانة بعد خمس دقائق من بدء تشغيل الخادم، ثم مرة يوميًا. وتزيل المهمة نفسها متجهات نماذج التضمين التي لم يعد أي مشروع يستخدمها. تُضبط مدة الاحتفاظ بسجل الموارد والطلبات والإشعارات وتشغيلات الفهرسة ضمن [إعدادات المراقبة](./monitoring)؛ وتُضبط مدة الاحتفاظ بالمحادثات في إعدادات محادثة الذكاء الاصطناعي.
+
+### تحليلات الوحدات النصية {#token-analytics}
+
+<Screenshot
+  name="settings/token-analytics"
+  pending
+  alt="تحليلات الوحدات النصية في الإعدادات: مفتاح التشغيل، ومدة الاحتفاظ بالسجلات الخام، والزر المؤدي إلى الصفحة"
+  marks={[
+    {n: 1, region: 'switch'},
+    {n: 2, region: 'retention'},
+    {n: 3, region: 'open'},
+  ]}
+/>
+
+| # | الإعداد | الافتراضي | النطاق | التأثير |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="TokenAnalyticsEnabled">جمع تحليلات الوحدات النصية</span> | مفعَّل | مفعَّل / معطَّل | يسجّل أعداد كل عملية بحث واستدعاء أداة MCP وإجابة محادثة وقراءة API تعيد سياقًا: الوحدات النصية المُعادة، والتقدير دون الفهرس، والنتائج، والمدة، والمشروع، والمستخدم، والعميل، ولا يسجّل أبدًا أي استعلام أو مقطع أو اسم ملف ([ما الذي يُخزَّن](../user-guide/token-analytics#what-is-stored)). يوقف التعطيل السجلات الجديدة فورًا؛ وتبقى البيانات المجموعة من قبل إلى أن تحذفها. |
+| 2 | <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">السجلات الخام لتحليلات الوحدات النصية (بالأيام)</span> | 90 | 7–3650 | تُحذف السجلات الخام لتحليلات الوحدات النصية الأقدم من ذلك؛ وتبقى مجاميعها اليومية إلى أن يحذفها أحد المسؤولين. |
+
+يفتح <span class="ci-ui" data-key="TokenAnalyticsOpen">فتح تحليلات الوحدات النصية</span> (3) صفحة [تحليلات الوحدات النصية](../user-guide/token-analytics). ويُسجَّل
+التغييران كلاهما في سجل التدقيق (`settings.updated`).
+
+## الرسائل {#messages}
+
+| الرسالة | الحقل | الحل |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_SettingsIntervalRange">يجب أن يكون الفاصل الزمني الافتراضي بين 1 و10080 دقيقة.</span> | *الفاصل الزمني (بالدقائق)* | أدخل قيمة من 1 إلى 10080 (أسبوع واحد). |
+| <span class="ci-msg" data-key="Svc_SettingsDebounceRange">يجب أن تكون مهلة تجميع تغييرات المراقبة بين 1 و600 ثانية.</span> | *مهلة تجميع تغييرات المراقبة* | أدخل قيمة من 1 إلى 600. |
+| <span class="ci-msg" data-key="Svc_SettingsRetryRange">يجب أن يكون عدد مرات إعادة المحاولة بين 1 و10.</span> | *عدد مرات إعادة المحاولة* | أدخل قيمة من 1 إلى 10. |
+| <span class="ci-msg" data-key="Svc_MaxFileSizeRange">يجب أن يكون الحد الأقصى لحجم الملف بين 1 KB و4 GB.</span> | *الحد الأقصى لحجم الملف* | أدخل قيمة من 1 إلى 4194304. |
+| <span class="ci-msg" data-key="EmbeddingMaxChunksPerFile">حد التضمين لكل ملف (بالمقاطع)</span> خارج النطاق من 0 إلى 10,000,000 | *حد التضمين لكل ملف* | أدخل قيمة من 0 (بلا حد) إلى 10000000. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkTargetRange">يجب أن يكون الحجم المستهدف للمقطع بين 200 و8000 حرف.</span> | *الحجم المستهدف للمقطع* | أدخل قيمة من 200 إلى 8000. |
+| <span class="ci-msg" data-key="Svc_SettingsChunkMaxRange">يجب ألا يقل الحد الأقصى للمقطع عن الحجم المستهدف وألا يزيد على 16000.</span> | *الحد الأقصى لحجم المقطع* | ارفعه إلى الحجم المستهدف أو أكثر، على ألا يتجاوز 16000. |
+| <span class="ci-msg" data-key="Svc_SettingsPageSizeRange">يجب أن تكون أحجام صفحات البحث بين 1 و50 (الافتراضي ≤ الحد الأقصى).</span> | *حجم الصفحة الافتراضي* أو *الحد الأقصى لحجم الصفحة* | أبقِ القيمتين ضمن النطاق 1–50، على ألا تتجاوز القيمة الافتراضية الحد الأقصى. |
+| <span class="ci-msg" data-key="Svc_SettingsSearchModeInvalid">يجب أن يكون وضع البحث الافتراضي هجينًا (hybrid) أو بالكلمات المفتاحية (keyword) أو دلاليًا (semantic).</span> | *وضع البحث الافتراضي* | عبر HTTP API فقط: اختر أحد الأوضاع الثلاثة. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphDepthInvalid">حدود عمق الرسم البياني غير صالحة.</span> | *العمق الافتراضي* أو *الحد الأقصى للعمق* | الحد الأقصى ضمن النطاق 1–20؛ والقيمة الافتراضية من 1 إلى الحد الأقصى. |
+| <span class="ci-msg" data-key="Svc_SettingsGraphNodesInvalid">حدود عقد الرسم البياني غير صالحة.</span> | *حد العقد الافتراضي* أو *الحد الأقصى لعدد العقد* | الحد الأقصى ضمن النطاق 1–5000؛ والقيمة الافتراضية من 1 إلى الحد الأقصى. |
+| <span class="ci-msg" data-key="Svc_SettingsRetentionRange">فترات الاحتفاظ خارج النطاق المسموح.</span> | أحد حقول الاحتفاظ | الاستخدام والتشخيصات: 1–3650 يومًا؛ والتدقيق: 0 (إلى الأبد) أو 30–3650 يومًا. |
+| <span class="ci-msg">'…' ليس امتدادًا صالحًا.</span> | قائمة امتدادات | يتكون الامتداد من نقطة تليها حروف أو أرقام لا يزيد عددها على 15، مثل `.md`. |
+| <span class="ci-msg" data-key="Svc_SettingsTooManyExcludes">أنماط الاستثناء كثيرة جدًا.</span> | *أنماط الاستثناء العامة* | 500 نمط على الأكثر. |
+
+لا تُرفض قيمة *حد استخدام المعالج للفهرسة*: إذا كانت خارج النطاق 10–100 %، فتُضبط على أقرب حد.
+
+## حالات الاستخدام {#use-cases}
+
+- **حاسوب محمول ينبغي أن يظل هادئًا.** خفّض *حد استخدام المعالج للفهرسة* إلى 25 % واختر *فاصل زمني* بقيمة 60 دقيقة: فتعمل الفهرسة في
+  الخلفية دون أن تدور المراوح، ويبقى البحث سريعًا.
+- **خادم فريق يواكب المستودع باستمرار.** اختر *المراقبة*: تُفهرس التغييرات بعد ثوانٍ من السحب. وتمنع زيادة *مهلة تجميع تغييرات المراقبة*
+  إلى 30 ثانية تكرارَ التشغيلات أثناء عملية استخراج طويلة.
+- **تعرّف على ما لا يعثر عليه المستخدمون.** فعّل *تسجيل نص استعلامات البحث* لبضعة أسابيع واطّلع على الاستعلامات التي لم تُرجع نتائج في
+  [جودة البحث](../user-guide/search-quality)؛ ثم عطّله مجددًا إذا كانت النصوص حساسة.
+- **احتفظ بسجل التدقيق لإجراء تدقيق.** أبقِ *حذف سجلات التدقيق بعد (أيام)* على `0` (إلى الأبد، وهي القيمة الافتراضية)؛ واطّلع على تقدير مساحة التخزين
+  في [إعدادات المراقبة](./monitoring).
+- **تخطَّ الكود البرمجي المولَّد أو كود الجهات الخارجية المضمَّن في المستودع.** أضف سطرًا مثل `third_party/` أو `*.generated.ts` إلى *أنماط الاستثناء العامة* وأجرِ
+  إعادة بناء كاملة لفهارس المشاريع المتأثرة.
+
+## صفحات ذات صلة {#related-pages}
+
+- [مرجع الإعدادات](./configuration-reference): إعدادات الخادم (`appsettings.json`، ومتغيرات البيئة).
+- [مهام الفهرسة](../user-guide/indexing-jobs): التشغيلات التي تبدأها هذه الإعدادات الافتراضية.
+- [إحصاءات استخدام مجهولة الهوية](./usage-statistics).
+- [إعدادات المراقبة](./monitoring): الاحتفاظ ببيانات المراقبة وميزانيات الموارد.
+
+## سجل المحلِّلات {#analyzer-registry}
+
+<Screenshot
+  name="plugins/analyzers"
+  alt="سجل المحلِّلات: كل محلِّل مع النوع والإصدار والمصدر والحالة"
+/>
+
+كل محلِّل يستخدمه ContextIndex، سواء كان مدمجًا أو من مكوّن إضافي: <span class="ci-ui" data-key="Analyzer">المحلِّل</span> (الاسم والمعرّف)،
+و<span class="ci-ui" data-key="Type">النوع</span>، و<span class="ci-ui" data-key="DiagRptVersion">الإصدار</span>، و<span class="ci-ui" data-key="AiSource">المصدر</span>، و<span class="ci-ui" data-key="AiStatus">الحالة</span>:
+<span class="ci-ui" data-key="Active">نشط</span> أو <span class="ci-ui" data-key="CircuitOpen">متوقف مؤقتًا (إخفاقات متكررة)</span>.
+
+يسرد قسم <span class="ci-ui" data-key="DiagRptEmbeddingProviders">مزوّدو التضمين</span> في نهاية الصفحة المزوّدين الذين يمكنهم حساب التضمينات (الاسم ومعرّف المزوّد).
+
+## اللغات المدعومة {#supported-languages}
+
+يعرض قسم <span class="ci-ui" data-key="SupportedLanguages">اللغات المدعومة</span> (مع عدد اللغات) النص <span class="ci-ui" data-key="SupportedLanguagesHint">كل اللغات التي يتعرّف عليها ContextIndex ومدى عمق تحليلها. وتُحدَّد أنواع الملفات المفهرسة في الإعدادات:</span> ويفتح الرابط
+<span class="ci-ui" data-key="SupportedLanguagesSettingsLink">أنواع الملفات في الإعدادات</span> امتدادات ملفات الكود البرمجي في [الإعدادات](#file-types). يعرض الجدول
+التحليل المدمج **كما يُطبَّق على هذا الجهاز**؛ وقد تحلّل المكوّنات الإضافية لغات أخرى.
+
+<Screenshot
+  name="plugins/languages"
+  alt="اللغات المدعومة: حالة Tree-sitter، والجدول الذي يعرض اللغة ومستوى التحليل والمحلِّل والحقائق المستخرجة والامتدادات"
+  marks={[
+    {n: 1, region: 'tree-sitter-status'},
+    {n: 2, region: 'level'},
+    {n: 3, region: 'analyzer'},
+    {n: 4, region: 'features'},
+    {n: 5, region: 'extensions'},
+  ]}
+/>
+
+1. **حالة Tree-sitter** على هذا الجهاز:
+
+   | الحالة | النص | المعنى |
+   |---|---|---|
+   | <span class="ci-ui" data-key="TreeSitterActive">Tree-sitter مفعّل</span> | <span class="ci-ui">حُمِّلت المكتبة الأصلية وقواعدها النحوية (…) على هذا الجهاز: تُحلَّل اللغات ذات المستوى النحوي بأشجار نحوية.</span> | الحالة العادية. |
+   | <span class="ci-ui" data-key="TreeSitterUnavailable">Tree-sitter غير متاح جزئيًا</span> | <span class="ci-ui">حُمِّلت … من … قواعد نحوية على هذا الجهاز؛ وتُحلَّل اللغات التي لم تُحمَّل قواعدها تحليلًا بنيويًا (السبب مذكور في صفّها).</span> | لم تُحمَّل بيئة التشغيل الأصلية أو إحدى القواعد النحوية على هذه المنصة. |
+   | <span class="ci-ui" data-key="TreeSitterOff">Tree-sitter متوقف</span> | <span class="ci-ui">ضُبط CONTEXTINDEX_TREE_SITTER=0، لذا تُحلَّل اللغات التي يدعمها Tree-sitter تحليلًا بنيويًا.</span> | الخيار أدناه مضبوط. |
+
+2. <span class="ci-ui" data-key="AnalysisDepth">التحليل</span>: مستوى تحليل اللغة (يمكن الفرز حسبه؛ ويوضّحه تلميح الأداة):
+
+   | المستوى | المعنى | اللغات |
+   |---|---|---|
+   | <span class="ci-ui" data-key="CodeLevel_Compiler">المترجم (Roslyn/ScriptDom)</span> | <span class="ci-ui" data-key="CodeLevelHint_Compiler">واجهة مترجم (Roslyn لـ C#‏، وScriptDom لـ T-SQL): الأنواع والأعضاء والمراجع والاستدعاءات.</span> | C#، SQL |
+   | <span class="ci-ui" data-key="CodeLevel_Parser">محلّل اللغة</span> | <span class="ci-ui" data-key="CodeLevelHint_Parser">محلّل معجمي ونحوي خاص باللغة: الأنواع والأعضاء والاستيرادات والوراثة.</span> | Dart / Flutter |
+   | <span class="ci-ui" data-key="CodeLevel_Syntax">نحوي (Tree-sitter)</span> | <span class="ci-ui" data-key="CodeLevelHint_Syntax">أشجار نحوية: التعريفات بنطاقاتها الدقيقة، والاستيرادات، والاستدعاءات داخل الملفات وفيما بينها.</span> | TypeScript، JavaScript، Vue، Svelte (كتل `<script>` فيهما)، Python، Java، Scala، Go، Rust، PHP، Ruby، C، C++، Shell (sh، Bash، Zsh)، Haskell، Julia |
+   | <span class="ci-ui" data-key="CodeLevel_Structural">بنيوي</span> | <span class="ci-ui" data-key="CodeLevelHint_Structural">التعريفات بأسطرها الدقيقة، والاستيرادات والوراثة؛ مع تقسيم حسب التعريفات.</span> | Kotlin، Groovy / Gradle، Swift، سكربتات C#، PowerShell، Lua، Perl، GraphQL، Terraform / HCL، Dockerfile، Makefile، CMake؛ وكل لغة من المستوى النحوي أُوقف فيها Tree-sitter أو لم يُحمَّل |
+   | <span class="ci-ui" data-key="CodeLevel_Configuration">إعدادات</span> | <span class="ci-ui" data-key="CodeLevelHint_Configuration">تقسيم حسب مسارات المفاتيح (مثل services > web).</span> | YAML، JSON، TOML، INI / properties، قوالب .env، مشاريع MSBuild، حلول Visual Studio، وحدات Go، Maven POM |
+   | <span class="ci-ui" data-key="CodeLevel_Text">نص</span> | <span class="ci-ui" data-key="CodeLevelHint_Text">تقسيم حسب الفقرات والعناوين.</span> | ملفات Windows الدفعية |
+
+   عندما يُستخدم المحلِّل البنيوي بديلًا لتحليل لغة من المستوى النحوي، يوضّح صفّها السبب: <span class="ci-ui" data-key="TreeSitterFallbackOff">أُوقف Tree-sitter</span>
+   (مع `CONTEXTINDEX_TREE_SITTER=0`) أو <span class="ci-ui" data-key="TreeSitterFallbackUnavailable">لم يُحمَّل Tree-sitter</span> (مع القاعدة النحوية والخطأ المرتبط بها، مثل
+   `tree-sitter-rust: …`).
+3. <span class="ci-ui" data-key="Analyzer">المحلِّل</span>: معرّفات المحلِّلات المدمجة التي تقرأ الملفات (مثل `tree-sitter, tree-sitter-calls`
+   أو `code`)، والقواعد النحوية أثناء تفعيل Tree-sitter (`tree-sitter-typescript`، `tree-sitter-tsx`، …). تحتاج كل لغة إلى جميع
+   قواعدها النحوية: تحتاج Vue وSvelte إلى قواعد TypeScript وTSX وJavaScript، وتحتاج C إلى قواعد C وC++ (ويُحلَّل ملف `.h` الذي يحتوي على كود C++ بوصفه C++).
+4. <span class="ci-ui" data-key="LanguageFeatures">ما يُستخرج</span>: <span class="ci-ui" data-key="LanguageFeatureDeclarations">التعريفات</span>، و<span class="ci-ui" data-key="LanguageFeatureImports">الاستيرادات</span>،
+   و<span class="ci-ui" data-key="LanguageFeatureCalls">الاستدعاءات</span>، و<span class="ci-ui" data-key="LanguageFeatureCrossFileCalls">الاستدعاءات بين الملفات</span>، أو <span class="ci-ui" data-key="LanguageFeatureChunksOnly">مقاطع فقط</span>.
+5. <span class="ci-ui" data-key="FileExtensionsAndNames">الامتدادات وأسماء الملفات</span> التي تحدّد اللغة (مثل `.ts` و`.tsx` و`Dockerfile` و`go.mod`).
+   لا يتضمن هذا الجدول تنسيقات التوثيق (Markdown، والنص، وHTML/SVG، وMermaid)؛ راجع [المحلّلات واللغات](../developer-guide/analyzers).
+
+**إيقاف Tree-sitter.** اضبط متغير البيئة `CONTEXTINDEX_TREE_SITTER=0` (ويقبل أيضًا `false` و`off` و`no`) لمضيف الويب
+وCLI، ثم أعد التشغيل: تُحلَّل لغات المستوى النحوي حينئذٍ تحليلًا بنيويًا، دون علاقات الاستدعاء، ويعيد تشغيل الفهرسة التالي تحليل
+ملفاتها. أزل المتغير للعودة إلى الحالة السابقة. استخدمه فقط لمقارنة النتائج أو عندما تتسبب المكتبة الأصلية في مشكلات على إحدى المنصات.
+
+تجد عمق تحليل كل لغة، وما يغيّره Tree-sitter مقارنةً بالتحليل البنيوي، والقياسات، واللغات التي يظل تحليلها
+بنيويًا (والأسباب) في [المحلِّلات واللغات: Tree-sitter](../developer-guide/analyzers#tree-sitter).

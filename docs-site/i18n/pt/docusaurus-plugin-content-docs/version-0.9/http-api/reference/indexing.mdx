@@ -1,0 +1,408 @@
+---
+title: Indexação
+description: Os endpoints de indexação da HTTP API do ContextIndex com acesso, parâmetros, corpos de pedido e resposta, códigos de estado e exemplos de curl.
+toc_max_heading_level: 2
+---
+
+As execuções de indexação recentes e os diagnósticos de indexação dos projetos que pode gerir, e o cancelamento de uma execução. A vista detalhada de uma execução
+com os seus tempos e o seu registo encontra-se no grupo [Monitorização](./monitoring); na interface web:
+[Tarefas de indexação](../../user-guide/indexing-jobs).
+
+Como ler esta página e os exemplos de `curl`: [Referência da API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumo | Acesso |
+|---|---|---|
+| [`GET /api/v1/manage/runs`](#get-manage-runs) | Execuções de indexação recentes dos projetos que o autor do pedido pode gerir. | Sessão |
+| [`POST /api/v1/manage/runs/{runId}/cancel`](#post-manage-runs-runid-cancel) | Cancelar uma execução de indexação em fila ou em curso. | Sessão |
+| [`POST /api/v1/manage/runs/{runId}/pause`](#post-manage-runs-runid-pause) | Pausar uma execução de indexação em curso ou em fila. | Sessão |
+| [`POST /api/v1/manage/runs/{runId}/resume`](#post-manage-runs-runid-resume) | Retomar uma execução de indexação em pausa (continua onde parou). | Sessão |
+| [`GET /api/v1/manage/runs/diagnostics`](#get-manage-runs-diagnostics) | Diagnósticos de indexação (por ficheiro e fase) dos projetos que o autor do pedido pode gerir, filtráveis por projeto, execução e gravidade. | Sessão |
+| [`GET /api/v1/indexing/watch`](#get-indexing-watch) | Se o Git está disponível no servidor, e o estado de monitorização dos projetos legíveis com as pastas que não estão a ser monitorizadas neste momento. | Leitura |
+
+## `GET /api/v1/manage/runs` {#get-manage-runs}
+
+Execuções de indexação recentes dos projetos que o autor do pedido pode gerir.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: array de [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/runs"
+```
+
+## `POST /api/v1/manage/runs/{runId}/cancel` {#post-manage-runs-runid-cancel}
+
+Cancelar uma execução de indexação em fila ou em curso.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `202` | Aceite | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/cancel"
+```
+
+## `POST /api/v1/manage/runs/{runId}/pause` {#post-manage-runs-runid-pause}
+
+Pausar uma execução de indexação em curso ou em fila.
+
+A execução deixa de distribuir trabalho, escreve o que está em curso (documentos, vetores) e mantém os seus pontos de retoma; o estado passa a «Em pausa». Retomar continua a mesma execução sem refazer trabalho concluído. Um novo pedido de indexação do projeto (UI, API, CLI) também a retoma; o agendador, a vigilância de ficheiros e o arranque deixam-na em pausa.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `202` | Aceite | Sem corpo |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/pause"
+```
+
+## `POST /api/v1/manage/runs/{runId}/resume` {#post-manage-runs-runid-resume}
+
+Retomar uma execução de indexação em pausa (continua onde parou).
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `runId` | caminho | cadeia de caracteres (uuid) | sim |  | ID da execução de indexação. |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `202` | Aceite | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/resume"
+```
+
+## `GET /api/v1/manage/runs/diagnostics` {#get-manage-runs-diagnostics}
+
+Diagnósticos de indexação (por ficheiro e fase) dos projetos que o autor do pedido pode gerir, filtráveis por projeto, execução e gravidade.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `runId` | consulta | cadeia de caracteres (uuid) | não |  | ID da execução de indexação. |
+| `severity` | consulta | cadeia de caracteres | não |  | Gravidade mínima dos diagnósticos a devolver.<br/>Valores comuns:<br/>- `info`: Todos os diagnósticos.<br/>- `warning`: Avisos e erros.<br/>- `error`: Apenas erros. |
+| `offset` | consulta | inteiro (int32) | não | `0` | Número de itens a ignorar (paginação).<br/>Intervalo: de 0 até ao limite do servidor. |
+| `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`DiagnosticsResponse`](#schema-diagnosticsresponse) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/runs/diagnostics"
+```
+
+## `GET /api/v1/indexing/watch` {#get-indexing-watch}
+
+Se o Git está disponível no servidor, e o estado de monitorização dos projetos legíveis com as pastas que não estão a ser monitorizadas neste momento.
+
+| | |
+|---|---|
+| Acesso | Leitura: qualquer cliente autenticado. Só são visíveis os projetos que o cliente pode ler; qualquer outro projeto devolve `404`. |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`) |
+| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`IndexingWatchStatus`](#schema-indexingwatchstatus) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/indexing/watch"
+```
+
+## Esquemas {#schemas}
+
+Os objetos JSON dos pedidos e das respostas desta página. Os nomes das propriedades usam `camelCase`; as propriedades cujo valor é `null` são omitidas das respostas.
+
+### `DiagnosticSummary` {#schema-diagnosticsummary}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | inteiro (int64) | sim |  |
+| `runId` | cadeia de caracteres (uuid) | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `path` | cadeia de caracteres, anulável | sim |  |
+| `stage` | cadeia de caracteres | sim |  |
+| `component` | cadeia de caracteres, anulável | sim |  |
+| `severity` | cadeia de caracteres | sim |  |
+| `message` | cadeia de caracteres | sim |  |
+| `line` | inteiro (int32), anulável | sim |  |
+| `attempts` | inteiro (int32) | sim |  |
+| `createdAt` | cadeia de caracteres (date-time) | sim |  |
+
+### `DiagnosticsResponse` {#schema-diagnosticsresponse}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `total` | inteiro (int32) | sim |  |
+| `items` | array de [`DiagnosticSummary`](#schema-diagnosticsummary) | sim |  |
+
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `label` | cadeia de caracteres | sim |  |
+| `kind` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `done` | inteiro (int64) | sim |  |
+| `perSecond` | número (double), anulável | sim |  |
+| `utilization` | número (double), anulável | sim |  |
+| `sessions` | inteiro (int32) | sim |  |
+| `note` | cadeia de caracteres, anulável | não |  |
+| `share` | número (double) | não |  |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres (uuid) | sim |  |
+| `projectId` | cadeia de caracteres | sim |  |
+| `status` | cadeia de caracteres | sim |  |
+| `trigger` | cadeia de caracteres | sim |  |
+| `fullRebuild` | booleano | não |  |
+| `queuedAt` | cadeia de caracteres (date-time) | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `finishedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `durationSeconds` | número (double), anulável | não |  |
+| `filesDiscovered` | inteiro (int32) | não |  |
+| `filesAdded` | inteiro (int32) | não |  |
+| `filesChanged` | inteiro (int32) | não |  |
+| `filesUnchanged` | inteiro (int32) | não |  |
+| `filesDeleted` | inteiro (int32) | não |  |
+| `filesRenamed` | inteiro (int32) | não |  |
+| `filesFailed` | inteiro (int32) | não |  |
+| `filesSkipped` | inteiro (int32) | não |  |
+| `chunksEmbedded` | inteiro (int32) | não |  |
+| `embeddingsPending` | inteiro (int32) | não |  |
+| `entitiesExtracted` | inteiro (int32) | não |  |
+| `relationsExtracted` | inteiro (int32) | não |  |
+| `summary` | cadeia de caracteres, anulável | não |  |
+| `error` | cadeia de caracteres, anulável | não |  |
+| `requestedBy` | cadeia de caracteres, anulável | não |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), anulável | não |  |
+| `phase` | cadeia de caracteres, anulável | não |  |
+| `filesProcessed` | inteiro (int32) | não |  |
+| `embeddingsTotal` | inteiro (int32) | não |  |
+| `progressUpdatedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `stages` | array de [`IndexStageProgress`](#schema-indexstageprogress), anulável | não |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `queueWaitMs` | número (double), anulável | não |  |
+| `scanMs` | inteiro (int64) | não |  |
+| `readMs` | inteiro (int64) | não |  |
+| `parseMs` | inteiro (int64) | não |  |
+| `storeMs` | inteiro (int64) | não |  |
+| `corpusMs` | inteiro (int64) | não |  |
+| `linkMs` | inteiro (int64) | não |  |
+| `embedMs` | inteiro (int64) | não |  |
+| `bytesRead` | inteiro (int64) | não |  |
+| `cpuTimeMs` | inteiro (int64) | não |  |
+| `cpuPercent` | número (double), anulável | não |  |
+| `peakWorkingSetBytes` | inteiro (int64) | não |  |
+| `filesPerSecond` | número (double), anulável | não |  |
+| `embeddingsPerSecond` | número (double), anulável | não |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `stage` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `done` | inteiro (int64) | sim |  |
+| `total` | inteiro (int64), anulável | sim |  |
+| `perSecond` | número (double), anulável | sim |  |
+| `etaSeconds` | número (double), anulável | sim |  |
+| `queueDepth` | inteiro (int32) | não | Predefinição: `0`. |
+| `unit` | cadeia de caracteres | não | Predefinição: `items`. |
+| `workers` | array de [`IndexWorkerProgress`](#schema-indexworkerprogress) | não |  |
+| `devices` | array de [`IndexDeviceProgress`](#schema-indexdeviceprogress) | não |  |
+| `note` | cadeia de caracteres, anulável | não |  |
+| `queuedItems` | inteiro (int64) | não |  |
+| `queueDevice` | cadeia de caracteres, anulável | não |  |
+| `elapsedSeconds` | número (double), anulável | não |  |
+| `step` | cadeia de caracteres, anulável | não |  |
+| `current` | cadeia de caracteres, anulável | não |  |
+| `startedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `finishedAt` | cadeia de caracteres (date-time), anulável | não |  |
+| `estimatedTotal` | inteiro (int64), anulável | não |  |
+| `computedAhead` | inteiro (int64) | não |  |
+| `parallelism` | inteiro (int32) | não |  |
+| `expectedTotal` | inteiro (int64), anulável | não |  |
+| `workerCount` | inteiro (int32) | não |  |
+| `busyWorkers` | inteiro (int32) | não |  |
+| `percent` | número (double), anulável | não |  |
+| `estimating` | booleano | não |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `id` | cadeia de caracteres | sim |  |
+| `label` | cadeia de caracteres | sim |  |
+| `state` | cadeia de caracteres | sim |  |
+| `done` | inteiro (int64) | sim |  |
+| `perSecond` | número (double), anulável | sim |  |
+| `current` | cadeia de caracteres, anulável | não |  |
+| `device` | cadeia de caracteres, anulável | não |  |
+
+### `IndexingWatchStatus` {#schema-indexingwatchstatus}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `gitAvailable` | booleano | sim |  |
+| `projects` | array de [`ProjectWatchState`](#schema-projectwatchstate) | sim |  |
+
+### `ProjectWatchState` {#schema-projectwatchstate}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `mode` | cadeia de caracteres | sim |  |
+| `watched` | booleano | sim |  |
+| `problems` | array de [`WatchProblem`](#schema-watchproblem) | sim |  |
+
+### `WatchProblem` {#schema-watchproblem}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `projectId` | cadeia de caracteres | sim |  |
+| `folder` | cadeia de caracteres | sim |  |
+| `message` | cadeia de caracteres | sim |  |
+| `at` | cadeia de caracteres (date-time) | sim |  |
+
+{/* END GENERATED API REFERENCE */}

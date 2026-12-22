@@ -49,7 +49,8 @@ public static class ClientSyncEndpoints
             {
                 using var slot = gate.Enter();
                 await using var body = await ReadBodyAsync(http.Request, MaxManifestRequestBytes, await ManifestCapAsync(policies, http.RequestAborted), http.RequestAborted);
-                return Results.Ok(await sync.PutManifestAsync(Caller(http), sessionId, ClientManifestFormat.ReadManifest(body, long.MaxValue), http.RequestAborted));
+                return Results.Ok(await sync.PutManifestAsync(Caller(http), sessionId, ClientManifestFormat.ReadManifest(body, long.MaxValue), http.RequestAborted,
+                    GitBases(http)));
             })
             .WithMetadata(new RequestSizeLimitAttribute(MaxManifestRequestBytes));
         agent.MapPut(ClientAgentProtocol.Routes.SessionChanges, async (HttpContext http, ClientSyncService sync, ClientAgentPolicyService policies,
@@ -57,7 +58,8 @@ public static class ClientSyncEndpoints
             {
                 using var slot = gate.Enter();
                 await using var body = await ReadBodyAsync(http.Request, MaxManifestRequestBytes, await ManifestCapAsync(policies, http.RequestAborted), http.RequestAborted);
-                return Results.Ok(await sync.PutChangesAsync(Caller(http), sessionId, ClientManifestFormat.ReadChanges(body, long.MaxValue), http.RequestAborted));
+                return Results.Ok(await sync.PutChangesAsync(Caller(http), sessionId, ClientManifestFormat.ReadChanges(body, long.MaxValue), http.RequestAborted,
+                    GitBases(http)));
             })
             .WithMetadata(new RequestSizeLimitAttribute(MaxManifestRequestBytes));
         agent.MapGet(ClientAgentProtocol.Routes.SessionMissing, async (HttpContext http, ClientSyncService sync, Guid sessionId, string? page) =>
@@ -121,6 +123,10 @@ public static class ClientSyncEndpoints
             Results.Ok(await sync.StatusAsync(Caller(http), sourceId, http.RequestAborted)));
         return app;
     }
+
+    /// <summary>The commits a git-aware agent names (<see cref="ClientAgentProtocol.GitBaseParameter"/>); the service checks them.</summary>
+    private static string[] GitBases(HttpContext http) =>
+        [.. http.Request.Query[ClientAgentProtocol.GitBaseParameter].OfType<string>().Take(ClientAgentProtocol.MaxGitBases)];
 
     /// <summary>The device and its owner from the device principal.</summary>
     public static ClientSyncCaller Caller(HttpContext http)

@@ -21,6 +21,7 @@ using ContextIndex.Modules.Projects;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using static ContextIndex.Cli.Framework.Api;
 
 namespace ContextIndex.Cli.Commands;
@@ -136,28 +137,38 @@ public static class CoreCommands
             };
             db.IndexRuns.Add(run);
             await db.SaveChangesAsync();
-            await IndexRunAudit.WriteAsync(runScope.ServiceProvider, IndexRunAudit.Queued(run, merged: false));
-            c.Line($"Indexing {projectId}...");
             using var cts = new CancellationTokenSource();
             ConsoleCancelEventHandler cancel = (_, e) => { e.Cancel = true; cts.Cancel(); };
             Console.CancelKeyPress += cancel;
             try
             {
+                await IndexRunAudit.WriteAsync(runScope.ServiceProvider, IndexRunAudit.Queued(run, merged: false));
+                c.Line($"Indexing {projectId}...");
                 await runScope.ServiceProvider.GetRequiredService<IndexingPipeline>().ExecuteAsync(run, cts.Token);
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException) when (cts.IsCancellationRequested)
             {
                 run.Status = IndexRunStatus.Cancelled;
+            }
+            catch (Exception ex)
+            {
+                run.Status = IndexRunStatus.Failed;
+                run.Error ??= ex.Message;
             }
             finally
             {
                 Console.CancelKeyPress -= cancel;
             }
             run.FinishedAt = DateTimeOffset.UtcNow;
-            await db.SaveChangesAsync(CancellationToken.None);
-            var finished = IndexRunAudit.Finished(run);
-            finished.Actor = "";
-            await IndexRunAudit.WriteAsync(runScope.ServiceProvider, finished);
+            if (await IndexRunFinalState.SaveAsync(services.GetRequiredService<IServiceScopeFactory>(), db, run,
+                    services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(CoreCommands))))
+            {
+                var finished = IndexRunAudit.Finished(run);
+                finished.Actor = "";
+                using var auditScope = services.CreateScope();
+                await IndexRunAudit.WriteAsync(auditScope.ServiceProvider, finished);
+            }
+            else exit = 1;
             c.Line($"{projectId}: {run.Status} — {run.Summary ?? run.Error}");
             if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors)) exit = 1;
         }

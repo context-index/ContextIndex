@@ -17,6 +17,8 @@ namespace ContextIndex.Web.Components.Pages.Account;
 public partial class ClientAgentPage
 {
     private ClientAgentAccountView? view;
+    private ClientAgentOwnUsage? usage;
+    private int usageDays = ClientAgentUsageReportService.DefaultDays;
     private IReadOnlyList<string> groups = [];
     [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
 
@@ -115,7 +117,7 @@ public partial class ClientAgentPage
     /// <summary>The archive of the browser's operating system (the usual architecture), or null when the browser does not say.</summary>
     private ClientAgentDownloads.Archive? Primary => browserOs is null ? null : Archives.FirstOrDefault(a => a.Os == browserOs);
 
-    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "user-guide/client-agent", CircuitCulture.UiCulture);
+    private string? DocsUrl => DocumentationLinks.ForPage(Options.Documentation.BaseUrl, "user-guide/client-agent", CircuitCulture.UiCulture, Options.Documentation.ResolveVersion());
 
     private IReadOnlyList<AgentDeviceInfo> VisibleDevices => view is null ? [] : showRevoked ? view.Devices : view.Devices.Where(d => d.RevokedAt is null).ToList();
 
@@ -134,6 +136,8 @@ public partial class ClientAgentPage
         groups = user is null ? [] : user.FindAll("groups").Concat(user.FindAll("group")).Select(c => c.Value).Distinct(StringComparer.Ordinal).ToList();
         if (Prerendering) return;
         await LoadAsync();
+        // Once per visit (and on a new period): reading it is counted.
+        await LoadUsageAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -160,6 +164,18 @@ public partial class ClientAgentPage
             catch (JSException) { }
             catch (JSDisconnectedException) { }
         }
+    }
+
+    private Task UsagePeriodAsync(int days)
+    {
+        usageDays = days;
+        return LoadUsageAsync();
+    }
+
+    private async Task LoadUsageAsync()
+    {
+        var days = usageDays;
+        await TryAsync(async () => usage = await QueryAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().OwnUsageAsync(scope, days, ct)));
     }
 
     private async Task LoadAsync()

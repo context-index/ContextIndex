@@ -2,6 +2,9 @@
   "docs.screenshot.pending": {
     "message": "Se está preparando una captura de pantalla actualizada."
   },
+  "docs.screenshot.failed": {
+    "message": "No se ha podido cargar la captura de pantalla."
+  },
   "home.section.start.title": {
     "message": "Primeros pasos"
   },
@@ -484,6 +487,14 @@
   "ci.site.language": {
     "message": "Idioma",
     "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.version": {
+    "message": "Versión de la documentación",
+    "description": "Label of the version menu below the top bar (the documentation exists once per release)"
+  },
+  "ci.site.versionLatest": {
+    "message": "última",
+    "description": "Version menu: marks the most recent release"
   },
   "ci.site.theme": {
     "message": "Tema",

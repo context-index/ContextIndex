@@ -176,10 +176,67 @@ public sealed partial class FirstRunDatabaseSetup(
     }
 }
 
-/// <summary>Web host: imports the connection chosen in the first-run setup once the management database is ready.</summary>
+/// <summary>
+/// The bundled PostgreSQL server of an installation made with the Docker start files (<c>ContextIndex:Storage:BundledPostgres</c>):
+/// at the first start it becomes the saved PostgreSQL connection and the default for new projects. Never changes anything once the
+/// default was saved, and leaves a connection an administrator entered alone.
+/// </summary>
+public static class BundledPostgresRegistration
+{
+    public const string Actor = "start-file";
+
+    public static async Task RegisterAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var bundled = services.GetRequiredService<ContextIndexOptions>().Storage.BundledPostgres;
+        if (!bundled.Enabled || services.GetRequiredService<EffectiveDatabase>().Provider != DatabaseProvider.PostgreSql) return;
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(BundledPostgresRegistration));
+        try
+        {
+            await using var scope = services.CreateAsyncScope();
+            var settings = scope.ServiceProvider.GetRequiredService<ProjectStorageSettings>();
+            if (await settings.HasSavedDefaultsAsync(cancellationToken)) return;
+            var db = scope.ServiceProvider.GetRequiredService<ContextIndexDbContext>();
+            var profile = await db.DatabaseConnectors.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.ConnectorType == ConnectorTypes.PostgreSql, cancellationToken);
+            if (profile is null)
+            {
+                var runtime = !string.IsNullOrEmpty(bundled.RuntimePassword);
+                await scope.ServiceProvider.GetRequiredService<DatabaseConnectorService>().CreateAsync(
+                    AccessScope.LocalAdministrator(Actor) with { DisplayName = Actor }, ConnectorTypes.PostgreSql, new DatabaseConnectorRequest
+                    {
+                        Name = "PostgreSQL", Host = bundled.Host, Port = bundled.Port, Username = bundled.Username, Password = bundled.Password,
+                        RuntimeUsername = runtime ? bundled.RuntimeUsername : null, RuntimePassword = bundled.RuntimePassword,
+                        // The server of the Compose network has no TLS and publishes no port.
+                        SslMode = ConnectorSslModes.Disable, CertificateValidation = ConnectorCertificateValidation.None,
+                    }, cancellationToken);
+            }
+            else if (profile.CreatedBy != Actor) return;
+            await settings.SaveDefaultsAsync(new ProjectStorageDefaults { DefaultProvider = ProjectStorageProviders.PostgreSql }, Actor, cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<IAuditLog>().WriteAsync(new AuditEvent
+            {
+                Actor = Actor, Action = "storage.defaults-updated", Target = ProjectStorageProviders.PostgreSql,
+                Details = AuditChanges.Change("DefaultProvider", ProjectStorageProviders.Sqlite, ProjectStorageProviders.PostgreSql),
+            }, cancellationToken);
+            logger.LogInformation("New projects use the PostgreSQL server {Server}", $"{bundled.Host}:{bundled.Port}");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "The bundled PostgreSQL server could not be made the default for new projects; the next start tries again");
+        }
+    }
+}
+
+/// <summary>
+/// Web host, once the management database is ready: imports the connection chosen in the first-run setup and registers the bundled
+/// PostgreSQL server of a start-file installation.
+/// </summary>
 public sealed class FirstRunConnectorImport(IServiceProvider services) : IHostedService
 {
-    public Task StartAsync(CancellationToken cancellationToken) => FirstRunDatabaseSetup.ImportPendingConnectorAsync(services, cancellationToken);
+    public async Task StartAsync(CancellationToken cancellationToken)
+    {
+        await FirstRunDatabaseSetup.ImportPendingConnectorAsync(services, cancellationToken);
+        await BundledPostgresRegistration.RegisterAsync(services, cancellationToken);
+    }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

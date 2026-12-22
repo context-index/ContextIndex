@@ -288,7 +288,7 @@ public sealed partial class HuggingFaceClient(IHttpClientFactory httpClientFacto
     /// <summary>Parameters derived from the real size of a main GGUF file (the largest single-file quantization with known bits per weight).</summary>
     public static long? ParametersFromFiles(IEnumerable<HfModelFile> files) =>
         files.Where(f => f.SizeBytes > 0 && FileProblem(f.Path) is null && BitsPerWeight(f.Quantization) is not null).OrderByDescending(f => f.SizeBytes)
-            .Select(f => (long?)(f.SizeBytes * 8 / BitsPerWeight(f.Quantization)!.Value)).FirstOrDefault();
+            .Select(f => (long?)(f.SizeBytes * 8.0 / BitsPerWeight(f.Quantization)!.Value)).FirstOrDefault();
 
     /// <summary>Two parameter counts agree within a factor of two.</summary>
     private static bool Plausible(long? value, long reference) => value is { } v && v > 0 && reference > 0 && v <= reference * 2 && v * 2 >= reference;

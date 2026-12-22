@@ -1,0 +1,687 @@
+---
+title: Configurazione al primo avvio
+description: Il token di configurazione, il database, le statistiche d'uso, i modelli predefiniti e il primo amministratore, un passaggio alla volta, poi i codici di recupero e il passaggio facoltativo per l'e-mail. Ogni campo, ogni controllo e ogni messaggio della configurazione al primo avvio.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Al primo avvio, ContextIndex non ha utenti. Finché non viene creato il primo amministratore, ogni pagina dell'interfaccia web apre
+la **pagina di configurazione** (`/account/setup`). Il primo avvio prevede tre passaggi:
+
+1. La **pagina di configurazione** (<span class="ci-ui" data-key="SetupTitle">Benvenuto in ContextIndex</span>), una parte alla volta: il **token di
+   configurazione** monouso dalla console o dal log del server, il **database** che memorizza utenti, impostazioni e progetti, la scelta sulle **statistiche
+   d'uso**, i **modelli** predefiniti e l'**account amministratore**.
+2. I **codici di recupero** dell'amministratore (<span class="ci-ui" data-key="SetupStepCodes">Primo avvio · passaggio 2 di 3</span>).
+3. Facoltativamente, l'**e-mail (SMTP)** con un messaggio di prova (<span class="ci-ui" data-key="SetupStepEmail">Primo avvio · passaggio 3 di 3 (facoltativo)</span>).
+
+Per la maggior parte delle installazioni bastano il token e una password: SQLite è l'impostazione predefinita e non richiede dati.
+
+<Screenshot
+  name="setup/page"
+  alt="La pagina di configurazione al primo avvio: l'indicatore dei passaggi, la parte Token di configurazione con il suo campo e Continua"
+  marks={[
+    {n: 1, region: 'steps'},
+    {n: 2, region: 'token'},
+    {n: 3, region: 'continue'},
+  ]}
+/>
+
+1. L'indicatore dei passaggi (<span class="ci-ui" data-key="SetupSteps">Passaggi della configurazione</span>): la parte corrente con il suo nome, le altre con
+   il loro numero. Le parti completate mostrano un segno di spunta e si riaprono con un clic; le parti successive si aprono una volta accettato il token.
+2. La parte corrente: una frase di guida e i suoi campi.
+3. <span class="ci-ui" data-key="Continue">Continua</span> salva la parte e apre quella successiva.
+
+:::info[Quando appare la pagina di configurazione]
+
+- Solo finché non esiste alcun utente. Non appena viene creato l'amministratore, `/account/setup` ti porta alla pagina di accesso.
+- Fino ad allora, ogni pagina dell'interfaccia reindirizza qui. L'API HTTP (`/api`), l'endpoint MCP (`/mcp`), `/health` e i file
+  statici non vengono reindirizzati, quindi i controlli di integrità continuano a funzionare durante la configurazione.
+- L'intestazione della pagina riporta <span class="ci-ui" data-key="SetupTitle">Benvenuto in ContextIndex</span>.
+
+:::
+
+## Come funziona la pagina di configurazione {#how-the-setup-page-works}
+
+- **Una parte alla volta.** Ogni parte ha una frase di guida; le spiegazioni più lunghe si trovano in
+  <span class="ci-ui" data-key="SetupMoreHelp">Ulteriore aiuto</span>, chiuso finché non lo apri, con un link a questa pagina.
+- **Nulla di ciò che hai inserito va perso.** La pagina invia ogni parte senza ricaricarsi. Il server conserva i valori di questo browser
+  per la configurazione: dopo un test di connessione non riuscito, un modulo rifiutato o un ricaricamento della pagina, i campi mostrano ciò che hai inserito.
+- **Le password non vengono mai rinviate.** La password di PostgreSQL viene conservata sul server, crittografata con le chiavi dell'installazione, solo
+  mentre la configurazione è in corso, così puoi verificare e poi usare il server senza digitarla di nuovo: il campo resta vuoto e indica
+  <span class="ci-ui" data-key="SetupPasswordKept">Per questa configurazione è conservata una password (cifrata, mai rinviata): lascia il campo vuoto per usarla.</span>
+  La password dell'amministratore non viene mai conservata: dopo un modulo rifiutato la inserisci di nuovo.
+- **Gli errori compaiono dove guardi.** Un modulo rifiutato mostra in cima alla parte un elenco dei problemi
+  (<span class="ci-ui" data-key="ValidationProblemsOne">1 problema da risolvere</span>), e ogni campo mostra il proprio messaggio.
+  L'elenco riceve il focus (gli screen reader lo leggono); ogni voce porta al relativo campo. Il risultato di un test di connessione compare subito
+  sotto il pulsante di test.
+- **La versione è mostrata.** Ogni pagina della configurazione mostra in basso la versione di ContextIndex.
+
+## Prima di iniziare {#before-you-start}
+
+| Domanda | Risposta |
+|---|---|
+| Quale database? | **SQLite** per un solo computer: nulla da installare, nulla da inserire. **PostgreSQL con pgvector** per un server condiviso da un team o per molti progetti di grandi dimensioni. Vedi [il confronto](#sqlite-or-postgresql) più avanti. |
+| Serve il token di configurazione? | Sì, sempre, anche da un browser sullo stesso computer. Si trova nella console o nel log del server: vedi [Il token di configurazione](#the-setup-token). |
+| ContextIndex è in esecuzione in Docker, e anche PostgreSQL? | L'host del database **non** è `localhost`: vedi [Quale host? Docker e localhost](#which-host-docker-and-localhost). |
+| Quale password? | Almeno 12 caratteri, di cui almeno 4 diversi. |
+| Serve l'e-mail? | No. Con un server SMTP, ContextIndex invia notifiche e gli utenti possono reimpostare tramite e-mail una password dimenticata; senza, i [codici di recupero](#step-2--recovery-codes) continuano a funzionare. Puoi configurarla in seguito. |
+
+### SQLite o PostgreSQL? {#sqlite-or-postgresql}
+
+| | SQLite (predefinito) | PostgreSQL con pgvector |
+|---|---|---|
+| Installazione | Integrata: un file nella [directory dei dati](../administration/data-directory) | Un server PostgreSQL (13 o successivo) con l'estensione pgvector |
+| Dati da inserire durante la configurazione | Nessuno | Server, porta, un ruolo con CREATEDB, password, nome del database, modalità TLS |
+| Adatto a | Un solo computer, uso personale, valutazione | Server condivisi da un team, molti progetti o progetti molto grandi, backup centralizzati |
+| Dati del progetto | Un database SQLite per progetto nella directory dei dati | Ogni progetto può avere un proprio database PostgreSQL |
+
+:::warning[Scegli ora]
+
+Questa scelta non prevede una migrazione. Se cambi il database di gestione in seguito (Amministrazione → Database), ContextIndex si avvia
+con un database **vuoto** nella nuova destinazione: utenti, impostazioni e progetti non vengono copiati. Indicizza di nuovo i progetti dopo il cambio.
+
+:::
+
+## Passaggio 1 · La pagina di configurazione {#step-1--the-setup-page}
+
+### 1. Token di configurazione {#setup-token-step}
+
+<span class="ci-ui" data-key="SetupTokenStepIntro">Inserisci il token di configurazione monouso che ContextIndex ha mostrato nella console o nel log.</span>
+
+<Screenshot
+  name="setup/token"
+  alt="La parte Token di configurazione: la validità, il campo del token, Continua e Ulteriore aiuto con i punti in cui trovare il token e Richiedi un nuovo token"
+  marks={[
+    {n: 1, region: 'validity'},
+    {n: 2, region: 'field'},
+    {n: 3, region: 'help'},
+    {n: 4, region: 'request'},
+  ]}
+/>
+
+1. <span class="ci-ui">Il token attuale è valido fino alle ….</span> (nel fuso orario del tuo browser). Altrimenti
+   <span class="ci-ui" data-key="SetupTokenExpiredNotice">Il token di configurazione è scaduto. Richiederne uno nuovo: compare nella console e nel log.</span> oppure
+   <span class="ci-ui" data-key="SetupTokenMissingNotice">Nessun token di configurazione attivo. Richiederne uno: compare nella console e nel log.</span>
+2. <span class="ci-ui" data-key="SetupToken">Token di configurazione</span>: formato `XXXXX-XXXXX-XXXXX-XXXXX`. <span class="ci-ui" data-key="Continue">Continua</span>
+   lo verifica. Questo browser ne conserva una prova crittografata per il resto della configurazione: il campo può quindi rimanere vuoto
+   (<span class="ci-ui" data-key="SetupTokenAccepted">Il token di configurazione è stato accettato in questo browser: è possibile lasciare vuoto questo campo.</span>).
+3. <span class="ci-ui" data-key="SetupMoreHelp">Ulteriore aiuto</span>: <span class="ci-ui" data-key="SetupTokenWhere">Ogni prima configurazione richiede il token di configurazione monouso. Non viene mai mostrato in questa pagina. Si trova:</span>
+   nella finestra della console o nel terminale da cui hai avviato ContextIndex, nel log del servizio (`journalctl -u contextindex`,
+   <span class="ci-ui" data-key="SetupTokenEventViewer">Visualizzatore eventi di Windows → Applicazione → ContextIndex</span>, `docker logs <container>`) oppure un nuovo token
+   generato sul server con `contextindex setup-token --new`. La sezione si apre da sola quando il token è scaduto o non ce n'è nessuno attivo.
+4. <span class="ci-ui" data-key="SetupTokenRequest">Richiedi un nuovo token</span>: <span class="ci-ui" data-key="SetupTokenIssued">È stato generato un nuovo token di configurazione. Controllare la console o il log del server; il token precedente non funziona più.</span>
+   Al massimo una volta al minuto.
+
+Un token errato viene rifiutato in cima alla parte e accanto al campo:
+
+<Screenshot
+  name="setup/token-error"
+  alt="Un token di configurazione errato: l'elenco dei problemi in alto e il messaggio sotto il campo"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. L'elenco dei problemi: <span class="ci-msg" data-key="SetupTokenInvalid">Il token di configurazione non è valido.</span> Riceve il focus.
+2. Lo stesso messaggio sotto il campo. Copia il token più recente dalla console o dal log, oppure richiedine uno nuovo.
+
+Per saperne di più sul token, su dove leggerlo e su come viene protetto: [Il token di configurazione](#the-setup-token).
+
+### 2. Database {#step-1--database}
+
+#### SQLite (predefinito) {#sqlite-the-default}
+
+<Screenshot
+  name="setup/database-sqlite"
+  alt="La parte Database con SQLite: il database in uso, Continua e Usa invece PostgreSQL"
+  marks={[
+    {n: 1, region: 'current'},
+    {n: 2, region: 'continue'},
+    {n: 3, region: 'use-postgres'},
+  ]}
+/>
+
+1. <span class="ci-ui">Utenti, impostazioni e progetti sono archiviati in SQLite (file locale).</span> Il database in uso.
+2. <span class="ci-ui" data-key="Continue">Continua</span>: mantiene SQLite e apre [le statistiche d'uso](#usage-statistics-step).
+3. <span class="ci-ui" data-key="SetupUsePostgres">Usa invece PostgreSQL</span> apre il modulo PostgreSQL. Viene mostrato solo se questa build include il
+   provider PostgreSQL.
+
+<span class="ci-ui" data-key="SetupMoreHelp">Ulteriore aiuto</span> ripete il consiglio: <span class="ci-ui" data-key="SetupDatabaseNote">SQLite è l'impostazione predefinita e consigliata per un singolo computer; non richiede dati. Scegli ora: cambiare in seguito il database di gestione riparte da un database vuoto.</span>
+
+:::note[Usa SQLite (predefinito)]
+
+Se PostgreSQL era stato selezionato in precedenza e l'host è stato riavviato prima della creazione dell'amministratore, la parte mostra il database attuale
+(PostgreSQL) e anche un pulsante <span class="ci-ui" data-key="SetupUseSqlite">Usa SQLite (predefinito)</span>. Salva SQLite come scelta e riavvia
+ContextIndex, come avviene [scegliendo PostgreSQL](#after-choosing-postgresql-the-automatic-restart).
+
+:::
+
+#### PostgreSQL {#postgresql}
+
+<span class="ci-ui" data-key="SetupUsePostgres">Usa invece PostgreSQL</span> mostra il modulo PostgreSQL:
+<span class="ci-ui" data-key="SetupPostgresIntro">Indica un server PostgreSQL con pgvector. Tutti i controlli devono riuscire prima che venga usato.</span>
+
+<Screenshot
+  name="setup/postgres-form"
+  alt="Il modulo PostgreSQL della configurazione: host, porta, utente di provisioning, password, nome del database di gestione, modalità TLS, le note sull'host e i pulsanti"
+  marks={[
+    {n: 1, region: 'host'},
+    {n: 2, region: 'port'},
+    {n: 3, region: 'user'},
+    {n: 4, region: 'password'},
+    {n: 5, region: 'database'},
+    {n: 6, region: 'tls'},
+    {n: 7, region: 'notes'},
+    {n: 8, region: 'test'},
+    {n: 9, region: 'use'},
+    {n: 10, region: 'back'},
+  ]}
+/>
+
+| # | Campo o pulsante | Obbligatorio | Valore predefinito | Regole e messaggi |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="HostOrIp">Nome host o indirizzo IP</span> | sì | – | Fino a 253 caratteri. Non valido o vuoto: <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Inserire un nome host o un indirizzo IP.</span> In un container, non `localhost`: vedi [Quale host?](#which-host-docker-and-localhost) |
+| 2 | <span class="ci-ui" data-key="Port">Porta</span> | sì | 5432 | Da 1 a 65535: <span class="ci-msg" data-key="Svc_ConnectorPortRange">La porta deve essere compresa tra 1 e 65535.</span> |
+| 3 | <span class="ci-ui" data-key="ProvisioningUser">Utente di provisioning</span> | sì | – | Un ruolo PostgreSQL, fino a 63 caratteri. Testo di aiuto: <span class="ci-ui" data-key="ProvisioningUserHint">Richiede CREATEDB; è proprietario dei database di progetto e del relativo schema.</span> Non valido: <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Inserire un nome di ruolo PostgreSQL valido.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Password</span> | sì, la prima volta | – | Fino a 1024 caratteri. Vuota senza una password conservata: <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">È richiesta una password.</span> Troppo lunga: <span class="ci-msg" data-key="Svc_ConnectorPasswordTooLong">La password è troppo lunga.</span> |
+| 5 | <span class="ci-ui" data-key="DbManagementDatabaseName">Nome del database di gestione</span> | sì | `contextindex` | Da 1 a 63 caratteri: lettere, cifre, `_` e `-`. Creato dalle migrazioni se non esiste. Non valido: <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Inserire un nome di database valido.</span> |
+| 6 | <span class="ci-ui" data-key="TlsMode">Modalità SSL/TLS</span> | no | Preferisci | Vedi [Modalità TLS](#tls-modes). |
+| 7 | Le note sull'host | | | Tre note chiuse sugli errori più comuni relativi all'host: vedi [Quale host?](#which-host-docker-and-localhost) |
+| 8 | <span class="ci-ui" data-key="TestConnection">Verifica connessione</span> | | | Esegue [i controlli](#what-test-connection-checks). Non salva nulla e non modifica nulla sul server. |
+| 9 | <span class="ci-ui" data-key="SetupUsePostgresSubmit">Verifica e usa PostgreSQL</span> | | | Esegue di nuovo i controlli. Se tutti i controlli obbligatori riescono, salva PostgreSQL e [riavvia ContextIndex](#after-choosing-postgresql-the-automatic-restart); altrimenti la scelta viene [rifiutata](#test-and-use-postgresql-was-refused). |
+| 10 | <span class="ci-ui" data-key="SetupBackToSqlite">Torna a SQLite</span> | | | Torna alla vista SQLite. Non viene salvato nulla. |
+
+:::tip[La password non viene mai rinviata]
+
+Dopo un test, la pagina mostra di nuovo i tuoi valori. Il campo della password resta vuoto: la password che hai inserito viene conservata sul server,
+crittografata, solo per questa configurazione, e usata quando il campo resta vuoto
+(<span class="ci-ui" data-key="SetupPasswordKept">Per questa configurazione è conservata una password (cifrata, mai rinviata): lascia il campo vuoto per usarla.</span>).
+Il campo vuoto mostra allora <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (memorizzata)</span>.
+Inseriscine una nuova per sostituirla. La conservazione termina quando PostgreSQL viene salvato, quando torni a SQLite, quando la configurazione è completata,
+dopo 30 minuti di inutilizzo o quando ContextIndex si riavvia.
+
+:::
+
+<span class="ci-ui" data-key="SetupMoreHelp">Ulteriore aiuto</span> sotto il modulo spiega il server e il nome del database:
+<span class="ci-ui" data-key="SetupPostgresHint">PostgreSQL con pgvector su un server. L'utente richiede CREATEDB, perché ogni progetto può avere un proprio database. Puoi continuare solo se tutti i controlli riescono; la connessione viene salvata anche in Connessioni ai database.</span>
+
+Un valore errato viene rifiutato prima di eseguire qualsiasi test, in cima al modulo e accanto al campo. Ad esempio: un nome di database che contiene uno
+spazio.
+
+<Screenshot
+  name="setup/postgres-invalid-name"
+  alt="Messaggio di convalida: Inserire un nome di database valido, nell'elenco in alto e sotto il campo"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'field'},
+  ]}
+/>
+
+1. L'elenco dei problemi, con il focus. Ogni voce porta al relativo campo.
+2. <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Inserire un nome di database valido.</span> sotto il campo; gli altri valori restano come li hai inseriti.
+
+##### Modalità TLS {#tls-modes}
+
+| Opzione | Significato |
+|---|---|
+| <span class="ci-ui" data-key="TlsPrefer">Preferisci (TLS se offerto)</span> | Connessione crittografata se il server offre TLS, altrimenti non crittografata. Il certificato del server **non** viene convalidato. |
+| <span class="ci-ui" data-key="TlsRequire">Richiedi</span> | Connessione crittografata, con convalida del certificato e del nome host. La connessione non riesce se il server non ha un certificato valido per questo nome host. |
+| <span class="ci-ui" data-key="TlsDisable">Disattiva (non crittografato)</span> | Nessun TLS. Usala solo per un server sullo stesso computer o su una rete attendibile. |
+
+#### Quale host? Docker e localhost {#which-host-docker-and-localhost}
+
+La causa più comune di un test non riuscito è l'host. Sotto i campi, tre note chiuse lo spiegano:
+
+| Nota | Host da inserire |
+|---|---|
+| <span class="ci-ui" data-key="SetupHostNoteComposeTitle">ContextIndex in Docker, PostgreSQL nello stesso progetto Compose</span> | <span class="ci-ui" data-key="SetupHostNoteCompose">Inserisci come host il nome del servizio del database (ad esempio postgres), non localhost: all'interno di un container, localhost è il container stesso.</span> |
+| <span class="ci-ui" data-key="SetupHostNoteHostTitle">ContextIndex in Docker, PostgreSQL sulla macchina host</span> | <span class="ci-ui" data-key="SetupHostNoteHost">Inserisci host.docker.internal come host. Su Linux avvia anche il container con --add-host=host.docker.internal:host-gateway (in Compose: extra_hosts).</span> |
+| <span class="ci-ui" data-key="SetupHostNoteDirectTitle">ContextIndex installato direttamente sulla macchina</span> | <span class="ci-ui" data-key="SetupHostNoteDirect">Installato con il pacchetto msi, pkg, deb o rpm o dall'archivio: localhost va bene se PostgreSQL è in esecuzione sulla stessa macchina.</span> |
+
+Quando ContextIndex viene eseguito in un container (l'immagine ufficiale imposta `DOTNET_RUNNING_IN_CONTAINER=true`) e l'host è `localhost`,
+`127.0.0.1` o `::1`, la pagina mostra un avviso già durante la digitazione e di nuovo dopo un test, e apre le due note su Docker:
+
+<Screenshot
+  name="setup/postgres-docker-hint"
+  alt="ContextIndex in un container con localhost come host: l'avviso sotto il campo e le due note su Docker aperte"
+  marks={[
+    {n: 1, region: 'hint'},
+    {n: 2, region: 'notes'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SetupDockerLoopback">All'interno di un container, localhost è il container stesso, non il tuo server di database. Inserisci il nome del servizio Compose (ad esempio postgres) o host.docker.internal.</span>
+2. Le note per PostgreSQL nello stesso progetto Compose e sulla macchina host, aperte.
+
+In Compose, `extra_hosts` del servizio ContextIndex:
+
+```yaml
+services:
+  contextindex:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+```
+
+Con `docker run`: `--add-host=host.docker.internal:host-gateway`. Docker Desktop (Windows, macOS) conosce `host.docker.internal`
+anche senza questa opzione. PostgreSQL sulla macchina host deve inoltre essere in ascolto su un indirizzo raggiungibile dal container (`listen_addresses` in
+`postgresql.conf`) e consentire la rete del container in `pg_hba.conf`.
+
+Un test non riuscito mostra il motivo esatto subito sotto i pulsanti, e lo stesso motivo nell'elenco in alto:
+
+<Screenshot
+  name="setup/postgres-test-failed"
+  alt="Un test di connessione non riuscito: l'elenco dei problemi in alto, i valori conservati e il motivo sotto i pulsanti"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'values'},
+    {n: 3, region: 'result'},
+  ]}
+/>
+
+1. L'elenco dei problemi: ogni controllo non riuscito con il relativo messaggio (qui <span class="ci-ui" data-key="CheckConnectivity">Connettività del server</span>).
+2. I tuoi valori restano nei campi; la password viene conservata sul server.
+3. Il risultato: <span class="ci-ui" data-key="ConnectorNotReady">Con queste impostazioni non è ancora possibile effettuare il provisioning di nuovi database di progetto. Controllare le voci seguenti.</span>
+   con i controlli non riusciti. <span class="ci-ui" data-key="SetupShowChecks">Mostra tutti i controlli</span> apre l'elenco completo; si apre da solo quando il
+   server ha risposto e manca un requisito (CREATEDB, pgvector), perché lì si trovano le soluzioni.
+
+#### Cosa controlla Verifica connessione {#what-test-connection-checks}
+
+Il test si connette al database `postgres` del server con l'utente di provisioning (timeout di 15 secondi) ed esegue i controlli seguenti.
+Ogni riga mostra uno stato: <span class="ci-ui" data-key="CheckVerified">Verificato</span>, <span class="ci-ui" data-key="CheckNotPermitted">Non consentito</span>,
+<span class="ci-ui" data-key="AccelerationState_failed">Non riuscito</span> o <span class="ci-ui" data-key="CheckUnknown">Sconosciuto – non verificato</span>.
+
+| Controllo | Cosa verifica | Necessario per continuare |
+|---|---|---|
+| <span class="ci-ui" data-key="CheckConnectivity">Connettività del server</span> | Il server risponde all'host e alla porta indicati. | sì |
+| <span class="ci-ui" data-key="CheckAuthentication">Autenticazione</span> | Nome utente e password vengono accettati: <span class="ci-ui">Accesso effettuato come «…».</span> | sì |
+| <span class="ci-ui" data-key="CheckServerVersion">Versione di PostgreSQL</span> | Versione 13 o successiva. Se precedente: <span class="ci-msg">PostgreSQL … non è supportato; è richiesta la versione 13 o successiva.</span> | sì |
+| <span class="ci-ui" data-key="CheckTls">TLS</span> | Se la connessione è crittografata e come viene convalidato il certificato. | no (un avviso) |
+| <span class="ci-ui" data-key="CheckCreateDatabase">Privilegio di creazione di database</span> | Il ruolo ha CREATEDB o è un superutente. | sì |
+| <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponibile</span> | L'estensione pgvector è installata sul server. | sì |
+| <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector nei nuovi database</span> | I nuovi database di progetto possono attivare pgvector (superutente, estensione attendibile o installata in template1). | sì |
+| <span class="ci-ui" data-key="CheckSchemaPrivileges">Privilegi su schema e migrazioni</span> | Il ruolo può essere proprietario dei database di progetto e migrarne lo schema (dipende da CREATEDB). | dipende da CREATEDB |
+| <span class="ci-ui" data-key="CheckRuntimeRole">Ruolo di runtime</span> | Durante la configurazione è sempre <span class="ci-ui" data-key="CheckUnknown">Sconosciuto – non verificato</span>: qui non viene configurato un ruolo di runtime separato. | non deve fallire |
+| <span class="ci-ui" data-key="CheckProjectDatabases">Database di progetto esistenti</span> | Durante la configurazione è sempre sconosciuto: nessun progetto usa ancora il server. | no |
+| <span class="ci-ui" data-key="CheckProvisioningProbe">Test di provisioning</span> | Non viene eseguito durante la configurazione (creerebbe un database temporaneo). | no |
+
+Sopra l'elenco, un riepilogo indica se il server può essere usato:
+<span class="ci-ui">Pronta per il provisioning di database di progetto (verificata in … ms).</span> oppure <span class="ci-ui" data-key="ConnectorNotReady">Con queste impostazioni non è ancora possibile effettuare il provisioning di nuovi database di progetto. Controllare le voci seguenti.</span>
+
+Esempio: un ruolo senza CREATEDB, su un server senza TLS.
+
+<Screenshot
+  name="setup/checks-no-createdb"
+  alt="Risultati di Verifica connessione per un ruolo senza CREATEDB: Privilegio di creazione di database non consentito"
+/>
+
+I messaggi di questo esempio e come intervenire:
+
+| Controllo | Messaggio | Soluzione |
+|---|---|---|
+| <span class="ci-ui" data-key="CheckTls">TLS</span> | <span class="ci-msg" data-key="Svc_PgTlsMissing">Il server non ha negoziato TLS: la connessione non è crittografata. Attivare ssl sul server o usare la modalità TLS require.</span> | Non blocca la procedura. Per un server remoto, attiva `ssl = on` in `postgresql.conf` con un certificato e scegli <span class="ci-ui" data-key="TlsRequire">Richiedi</span>. Con <span class="ci-ui" data-key="TlsDisable">Disattiva (non crittografato)</span> il controllo riporta <span class="ci-ui" data-key="Svc_PgTlsDisabled">TLS è disattivato per questo profilo: credenziali e dati viaggiano non crittografati.</span> |
+| <span class="ci-ui" data-key="CheckCreateDatabase">Privilegio di creazione di database</span> | <span class="ci-msg">«ctxdocs_user» non può creare database. Concedere il privilegio con: ALTER ROLE "ctxdocs_user" CREATEDB;</span> | Esegui l'istruzione riportata come superutente, poi verifica di nuovo. |
+| <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector nei nuovi database</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector non è un'estensione attendibile su questo server: solo un superutente può attivarla. Installarla in template1 (i nuovi database la ereditano) oppure contrassegnarla come attendibile.</span> | Vedi [pgvector non è disponibile](../troubleshooting/pgvector-not-available#enable-pgvector-for-new-databases-template1). |
+| <span class="ci-ui" data-key="CheckSchemaPrivileges">Privilegi su schema e migrazioni</span> | <span class="ci-msg" data-key="Svc_PgSchemaNoCreateDb">Senza CREATEDB questo ruolo non può essere proprietario dei database di progetto e del relativo schema.</span> | Si risolve insieme a CREATEDB. |
+
+:::tip[Un ruolo per ContextIndex]
+
+Crea un ruolo dedicato con CREATEDB invece di usare il superutente `postgres`. Un superutente funziona (il controllo riporta in quel caso
+<span class="ci-ui">«postgres» è un superutente (un ruolo con il solo CREATEDB è sufficiente e più sicuro).</span>), ma un ruolo con il solo privilegio
+CREATEDB è più sicuro:
+
+```sql
+CREATE ROLE contextindex LOGIN CREATEDB PASSWORD 'choose-a-long-password';
+```
+
+:::
+
+#### Verifica e usa PostgreSQL è stato rifiutato {#test-and-use-postgresql-was-refused}
+
+<span class="ci-ui" data-key="SetupUsePostgresSubmit">Verifica e usa PostgreSQL</span> salva la scelta solo se tutti i controlli obbligatori riescono. Altrimenti non viene
+salvato nulla e la pagina mostra il motivo in cima al modulo e sotto i pulsanti:
+
+<Screenshot
+  name="setup/postgres-refused"
+  alt="Verifica e usa PostgreSQL rifiutato perché il ruolo non ha CREATEDB"
+  marks={[
+    {n: 1, region: 'password-again'},
+    {n: 2, region: 'refused'},
+    {n: 3, region: 'createdb'},
+  ]}
+/>
+
+1. Il campo della password è vuoto: la password che hai inserito viene conservata per il prossimo tentativo (lascia il campo vuoto).
+2. <span class="ci-msg" data-key="SetupPostgresRefused">PostgreSQL non è stato selezionato: prima devono riuscire tutti i controlli qui sotto (correggi le voci non riuscite o non consentite).</span> Se manca CREATEDB, un secondo messaggio spiega perché è necessario: <span class="ci-msg" data-key="ConnectorCreateDbRequired">PostgreSQL non può ancora essere usato per nuovi progetti: ogni progetto può avere un proprio database, quindi l'utente di provisioning richiede CREATEDB. Concedilo (vedi il controllo CREATEDB) e verifica di nuovo.</span>
+3. Il controllo da correggere, con l'istruzione che risolve il problema. Qui l'elenco completo dei controlli si apre da solo, perché il
+   server ha risposto.
+
+Se il problema è **pgvector**, il controllo <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector disponibile</span> mostra
+<span class="ci-msg" data-key="Svc_PgVectorMissing">L'estensione pgvector non è installata sul server. Installare il pacchetto pgvector per questa versione di PostgreSQL.</span> La pagina [pgvector non è disponibile](../troubleshooting/pgvector-not-available) spiega come installarlo su ogni
+piattaforma.
+
+#### Dopo aver scelto PostgreSQL: il riavvio automatico {#after-choosing-postgresql-the-automatic-restart}
+
+Quando tutti i controlli hanno esito positivo, <span class="ci-ui" data-key="SetupUsePostgresSubmit">Verifica e usa PostgreSQL</span>:
+
+1. salva PostgreSQL come database di gestione in `database.json` nella directory dei dati. La stringa di connessione viene crittografata con le
+   chiavi dell'installazione. L'utente di provisioning è il proprietario del database di gestione, perché le migrazioni devono crearne le tabelle;
+2. conserva una copia crittografata della connessione per il riavvio e scrive una voce nel registro di audit (`database.selection-saved`);
+3. **riavvia ContextIndex** all'interno dello stesso processo. La pagina mostra <span class="ci-ui" data-key="SetupRestartingTitle">Riavvio con il nuovo database</span> e
+   <span class="ci-ui" data-key="SetupRestarting">ContextIndex si riavvia e crea il database di gestione. Questa pagina prosegue con il passaggio successivo appena è pronto.</span> Verifica lo stato ogni secondo e prosegue automaticamente;
+4. dopo il riavvio, le migrazioni creano il database di gestione (con il nome indicato nel campo 5) e le sue tabelle, e la connessione viene salvata
+   in **Amministrazione → Connessioni ai database**, così puoi creare i database dei progetti senza inserire nuovamente i dati del server.
+
+La configurazione prosegue quindi con [le statistiche d'uso](#usage-statistics-step); la parte Database mostra ora PostgreSQL come database in uso.
+
+:::note[Se la pagina non prosegue]
+
+Il riavvio richiede in genere pochi secondi. Se la pagina resta in attesa, seleziona <span class="ci-ui" data-key="Continue">Continua</span> sotto il messaggio.
+Se il log del server indica che non è stato possibile salvare la connessione in Connessioni ai database (`First-run setup: the PostgreSQL
+connection could not be saved under Database connections; enter it there`), il database di gestione funziona; aggiungi la connessione
+in Amministrazione → Connessioni ai database dopo la configurazione.
+
+:::
+
+#### Quando il database è definito nella configurazione {#when-the-database-is-set-by-configuration}
+
+Se `ContextIndex:Database:Provider` (variabile d'ambiente `ContextIndex__Database__Provider`) o una stringa di connessione
+(`ContextIndex__Database__ConnectionString`) è impostata in `appsettings.json` o nell'ambiente, la scelta dipende dalla configurazione. La
+parte è quindi di sola lettura:
+
+<Screenshot
+  name="setup/central-database"
+  alt="La parte Database quando il database è definito nella configurazione"
+  marks={[
+    {n: 1, region: 'configured'},
+    {n: 2, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-msg">Il database è impostato dalla configurazione (appsettings o variabili d'ambiente): SQLite (file locale).</span>
+2. <span class="ci-ui" data-key="Continue">Continua</span> apre le statistiche d'uso.
+
+Per usare un altro database, modifica la configurazione e riavvia ContextIndex. È la configurazione abituale per Docker Compose e per
+le distribuzioni gestite, in cui il database fa parte della distribuzione.
+
+### 3. Statistiche d'uso {#usage-statistics-step}
+
+<span class="ci-ui" data-key="SetupUsageIntro">Scegli se questa installazione condivide statistiche d'uso anonime.</span>
+
+<Screenshot
+  name="setup/usage"
+  alt="La parte Statistiche d'uso: le due opzioni, Ulteriore aiuto e Continua"
+  marks={[
+    {n: 1, region: 'choice'},
+    {n: 2, region: 'help'},
+    {n: 3, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UsageStatsSetupOption">Condividi statistiche d'uso anonime</span> e
+   <span class="ci-ui" data-key="UsageStatsFeatureUsage">Includi l'uso delle funzionalità</span>, entrambe preselezionate
+   (<span class="ci-ui">Consigliato. Puoi modificarlo in qualsiasi momento in Amministrazione → Statistiche d'uso.</span> e
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Consigliato. Conta quali pagine e funzionalità vengono usate; nessun clic e nessun contenuto. Vale solo se le statistiche d'uso sono condivise.</span>).
+2. <span class="ci-ui" data-key="SetupMoreHelp">Ulteriore aiuto</span>: cosa viene inviato e cosa non viene mai inviato, e
+   <span class="ci-ui" data-key="UsageStatsPreviewLink">Anteprima del prossimo rapporto</span>, che apre in una nuova scheda il rapporto effettivo che verrebbe inviato
+   (<span class="ci-ui" data-key="UsageStatsPreviewTitle">Prossimo rapporto (anteprima)</span>, `/account/setup/usage-statistics`).
+3. <span class="ci-ui" data-key="Continue">Continua</span>: la scelta viene conservata per la configurazione e applicata quando viene creato l'amministratore.
+
+Puoi modificare entrambe in seguito in Amministrazione → Statistiche d'uso ([Statistiche d'uso anonime](../administration/usage-statistics)).
+L'anteprima è il JSON reale del prossimo rapporto di questa installazione, prima che venga inviato qualsiasi dato:
+
+<Screenshot
+  name="setup/usage-statistics-preview"
+  pending
+  alt="Prossimo rapporto (anteprima) durante la configurazione iniziale: la spiegazione e il JSON reale che il prossimo invio trasmetterebbe"
+  marks={[
+    {n: 1, region: 'report'},
+    {n: 2, region: 'back'},
+  ]}
+/>
+
+1. Il rapporto: <span class="ci-ui" data-key="UsageStatsPreviewHint">Questo è il JSON reale che il prossimo invio trasmette. L'ora in corso
+   viene aggiunta quando è terminata.</span>
+2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Torna alla configurazione</span>. L'anteprima esiste solo finché la configurazione
+   è richiesta; in seguito la mostra Amministrazione → Statistiche d'uso.
+
+### 4. Modelli {#models-step}
+
+<span class="ci-ui" data-key="SetupModelsIntro">Scegli i modelli locali che ContextIndex usa per impostazione predefinita: uno per la ricerca (embedding) e uno per la chat. Quelli consigliati per questo server sono già selezionati.</span>
+
+<Screenshot
+  name="setup/models"
+  pending
+  alt="La parte dei modelli: l'hardware di questo server, il modello di embedding e il modello di chat con quelli consigliati selezionati, la casella delle licenze e Continua"
+  marks={[
+    {n: 1, region: 'hardware'},
+    {n: 2, region: 'embedding'},
+    {n: 3, region: 'chat'},
+    {n: 4, region: 'accept'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. L'hardware rilevato da ContextIndex: memoria, thread del processore e, quando può usarla, la scheda grafica.
+2. <span class="ci-ui" data-key="EmbeddingModel">Modello di embedding</span>: usato per la ricerca. Ogni voce mostra la dimensione del download (o che il modello è installato), la licenza e a cosa è adatto il modello; quella preselezionata riporta <span class="ci-ui" data-key="AiRecommended">Consigliato</span> e il motivo.
+3. <span class="ci-ui" data-key="SetupModelsChat">Modello di chat</span>: il modello predefinito della chat. I modelli che non entrano in tre quarti della memoria sono esclusi. Quando la configurazione disattiva la chat (`ContextIndex:Chat:Allowed=false`), si sceglie solo il modello di embedding.
+4. <span class="ci-ui" data-key="SetupModelsAccept">Accetto le licenze dei modelli scelti</span> è obbligatorio. <span class="ci-ui" data-key="SetupModelsLicenses">Licenze dei modelli</span> rimanda a ogni licenza.
+5. <span class="ci-ui" data-key="Continue">Continua</span>: la scelta viene conservata e applicata alla creazione dell'amministratore.
+
+La preselezione dipende dal server:
+
+| Questo server | Modello di embedding | Modello di chat |
+|---|---|---|
+| Hardware sconosciuto, meno di 7 GB di memoria o meno di 4 thread del processore | multilingual-e5-small (int8, circa 130 MB) | Qwen2.5 0.5B Instruct (circa 0.5 GB) |
+| Una scheda grafica dedicata | multilingual-e5-small (fp16, circa 240 MB) | Qwen3 8B con almeno 7,5 GB di memoria video e 15 GB di memoria, altrimenti come nelle righe seguenti |
+| Senza scheda grafica, almeno 30 GB di memoria e 16 thread del processore | Snowflake Arctic Embed L v2.0 (circa 560 MB) | Qwen3 4B (circa 2.3 GB) |
+| Almeno 15 GB di memoria e 8 thread del processore | multilingual-e5-small (int8, circa 130 MB) | Qwen3 4B (circa 2.3 GB) |
+| Ogni altro server | multilingual-e5-small (int8, circa 130 MB) | Qwen3 1.7B (circa 1.7 GB) |
+
+Quando il disco non ha abbastanza spazio libero per i modelli consigliati, sono preselezionati i due più piccoli. Un modello con condizioni di licenza proprie (EmbeddingGemma) non è mai preselezionato.
+
+Non viene scaricato nulla prima che esista l'amministratore. Poi i modelli scelti diventano quelli predefiniti e i download proseguono **in background**: la configurazione continua subito. Seguili, e ripeti quello fallito, in <span class="ci-ui" data-key="Administration">Amministrazione</span> → <span class="ci-ui" data-key="NavModels">Modelli ed embedding</span> e <span class="ci-ui" data-key="NavAiModels">Modelli IA locali</span>; un download concluso o fallito genera anche una notifica. **Senza accesso a internet** la configurazione termina comunque; scarica i modelli più tardi da quelle pagine. Il comando `contextindex setup-admin` non sceglie modelli.
+
+### 5. Amministratore {#step-1--administrator}
+
+<span class="ci-ui" data-key="SetupIntro">Creare il primo account amministratore. La password deve contenere almeno 12 caratteri.</span>
+
+<Screenshot
+  name="setup/administrator"
+  alt="La parte Amministratore: nome utente, nome visualizzato, password, conferma e Crea amministratore"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'display-name'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'create'},
+  ]}
+/>
+
+| # | Campo o pulsante | Obbligatorio | Valore predefinito | Regole |
+|---|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="UserName">Nome utente</span> | sì | `admin` | Fino a 64 caratteri: lettere, cifre e `- . _ @ +`. Usato per accedere. |
+| 2 | <span class="ci-ui" data-key="DisplayName">Nome visualizzato</span> | no | `Administrator` | Fino a 120 caratteri. Mostrato nell'interfaccia e nel registro di audit. Se vuoto, viene usato il nome utente. |
+| 3 | <span class="ci-ui" data-key="Password">Password</span> | sì | – | <span class="ci-ui" data-key="PasswordRules">Almeno 12 caratteri, di cui almeno 4 diversi.</span> Fino a 256 caratteri. |
+| 4 | <span class="ci-ui" data-key="ConfirmPassword">Conferma password</span> | sì | – | La stessa password, inserita di nuovo. |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">Crea amministratore</span> | | | Crea l'account con il ruolo Amministratore, la scelta sulle statistiche d'uso e i modelli scelti, ti fa accedere e apre [i codici di recupero](#step-2--recovery-codes). |
+
+Un modulo rifiutato conserva il nome utente e il nome visualizzato; entrambi i campi della password sono vuoti
+(<span class="ci-ui" data-key="SetupPasswordAgain">Inserisci di nuovo la password: non viene mai rinviata al browser.</span>):
+
+<Screenshot
+  name="setup/administrator-error"
+  alt="La parte Amministratore dopo un modulo rifiutato: l'elenco dei problemi in alto e il messaggio sotto Conferma password"
+  marks={[
+    {n: 1, region: 'summary'},
+    {n: 2, region: 'confirm'},
+  ]}
+/>
+
+1. L'elenco dei problemi, con il focus: qui <span class="ci-msg" data-key="PasswordMismatch">Le password non coincidono.</span>
+2. Lo stesso messaggio sotto il campo.
+
+<span class="ci-ui" data-key="SetupMoreHelp">Ulteriore aiuto</span> indica i prossimi passi: <span class="ci-ui" data-key="SetupNextSteps">Prossimi passi: salvare i codici di recupero dell'account, configurare facoltativamente l'e-mail, quindi aggiungere un progetto con le sue cartelle di codice e documentazione e collegare il proprio agente di programmazione.</span>
+
+:::tip[Usa un gestore di password]
+
+Dodici caratteri sono il minimo. Una passphrase generata è più facile da digitare e più difficile da indovinare. Conserva i codici di recupero del passaggio successivo
+nello stesso gestore di password (in una voce separata): ti permettono di accedere di nuovo se dimentichi la password.
+
+:::
+
+## Passaggio 2 · Codici di recupero {#step-2--recovery-codes}
+
+Subito dopo <span class="ci-ui" data-key="CreateAdministrator">Crea amministratore</span> si apre la pagina <span class="ci-ui" data-key="RecoveryCodesTitle">Codici di recupero</span>
+(<span class="ci-ui" data-key="SetupStepCodes">Primo avvio · passaggio 2 di 3</span>): <span class="ci-ui" data-key="RecoveryCodesIntroSetup">L'account amministratore è pronto. Salvare i suoi 10 codici di recupero prima di continuare: vengono mostrati solo ora.</span>
+
+<Screenshot
+  name="setup/recovery-codes"
+  alt="Passaggio 2 della configurazione al primo avvio: i dieci codici di recupero dell'amministratore con Copia, Scarica e Stampa, la conferma e Continua"
+  marks={[
+    {n: 1, region: 'codes'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'confirm'},
+    {n: 4, region: 'continue'},
+  ]}
+/>
+
+1. I dieci codici (`xxxxx-xxxxx`), ciascuno utilizzabile una sola volta.
+2. <span class="ci-ui" data-key="Copy">Copia</span>, <span class="ci-ui" data-key="RecoveryCodesDownload">Scarica (.txt)</span> e <span class="ci-ui" data-key="RecoveryCodesPrint">Stampa</span>.
+3. <span class="ci-ui" data-key="RecoveryCodesSavedCheck">Ho salvato i miei codici di recupero</span>.
+4. <span class="ci-ui" data-key="Continue">Continua</span>: apre il passaggio dell'e-mail.
+
+<span class="ci-ui" data-key="RecoveryCodesExplanation">Se si dimentica la password, la si può reimpostare solo con uno di questi codici (ognuno vale una volta), tramite un amministratore o sul server con il comando 'contextindex reset-password'. Un link via e-mail esiste solo se l'e-mail (SMTP) è configurata.</span>
+
+Finché non confermi, ContextIndex mostra solo questa pagina (e <span class="ci-ui" data-key="SignOut">Esci</span>). Ricaricando la pagina viene mostrata una nuova serie di codici; la
+serie precedente non salvata smette di funzionare. Per saperne di più sui codici: [Accesso e sicurezza dell'account](../user-guide/signing-in#recovery-codes).
+
+## Passaggio 3 · E-mail (facoltativa) {#step-3--e-mail-optional}
+
+<span class="ci-ui" data-key="SetupEmailTitle">E-mail (facoltativa)</span> (`/account/setup/email`, <span class="ci-ui" data-key="SetupStepEmail">Primo avvio · passaggio 3 di 3 (facoltativo)</span>):
+<span class="ci-ui" data-key="SetupEmailIntro">Con un server SMTP ContextIndex invia notifiche via e-mail e gli utenti possono reimpostare una password dimenticata con un link («Password dimenticata?» nella pagina di accesso). Senza di esso i codici di recupero funzionano comunque.</span>
+
+<Screenshot
+  name="setup/email"
+  alt="Passaggio 3 della configurazione al primo avvio: server SMTP, porta, sicurezza della connessione, nome utente, password, mittente, il proprio indirizzo e-mail, Salva e invia un messaggio di prova, Salta per ora"
+  marks={[
+    {n: 1, region: 'server'},
+    {n: 2, region: 'credentials'},
+    {n: 3, region: 'sender'},
+    {n: 4, region: 'test-to'},
+    {n: 5, region: 'test'},
+    {n: 6, region: 'skip'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="NtfSmtpHost">Server SMTP</span>, <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> e <span class="ci-ui" data-key="NtfSmtpSecurity">Sicurezza della connessione</span>
+   (<span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (obbligatorio)</span>, <span class="ci-ui" data-key="NtfSmtpTls">TLS (implicito, SMTPS)</span> o <span class="ci-ui" data-key="NtfSmtpNone">Nessuna (non crittografata)</span>; <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: di solito porta 587. TLS (implicito): di solito porta 465.</span>).
+2. <span class="ci-ui" data-key="NtfSmtpUser">Nome utente</span> e <span class="ci-ui" data-key="NtfSmtpPassword">Password</span> del server di posta (facoltativi; <span class="ci-ui" data-key="SetupEmailPasswordHint">Non viene più mostrata. Lasciare vuoto per mantenere una password salvata.</span>).
+3. <span class="ci-ui" data-key="NtfSmtpFrom">Indirizzo del mittente</span> (obbligatorio) e <span class="ci-ui" data-key="NtfSmtpFromName">Nome del mittente</span>.
+4. <span class="ci-ui" data-key="SetupEmailYourAddress">Il proprio indirizzo e-mail</span>: <span class="ci-ui" data-key="SetupEmailYourAddressHint">Riceve il messaggio di prova e viene salvato nel proprio account (notifiche, reimpostazione della password).</span>
+5. <span class="ci-ui" data-key="SetupEmailTest">Salva e invia un messaggio di prova</span>: salva le impostazioni nel canale e-mail di
+   [Notifiche](../administration/notifications#e-mail-smtp) (e lo attiva), memorizza il tuo indirizzo nel tuo account se non ne ha già uno e
+   invia un messaggio di prova.
+6. <span class="ci-ui" data-key="SetupEmailSkip">Salta per ora</span>: apre la Panoramica senza configurare l'e-mail.
+
+| Risultato | Significato |
+|---|---|
+| <span class="ci-ui">Il messaggio di prova è stato inviato a …. L'e-mail funziona: notifiche e «Password dimenticata?» sono disponibili.</span> | Quindi <span class="ci-ui" data-key="SetupEmailContinue">Prosegui in ContextIndex</span>. |
+| <span class="ci-msg">Impossibile inviare il messaggio di prova: …</span> | Le impostazioni vengono salvate, ma l'e-mail non viene usata per reimpostare le password finché una prova non ha esito positivo. Correggile e riprova, oppure salta il passaggio; i messaggi di errore sono spiegati in [Notifiche](../administration/notifications#e-mail-smtp). |
+| Un messaggio di convalida (ad esempio <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Inserire un indirizzo e-mail valido.</span>) | Correggi il campo. |
+
+<span class="ci-ui" data-key="SetupEmailLater">È possibile configurare l'e-mail in qualsiasi momento più tardi:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">Amministrazione → Notifiche → Canali → E-mail</span>. Il salto del passaggio viene registrato nel registro di audit (`setup.email-skipped`).
+
+## Il token di configurazione {#the-setup-token}
+
+Il token di configurazione protegge una nuova installazione: senza di esso, chiunque (o qualsiasi programma) raggiunga per primo la pagina potrebbe creare
+l'amministratore. **È necessario per ogni configurazione**, in modalità locale e centralizzata, anche da un browser sulla stessa macchina. Non viene mai mostrato su una pagina
+web; la pagina di configurazione indica solo dove trovarlo.
+
+La pagina di configurazione lo richiede una sola volta, nella [sua prima parte](#setup-token-step). Dopo che è stato accettato, questo browser ne conserva una prova
+crittografata (un cookie HttpOnly per le pagine di configurazione, verificato a ogni richiesta rispetto al token attuale) e le altre parti non lo richiedono
+più. L'accettazione viene registrata nel registro di audit (`setup.token-accepted`), così come un token rifiutato (`setup.token-rejected`); il token
+stesso non viene mai registrato.
+
+**Dove trovarlo.** All'avvio, ContextIndex stampa un riquadro nella console:
+
+```text
++-----------------------------------------------------------------------+
+| ContextIndex first-run setup                                          |
+|                                                                       |
+| Setup token:  K7M2Q-XR4TD-9HPWN-C3VJE                                 |
+| Valid for:    30 minutes (until 2026-11-24 14:30:00 UTC+01:00)        |
+|                                                                       |
+| Enter the token on the setup page. A new token: 'Request a new token' |
+| on the setup page, or run: contextindex setup-token --new             |
++-----------------------------------------------------------------------+
+```
+
+e lo scrive nel log come avviso: `ContextIndex has no users yet. First-run setup token: K7M2Q-XR4TD-9HPWN-C3VJE (valid until …).
+Open /account/setup and enter the token. A new token: 'contextindex setup-token --new'.`
+
+| ContextIndex viene eseguito | Dove leggere il token |
+|---|---|
+| In un terminale (l'archivio di rilascio, `dotnet run`) | Nel riquadro in quel terminale. |
+| Come servizio systemd | `journalctl -u contextindex` |
+| Come servizio Windows | Visualizzatore eventi → *Registri di Windows → Applicazione*, origine `ContextIndex` |
+| In Docker | `docker logs <container>` o `docker compose logs contextindex` |
+
+**Validità.** 30 minuti (`ContextIndex:Setup:TokenLifetime`, da 1 minuto a 24 ore). Il token contiene 20 caratteri suddivisi in quattro gruppi. Se il
+token è scaduto: <span class="ci-msg" data-key="SetupTokenExpired">Il token di configurazione è scaduto. Richiederne uno nuovo e inserirlo.</span> Richiedine uno nuovo nella pagina oppure
+sul server:
+
+```bash
+contextindex setup-token            # is a token valid?
+contextindex setup-token --new      # a new token (the previous one stops working); run it as the account that runs the server
+```
+
+Come viene protetto il token e come creare l'amministratore senza un browser: [Recupero della password → Il token di
+configurazione](../administration/password-recovery#the-setup-token).
+
+## Messaggi e soluzioni {#messages-and-solutions}
+
+| Messaggio o sintomo | Causa | Soluzione |
+|---|---|---|
+| <span class="ci-msg" data-key="SetupTokenInvalid">Il token di configurazione non è valido.</span> | Il token manca, è stato digitato in modo errato oppure è un token precedente (nel frattempo ne è stato richiesto uno nuovo). | Copia il token più recente dalla console o dal log, oppure seleziona <span class="ci-ui" data-key="SetupTokenRequest">Richiedi un nuovo token</span>. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Il token di configurazione è scaduto. Richiederne uno nuovo e inserirlo.</span> | Sono trascorsi più di 30 minuti dalla generazione del token. | Seleziona <span class="ci-ui" data-key="SetupTokenRequest">Richiedi un nuovo token</span>, oppure esegui `contextindex setup-token --new` sul server. |
+| <span class="ci-ui" data-key="SetupTokenWait">Un token è stato generato meno di un minuto fa. Attendere un momento prima di richiederne un altro.</span> | <span class="ci-ui" data-key="SetupTokenRequest">Richiedi un nuovo token</span> è stato usato nell'ultimo minuto. | Usa il token appena generato, oppure attendi un minuto. |
+| <span class="ci-msg" data-key="PasswordMismatch">Le password non coincidono.</span> | La password e la conferma sono diverse. | Inseriscile entrambe di nuovo. |
+| <span class="ci-msg" data-key="UserNameInvalid">Inserire un nome utente (max. 64 caratteri).</span> | Il nome utente è vuoto o supera i 64 caratteri. | Inserisci un nome utente più breve. |
+| <span class="ci-msg">Passwords must be at least 12 characters.</span> | La password è troppo breve. | Usa almeno 12 caratteri. |
+| <span class="ci-msg">Passwords must use at least 4 different characters.</span> | Ad esempio `aaaaaaaaaaaa`. | Usa almeno quattro caratteri diversi. |
+| <span class="ci-msg">Username '…' is invalid, can only contain letters or digits.</span> | Il nome utente contiene uno spazio o un altro carattere non consentito. | Usa solo lettere, cifre e `- . _ @ +`. |
+| <span class="ci-msg" data-key="UnexpectedError">Si è verificato un errore imprevisto.</span> | Un errore che la pagina non è in grado di spiegare (i dettagli sono nel log del server). | Controlla il log del server; ricarica la pagina e riprova. |
+| Una pagina di errore dopo molti tentativi (HTTP 429 Troppe richieste) | I moduli di configurazione condividono il limite di accesso: 10 tentativi ogni 5 minuti per indirizzo client. | Attendi fino a 5 minuti. Gli amministratori possono modificare il limite con `ContextIndex:RateLimiting:AuthPermitLimit` e `AuthWindow`. |
+| Si apre la pagina di accesso anziché quella di configurazione | Esiste già un amministratore (forse creato in un'altra scheda del browser o tramite la CLI). | Accedi. Se nessuno conosce la password, usa `contextindex reset-password <user>` sul server. |
+| <span class="ci-ui" data-key="SetupDockerLoopback">All'interno di un container, localhost è il container stesso, non il tuo server di database. Inserisci il nome del servizio Compose (ad esempio postgres) o host.docker.internal.</span> | ContextIndex viene eseguito in Docker e l'host è `localhost`, `127.0.0.1` o `::1`. | Inserisci il nome del servizio Compose (`postgres`) o `host.docker.internal`: [Quale host?](#which-host-docker-and-localhost) |
+| <span class="ci-msg">La connessione a localhost:5432 è stata rifiutata: nessun server PostgreSQL è in ascolto su questa porta.</span> | Nulla è in ascolto su quell'host e quella porta, spesso perché all'interno di un container `localhost` è il container stesso. | Controlla host e porta: [Quale host?](#which-host-docker-and-localhost) |
+| Le verifiche di PostgreSQL non riescono | Consulta il messaggio della verifica. | [Cosa controlla Verifica connessione](#what-test-connection-checks), [pgvector non è disponibile](../troubleshooting/pgvector-not-available), [Le verifiche della connessione PostgreSQL non riescono](../troubleshooting/postgresql-connection). |
+| <span class="ci-msg" data-key="Svc_ManagementDatabaseLocked">Il database di gestione è impostato dalla configurazione (appsettings o variabili d'ambiente) e non può essere modificato qui.</span> | Il database è impostato dalla configurazione. | [Modifica la configurazione](#when-the-database-is-set-by-configuration) e riavvia. |
+
+## Casi d'uso {#use-cases}
+
+- **Il tuo portatile o la tua workstation.** Copia il token dal terminale, mantieni SQLite, inserisci una password, salva i codici di recupero, salta
+  la configurazione dell'e-mail. Puoi collegare subito gli agenti di programmazione.
+- **Un server per il team.** Esegui in modalità centralizzata con accesso tramite HTTPS, scegli PostgreSQL con un ruolo dedicato che disponga di CREATEDB, tieni a portata di mano il token di configurazione
+  dal log del server e configura l'e-mail nel passaggio 3, così gli utenti potranno reimpostare le password dimenticate.
+- **Docker Compose con PostgreSQL.** L'overlay `compose.release.postgres.yaml` definisce il database nella configurazione: la parte Database
+  è di sola lettura. Senza l'overlay, inserisci come host il nome del servizio, `postgres`, mai `localhost`
+  ([Docker](../installation/docker#troubleshooting)).
+- **Installazione automatizzata.** Crea l'amministratore senza browser usando la CLI sul server:
+  `CONTEXTINDEX_ADMIN_PASSWORD=… contextindex setup-admin admin --display-name "Administrator"`. Il comando mostra una sola volta i codici di recupero
+  dell'amministratore. Il comando rifiuta l'esecuzione se esiste già un amministratore.
+
+## Pagine correlate {#related-pages}
+
+- [La directory dei dati](../administration/data-directory): dove vengono archiviati `database.json`, i file SQLite e le chiavi.
+- [PostgreSQL con pgvector](../installation/postgresql): preparazione del server.
+- [Modalità locale e centralizzata](../administration/deployment-modes).
+- [Recupero della password](../administration/password-recovery): il token di configurazione, i codici di recupero e tutti i modi per accedere di nuovo a un account.
+- [Notifiche](../administration/notifications#e-mail-smtp): le impostazioni e-mail del passaggio 3.
+- [Database](../administration/database) e [Connessioni ai database](../administration/database-connections): modifica del database
+  dopo la configurazione iniziale.

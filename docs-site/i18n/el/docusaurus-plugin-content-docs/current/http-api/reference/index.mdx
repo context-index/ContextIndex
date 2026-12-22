@@ -96,11 +96,11 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Βάσεις δεδομένων έργων](./reference/project-databases) | 15 | Συνεδρία, Διαχειριστής |
 | [Κλειδιά API](./reference/api-keys) | 3 | Συνεδρία |
 | [Αναφορές](./reference/reports) | 3 | Συνεδρία |
-| [Συνομιλία](./reference/chat) | 23 | Συνεδρία |
+| [Συνομιλία](./reference/chat) | 26 | Συνεδρία |
 | [Παρακολούθηση](./reference/monitoring) | 12 | Συνεδρία |
 | [Οι ειδοποιήσεις μου](./reference/my-notifications) | 10 | Συνεδρία |
 | [Λογαριασμός](./reference/account) | 3 | Ανάγνωση, Συνεδρία |
-| [Διαχείριση](./reference/administration) | 173 | Διαχειριστής |
+| [Διαχείριση](./reference/administration) | 174 | Διαχειριστής |
 | [Χρήστες και πρόσβαση](./reference/users-and-access) | 11 | Διαχειριστής |
 | [Μέθοδοι σύνδεσης](./reference/sign-in-methods) | 5 | Διαχειριστής |
 | [Διαχείριση συνομιλιών](./reference/chat-administration) | 28 | Διαχειριστής |
@@ -108,12 +108,12 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Διαχείριση ειδοποιήσεων](./reference/notification-administration) | 14 | Διαχειριστής |
 | [Σύνδεσμοι βάσεων δεδομένων](./reference/database-connectors) | 7 | Διαχειριστής |
 | [Βάση δεδομένων διαχείρισης](./reference/management-database) | 3 | Διαχειριστής |
-| [Πράκτορας πελάτη](./reference/client-agent) | 26 | Συνεδρία, Διαχειριστής |
+| [Πράκτορας πελάτη](./reference/client-agent) | 28 | Συνεδρία, Διαχειριστής |
 | [Αρχεία καταγραφής](./reference/logs) | 9 | Διαχειριστής |
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-425 τελικά σημεία σε 24 ομάδες.
+431 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -193,6 +193,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`PATCH /api/v1/chat/conversations/{id}`](./reference/chat#patch-chat-conversations-id) | Μετονομασία μιας συνομιλίας ή αλλαγή του μοντέλου, του εύρους, των λειτουργιών απάντησης (projectSearch, webSearch) ή των επιλογών παραγωγής της (τα πεδία null δεν αλλάζουν· ένα κενό μοντέλο επιλέγει την προεπιλογή· το επιλεγμένο μοντέλο προεπιλέγεται για την επόμενη συνομιλία του καλούντος). | Συνομιλία | Συνεδρία |
 | [`DELETE /api/v1/chat/conversations/{id}`](./reference/chat#delete-chat-conversations-id) | Διαγραφή μιας συνομιλίας με όλα τα μηνύματά της. | Συνομιλία | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/messages`](./reference/chat#post-chat-conversations-id-messages) | Υποβολή ερώτησης (ή regenerate=true: αντικατάσταση της τελευταίας απάντησης)· η απάντηση μεταδίδεται ως server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Συνομιλία | Συνεδρία |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](./reference/chat#get-chat-conversations-id-attachments) | Τα συνημμένα μιας συνομιλίας, από το παλαιότερο: σε αναμονή για την επόμενη ερώτηση (messageId null) ή απεσταλμένα με κάποια. Ποτέ το περιεχόμενό τους. | Συνομιλία | Συνεδρία |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](./reference/chat#post-chat-conversations-id-attachments) | Επισύναψη εικόνας ή αρχείου (multipart/form-data, ένα αρχείο) στην επόμενη ερώτηση· ο τύπος κρίνεται από το περιεχόμενο. Απαιτεί ενεργή πρόσθετη λειτουργία του σημείου επέκτασης chat-attachments. | Συνομιλία | Συνεδρία |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](./reference/chat#delete-chat-conversations-id-attachments-attachmentid) | Αφαίρεση συνημμένου που δεν έχει σταλεί ακόμη (τα απεσταλμένα διαγράφονται μαζί με τη συνομιλία τους). | Συνομιλία | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/stop`](./reference/chat#post-chat-conversations-id-stop) | Διακοπή της απάντησης που παράγεται (η μερική απάντηση αποθηκεύεται με status stopped). | Συνομιλία | Συνεδρία |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](./reference/chat#post-chat-conversations-id-viewed) | Σήμανση της συνομιλίας ως αναγνωσμένης: η τελευταία απάντησή της δεν θεωρείται πλέον αδιάβαστη (η λίστα συνομιλιών και το σήμα της συνομιλίας ενημερώνονται ανάλογα). | Συνομιλία | Συνεδρία |
 | [`GET /api/v1/chat/conversations/{id}/memory`](./reference/chat#get-chat-conversations-id-memory) | Οι σημειώσεις μνήμης της συνομιλίας (Markdown) και αν δίνονται στο μοντέλο. | Συνομιλία | Συνεδρία |
@@ -271,6 +274,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/admin/permissions`](./reference/administration#get-admin-permissions) | Παραχωρήσεις δικαιωμάτων έργου (χρήστες, ρόλοι, ομάδες). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/source-policy`](./reference/administration#get-admin-source-policy) | Ισχύουσα πολιτική φακέλων πηγών (επιτρεπόμενοι ριζικοί φάκελοι, απαγορευμένος κατάλογος δεδομένων, απομακρυσμένοι hosts) και οι καταχωρισμένοι φάκελοι που την παραβιάζουν, με τη διαμόρφωση που τους διορθώνει. | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/source-policy/check`](./reference/administration#get-admin-source-policy-check) | Έλεγχος μιας διαδρομής φακέλου (ή μιας απομακρυσμένης URL με gitMode=RemoteMirror) έναντι της πολιτικής πηγών χωρίς να αποθηκευτεί τίποτα. | Διαχείριση | Διαχειριστής |
+| [`GET /api/v1/admin/source-policy/folders`](./reference/administration#get-admin-source-policy-folders) | Παραθέτει τους φακέλους που μπορεί να επιλέξει ένας διαχειριστής ως φακέλους πηγών, ένα επίπεδο τη φορά (μόνο ονόματα φακέλων, ποτέ αρχεία). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/audit`](./reference/administration#get-admin-audit) | Αρχείο ελέγχου (τα νεότερα πρώτα), με φίλτρα κατά εκτελούντα, ενέργεια, περιοχή, κανάλι, στόχο και χρόνο. | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/audit/export`](./reference/administration#get-admin-audit-export) | Εξαγωγή του αρχείου ελέγχου ως CSV (προεπιλογή) ή JSON με τα φίλτρα του GET /admin/audit (τα νεότερα πρώτα, έως 100.000 εγγραφές· καταγράφεται στον έλεγχο). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/models/huggingface/search`](./reference/administration#get-admin-models-huggingface-search) | Αναζήτηση στο Hugging Face για μοντέλα ενσωματώσεων με εξαγωγή ONNX (feature-extraction και sentence-similarity· δύο εξερχόμενα αιτήματα HTTPS): φίλτρα για γλώσσα, πολύγλωσσα, ελαστική άδεια, εκτιμώμενο μέγεθος και ακρίβεια· ταξινόμηση κατά λήψεις, likes ή ενημέρωση. | Διαχείριση | Διαχειριστής |
@@ -342,7 +346,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`POST /api/v1/admin/cloud/link`](./reference/administration#post-admin-cloud-link) | Ξεκινά τη σύνδεση αυτής της εγκατάστασης με έναν λογαριασμό ContextIndex Cloud (device flow): επιστρέφει τον κωδικό προς έγκριση στο πρόγραμμα περιήγησης. | Διαχείριση | Διαχειριστής |
 | [`DELETE /api/v1/admin/cloud/link`](./reference/administration#delete-admin-cloud-link) | Αποσυνδέει αυτή την εγκατάσταση από τον λογαριασμό ContextIndex Cloud (ή ακυρώνει μια σύνδεση σε εξέλιξη)· οι εγκατεστημένες άδειες χρήσης διατηρούνται. | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/link/poll`](./reference/administration#post-admin-cloud-link-poll) | Ελέγχει μία φορά αν η σύνδεση εγκρίθηκε (τηρεί το διάστημα του cloud)· αν εγκρίθηκε, το διακριτικό της εγκατάστασης (instance token) αποθηκεύεται κρυπτογραφημένο. | Διαχείριση | Διαχειριστής |
-| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | Ορίζει το e-mail άδειας: τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις (κενό: ο διαχειριστής που ενεργεί). | Διαχείριση | Διαχειριστής |
+| [`PUT /api/v1/admin/cloud/settings`](./reference/administration#put-admin-cloud-settings) | Ορίζει το e-mail άδειας (τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις· κενό: ο διαχειριστής που ενεργεί) και αν ο υπογεγραμμένος κατάλογος ελέγχεται αυτόματα (catalogAutoCheck, ενεργό από προεπιλογή· αν παραλειφθεί: αμετάβλητο). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/store`](./reference/administration#get-admin-cloud-store) | Το κατάστημα cloud: ο επαληθευμένος κατάλογος ακριβώς αυτής της έκδοσης του ContextIndex με ό,τι είναι εγκατεστημένο και αδειοδοτημένο εδώ. | Διαχείριση | Διαχειριστής |
 | [`POST /api/v1/admin/cloud/store/refresh`](./reference/administration#post-admin-cloud-store-refresh) | Ανακτά τον υπογεγραμμένο κατάλογο cloud αυτής της έκδοσης του ContextIndex και τον επαληθεύει με το κλειδί αδειών του cloud (δεν εγκαθίσταται τίποτα). | Διαχείριση | Διαχειριστής |
 | [`GET /api/v1/admin/cloud/terms`](./reference/administration#get-admin-cloud-terms) | Οι τρέχοντες όροι άδειας χρήσης (έκδοση και σύνδεσμος), που εμφανίζονται με την επιβεβαίωση μη εμπορικής χρήσης μιας δωρεάν άδειας Personal. | Διαχείριση | Διαχειριστής |
@@ -504,6 +508,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/account/agent/devices`](./reference/client-agent#get-account-agent-devices) | Οι συσκευές σας του πράκτορα πελάτη: όνομα, πλατφόρμα, έκδοση πράκτορα, τελευταία εμφάνιση, τρόπος εγγραφής (οι ανακληθείσες με includeRevoked=true). | Πράκτορας πελάτη | Συνεδρία |
 | [`PATCH /api/v1/account/agent/devices/{id}`](./reference/client-agent#patch-account-agent-devices-id) | Μετονομασία μιας από τις συσκευές σας του πράκτορα πελάτη (καταγράφεται παλιό → νέο). | Πράκτορας πελάτη | Συνεδρία |
 | [`DELETE /api/v1/account/agent/devices/{id}`](./reference/client-agent#delete-account-agent-devices-id) | Ανάκληση μιας από τις συσκευές σας του πράκτορα πελάτη: το διακριτικό της συσκευής παύει να λειτουργεί από το επόμενο αίτημά της. | Πράκτορας πελάτη | Συνεδρία |
+| [`GET /api/v1/account/agent/usage`](./reference/client-agent#get-account-agent-usage) | Η δική σας χρήση του πράκτορα πελάτη τις τελευταίες ημέρες (προεπιλογή 30, το πολύ όσο η διατήρηση δεδομένων χρήσης): υπολογιστές, φάκελοι, αποθηκευτικός χώρος, συγχρονισμοί, μεταφορτώσεις και χρόνος ευρετηρίασης. | Πράκτορας πελάτη | Συνεδρία |
 | [`GET /api/v1/account/agent/connect/{userCode}`](./reference/client-agent#get-account-agent-connect-usercode) | Το εκκρεμές αίτημα σύνδεσης ενός πράκτορα πελάτη με αυτόν τον κωδικό χρήστη: όνομα συσκευής, πλατφόρμα, έκδοση πράκτορα και διεύθυνση (μόνο συνεδρίες προγράμματος περιήγησης). | Πράκτορας πελάτη | Συνεδρία |
 | [`POST /api/v1/account/agent/connect/{userCode}/approve`](./reference/client-agent#post-account-agent-connect-usercode-approve) | Έγκριση του αιτήματος σύνδεσης ενός πράκτορα πελάτη: ο πράκτορας γίνεται συσκευή σας και λαμβάνει το διακριτικό συσκευής του μία φορά (μόνο συνεδρίες προγράμματος περιήγησης). | Πράκτορας πελάτη | Συνεδρία |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](./reference/client-agent#post-account-agent-connect-usercode-deny) | Απόρριψη του αιτήματος σύνδεσης ενός πράκτορα πελάτη: ο πράκτορας σταματά να περιμένει και δεν λαμβάνει διακριτικό συσκευής (μόνο συνεδρίες προγράμματος περιήγησης). | Πράκτορας πελάτη | Συνεδρία |
@@ -511,6 +516,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/account/agent/downloads/{fileName}`](./reference/client-agent#get-account-agent-downloads-filename) | Λήψη ενός πακέτου του πράκτορα πελάτη (ή του SHA256SUMS.txt) από το είδωλο αυτού του διακομιστή· το πακέτο είναι το αρχείο της έκδοσης, χωρίς καμία αλλαγή. | Πράκτορας πελάτη | Συνεδρία |
 | [`GET /api/v1/admin/client-agents/devices`](./reference/client-agent#get-admin-client-agents-devices) | Οι συσκευές του πράκτορα πελάτη όλων των χρηστών (μόνο μεταδεδομένα: κάτοχος, όνομα, πλατφόρμα, έκδοση πράκτορα, εγγραφή, τελευταία εμφάνιση, ανάκληση). | Πράκτορας πελάτη | Διαχειριστής |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](./reference/client-agent#delete-admin-client-agents-devices-id) | Ανάκληση της συσκευής του πράκτορα πελάτη οποιουδήποτε χρήστη: το διακριτικό της συσκευής παύει να λειτουργεί από το επόμενο αίτημά της. | Πράκτορας πελάτη | Διαχειριστής |
+| [`GET /api/v1/admin/client-agents/usage`](./reference/client-agent#get-admin-client-agents-usage) | Η χρήση του πράκτορα πελάτη ανά χρήστη και ανά ομάδα (ομάδα του παρόχου ταυτότητας) τις τελευταίες ημέρες, με το σύνολο· μόνο αριθμοί, χωρίς ονόματα φακέλων ή περιεχόμενο. | Πράκτορας πελάτη | Διαχειριστής |
 | [`GET /api/v1/admin/client-agents/policy`](./reference/client-agent#get-admin-client-agents-policy) | Η πολιτική του πράκτορα πελάτη: ενεργή ή ανενεργή, ποιοι μπορούν να τον χρησιμοποιούν, όρια χώρου και άλλα όρια, εξαιρέσεις, έλεγχος μυστικών, διάρκεια ισχύος κωδικών και διακριτικών, προσωπική ευρετηρίαση, ενημερώσεις. | Πράκτορας πελάτη | Διαχειριστής |
 | [`PUT /api/v1/admin/client-agents/policy`](./reference/client-agent#put-admin-client-agents-policy) | Αντικαθιστά την πολιτική του πράκτορα πελάτη (με επικύρωση· τα σφάλματα πεδίων ονομάζουν την ιδιότητα που πρέπει να αλλάξει· καταγράφεται παλιό → νέο). | Πράκτορας πελάτη | Διαχειριστής |
 | [`GET /api/v1/admin/client-agents/packages`](./reference/client-agent#get-admin-client-agents-packages) | Τα πακέτα του πράκτορα πελάτη σε αυτόν τον διακομιστή: έκδοση, προέλευση (λήψη ή εισαγωγή), επαληθευμένη υπογραφή του κατόχου, αρχεία με SHA-256, πρόοδος λήψης. | Πράκτορας πελάτη | Διαχειριστής |

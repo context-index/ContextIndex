@@ -94,7 +94,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
         // The new folder's editor (by its heading); it renders after the click's round trip.
         var editor = Page.GetByTestId("folder-editor").Filter(new() { Has = Page.Locator(".ci-folder-name", new() { HasText = "folder2" }) });
         await Expect(editor).ToHaveCountAsync(1);
-        var path = editor.GetByLabel("Absolute path");
+        var path = editor.GetByLabel("Absolute path", new() { Exact = true });
         var field = PathField(editor);
 
         // Outside the allowed roots: which roots are allowed and the exact configuration entry, before saving.
@@ -174,7 +174,7 @@ public sealed class SourcePolicyTests(SourceRootsServerFixture fixture, Playwrig
         await GotoAsync("/projects/maintained?tab=sources");
         var editor = Page.GetByTestId("folder-editor").First;
         await Expect(editor.GetByLabel("Folder name")).ToHaveValueAsync("docs");
-        await Expect(editor.GetByLabel("Absolute path")).ToHaveAttributeAsync("readonly", "");
+        await Expect(editor.GetByLabel("Absolute path", new() { Exact = true })).ToHaveAttributeAsync("readonly", "");
         await Expect(editor.GetByText("Only administrators can change where and what is read")).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("effective-source-roots")).ToHaveCountAsync(0);
         await Expect(Page.GetByText("Accepted by the source policy of this server.")).ToHaveCountAsync(0);

@@ -1,0 +1,174 @@
+---
+title: "الوصول عبر API"
+description: "مفاتيح API شخصية لواجهة HTTP API وعملاء MCP عن بُعد: إنشاؤها وصلاحيتها (قراءة فقط، قراءة وكتابة، الإدارة) وقصر نطاقها على مشاريع وانتهاء صلاحيتها والسر الذي يُعرض مرة واحدة وقائمة المفاتيح وإبطالها."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**الوصول عبر API** هو المكان الذي تنشئ فيه **مفاتيح API** الشخصية. يتيح المفتاح لأداة أو برنامج نصي أو عميل MCP على جهاز آخر استخدام
+ContextIndex باسمك للبحث في المشاريع التي يمكنك قراءتها وقراءة محتواها. المفتاح **للقراءة فقط** افتراضيًا (<span class="ci-ui" data-key="ApiKeyAccessRead">قراءة فقط</span>): لا يمكنه مطلقًا تغيير مشروع
+أو إعداد أو مستخدم، ولا يطّلع مطلقًا على مسارات الخادم. أما المفتاح المُنشأ بصلاحية <span class="ci-ui" data-key="ApiKeyAccessWrite">قراءة وكتابة</span> أو
+<span class="ci-ui" data-key="Administration">الإدارة</span> فيستطيع أيضًا إجراء تغييرات عبر HTTP API، دون أن يتجاوز أبدًا ما يحق لك.
+
+افتح الصفحة من الشريط الجانبي ضمن **المطورون ← الوصول عبر API** (العنوان `/account/api-keys`). تتوفر هذه الصفحة لكل مستخدم مسجّل الدخول، ويرى فيها
+مفاتيحه؛ ويمكن للمسؤولين أيضًا رؤية مفاتيح جميع المستخدمين. يفتح زر <span class="ci-ui" data-key="NavIntegrations">عمليات التكامل وMCP</span> في
+رأس الصفحة [تعليمات إعداد الوكلاء](./integrations).
+
+<Screenshot
+  name="api-access/page"
+  alt="صفحة مفاتيح API: نموذج إنشاء مفتاح وقائمة المفاتيح"
+  marks={[
+    {n: 1, region: 'create'},
+    {n: 2, region: 'list'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>: اسم المفتاح الجديد ومشاريعه وانتهاء صلاحيته. راجع [إنشاء مفتاح](#creating-a-key).
+2. <span class="ci-ui" data-key="ApiKeys">مفاتيح API</span>: مفاتيحك وحالاتها. راجع [قائمة المفاتيح](#the-key-list).
+
+عنوان الصفحة هو <span class="ci-ui" data-key="ApiKeys">مفاتيح API</span>: <span class="ci-ui" data-key="ApiKeysSubtitle">مفاتيح شخصية لواجهة HTTP API وعملاء MCP عن بُعد. للقراءة فقط افتراضيًا؛ أما صلاحية الكتابة أو الإدارة فتسري على HTTP API وحدها.</span>
+
+## إنشاء مفتاح {#creating-a-key}
+
+<span class="ci-ui" data-key="ApiKeyReadOnlyHint">تُستخدم مفاتيح API لمصادقة الأدوات والبرامج النصية وأداة سطر الأوامر وعملاء MCP (X-Api-Key أو Authorization: Bearer). تقتصر المفاتيح المخصصة للقراءة على قراءة المعرفة، أما المفاتيح ذات صلاحية الكتابة أو الإدارة فتستطيع أيضًا إجراء تغييرات عبر واجهة HTTP البرمجية، دون أن تتجاوز أبدًا ما يحق لمالكها.</span>
+
+<Screenshot
+  name="api-access/create"
+  alt="نموذج إنشاء مفتاح API: الاسم والمشاريع وانتهاء الصلاحية وزر إنشاء مفتاح API"
+  marks={[
+    {n: 1, region: 'name'},
+    {n: 2, region: 'projects'},
+    {n: 3, region: 'expiry'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+| # | الحقل | القيم | التأثير |
+|---|---|---|---|
+| 1 | <span class="ci-ui" data-key="DiagRptName">الاسم</span> | مطلوب، من 1 إلى 100 حرف (النص الإرشادي <span class="ci-ui" data-key="ApiKeyNamePlaceholder">مثلًا Claude Code على حاسوبي المحمول</span>) | لاستخدامك فقط: يميّز المفاتيح في القائمة وفي [استخدامي](./my-usage) وفي سجل التدقيق. اختر اسمًا يحدّد العميل والجهاز. |
+| 2 | <span class="ci-ui" data-key="DiagRptProjects">المشاريع</span> | مربع اختيار لكل مشروع يمكنك قراءته | <span class="ci-ui" data-key="ApiKeyProjectsHint">فارغ = المشاريع نفسها التي يمكنك قراءتها (تُقيَّم عند كل طلب).</span> عند تحديد مشاريع، لا يمكن للمفتاح قراءة سواها، حتى إن كان بإمكانك قراءة مشاريع أخرى. |
+| 3 | <span class="ci-ui" data-key="Expiry">انتهاء الصلاحية</span> | <span class="ci-ui">تنتهي الصلاحية خلال 30 يومًا</span>، <span class="ci-ui">تنتهي الصلاحية خلال 90 يومًا</span> (الافتراضي)، <span class="ci-ui">تنتهي الصلاحية خلال 180 يومًا</span>، <span class="ci-ui">تنتهي الصلاحية خلال 365 يومًا</span>، <span class="ci-ui" data-key="NeverExpires">لا تنتهي صلاحيته أبدًا</span> | يتوقف المفتاح عن العمل بعد هذا التاريخ؛ ويبقى في القائمة بحالة <span class="ci-ui" data-key="Expired">منتهي الصلاحية</span>. |
+| | <span class="ci-ui" data-key="ApiKeyAccess">الصلاحية</span> | <span class="ci-ui" data-key="ApiKeyAccessRead">قراءة فقط</span> (افتراضي)، <span class="ci-ui" data-key="ApiKeyAccessWrite">قراءة وكتابة</span>، <span class="ci-ui" data-key="Administration">الإدارة</span> (للمسؤولين فقط) | الكتابة: إدارة مشاريعك والفهرسة والمحادثة وإعدادات الإشعارات عبر HTTP API. الإدارة: إضافةً إلى ذلك كل ما يفعله المسؤول، لجميع المشاريع. ولا يعمل أيٌّ منهما عبر MCP. |
+| | <span class="ci-ui" data-key="ApiKeyMcpWrite">السماح لأدوات MCP في المكوّنات الإضافية بتغيير البيانات (mcp:write)</span> | معطَّل (افتراضي) أو مفعَّل | عبر MCP فقط، ولأدوات MCP الخاصة بالمكوّنات الإضافية التي تغيّر البيانات فقط، والتي يجب أن يفعّلها مسؤول ضمن [نقاط التوسعة](../administration/plugins.mdx#extension-points)، وضمن المشاريع التي يحق لك إدارتها. تبقى أدوات MCP المدمجة للقراءة فقط. ويظهر في القائمة بجانب المفتاح الوسم `mcp:write`. |
+| 4 | <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span> | | يُفعَّل بمجرد إدخال اسم. ينشئ المفتاح ويعرض سرّه. |
+
+:::tip[اقصر نطاق المفاتيح على ما تحتاج إليه]
+
+يتبع المفتاح الذي لم تُحدَّد له مشاريع أذوناتك: عندما يمنحك مسؤول وصولًا إلى مشروع جديد، يمكن للمفتاح قراءته أيضًا.
+بالنسبة إلى مهمة CI أو أداة مشتركة، حدّد المشاريع التي تحتاج إليها فقط، واختر مدة صلاحية.
+
+:::
+
+### السر الذي يُعرض مرة واحدة {#the-secret}
+
+<Screenshot
+  name="api-access/secret"
+  alt="مربع الحوار «أُنشئ مفتاح API»: التحذير والسر ونسخ المفتاح ولقد خزّنت المفتاح"
+  marks={[
+    {n: 1, region: 'warning'},
+    {n: 2, region: 'secret'},
+    {n: 3, region: 'copy'},
+    {n: 4, region: 'stored'},
+  ]}
+/>
+
+بعد الضغط على <span class="ci-ui" data-key="CreateApiKey">إنشاء مفتاح API</span>، يُفتح مربع الحوار <span class="ci-ui" data-key="ApiKeyCreated">أُنشئ مفتاح API</span>:
+
+1. <span class="ci-ui" data-key="ApiKeySecretOnce">انسخ المفتاح الآن. يُعرض مرة واحدة فقط ولا يمكن استرداده.</span>
+2. السر: `cix_` متبوعًا بـ 43 حرفًا عشوائيًا. ويظهر أسفله: <span class="ci-ui">أرسله في الترويسة X-Api-Key أو Authorization: Bearer &lt;key&gt;. خزّنه في مخزن أسرار أو في متغير بيئة.</span>
+3. ينسخه <span class="ci-ui" data-key="CopyKey">نسخ المفتاح</span> إلى الحافظة.
+4. يغلق <span class="ci-ui" data-key="SecretStored">لقد خزّنت المفتاح</span> مربع الحوار. لا يغلقه مفتاح Escape، حتى لا تفقد السر عن طريق الخطأ.
+
+لا يخزّن ContextIndex سوى تجزئة SHA-256 للسر وأول 12 حرفًا منه (وهي **البادئة**، مثل `cix_Ab3dE6gH`). لا يستطيع أحد،
+حتى المسؤول، عرض السر مرة أخرى. لا يمكن استرداد سر مفقود: أبطل المفتاح وأنشئ مفتاحًا جديدًا.
+
+## قائمة المفاتيح {#the-key-list}
+
+<Screenshot
+  name="api-access/list"
+  alt="قائمة مفاتيح API مع مفاتيح التبديل والبادئة والمشاريع والحالة وزر إبطال"
+  marks={[
+    {n: 1, region: 'toggles'},
+    {n: 2, region: 'prefix'},
+    {n: 3, region: 'projects'},
+    {n: 4, region: 'status'},
+    {n: 5, region: 'revoke'},
+  ]}
+/>
+
+1. مفتاحا التبديل: <span class="ci-ui" data-key="ShowAllUsersKeys">عرض مفاتيح جميع المستخدمين</span> (للمسؤولين فقط؛ يضيف عمود <span class="ci-ui" data-key="Owner">المالك</span>
+   الذي يعرض اسم المستخدم) و<span class="ci-ui" data-key="ShowRevokedKeys">عرض المُبطَلة</span> (تُخفى المفاتيح المُبطَلة افتراضيًا).
+2. <span class="ci-ui" data-key="Prefix">البادئة</span>: أول 12 حرفًا من السر. قارنها ببداية المفتاح في أحد العملاء
+   لمعرفة المفتاح الذي يستخدمه.
+3. <span class="ci-ui" data-key="DiagRptProjects">المشاريع</span>: المشاريع التي يقتصر عليها نطاق المفتاح، أو <span class="ci-ui" data-key="AllAccessibleProjects">جميع المشاريع التي يمكنك الوصول إليها</span>.
+4. <span class="ci-ui" data-key="AiStatus">الحالة</span>: <span class="ci-ui" data-key="Active">نشط</span> أو <span class="ci-ui" data-key="Expired">منتهي الصلاحية</span> أو
+   <span class="ci-ui" data-key="Revoked">مُبطَل</span> (يظهر تاريخ الإبطال في تلميح).
+5. <span class="ci-ui" data-key="Revoke">إبطال</span>: يظهر للمفاتيح التي لم تُبطَل.
+
+الأعمدة الأخرى: <span class="ci-ui" data-key="DiagRptName">الاسم</span> و<span class="ci-ui" data-key="Created">تاريخ الإنشاء</span> و<span class="ci-ui" data-key="LastUsed">آخر استخدام</span> (وقت
+نسبي أو <span class="ci-ui" data-key="NeverUsed">لم يُستخدم قط</span>؛ يُحدَّث بحد أقصى مرة كل خمس دقائق)
+و<span class="ci-ui" data-key="Expires">ينتهي في</span> (تاريخ أو <span class="ci-ui" data-key="AiEventKeepNever">أبدًا</span>). يمكن الترتيب حسب *الاسم* و*تاريخ الإنشاء* و*آخر استخدام* و*ينتهي في*.
+عند عدم وجود مفاتيح: <span class="ci-ui" data-key="NoApiKeys">لا توجد مفاتيح API بعد.</span>
+ويعرض العمود <span class="ci-ui" data-key="ApiKeyAccess">الصلاحية</span> صلاحية كل مفتاح.
+
+### إبطال مفتاح {#revoking-a-key}
+
+يعرض <span class="ci-ui" data-key="Revoke">إبطال</span> السؤال <span class="ci-ui">هل تريد إبطال مفتاح API "…" (…)؟ يفقد العملاء الذين يستخدمونه الوصول فورًا.</span>
+ويؤكد الإبطال بالرسالة <span class="ci-ui">أُبطل مفتاح API "…".</span> يُرفض الطلب التالي الذي يستخدم المفتاح. لا يمكن
+تنشيط مفتاح مُبطَل مجددًا؛ ويظل ظاهرًا عند تفعيل <span class="ci-ui" data-key="ShowRevokedKeys">عرض المُبطَلة</span>. يمكنك إبطال مفاتيحك؛ ويمكن للمسؤولين إبطال
+أي مفتاح (باستخدام <span class="ci-ui" data-key="ShowAllUsersKeys">عرض مفاتيح جميع المستخدمين</span>). يُسجَّل إنشاء المفاتيح وإبطالها في
+[سجل التدقيق](../administration/security-and-audit) (`apikey.created` و`apikey.revoked`).
+
+## استخدام مفتاح {#using-a-key}
+
+أرسل المفتاح مع كل طلب في إحدى ترويستين:
+
+```http
+X-Api-Key: cix_…
+Authorization: Bearer cix_…
+```
+
+| الموضع | الطريقة |
+|---|---|
+| عملاء MCP عن بُعد | تتضمن الإعدادات في [عمليات التكامل وMCP](./integrations#remote-http) الترويسة بالفعل. |
+| HTTP API | `curl -H "X-Api-Key: $CONTEXTINDEX_API_KEY" "<base URL>/api/v1/search?q=…"`، راجع [HTTP API](../http-api). |
+| [توثيق API](./api-docs) التفاعلي | اختر **Bearer** في لوحة المصادقة والصق المفتاح. |
+
+يعمل المفتاح وفق **أذوناتك الحالية**: عندما يتغير دورك أو تفقد الوصول إلى مشروع أو يُعطَّل
+حسابك، يتأثر المفتاح بذلك. عند حذف مستخدم، تُبطَل جميع مفاتيحه. يخضع عدد الطلبات لكل مفتاح لحدّ معدل (`ContextIndex:RateLimiting:ApiRequestsPerMinute`، راجع
+[مرجع الإعدادات](../administration/configuration-reference)).
+
+## الرسائل والحلول {#messages-and-solutions}
+
+| الرسالة | السبب | الحل |
+|---|---|---|
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">يلزم اسم يتكون من 1 إلى 100 حرف.</span> | الاسم فارغ أو طويل جدًا. | أدخل اسمًا أقصر. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">يجب أن تكون مدة الصلاحية بين 1 و3650 يومًا.</span> | عبر API فقط: مدة الصلاحية خارج النطاق. | اختر مدة من 1 إلى 3650 يومًا، أو دون انتهاء صلاحية. |
+| <span class="ci-msg">مشاريع غير معروفة: …</span> | حُذف مشروع بينما كان النموذج مفتوحًا، أو أُرسل معرّف خاطئ عبر API. | أعد تحميل الصفحة واختر مجددًا. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">لا يمكنك قصر نطاق المفاتيح إلا على المشاريع التي يمكنك قراءتها.</span> | اختير مشروع لا يمكنك قراءته (عبر API). | اختر المشاريع التي يمكنك قراءتها فقط. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">لا يُنشئ مفاتيح API إلا المستخدمون الذين سجّلوا الدخول.</span> | استُخدم مفتاح لإنشاء مفتاح آخر. | أنشئ المفاتيح في المتصفح بعد تسجيل الدخول. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">لا يمكن إلا للمسؤولين إنشاء مفاتيح لمستخدمين آخرين.</span> | طُلب مفتاح لمستخدم آخر عبر API. | اطلب ذلك من مسؤول. |
+| <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">لا يمكنك إبطال هذا المفتاح.</span> | المفتاح يخص مستخدمًا آخر، وليس لديك صلاحيات مسؤول. | اطلب ذلك من المالك أو من مسؤول. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNotFound">لم يُعثر على مفتاح API.</span> | لا يوجد مفتاح بهذا المعرّف (أُرسل معرّف خاطئ عبر API). | أعد تحميل الصفحة. |
+| يتلقى عميل الرمز `401` (*Invalid, expired or revoked API key.*) | المفتاح خاطئ أو غير مكتمل أو مُبطَل أو منتهي الصلاحية. | انسخ المفتاح كاملًا مجددًا، أو أنشئ مفتاحًا جديدًا. |
+| يتلقى عميل الرمز `401` (*The API key owner is disabled.*) | عُطِّل حساب المالك. | يفعّل مسؤول الحساب، أو يستخدم العميل مفتاح مستخدم آخر. |
+| يتلقى عميل الرمز `403` | تتطلب نقطة النهاية جلسة متصفح أو مفتاحًا بصلاحية أوسع (النطاق `write` أو `admin`)، أو ليس للمفتاح إذن بقراءة المشروع. | استخدم المتصفح، أو أنشئ مفتاحًا بالصلاحية اللازمة يشمل المشروع. |
+
+## حالات الاستخدام {#use-cases}
+
+- **Claude Code على حاسوبك المحمول للاتصال بخادم الفريق.** الاسم *Claude Code على حاسوبي المحمول*، دون تحديد مشاريع، 90 يومًا. الصق المفتاح في
+  الأمر الموجود في [عمليات التكامل وMCP](./integrations#remote-http).
+- **مهمة CI ليلية.** الاسم *مسار CI (للقراءة فقط)*، حدّد المشروعين اللذين تبحث فيهما، 365 يومًا. خزّن المفتاح بوصفه سرًا في CI.
+- **تسرّب مفتاح.** أبطله فورًا (يفقد العميل الوصول عند الطلب التالي) وأنشئ مفتاحًا جديدًا.
+- **العثور على مفتاح لا يستخدمه أحد.** رتّب حسب *آخر استخدام*: يمكنك إبطال المفاتيح التي تعرض *لم يُستخدم قط* أو تاريخًا قديمًا.
+
+## صفحات ذات صلة {#related-pages}
+
+- [عمليات التكامل وMCP](./integrations): إعدادات عملاء جاهزة للنسخ.
+- [توثيق API](./api-docs) و[HTTP API ← المصادقة](../http-api/authentication).
+- [عملاء OAuth](../administration/oauth-clients): تسجيل الدخول دون مفاتيح لعملاء MCP الذين يدعمون OAuth.
+- [استخدامي](./my-usage): فيمَ استُخدمت مفاتيحك.

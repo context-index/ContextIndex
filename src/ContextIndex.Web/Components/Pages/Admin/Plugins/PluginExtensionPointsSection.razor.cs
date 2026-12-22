@@ -18,7 +18,7 @@ public partial class PluginExtensionPointsSection
     private static readonly Dictionary<string, string[]> Groups = new()
     {
         ["appearance"] = ["ui-contributions", "branding", "top-bar-indicators"],
-        ["search"] = ["vector-search", "search-reranker", "embedding-cache", "vector-space-builder"],
+        ["search"] = ["vector-search", "search-reranker", "embedding-cache", "vector-space-builder", "chat-attachments"],
         ["indexing"] = ["indexing-schedule", "indexing-analytics", "project-partitioning", "feature-map"],
         ["hardware"] = ["execution-providers", "npu-acceleration"],
         ["integrations"] = ["mcp-tools", "notification-types", "savings-report"],

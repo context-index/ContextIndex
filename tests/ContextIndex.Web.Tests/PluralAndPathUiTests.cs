@@ -68,21 +68,20 @@ public sealed class PluralAndPathUiTests : IAsyncDisposable
         Assert.Equal(PluralRules.One, PluralRules.Select("fr", 1.5m));
     }
 
+    [Theory]
+    [InlineData("no files in docs", "{0, plural, =0 {no files} one {# file} other {# files}} in {1}", 0, "docs")]
+    [InlineData("1 file in docs", "{0, plural, =0 {no files} one {# file} other {# files}} in {1}", 1, "docs")]
+    [InlineData("1,234 files in docs", "{0, plural, =0 {no files} one {# file} other {# files}} in {1}", "1,234", "docs")]
+    [InlineData("1 file in docs", "{0, plural, =0 {no files} one {# file} other {# files}} in {1}", "1", "docs")]
+    [InlineData("12.3k files in docs", "{0, plural, =0 {no files} one {# file} other {# files}} in {1}", "12.3k", "docs")]
+    // A form with another argument, and literal braces outside plural arguments.
+    [InlineData("{x} 1 run of shop", "{{x}} {0, plural, one {# run of {1}} other {# runs of {1}}}", 1L, "shop")]
+    [InlineData("1 of 2 projects", "{0} of {1, plural, one {# project} other {# projects}}", 1, 2)]
+    public void Plural_arguments_take_numbers_preformatted_numbers_exact_forms_and_further_placeholders(string expected, string pattern, object first, object second) =>
+        Assert.Equal(expected, PluralFormat.Format(CultureInfo.GetCultureInfo("en"), "en", pattern, first, second));
+
     [Fact]
-    public void Plural_arguments_take_numbers_preformatted_numbers_exact_forms_and_further_placeholders()
-    {
-        var en = CultureInfo.GetCultureInfo("en");
-        const string Files = "{0, plural, =0 {no files} one {# file} other {# files}} in {1}";
-        Assert.Equal("no files in docs", PluralFormat.Format(en, "en", Files, 0, "docs"));
-        Assert.Equal("1 file in docs", PluralFormat.Format(en, "en", Files, 1, "docs"));
-        Assert.Equal("1,234 files in docs", PluralFormat.Format(en, "en", Files, "1,234", "docs"));
-        Assert.Equal("1 file in docs", PluralFormat.Format(en, "en", Files, "1", "docs"));
-        Assert.Equal("12.3k files in docs", PluralFormat.Format(en, "en", Files, "12.3k", "docs"));
-        // A form with another argument, and literal braces outside plural arguments.
-        Assert.Equal("{x} 1 run of shop", PluralFormat.Format(en, "en", "{{x}} {0, plural, one {# run of {1}} other {# runs of {1}}}", 1L, "shop"));
-        Assert.Equal("1 of 2 projects", PluralFormat.Format(en, "en", "{0} of {1, plural, one {# project} other {# projects}}", 1, 2));
-        Assert.False(PluralFormat.HasPlural("{0} projects"));
-    }
+    public void An_ordinary_placeholder_is_not_a_plural_argument() => Assert.False(PluralFormat.HasPlural("{0} projects"));
 
     [Fact]
     public void Counts_use_the_singular_and_the_plural_in_english()

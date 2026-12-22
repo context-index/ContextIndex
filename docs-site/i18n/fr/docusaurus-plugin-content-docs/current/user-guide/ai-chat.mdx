@@ -18,7 +18,7 @@ Ouvrez <span class="ci-ui" data-key="MyUsageChat">Chat IA</span> dans la barre l
 
 :::info[Avant la première question]
 
-Un administrateur active le chat, télécharge un modèle et définit le modèle par défaut dans [Modèles d'IA locaux](./local-ai-models). Jusque-là,
+Le chat est activé par défaut. Un administrateur télécharge un modèle et définit le modèle par défaut dans [Modèles d'IA locaux](./local-ai-models). Jusque-là,
 le chat l'indique en haut de la page :
 
 | Message | Marche à suivre |
@@ -133,10 +133,11 @@ Une nouvelle conversation demande <span class="ci-ui" data-key="ChatWelcomeTitle
    | <span class="ci-ui" data-key="ChatModeGeneral">Général</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Un assistant classique : répond à partir des connaissances propres du modèle, sans rechercher dans vos projets.</span> |
    | <span class="ci-ui" data-key="ChatModeProjects">Mes projets</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Recherche dans votre code et votre documentation indexés et répond avec des citations ; les connaissances générales comblent les lacunes.</span> Désactivé tant que vous ne pouvez lire aucun projet indexé : <span class="ci-ui" data-key="ChatModeProjectsEmpty">Aucun projet indexé que vous pouvez lire pour l'instant.</span> |
    | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">Recherche aussi sur le web avec … ; seule votre question est envoyée, jamais le contenu des projets.</span> Uniquement lorsqu'un administrateur a configuré la recherche web. Peut être combiné avec Général ou Mes projets. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">Aide sur ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Répond uniquement à partir de la documentation de ContextIndex, avec des liens vers ses pages.</span> Fonctionne seul : le choisir désactive Mes projets et Web, et choisir l'un d'eux y met fin. Voir [Questions sur ContextIndex](#documentation). |
 
    Général et Mes projets s'excluent mutuellement ; Web s'ajoute à l'un ou à l'autre. Le choix est conservé pour chaque conversation. Les nouvelles conversations utilisent
    le choix par défaut de l'administrateur (Mes projets activé ou désactivé).
-2. Les **Suggestions** : jusqu'à quatre exemples de questions (par exemple <span class="ci-ui">Donnez-moi un aperçu de …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Où la gestion des erreurs est-elle implémentée ?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Expliquez async et await en C#</span>). Cliquez sur une question pour la poser.
+2. Les **Suggestions** : jusqu'à quatre exemples de questions (par exemple <span class="ci-ui">Donnez-moi un aperçu de …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">Où la gestion des erreurs est-elle implémentée ?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Expliquez async et await en C#</span>). Cliquez sur une question pour la poser. Quand <span class="ci-ui" data-key="ChatModeDocumentation">Aide sur ContextIndex</span> est choisi, les suggestions sont des questions sur ContextIndex (par exemple <span class="ci-ui" data-key="ChatSuggestDocProject">Comment ajouter un projet ?</span>).
 3. La zone de saisie.
 
 Les administrateurs voient un choix <span class="ci-ui" data-key="ChatModeWeb">Web</span> désactivé avec <span class="ci-ui" data-key="ChatWebSetup">Configurer la recherche web</span> tant que la recherche web n'est pas configurée
@@ -301,6 +302,21 @@ Pour un modèle qui ne peut pas réfléchir, Réfléchir apparaît grisé. Appuy
 Les modèles des captures d'écran (Granite 3.3 2B, Qwen2.5 0.5B) ne réfléchissent pas ; les modèles Qwen3 le font. La réflexion utilise jusqu'à un budget de raisonnement (2048 jetons
 par défaut) en plus de la longueur de la réponse.
 
+### Fichiers et images {#attachments}
+
+<span class="ci-ui" data-key="ChatAddImage">Ajouter une image</span> et <span class="ci-ui" data-key="ChatAddFile">Ajouter un fichier</span>, au-dessus du champ de la question, joignent des images et des documents à votre prochaine question. Vous pouvez aussi les coller dans le champ de la question (Ctrl+V) ou les glisser-déposer sur le chat.
+
+Les pièces jointes nécessitent le plugin **Chat attachments**, installé et actif. Sans lui, les deux boutons ouvrent une boîte de dialogue qui le nomme ; les administrateurs peuvent y ouvrir la boutique de plugins.
+
+<Screenshot name="chat/attachment-plugin" alt="La boîte de dialogue qui nomme le plugin nécessaire aux pièces jointes" pending />
+
+- Le plugin actif décide quels types de fichiers sont acceptés. Le type d'un fichier est vérifié d'après son contenu, et pas seulement d'après son nom.
+- Jusqu'à 5 pièces jointes par question. Un fichier peut peser au plus 20 Mo et l'ensemble des pièces jointes d'un utilisateur au plus 500 Mo ; l'exploitant peut modifier ces deux limites dans la [configuration](../administration/configuration-reference).
+- Le modèle reçoit le texte lu dans un document, ou l'image elle-même. Ce qui ne tient pas dans la fenêtre de contexte est laissé de côté, et la réponse le signale.
+- Les images nécessitent un modèle capable de lire des images : un modèle local avec son projecteur d'images (les modèles Qwen3-VL du catalogue le fournissent) ou un modèle d'un serveur Ollama ou compatible avec OpenAI. Les modèles locaux lisent PNG, JPEG, GIF et BMP.
+- Les pièces jointes sont enregistrées sur le serveur ContextIndex, vous seul pouvez les utiliser et elles sont supprimées avec leur conversation. Une pièce jointe pas encore envoyée se retire à côté de son nom.
+- L'[HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) et la [CLI](../cli/reference) permettent la même chose : `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La question suivante envoie les pièces jointes en attente.
+
 ## Lire une réponse {#reading-an-answer}
 
 <Screenshot
@@ -327,7 +343,7 @@ par défaut) en plus de la longueur de la réponse.
    du projet indexé), <span class="ci-ui" data-key="AiRtModelColumn">Modèle</span> (<span class="ci-ui" data-key="ChatOriginModelHint">Connaissances du modèle, non vérifiées par une source</span>), le domaine
    web ou <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span>.
 3. <span class="ci-ui" data-key="ChatFrom">Origine :</span> les origines de l'ensemble de la réponse : les projets, les domaines web, <span class="ci-ui" data-key="ChatOriginData">Données du projet</span>, <span
-   class="ci-ui" data-key="ChatOriginReleaseNotes">Notes de version</span>, <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span> et <span class="ci-ui" data-key="ChatOriginModelLong">Connaissances du modèle (non vérifiées)</span>.
+   class="ci-ui" data-key="ChatOriginReleaseNotes">Notes de version</span>, <span class="ci-ui" data-key="ChatOriginDocumentation">Documentation</span>, <span class="ci-ui" data-key="ChatOriginMemory">Mémoire</span> et <span class="ci-ui" data-key="ChatOriginModelLong">Connaissances du modèle (non vérifiées)</span>.
 4. Les **cartes des sources**, affichées avec <span class="ci-ui" data-key="ChatSourcesButton">Sources (…)</span> : une par source avec son identifiant, le fichier et le projet ainsi que les lignes.
    Les sources que la réponse n'a pas citées sont estompées. Une carte ouvre les [sources](#citations-and-sources) sur la source correspondante.
 5. <span class="ci-ui" data-key="ChatSourcesButton">Sources (…)</span> affiche ou masque les cartes.
@@ -363,7 +379,25 @@ d'appeler des outils (<span class="ci-ui" data-key="ModelPickerTools">Peut utili
 exemple <span class="ci-ui">Statistiques de … consultées</span>, <span class="ci-ui">Vos projets ont été listés (…)</span>, <span class="ci-ui">… consultés
 dans …</span>, <span class="ci-ui">Fichiers « … » recherchés dans …</span>, <span class="ci-ui">… lu dans …</span>, <span class="ci-ui">Structure de
 … consultée</span> ou <span class="ci-ui" data-key="ChatToolReleaseNotes">Notes de version consultées</span> ; <span class="ci-ui">· en échec</span> en cas d'échec. Un clic affiche
-les données exactes. Les questions sur ContextIndex lui-même utilisent les notes de version de la version installée.
+les données exactes. Les questions sur ContextIndex lui-même utilisent [sa documentation](#documentation) ; les questions sur les nouveautés utilisent les notes de version de la version installée.
+
+### Questions sur ContextIndex {#documentation}
+
+Une question sur ContextIndex ou son tableau de bord (*comment ajouter un projet dans le tableau de bord ?*, *où est le moniteur système ?*) reçoit d'abord une réponse tirée de **cette documentation**. Elle est incluse dans la version installée, dans les neuf langues : rien n'est à ajouter ni à indexer, et la recherche des pages ne demande ni modèle d'embedding ni réseau. Cela fonctionne dans tous les modes, aussi en <span class="ci-ui" data-key="ChatModeGeneral">Général</span>, et pour chaque utilisateur connecté. Les questions sur votre propre code et vos documents n'en sont jamais tirées.
+
+- Une ligne au-dessus de la réponse indique <span class="ci-ui" data-key="ChatToolDocumentation">Documentation consultée</span>, et la réponse est marquée <span class="ci-ui" data-key="ChatOriginDocumentation">Documentation</span>.
+- Sous la réponse, <span class="ci-ui" data-key="ChatDocumentationPages">Pages de la documentation</span> renvoie aux pages du site de documentation dans votre langue.
+- Quand les pages ne traitent pas la question, l'assistant le dit au lieu d'inventer une page ou une fonctionnalité.
+
+Une question est reconnue au nom du produit, à des mots comme *tableau de bord* ou *page des paramètres*, ou au nom d'une page ou d'un paramètre du tableau de bord. Si la vôtre ne l'est pas, citez ContextIndex ou choisissez <span class="ci-ui" data-key="ChatModeDocumentation">Aide sur ContextIndex</span>. Les agents de code interrogent les mêmes pages avec l'outil MCP [`search_documentation`](../mcp/tools.md#search_documentation). Les questions sur les nouveautés reçoivent une réponse tirée des notes de version.
+
+**<span class="ci-ui" data-key="ChatModeDocumentation">Aide sur ContextIndex</span>** est aussi un mode à part entière : la carte d'une nouvelle conversation ou le bouton sous la question, à côté des autres sources de réponse. Dans ce mode, chaque question reçoit une réponse tirée de la documentation seulement : ni vos projets ni le web ne sont consultés, l'assistant ne demande aucun accès aux projets et les notes de mémoire ne sont pas utilisées. Quand la documentation n'a pas de page sur une question, la réponse porte l'avertissement <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">La documentation de ContextIndex n'a aucune page sur cette question.</span> Une question de suivi est recherchée avec ses propres mots : nommez à nouveau le sujet. En ligne de commande : `contextindex chat create --documentation-only true` ; avec l'API REST : `documentationOnly`.
+
+<Screenshot
+  name="chat/welcome-documentation"
+  alt="Une nouvelle conversation avec Aide sur ContextIndex choisie et des questions sur ContextIndex comme suggestions"
+  pending
+/>
 
 ## Citations et sources {#citations-and-sources}
 
@@ -383,7 +417,7 @@ Un clic sur une citation ouvre dans le panneau l'extrait de cette source (<span 
 />
 
 1. Les groupes : <span class="ci-ui">Données du projet (…)</span>, <span class="ci-ui">Projets (…)</span>, <span class="ci-ui">Web (…)</span>,
-   <span class="ci-ui" data-key="ChatSourcesMemory">Mémoire</span> (ou <span class="ci-ui">Notes de version (…)</span>).
+   <span class="ci-ui" data-key="ChatSourcesMemory">Mémoire</span> (ou <span class="ci-ui">Notes de version (…)</span>, <span class="ci-ui" data-key="ChatSourcesDocumentation">Documentation (…)</span>).
 2. <span class="ci-ui" data-key="ChatContextUsed">Preuves dans le prompt</span> : la part du budget de preuves utilisée par les passages, en jetons.
 3. La source sélectionnée : son identifiant (`P1`, `W1` pour le web, `D1` pour les données du projet), le projet, la façon dont elle a été trouvée (<span class="ci-ui" data-key="ModeKeyword">Mots-clés</span>,
    <span class="ci-ui" data-key="ModeSemantic">Sémantique</span>, <span class="ci-ui" data-key="ModeHybrid">Hybride</span>, <span class="ci-ui" data-key="ChatMatchRelationship">Relation</span>), <span class="ci-ui" data-key="ChatNotCited">non

@@ -7,7 +7,7 @@ description: "Bir bilgisayardaki klasörleri bir ContextIndex sunucusundaki kiş
 
 Bu sayfa aracının komut tanımlarından üretilir; bu nedenle her zaman `contextindex-agent --help` ve `contextindex-agent <command> --help` çıktısıyla örtüşür. Aracı tek bir işletim sistemi kullanıcısı için çalışır, kendi cihaz belirteciyle sunucunun `/api/agent/v1` uç noktalarıyla HTTPS üzerinden konuşur ve yalnızca sunucunun dizinleyeceği dosyaları yükler.
 
-12 komut. Her komut `--json` (JSON çıktısı) ve `--help` kabul eder; yıkıcı bir işlemden önce onay isteyen komutlar `--yes` da kabul eder.
+14 komut. Her komut `--json` (JSON çıktısı) ve `--help` kabul eder; yıkıcı bir işlemden önce onay isteyen komutlar `--yes` da kabul eder.
 
 | Komut | Özet |
 |---|---|
@@ -20,9 +20,11 @@ Bu sayfa aracının komut tanımlarından üretilir; bu nedenle her zaman `conte
 | [`run`](#run) | Ön planda çalışır: eşitlenen klasörleri izler, değişiklikleri durulduktan sonra eşitler, düzenli aralıklarla yeniden tarar ve sinyal gönderir; Ctrl+C ile durdurulur. |
 | [`pause`](#pause) | Tüm eşitlenen klasörlerin (veya birinin) eşitlenmesini duraklatır; değişiklikler resume sonrasında alınır. |
 | [`resume`](#resume) | Duraklatılan klasörlerin eşitlenmesini sürdürür. |
+| [`tray`](#tray) | Aracın durum simgesini bu masaüstünün bildirim alanında, menü çubuğunda veya panelinde gösterir. |
 | [`logout`](#logout) | Bu cihazı sunucuda iptal eder ve bu işletim sistemi kullanıcısının cihaz belirtecini ve yerel durumunu siler. |
 | [`configure`](#configure) | Geçerli ayarları ve nereden geldiklerini gösterir ya da bu işletim sistemi kullanıcısının veya bilgisayarın ayarlarını değiştirir. |
 | [`autostart`](#autostart) | Aracıyı bu işletim sistemi kullanıcısının (veya tüm kullanıcıların) her oturum açışında arka planda başlatır, bu başlatmayı kaldırır ya da gösterir. |
+| [`tools`](#tools) | Şirketin ContextIndex MCP sunucusunu bu işletim sistemi kullanıcısının Claude Code, VS Code ve Cursor araçlarında kurar, bu kurulumu gösterir veya kaldırır. |
 
 ## Ayarlar {#settings}
 
@@ -224,6 +226,21 @@ contextindex-agent resume [dir]
 | Sunucu API'si | Yok |
 | Sunucudaki denetim kaydı | Yok |
 
+## `contextindex-agent tray` {#tray}
+
+Aracın durum simgesini bu masaüstünün bildirim alanında, menü çubuğunda veya panelinde gösterir.
+
+Menü sunucuyu, hesabı, eşitlenen klasörleri, bekleyen değişiklikleri ve son eşitlemeyi gösterir; bağlanma (tarayıcı onayıyla), duraklatma ve sürdürme, panoyu açma ve simgeyi gizleme seçeneklerini sunar. 'run --background' bir masaüstünde onu kendiliğinden başlatır; CONTEXTINDEX_AGENT_TRAY=0 kapatır. Masaüstü yoksa komut 1 çıkış koduyla sona erer ve araç eskisi gibi çalışır. Linux, dağıtımın GTK 3 ve libayatana-appindicator3 paketlerini gerektirir; GNOME simgeyi AppIndicator uzantısıyla gösterir.
+
+```text
+contextindex-agent tray
+```
+
+| | |
+|---|---|
+| Sunucu API'si | Yok |
+| Sunucudaki denetim kaydı | Yok |
+
 ## `contextindex-agent logout` {#logout}
 
 Bu cihazı sunucuda iptal eder ve bu işletim sistemi kullanıcısının cihaz belirtecini ve yerel durumunu siler.
@@ -290,3 +307,28 @@ contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
 |---|---|
 | `--all-users` | Yalnızca bu işletim sistemi kullanıcısı yerine bu bilgisayarın tüm kullanıcıları için (yükseltilmiş bir komut istemi veya root gerekir). |
 | `--start` | install ile: aracıyı hemen de başlatır (yalnızca bu işletim sistemi kullanıcısı). |
+
+## `contextindex-agent tools` {#tools}
+
+Şirketin ContextIndex MCP sunucusunu bu işletim sistemi kullanıcısının Claude Code, VS Code ve Cursor araçlarında kurar, bu kurulumu gösterir veya kaldırır.
+
+Araç claude, vscode, cursor veya all olur (bu işletim sistemi kullanıcısı için bulunan tüm araçlar). Bu komut olmadan hiçbir şey yazılmaz. Aracın kullanıcı düzeyindeki yapılandırma dosyasında yalnızca contextindex adlı girdi eklenir, değiştirilir veya kaldırılır; diğer sunucular ve ayarlar kalır, önceki dosya yedek olarak saklanır ve düz JSON olmayan (yorum içerenler dahil) bir dosyaya dokunulmaz. Hiçbir parola, cihaz belirteci veya API anahtarı yazılmaz: OAuth ile araç tarayıcı üzerinden oturumunuzu açar, api-key ile girdi yalnızca aracın salt okunur API anahtarınızı nereden okuyacağını belirtir.
+
+```text
+contextindex-agent tools <list|setup|remove> [tool] [--dry-run] [--auth <oauth|api-key>] [--client-id <id>] [--replace] [--server <url>] [--proxy <url>] [--extra-root-certificate <file>]
+```
+
+| | |
+|---|---|
+| Sunucu API'si | `GET /.well-known/oauth-authorization-server` |
+| Sunucudaki denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--dry-run` | setup veya remove ile: hiçbir şey yazmadan hangi dosyaların nasıl değişeceğini gösterir. |
+| `--auth <oauth\|api-key>` | setup ile: aracın nasıl oturum açacağı (varsayılan: sunucu uygulamaların kendilerini kaydetmesine izin veriyorsa oauth, aksi halde api-key). |
+| `--client-id <id>` | setup ve OAuth ile: kendi kendine kayda izin vermeyen bir sunucu için yöneticinizin kaydettiği istemci kimliği. |
+| `--replace` | setup ile: başka bir yeri gösteren contextindex adlı sunucunun üzerine yazar. |
+| `--server <url>` | Sunucu adresi (varsayılan: bu bilgisayarın kayıtlı olduğu sunucu, yoksa yapılandırılmış olan). |
+| `--proxy <url>` | Bu çalıştırmada yapılandırılmış olan yerine bu HTTP proxy'sini kullanır (varsayılan: sistem proxy'si). |
+| `--extra-root-certificate <file>` | Bu çalıştırmada sistemin kök sertifikalarına ek olarak bu PEM veya DER kök sertifikasına güvenir. |

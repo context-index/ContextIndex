@@ -78,7 +78,7 @@ public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks
         var recipients = accounts.Where(u => u.IsEnabled && u.ExternalProvider is null && !string.IsNullOrWhiteSpace(u.Email)).ToList();
         if (recipients.Count == 0)
         {
-            await audit.WriteAsync(new AuditEvent { Actor = Short(request.NameOrEmail), Action = "login.link-requested", Success = false, IpAddress = request.IpAddress, Channel = AuditChannels.Ui,
+            await audit.WriteAsync(new AuditEvent { Actor = TypedAccountName.ForAudit(request.NameOrEmail), Action = "login.link-requested", Success = false, IpAddress = request.IpAddress, Channel = AuditChannels.Ui,
                 Details = "no enabled local account with an e-mail address matches; nothing sent" }, cancellationToken);
             return;
         }
@@ -129,7 +129,6 @@ public sealed class SignInLinks(IServiceScopeFactory scopes, ILogger<SignInLinks
 
     private static string Key(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.ASCII.GetBytes(token)));
 
-    private static string Short(string value) => value.Length <= 100 ? value : value[..100];
 }
 
 /// <summary>Sends the queued sign-in links (web host).</summary>

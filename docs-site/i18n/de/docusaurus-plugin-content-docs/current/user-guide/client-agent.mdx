@@ -125,3 +125,18 @@ Speicherbalken zeigt, wie viel deines Kontingents du belegst.
 
 Über die Befehlszeile: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` und
 `contextindex agents devices revoke <id>` ([CLI-Referenz](../cli/reference)).
+
+## Nutzung {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="Die Nutzungskarte der Seite des Client-Agents mit dem Zeitraum und den Summen"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentUsageTitle">Deine Nutzung</span> zeigt, was deine Computer in den letzten 7, 30 oder 90 Tagen getan haben: Synchronisierungen und
+fehlgeschlagene Synchronisierungen, synchronisierte Dateien, hochgeladene Bytes, Indexläufe deiner persönlichen Projekte und ihre Dauer.
+Nur Zahlen. Über die Befehlszeile: `contextindex agents usage show --days 90`.

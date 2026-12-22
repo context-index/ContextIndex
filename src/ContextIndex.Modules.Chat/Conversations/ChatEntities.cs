@@ -75,6 +75,8 @@ public sealed class ChatConversation
     public bool ProjectSearch { get; set; } = true;
     /// <summary>Answers also use web search results (only while an administrator allows web search).</summary>
     public bool WebSearch { get; set; }
+    /// <summary>Answers come from the ContextIndex documentation only: no project search and no web search while it is on.</summary>
+    public bool DocumentationOnly { get; set; }
     /// <summary>The conversation's memory notes are given to the model.</summary>
     public bool MemoryEnabled { get; set; }
     /// <summary>Models that can reason think visibly (shown in a collapsible panel); off: thinking stays off for speed.</summary>
@@ -192,6 +194,7 @@ public sealed class ChatUsageRecord
     public bool NewConversation { get; set; }
     public bool Regenerated { get; set; }
     public bool ProjectSearch { get; set; }
+    public bool DocumentationOnly { get; set; }
     public bool Reasoning { get; set; }
     public int PromptTokens { get; set; }
     public int CompletionTokens { get; set; }

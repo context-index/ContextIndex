@@ -202,6 +202,14 @@ I messaggi dei criteri sulle sorgenti:
 | <span class="ci-msg">La cartella si sovrappone alla directory dei dati di ContextIndex (…), che contiene le chiavi, il database e i mirror Git. …</span> | Scegli una cartella esterna alla [directory dei dati](../administration/data-directory). |
 | <span class="ci-msg">La cartella si sovrappone a una posizione protetta dell'installazione di ContextIndex (…) …</span> | Scegli una cartella esterna all'installazione. |
 | <span class="ci-msg">La cartella è un collegamento simbolico o una giunzione che si risolve in …, che si trova al di fuori delle radici delle sorgenti consentite (…). …</span> | Registra una cartella all'interno di una radice. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs è una cartella del tuo computer che ContextIndex in Docker non può vedere. Esegui di nuovo il file di avvio (start-contextindex) e aggiungi questa cartella o una cartella superiore, oppure montala nel tuo file Compose; poi sceglila di nuovo.</span> | Esegui di nuovo il [file di avvio](../installation/docker#start-file) e aggiungi la cartella, oppure montala nel tuo file Compose. |
+
+**Sfoglia.** <span class="ci-ui" data-key="FolderBrowse">Sfoglia</span> accanto al percorso (nella procedura guidata e nelle sorgenti di un progetto) apre <span class="ci-ui" data-key="FolderBrowseTitle">Scegli una cartella</span>: un livello alla
+volta, le cartelle che questo server può indicizzare, solo nomi di cartelle (mai file). Una cartella che la policy delle sorgenti non
+accetta è contrassegnata con <span class="ci-ui" data-key="FolderBrowseNotSelectable">Non consentita</span>; apri una delle sue sottocartelle. <span class="ci-ui" data-key="FolderBrowseChoose">Scegli questa cartella</span> inserisce il percorso. In Docker le cartelle di partenza
+sono quelle che hai condiviso con il [file di avvio](../installation/docker#start-file), mostrate con i loro percorsi sul tuo computer; un percorso del tuo computer che
+digiti o incolli viene tradotto nel suo percorso nel container. Solo gli amministratori possono sfogliare (API
+`GET /api/v1/admin/source-policy/folders`, CLI `contextindex source-policy folders`).
 
 In fondo al passaggio, <span class="ci-ui" data-key="FileTypesExclusions">Tipi di file ed esclusioni</span>:
 

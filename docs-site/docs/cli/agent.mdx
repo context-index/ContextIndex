@@ -7,7 +7,7 @@ description: "Every command of contextindex-agent, the client agent that syncs f
 
 This page is generated from the command definitions of the agent, so it always matches `contextindex-agent --help` and `contextindex-agent <command> --help`. The agent runs for one OS user, talks HTTPS to the server's `/api/agent/v1` endpoints with its own device token and uploads only the files the server would index.
 
-12 commands. Every command accepts `--json` (JSON output) and `--help`; commands that ask before a destructive action accept `--yes`.
+14 commands. Every command accepts `--json` (JSON output) and `--help`; commands that ask before a destructive action accept `--yes`.
 
 | Command | Summary |
 |---|---|
@@ -20,9 +20,11 @@ This page is generated from the command definitions of the agent, so it always m
 | [`run`](#run) | Run in the foreground: watch the synced folders, sync changes after they settle, rescan periodically and send a heartbeat; stop with Ctrl+C. |
 | [`pause`](#pause) | Pause syncing of every synced folder (or of one); changes are picked up after resume. |
 | [`resume`](#resume) | Resume syncing of paused folders. |
+| [`tray`](#tray) | Show the status icon of the agent in the notification area, menu bar or panel of this desktop. |
 | [`logout`](#logout) | Revoke this device on the server and delete the device token and the local state of this OS user. |
 | [`configure`](#configure) | Show the effective settings and where they come from, or change the settings of this OS user or of the computer. |
 | [`autostart`](#autostart) | Start the agent in the background at every sign-in of this OS user (or of every user), remove that start, or show it. |
+| [`tools`](#tools) | Set up the company's ContextIndex MCP server in Claude Code, VS Code and Cursor of this OS user, show that setup, or remove it. |
 
 ## Settings {#settings}
 
@@ -224,6 +226,21 @@ contextindex-agent resume [dir]
 | Server API | None |
 | Audited on the server | None |
 
+## `contextindex-agent tray` {#tray}
+
+Show the status icon of the agent in the notification area, menu bar or panel of this desktop.
+
+The menu shows the server, account, synced folders, waiting changes and the last sync, and offers connect (the browser approval), pause and resume, open the dashboard and hide the icon. 'run --background' starts it on a desktop by itself; CONTEXTINDEX_AGENT_TRAY=0 turns it off. Without a desktop it ends with exit code 1 and the agent works as before. Linux needs the distribution's GTK 3 and libayatana-appindicator3; GNOME shows the icon with its AppIndicator extension.
+
+```text
+contextindex-agent tray
+```
+
+| | |
+|---|---|
+| Server API | None |
+| Audited on the server | None |
+
 ## `contextindex-agent logout` {#logout}
 
 Revoke this device on the server and delete the device token and the local state of this OS user.
@@ -290,3 +307,28 @@ contextindex-agent autostart <install|uninstall|status> [--all-users] [--start]
 |---|---|
 | `--all-users` | For every user of this computer instead of this OS user only (needs an elevated prompt or root). |
 | `--start` | With install: also start the agent now (this OS user only). |
+
+## `contextindex-agent tools` {#tools}
+
+Set up the company's ContextIndex MCP server in Claude Code, VS Code and Cursor of this OS user, show that setup, or remove it.
+
+The tool is claude, vscode, cursor or all (every tool found for this OS user). Nothing is written without this command. Only the entry named contextindex is added, changed or removed in the tool's user-wide configuration file; other servers and settings stay, the previous file is kept as a backup, and a file that is not plain JSON (comments included) is left untouched. No password, device token or API key is written: with OAuth the tool signs you in through the browser, with api-key the entry only names where the tool reads your read-only API key from.
+
+```text
+contextindex-agent tools <list|setup|remove> [tool] [--dry-run] [--auth <oauth|api-key>] [--client-id <id>] [--replace] [--server <url>] [--proxy <url>] [--extra-root-certificate <file>]
+```
+
+| | |
+|---|---|
+| Server API | `GET /.well-known/oauth-authorization-server` |
+| Audited on the server | None |
+
+| Option | Description |
+|---|---|
+| `--dry-run` | With setup or remove: show which files would change and how, without writing anything. |
+| `--auth <oauth\|api-key>` | With setup: how the tool signs in (default: oauth when the server lets applications register themselves, else api-key). |
+| `--client-id <id>` | With setup and OAuth: the client ID your administrator registered, for a server without self-registration. |
+| `--replace` | With setup: overwrite a server named contextindex that points somewhere else. |
+| `--server <url>` | The server address (default: the server this computer is enrolled with, else the configured one). |
+| `--proxy <url>` | Use this HTTP proxy for this run instead of the configured one (default: the system proxy). |
+| `--extra-root-certificate <file>` | Trust this PEM or DER root certificate for this run in addition to the system's. |

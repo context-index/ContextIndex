@@ -25,6 +25,9 @@ public sealed class FakeHub : HttpMessageHandler
     public const string Repository = "acme/tiny-chat-GGUF";
     public const string Commit = "0123456789abcdef0123456789abcdef01234567";
     public const string File = "tiny-chat-Q4_K_M.gguf";
+    public const string ProjectorFile = "mmproj-tiny-chat-Q8_0.gguf";
+    public static readonly byte[] Projector = [.. "GGUF"u8, .. CreateContent().Take(1000)];
+    public static readonly string ProjectorSha256 = Convert.ToHexStringLower(SHA256.HashData(Projector));
     public static readonly byte[] Content = CreateContent();
     public static readonly string Sha256 = Convert.ToHexStringLower(SHA256.HashData(Content));
 
@@ -76,6 +79,13 @@ public sealed class FakeHub : HttpMessageHandler
             redirect.Headers.TryAddWithoutValidation("X-Linked-ETag", $"\"{LfsSha ?? Sha256}\"");
             return redirect;
         }
+        if (uri.Host == "huggingface.co" && uri.AbsolutePath == $"/{Repository}/resolve/{Commit}/{ProjectorFile}")
+        {
+            var redirect = new HttpResponseMessage(HttpStatusCode.Found);
+            redirect.Headers.Location = new Uri("https://us.aws.cdn.hf.co/projector");
+            return redirect;
+        }
+        if (uri.Host == "us.aws.cdn.hf.co" && uri.AbsolutePath == "/projector") return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Projector) };
         if (uri.Host == "us.aws.cdn.hf.co")
         {
             var data = CorruptContent ? Content.Select((b, i) => i == 1000 ? (byte)(b ^ 0xFF) : b).ToArray() : Content;
@@ -201,11 +211,51 @@ public sealed class ChatDownloadTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_vision_model_is_installed_with_its_verified_projector_or_not_at_all()
+    {
+        var resolved = await Downloads.ResolveAsync(Request, CancellationToken.None);
+        var projector = new ChatCatalogProjector { FileName = FakeHub.ProjectorFile, Sha256 = FakeHub.ProjectorSha256, SizeBytes = FakeHub.Projector.Length };
+        using var first = new CancellationTokenSource();
+        await Downloads.RunAsync(resolved with { Projector = projector with { Sha256 = new string('0', 64) } }, "admin", null, first);
+        Assert.Equal(ChatDownloadStates.Failed, Downloads.Get(resolved.ModelId)!.State);
+        Assert.Null(Store.Find(resolved.ModelId));
+
+        using var second = new CancellationTokenSource();
+        await Downloads.RunAsync(resolved with { Projector = projector }, "admin", null, second);
+        // The failed run left its progress behind; a new start replaces it.
+        var started = Store.Find(resolved.ModelId)!;
+        Assert.Equal(FakeHub.ProjectorFile, started.ProjectorFileName);
+        Assert.True(started.Vision);
+        Assert.Equal(FakeHub.Content.Length, started.SizeBytes);
+        Assert.Equal(FakeHub.Projector, await File.ReadAllBytesAsync(Path.Join(Path.GetDirectoryName(started.FilePath), FakeHub.ProjectorFile)));
+    }
+
+    [Fact]
     public async Task The_license_must_be_accepted()
     {
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => Downloads.StartAsync(Request with { LicenseAccepted = false }, "admin", null, CancellationToken.None));
         Assert.Contains("license", error.Message, StringComparison.OrdinalIgnoreCase);
         await Assert.ThrowsAsync<InvalidOperationException>(() => Downloads.StartAsync(new ChatModelDownloadRequest { CatalogId = "qwen3-4b-q4km" }, "admin", null, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_download_can_be_retried_as_soon_as_its_failure_is_announced()
+    {
+        var stillRunning = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Downloads.Changed += p => { if (p.State == ChatDownloadStates.Failed) stillRunning.TrySetResult(Downloads.IsRunning(p.ModelId)); };
+        factory.Hub.CorruptContent = true;
+        try
+        {
+            await Downloads.StartAsync(Request, "admin", null, CancellationToken.None);
+            Assert.False(await stillRunning.Task.WaitAsync(TimeSpan.FromSeconds(30)));
+        }
+        finally
+        {
+            factory.Hub.CorruptContent = false;
+        }
+        var retry = await Downloads.StartAsync(Request, "admin", null, CancellationToken.None);
+        var done = await WaitAsync(retry.ModelId, ChatDownloadStates.Completed, ChatDownloadStates.Failed);
+        Assert.Equal(ChatDownloadStates.Completed, done.State);
     }
 
     [Fact]
@@ -438,6 +488,12 @@ public sealed class ChatDownloadTests : IAsyncLifetime
             Assert.True(model.Layers > 0 && model.KeyValueHeads > 0 && model.HeadDimension > 0, model.Id);
             Assert.False(string.IsNullOrWhiteSpace(model.License));
             Assert.StartsWith("https://", model.LicenseUrl, StringComparison.Ordinal);
+            if (model.Projector is { } projector)
+            {
+                Assert.True(model.Vision);
+                Assert.Matches("^[0-9a-f]{64}$", projector.Sha256);
+                Assert.True(projector.SizeBytes > 100_000_000 && ContextIndex.Modules.Chat.Models.ModelVision.IsProjectorFile(projector.FileName), model.Id);
+            }
         }
         // The evaluated families are present.
         foreach (var family in new[] { "qwen3-4b", "gemma-3-4b", "phi-4-mini", "granite" })

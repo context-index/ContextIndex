@@ -1,0 +1,120 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@* The runs indexing now, in the top bar: only projects the user may read (like the project pages), newest first, live from the progress
+   tracker's events (no polling). *@
+@inherits CultureAwareComponentBase
+@implements IDisposable
+@using ContextIndex.Core.Indexing
+@using ContextIndex.Modules.Indexing.Coordination
+@inject IStringLocalizer<SharedResource> L
+@inject IIndexProgressTracker Progress
+@inject UiSession Session
+@inject IServiceScopeFactory ScopeFactory
+@inject ILoggerFactory LoggerFactory
+
+<ActivityMenu Label="@(runs.Count > 0 ? L["TopBarIndexingRunning", runs.Count] : L["TopBarIndexing"])" Icon="@Icons.Refresh" Count="runs.Count" Idle="runs.Count == 0"
+              TestId="topbar-indexing" OnOpen="RefreshAsync" data-ui-id="layout.top-bar.indexing">
+    <Header><span data-ui-id="layout.top-bar.indexing.panel">@L["TopBarIndexing"]</span></Header>
+    <ChildContent>
+        @if (runs.Count == 0)
+        {
+            <div class="ci-activity-note" role="presentation">@L["NothingIndexing"]</div>
+        }
+        @foreach (var run in runs.Take(MaxEntries))
+        {
+            var name = names.GetValueOrDefault(run.ProjectId, run.ProjectId);
+            var percent = run.OverallPercent ?? run.Percent;
+            <MenuItem @key="run.RunId" Href="@($"/indexing/runs/{run.RunId}")" data-testid="topbar-indexing-run" data-ui-id="layout.top-bar.indexing.panel.run" data-ui-key="@run.ProjectId">
+                <span class="ci-activity-item">
+                    <span class="ci-activity-name">@name</span>
+                    <ProgressBar Size="ControlSize.Small" Value="percent" Label="@name" />
+                    <span class="ci-activity-meta">@Phase(run.Phase) · @((percent / 100).ToString("P0", System.Globalization.CultureInfo.CurrentCulture))</span>
+                </span>
+            </MenuItem>
+        }
+        @if (runs.Count > MaxEntries)
+        {
+            <div class="ci-activity-note" role="presentation">@L["RunsShownOfTotal", MaxEntries, runs.Count]</div>
+        }
+        <MenuItem Href="/indexing" Icon="@Icons.ArrowRight" data-ui-id="layout.top-bar.indexing.panel.open-page">@L["NavIndexingJobs"]</MenuItem>
+    </ChildContent>
+</ActivityMenu>
+
+@code {
+    internal const int MaxEntries = 100;
+    private IReadOnlyList<IndexProgress> runs = [];
+    private readonly Dictionary<string, string> names = new(StringComparer.Ordinal);
+    private int queued;
+    private int latest;
+    private bool subscribed;
+    private bool disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        subscribed = true;
+        Progress.Changed += OnProgress;
+        Progress.Completed += OnCompleted;
+        await RefreshAsync();
+    }
+
+    private void OnProgress(IndexProgress _) => Queue();
+    private void OnCompleted(string _) => Queue();
+
+    // Events come from the indexing threads, several per second and run: one refresh at a time waits for the dispatcher.
+    private void Queue()
+    {
+        if (Interlocked.Exchange(ref queued, 1) == 0) _ = InvokeAsync(RefreshAsync);
+    }
+
+    private async Task RefreshAsync()
+    {
+        Interlocked.Exchange(ref queued, 0);
+        if (disposed) return;
+        var request = ++latest;
+        try
+        {
+            var scope = await CircuitWork.RunAsync(Session.GetScopeAsync, CancellationToken.None);
+            var visible = Progress.Current.Where(p => scope.CanRead(p.ProjectId)).OrderByDescending(p => p.StartedAt)
+                .ThenBy(p => p.ProjectId, StringComparer.Ordinal).ToList();
+            if (visible.Any(p => !names.ContainsKey(p.ProjectId)))
+            {
+                var projects = await CircuitWork.RunAsync(async ct =>
+                {
+                    await using var services = ScopeFactory.CreateAsyncScope();
+                    return await services.ServiceProvider.GetRequiredService<ProjectService>().ListAsync(scope, ct);
+                }, CancellationToken.None);
+                foreach (var project in projects) names[project.Id] = project.Name;
+                // Not listed (being deleted): its id, and no second query for it.
+                foreach (var run in visible) names.TryAdd(run.ProjectId, run.ProjectId);
+            }
+            if (request != latest || disposed) return;
+            runs = visible;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LoggerFactory.CreateLogger<IndexingActivityMenu>().LogDebug(ex, "The indexing runs could not be read");
+            return;
+        }
+        // Also called for tracker events, where no event handler renders afterwards.
+#pragma warning disable BL0012
+        StateHasChanged();
+#pragma warning restore BL0012
+    }
+
+    private string Phase(string phase)
+    {
+        var text = L["Phase_" + phase];
+        return text.ResourceNotFound ? phase : text.Value;
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        if (!subscribed) return;
+        Progress.Changed -= OnProgress;
+        Progress.Completed -= OnCompleted;
+    }
+}

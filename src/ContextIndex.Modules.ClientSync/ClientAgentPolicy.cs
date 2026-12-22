@@ -42,6 +42,22 @@ public static class ClientAgentStorageProviders
     public static readonly IReadOnlyList<string> All = [Sqlite, Default];
 }
 
+/// <summary>Where a user's effective storage quota comes from (<see cref="ClientAgentPolicy.QuotaFor"/>).</summary>
+public static class ClientAgentQuotaSources
+{
+    /// <summary>The user's own quota, set by an administrator.</summary>
+    public const string User = "user";
+    /// <summary>The quota of one of the user's identity-provider groups.</summary>
+    public const string Group = "group";
+    /// <summary>The policy's quota per user.</summary>
+    public const string Default = "default";
+}
+
+/// <summary>A user's effective storage quota.</summary>
+/// <param name="Source"><see cref="ClientAgentQuotaSources"/>.</param>
+/// <param name="Group">The group whose quota applies (null unless <paramref name="Source"/> is the group).</param>
+public sealed record ClientAgentQuota(long Bytes, string Source, string? Group = null);
+
 /// <summary>How personal projects are indexed: their own lane, so company projects are never starved.</summary>
 public sealed record ClientAgentPersonalIndexing
 {
@@ -72,6 +88,8 @@ public sealed record ClientAgentPolicy
     /// <summary>User ids or user names that may use the agent.</summary>
     public IReadOnlyList<string> AllowedUsers { get; init; } = [];
     public long QuotaBytesPerUser { get; init; } = 5 * GiB;
+    /// <summary>Storage quotas of identity-provider groups in bytes, by group name; they replace <see cref="QuotaBytesPerUser"/> for their members.</summary>
+    public IReadOnlyDictionary<string, long> GroupQuotaBytes { get; init; } = new Dictionary<string, long>();
     public long MaxFileBytes { get; init; } = 50 * MiB;
     public int MaxFilesPerSource { get; init; } = 200_000;
     public int MaxSourcesPerUser { get; init; } = 10;
@@ -100,6 +118,20 @@ public sealed record ClientAgentPolicy
     public string? MinimumAgentVersion { get; init; }
     public DateTimeOffset? ChangedAt { get; init; }
     public string? ChangedBy { get; init; }
+
+    /// <summary>
+    /// The effective storage quota of a user: the own quota, else the largest quota of the groups last recorded for the user, else
+    /// <see cref="QuotaBytesPerUser"/>. The one place that decides it.
+    /// </summary>
+    public ClientAgentQuota QuotaFor(ClientStorageUsage? storage)
+    {
+        if (storage?.QuotaOverrideBytes is { } own) return new ClientAgentQuota(own, ClientAgentQuotaSources.User);
+        var group = PersonalAreaAdministration.ParseGroups(storage?.Groups)?.Where(GroupQuotaBytes.ContainsKey)
+            .OrderByDescending(g => GroupQuotaBytes[g]).ThenBy(g => g, StringComparer.Ordinal).FirstOrDefault();
+        return group is null
+            ? new ClientAgentQuota(QuotaBytesPerUser, ClientAgentQuotaSources.Default)
+            : new ClientAgentQuota(GroupQuotaBytes[group], ClientAgentQuotaSources.Group, group);
+    }
 }
 
 /// <summary>The bounds the policy is validated against (also shown by the policy page as field limits).</summary>
@@ -159,6 +191,11 @@ public static class ClientAgentPolicyValidation
         Entries(policy.AllowedUsers, nameof(policy.AllowedUsers), IsEntry, ServiceMessages.AgentPolicyEntryInvalid);
         Entries(policy.ExtraExcludePatterns, nameof(policy.ExtraExcludePatterns), IsEntry, ServiceMessages.AgentPolicyEntryInvalid);
         Range(policy.QuotaBytesPerUser, ClientAgentPolicyLimits.MinQuotaBytes, ClientAgentPolicyLimits.MaxQuotaBytes, nameof(policy.QuotaBytesPerUser));
+        var groupQuotas = policy.GroupQuotaBytes ?? new Dictionary<string, long>();
+        Entries([.. groupQuotas.Keys], nameof(policy.GroupQuotaBytes), IsEntry, ServiceMessages.AgentPolicyEntryInvalid);
+        Check(groupQuotas.Values.All(v => v is >= ClientAgentPolicyLimits.MinQuotaBytes and <= ClientAgentPolicyLimits.MaxQuotaBytes), nameof(policy.GroupQuotaBytes),
+            ServiceMessages.Format(ServiceMessages.AgentAreaQuotaRange, ClientAgentPolicyLimits.MinQuotaBytes / ClientAgentPolicy.MiB,
+                ClientAgentPolicyLimits.MaxQuotaBytes / ClientAgentPolicy.MiB));
         Range(policy.MaxFileBytes, ClientAgentPolicyLimits.MinFileBytes, ClientAgentPolicyLimits.MaxFileBytes, nameof(policy.MaxFileBytes));
         Check(policy.QuotaBytesPerUser >= policy.MaxFileBytes, nameof(policy.QuotaBytesPerUser), ServiceMessages.AgentPolicyQuotaBelowFileSize);
         Range(policy.MaxFilesPerSource, 1, ClientAgentPolicyLimits.MaxFilesPerSource, nameof(policy.MaxFilesPerSource));

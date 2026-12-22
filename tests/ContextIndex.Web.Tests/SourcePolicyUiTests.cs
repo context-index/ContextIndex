@@ -129,5 +129,45 @@ public sealed class SourcePolicyUiTests : IAsyncDisposable
         Assert.Contains("\"AllowedSourceRoots\"", One(cut, "[data-testid=source-policy-snippet-json]").TextContent, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Browse_lists_folders_one_level_at_a_time_and_chooses_only_an_accepted_folder()
+    {
+        var requested = new List<string?>();
+        var start = new FolderListing { HostFolders = true, Folders = [new FolderBrowseEntry(@"C:\Users\me\source", "/sources/source", @"C:\Users\me\source", true)] };
+        var source = new FolderListing
+        {
+            Path = "/sources/source", DisplayPath = @"C:\Users\me\source", Selectable = true, HostFolders = true,
+            Folders = [new FolderBrowseEntry("shop", "/sources/source/shop", @"C:\Users\me\source\shop", true), new FolderBrowseEntry("data", "/sources/source/data", @"C:\Users\me\source\data", false)],
+        };
+        string? chosen = null;
+        var cut = context.Render<FolderBrowseButton>(p => p
+            .Add(c => c.Browse, (path, _) => { requested.Add(path); return Task.FromResult(path is null ? start : source); })
+            .Add(c => c.OnSelected, (string path) => chosen = path));
+
+        await cut.InvokeAsync(() => One(cut, "[data-testid=folder-browse]").Click());
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-testid=folder-browse-item]")));
+        Assert.Contains("Run the start file (start-contextindex) again", cut.Markup, StringComparison.Ordinal);
+        Assert.True(One(cut, "[data-testid=folder-browse-choose]").HasAttribute("disabled")); // the starting folders are no folder to choose
+
+        await cut.InvokeAsync(() => One(cut, "[data-testid=folder-browse-item]").Click());
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll("[data-testid=folder-browse-item]").Count));
+        Assert.Contains(@"C:\Users\me\source", One(cut, "[data-testid=folder-browse-location]").TextContent, StringComparison.Ordinal);
+        Assert.Contains("Not allowed", cut.FindAll("[data-testid=folder-browse-item]")[1].TextContent, StringComparison.Ordinal);
+        await cut.InvokeAsync(() => One(cut, "[data-testid=folder-browse-choose]").Click());
+        Assert.Equal("/sources/source", chosen);
+        Assert.Equal([null, "/sources/source"], requested);
+    }
+
+    [Fact]
+    public void Folder_editor_shows_the_host_path_and_stores_the_container_path()
+    {
+        var policy = new SourcePathPolicy(new SourcePathPolicyOptions { HostFolders = [new HostFolder(@"C:\Users\me\source", "/sources/source")] });
+        var folder = new SourceFolder { Name = "shop", Path = "/sources/source/shop" };
+        var cut = context.Render<FolderEditor>(p => p.Add(c => c.Folder, folder).Add(c => c.HostPaths, policy));
+        var input = cut.FindAll("input").Single(i => i.GetAttribute("value") == @"C:\Users\me\source\shop");
+        input.Input(@"C:\Users\me\source\shop\docs");
+        cut.WaitForAssertion(() => Assert.Equal("/sources/source/shop/docs", folder.Path));
+    }
+
     public async ValueTask DisposeAsync() => await context.DisposeAsync();
 }

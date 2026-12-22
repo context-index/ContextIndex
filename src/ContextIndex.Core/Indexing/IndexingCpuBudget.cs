@@ -86,7 +86,7 @@ public static class IndexingCpuBudget
     public static int ThreadsFor(int share, int processorCount)
     {
         var count = Math.Max(1, processorCount);
-        return Math.Clamp((int)Math.Floor(count * Math.Clamp(share, MinPercent, MaxPercent) / 100.0), 1, count);
+        return Math.Clamp((int)Math.Floor((double)count * Math.Clamp(share, MinPercent, MaxPercent) / 100.0), 1, count);
     }
 
     /// <summary>Sets the share (clamped to 10–100 %); waiting work starts at once when the budget grows.</summary>

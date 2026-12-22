@@ -18,7 +18,7 @@ public static class AgentCommands
 {
     private static readonly string[] DeviceColumns = ["id", "name", "ownerName", "platform", "agentVersion", "enrolledVia", "lastSeenAt", "revokedAt"];
     private static readonly string[] AreaColumns =
-        ["ownerUserId", "ownerName", "projectCount", "sourceCount", "activeDeviceCount", "fileCount", "storedBytes", "quotaBytes", "lastCommitAt", "suspensionReason", "deletionDueAt"];
+        ["ownerUserId", "ownerName", "projectCount", "sourceCount", "activeDeviceCount", "fileCount", "storedBytes", "quotaBytes", "quotaSource", "quotaGroup", "lastCommitAt", "suspensionReason", "deletionDueAt"];
 
     public static IEnumerable<CliCommand> All()
     {
@@ -50,6 +50,7 @@ public static class AgentCommands
             CliOption.Text("allowed-groups", "list", "Identity-provider groups that may use it, comma-separated."),
             CliOption.Text("allowed-users", "list", "User ids or user names that may use it, comma-separated."),
             CliOption.Text("quota-mb", "number", "Storage quota per user in MB."),
+            CliOption.Text("group-quota-mb", "list", "Storage quotas of identity-provider groups as group=MB, comma-separated; replaces them all (empty: none)."),
             CliOption.Text("max-file-mb", "number", "Largest file the agent uploads, in MB."),
             CliOption.Text("max-devices", "number", "Devices per user."),
             CliOption.Text("max-folders", "number", "Synced folders per user."),
@@ -100,10 +101,43 @@ public static class AgentCommands
         [
             CliOption.Text("mb", "number", "The quota in MB."), CliOption.Flag("policy", "Use the policy's quota per user again."),
         ], "PUT /api/v1/admin/client-agents/areas/{user}/quota", ["agent.area-quota-changed"], SetQuotaAsync);
+        yield return new("agents usage show", "", "Show the client agent usage of the last days (yours; --all per user and per team for administrators).",
+            CliModes.Remote,
+        [
+            CliOption.Flag("all", "Every user's and team's usage (administrators)."),
+            CliOption.Text("days", "number", "The length of the period in days (default 30, at most the server's usage retention)."),
+        ], "GET /api/v1/account/agent/usage, GET /api/v1/admin/client-agents/usage", [], UsageAsync,
+            Details: "Numbers only: computers, folders, storage, syncs, uploads and indexing time; never folder names or content. A team is an " +
+                     "identity-provider group; a user of several groups counts in each.");
         yield return Get("agents diagnostics device", "<id>", "Diagnostics of a client agent device (administrators): last contact, token, version, folders, sessions, problems.",
             "GET /api/v1/admin/client-agents/diagnostics/devices/{id}", c => $"api/v1/admin/client-agents/diagnostics/devices/{E(c.Argument(0, "device id"))}");
         yield return Get("agents diagnostics user", "<user>", "Diagnostics of a user's personal area and devices (administrators): policy, quota, offboarding, sessions, problems.",
             "GET /api/v1/admin/client-agents/diagnostics/users/{user}", c => $"api/v1/admin/client-agents/diagnostics/users/{E(c.Argument(0, "user"))}");
+    }
+
+    private static readonly string[] UsageColumns =
+        ["usage.devices", "usage.folders", "usage.files", "usage.storedBytes", "usage.syncs", "usage.failedSyncs", "usage.uploadedBytes", "usage.indexingSeconds", "usage.lastSyncAt"];
+
+    private static async Task<int> UsageAsync(CliContext c)
+    {
+        var all = c.Has("all");
+        var report = await c.Remote.GetAsync(RemoteApi.Query(all ? "api/v1/admin/client-agents/usage" : "api/v1/account/agent/usage", ("days", c.Value("days"))));
+        if (c.Json || !all || report is null)
+        {
+            c.PrintNode(report);
+            return 0;
+        }
+        c.Line($"Last {report["days"]} days");
+        c.Line();
+        c.Line("Teams");
+        CliOutput.Table(c.Out, report["teams"]!.AsArray(), ["team", "users", .. UsageColumns]);
+        c.Line();
+        c.Line("Users");
+        CliOutput.Table(c.Out, report["users"]!.AsArray(), ["name", "userId", "teams", .. UsageColumns]);
+        c.Line();
+        c.Line("Total");
+        c.PrintNode(report["total"]);
+        return 0;
     }
 
     private static readonly string[] PackageColumns = ["fileName", "runtimeIdentifier", "kind", "sizeBytes", "sha256"];
@@ -225,6 +259,7 @@ public static class AgentCommands
         long Number(string option) => long.TryParse(c.Value(option), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var n) && n >= 0
             ? n : throw new CliException($"--{option} must be a whole number.");
         if (c.Has("quota-mb")) policy["quotaBytesPerUser"] = Number("quota-mb") * ClientAgentPolicy.MiB;
+        if (c.Value("group-quota-mb") is { } groupQuotas) policy["groupQuotaBytes"] = GroupQuotas(groupQuotas);
         if (c.Has("max-file-mb")) policy["maxFileBytes"] = Number("max-file-mb") * ClientAgentPolicy.MiB;
         if (c.Has("max-devices")) policy["maxDevicesPerUser"] = Number("max-devices");
         if (c.Has("max-folders")) policy["maxSourcesPerUser"] = Number("max-folders");
@@ -240,6 +275,21 @@ public static class AgentCommands
         if (c.Json) c.PrintNode(saved);
         else c.Line($"Saved the client agent policy (client agent {(saved?["enabled"]?.GetValue<bool>() == true ? "on" : "off")}).");
         return 0;
+    }
+
+    private static JsonObject GroupQuotas(string value)
+    {
+        var quotas = new JsonObject();
+        foreach (var entry in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            // The last '=': a group name may contain one.
+            var at = entry.LastIndexOf('=');
+            if (at < 1 || !long.TryParse(entry[(at + 1)..].Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var mb)
+                || mb > long.MaxValue / ClientAgentPolicy.MiB)
+                throw new CliException("--group-quota-mb must be a list of group=MB, comma-separated.");
+            quotas[entry[..at].Trim()] = mb * ClientAgentPolicy.MiB;
+        }
+        return quotas;
     }
 
     private static async Task<int> CreateCodeAsync(CliContext c)

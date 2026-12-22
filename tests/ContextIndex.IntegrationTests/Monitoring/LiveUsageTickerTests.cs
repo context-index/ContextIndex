@@ -2,12 +2,16 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Security.Claims;
 using ContextIndex.Core.Indexing;
+using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Embeddings;
 using ContextIndex.Infrastructure.LiveUsage;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Web.Components.Shared.LiveUsage;
 using ContextIndex.Web.Components.UI;
+using ContextIndex.Web.Security;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.JSInterop;
@@ -28,6 +32,31 @@ public sealed class LiveUsageTickerTests
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => ValueTask.FromResult(default(TValue)!);
     }
 
+    private sealed class SignedIn : AuthenticationStateProvider
+    {
+        public override Task<AuthenticationState> GetAuthenticationStateAsync() => Task.FromResult(new AuthenticationState(new ClaimsPrincipal()));
+    }
+
+    private sealed class Resolver(Func<AccessScope> caller) : IAccessScopeResolver
+    {
+        public Task<AccessScope> ResolveAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) => Task.FromResult(caller());
+    }
+
+    [Fact]
+    public void A_snapshot_names_only_the_projects_the_caller_may_read()
+    {
+        var indexing = new LiveIndexing { Runs = 2, ProjectIds = ["alpha", "secret-project"] };
+        var snapshot = new LiveUsageSnapshot
+        {
+            Indexing = indexing,
+            Embeddings = [new LiveEmbeddingUsage { ProfileId = "default", DisplayName = "Default", Indexing = indexing, Device = new LiveDevice { Kind = LiveDeviceKinds.Cpu } }],
+        };
+        var seen = snapshot.VisibleTo(new AccessScope { IsAuthenticated = true, DisplayName = "reader", ReadableProjects = new HashSet<string> { "alpha" } });
+        Assert.Equal(["alpha"], seen.Indexing.ProjectIds);
+        Assert.Equal(["alpha"], Assert.Single(seen.Embeddings).Indexing.ProjectIds);
+        Assert.Equal(2, seen.Indexing.Runs);
+    }
+
     private static async Task EventuallyAsync(Func<bool> condition, string what)
     {
         var until = DateTime.UtcNow.AddSeconds(15);
@@ -46,8 +75,10 @@ public sealed class LiveUsageTickerTests
         var progress = env.Services.GetRequiredService<IIndexProgressTracker>();
         var activity = env.Services.GetRequiredService<EmbeddingActivity>();
         var visibility = new PageVisibility(new NoJs());
+        var caller = AccessScope.LocalAdministrator("ui");
+        using var session = new UiSession(new SignedIn(), new Resolver(() => caller));
         using var ticker = new LiveUsageTicker(env.Services.GetRequiredService<ModelLiveUsageService>(), visibility, progress, activity,
-            NullLogger<LiveUsageTicker>.Instance);
+            session, NullLogger<LiveUsageTicker>.Instance);
 
         // No card: no fetch at all.
         ticker.Wake();

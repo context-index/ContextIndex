@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Resources;
 using System.Diagnostics;
@@ -1751,7 +1752,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             loadedAt = null;
             lastUnload = info;
         }
-        logger.LogInformation("Embedding model {Model} was unloaded ({Reason}); it is loaded again at its next use.", profile.Model, info.Describe());
+        logger.LogInformation("Embedding model {Model} was unloaded ({Reason}); it is loaded again at its next use.", profile.Model, LogText.OneLine(info.Describe()));
         return info;
     }
 

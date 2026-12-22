@@ -212,6 +212,14 @@ Les messages de la politique de sources :
 | <span class="ci-msg">Le dossier chevauche le répertoire de données de ContextIndex (…), qui contient les clés, la base de données et les miroirs Git. …</span> | Choisissez un dossier en dehors du [répertoire de données](../administration/data-directory). |
 | <span class="ci-msg">Le dossier chevauche un emplacement protégé de l'installation de ContextIndex (…) …</span> | Choisissez un dossier en dehors de l'installation. |
 | <span class="ci-msg">Le dossier est un lien symbolique ou une jonction qui pointe vers …, en dehors des racines sources autorisées (…). …</span> | Enregistrez un dossier situé dans une racine. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs est un dossier de votre ordinateur que ContextIndex dans Docker ne voit pas. Relancez le fichier de démarrage (start-contextindex) et ajoutez ce dossier ou un dossier parent, ou montez-le dans votre fichier Compose ; puis choisissez-le à nouveau.</span> | Relancez le [fichier de démarrage](../installation/docker#start-file) et ajoutez le dossier, ou montez-le dans votre fichier Compose. |
+
+**Parcourir.** <span class="ci-ui" data-key="FolderBrowse">Parcourir</span> à côté du chemin (dans l'assistant et dans les sources d'un projet) ouvre <span class="ci-ui" data-key="FolderBrowseTitle">Choisir un dossier</span> : niveau par niveau, les
+dossiers que ce serveur peut indexer, noms de dossiers uniquement (jamais de fichiers). Un dossier que la politique des sources n'accepte
+pas lui-même est marqué <span class="ci-ui" data-key="FolderBrowseNotSelectable">Non autorisé</span> ; ouvrez l'un de ses sous-dossiers. <span class="ci-ui" data-key="FolderBrowseChoose">Choisir ce dossier</span> remplit le chemin. Dans Docker, les dossiers de départ sont les
+dossiers que vous avez partagés avec le [fichier de démarrage](../installation/docker#start-file), affichés avec leurs chemins sur votre ordinateur ; un chemin de votre
+ordinateur que vous saisissez ou collez est traduit en son chemin dans le conteneur. Seuls les administrateurs peuvent parcourir (API
+`GET /api/v1/admin/source-policy/folders`, CLI `contextindex source-policy folders`).
 
 En bas de l'étape, <span class="ci-ui" data-key="FileTypesExclusions">Types de fichiers et exclusions</span> :
 

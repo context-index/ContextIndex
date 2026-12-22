@@ -19,6 +19,7 @@ API-Schlüssel, Einstellungen, Projektdefinitionen, das Audit-Protokoll** und di
 | Schlüsselbund | `<data>/keys/` | **ja**. Er entschlüsselt `database.json`, die gespeicherten Datenbankpasswörter, die OAuth-Signaturschlüssel und die Anmelde-Cookies. |
 | Datenbankauswahl | `<data>/database.json` (verschlüsselte Verbindungszeichenfolge) | **ja** |
 | Embedding- und Chat-Modelle | `<data>/models`, `<data>/chat-models` | nein: können erneut heruntergeladen werden |
+| Chat-Anhänge | `<data>/chat-attachments` | nein: kopiere den Ordner selbst, wenn du sie behalten musst |
 | Plugins, Git-Spiegel, Berichte | `<data>/plugins`, `git-mirrors`, `reports` | nein: reproduzierbar |
 | Plugin-Daten (Lizenzuhr und andere Plugin-Werte; eine zweite Kopie liegt in der Verwaltungsdatenbank) | `<data>/plugin-data` | nein |
 | Protokolle ([Protokollspeicher](../administration/observability#local-log-store)) | `<data>/logs` oder der unter Beobachtbarkeit gewählte Ordner | nein: kopiere sie selbst, wenn du sie behalten musst |

@@ -138,7 +138,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
         UseCatalog(Beta);
         var page = RenderPage();
         var link = One(page, "[data-testid=rn-installed] a[data-ui-id='release-notes.installed.all-release-notes']");
-        Assert.Equal("https://docs.contextindex.ch/docs/release-notes", link.GetAttribute("href"));
+        Assert.Equal($"https://docs.contextindex.ch/docs/{new DocumentationOptions().ResolveVersion()}/release-notes", link.GetAttribute("href"));
         Assert.Equal("_blank", link.GetAttribute("target"));
         Assert.Equal("noopener noreferrer", link.GetAttribute("rel"));
         Assert.Equal("All release notes (opens in a new tab)", link.TextContent.Trim());
@@ -147,7 +147,7 @@ public sealed class ReleaseNotesUiTests : IAsyncDisposable
 
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de");
         var german = RenderPage();
-        Assert.Equal("https://docs.contextindex.ch/de/docs/release-notes",
+        Assert.Equal($"https://docs.contextindex.ch/de/docs/{new DocumentationOptions().ResolveVersion()}/release-notes",
             One(german, "[data-ui-id='release-notes.installed.all-release-notes']").GetAttribute("href"));
     }
 

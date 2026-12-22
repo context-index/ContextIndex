@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Collections.Concurrent;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Modules.Indexing.Analysis;
@@ -707,7 +708,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
-            logger.LogWarning(ex, "Evaluating the licence of the free plugin {Plugin} failed", pluginId);
+            logger.LogWarning(ex, "Evaluating the licence of the free plugin {Plugin} failed", LogText.OneLine(pluginId));
             return null;
         }
     }
@@ -928,7 +929,7 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
-            logger.LogWarning(ex, "The license check of plugin {Plugin} failed", pluginId);
+            logger.LogWarning(ex, "The license check of plugin {Plugin} failed", LogText.OneLine(pluginId));
             return null;
         }
     }

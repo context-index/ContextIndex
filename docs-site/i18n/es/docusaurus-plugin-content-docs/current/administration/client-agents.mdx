@@ -18,8 +18,7 @@ Los usuarios conectan sus ordenadores en su propia página ([Agente cliente](../
 
 ## La página de administración {#the-administration-page}
 
-Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> en la barra lateral, en Administración (dirección `/admin/client-agents`). Tiene cuatro pestañas: la vista
-general, todos los dispositivos, las áreas personales y la directiva.
+Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> en la barra lateral, en Administración (dirección `/admin/client-agents`). Sus pestañas son la vista general, todos los dispositivos, las áreas personales, los informes de uso, la directiva y las descargas del agente.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,7 +34,7 @@ general, todos los dispositivos, las áreas personales y la directiva.
    directiva y a esta documentación. Cada administrador lo descarta para sí mismo con <span class="ci-ui" data-key="AgentNoticeDismiss">Descartar</span> (se audita como
    `agent.notice-dismissed`); deja de mostrarse en cuanto la función está activada. Todos los administradores reciben además una
    notificación única cuando la función pasa a estar disponible.
-2. **Las pestañas**: vista general, dispositivos, áreas personales y directiva.
+2. **Las pestañas**: vista general, dispositivos, áreas personales, uso, directiva y descargas.
 3. **La vista general**: dispositivos activos, dispositivos activos en las últimas 24 horas, usuarios, carpetas sincronizadas,
    almacenamiento y carpetas con problemas (cuota superada, sincronización completa necesaria, suspendida), nunca nombres, rutas ni
    contenido.
@@ -74,6 +73,7 @@ La pestaña **directiva** es un formulario de configuración con guardar, descar
 | Agente cliente activado | desactivado | Los usuarios pueden crear códigos de registro y los agentes conectados pueden sincronizar. Desactivarlo detiene cada agente en su siguiente solicitud. |
 | Roles, grupos y usuarios permitidos | ninguno | Vacío: todos los usuarios activos. En caso contrario, un usuario necesita uno de los roles, uno de los grupos del proveedor de identidad o figurar entre los usuarios indicados. |
 | Cuota de almacenamiento por usuario | 5120 MB | Los proyectos personales de un usuario en conjunto. |
+| Cuota de almacenamiento por grupo | ninguna | Sustituye la cuota por usuario para los miembros de un grupo del proveedor de identidad (una línea por grupo: grupo = MB). |
 | Archivo más grande | 50 MB | Los archivos de mayor tamaño permanecen en el ordenador. |
 | Archivos por carpeta, carpetas sincronizadas por usuario, dispositivos por usuario | 200000, 10, 5 | Recuentos por usuario. |
 | Exclusiones adicionales | ninguna | Patrones `.gitignore` además de las exclusiones globales del servidor. |
@@ -85,11 +85,13 @@ La pestaña **directiva** es un formulario de configuración con guardar, descar
 | Dispositivo no visto tras | 14 días | El propietario y los administradores reciben un aviso una vez cuando un dispositivo lleva este número de días sin contactar con el servidor (0: nunca; menos días que para revocar los dispositivos inactivos). |
 | Aviso de cuota al | 90 % | El propietario y los administradores reciben un aviso cuando un área personal alcanza esta parte de su cuota (50–99 %; 0: nunca). |
 
+La cuota de un usuario es, en este orden: su cuota propia (pestaña de áreas personales); si no, la más alta de las cuotas de sus grupos; si no, la cuota de almacenamiento por usuario. Cuentan los grupos registrados en el último inicio de sesión del usuario en el navegador o al crear el código de inscripción; sin grupos registrados se aplica la cuota por usuario. Bajar una cuota por debajo de lo que ocupa un área rechaza nuevas cargas y no elimina nada.
+
 Cada cambio se audita como `agent.policy-changed` con los valores anterior y nuevo. Desde la línea de comandos:
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` solo cambia las opciones que indique (también `--stale-device-days`, `--quota-warning-percent`,
@@ -237,7 +239,7 @@ suspendida, o la fecha en que se elimina el área de un usuario eliminado). Los 
 de un proyecto, una ruta ni contenido (el contenido de un proyecto personal solo lo puede leer su propietario).
 
 1. **Las áreas.**
-2. **Cuota**: asigne al usuario una cuota de almacenamiento propia en lugar de la de la directiva, o vuelva a la cuota de la directiva.
+2. **Cuota**: asigne al usuario una cuota de almacenamiento propia en lugar de la de la directiva, o vuelva a la cuota de la directiva. La tabla indica de dónde procede cada cuota.
 3. **Suspender** detiene de inmediato la sincronización del área: los dispositivos no suben nada ni añaden carpetas hasta que se
    reanude; el propietario sigue encontrando el contenido sincronizado en la búsqueda y ve el motivo en la página del agente cliente.
    **Reanudar** permite que los dispositivos vuelvan a sincronizar.
@@ -309,6 +311,34 @@ y cifras, nunca una ruta ni contenido.
    con sus recuentos; después, las carpetas con su estado, generación, archivos y última ejecución de indexación.
 
 Desde la línea de comandos: `contextindex agents diagnostics device <id>` y `agents diagnostics user <user>`.
+
+## Informes de uso {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="La pestaña de uso: el periodo, el total, el uso por equipo y el uso por usuario"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+La pestaña <span class="ci-ui" data-key="AgentTabUsage">Uso</span> informa del agente cliente por usuario y por equipo en los últimos 7, 30 o 90 días:
+dispositivos, proyectos personales, carpetas sincronizadas, archivos y almacenamiento, y las sincronizaciones, sincronizaciones fallidas,
+archivos sincronizados, bytes subidos, ejecuciones de indexación y tiempo de indexación del periodo, con un total.
+
+- Un equipo es un grupo de su proveedor de identidad, tal como se registró al iniciar sesión sus usuarios. Un usuario de varios grupos
+  cuenta en cada uno, así que los equipos pueden sumar más que el total. Sin grupos del proveedor de identidad no hay equipos.
+- Solo los administradores ven a otros usuarios. Cada usuario ve sus propias cifras en su página <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span>.
+- El informe contiene solo cantidades, tamaños y tiempos, nunca nombres de carpetas, rutas ni contenido. Un periodo nunca llega más atrás
+  que la retención de los datos de uso; las sesiones de sincronización terminadas anteriores se eliminan (los últimos 7 días se conservan
+  siempre para el diagnóstico).
+- La lectura del informe no se audita, como el diagnóstico; las estadísticas de uso anónimas cuentan que se abrió.
+
+Desde la línea de comandos: `contextindex agents usage show --all --days 90`. API HTTP: `GET /api/v1/admin/client-agents/usage?days=90` y
+`GET /api/v1/account/agent/usage` para las cifras propias de un usuario.
 
 ## Auditoría y estadísticas de uso
 

@@ -154,6 +154,23 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
             return Task.CompletedTask;
         }
 
+        /// <summary>Kept apart from <see cref="Calls"/>: the account page reads the own usage on every visit.</summary>
+        public List<string> UsageCalls { get; } = [];
+        public ClientAgentOwnUsage OwnUsage { get; set; } = new(30, new DateTimeOffset(2026, 11, 10, 0, 0, 0, TimeSpan.Zero), 0, ClientAgentUsageCounts.None);
+        public ClientAgentUsageReport Report { get; set; } = new(30, new DateTimeOffset(2026, 11, 10, 0, 0, 0, TimeSpan.Zero), [], [], ClientAgentUsageCounts.None);
+
+        public Task<ClientAgentOwnUsage> OwnUsageAsync(AccessScope caller, int? days, CancellationToken cancellationToken)
+        {
+            UsageCalls.Add("own:" + days);
+            return Task.FromResult(OwnUsage);
+        }
+
+        public Task<ClientAgentUsageReport> UsageReportAsync(AccessScope caller, int? days, CancellationToken cancellationToken)
+        {
+            UsageCalls.Add("report:" + days);
+            return Task.FromResult(Report);
+        }
+
         public ClientAgentDeviceDiagnostics? DeviceDiagnostics { get; set; }
         public ClientAgentUserDiagnostics? UserDiagnostics { get; set; }
 
@@ -356,6 +373,38 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
     // ------------------------------------------------------------------------------------------------ /admin/client-agents
 
     [Fact]
+    public void The_account_page_shows_the_own_usage_of_the_last_30_days()
+    {
+        dashboard.OwnUsage = dashboard.OwnUsage with { Usage = ClientAgentUsageCounts.None with { Syncs = 12, UploadedBytes = 2048, IndexingSeconds = 3725 } };
+
+        var cut = context.Render<ClientAgentPage>();
+
+        cut.WaitForAssertion(() => Assert.Contains("1:02:05", cut.Find("[data-ui-id='account.agent.usage.totals']").TextContent, StringComparison.Ordinal));
+        Assert.Equal(["own:30"], dashboard.UsageCalls);
+    }
+
+    [Fact]
+    public void The_usage_report_is_read_only_when_its_tab_is_opened()
+    {
+        var usage = ClientAgentUsageCounts.None with { Folders = 2, StoredBytes = 4096, Syncs = 3 };
+        dashboard.Report = dashboard.Report with
+        {
+            Users = [new ClientAgentUserUsage("u-alice", "Alice", ["engineering"], 1000, usage)],
+            Teams = [new ClientAgentTeamUsage("engineering", 1, usage)],
+            Total = usage,
+        };
+        var first = RenderAdmin();
+        first.WaitForAssertion(() => Assert.NotEmpty(first.FindAll("[data-ui-id='admin.client-agents.overview']")));
+        Assert.Empty(dashboard.UsageCalls);
+
+        var overview = RenderAdmin("usage");
+
+        overview.WaitForAssertion(() => Assert.Contains("engineering", overview.Find("[data-ui-id='admin.client-agents.usage.teams']").TextContent, StringComparison.Ordinal));
+        Assert.Contains("Alice", overview.Find("[data-ui-id='admin.client-agents.usage.users']").TextContent, StringComparison.Ordinal);
+        Assert.Equal(["report:30"], dashboard.UsageCalls);
+    }
+
+    [Fact]
     public void While_the_feature_is_off_the_administrator_sees_the_notice_and_can_dismiss_it()
     {
         dashboard.Admin = AdminView(showNotice: true, []);
@@ -410,13 +459,14 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         Assert.Equal("5120", cut.Find("#agent-policy-quota").GetAttribute("value"));
         Assert.Equal("50", cut.Find("#agent-policy-max-file").GetAttribute("value"));
         Assert.Equal("15", cut.Find("#agent-policy-code-minutes").GetAttribute("value"));
-        HasUiIds(cut, "admin.client-agents.policy", "admin.client-agents.policy.enabled", "admin.client-agents.policy.allowed-roles", "admin.client-agents.policy.quota",
+        HasUiIds(cut, "admin.client-agents.policy", "admin.client-agents.policy.enabled", "admin.client-agents.policy.allowed-roles", "admin.client-agents.policy.quota", "admin.client-agents.policy.group-quotas",
             "admin.client-agents.policy.max-devices", "admin.client-agents.policy.secret-scan", "admin.client-agents.policy.code-lifetime",
             "admin.client-agents.policy.personal-indexing.cpu");
         Assert.Empty(cut.FindAll("[data-testid='agent-policy-save']"));
 
         cut.Find("#agent-policy-enabled").Change(true);
         cut.Find("#agent-policy-groups").Input("developers\nqa");
+        cut.Find("#agent-policy-group-quotas").Input("developers = 20480");
         // Only a changed form shows the save bar (save, discard, the number of field errors).
         cut.WaitForElement("[data-testid='agent-policy-save']");
         HasUiIds(cut, "admin.client-agents.policy.save-bar", "admin.client-agents.policy.save", "admin.client-agents.policy.discard");
@@ -426,8 +476,22 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         Assert.True(dashboard.Saved!.Enabled);
         Assert.Equal(["developers", "qa"], dashboard.Saved.AllowedGroups);
         Assert.Equal(5 * ClientAgentPolicy.GiB, dashboard.Saved.QuotaBytesPerUser);
+        Assert.Equal(20 * ClientAgentPolicy.GiB, Assert.Single(dashboard.Saved.GroupQuotaBytes, q => q.Key == "developers").Value);
         // Saving switched the feature on: the notice is gone.
         cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-testid='agent-admin-notice']")));
+    }
+
+    [Fact]
+    public void A_group_quota_line_that_is_not_group_and_MB_is_not_saved()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true);
+        var cut = RenderAdmin("policy");
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='agent-policy-form']")));
+        cut.Find("#agent-policy-group-quotas").Input("developers");
+        cut.WaitForElement("[data-testid='agent-policy-save']").Click();
+        cut.WaitForAssertion(() => Assert.Contains("group = MB, each group once", cut.Find("#agent-policy-group-quotas").Closest(".ci-field")!.TextContent,
+            StringComparison.Ordinal));
+        Assert.Null(dashboard.Saved);
     }
 
     [Fact]
@@ -563,6 +627,23 @@ public sealed class ClientAgentPagesUiTests : IAsyncDisposable
         cut.WaitForAssertion(() => Assert.Contains("Deleted on", cut.Find("[data-testid='agent-admin-areas']").TextContent, StringComparison.Ordinal));
         Assert.Empty(cut.FindAll("[data-testid='agent-area-resume']"));
         Assert.Empty(cut.FindAll("[data-testid='agent-area-suspend']"));
+    }
+
+    [Fact]
+    public void The_areas_say_where_each_quota_comes_from()
+    {
+        dashboard.Admin = AdminView(showNotice: false, [], enabled: true) with
+        {
+            Areas =
+            [
+                Area("u-alice", "Alice") with { QuotaSource = ClientAgentQuotaSources.User },
+                Area("u-bob", "Bob") with { QuotaSource = ClientAgentQuotaSources.Group, QuotaGroup = "developers" },
+                Area("u-carol", "Carol"),
+            ],
+        };
+        var cut = RenderAdmin("areas");
+        cut.WaitForAssertion(() => Assert.Equal(["Own quota of this user", "Quota of the group developers", "Quota of the policy"],
+            cut.FindAll("[data-testid='agent-area-quota-source']").Select(e => e.TextContent.Trim())));
     }
 
     [Fact]

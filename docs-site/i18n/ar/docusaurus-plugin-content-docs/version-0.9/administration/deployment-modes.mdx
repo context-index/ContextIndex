@@ -1,0 +1,166 @@
+---
+title: "الوضع المحلي والوضع المركزي"
+description: "تثبيت شخصي على جهاز واحد أو خادم مشترك للفريق: ما الذي يغيّره وضع النشر، وكيفية إعداده وتشغيل الوضع المركزي خلف وكيل عكسي."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+يعمل ContextIndex بأحد **وضعَي النشر**. ولا يُحدَّد الوضع إلا في الإعدادات، فلا يمكن تحديده من الواجهة أبدًا، ويسري عند بدء التشغيل التالي:
+
+| الوضع | الاستخدام | الإعدادات |
+|---|---|---|
+| **محلي** (الافتراضي) | شخص واحد على حاسوبه: لا يستمع الخادم إلا على هذا الجهاز، ويُوثَق بالشخص الذي يستخدمه مباشرةً. | `ContextIndex:DeploymentMode=Local` أو دون إعداد |
+| **مركزي** | خادم للفريق تصل إليه الحواسيب الأخرى عبر الشبكة، وعادةً ما يكون خلف وكيل عكسي يستخدم HTTPS. | `ContextIndex:DeploymentMode=Central` |
+
+```json title="appsettings.json"
+{
+  "ContextIndex": {
+    "DeploymentMode": "Central",
+    "PublicBaseUrl": "https://contextindex.example.org",
+    "AllowedSourceRoots": [ "/srv/sources" ]
+  }
+}
+```
+
+ويمكن ضبط الإعدادات نفسها باستخدام متغيرات البيئة (في Docker والخدمات): `ContextIndex__DeploymentMode=Central`،
+`ContextIndex__PublicBaseUrl=https://contextindex.example.org`، `ContextIndex__AllowedSourceRoots__0=/srv/sources`. وتجد جميع المفاتيح
+في [مرجع الإعدادات](./configuration-reference).
+
+## أين يظهر الوضع {#where-you-see-the-mode}
+
+<Screenshot
+  name="deployment/central-brand"
+  alt="أعلى الشريط الجانبي لتثبيت في الوضع المركزي: الشعار والتسمية مركزي · مثيل الفريق"
+/>
+
+تظهر أسفل الشعار في الشريط الجانبي التسمية <span class="ci-ui" data-key="InstanceLocal">مثيل محلي</span> أو <span class="ci-ui" data-key="InstanceCentral">مركزي · مثيل الفريق</span>. ويجد المسؤولون الوضع أيضًا في **الإدارة ← التشخيص**:
+
+<Screenshot
+  name="deployment/central-system"
+  alt="معلومات النظام في صفحة التشخيص في الوضع المركزي: وضع النشر وعنوان URL الأساسي العام وMCP عن بُعد وتسجيل الدخول الخارجي"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'base-url'},
+    {n: 3, region: 'remote-mcp'},
+    {n: 4, region: 'oidc'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="DeploymentMode">وضع النشر</span>: `Local` أو `Central`.
+2. <span class="ci-ui" data-key="PublicBaseUrl">عنوان URL الأساسي العام</span>: `ContextIndex:PublicBaseUrl`، أو `–` إذا لم يُضبَط.
+3. <span class="ci-ui" data-key="RemoteMcpTitle">MCP عن بُعد (Streamable HTTP)</span>: ما إذا كانت الخدمة متاحة على `/mcp` (`ContextIndex:RemoteMcp:Enabled`) وحدّ الطلبات المطبَّق عليها،
+   مثل <span class="ci-ui">مفعَّل · 240 طلب/دقيقة</span>.
+4. <span class="ci-ui" data-key="ExternalSignIn">تسجيل الدخول الخارجي (OIDC)</span>: <span class="ci-ui" data-key="Disabled">معطَّل</span>، أو <span class="ci-ui" data-key="Enabled">مفعَّل</span>
+   مع نص الزر وموفّر الهوية (راجع [تسجيل الدخول الموحّد](./single-sign-on)).
+
+تبدأ ميزانيات الاستخدام والموارد في **الإدارة ← إعدادات المراقبة** بذكر الوضع أيضًا، مثل
+<span class="ci-ui">الوضع Central · 0 توقف مؤقت لتقييد الفهرسة · …</span>.
+
+## ما الذي يغيّره الوضع {#what-the-mode-changes}
+
+| المجال | محلي | مركزي |
+|---|---|---|
+| عنوان الاستماع | `http://127.0.0.1:5184` ما لم يُضبَط عنوان (`urls` أو `ASPNETCORE_URLS` أو `Kestrel:Endpoints:Http:Url`)، فلا يصبح الخادم متاحًا من حواسيب أخرى عن طريق الخطأ أبدًا. | العناوين المضبوطة. |
+| أسماء المضيفين المقبولة | `localhost` و`127.0.0.1` و`[::1]` عندما تكون قيمة `AllowedHosts` فارغة أو `*` (للحماية من إعادة ربط DNS). | `AllowedHosts` وفقًا للإعدادات. |
+| إعداد التشغيل الأول | يلزم [رمز الإعداد](../getting-started/first-run-setup#the-setup-token)، حتى في متصفح على الجهاز نفسه. | كذلك. |
+| محاولات تسجيل الدخول الفاشلة | لا تؤدي الطلبات المباشرة من الجهاز نفسه إلى قفل الحساب أبدًا (لا يمكن للشخص الذي يستخدم الجهاز مباشرةً أن يقفل حسابه على نفسه). أما الطلبات من الحواسيب الأخرى فتؤدي إلى قفله. | تؤدي 5 كلمات مرور خاطئة إلى قفل حساب محلي لمدة 15 دقيقة. |
+| ملف تعريف ارتباط تسجيل الدخول | يُرسَل عبر HTTP وHTTPS. | يحمل السمة *Secure* (HTTPS فقط)، ما لم يكن `ContextIndex:AllowInsecureHttp=true`. |
+| HSTS | لا. | ترويسة `Strict-Transport-Security` في استجابات HTTPS. |
+| ترويسات الوكيل العكسي | تُتجاهَل. | `X-Forwarded-For` و`X-Forwarded-Proto` و`X-Forwarded-Host` من الوكلاء الموثوق بهم (راجع أدناه). |
+| مجلدات المصادر | دون `AllowedSourceRoots`: أي مجلد على محرك أقراص محلي ثابت في الجهاز (باستثناء دليل البيانات). | المجلدات الموجودة ضمن `AllowedSourceRoots` فقط. ودون تحديد جذور لا يمكن فهرسة أي مجلد محلي. |
+| الجمع بين أشجار عمل Git في مشروع واحد («تلقائي») | السماح مع التحذير. | حظر. راجع [الإعدادات](./settings). |
+| معالج إنشاء المشروع | <span class="ci-ui" data-key="LocalPathsTitle">الوضع المحلي: مجلدات على هذا الجهاز</span> | <span class="ci-ui" data-key="CentralPathsTitle">الوضع المركزي: مسارات على الخادم</span> (<span class="ci-ui" data-key="CentralPathsText">المسارات هي مجلدات على خادم ContextIndex، وليست على حاسوبك. لا يمكن إضافة إلا المجلدات الموجودة داخل AllowedSourceRoots.</span>) |
+| حدود معدل طلبات API وMCP | <span class="ci-ui">Local mode: the server listens on loopback only; rate limits protect against runaway local clients.</span> | <span class="ci-ui">Central mode: API and MCP limits apply per API key, then per user, then per client address.</span> |
+| خادم OAuth لعملاء MCP عن بُعد | يعمل عبر واجهة الاسترجاع. | يحتاج إلى `ContextIndex:PublicBaseUrl` (أو قائمة `AllowedHosts` محددة صراحةً)، راجع أدناه. |
+
+كل ما عدا ذلك متماثل في الوضعين: المستخدمون والأدوار والأذونات نفسها، وخيارات قواعد البيانات نفسها، والصفحات نفسها.
+
+:::tip[الوضع المركزي مع SQLite]
+
+يعمل الوضع المركزي مع SQLite، لكن حزمة التشخيص تعرض عندئذٍ الرسالة <span class="ci-msg">Central mode on SQLite: PostgreSQL is
+recommended for concurrent users and indexing.</span> إذ لا تسمح SQLite إلا بتشغيل فهرسة واحد في كل مرة، بينما تسمح PostgreSQL بتشغيلين افتراضيًا. راجع
+[قاعدة البيانات](./database) و[PostgreSQL](../installation/postgresql).
+
+:::
+
+## سياسة المصادر {#the-source-policy}
+
+<Screenshot
+  name="deployment/central-policy"
+  alt="سياسة مجلدات المصادر لتثبيت في الوضع المركزي: الوضع وجذور المصادر المسموح بها وما لا يُفهرس أبدًا والمضيفون البعيدون المسموح بهم"
+  marks={[
+    {n: 1, region: 'mode'},
+    {n: 2, region: 'roots'},
+    {n: 3, region: 'denied'},
+    {n: 4, region: 'hosts'},
+  ]}
+/>
+
+تعرض صفحة **الإدارة ← التشخيص ← سياسة مجلدات المصادر** ما يُسمح لهذا الخادم بفهرسته:
+
+1. <span class="ci-ui" data-key="DeploymentMode">وضع النشر</span>.
+2. <span class="ci-ui" data-key="SourcePolicyAllowedRoots">جذور المصادر المسموح بها</span>: `ContextIndex:AllowedSourceRoots`. وعند عدم تحديد جذور يظهر النص
+   <span class="ci-ui" data-key="SourcePolicyAnyLocalPath">أي مسار محلي ثابت (الوضع المحلي، ContextIndex:AllowedSourceRoots فارغ)</span> في الوضع المحلي، والنص
+   <span class="ci-msg" data-key="SourcePolicyRootsMissing">لم يُعدّ أي جذر: لا يفهرس الخادم المركزي أي مجلد محلي حتى يُضبط ContextIndex:AllowedSourceRoots.</span>
+   في الوضع المركزي.
+3. <span class="ci-ui" data-key="SourcePolicyDenied">لا يُفهرس أبدًا</span>: دليل البيانات، مع الملاحظة <span class="ci-ui" data-key="SourcePolicyDeniedHint">دليل البيانات والمجلدات الأصل له ومجلداته الفرعية</span>.
+4. <span class="ci-ui" data-key="SourcePolicyRemoteHosts">المضيفون البعيدون المسموح بهم</span>: `ContextIndex:Git:AllowedRemoteHosts` لنسخ Git المرآتية البعيدة، أو
+   <span class="ci-ui" data-key="SourcePolicyAnyHost">أي مضيف</span>.
+
+لا تُقبَل مسارات الشبكة (UNC) إلا ضمن جذر يكون هو نفسه مسار UNC. وتُعرَض المجلدات المسجّلة قبل تطبيق السياسة
+في الصفحة نفسها مع الإعدادات التي تسمح بها، وراجع [التشخيص](./diagnostics#source-folder-policy).
+
+## الوضع المركزي خلف وكيل عكسي {#central-mode-behind-a-reverse-proxy}
+
+يتضمن الإعداد المعتاد وكيلًا عكسيًا (nginx أو Caddy أو Traefik أو IIS أو موازن حمل سحابيًا) ينهي اتصال HTTPS ويمرّر الطلبات إلى ContextIndex
+عبر HTTP على عنوان داخلي.
+
+| المفتاح | القيمة المطلوب ضبطها |
+|---|---|
+| `ContextIndex:DeploymentMode` | `Central` |
+| `ContextIndex:PublicBaseUrl` | العنوان الذي يكتبه المستخدمون، مثل `https://contextindex.example.org`. ويُستخدَم في بيانات OAuth الوصفية لعملاء MCP عن بُعد، وعنوانًا افتراضيًا للروابط في الإشعارات. |
+| `ContextIndex:AllowInsecureHttp` | `true` فقط عندما ينتهي اتصال TLS عند الوكيل ويكون الوصول إلى ContextIndex نفسه عبر HTTP غير المشفّر. |
+| `ContextIndex:TrustedProxies` | عناوين IP للوكلاء الذين يُوثَق بترويسات إعادة التوجيه الواردة منهم، مثل `[ "10.0.0.5" ]`. |
+| `ContextIndex:TrustedNetworks` | شبكات الوكلاء الموثوق بهم بصيغة CIDR، مثل `[ "10.0.0.0/8" ]`. |
+| `AllowedHosts` | اسم المضيف العام، مثل `contextindex.example.org` (تصفية المضيفين في ASP.NET Core). |
+| `urls` أو `ASPNETCORE_URLS` | العنوان الداخلي الذي يستمع عليه ContextIndex، مثل `http://0.0.0.0:8080`. |
+
+لا تُطبَّق إلا ترويسات إعادة التوجيه الواردة من الوكلاء الموثوق بهم: عندئذٍ يشير عنوان العميل في سجل التدقيق إلى العميل الفعلي، وتُطبَّق عليه حدود المعدل
+وقفل تسجيل الدخول، بدلًا من الوكيل. ويمنع أي إدخال غير صالح بدء التشغيل مع الرسالة
+<span class="ci-msg">ContextIndex:TrustedProxies: '…' is not an IP address.</span> أو <span class="ci-msg">ContextIndex:TrustedNetworks:
+'…' is not a CIDR network (e.g. 10.0.0.0/8).</span>
+
+### الرسائل عند بدء التشغيل {#messages-at-startup}
+
+| الرسالة (سجل الخادم) | السبب | الحل |
+|---|---|---|
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | يستمع الوضع المركزي على `http://` على عنوان شبكة دون `AllowInsecureHttp`. | قدّم الخدمة عبر HTTPS، أو ضع وكيل TLS أمام الخادم واضبط `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | الوضع المركزي مع تفعيل خادم OAuth، لكن دون `PublicBaseUrl` أو قائمة `AllowedHosts` محددة صراحةً. تُرفَض الطلبات إلى نقاط نهاية OAuth. | اضبط `ContextIndex:PublicBaseUrl`. |
+
+تسرد [حزمة التشخيص](./monitoring#the-diagnostics-package) أيضًا نتائج فحص الإعدادات، مثل
+<span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>،
+و<span class="ci-msg">AllowInsecureHttp is enabled; make sure a TLS-terminating reverse proxy is in front of the server.</span>،
+و<span class="ci-msg">The OAuth server is enabled in central mode without PublicBaseUrl; metadata URLs are derived from requests.</span>
+
+## حالات الاستخدام {#use-cases}
+
+- **حاسوب محمول لمطوّر.** أبقِ الإعداد الافتراضي، فلا تحتاج إلى ضبط أي شيء، ولا يمكن الوصول إلى الخادم إلا من هذا الجهاز، وتعمل محادثة الذكاء الاصطناعي
+  والبحث وعملاء MCP على الجهاز نفسه مباشرةً.
+- **فريق صغير على خادم واحد.** استخدم الوضع المركزي وPostgreSQL ووكيلًا عكسيًا مع HTTPS، واضبط `PublicBaseUrl`
+  و`AllowedSourceRoots` على المجلد الذي تُستخرَج فيه نسخ العمل من المستودعات. وأضف المستخدمين في
+  [المستخدمون والوصول](./users-and-access)، أو اربط موفّر الهوية في الشركة باستخدام [تسجيل الدخول الموحّد](./single-sign-on).
+- **Docker.** تعمل صورة الحاوية في الوضع المحلي وتستمع على المنفذ 8080 للحاوية (`ASPNETCORE_URLS=http://+:8080`).
+  ويحتاج المسؤول الأول إلى رمز الإعداد من سجل الحاوية (`docker compose logs contextindex`)، كما في كل إعداد للتشغيل الأول.
+  ولاستخدامها مع فريق، اضبط `ContextIndex__DeploymentMode=Central`. راجع [Docker](../installation/docker).
+
+## صفحات ذات صلة {#related-pages}
+
+- [إعداد التشغيل الأول](../getting-started/first-run-setup): رمز الإعداد.
+- [تسجيل الدخول الموحّد](./single-sign-on).
+- [تعزيز الأمان](./security-hardening).
+- [مرجع الإعدادات](./configuration-reference).
+- [التشغيل بوصفه خدمة](./running-as-a-service): تشغيل مضيف الويب بوصفه خدمة Windows أو خدمة systemd أو خدمة launchd خلفية.

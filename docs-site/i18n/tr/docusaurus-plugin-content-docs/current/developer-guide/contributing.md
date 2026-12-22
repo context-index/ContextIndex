@@ -227,6 +227,19 @@ Yayımlama yalnızca şu koşulların **tümü** sağlandığında gerçekleşir
 Bir çalışma, Actions sekmesindeki **Run workflow** ile (betalar ve yükseltmeler için her zaman) veya `vX.Y.Z-PRE` ön sürüm etiketi gönderilerek başlatılır
 (etiket yeniden kullanılır, yenisi oluşturulmamaktadır). Kararlı sürüm etiketleri iş akışını hiçbir zaman başlatmaz; yalnızca bir yükseltmeyle oluşturulurlar.
 
+### Belge sürümünü oluşturma {#documentation-version}
+
+Belgeler her alt sürüm için bir kez bulunur (0.9.0-beta.2, 0.9.0 ve 0.9.1 için `0.9`) ve `main` dalı için *Sonraki sürüm* olarak bulunur ([Sürümler](./documentation.md#versions)). Bir yayımın sürümünü **sürüm notlarını ekleyen çekme isteğinde** oluşturun veya güncelleyin: [Beta yayımlama](#publishing-a-beta) ve [Betayı kararlı sürüme yükseltme](#promoting-a-beta-to-stable) bölümlerinin ilk adımında ve [Sürüm dalından acil düzeltmeler](#hotfixes) bölümündeki düzeltmede. Böylece işlem hattının derlediği commit kendi belgelerini taşır. Komutu yayımlanacak commit üzerinde çalıştırın (acil düzeltmede `main` üzerinde değil, kendi `release/X.Y` dalında):
+
+```bash
+cd docs-site
+npm ci
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+`versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` ve `i18n/` altındaki `version-0.9` klasörlerini commit'leyin. `docs-images.config.json` dosyasını da commit'leyin: komut, sürümün gösterdiği görsel deposu etiketini (*Sonraki sürüm* etiketi veya `--images-tag <tag>`) bu dosyaya yazar. Bu etiket site derlenmeden önce var olmalıdır ve hiçbir zaman taşınmaz; böylece görseller bu sürüm için erişilebilir kalır. Yayımlanmış bir derlemenin yardım simgesi `docs/0.9/…` adresini, bir geliştirme derlemesinin simgesi `docs/next/…` adresini açar.
+
 ### Beta yayımlama {#publishing-a-beta}
 
 1. **Sürüm notları.** `main` dalına yönelik bir çekme isteğinde, `CHANGELOG.md` dosyasındaki `## [Unreleased]` girdilerini
@@ -544,7 +557,7 @@ Her gece veya başka bir zamanlamayla çalışan derleme iş akışı yoktur ve 
 Depo sahibi içindir; GitHub web arayüzünde yapılır (*Settings* için yönetici rolü gerekir). 7. adıma kadar Release işlem hattının
 her çalışması deneme çalışması olarak kalır.
 
-1. **Dal kural kümesi** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, boş muafiyet (bypass) listesi, hedefler *Include all branches* ve *Exclude by pattern* `dependabot/**`, `docs-screenshots` (her yeniden üretimde değiştirilen yayımlanmış görseller) ve `maintainer/**` (bakım sorumlularının çalışma dalları; bunlar da `main` dalına yalnızca tüm zorunlu denetimleri içeren bir çekme isteğiyle ulaşır). Kurallar: *Restrict deletions*; *Require a pull request before merging*, *Required approvals* değeri **tek bir bakım sorumlusu varken 0** (GitHub, yazarların kendi
+1. **Dal kural kümesi** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, boş muafiyet (bypass) listesi, hedefler *Include all branches* ve *Exclude by pattern* `dependabot/**`, `docs-screenshots` (her yeniden üretimde değiştirilen ekran görüntüsü oluşturucusu görselleri) ve `maintainer/**` (bakım sorumlularının çalışma dalları; bunlar da `main` dalına yalnızca tüm zorunlu denetimleri içeren bir çekme isteğiyle ulaşır). Kurallar: *Restrict deletions*; *Require a pull request before merging*, *Required approvals* değeri **tek bir bakım sorumlusu varken 0** (GitHub, yazarların kendi
    çekme isteklerini onaylamasına hiçbir zaman izin vermez), ikinci bir bakım sorumlusu olduğunda **1** (ardından ayrıca *Dismiss stale approvals*, *Require approval of the most recent reviewable push*, *Require conversation resolution*); *Require status checks to pass*, *Require branches to be up to date* seçeneği ve şu denetimlerle:
    `Build & test (ubuntu-latest)`, `Build & test (windows-latest)`, `Build & test (ubuntu-24.04-arm)`,
    `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,

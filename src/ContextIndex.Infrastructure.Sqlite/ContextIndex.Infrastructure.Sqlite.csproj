@@ -20,4 +20,42 @@
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
   </ItemGroup>
+
+  <!--
+    ContextIndex's own documentation (docs-site, the Markdown pages of all nine languages), embedded in every build as the product
+    documentation of the chat and of the MCP tool search_documentation (Documentation/ProductDocumentation.cs): every package ships the
+    pages of its own commit, and the build fails when the folders are missing. Zip entries: en/<page>.mdx and
+    <code>/docusaurus-plugin-content-docs/current/<page>.mdx. The generated release-notes.md pages are left out (the chat has the changelog).
+  -->
+  <Target Name="ContextIndexDocumentationPages">
+    <PropertyGroup>
+      <_DocsSite>$(MSBuildThisFileDirectory)..\..\docs-site</_DocsSite>
+    </PropertyGroup>
+    <ItemGroup>
+      <_DocsEn Include="$(_DocsSite)\docs\**\*.md;$(_DocsSite)\docs\**\*.mdx" Exclude="$(_DocsSite)\docs\release-notes.md" />
+      <_DocsI18n Include="$(_DocsSite)\i18n\*\docusaurus-plugin-content-docs\current\**\*.md;$(_DocsSite)\i18n\*\docusaurus-plugin-content-docs\current\**\*.mdx"
+                 Exclude="$(_DocsSite)\i18n\*\docusaurus-plugin-content-docs\current\release-notes.md" />
+      <_DocsLanguage Include="de;fr;es;it;pt;tr;el;ar" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(_DocsSite)\docs\user-guide\index.md')" Text="The documentation pages are missing: $(_DocsSite)\docs. The build embeds docs-site." />
+    <Error Condition="!Exists('$(_DocsSite)\i18n\%(_DocsLanguage.Identity)\docusaurus-plugin-content-docs\current')"
+           Text="The documentation pages of a language are missing: $(_DocsSite)\i18n\%(_DocsLanguage.Identity). The build embeds docs-site." />
+    <!-- The page list is an input of the zip, so a removed or renamed page rebuilds it. -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)documentation.pages" Lines="@(_DocsEn);@(_DocsI18n)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="ContextIndexDocumentationZip" DependsOnTargets="ContextIndexDocumentationPages"
+          Inputs="@(_DocsEn);@(_DocsI18n);$(IntermediateOutputPath)documentation.pages" Outputs="$(IntermediateOutputPath)documentation.zip">
+    <RemoveDir Directories="$(IntermediateOutputPath)documentation" />
+    <Copy SourceFiles="@(_DocsEn)" DestinationFiles="@(_DocsEn->'$(IntermediateOutputPath)documentation\en\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(_DocsI18n)" DestinationFiles="@(_DocsI18n->'$(IntermediateOutputPath)documentation\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ZipDirectory SourceDirectory="$(IntermediateOutputPath)documentation" DestinationFile="$(IntermediateOutputPath)documentation.zip" Overwrite="true" />
+  </Target>
+
+  <Target Name="ContextIndexDocumentationResource" DependsOnTargets="ContextIndexDocumentationZip" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)documentation.zip" LogicalName="ContextIndex.documentation.zip" WithCulture="false" />
+      <FileWrites Include="$(IntermediateOutputPath)documentation.zip;$(IntermediateOutputPath)documentation.pages" />
+    </ItemGroup>
+  </Target>
 </Project>

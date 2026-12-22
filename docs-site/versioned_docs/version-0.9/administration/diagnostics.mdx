@@ -1,0 +1,126 @@
+---
+title: "Diagnostics"
+description: "Version, environment, storage paths, database health, the source folder policy and the latest indexing errors of the installation on one page."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Diagnostics** answers "what is this installation and is it healthy?" on one page: version and runtime, the configured mode and
+sign-in, the folders and the database, the source folder policy and the latest indexing errors. Open it in the sidebar under
+**Administration → Diagnostics** (address `/admin/diagnostics`). Only administrators see it. Subtitle: <span class="ci-ui" data-key="DiagnosticsSubtitle">Version,
+environment, storage and recent errors.</span>
+
+<Screenshot
+  name="diagnostics/page"
+  alt="The Diagnostics page: the count tiles, the System and Storage & tools facts, the source folder policy and the recent indexing errors"
+  marks={[
+    {n: 1, region: 'tiles'},
+    {n: 2, region: 'system'},
+    {n: 3, region: 'storage'},
+    {n: 4, region: 'policy'},
+    {n: 5, region: 'errors'},
+  ]}
+/>
+
+1. The counts: <span class="ci-ui" data-key="CloudUserSeats">Users</span>, <span class="ci-ui" data-key="ActiveApiKeys">Active API keys</span>, <span class="ci-ui" data-key="DiagRptProjects">Projects</span> (with
+   <span class="ci-ui">… source folders</span>) and <span class="ci-ui" data-key="AuditEvents">Audit events</span>. Each tile opens its page.
+2. <span class="ci-ui" data-key="AuditChannelSystem">System</span> ([below](#system)).
+3. <span class="ci-ui" data-key="StorageAndTools">Storage & tools</span> ([below](#storage-and-tools)).
+4. <span class="ci-ui" data-key="SourcePolicyTitle">Source folder policy</span> ([below](#source-folder-policy)).
+5. <span class="ci-ui" data-key="RecentErrors">Recent indexing errors</span> ([below](#recent-indexing-errors)).
+
+The header has <span class="ci-ui" data-key="Refresh">Refresh</span> (the page is not refreshed automatically) and <span class="ci-ui" data-key="HealthEndpoint">Health
+endpoint</span>, which opens `/health` in a new tab.
+
+## System {#system}
+
+| Fact | Shows |
+|---|---|
+| <span class="ci-ui" data-key="DiagRptVersion">Version</span> | The ContextIndex version and build. |
+| <span class="ci-ui" data-key="Runtime">Runtime</span> | The .NET runtime, for example `.NET 11.0.0`. |
+| <span class="ci-ui" data-key="DiagRptOperatingSystem">Operating system</span> | The operating system and the processor architecture. |
+| <span class="ci-ui" data-key="MachineName">Machine</span> | The computer name. (The screenshots show the instance name instead.) |
+| <span class="ci-ui" data-key="ProcessUptime">Uptime</span> | How long the server process runs. |
+| <span class="ci-ui" data-key="Memory">Memory</span> | The memory of the process (working set) and of its managed heap (`GC`). |
+| <span class="ci-ui" data-key="Processors">Processors</span> | The logical processors the process may use. |
+| <span class="ci-ui" data-key="DeploymentMode">Deployment mode</span> | `Local` or `Central` ([Local and Central mode](./deployment-modes)). |
+| <span class="ci-ui" data-key="PublicBaseUrl">Public base URL</span> | `ContextIndex:PublicBaseUrl` or `–`. |
+| <span class="ci-ui" data-key="RemoteMcpTitle">Remote MCP (Streamable HTTP)</span> | Enabled or Disabled, with <span class="ci-ui">… requests/minute</span>. |
+| <span class="ci-ui" data-key="ExternalSignIn">External sign-in (OIDC)</span> | Disabled, or Enabled with the button text and the authority ([Single sign-on](./single-sign-on)). |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Whether plugin loading is enabled (`ContextIndex:Plugins:Enabled`; see [Plugins](./plugins)). |
+
+## Storage & tools {#storage-and-tools}
+
+| Fact | Shows | When it is wrong |
+|---|---|---|
+| <span class="ci-ui" data-key="DataDirectory">Data directory</span> | The folder with the database, the keys and the models ([The data directory](./data-directory)). | Set `ContextIndex:DataDirectory` or `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui" data-key="AiEndpointModels">Models</span> | The embedding models (`<data>/models`). | |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | The plugin folder (`<data>/plugins` unless configured). | |
+| <span class="ci-ui" data-key="GitMirrorsDirectory">Git mirrors</span> | Clones of remote repositories (`<data>/git-mirrors`). | |
+| <span class="ci-ui" data-key="DatabaseProvider">Database provider</span> | `Sqlite` or `PostgreSql` and where it is configured: `configuration`, `database.json` (chosen on [Database](./database)) or `default`. | |
+| <span class="ci-ui" data-key="ConnectionString">Connection string</span> | The connection string of the management database with the password replaced. | |
+| <span class="ci-ui" data-key="DatabaseHealth">Database health</span> | <span class="ci-ui" data-key="DatabaseHealthy">Healthy</span> with the time of a test query, or <span class="ci-ui" data-key="Unhealthy">Unhealthy</span> with the error. | See [PostgreSQL connection](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui" data-key="Available">Available</span> or <span class="ci-ui" data-key="AccelerationState_unavailable">Not available</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Install Git and make it available on the PATH to index Git refs and show repository information.</span> | Install Git; restart ContextIndex. |
+| <span class="ci-ui" data-key="RunningIndexRuns">Running indexing runs</span> | Runs in progress right now. | See [Indexing jobs](../user-guide/indexing-jobs). |
+
+## Source folder policy {#source-folder-policy}
+
+The effective rules for source folders: the deployment mode, <span class="ci-ui" data-key="SourcePolicyAllowedRoots">Allowed source roots</span>,
+<span class="ci-ui" data-key="SourcePolicyDenied">Never indexed</span> (the data directory, its parent folders and its subfolders) and
+<span class="ci-ui" data-key="SourcePolicyRemoteHosts">Allowed remote hosts</span>. The rules are explained on [Local and Central mode](./deployment-modes#the-source-policy).
+
+When every registered folder complies: <span class="ci-ui" data-key="SourcePolicyNoViolations">All registered folders comply with the source policy.</span>
+
+Otherwise a warning lists them: <span class="ci-ui">… registered folders violate the source policy and are not indexed</span> —
+<span class="ci-ui" data-key="SourcePolicyViolationsHint">These folders were registered before the current policy applied (for example before upgrading to 1.0) or the
+configuration changed. Every indexing run skips them and reports an error. Add the roots below to the configuration and restart the
+server, or move or remove the folders.</span> The table shows <span class="ci-ui" data-key="GroupBy_project">Project</span>, <span class="ci-ui" data-key="FolderName">Folder
+name</span>, <span class="ci-ui" data-key="GxFact_path">Path</span>, <span class="ci-ui" data-key="SourcePolicyReason">Reason and fix</span> and <span class="ci-ui" data-key="SourcePolicyLastReported">Last reported by
+indexing</span> (<span class="ci-ui" data-key="SourcePolicyNotReported">no run yet</span> before the next run).
+
+Below the table, <span class="ci-ui" data-key="SourcePolicyFixTitle">Configuration that allows the folders</span> gives the complete lists as `appsettings.json` and as
+<span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Environment variables</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">Complete lists including the roots already configured
+(configuration arrays are merged by index). Use one form, then restart the server.</span>). A location that configuration cannot
+allow says <span class="ci-ui" data-key="SourcePolicyNotFixable">Configuration cannot allow this location: change the
+folder path or remove the folder.</span>
+
+| Reason (excerpt) | Fix |
+|---|---|
+| <span class="ci-msg">The folder is not inside an allowed source root of this server. …</span> | Add a root to `ContextIndex:AllowedSourceRoots`, or move the folder. |
+| <span class="ci-msg">Central deployments index only folders under ContextIndex:AllowedSourceRoots, and no roots are configured. …</span> | Configure at least one root. |
+| <span class="ci-msg">Without configured source roots only folders on local fixed drives are accepted; this folder is on a network, optical or unknown drive. …</span> | Add the folder (or its share) as a root. |
+| <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Add the share as a UNC root. |
+| <span class="ci-msg">The folder is a symbolic link or junction that resolves to …, which is outside the allowed source roots (…). …</span> | Register a folder inside a root, or allow the link target. |
+| <span class="ci-msg">The folder overlaps the ContextIndex data directory (…), which holds the keys, the database and the Git mirrors. …</span> | Choose a folder outside the data directory. |
+| <span class="ci-msg">The remote host … is not in the list of allowed remote hosts of this server (…). …</span> | Add the host to `ContextIndex:Git:AllowedRemoteHosts`. |
+
+## Recent indexing errors {#recent-indexing-errors}
+
+The 25 latest errors of indexing runs: <span class="ci-ui" data-key="LogsTimeRange">Time</span>, <span class="ci-ui" data-key="GroupBy_project">Project</span>,
+<span class="ci-ui" data-key="Stage">Stage</span> (with the analyzer or component), <span class="ci-ui" data-key="GxFact_path">Path</span> (file and line) and
+<span class="ci-ui" data-key="LogsMessage">Message</span>. <span class="ci-ui" data-key="NavIndexingJobs">Indexing Jobs</span> opens the runs. Without errors:
+<span class="ci-ui" data-key="NoRecentErrors">No recent indexing errors.</span> They are kept as long as the diagnostics retention of [Settings](./settings)
+allows. Causes and solutions: [Indexing problems](../troubleshooting/indexing-problems).
+
+## The health endpoint {#the-health-endpoint}
+
+`GET /health` answers without sign-in: `Healthy` (HTTP 200) when the management database answers, otherwise `Unhealthy` (HTTP 503). It
+is meant for load balancers, Docker health checks and monitoring systems. It is not redirected to the first-run setup.
+
+## Use cases {#use-cases}
+
+- **A support request.** Note the version, the operating system and the database provider, or download the
+  [diagnostics package](./monitoring#the-diagnostics-package), which contains all of this without secrets.
+- **After an upgrade.** Check the version, the database health and the source folder policy: folders registered before 1.0 can
+  violate it.
+- **"Git refs are not indexed."** Look at Git: <span class="ci-ui" data-key="AccelerationState_unavailable">Not available</span> means Git is missing on the server's PATH.
+
+## Related pages {#related-pages}
+
+- [Monitoring settings](./monitoring): the diagnostics package, retention and alerts.
+- [The data directory](./data-directory).
+- [Local and Central mode](./deployment-modes).

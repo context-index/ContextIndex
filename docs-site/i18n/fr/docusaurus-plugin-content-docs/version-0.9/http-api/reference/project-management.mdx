@@ -1,0 +1,739 @@
+---
+title: Gestion des projets
+description: Les points de terminaison de gestion des projets de l'API HTTP de ContextIndex avec les accès, les paramètres, les corps de requête et de réponse, les codes d'état et des exemples curl.
+toc_max_heading_level: 2
+---
+
+Créez, modifiez et supprimez des projets, mettez des exécutions d'indexation en file d'attente et consultez l'état Git des dossiers d'un projet. Session de navigateur uniquement : la création
+et la suppression d'un projet nécessitent le rôle administrateur, les autres points de terminaison nécessitent l'autorisation Gérer sur le projet. Les mêmes opérations dans l'interface
+web : [Projets](../../user-guide/projects). Un script complet pour mettre une exécution en file d'attente : [Déclencher l'indexation](../../http-api#example-indexing).
+
+Comment lire cette page et les exemples `curl` : [Référence de l'API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Point de terminaison | Résumé | Accès |
+|---|---|---|
+| [`GET /api/v1/manage/projects`](#get-manage-projects) | Configurations de projet visibles par l'appelant (chemins des dossiers uniquement pour les projets que l'appelant peut gérer). | Session |
+| [`POST /api/v1/manage/projects`](#post-manage-projects) | Créer un projet et sa base de données de connaissances. | Administrateur |
+| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé. | Session |
+| [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Mettre à jour un projet (paramètres, dossiers, liens). | Session |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Supprimer un projet, ses bases de données et ses données d'index (les fichiers sources ne sont jamais touchés). | Administrateur |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Définir la taille de fichier maximale d'un dossier source (folderId ou nom du dossier) ou du projet (ni l'un ni l'autre), en Ko ; null hérite. | Session |
+| [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | L'état d'une suppression de projet : pending, running, failed (avec la raison) ou completed. | Administrateur |
+| [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Mettre en file d'attente une exécution d'indexation. | Session |
+| [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Branche Git, commit, worktrees et modifications non commitées des dossiers du projet. | Session |
+
+## `GET /api/v1/manage/projects` {#get-manage-projects}
+
+Configurations de projet visibles par l'appelant (chemins des dossiers uniquement pour les projets que l'appelant peut gérer).
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : tableau de [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `POST /api/v1/manage/projects` {#post-manage-projects}
+
+Créer un projet et sa base de données de connaissances.
+
+storage=sqlite|postgresql|shared sélectionne la base de données (par défaut : la valeur par défaut de l'installation). Lorsque PostgreSQL ne peut pas provisionner la base de données, rien n'est créé et 409 storage-unavailable liste les raisons ; recommencez avec storage=sqlite&fallbackConfirmed=true (et fallbackReason) pour utiliser SQLite à la place. Le repli est audité et enregistré sur le projet. Modèle d'embedding : embeddingProfileId dans le corps sélectionne un profil (null : le profil par défaut du système) ; embeddingModel=&lt;id de modèle du catalogue> sélectionne à la place un modèle du catalogue installé (son profil prédéfini est créé lorsqu'aucun profil n'utilise encore le modèle).
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `storage` | requête | chaîne, l'une des valeurs `sqlite`, `postgresql`, `shared` | non |  | Base de données du nouveau projet (par défaut : la valeur par défaut de l'installation sous Administration > Connexions aux bases de données).<br/>Valeurs autorisées :<br/>- `sqlite`: Un fichier SQLite dédié (aucun serveur requis).<br/>- `postgresql`: Une base de données PostgreSQL dédiée sur le serveur configuré (pgvector).<br/>- `shared`: Tables partagées de la base de données de gestion (mode de compatibilité ; doit être autorisé). |
+| `fallbackConfirmed` | requête | booléen | non | `false` | Accepter SQLite après une réponse 409 storage-unavailable pour PostgreSQL (audité). |
+| `fallbackReason` | requête | chaîne | non |  | Raison pour laquelle SQLite est utilisé au lieu de PostgreSQL (enregistrée avec le repli). |
+| `embeddingModel` | requête | chaîne | non |  | Modèle d'embedding intégré (id du catalogue) à utiliser ; son profil prédéfini est créé si aucun profil ne l'utilise encore. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Exemple (Dossier de documentation, indexé toutes les heures) :
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 0
+    }
+  ],
+  "links": []
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `201` | Créé | `application/json` : [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `GET /api/v1/manage/projects/{id}` {#get-manage-projects-id}
+
+Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}` {#put-manage-projects-id}
+
+Mettre à jour un projet (paramètres, dossiers, liens).
+
+embeddingProfileId sélectionne le profil d'embedding du projet (null : le profil par défaut du système). embeddingModel=&lt;id de modèle du catalogue> attribue à la place un modèle du catalogue installé ; la création de son profil prédéfini (lorsqu'aucun profil n'utilise le modèle) nécessite un administrateur.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+| `embeddingModel` | requête | chaîne | non |  | Modèle d'embedding intégré (id du catalogue) à utiliser ; son profil prédéfini est créé si aucun profil ne l'utilise encore. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Exemple (Dossier de documentation, indexé toutes les heures) :
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 0
+    }
+  ],
+  "links": []
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
+
+Supprimer un projet, ses bases de données et ses données d'index (les fichiers sources ne sont jamais touchés).
+
+La suppression s'exécute en arrière-plan et n'est jamais arrêtée par la requête : elle annule les indexations du projet, supprime ses bases (fichiers SQLite, bases PostgreSQL), puis le projet. La requête attend jusqu'à wait secondes (10 par défaut, 0-60) : 204 quand le projet a disparu, 202 avec l'état de la suppression (Location : GET .../deletion) tant qu'elle s'exécute, 409 avec le code project-deletion-failed en cas d'échec (répétez le DELETE pour réessayer). Répéter la requête pendant la suppression la rejoint ; rien n'est fait deux fois. Journalisé comme project.deletion-requested puis, à la fin, project.deleted.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+| `wait` | requête | entier (int32) | non | `10` | Secondes pendant lesquelles la requête attend la suppression (elle s'exécute en arrière-plan dans tous les cas) : 204 si elle est terminée, sinon 202 avec son état.<br/>Plage : de 0 à 60. |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `202` | Accepté | `application/json` : [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `204` | Aucun contenu | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
+
+Définir la taille de fichier maximale d'un dossier source (folderId ou nom du dossier) ou du projet (ni l'un ni l'autre), en Ko ; null hérite.
+
+De 1 Ko à 4 Go (4194304 Ko). Un dossier sans limite propre utilise celle du projet, un projet sans limite celle du serveur par défaut (Administration > Paramètres, 256 Mo sauf modification). Les fichiers plus grands sont ignorés et signalés dans les diagnostics de l'exécution ; la modification met en file d'attente une exécution qui indexe les fichiers que l'ancienne limite ignorait. Les limites au-delà de 50 Mo sont autorisées : la durée d'indexation, l'espace disque et le coût des embeddings augmentent avec la taille.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
+
+Exemple (Porter la limite du dossier docs à 512 Mo) :
+
+```json
+{
+  "folder": "docs",
+  "maxFileSizeKb": 524288
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`Project`](#schema-project) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"folder":"docs","maxFileSizeKb":524288}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/file-size-limit"
+```
+
+## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
+
+L'état d'une suppression de projet : pending, running, failed (avec la raison) ou completed.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/deletion"
+```
+
+## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
+
+Mettre en file d'attente une exécution d'indexation.
+
+L'en-tête Location pointe vers GET /api/v1/monitoring/indexing/runs/\{runId\} : l'état, les durées et la progression en direct de l'exécution.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (facultatif)
+
+| Type de contenu | Schéma |
+|---|---|
+| `application/json` | [`IndexRequest`](#schema-indexrequest), accepte null |
+
+Exemple (Indexer uniquement les fichiers modifiés) :
+
+```json
+{
+  "fullRebuild": false
+}
+```
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `202` | Accepté | `application/json` : [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"fullRebuild":false}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/index"
+```
+
+## `GET /api/v1/manage/projects/{id}/git` {#get-manage-projects-id-git}
+
+Branche Git, commit, worktrees et modifications non commitées des dossiers du projet.
+
+| | |
+|---|---|
+| Accès | Session : un utilisateur connecté, ou une clé d'API avec la portée `write`. Les points de terminaison d'un projet vérifient également l'autorisation sur ce projet ([qui peut appeler quoi](../authentication#who-may-call-what)). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `write` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : tableau de [`GitFolderInfo`](#schema-gitfolderinfo) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/git"
+```
+
+## Schémas {#schemas}
+
+Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
+
+### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `folderId` | chaîne (uuid), accepte null | oui |  |
+| `folder` | chaîne, accepte null | oui |  |
+| `maxFileSizeKb` | entier (int32), accepte null | oui |  |
+
+### `GitFolderInfo` {#schema-gitfolderinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `folder` | chaîne | oui |  |
+| `revision` | [`SourceRevision`](#schema-sourcerevision) | oui |  |
+| `uncommittedFiles` | entier (int32) | oui |  |
+| `worktrees` | tableau de [`GitWorktreeInfo`](#schema-gitworktreeinfo) | oui |  |
+| `localBranches` | tableau de chaînes | oui |  |
+| `remotes` | tableau de chaînes | oui |  |
+| `error` | chaîne, accepte null | oui |  |
+
+### `GitMode` {#schema-gitmode}
+
+Mode de lecture d'un dossier.
+
+Type : l'une des valeurs `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`, `ClientSync`.
+
+### `GitWorktreeInfo` {#schema-gitworktreeinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `path` | chaîne | oui |  |
+| `branch` | chaîne, accepte null | oui |  |
+| `commit` | chaîne, accepte null | oui |  |
+| `isMain` | booléen | oui |  |
+
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `label` | chaîne | oui |  |
+| `kind` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `utilization` | nombre (double), accepte null | oui |  |
+| `sessions` | entier (int32) | oui |  |
+| `note` | chaîne, accepte null | non |  |
+| `share` | nombre (double) | non |  |
+
+### `IndexRequest` {#schema-indexrequest}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `fullRebuild` | booléen | non | Par défaut : `false`. |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne (uuid) | oui |  |
+| `projectId` | chaîne | oui |  |
+| `status` | chaîne | oui |  |
+| `trigger` | chaîne | oui |  |
+| `fullRebuild` | booléen | non |  |
+| `queuedAt` | chaîne (date-time) | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
+| `durationSeconds` | nombre (double), accepte null | non |  |
+| `filesDiscovered` | entier (int32) | non |  |
+| `filesAdded` | entier (int32) | non |  |
+| `filesChanged` | entier (int32) | non |  |
+| `filesUnchanged` | entier (int32) | non |  |
+| `filesDeleted` | entier (int32) | non |  |
+| `filesRenamed` | entier (int32) | non |  |
+| `filesFailed` | entier (int32) | non |  |
+| `filesSkipped` | entier (int32) | non |  |
+| `chunksEmbedded` | entier (int32) | non |  |
+| `embeddingsPending` | entier (int32) | non |  |
+| `entitiesExtracted` | entier (int32) | non |  |
+| `relationsExtracted` | entier (int32) | non |  |
+| `summary` | chaîne, accepte null | non |  |
+| `error` | chaîne, accepte null | non |  |
+| `requestedBy` | chaîne, accepte null | non |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), accepte null | non |  |
+| `phase` | chaîne, accepte null | non |  |
+| `filesProcessed` | entier (int32) | non |  |
+| `embeddingsTotal` | entier (int32) | non |  |
+| `progressUpdatedAt` | chaîne (date-time), accepte null | non |  |
+| `stages` | tableau de [`IndexStageProgress`](#schema-indexstageprogress), accepte null | non |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `queueWaitMs` | nombre (double), accepte null | non |  |
+| `scanMs` | entier (int64) | non |  |
+| `readMs` | entier (int64) | non |  |
+| `parseMs` | entier (int64) | non |  |
+| `storeMs` | entier (int64) | non |  |
+| `corpusMs` | entier (int64) | non |  |
+| `linkMs` | entier (int64) | non |  |
+| `embedMs` | entier (int64) | non |  |
+| `bytesRead` | entier (int64) | non |  |
+| `cpuTimeMs` | entier (int64) | non |  |
+| `cpuPercent` | nombre (double), accepte null | non |  |
+| `peakWorkingSetBytes` | entier (int64) | non |  |
+| `filesPerSecond` | nombre (double), accepte null | non |  |
+| `embeddingsPerSecond` | nombre (double), accepte null | non |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `stage` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `total` | entier (int64), accepte null | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `etaSeconds` | nombre (double), accepte null | oui |  |
+| `queueDepth` | entier (int32) | non | Par défaut : `0`. |
+| `unit` | chaîne | non | Par défaut : `items`. |
+| `workers` | tableau de [`IndexWorkerProgress`](#schema-indexworkerprogress) | non |  |
+| `devices` | tableau de [`IndexDeviceProgress`](#schema-indexdeviceprogress) | non |  |
+| `note` | chaîne, accepte null | non |  |
+| `queuedItems` | entier (int64) | non |  |
+| `queueDevice` | chaîne, accepte null | non |  |
+| `elapsedSeconds` | nombre (double), accepte null | non |  |
+| `step` | chaîne, accepte null | non |  |
+| `current` | chaîne, accepte null | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `finishedAt` | chaîne (date-time), accepte null | non |  |
+| `estimatedTotal` | entier (int64), accepte null | non |  |
+| `computedAhead` | entier (int64) | non |  |
+| `parallelism` | entier (int32) | non |  |
+| `expectedTotal` | entier (int64), accepte null | non |  |
+| `workerCount` | entier (int32) | non |  |
+| `busyWorkers` | entier (int32) | non |  |
+| `percent` | nombre (double), accepte null | non |  |
+| `estimating` | booléen | non |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | oui |  |
+| `label` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `done` | entier (int64) | oui |  |
+| `perSecond` | nombre (double), accepte null | oui |  |
+| `current` | chaîne, accepte null | non |  |
+| `device` | chaîne, accepte null | non |  |
+
+### `IndexingMode` {#schema-indexingmode}
+
+Type : l'une des valeurs `Inherit`, `Manual`, `Interval`, `Watch`.
+
+### `KnowledgeScope` {#schema-knowledgescope}
+
+Distingue les connaissances approuvées/centrales des copies de travail locales des développeurs.
+
+Type : l'une des valeurs `Local`, `Approved`.
+
+### `Project` {#schema-project}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne | non |  |
+| `name` | chaîne | non |  |
+| `description` | chaîne, accepte null | non |  |
+| `enabled` | booléen | non |  |
+| `indexingMode` | [`IndexingMode`](#schema-indexingmode) | non |  |
+| `intervalMinutes` | entier (int32), accepte null | non |  |
+| `embeddingProfileId` | chaîne, accepte null | non |  |
+| `indexingParseWorkers` | entier (int32), accepte null | non |  |
+| `embeddingSessionsPerDevice` | entier (int32), accepte null | non |  |
+| `embeddingBatchSize` | entier (int32), accepte null | non |  |
+| `embeddingQueueDepth` | entier (int32), accepte null | non |  |
+| `gpuLimitPercent` | entier (int32), accepte null | non |  |
+| `cpuLimitPercent` | entier (int32), accepte null | non |  |
+| `maxFileSizeKb` | entier (int32), accepte null | non |  |
+| `createdAt` | chaîne (date-time) | non |  |
+| `updatedAt` | chaîne (date-time) | non |  |
+| `folders` | tableau de [`SourceFolder`](#schema-sourcefolder) | non |  |
+| `links` | tableau de [`ProjectLink`](#schema-projectlink) | non |  |
+
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `projectName` | chaîne | oui |  |
+| `state` | chaîne | oui |  |
+| `requestedAt` | chaîne (date-time) | non |  |
+| `requestedBy` | chaîne | oui |  |
+| `attempts` | entier (int32) | non |  |
+| `startedAt` | chaîne (date-time), accepte null | non |  |
+| `completedAt` | chaîne (date-time), accepte null | non |  |
+| `error` | chaîne, accepte null | non |  |
+| `summary` | chaîne, accepte null | non |  |
+| `done` | booléen | non |  |
+
+### `ProjectLink` {#schema-projectlink}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | non |  |
+| `linkedProjectId` | chaîne | non |  |
+| `kind` | [`ProjectLinkKind`](#schema-projectlinkkind) | non |  |
+
+### `ProjectLinkKind` {#schema-projectlinkkind}
+
+Type : l'une des valeurs `DependsOn`, `SharesDatabase`, `Related`.
+
+### `SourceFolder` {#schema-sourcefolder}
+
+Un dossier (ou une ref Git) indexé en lecture seule.
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `id` | chaîne (uuid) | non |  |
+| `projectId` | chaîne | non |  |
+| `name` | chaîne | non | Slug court, unique (par projet), utilisé dans les chemins de documents, p. ex. "docs" ou "backend". |
+| `path` | chaîne | non |  |
+| `kind` | [`SourceKind`](#schema-sourcekind) | non |  |
+| `enabled` | booléen | non |  |
+| `includeExtensions` | tableau de chaînes | non | Extensions de fichier (avec le point initial) à inclure. Vide = valeurs par défaut pour SourceKind SourceFolder.Kind. |
+| `excludePatterns` | tableau de chaînes | non | Motifs d'exclusion glob supplémentaires (style gitignore), relatifs à string SourceFolder.Path. |
+| `gitMode` | [`GitMode`](#schema-gitmode) | non |  |
+| `gitRef` | chaîne, accepte null | non | Branche, tag ou commit à indexer dans les modes GitMode.Ref / GitMode.RemoteMirror. |
+| `remoteUrl` | chaîne, accepte null | non | URL du dépôt distant pour GitMode.RemoteMirror. |
+| `scope` | [`KnowledgeScope`](#schema-knowledgescope) | non |  |
+| `respectGitIgnore` | booléen | non |  |
+| `maxFileSizeKb` | entier (int32) | non | Taille maximale d'un fichier indexé par ce dossier, en Ko (de 1 Ko à 4 Go) ; 0 (par défaut) : la limite du projet, sinon celle du serveur par défaut.<br/>Les fichiers plus grands sont ignorés et signalés (jamais en silence) ; les fichiers binaires sont exclus d'après leur contenu, pas d'après leur taille. |
+| `lastIndexedAt` | chaîne (date-time), accepte null | non |  |
+| `lastIndexedCommit` | chaîne, accepte null | non |  |
+| `lastIndexedBranch` | chaîne, accepte null | non |  |
+
+### `SourceKind` {#schema-sourcekind}
+
+Type : l'une des valeurs `Documentation`, `Code`, `Mixed`.
+
+### `SourceRevision` {#schema-sourcerevision}
+
+Informations de gestion de versions sur une source telle qu'elle a été lue.
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `isGitRepository` | booléen | oui |  |
+| `repositoryRoot` | chaîne, accepte null | oui |  |
+| `commonGitDirectory` | chaîne, accepte null | oui |  |
+| `isWorktree` | booléen | oui |  |
+| `branch` | chaîne, accepte null | oui |  |
+| `commit` | chaîne, accepte null | oui |  |
+| `ref` | chaîne, accepte null | oui |  |
+| `hasUncommittedChanges` | booléen | oui |  |
+
+{/* END GENERATED API REFERENCE */}

@@ -212,6 +212,14 @@ Kaynak politikasının mesajları:
 | <span class="ci-msg">Klasör, anahtarları, veritabanını ve Git yansılarını barındıran ContextIndex veri diziniyle (…) çakışıyor. …</span> | [Veri dizininin](../administration/data-directory) dışında bir klasör seçin. |
 | <span class="ci-msg">Klasör, ContextIndex kurulumunun korunan bir konumuyla (…) çakışıyor …</span> | Kurulumun dışında bir klasör seçin. |
 | <span class="ci-msg">Klasör, izin verilen kaynak köklerinin (…) dışında kalan … konumuna çözümlenen bir sembolik bağlantı veya junction. …</span> | Bir kökün içindeki bir klasörü kaydedin. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</span> | [Başlatma dosyasını](../installation/docker#start-file) yeniden çalıştırıp klasörü ekleyin veya klasörü Compose dosyanıza bağlayın. |
+
+**Gözat.** Yolun yanındaki <span class="ci-ui" data-key="FolderBrowse">Gözat</span> (sihirbazda ve bir projenin kaynaklarında) <span class="ci-ui" data-key="FolderBrowseTitle">Klasör seçin</span> penceresini açar: her seferinde bir düzey,
+bu sunucunun dizinleyebileceği klasörler, yalnızca klasör adları (asla dosyalar). Kaynak ilkesinin kendisini kabul etmediği bir klasör
+<span class="ci-ui" data-key="FolderBrowseNotSelectable">İzin verilmiyor</span> olarak işaretlenir; alt klasörlerinden birini açın. <span class="ci-ui" data-key="FolderBrowseChoose">Bu klasörü seç</span> yolu doldurur. Docker'da başlangıç klasörleri,
+[başlatma dosyasıyla](../installation/docker#start-file) paylaştığınız klasörlerdir ve bilgisayarınızdaki yollarıyla gösterilir; yazdığınız veya yapıştırdığınız bir
+bilgisayar yolu kapsayıcıdaki yoluna çevrilir. Yalnızca yöneticiler göz atabilir (API `GET /api/v1/admin/source-policy/folders`, CLI
+`contextindex source-policy folders`).
 
 Adımın alt kısmında <span class="ci-ui" data-key="FileTypesExclusions">Dosya türleri ve hariç tutmalar</span> bulunur:
 

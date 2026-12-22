@@ -44,14 +44,14 @@ public sealed class RecentlyFinishedRunsTests(RecentlyFinishedServerFixture fixt
     {
         for (var i = 1; i <= Finished; i++)
         {
-            var started = DateTimeOffset.UtcNow.AddMinutes(-60 + i * 5);
+            var started = DateTimeOffset.UtcNow.AddMinutes(-60 + i * 5.0);
             var stages = IndexStages.All.Select(s => new IndexStageProgress(s, IndexStageStates.Done, 1_200 * i, 1_200 * i, null, null, 0, IndexStages.UnitOf(s))
             {
                 ElapsedSeconds = 12 + i,
             }).ToList();
             Tracker.Report(new IndexProgress
             {
-                RunId = Guid.NewGuid(), ProjectId = $"p{i}", Phase = IndexPhases.Completed, StartedAt = started, FinishedAt = started.AddSeconds(95 + i * 7),
+                RunId = Guid.NewGuid(), ProjectId = $"p{i}", Phase = IndexPhases.Completed, StartedAt = started, FinishedAt = started.AddSeconds(95 + i * 7.0),
                 FilesTotal = 1_200 * i, FilesProcessed = 1_200 * i, EmbeddingsTotal = 3_400 * i, EmbeddingsDone = 3_400 * i, OverallPercent = 100,
                 Errors = i == 3 ? 2 : 0, Stages = stages,
             });

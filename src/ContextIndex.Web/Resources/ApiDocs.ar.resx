@@ -90,6 +90,7 @@
   <data name="An_error_code_e79bb1e5" xml:space="preserve"><value>رمز خطأ</value></data>
   <data name="An_identifier_f0c5df1e" xml:space="preserve"><value>معرّف</value></data>
   <data name="Analyzer_plugins_are_deactivated_06c8ddd5" xml:space="preserve"><value>تُعطَّل مكوّنات المحلل الإضافية فورًا (وتكتمل التشغيلات الجارية)؛ أما المكوّنات الإضافية التي تضيف خدمات فتظل نشطة حتى إعادة التشغيل. لا يمكن إبطال الاعتمادات الواردة من الإعدادات هنا (409).</value></data>
+  <data name="Answer_from_the_documentation_1ac1c2bf" xml:space="preserve"><value>الإجابة من التوثيق فقط</value></data>
   <data name="Apply_the_monitoring_retention_b87fa8e5" xml:space="preserve"><value>تطبيق سياسة الاحتفاظ ببيانات المراقبة الآن (وإلا فتُطبَّق يوميًا).</value></data>
   <data name="Approve_a_discovered_plugin_950c48e5" xml:space="preserve"><value>اعتماد مكوّن إضافي مكتشَف وتنشيطه (مكوّنات المحلل فورًا؛ ومكوّنات الموصلات والتضمين بعد إعادة التشغيل).</value></data>
   <data name="Approve_an_installed_plugin_569e2a9e" xml:space="preserve"><value>اعتماد مكوّن إضافي مثبَّت</value></data>
@@ -1363,7 +1364,8 @@
   <data name="The_free_licence_declaration_84b57dd5" xml:space="preserve"><value>تصريح الترخيص المجاني لهذا التثبيت: من يستخدم ContextIndex (شخص بصفته الخاصة لأغراض خاصة أو لمشروع، أو شركة أو مؤسسة).</value></data>
   <data name="required_true_none_was_54ecf046" xml:space="preserve"><value>required=true: لم يُقدَّم أي تصريح، أو تغيّرت شروط الترخيص منذ ذلك الحين. وإلى أن يُقدَّم، يُرفض طلب الترخيص المجاني الذي يخلو من use (400) ولا يُطلب أي ترخيص مجاني جديد تلقائيًا؛ وتُجدَّد التراخيص التي طُلبت قبله. يُسجَّل التصريح مع التراخيص المجانية؛ ولا يغيّر ما تسمح به.</value></data>
   <data name="Request_the_free_licence_b6adee4a" xml:space="preserve"><value>اطلب الآن الترخيص المجاني لمكوّن إضافي مجاني مثبّت (يشمل الاستخدام التجاري، دون تأكيد) وفعّل مقعده عبر الإنترنت.</value></data>
-  <data name="Set_the_licence_e_a19fb5d7" xml:space="preserve"><value>تعيين البريد الإلكتروني للترخيص: حساب هذا التثبيت الذي تُفعَّل له المقاعد (إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء).</value></data>
+  <data name="Set_the_licence_e_27a13c97" xml:space="preserve"><value>تعيين البريد الإلكتروني للترخيص (حساب هذا التثبيت الذي تُفعَّل له المقاعد؛ إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء) وتحديد ما إذا كان التحقق من الكتالوج الموقَّع يجري تلقائيًا (catalogAutoCheck، مفعَّل افتراضيًا؛ إن أُغفل: يبقى دون تغيير).</value></data>
+  <data name="Check_the_catalog_only_147d5359" xml:space="preserve"><value>التحقق من الكتالوج عند الطلب فقط</value></data>
   <data name="Start_a_trial_of_fef67d21" xml:space="preserve"><value>بدء فترة تجريبية لمكوّن إضافي (تحدد السحابة مدتها) وتفعيل مقعده؛ لا تُرسَل إلا قيم تجزئة الأجهزة، ولا تُرسَل قيم الأجهزة نفسها أبدًا.</value></data>
   <data name="Start_linking_this_installation_22fc5e62" xml:space="preserve"><value>بدء ربط هذا التثبيت بحساب في ContextIndex Cloud (تدفق الجهاز): يعيد الرمز الذي يجب اعتماده في المتصفح.</value></data>
   <data name="The_ContextIndex_Cloud_connection_a249a1d5" xml:space="preserve"><value>الاتصال بخدمة ContextIndex Cloud: مفاتيح الإطلاق، والربط بحساب، والبريد الإلكتروني للترخيص، والتراخيص المجانية.</value></data>
@@ -1609,4 +1611,14 @@ string? PluginNetworkPermission.Endpoint.</value></data>
 حد أدنى لرقم الإصدار حتى لا يعمل أي إصدار أقدم بمثل هذا الترخيص.</value></data>
   <data name="A_private_person_for_784f9c54" xml:space="preserve"><value>فرد لمشروع (عمل أو عميل أو نشاط تجاري)</value></data>
   <data name="A_company_or_organisation_c9f25a76" xml:space="preserve"><value>شركة أو جهة</value></data>
+  <data name="The_attachments_of_a_8f826014" xml:space="preserve"><value>مرفقات المحادثة، الأقدم أولاً: المنتظرة للسؤال التالي (messageId يساوي null) أو المرسلة مع سؤال. لا يُعاد محتواها أبداً.</value></data>
+  <data name="Attach_an_image_or_84d7a6a3" xml:space="preserve"><value>إرفاق صورة أو ملف (multipart/form-data، ملف واحد) بالسؤال التالي، ويُحدَّد النوع من المحتوى. يتطلب مكوّناً إضافياً نشطاً لنقطة التوسعة chat-attachments.</value></data>
+  <data name="Remove_an_attachment_that_df0885d0" xml:space="preserve"><value>إزالة مرفق لم يُرسَل بعد (المرفقات المرسلة تُحذف مع محادثتها).</value></data>
+  <data name="Attachment_id_within_the_ace641b8" xml:space="preserve"><value>معرّف المرفق ضمن المحادثة.</value></data>
+  <data name="Client_agent_usage_per_54649251" xml:space="preserve"><value>استخدام وكيل العميل لكل مستخدم ولكل فريق (مجموعة موفر الهوية) خلال الأيام الأخيرة، مع الإجمالي؛ أرقام فقط دون أسماء المجلدات أو محتواها.</value></data>
+  <data name="Your_client_agent_usage_c7fc19a4" xml:space="preserve"><value>استخدامك لوكيل العميل خلال الأيام الأخيرة (الافتراضي 30، وبحد أقصى مدة الاحتفاظ ببيانات الاستخدام): الأجهزة والمجلدات ومساحة التخزين وعمليات المزامنة والملفات المرفوعة ووقت الفهرسة.</value></data>
+  <data name="A_host_path_in_a75e0711" xml:space="preserve"><value>مسار على المضيف في Docker</value></data>
+  <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>يسرد المجلدات التي يجوز للمسؤول اختيارها مجلدات مصادر، مستوى واحدًا في كل مرة (أسماء المجلدات فقط، ولا ملفات أبدًا).</value></data>
+  <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>المجلد الذي تُسرد مجلداته الفرعية (مسار على الخادم، أو مسار المضيف لمجلد مربوط من مضيف Docker)؛ إذا كان فارغًا: مجلدات البداية.</value></data>
+  <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>بدون path: مجلدات البداية (المجلدات المربوطة من مضيف Docker، وإلا جذور المصادر المسموح بها، وإلا الأقراص المحلية). مع path (مسار على الخادم، أو مسار المضيف لمجلد مربوط): مجلداته الفرعية. displayPath هو مسار المضيف في Docker؛ سجّل path. تعني selectable أن سياسة المصادر تقبل المجلد. لا تُسرد أبدًا الروابط التي تخرج من مجلد البداية ولا مسارات الشبكة ولا المواقع المحمية. تُرفض مفاتيح API المخصصة للقراءة فقط.</value></data>
 </root>

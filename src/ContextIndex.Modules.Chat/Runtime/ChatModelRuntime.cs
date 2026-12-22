@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Notifications;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
@@ -573,7 +574,7 @@ public sealed partial class ChatModelRuntime
                     Detail = $"{where}stopped {stopMs} ms after the cancel; not loaded",
                 });
             }
-            logger.LogInformation("Loading the chat model {Model} was cancelled by {Actor} ({Where}stopped {Ms} ms after the cancel)", state.Key, by ?? "an administrator", where,
+            logger.LogInformation("Loading the chat model {Model} was cancelled by {Actor} ({Where}stopped {Ms} ms after the cancel)", LogText.OneLine(state.Key), by ?? "an administrator", where,
                 stopMs);
             throw new ChatModelLoadCancelledException(ServiceMessages.Format(ServiceMessages.ChatModelLoadCancelled, state.Key));
         }
@@ -710,7 +711,7 @@ public sealed partial class ChatModelRuntime
                     // A plugin's plan that cannot be loaded never leaves the model unusable: the automatic placement is loaded instead.
                     await UnloadPartialAsync(state, resident, loadedPlacements);
                     var text = ex is ChatModelUnavailableException ? ex.Message : SafeErrors.MessageFor(ex);
-                    logger.LogWarning(ex, "Loading {Model} with the placement of {Plugin} failed; loading the automatic placement", state.Key, resolved.PluginId);
+                    logger.LogWarning(ex, "Loading {Model} with the placement of {Plugin} failed; loading the automatic placement", LogText.OneLine(state.Key), resolved.PluginId);
                     resolved = (await ResolvePlacementAsync(state, resident, current, slots, forceAutomatic: true, cancellationToken)) with
                     {
                         Fallback = new PlacementFallback(PlacementFallbackReasons.LoadFailed, resolved.StrategyId, resolved.PluginName, UserSafe(text)),
@@ -772,7 +773,7 @@ public sealed partial class ChatModelRuntime
                             });
                     DispatchLocked();
                 }
-                logger.LogInformation("Chat model {Model} {Kind} ({Reason}): {Detail}", state.Key, kind, reason, detail);
+                logger.LogInformation("Chat model {Model} {Kind} ({Reason}): {Detail}", LogText.OneLine(state.Key), kind, reason, detail);
                 foreach (var placement in loadedPlacements)
                 {
                     var id = placement.InstanceId;
@@ -813,7 +814,7 @@ public sealed partial class ChatModelRuntime
                     state.Instances[0].LastError = text;
                     RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.LoadFailed, Actor = actor, Reason = reason, Detail = text });
                 }
-                logger.LogError(ex, "Loading the chat model {Model} failed ({Reason})", state.Key, reason);
+                logger.LogError(ex, "Loading the chat model {Model} failed ({Reason})", LogText.OneLine(state.Key), reason);
                 Publish(state, n => n.InstanceLoadFailedAsync(state.Model.Name, ModelInstances.Default, UserSafe(text)));
                 Observe(state.PendingPlacement ?? state.Placement, state, ModelInstances.Default, InstanceLifecycleKinds.LoadFailed, null, UserSafe(text), null);
                 await AuditAsync(actor, actorId, "chat.model-load-failed", state.Key, text);
@@ -945,12 +946,12 @@ public sealed partial class ChatModelRuntime
         try { devices = await resident.DeviceBudgetsAsync(current, cancellationToken); }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {
-            logger.LogDebug(ex, "Listing the devices for {Model} failed", state.Key);
+            logger.LogDebug(ex, "Listing the devices for {Model} failed", LogText.OneLine(state.Key));
             devices = [];
         }
         ModelShape? shape = null;
         try { shape = resident.ShapeOf(state.Model, current); }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Reading the shape of {Model} failed", state.Key); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Reading the shape of {Model} failed", LogText.OneLine(state.Key)); }
         List<PlacementCurrentInstance> others;
         lock (sync)
             others = models.Values.Where(m => !ReferenceEquals(m, state) && m.Resident is not null && m.Loaded)
@@ -970,14 +971,14 @@ public sealed partial class ChatModelRuntime
         {
             var text = fallback.Describe();
             lock (sync) RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.PlacementFallback, Reason = fallback.Reason, Detail = text });
-            logger.LogWarning("Placement of {Model}: {Fallback}", state.Key, text);
+            logger.LogWarning("Placement of {Model}: {Fallback}", LogText.OneLine(state.Key), text);
             await AuditAsync(actor, actorId, "chat.model-placement-fell-back", state.Key, text);
         }
         if (resolved.PinNotice is { } pin)
         {
             lock (sync)
                 RecordLocked(state, new ModelRuntimeEvent { At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.DevicePinFallback, Reason = pin.Reason, Detail = pin.Detail });
-            logger.LogWarning("Placement of {Model}: {Detail} Using automatic placement.", state.Key, pin.Detail);
+            logger.LogWarning("Placement of {Model}: {Detail} Using automatic placement.", LogText.OneLine(state.Key), pin.Detail);
             await AuditAsync(actor, actorId, "chat.model-device-pin-fell-back", state.Key, pin.Detail);
         }
     }
@@ -992,7 +993,7 @@ public sealed partial class ChatModelRuntime
                 {
                     At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.DevicePinFallback, Reason = placement.Notice, Detail = placement.NoticeDetail, InstanceId = placement.InstanceId,
                 });
-            logger.LogWarning("Placement of {Model} (instance {Instance}): {Detail}", state.Key, placement.InstanceId, placement.NoticeDetail);
+            logger.LogWarning("Placement of {Model} (instance {Instance}): {Detail}", LogText.OneLine(state.Key), placement.InstanceId, placement.NoticeDetail);
             await AuditAsync(actor, actorId, "chat.model-device-pin-fell-back", state.Key, placement.NoticeDetail);
         }
     }
@@ -1018,7 +1019,7 @@ public sealed partial class ChatModelRuntime
         foreach (var placement in loaded)
         {
             try { await resident.UnloadInstanceAsync(state.Model, placement.InstanceId); }
-            catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "Unloading instance {Instance} of {Model} failed", placement.InstanceId, state.Key); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogWarning(ex, "Unloading instance {Instance} of {Model} failed", placement.InstanceId, LogText.OneLine(state.Key)); }
         }
     }
 
@@ -1102,7 +1103,7 @@ public sealed partial class ChatModelRuntime
             if (room) break;
             if (refusal is not null)
             {
-                logger.LogWarning("No room for the chat model {Model}: {Reason}", state.Key, refusal);
+                logger.LogWarning("No room for the chat model {Model}: {Reason}", LogText.OneLine(state.Key), LogText.OneLine(refusal));
                 Publish(state, notice!);
                 Notify();
                 throw new ChatModelNoRoomException(refusal);
@@ -1179,7 +1180,7 @@ public sealed partial class ChatModelRuntime
                 try { freed = await neighbor.ReleaseIdleAsync(id, state.Key, cancellationToken); }
                 catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
                 {
-                    logger.LogWarning(ex, "Releasing the idle GPU models of {Neighbor} for {Model} failed", neighbor.GetType().Name, state.Key);
+                    logger.LogWarning(ex, "Releasing the idle GPU models of {Neighbor} for {Model} failed", neighbor.GetType().Name, LogText.OneLine(state.Key));
                     continue;
                 }
                 foreach (var release in freed)
@@ -1193,7 +1194,7 @@ public sealed partial class ChatModelRuntime
                         {
                             At = time.GetUtcNow(), Kind = ModelRuntimeEventKinds.GpuShared, Reason = text, Detail = detail, ForModel = release.Name,
                         });
-                    logger.LogInformation("Chat model {Model}: {Reason} ({Detail})", state.Key, text, detail);
+                    logger.LogInformation("Chat model {Model}: {Reason} ({Detail})", LogText.OneLine(state.Key), text, LogText.OneLine(detail));
                 }
             }
         }
@@ -1480,7 +1481,7 @@ public sealed partial class ChatModelRuntime
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                logger.LogWarning(ex, "Unloading the chat model {Model} failed", state.Key);
+                logger.LogWarning(ex, "Unloading the chat model {Model} failed", LogText.OneLine(state.Key));
             }
         }
         TaskCompletionSource? done;
@@ -1509,7 +1510,7 @@ public sealed partial class ChatModelRuntime
             DispatchLocked();
         }
         done?.TrySetResult();
-        logger.LogInformation("Chat model {Model} unloaded: {Reason}", state.Key, reason.Reason);
+        logger.LogInformation("Chat model {Model} unloaded: {Reason}", LogText.OneLine(state.Key), LogText.OneLine(reason.Reason));
         var name = state.Model.Name;
         foreach (var id in ids)
         {
@@ -1797,7 +1798,7 @@ public sealed partial class ChatModelRuntime
         state.Events.AddFirst(entry);
         while (state.Events.Count > MaxEventsPerModel) state.Events.RemoveLast();
         try { events?.Record(state.Key, entry); }
-        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Queueing the event of {Model} for the database failed", state.Key); }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { logger.LogDebug(ex, "Queueing the event of {Model} for the database failed", LogText.OneLine(state.Key)); }
     }
 
     private static void RecordInstanceLocked(InstanceState instance, ModelRuntimeEvent entry)
@@ -1827,7 +1828,7 @@ public sealed partial class ChatModelRuntime
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            logger.LogWarning(ex, "Writing the audit entry {Action} for {Model} failed", action, model);
+            logger.LogWarning(ex, "Writing the audit entry {Action} for {Model} failed", action, LogText.OneLine(model));
         }
     }
 
@@ -1862,7 +1863,7 @@ public sealed partial class ChatModelRuntime
             try { await PlacementPluginCall<bool>.TryRunAsync(() => { observer.OnInstanceEvent(lifecycleEvent); return true; }); }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                logger.LogWarning(ex, "The placement plugin's instance observer failed for {Model}", state.Key);
+                logger.LogWarning(ex, "The placement plugin's instance observer failed for {Model}", LogText.OneLine(state.Key));
             }
         });
     }
@@ -1876,7 +1877,7 @@ public sealed partial class ChatModelRuntime
             try { await send(target); }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                logger.LogWarning(ex, "The AI model notification for {Model} failed", state.Key);
+                logger.LogWarning(ex, "The AI model notification for {Model} failed", LogText.OneLine(state.Key));
             }
         });
     }

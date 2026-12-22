@@ -31,6 +31,8 @@ It is one self-contained executable: no .NET installation is needed. Your admini
    ```
 
 5. Check what happened: `contextindex-agent status`.
+6. Optional: let Claude Code, VS Code and Cursor use the server: `contextindex-agent tools setup all --dry-run` shows what would
+   change, `contextindex-agent tools setup all` does it.
 
 Only the files the server would index are uploaded (`.gitignore`, the server's exclusions and size limit); files that look like they
 contain secrets are skipped and reported, and nothing is uploaded twice. Your local path never leaves the computer.

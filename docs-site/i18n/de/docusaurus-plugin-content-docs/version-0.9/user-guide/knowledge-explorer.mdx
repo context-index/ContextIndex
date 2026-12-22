@@ -1,0 +1,191 @@
+---
+title: Wissens-Explorer
+description: Finde Entitäten (Klassen, Funktionen, Tabellen, Features, Endpunkte und mehr), öffne eine Entität mit ihren Beziehungen, Definitionen, ihrer Verfolgung, ihren Auswirkungen und ihrem Diagramm, die Tabellenansicht einer Datenbanktabelle und die Dokumentationshierarchie und erfahre, was Sicherheit bedeutet.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+Bei der Indizierung extrahiert ContextIndex **Entitäten** aus Code und Dokumentation (Anwendungen, Features, Dienste, Module, Endpunkte,
+Klassen, Schnittstellen, Methoden, Funktionen, Tabellen, Spalten, Schlüssel, Trigger, Dokumentationsabschnitte und mehr) und die **Beziehungen**
+zwischen ihnen: *ruft auf*, *importiert*, *erbt*, *liest*, *schreibt*, *beschreibt*, *erwähnt* und weitere. Mit dem **Wissens-Explorer** kannst du
+diese finden und ihren Beziehungen folgen, jeweils belegt durch die Datei und Zeile, in der sie gefunden wurden.
+
+Öffne <span class="ci-ui" data-key="NavKnowledgeExplorer">Wissens-Explorer</span> in der Seitenleiste (Adresse `/explore`).
+
+<Screenshot
+  name="explorer/page"
+  alt="Der Wissens-Explorer: Klassen namens Owner in Spring PetClinic, die Schnellzugriffe rechts und die Ergebnisse"
+  marks={[
+    {n: 1, region: 'find'},
+    {n: 2, region: 'impact'},
+    {n: 3, region: 'hierarchy'},
+    {n: 4, region: 'table'},
+    {n: 5, region: 'results'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="FindEntities">Entitäten finden</span>:
+   - <span class="ci-ui" data-key="EntityName">Name oder Schlüssel</span> (<span class="ci-ui" data-key="EntityNamePlaceholder">Orders, OrderService, dbo.Orders</span>): ein Teil des Namens oder ein vollständiger
+     Schlüssel wie `table:owners`. Lass das Feld leer, um Entitäten nach Art oder Projekt aufzulisten.
+   - <span class="ci-ui" data-key="ExactName">Exakter Name</span>: nur Entitäten mit genau diesem Namen.
+   - <span class="ci-ui" data-key="ApprovedOnly">Nur freigegebenes Wissen</span> und <span class="ci-ui" data-key="CommittedOnly">Nicht committete Änderungen ausschliessen</span>, wie bei der
+     [Suche](./search#filters).
+   - <span class="ci-ui" data-key="EntityKinds">Entitätsarten</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">Leer = alle Arten</span>): `application`, `feature`, `service`,
+     `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
+     `trigger`, `procedure` und mehr. Ein gedrückter Chip ist aktiv.
+   - <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Leer = alle lesbaren Projekte</span>), wird bei mehr als einem Projekt angezeigt.
+2. <span class="ci-ui" data-key="NavImpactAnalysis">Auswirkungsanalyse</span>: <span class="ci-ui" data-key="ImpactEntryHint">Was ist betroffen, wenn sich eine Tabelle, Klasse oder ein Feature ändert? Bestätigte und mögliche
+   Auswirkungen werden getrennt.</span> mit <span class="ci-ui" data-key="OpenImpactAnalysis">Auswirkungsanalyse öffnen</span>.
+3. <span class="ci-ui" data-key="DocumentationHierarchy">Dokumentationshierarchie</span>: <span class="ci-ui" data-key="DocumentationHierarchyHint">Kapitel aus der Überschriftennummerierung (z. B. 1.2.3) mit fehlenden oder
+   mehrdeutigen Elternelementen.</span> Wähle das Projekt und <span class="ci-ui" data-key="AiOpen">Öffnen</span>. Siehe [unten](#documentation-hierarchy).
+4. <span class="ci-ui" data-key="TableDetails">Tabellendetails</span>: <span class="ci-ui" data-key="TableDetailsHint">Spalten, Schlüssel, Indizes, Trigger, Verwendungen und Dokumentation einer Datenbanktabelle
+   oder -sicht.</span> Gib unter <span class="ci-ui" data-key="TableName">Tabellenname</span> den Namen ein (`dbo.Orders`) und wähle <span class="ci-ui" data-key="AiOpen">Öffnen</span>. Siehe [die
+   Tabellenansicht](#the-table-view).
+5. <span class="ci-ui" data-key="Results">Ergebnisse</span>, 25 pro Seite (<span class="ci-ui">Seite …</span> mit ‹ ›):
+
+   | Spalte | Zeigt |
+   |---|---|
+   | <span class="ci-ui" data-key="DiagRptName">Name</span> | Die Entität (ein Link zu ihrer Seite), <span class="ci-ui" data-key="Uncommitted">nicht committet</span>, wenn sie nur in nicht committeten Dateien existiert, eine Schaltfläche für die Tabellenansicht bei Tabellen und Sichten und darunter den qualifizierten Namen |
+   | <span class="ci-ui" data-key="GxGroupKind">Art</span> | `class`, `table`, `method`, … |
+   | <span class="ci-ui" data-key="DiagRptProjects">Projekte</span> | Wo sie definiert ist |
+   | <span class="ci-ui" data-key="Certainty">Sicherheit</span> | Wie sie belegt ist, siehe [Sicherheit](#certainty) |
+   | <span class="ci-ui" data-key="Definitions">Definitionen</span> | An wie vielen Stellen sie definiert ist (eine partielle Klasse, eine in zwei Skripten erstellte Tabelle) |
+   | <span class="ci-ui" data-key="Location">Fundstelle</span> | Die Datei und Zeile der ersten Definition |
+
+   Ohne Ergebnisse: <span class="ci-ui" data-key="NoEntitiesFound">Keine Entitäten gefunden.</span>
+
+Die Suche ist Teil der Adresse (`/explore?q=Owner&kind=class&project=spring-petclinic`). <kbd>/</kbd> setzt den Cursor in das
+Namensfeld.
+
+## Sicherheit {#certainty}
+
+Jede Entität und Beziehung gibt an, wie sie belegt ist. Die Kennzeichnung ist immer ausgeschrieben und wird nie allein durch Farbe dargestellt.
+
+| Sicherheit | Bedeutung |
+|---|---|
+| <span class="ci-ui" data-key="CertaintyVerified">verifiziert</span> (<span class="ci-ui" data-key="CertaintyVerifiedLong">Im Code verifiziert</span>) | <span class="ci-ui" data-key="CertaintyVerifiedHint">Von einem Parser oder Compiler aus einem Quellartefakt nachgewiesen.</span> |
+| <span class="ci-ui" data-key="CertaintyDocumented">dokumentiert</span> | <span class="ci-ui" data-key="CertaintyDocumentedHint">Ausdrücklich in der Dokumentation angegeben (Tabellen, Diagramme, dokumentierte DDL, Links).</span> |
+| <span class="ci-ui" data-key="CertaintyInferred">abgeleitet</span> | <span class="ci-ui" data-key="CertaintyInferredHint">Heuristisch abgeleitet (Namensübereinstimmung, Erwähnung im Text). Nur eine mögliche Beziehung.</span> |
+| <span class="ci-ui" data-key="CertaintyUnknown">unbekannt</span> | <span class="ci-ui" data-key="CertaintyUnknownHint">Ziel oder Art der Beziehung konnte nicht bestimmt werden.</span> |
+
+Abgeleitete Beziehungen sind standardmässig ausgeblendet, wo sie irreführend sein könnten; aktiviere <span class="ci-ui" data-key="IncludeInferred">Abgeleitete einbeziehen</span>, um sie zu sehen.
+
+## Eine Entität {#an-entity}
+
+Die Übersicht zeigt Definitionen, Fundstellen und Mitglieder. Unter Beziehungen findest du ein- und ausgehende Verweise. Mit der Ablaufverfolgung verfolgst du Abhängigkeiten, unter Auswirkungen siehst du die Folgen einer Änderung und im Diagramm erkundest du den Graphen.
+
+Ein Klick auf eine Entität öffnet ihre Seite (`/explore/entity?key=…`).
+
+<Screenshot
+  name="explorer/entity"
+  alt="Die Entität Owner von Spring PetClinic: Art, Sicherheit und Schlüssel, die Schaltflächen, die Belegfilter, die Registerkarten und die Beziehungen"
+  marks={[
+    {n: 1, region: 'header'},
+    {n: 2, region: 'actions'},
+    {n: 3, region: 'filters'},
+    {n: 4, region: 'tabs'},
+    {n: 5, region: 'outgoing'},
+    {n: 6, region: 'incoming'},
+    {n: 7, region: 'definitions'},
+  ]}
+/>
+
+1. Der Name, die Art, die Sicherheit, der qualifizierte Name oder Schlüssel und <span class="ci-ui">Projekte: …</span>.
+2. <span class="ci-ui" data-key="CopyKey">Schlüssel kopieren</span>, <span class="ci-ui" data-key="OpenTableView">Tabellenansicht</span> (Tabellen und Sichten) und <span class="ci-ui" data-key="NavImpactAnalysis">Auswirkungsanalyse</span>.
+3. <span class="ci-ui" data-key="EvidenceFilters">Belegfilter</span>: <span class="ci-ui" data-key="IncludeInferred">Abgeleitete einbeziehen</span>, <span class="ci-ui" data-key="ApprovedOnly">Nur freigegebenes Wissen</span>,
+   <span class="ci-ui" data-key="CommittedOnly">Nicht committete Änderungen ausschliessen</span>.
+4. <span class="ci-ui" data-key="NavOverview">Übersicht</span> · <span class="ci-ui" data-key="Relationships">Beziehungen</span> · <span class="ci-ui" data-key="Trace">Verfolgung</span> · <span class="ci-ui" data-key="Impact">Auswirkungen</span> · <span class="ci-ui" data-key="Diagram">Diagramm</span>.
+5. <span class="ci-ui" data-key="GxOutgoing">Ausgehend</span>: <span class="ci-ui" data-key="OutgoingHint">Entitäten, von denen diese abhängt oder auf die sie verweist.</span>
+6. <span class="ci-ui" data-key="GxIncoming">Eingehend</span>: <span class="ci-ui" data-key="IncomingHint">Entitäten, die auf diese verweisen.</span> Jede Beziehung zeigt ihre <span
+   class="ci-ui" data-key="RelationKind">Beziehung</span>, die andere Entität (<span class="ci-ui" data-key="CrossProject">projektübergreifend</span>, wenn sie in einem anderen Projekt liegt), ihre <span
+   class="ci-ui" data-key="Certainty">Sicherheit</span>, ihre <span class="ci-ui" data-key="Resolution">Auflösung</span> und die <span class="ci-ui" data-key="ChatEvidenceTitle">Belege</span> (Datei und Zeile).
+7. <span class="ci-ui" data-key="Definitions">Definitionen</span>: jede Stelle, die die Entität definiert, mit Sicherheit, Ursprung, Fundstelle, Signatur,
+   Beschreibung und Eigenschaften. <span class="ci-ui" data-key="Children">Bestandteile</span> listet auf, was sie enthält (die Methoden einer Klasse, die Spalten einer
+   Tabelle), jeweils mit Zeilenangabe.
+
+Bei vielen Beziehungen: <span class="ci-ui" data-key="RelationshipsTruncated">Es werden nur die ersten Beziehungen angezeigt.</span>
+
+### Verfolgung, Auswirkungen und Diagramm {#trace-impact-diagram}
+
+| Registerkarte | Funktion |
+|---|---|
+| <span class="ci-ui" data-key="Trace">Verfolgung</span> | Folgt Beziehungen ausgehend von der Entität: <span class="ci-ui" data-key="Direction">Richtung</span> (<span class="ci-ui" data-key="DirectionDownstream">Downstream (hängt ab von)</span>, <span class="ci-ui" data-key="DirectionUpstream">Upstream (verwendet von)</span>, <span class="ci-ui" data-key="DirectionBoth">Beide Richtungen</span>), <span class="ci-ui" data-key="Depth">Tiefe</span>, <span class="ci-ui" data-key="RelationKinds">Beziehungsarten</span>, <span class="ci-ui" data-key="IncludeUnresolved">Unaufgelöste einbeziehen</span>, dann <span class="ci-ui" data-key="LogLevel_Trace">Trace</span>. Das Ergebnis listet die Entitäten mit ihrem <span class="ci-ui" data-key="Distance">Abstand</span>, die Beziehungen, <span class="ci-ui" data-key="Cycles">Zyklen</span> und <span class="ci-ui" data-key="UnresolvedReferences">Unaufgelöste Verweise</span> auf. |
+| <span class="ci-ui" data-key="Impact">Auswirkungen</span> | <span class="ci-ui" data-key="Depth">Tiefe</span>, <span class="ci-ui" data-key="IncludeInferred">Abgeleitete einbeziehen</span> und <span class="ci-ui" data-key="AnalyzeImpact">Auswirkungen analysieren</span>: der [Auswirkungsbericht](./impact-analysis#the-report) direkt hier; <span class="ci-ui" data-key="OpenImpactAnalysis">Auswirkungsanalyse öffnen</span> öffnet die vollständige Seite. |
+| <span class="ci-ui" data-key="Diagram">Diagramm</span> | Richtung und Tiefe, dann <span class="ci-ui" data-key="RenderDiagram">Diagramm erzeugen</span>: ein interaktiver <span class="ci-ui" data-key="DependencyGraph">Abhängigkeitsgraph</span> (<span class="ci-ui" data-key="DiagramHint">Klicke auf einen Knoten, um die Entität zu öffnen. Gestrichelte Linien sind abgeleitete oder unaufgelöste Beziehungen.</span>) und sein <span class="ci-ui" data-key="MermaidSource">Mermaid-Quelltext</span> zum Kopieren. Der Quelltext ist begrenzt: <span class="ci-ui">Der Mermaid-Quelltext ist auf … Knoten begrenzt.</span> |
+
+Die maximale Tiefe wird von einem Administrator festgelegt ([Einstellungen](../administration/settings), Graphgrenzen). Jedes Ergebnis gibt an, ob es
+vollständig ist: <span class="ci-ui" data-key="GraphComplete">Innerhalb der gewählten Grenzen vollständig.</span> oder <span class="ci-ui" data-key="GraphIncomplete">Das Ergebnis ist möglicherweise unvollständig</span> mit
+den Gründen (<span class="ci-ui" data-key="GraphTruncated">Die Knoten- oder Tiefengrenze wurde erreicht.</span>, <span class="ci-ui">… Verweise konnten keinen indizierten Entitäten
+zugeordnet werden.</span>, <span class="ci-ui">… mehrdeutige Verweise konnten keiner einzelnen Entität zugeordnet werden.</span>, <span
+class="ci-ui">… abgeleitete Beziehungen wurden ausgeschlossen.</span>, <span class="ci-ui" data-key="GraphCyclesDetected">Es wurden Zyklen erkannt; jeder Zyklus wird einmal angezeigt.</span>).
+
+### Wenn die Entität nicht gefunden wird {#not-found}
+
+| Meldung | Bedeutung |
+|---|---|
+| <span class="ci-msg" data-key="EntityKeyMissing">Es wurde keine Entität angegeben. Suche eine im Wissens-Explorer.</span> | Die Adresse enthält keinen Schlüssel. |
+| <span class="ci-msg" data-key="EntityNotFound">Keine Entität mit diesem Schlüssel oder Namen gefunden.</span> | Nicht indiziert oder in einem Projekt, das du nicht lesen darfst. <span class="ci-ui" data-key="SearchSimilarEntities">Ähnliche Entitäten suchen</span> öffnet den Explorer mit dem Namen. |
+| <span class="ci-ui" data-key="AmbiguousEntity">Mehrere Entitäten passen zu diesem Namen.</span> · <span class="ci-ui">… Entitäten passen. Wähle die gemeinte aus:</span> | Ein Name anstelle eines Schlüssels passte zu mehreren Entitäten; wähle eine aus. |
+
+## Die Tabellenansicht {#the-table-view}
+
+Unter Spalten siehst du Datentypen, zulässige Nullwerte und Quellen. Schlüssel und Beziehungen zeigt <span class="ci-ui" data-key="ForeignKeys">Fremdschlüssel</span>, eingehende Verweise, Indizes, Trigger und Nutzer der Tabelle. Unter Definitionen findest du die Dokumentation und die Stellen, an denen die Tabelle definiert ist.
+
+<Screenshot
+  name="explorer/table"
+  alt="Die Tabelle owners von Spring PetClinic: Spalten mit Datentypen und Schlüsseln, Schlüssel, Verwendungen und Dokumentation"
+/>
+
+Eine Datenbanktabelle oder -sicht (`/explore/table?name=owners`) aus dem SQL eines Projekts, mit:
+
+- <span class="ci-ui" data-key="OpenEntityView">Entitätsansicht</span> und <span class="ci-ui" data-key="NavImpactAnalysis">Auswirkungsanalyse</span> sowie den Belegfiltern;
+- <span class="ci-ui" data-key="Columns">Spalten</span>: <span class="ci-ui" data-key="DiagRptName">Name</span>, <span class="ci-ui" data-key="DataType">Datentyp</span>, <span class="ci-ui" data-key="Nullable">Nullable</span>
+  (<span class="ci-ui" data-key="DiagRptYes">Ja</span> / <span class="ci-ui" data-key="DiagRptNo">Nein</span>), <span class="ci-ui" data-key="Keys">Schlüssel</span> (PK <span class="ci-ui" data-key="PrimaryKey">Primärschlüssel</span>, FK
+  <span class="ci-ui" data-key="ForeignKey">Fremdschlüssel</span>), <span class="ci-ui" data-key="Description">Beschreibung</span> und <span class="ci-ui" data-key="ChatSourcesTitle">Quellen</span>;
+- <span class="ci-ui" data-key="ForeignKey">Fremdschlüssel</span> (mit <span class="ci-ui" data-key="ReferencedTable">Referenzierte Tabelle</span>), <span class="ci-ui" data-key="ReferencedBy">Referenziert von</span>, <span
+  class="ci-ui" data-key="Indexes">Indizes</span> und <span class="ci-ui" data-key="Triggers">Trigger</span>;
+- <span class="ci-ui" data-key="Consumer">Verwendet von</span>: <span class="ci-ui" data-key="UsedByHint">Code, SQL und Prozeduren, die diese Tabelle lesen oder schreiben.</span>;
+- <span class="ci-ui" data-key="Documentation">Dokumentation</span>, die sie beschreibt, und ihre <span class="ci-ui" data-key="Definitions">Definitionen</span>.
+
+Ohne Treffer: <span class="ci-msg" data-key="TableNotFound">Keine Tabelle oder Sicht mit diesem Namen gefunden.</span> – <span class="ci-msg" data-key="TableNotFoundHint">Die Tabelle ist möglicherweise noch nicht indiziert
+oder in einem Projekt definiert, das du nicht lesen darfst.</span>; ohne Spalten: <span class="ci-ui" data-key="NoColumns">Für diese Tabelle sind keine Spalten bekannt.</span>
+
+## Dokumentationshierarchie {#documentation-hierarchy}
+
+<Screenshot
+  name="explorer/hierarchy"
+  alt="Die Seite der Dokumentationshierarchie mit ihren Parametern"
+/>
+
+Nummerierte Dokumentation (`1`, `1.2`, `1.2.3` …) bildet Kapitel, auch über Dateigrenzen hinweg (ein flacher Export eines Wikis, eine Datei pro Kapitel). Die
+Hierarchieseite (`/explore/hierarchy?project=…`) rekonstruiert diesen Baum:
+
+- <span class="ci-ui" data-key="GroupBy_project">Projekt</span>, <span class="ci-ui" data-key="NumberingPrefix">Nummerierungspräfix</span> (zum Beispiel `1.2`: nur dieses Kapitel), <span
+  class="ci-ui" data-key="GraphMaxDepth">Maximale Tiefe</span> (1 bis 20), <span class="ci-ui" data-key="IncludeUnnumbered">Nicht nummerierte Überschriften einbeziehen</span>, dann <span class="ci-ui" data-key="ShowHierarchy">Hierarchie anzeigen</span>.
+- <span class="ci-ui" data-key="MonSections">Abschnitte</span> (<span class="ci-ui">… von … Abschnitten</span>) als Baum mit <span class="ci-ui" data-key="ExpandAll">Alle ausklappen</span> und
+  <span class="ci-ui" data-key="CollapseAll">Alle einklappen</span>. <span class="ci-ui" data-key="ParentResolvedAcrossDocuments">Das übergeordnete Kapitel wurde in einem anderen Dokument gefunden.</span> kennzeichnet ein Elternkapitel in
+  einer anderen Datei.
+- <span class="ci-ui" data-key="HierarchyIssues">Hierarchieprobleme</span>: <span class="ci-ui" data-key="HierarchyIssue_missing-parent">fehlendes Elternkapitel</span> (`1.2.3` ohne `1.2`), <span
+  class="ci-ui" data-key="HierarchyIssue_ambiguous-parent">mehrdeutiges Elternkapitel</span> und <span class="ci-ui" data-key="HierarchyIssue_duplicate-numbering">doppelte Nummerierung</span>, mit den <span class="ci-ui" data-key="Candidates">Kandidaten</span>;
+  oder <span class="ci-ui" data-key="NoHierarchyIssues">Keine Hierarchieprobleme gefunden.</span>
+
+Projekte ohne nummerierte Überschriften zeigen <span class="ci-ui" data-key="NoSections">Keine nummerierten Abschnitte gefunden.</span>; wenn der Baum gekürzt wird: <span
+class="ci-ui" data-key="HierarchyTruncated">Nicht alle Abschnitte werden angezeigt. Erhöhe die Tiefe oder filtere nach Nummerierung.</span>
+
+## Anwendungsfälle {#use-cases}
+
+- **Worauf greift diese Klasse zu?** Suche `OrderService`, öffne die Entität und lies *Ausgehend*; nutze die *Verfolgung* in Downstream-Richtung mit Tiefe 3 für die vollständige Kette.
+- **Wer verwendet diese Tabelle?** *Verwendet von* in der Tabellenansicht oder *Auswirkungen* bei der Entität.
+- **Ist das dokumentiert?** *Eingehende* Beziehungen der Art *beschreibt* oder *erwähnt* stammen aus der Dokumentation; der [Qualitätsbericht](./projects#knowledge-quality)
+  listet undokumentierte Entitäten auf.
+- **Eine saubere Kapitelstruktur.** Die Dokumentationshierarchie zeigt Kapitel, deren Elternkapitel fehlt, bevor du einen Export veröffentlichst.
+
+## Verwandte Seiten {#related}
+
+- [Auswirkungsanalyse](./impact-analysis)
+- [Architektur- & Graph-Explorer](./graph-explorer): dasselbe Wissen als interaktive Graphen
+- [Suche](./search)

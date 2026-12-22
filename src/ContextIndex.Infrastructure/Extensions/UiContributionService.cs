@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
@@ -130,7 +131,7 @@ public sealed partial class UiContributionService(IExtensionPointResolver resolv
         catch (TimeoutException) { error = $"The plugin did not answer within {CallTimeout.TotalSeconds:0} s."; }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            logger.LogWarning(ex, "Action {Action} of UI contribution {Key} failed", actionId, entry.View.Key);
+            logger.LogWarning(ex, "Action {Action} of UI contribution {Key} failed", LogText.OneLine(actionId), entry.View.Key);
             error = "The plugin's action failed.";
         }
         // A file the action generated: checked (type, name, size), kept for a few minutes and handed out as a link bound to the user.

@@ -25,6 +25,9 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Eine Unterhaltung umbenennen oder ihr Modell, ihren Umfang, ihre Antwortmodi (projectSearch, webSearch) oder Generierungsoptionen ändern (null-Felder bleiben unverändert; ein leeres Modell wählt den Standard; das gewählte Modell ist für die nächste Unterhaltung des Aufrufers vorausgewählt). | Sitzung |
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Eine Unterhaltung mit allen Nachrichten löschen. | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Eine Frage stellen (oder regenerate=true: die letzte Antwort ersetzen); die Antwort wird als Server-Sent Events gestreamt (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Sitzung |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](#get-chat-conversations-id-attachments) | Die Anhänge einer Unterhaltung, älteste zuerst: wartend auf die nächste Frage (messageId null) oder mit einer gesendet. Nie ihr Inhalt. | Sitzung |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](#post-chat-conversations-id-attachments) | Ein Bild oder eine Datei (multipart/form-data, eine Datei) an die nächste Frage anhängen; der Typ wird am Inhalt erkannt. Braucht ein aktives Plugin des Erweiterungspunkts chat-attachments. | Sitzung |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](#delete-chat-conversations-id-attachments-attachmentid) | Einen noch nicht gesendeten Anhang entfernen (gesendete werden mit ihrer Unterhaltung gelöscht). | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Die Antwort stoppen, die gerade generiert wird (die Teilantwort wird mit status stopped gespeichert). | Sitzung |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Die Unterhaltung als gesehen markieren: Die letzte Antwort der Unterhaltung gilt nicht mehr als ungesehen (die Unterhaltungsliste und das Chat-Badge ziehen nach). | Sitzung |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Die Gedächtnisnotizen der Unterhaltung (Markdown) und ob sie dem Modell übergeben werden. | Sitzung |
@@ -399,6 +402,126 @@ curl -X POST \
   -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
   -N \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages"
+```
+
+## `GET /api/v1/chat/conversations/{id}/attachments` {#get-chat-conversations-id-attachments}
+
+Die Anhänge einer Unterhaltung, älteste zuerst: wartend auf die nächste Frage (messageId null) oder mit einer gesendet. Nie ihr Inhalt.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | Unterhaltungs-ID. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: Array von [`ChatAttachment`](#schema-chatattachment) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments"
+```
+
+## `POST /api/v1/chat/conversations/{id}/attachments` {#post-chat-conversations-id-attachments}
+
+Ein Bild oder eine Datei (multipart/form-data, eine Datei) an die nächste Frage anhängen; der Typ wird am Inhalt erkannt. Braucht ein aktives Plugin des Erweiterungspunkts chat-attachments.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | Unterhaltungs-ID. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `201` | Erstellt | `application/json`: [`ChatAttachment`](#schema-chatattachment) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `409` | Konflikt | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` {#delete-chat-conversations-id-attachments-attachmentid}
+
+Einen noch nicht gesendeten Anhang entfernen (gesendete werden mit ihrer Unterhaltung gelöscht).
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | Unterhaltungs-ID. |
+| `attachmentId` | Pfad | Zeichenfolge (uuid) | ja |  | Anhang-ID innerhalb der Unterhaltung. |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `204` | Kein Inhalt | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
 ## `POST /api/v1/chat/conversations/{id}/stop` {#post-chat-conversations-id-stop}
@@ -1038,6 +1161,18 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `fragment` | Zeichenfolge, null zulässig | nein |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), null zulässig | nein |  |
 
+### `ChatAttachment` {#schema-chatattachment}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `id` | Zeichenfolge (uuid) | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `kind` | Zeichenfolge | ja |  |
+| `mediaType` | Zeichenfolge | ja |  |
+| `sizeBytes` | Ganzzahl (int64) | ja |  |
+| `messageId` | Ganzzahl (int64), null zulässig | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | ja |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -1117,6 +1252,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `messageCount` | Ganzzahl (int32) | ja |  |
 | `projectSearch` | boolesch | nein |  |
 | `webSearch` | boolesch | nein |  |
+| `documentationOnly` | boolesch | nein |  |
 | `memoryEnabled` | boolesch | nein |  |
 | `showReasoning` | boolesch | nein |  |
 | `generating` | boolesch | nein |  |
@@ -1457,6 +1593,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), null zulässig | nein |  |
 | `projectSearch` | boolesch, null zulässig | nein |  |
 | `webSearch` | boolesch, null zulässig | nein |  |
+| `documentationOnly` | boolesch, null zulässig | nein |  |
 | `showReasoning` | boolesch, null zulässig | nein |  |
 
 ### `DeletedCount` {#schema-deletedcount}
@@ -1464,6 +1601,10 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
 |---|---|---|---|
 | `deleted` | Ganzzahl (int32) | ja |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Typ: Zeichenfolge (binary).
 
 ### `ModelLoadProgress` {#schema-modelloadprogress}
 
@@ -1509,6 +1650,7 @@ Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen 
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), null zulässig | nein |  |
 | `projectSearch` | boolesch, null zulässig | nein |  |
 | `webSearch` | boolesch, null zulässig | nein |  |
+| `documentationOnly` | boolesch, null zulässig | nein |  |
 | `showReasoning` | boolesch, null zulässig | nein |  |
 
 ### `UpdateMemoryRequest` {#schema-updatememoryrequest}

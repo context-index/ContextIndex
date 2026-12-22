@@ -29,6 +29,10 @@ Il riconoscimento del testo nelle immagini e nelle pagine PDF scansionate (OCR) 
 scansionato viene indicizzato solo con il suo nome e la struttura delle pagine (la sua esecuzione lo elenca con la nota che non ha un livello di
 testo).
 
+Il testo arabo, ebraico, persiano e urdu dei file PDF viene indicizzato nell'ordine di lettura. Un PDF di solito memorizza una riga di questo tipo
+come viene disegnata, da sinistra a destra; ContextIndex ripristina l'ordine e converte le forme di presentazione arabe in lettere normali, in modo
+che una ricerca ne trovi le parole.
+
 ## Cosa viene indicizzato {#what-is-indexed}
 
 | Tipo | File | Indicizzato | Ancora di un passaggio | Dimensione massima predefinita |

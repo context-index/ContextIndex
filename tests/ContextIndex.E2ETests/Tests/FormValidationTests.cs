@@ -29,7 +29,7 @@ public sealed class FormValidationTests(ServerFixture fixture, PlaywrightFixture
         await Expect(Page.GetByTestId("folders-code")).ToBeVisibleAsync();
         foreach (var (label, path) in new[] { ("Code folder 1: server path", code), ("Documentation folder 1: server path", docs) })
         {
-            var field = Page.GetByLabel(label);
+            var field = Page.GetByLabel(label, new() { Exact = true });
             await field.FillAsync(path);
             await field.PressAsync("Tab");
         }
@@ -42,7 +42,7 @@ public sealed class FormValidationTests(ServerFixture fixture, PlaywrightFixture
         await OpenSourcesStepAsync("Validation Demo");
         var documentation = Page.GetByTestId("folders-documentation");
         await documentation.GetByRole(AriaRole.Button, new() { Name = "Add folder" }).ClickAsync();
-        var emptyPath = Page.GetByLabel("Documentation folder 2: server path");
+        var emptyPath = Page.GetByLabel("Documentation folder 2: server path", new() { Exact = true });
         await Expect(emptyPath).ToBeVisibleAsync();
         // Nothing is flagged before the administrator tries to continue.
         await Expect(Page.GetByTestId("validation-summary")).ToHaveCountAsync(0);
@@ -71,7 +71,7 @@ public sealed class FormValidationTests(ServerFixture fixture, PlaywrightFixture
         await SaveScreenshotsAsync("wizard-empty-folder");
 
         // The summary link scrolls to the field and focuses it again.
-        await Page.GetByLabel("Code folder 1: server path").FocusAsync();
+        await Page.GetByLabel("Code folder 1: server path", new() { Exact = true }).FocusAsync();
         await Page.Mouse.WheelAsync(0, -2000);
         await summary.GetByTestId("validation-link").ClickAsync();
         await Expect(emptyPath).ToBeFocusedAsync();

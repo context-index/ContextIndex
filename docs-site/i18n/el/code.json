@@ -2,6 +2,9 @@
   "docs.screenshot.pending": {
     "message": "Ετοιμάζεται ενημερωμένο στιγμιότυπο οθόνης."
   },
+  "docs.screenshot.failed": {
+    "message": "Δεν ήταν δυνατή η φόρτωση του στιγμιότυπου οθόνης."
+  },
   "home.section.start.title": {
     "message": "Πρώτα βήματα"
   },
@@ -484,6 +487,14 @@
   "ci.site.language": {
     "message": "Γλώσσα",
     "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.version": {
+    "message": "Έκδοση τεκμηρίωσης",
+    "description": "Label of the version menu below the top bar (the documentation exists once per release)"
+  },
+  "ci.site.versionLatest": {
+    "message": "τελευταία",
+    "description": "Version menu: marks the most recent release"
   },
   "ci.site.theme": {
     "message": "Θέμα",

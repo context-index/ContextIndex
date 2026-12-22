@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Puede volver a activarlas en Administración → Actualizaciones.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Desactivar las notificaciones de actualizaciones</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Canal</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Estable (la opción predeterminada) solo ofrece versiones finales. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Estable (la opción predeterminada) solo ofrece versiones finales; a una instalación que ejecuta una versión preliminar también le ofrece las versiones preliminares más recientes, hasta que se publique una versión final más reciente. Versión preliminar también ofrece versiones candidatas y betas: para probar antes las nuevas versiones, por ejemplo en un servidor de pruebas.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Intervalo de comprobación</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>h</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Configuración de actualizaciones guardada.</value></data>
@@ -2688,7 +2688,7 @@
   <data name="AiOpenChat" xml:space="preserve"><value>Abrir chat</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>No se pudo cargar la administración de modelos.</value></data>
   <data name="AiStatus" xml:space="preserve"><value>Estado</value></data>
-  <data name="AiStatusHint" xml:space="preserve"><value>El chat está desactivado hasta que lo habilite. Mientras está desactivado, no se carga ningún modelo ni entorno de ejecución nativo; MCP y la búsqueda no se ven afectados.</value></data>
+  <data name="AiStatusHint" xml:space="preserve"><value>El chat está activado de forma predeterminada. Sin un modelo de chat instalado, y mientras el chat está desactivado, no se carga ningún modelo ni entorno de ejecución nativo; MCP y la búsqueda no se ven afectados.</value></data>
   <data name="AiEnableChat" xml:space="preserve"><value>Habilitar el chat de IA</value></data>
   <data name="AiEnableChatHint" xml:space="preserve"><value>Los usuarios que hayan iniciado sesión podrán hacer preguntas sobre los proyectos que pueden leer.</value></data>
   <data name="AiChatEnabled" xml:space="preserve"><value>El chat de IA está habilitado.</value></data>
@@ -3284,6 +3284,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Para habilitar la búsqueda web hay que confirmar que las preguntas de los usuarios que la activan se envían al proveedor de búsqueda.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Ningún administrador ha habilitado la búsqueda web.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>La búsqueda web está activada en esta conversación, pero un administrador la ha deshabilitado; la respuesta no usa la web.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>La documentación de ContextIndex no tiene ninguna página sobre esta pregunta.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>La búsqueda web ha fallado: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>La búsqueda web no ha devuelto resultados utilizables.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>El modelo «{0}» no está activado para el chat.</value></data>
@@ -4480,6 +4481,21 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Se consultaron las notas de la versión</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Se consultaron las notas de la versión: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Notas de la versión ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>Documentación</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>Ayuda sobre ContextIndex</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>Responde solo con la documentación de ContextIndex, con enlaces a sus páginas.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>documentación de ContextIndex</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>Pregunte cómo funcionan ContextIndex y su panel de control. Las respuestas salen solo de la documentación; no se busca en sus proyectos ni en la web.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>Pregunte sobre ContextIndex…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>¿Cómo añado un proyecto?</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>¿Cómo conecto mi agente de programación mediante MCP?</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>¿Cómo descargo un modelo de IA local?</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>¿Cómo hago una copia de seguridad de ContextIndex?</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Páginas de la documentación de ContextIndex incluida en la versión instalada</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Documentación ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>Se consultó la documentación</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>Se consultó la documentación: {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>Páginas de la documentación</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>Elija un modelo</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Sigue el modelo predeterminado</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Cargado en {0}</value></data>
@@ -5072,6 +5088,11 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} con FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>SQLite {0} no incluye FTS5 (búsqueda de texto completo), que ContextIndex necesita.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>No se puede abrir la base de datos SQLite: {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>La base de datos SQLite debe ser un archivo directamente en el directorio de datos, con un nombre de letras, dígitos, '.', '_' o '-' que termine en .db, .sqlite o .sqlite3, por ejemplo contextindex.db. No se permiten otras carpetas, rutas de red, enlaces ni bases de datos en memoria; una base de datos en otro lugar se puede establecer en la configuración (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>Este ajuste de la cadena de conexión de SQLite no está permitido aquí. Solo se pueden establecer Data Source, Mode (ReadWriteCreate o ReadWrite), Cache (Default o Private), Foreign Keys y Pooling.</value></data>
+  <data name="Svc_DbPgSettingRefused" xml:space="preserve"><value>Este ajuste de la cadena de conexión de PostgreSQL no está permitido aquí. Solo se pueden establecer Host, Port, Database, Username, Password, SSL Mode, Trust Server Certificate, Root Certificate (un archivo de la carpeta de certificados del directorio de datos), Timeout, Command Timeout y Maximum Pool Size, cada uno una sola vez; otros ajustes se pueden establecer en la configuración (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>Host debe ser un único nombre de host o una única dirección IP, por ejemplo postgres, localhost o db.example.org. No se permiten listas de hosts, un puerto en Host ni rutas de sockets Unix; establezca el puerto con Port.</value></data>
+  <data name="Svc_DbPgPoolSizeRange" xml:space="preserve"><value>Maximum Pool Size debe estar entre 1 y 1000.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Iniciando</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Los cambios no se supervisan.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Error al supervisar los cambios de {0}</value></data>
@@ -7003,6 +7024,8 @@
   <data name="CloudLicenceUntil" xml:space="preserve"><value>hasta el {0}</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>Correo electrónico de la licencia</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>La cuenta de esta instalación para la que se activan los puestos. Vacío: el administrador que actúa.</value></data>
+  <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Consultar el catálogo de plugins automáticamente</value></data>
+  <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>Al abrir la tienda de plugins y una vez al día. Desactivado: solo Consultar el catálogo o Reintentar contactan con ContextIndex Cloud para obtener el catálogo.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Vincular a una cuenta</value></data>
   <data name="CloudLinkHint" xml:space="preserve"><value>Al vincular este servidor con una cuenta de ContextIndex Cloud, recibe las licencias de sus plugins. Las licencias Personal gratuitas no necesitan cuenta.</value></data>
   <data name="CloudLinked" xml:space="preserve"><value>Vinculado a {0}</value></data>
@@ -7354,6 +7377,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Ajustes</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>La interfaz de usuario que añaden los plugins: páginas, secciones, tarjetas, elementos de la barra superior, ajustes y temas.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>Buscar en la documentación de ContextIndex: páginas, ajustes y funciones, con enlaces a las páginas.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>Analítica de tokens</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Cuánto contexto devolvió el índice a los clientes de IA y cuántos tokens habrían leído sin él. Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Llamadas</value></data>
@@ -7454,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Confirmado: sigue en ejecución sin probar</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Los plugins sin probar siguen en ejecución con esta versión de ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Descargar</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Para descargar plugins de la tienda se necesita una cuenta de ContextIndex Cloud: vincule primero este servidor a una cuenta.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>La vinculación con una cuenta está en curso: apruebe el código que se muestra en ContextIndex Cloud para descargar plugins.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Comprar</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Descargar {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>{0} {1} para ContextIndex {2} se descarga de ContextIndex Cloud, se comprueba con el catálogo firmado y se instala. Necesita su aprobación antes de ejecutarse.</value></data>
@@ -7929,6 +7955,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>Introduzca el token de configuración de un solo uso que ContextIndex mostró en su consola o en su registro.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>Indique un servidor PostgreSQL con pgvector. Todas las comprobaciones deben superarse antes de usarlo.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>Elija si esta instalación comparte estadísticas de uso anónimas.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>Modelos</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>Elija los modelos locales que ContextIndex usa de forma predeterminada: uno para la búsqueda (embeddings) y otro para el chat. Los recomendados para este servidor ya están seleccionados.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>Modelo de chat</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>Este servidor: {0} de memoria, {1} hilos de procesador.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>Tarjeta gráfica: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>No se pudo detectar el hardware de este servidor.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>el más pequeño, porque el hardware de este servidor es limitado o desconocido</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>un buen equilibrio entre calidad y velocidad en este servidor</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>adecuado para la tarjeta gráfica de este servidor</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>mejor calidad de búsqueda: a este servidor le sobran memoria e hilos de procesador</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>el más pequeño, porque el disco tiene poco espacio libre</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>Las descargas empiezan cuando se crea el administrador y continúan en segundo plano, así que no tiene que esperar. Sin acceso a internet la configuración termina igualmente: descargue los modelos más tarde en {0}, en las páginas {1} y {2}.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>Acepto las licencias de los modelos elegidos</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>Licencias de los modelos</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>Elija un modelo de embeddings.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>Elija un modelo de chat.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>Acepte las licencias de los modelos elegidos para continuar.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>Dentro de un contenedor, localhost es el propio contenedor, no su servidor de base de datos. Introduzca el nombre del servicio de Compose (por ejemplo postgres) o host.docker.internal.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deje el campo vacío para usarla.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>Mostrar todas las comprobaciones</value></data>
@@ -8190,6 +8233,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Usar la cuota de la directiva ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>Cuota</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>Se ha guardado la cuota de {0}.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>Cuota del grupo {0}</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>Cuota de almacenamiento por grupo (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>Uno por línea: grupo = MB. Primero se aplica la cuota propia del usuario, después la cuota más alta de sus grupos del proveedor de identidad y después la cuota de almacenamiento por usuario.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>Escriba un grupo por línea como grupo = MB, cada grupo una sola vez.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>Suspender</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Suspender el área personal de {0}</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>¿Suspender el área personal de {0}? Sus dispositivos dejan de sincronizar de inmediato; los proyectos siguen pudiendo buscarse por su propietario. Puede reanudar el área más adelante.</value></data>
@@ -8280,4 +8327,65 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Indique quién usa ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Falta la declaración para las licencias gratuitas</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Indique quién usa ContextIndex antes de solicitar una licencia gratuita: use = person-private, person-project u organisation (o haga la declaración en la página ContextIndex Cloud). No se ha enviado nada.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Añadir imagen</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Añadir archivo</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>Quitar el adjunto {0}</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Las imágenes en el chat necesitan el plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Los archivos en el chat necesitan el plugin Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Instale y active el plugin Chat attachments y después actívelo en Administración &gt; Plugins &gt; Puntos de extensión.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Pida a un administrador que instale y active el plugin Chat attachments.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Abrir la tienda de plugins</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Adjuntos del chat</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Integrado: el chat solo admite texto; «Añadir imagen» y «Añadir archivo» indican el plugin necesario.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>El archivo está vacío o supera {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Este tipo de archivo no se puede adjuntar.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Los adjuntos de este tipo necesitan el plugin Chat attachments.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>El archivo no se aceptó: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>El plugin no pudo recibir el archivo. Inténtelo de nuevo o consulte a su administrador.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Con una pregunta se pueden enviar como máximo {0} adjuntos.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Sus adjuntos superarían los {0} que puede almacenar. Elimine las conversaciones que ya no necesite.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>No se encontró el adjunto.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>El modelo '{0}' no puede leer imágenes. Elija un modelo que lea imágenes o quite las imágenes.</value></data>
+  <data name="Svc_ChatAttachmentImageUnreadable" xml:space="preserve"><value>El modelo local no pudo leer una imagen. Use una imagen PNG o JPEG.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Una imagen o un archivo adjunto no se usó en esta respuesta.</value></data>
+  <data name="AgentUsageTitle" xml:space="preserve"><value>Su uso</value></data>
+  <data name="AgentUsageHint" xml:space="preserve"><value>Lo que sus ordenadores sincronizaron y el servidor indexó en este periodo. Solo cifras.</value></data>
+  <data name="AgentTabUsage" xml:space="preserve"><value>Uso</value></data>
+  <data name="AgentUsageTeamsTitle" xml:space="preserve"><value>Uso por equipo</value></data>
+  <data name="AgentUsageTeamsHint" xml:space="preserve"><value>Un equipo es un grupo del proveedor de identidad, tal como se registra cuando sus usuarios inician sesión. Un usuario de varios grupos cuenta en cada uno.</value></data>
+  <data name="AgentUsageNoTeams" xml:space="preserve"><value>No hay equipos</value></data>
+  <data name="AgentUsageNoTeamsHint" xml:space="preserve"><value>Los equipos aparecen cuando usuarios con grupos del proveedor de identidad inician sesión y conectan un ordenador.</value></data>
+  <data name="AgentUsageUsersTitle" xml:space="preserve"><value>Uso por usuario</value></data>
+  <data name="AgentUsageUsersHint" xml:space="preserve"><value>Solo cifras: nunca nombres de carpetas, rutas ni contenido.</value></data>
+  <data name="AgentUsageNoUsers" xml:space="preserve"><value>Aún no hay uso</value></data>
+  <data name="AgentUsageNoUsersHint" xml:space="preserve"><value>El uso aparece cuando los usuarios conectan un ordenador.</value></data>
+  <data name="AgentUsageSyncs" xml:space="preserve"><value>Sincronizaciones</value></data>
+  <data name="AgentUsageFailedSyncs" xml:space="preserve"><value>Sincronizaciones fallidas</value></data>
+  <data name="AgentUsageFilesSynced" xml:space="preserve"><value>Archivos sincronizados</value></data>
+  <data name="AgentUsageUploaded" xml:space="preserve"><value>Subido</value></data>
+  <data name="AgentUsageIndexRuns" xml:space="preserve"><value>Ejecuciones de indexación</value></data>
+  <data name="AgentUsageIndexingTime" xml:space="preserve"><value>Tiempo de indexación</value></data>
+  <data name="AgentUsageTeam" xml:space="preserve"><value>Equipo</value></data>
+  <data name="TopBarDownloads" xml:space="preserve"><value>Descargas de modelos</value></data>
+  <data name="TopBarDownloadsRunning" xml:space="preserve"><value>Descargas de modelos ({0} en curso)</value></data>
+  <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>No hay descargas en curso ni recientes.</value></data>
+  <data name="TopBarIndexing" xml:space="preserve"><value>Ejecuciones de indexación</value></data>
+  <data name="TopBarIndexingRunning" xml:space="preserve"><value>Ejecuciones de indexación ({0} en curso)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Examinar</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Elegir una carpeta</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Carpetas del servidor que ContextIndex puede indexar. Solo se muestran nombres de carpetas, nunca archivos.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Carpetas de su equipo compartidas con ContextIndex en Docker. Solo se muestran nombres de carpetas, nunca archivos.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Carpetas de inicio</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Aquí no hay carpetas para elegir. Escriba la ruta en el campo.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Esta carpeta no tiene subcarpetas.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>No permitida</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>La política de fuentes de este servidor no acepta esta carpeta en sí. Abra una de sus subcarpetas.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Solo se muestran las primeras {0} carpetas. Escriba el resto de la ruta en el campo.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>¿Falta una carpeta? Ejecute de nuevo el archivo de inicio (start-contextindex) y añádala: ContextIndex se reinicia con la nueva carpeta y conserva sus datos.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Introduzca una ruta de carpeta absoluta sin '..', sin ruta de red ni ruta de dispositivo.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>La carpeta no existe o el servidor no puede leerla.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Esta carpeta está fuera de las carpetas que este servidor puede indexar.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Elegir esta carpeta</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} es una carpeta de su equipo que ContextIndex en Docker no puede ver. Ejecute de nuevo el archivo de inicio (start-contextindex) y añada esta carpeta o una superior, o móntela en su archivo de Compose; después vuelva a elegirla.</value></data>
 </root>

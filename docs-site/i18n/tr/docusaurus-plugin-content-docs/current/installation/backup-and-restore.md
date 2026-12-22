@@ -19,6 +19,7 @@ API anahtarları, ayarlar, proje tanımları, denetim günlüğü** ve parolalar
 | Anahtar halkası | `<data>/keys/` | **evet**. `database.json` dosyasının, kaydedilmiş veritabanı parolalarının, OAuth imzalama anahtarlarının ve oturum açma çerezlerinin şifresini çözer. |
 | Veritabanı seçimi | `<data>/database.json` (şifrelenmiş bağlantı dizesi) | **evet** |
 | Embedding ve sohbet modelleri | `<data>/models`, `<data>/chat-models` | hayır: yeniden indirilebilirler |
+| Sohbet ekleri | `<data>/chat-attachments` | hayır: saklamanız gerekiyorsa klasörü kendiniz kopyalayın |
 | Eklentiler, Git yansıları, raporlar | `<data>/plugins`, `git-mirrors`, `reports` | hayır: yeniden oluşturulabilirler |
 | Eklenti verileri (lisans saati ve diğer eklenti değerleri; ikinci bir kopyası yönetim veritabanındadır) | `<data>/plugin-data` | hayır |
 | Günlükler ([günlük deposu](../administration/observability#local-log-store)) | `<data>/logs` veya Gözlemlenebilirlik sayfasında seçilen klasör | hayır: saklamanız gerekiyorsa kendiniz kopyalayın |

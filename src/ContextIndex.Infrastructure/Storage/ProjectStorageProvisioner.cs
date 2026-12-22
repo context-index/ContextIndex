@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using System.Security.Cryptography;
 using System.Text;
@@ -55,6 +56,9 @@ public sealed class ProjectStorageSettings(ContextIndexDbContext db)
         var row = await db.Settings.AsNoTracking().FirstOrDefaultAsync(s => s.Key == DefaultsKey, cancellationToken);
         return row is null ? new ProjectStorageDefaults() : JsonSerializer.Deserialize<ProjectStorageDefaults>(row.Value, Json) ?? new ProjectStorageDefaults();
     }
+
+    /// <summary>Whether the defaults were ever saved (otherwise <see cref="GetDefaultsAsync"/> returns the built-in ones).</summary>
+    public Task<bool> HasSavedDefaultsAsync(CancellationToken cancellationToken) => db.Settings.AnyAsync(s => s.Key == DefaultsKey, cancellationToken);
 
     public async Task SaveDefaultsAsync(ProjectStorageDefaults defaults, string actor, CancellationToken cancellationToken)
     {
@@ -221,7 +225,7 @@ public sealed class ProjectStorageProvisioner(
 
     private async Task MarkFailedAsync(ProjectDatabase row, Exception ex)
     {
-        logger.LogWarning(ex, "Provisioning the {Provider} database of project {Project} failed", row.Provider, row.ProjectId);
+        logger.LogWarning(ex, "Provisioning the {Provider} database of project {Project} failed", row.Provider, LogText.OneLine(row.ProjectId));
         row.State = ProjectDatabaseStates.Failed;
         row.RetiredAt = DateTimeOffset.UtcNow;
         row.RetiredReason = "Provisioning failed.";
@@ -291,7 +295,7 @@ public sealed class ProjectStorageProvisioner(
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogWarning(ex, "Removing the database {Location} of the deleted project {Project} failed", row.Location, projectId);
+                logger.LogWarning(ex, "Removing the database {Location} of the deleted project {Project} failed", row.Location, LogText.OneLine(projectId));
                 await db.SaveChangesAsync(CancellationToken.None);
                 var reason = ex switch
                 {
@@ -436,7 +440,7 @@ public sealed class ProjectStorageProvisioner(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Removing the unused database of project {Project} failed", row.ProjectId);
+            logger.LogWarning(ex, "Removing the unused database of project {Project} failed", LogText.OneLine(row.ProjectId));
         }
         row.State = ProjectDatabaseStates.Failed;
         row.RetiredAt = DateTimeOffset.UtcNow;

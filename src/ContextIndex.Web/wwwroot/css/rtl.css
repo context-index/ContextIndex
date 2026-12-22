@@ -23,6 +23,8 @@
    unicode-bidi: isolate keeps them as one unit in the surrounding Arabic text. */
 [dir="rtl"] :is(code, kbd, samp, pre, .ci-mono, .ci-ltr, .ci-sysind-metric) { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] :is(div, p, dd, dt, td, li).ci-mono { text-align: right; }
+/* Monospace elements with a translated sentence ("25 of 25", "2.1 GB used · 12.5 GB free") follow the page; BidiText.Ltr isolates their Latin values. */
+[dir="rtl"] .ci-mono.ci-mono-text { direction: rtl; }
 [dir="rtl"] pre { text-align: left; }
 /* Source views and code blocks: line numbers on the left, code left-to-right. */
 [dir="rtl"] :is(.ci-codeblock, .ci-source) { direction: ltr; }

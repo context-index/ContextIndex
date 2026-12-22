@@ -57,6 +57,9 @@ public sealed class AccessibilityFirstRunTests(AccessibilityFirstRunFixture fixt
         await AuditInBothLanguagesAsync("/account/setup?step=database", "/account/setup?step=database");
         await AuditInBothLanguagesAsync("/account/setup?database=postgresql", "/account/setup?database=postgresql");
         await AuditInBothLanguagesAsync("/account/setup?step=usage", "/account/setup?step=usage");
+        await AuditInBothLanguagesAsync("/account/setup?step=models", "/account/setup?step=models");
+        await Page.GotoAsync("/account/setup?step=models");
+        await ChooseSetupModelsAsync();
         await AuditInBothLanguagesAsync("/account/setup?step=administrator", "/account/setup?step=administrator");
         await AuditInBothLanguagesAsync("/account/setup?step=administrator&error=mismatch", "/account/setup?step=administrator&error=mismatch");
 

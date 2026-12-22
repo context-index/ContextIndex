@@ -9,6 +9,8 @@
     <AssemblyName>contextindex-agent</AssemblyName>
     <Description>ContextIndex client agent: syncs folders of an employee's computer to the personal area on a ContextIndex server.</Description>
     <IsTrimmable>true</IsTrimmable>
+    <!-- The tray icon calls the desktop libraries of the operating system (Cli/Tray): no UI package. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <!--
@@ -56,6 +58,11 @@
     <EventSourceSupport>false</EventSourceSupport>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Cli\Tray\tray-strings.json" LogicalName="tray-strings.json" />
+    <EmbeddedResource Include="..\ContextIndex.Web\wwwroot\favicon.ico" LogicalName="tray.ico" />
+    <EmbeddedResource Include="..\ContextIndex.Web\wwwroot\favicon-48x48.png" LogicalName="contextindex-tray.png" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Agent.Core\ContextIndex.Agent.Core.csproj" />
   </ItemGroup>

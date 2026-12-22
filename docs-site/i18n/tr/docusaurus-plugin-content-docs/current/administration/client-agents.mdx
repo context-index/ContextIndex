@@ -18,8 +18,7 @@ Kullanıcılar bilgisayarlarını kendi sayfalarında bağlar ([İstemci aracı]
 
 ## Yönetim sayfası {#the-administration-page}
 
-Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sayfanın dört sekmesi vardır:
-genel bakış, tüm cihazlar, kişisel alanlar ve ilke.
+Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sekmeleri genel bakış, tüm cihazlar, kişisel alanlar, kullanım raporları, ilke ve istemci aracı indirmeleridir.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,7 +34,7 @@ genel bakış, tüm cihazlar, kişisel alanlar ve ilke.
    belgelere bağlantı verir. Her yönetici notu kendisi için <span class="ci-ui" data-key="AgentNoticeDismiss">Kapat</span> ile kapatır (`agent.notice-dismissed` olarak
    denetlenir); özellik açıldıktan sonra not gösterilmez. Ayrıca özellik kullanılabilir hale geldiğinde tüm yöneticiler tek seferlik
    bir bildirim alır.
-2. **Sekmeler**: genel bakış, cihazlar, kişisel alanlar ve ilke.
+2. **Sekmeler**: genel bakış, cihazlar, kişisel alanlar, kullanım, ilke ve indirmeler.
 3. **Genel bakış**: etkin cihazlar, son 24 saatte etkin olan cihazlar, kullanıcılar, eşitlenen klasörler, depolama alanı ve sorunlu
    klasörler (kota aşıldı, tam eşitleme gerekli, askıya alındı); asla adlar, yollar veya içerik değil.
 
@@ -71,6 +70,7 @@ genel bakış, tüm cihazlar, kişisel alanlar ve ilke.
 | İstemci aracı açık | kapalı | Kullanıcılar kayıt kodları oluşturabilir ve bağlı araçlar eşitleme yapabilir. Kapatıldığında her araç bir sonraki isteğinde durur. |
 | İzin verilen roller, gruplar, kullanıcılar | yok | Boşsa: her etkin kullanıcı. Aksi halde kullanıcının rollerden birine sahip olması, kimlik sağlayıcı gruplarından birinde bulunması veya listelenen kullanıcılar arasında yer alması gerekir. |
 | Kullanıcı başına depolama kotası | 5120 MB | Bir kullanıcının kişisel projelerinin toplamı. |
+| Grup başına depolama kotası | yok | Bir kimlik sağlayıcı grubunun üyeleri için kullanıcı başına kotanın yerine geçer (her grup bir satır: grup = MB). |
 | En büyük dosya | 50 MB | Daha büyük dosyalar bilgisayarda kalır. |
 | Klasör başına dosya, kullanıcı başına eşitlenen klasör, kullanıcı başına cihaz | 200000, 10, 5 | Kullanıcı başına sayılar. |
 | Ek hariç tutmalar | yok | Sunucunun genel hariç tutmalarına ek olarak `.gitignore` kalıpları. |
@@ -82,11 +82,13 @@ genel bakış, tüm cihazlar, kişisel alanlar ve ilke.
 | Cihaz şu süre görülmezse | 14 gün | Bir cihaz bu kadar gün sunucuya bağlanmadığında sahibine ve yöneticilere bir kez haber verilir (0: asla; etkin olmayan cihazları iptal etme süresinden daha az gün). |
 | Kota uyarısı eşiği | 90 % | Bir kişisel alan kotasının bu oranına ulaştığında sahibine ve yöneticilere haber verilir (50–99 %; 0: asla). |
 
+Bir kullanıcının kotası sırasıyla şudur: kendine ait kota (kişisel alanlar sekmesi), yoksa gruplarının en büyük kotası, yoksa kullanıcı başına depolama kotası. Gruplar, kullanıcının son tarayıcı oturumunda veya kayıt kodu oluşturulurken kaydedilenlerdir; kayıtlı grubu olmayan kullanıcıya kullanıcı başına kota uygulanır. Bir kotayı kullanılan alanın altına indirmek yeni yüklemeleri reddeder ve hiçbir şeyi silmez.
+
 Her değişiklik, eski ve yeni değerlerle birlikte `agent.policy-changed` olarak denetlenir. Komut satırından:
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` yalnızca verdiğiniz seçenekleri değiştirir (ayrıca `--stale-device-days`, `--quota-warning-percent`,
@@ -230,7 +232,7 @@ kullanıcının alanının silineceği tarih). Yöneticiler **yalnızca meta ver
 kişisel projenin içeriğini yalnızca sahibi okuyabilir).
 
 1. **Alanlar.**
-2. **Kota**: kullanıcıya ilkedeki kota yerine kendine ait bir depolama kotası verin veya ilkedeki kotaya geri dönün.
+2. **Kota**: kullanıcıya ilkedeki kota yerine kendine ait bir depolama kotası verin veya ilkedeki kotaya geri dönün. Tablo her kotanın nereden geldiğini gösterir.
 3. **Askıya al**, alanın eşitlemesini hemen durdurur: alan sürdürülene kadar cihazlar hiçbir şey yüklemez ve klasör eklemez; sahibi
    eşitlenen içeriği aramada bulmaya devam eder ve nedeni istemci aracı sayfasında gösterilir. **Sürdür**, cihazların yeniden eşitleme
    yapmasını sağlar.
@@ -299,6 +301,34 @@ Bir cihazdaki veya bir kişisel alandaki **Tanılama**, yöneticiler için ve ya
    durumları, nesilleri, dosyaları ve son dizinleme çalıştırmalarıyla klasörler.
 
 Komut satırından: `contextindex agents diagnostics device <id>` ve `agents diagnostics user <user>`.
+
+## Kullanım raporları {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="Kullanım sekmesi: dönem, toplam, ekibe göre kullanım ve kullanıcıya göre kullanım"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentTabUsage">Kullanım</span> sekmesi, istemci aracını son 7, 30 veya 90 gün için kullanıcıya ve ekibe göre raporlar: cihazlar, kişisel
+projeler, eşitlenen klasörler, dosyalar ve depolama ile dönemdeki eşitlemeler, başarısız eşitlemeler, eşitlenen dosyalar, yüklenen
+baytlar, dizinleme çalıştırmaları ve dizinleme süresi, bir toplamla birlikte.
+
+- Ekip, kullanıcıları oturum açtığında kaydedilen bir kimlik sağlayıcı grubudur. Birden çok gruptaki bir kullanıcı her birinde sayılır,
+  bu nedenle ekiplerin toplamı genel toplamı aşabilir. Kimlik sağlayıcı grupları yoksa ekip de yoktur.
+- Başka kullanıcıları yalnızca yöneticiler görür. Her kullanıcı kendi sayılarını <span class="ci-ui" data-key="NavClientAgents">İstemci araçları</span> sayfasında görür.
+- Rapor yalnızca sayıları, boyutları ve süreleri içerir; klasör adlarını, yolları veya içeriği asla içermez. Bir dönem, kullanım
+  verilerinin saklama süresinden daha geriye gitmez; bundan eski, tamamlanmış eşitleme oturumları silinir (son 7 gün tanılama için her
+  zaman saklanır).
+- Raporun okunması, tanılama gibi denetim kaydına yazılmaz; anonim kullanım istatistikleri açıldığını sayar.
+
+Komut satırından: `contextindex agents usage show --all --days 90`. HTTP API: `GET /api/v1/admin/client-agents/usage?days=90` ve bir
+kullanıcının kendi sayıları için `GET /api/v1/account/agent/usage`.
 
 ## Denetim ve kullanım istatistikleri
 

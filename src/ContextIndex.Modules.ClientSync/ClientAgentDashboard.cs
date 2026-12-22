@@ -39,7 +39,7 @@ public sealed record ClientAgentProjectInfo(string ProjectId, string Name, DateT
 /// <summary>Everything <c>/account/agent</c> shows the signed-in user.</summary>
 /// <param name="CodeMinutes">How long an interactive enrollment code is valid.</param>
 /// <param name="InstallerCodeDays">How long an installer code (settings file) is valid.</param>
-/// <param name="QuotaBytes">The user's storage quota (the policy's or the user's override).</param>
+/// <param name="QuotaBytes">The user's effective storage quota (<see cref="ClientAgentPolicy.QuotaFor"/>).</param>
 /// <param name="AreaSuspended">An administrator (or offboarding) suspended the user's area: nothing is synced until it is resumed.</param>
 public sealed record ClientAgentAccountView(
     ClientAgentAvailability Availability, int CodeMinutes, int MaxDevices, long QuotaBytes, long StoredBytes, long FileCount,
@@ -112,6 +112,12 @@ public interface IClientAgentDashboard
 
     /// <summary>The diagnostics of one user's area and devices (metadata only); administrators only.</summary>
     Task<ClientAgentUserDiagnostics> UserDiagnosticsAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken);
+
+    /// <summary>The caller's own usage of the last <paramref name="days"/> days.</summary>
+    Task<ClientAgentOwnUsage> OwnUsageAsync(AccessScope caller, int? days, CancellationToken cancellationToken);
+
+    /// <summary>The usage per user and per team; administrators only.</summary>
+    Task<ClientAgentUsageReport> UsageReportAsync(AccessScope caller, int? days, CancellationToken cancellationToken);
 }
 
 /// <summary>The administrators who dismissed the notice callout (settings key <see cref="ClientAgentNoticeCallout.StateKey"/>).</summary>
@@ -223,6 +229,14 @@ public sealed class ClientAgentDashboardService(
     public Task<ClientAgentUserDiagnostics> UserDiagnosticsAsync(AccessScope caller, string ownerUserId, CancellationToken cancellationToken) =>
         Diagnostics.ForUserAsync(caller, ownerUserId, cancellationToken);
 
+    private ClientAgentUsageReportService Usage => services.GetRequiredService<ClientAgentUsageReportService>();
+
+    public Task<ClientAgentOwnUsage> OwnUsageAsync(AccessScope caller, int? days, CancellationToken cancellationToken) =>
+        Usage.ForCallerAsync(caller, days, cancellationToken);
+
+    public Task<ClientAgentUsageReport> UsageReportAsync(AccessScope caller, int? days, CancellationToken cancellationToken) =>
+        Usage.ForAllAsync(caller, days, cancellationToken);
+
     public async Task<ClientAgentAvailability> AvailabilityAsync(AccessScope caller, IReadOnlyCollection<string>? groups, CancellationToken cancellationToken)
     {
         if (!deployment.Central) return ClientAgentAvailability.NotOffered;
@@ -261,7 +275,7 @@ public sealed class ClientAgentDashboardService(
         var bare = owned.Where(p => !withFolders.Contains(p.ProjectId)).OrderBy(p => p.CreatedAt)
             .Select(p => new ClientAgentProjectInfo(p.ProjectId, names.GetValueOrDefault(p.ProjectId) ?? p.ProjectId, p.CreatedAt, p.SuspendedAt is not null)).ToList();
         var storage = await db.ClientStorage.AsNoTracking().FirstOrDefaultAsync(s => s.OwnerUserId == owner, cancellationToken);
-        return new ClientAgentAccountView(availability, policy.EnrollmentCodeMinutes, policy.MaxDevicesPerUser, storage?.QuotaOverrideBytes ?? policy.QuotaBytesPerUser,
+        return new ClientAgentAccountView(availability, policy.EnrollmentCodeMinutes, policy.MaxDevicesPerUser, policy.QuotaFor(storage).Bytes,
             storage?.StoredBytes ?? 0, sources.Sum(s => s.FileCount), ownDevices, folders, bare, policy.InstallerCodeDays, storage?.SuspendedAt is not null);
     }
 

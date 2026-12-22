@@ -77,7 +77,7 @@ public static class RecoveryEndpoints
                 http.Connection.RemoteIpAddress?.ToString(), http.RequestAborted);
             // A queued request is audited when it is handled (sent or not); an unavailable one here.
             if (!queued)
-                await audit.WriteAsync(new AuditEvent { Actor = Short(nameOrEmail), Action = "user.password-reset-requested", Success = false,
+                await audit.WriteAsync(new AuditEvent { Actor = TypedAccountName.ForAudit(nameOrEmail), Action = "user.password-reset-requested", Success = false,
                     Details = "password reset by e-mail is not available (e-mail not set up, not tested or switched off); nothing sent; channel=ui" });
             return Results.LocalRedirect(ForgotPath + (queued ? "?sent=1" : "?error=unavailable"));
         }).Audited("user.password-reset-requested").RequireRateLimiting(RateLimiting.AuthPolicy);

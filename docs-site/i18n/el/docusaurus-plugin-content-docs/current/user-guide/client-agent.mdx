@@ -129,3 +129,18 @@ MCP. Μόνο εσείς μπορείτε να βλέπετε τα προσωπ�
 
 Από τη γραμμή εντολών: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` και
 `contextindex agents devices revoke <id>` ([Αναφορά CLI](../cli/reference)).
+
+## Χρήση {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="Η κάρτα χρήσης της σελίδας του πράκτορα πελάτη με την περίοδο και τα σύνολα"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+Η ενότητα <span class="ci-ui" data-key="AgentUsageTitle">Η χρήση σας</span> δείχνει τι έκαναν οι υπολογιστές σας τις τελευταίες 7, 30 ή 90 ημέρες: συγχρονισμούς και
+αποτυχημένους συγχρονισμούς, συγχρονισμένα αρχεία, απεσταλμένα byte, εκτελέσεις ευρετηρίασης των προσωπικών σας έργων και τη διάρκειά
+τους. Μόνο αριθμοί. Από τη γραμμή εντολών: `contextindex agents usage show --days 90`.

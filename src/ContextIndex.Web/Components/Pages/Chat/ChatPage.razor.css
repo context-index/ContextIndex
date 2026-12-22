@@ -195,6 +195,7 @@
     border: 1px solid var(--ci-border-subtle);
     color: var(--ci-text-strong);
 }
+.ci-chat-sent-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ci-chat-bubble p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; line-height: 1.6; font-size: 14.5px; }
 
 /* Welcome screen: what the chat can do, the modes as cards and a few suggestions. */
@@ -212,7 +213,7 @@
 }
 .ci-chat-welcome-title { font-family: var(--ci-font-display); font-size: 24px; margin: 12px 0 0; color: var(--ci-text-strong); }
 .ci-chat-welcome-text { margin: 0; max-width: 56ch; color: var(--ci-text-2); }
-.ci-chat-mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; width: 100%; margin-top: 18px; }
+.ci-chat-mode-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; width: 100%; margin-top: 18px; }
 .ci-chat-mode-card {
     position: relative;
     display: flex;

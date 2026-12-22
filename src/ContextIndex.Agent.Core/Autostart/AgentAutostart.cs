@@ -132,6 +132,8 @@ public sealed class AgentAutostart(AutostartHost host, IAutostartProcessRunner? 
             {
                 var path = AgentServiceDefinition.SystemdUnitPath(host.ConfigHome, allUsers);
                 WriteFile(path, AgentServiceDefinition.RenderSystemdUnit(AgentServiceDefinition.SystemdUnitTemplate(), host.Executable));
+                WriteFile(AgentServiceDefinition.TrayEntryPath(host.ConfigHome, allUsers),
+                    AgentServiceDefinition.RenderTrayEntry(AgentServiceDefinition.TrayEntryTemplate(), host.Executable));
                 RunAll(AgentServiceDefinition.SystemdInstallCommands(allUsers, start));
                 break;
             }
@@ -157,6 +159,8 @@ public sealed class AgentAutostart(AutostartHost host, IAutostartProcessRunner? 
             default:
                 RunAll(AgentServiceDefinition.SystemdRemoveCommands(allUsers));
                 File.Delete(before.Location);
+                var trayEntry = AgentServiceDefinition.TrayEntryPath(host.ConfigHome, allUsers);
+                if (File.Exists(trayEntry)) File.Delete(trayEntry);
                 if (!allUsers) RunAll([AgentServiceDefinition.SystemdReloadCommand()]);
                 break;
         }

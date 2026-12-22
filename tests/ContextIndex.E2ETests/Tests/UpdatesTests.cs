@@ -60,6 +60,7 @@ public sealed class UpdatesTests(UpdatesServerFixture fixture, PlaywrightFixture
     public async Task The_navigation_marks_an_available_update_and_the_page_shows_it_safely()
     {
         await GotoAsync("/projects");
+        await OpenNavSectionsAsync();
         var entry = Page.Locator("[data-testid=side-nav]").GetByRole(AriaRole.Link, new() { NameRegex = new Regex("Updates") });
         await Expect(entry).ToContainTextAsync("New");
         await Expect(Page.Locator("[data-testid=instance-version]")).ToHaveTextAsync(ProductInfo.Current.Version);

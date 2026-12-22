@@ -78,6 +78,7 @@ Windows, την GPU), το συμπιεσμένο αρχείο παραμένε�
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS σε Apple Silicon |
+| `contextindex-<version>-docker.zip` | Τα [αρχεία εκκίνησης](./installation/docker#start-file) και τα αρχεία Compose για Docker με PostgreSQL |
 | `SHA256SUMS.txt` | Το άθροισμα ελέγχου SHA-256 κάθε αρχείου της έκδοσης |
 | `SHA256SUMS.txt.sigstore.json` | Η υπογραφή Sigstore χωρίς κλειδί του `SHA256SUMS.txt` |
 | `*.spdx.json` | Κατάλογοι συστατικών λογισμικού (SPDX 2.3) |

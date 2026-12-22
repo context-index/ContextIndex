@@ -1,0 +1,139 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@* Model downloads in the top bar (administrators, like the two model pages): running ones and those that ended within a day, live from
+   the download services' events. Chat models link to Local AI models, embedding models to Models & Embeddings. *@
+@inherits CultureAwareComponentBase
+@implements IDisposable
+@using ContextIndex.Infrastructure.Chat
+@using ContextIndex.Infrastructure.Embeddings
+@inject IStringLocalizer<SharedResource> L
+@inject ChatModelDownloadService ChatDownloads
+@inject HfEmbeddingDownloadService HfDownloads
+@inject ModelDownloadService CatalogDownloads
+@inject UiSession Session
+@inject ILoggerFactory LoggerFactory
+
+@if (administrator)
+{
+    <ActivityMenu Label="@(Running > 0 ? L["TopBarDownloadsRunning", Running] : L["TopBarDownloads"])" Icon="@Icons.Download" Count="Running" Idle="entries.Count == 0"
+                  TestId="topbar-downloads" OnOpen="RefreshAsync" data-ui-id="layout.top-bar.downloads">
+        <Header><span data-ui-id="layout.top-bar.downloads.panel">@L["TopBarDownloads"]</span></Header>
+        <ChildContent>
+            @if (entries.Count == 0)
+            {
+                <div class="ci-activity-note" role="presentation">@L["TopBarDownloadsEmpty"]</div>
+            }
+            @foreach (var entry in entries)
+            {
+                var percent = entry.Fraction * 100;
+                <MenuItem @key="entry.Key" Href="@entry.Href" data-testid="topbar-download" data-ui-id="layout.top-bar.downloads.panel.model" data-ui-key="@entry.Key">
+                    <span class="ci-activity-item">
+                        <span class="ci-activity-name" dir="auto">@entry.Name</span>
+                        <ProgressBar Size="ControlSize.Small" Value="percent" Label="@entry.Name" Animated="@IsRunning(entry.State)"
+                                     Tone="@(entry.State == ChatDownloadStates.Failed ? Tone.Error : entry.State == ChatDownloadStates.Completed ? Tone.Success : Tone.Info)" />
+                        <span class="ci-activity-meta">@StateText(entry.State) · @entry.Fraction.ToString("P0", System.Globalization.CultureInfo.CurrentCulture)</span>
+                    </span>
+                </MenuItem>
+            }
+            <MenuItem Href="/admin/ai-models" Icon="@Icons.ArrowRight" data-ui-id="layout.top-bar.downloads.panel.open-page">@L["NavAiModels"]</MenuItem>
+        </ChildContent>
+    </ActivityMenu>
+}
+
+@code {
+    /// <summary>How long an ended (or paused) download stays in the list.</summary>
+    internal static readonly TimeSpan RecentFor = TimeSpan.FromHours(24);
+
+    private sealed record Entry(string Key, string Name, string State, double Fraction, DateTimeOffset UpdatedAt, string Href);
+
+    private IReadOnlyList<Entry> entries = [];
+    private bool administrator;
+    private int queued;
+    private int latest;
+    private bool subscribed;
+    private bool disposed;
+
+    private int Running => entries.Count(e => IsRunning(e.State));
+
+    private static bool IsRunning(string state) =>
+        state is HfEmbeddingDownloadStates.Downloading or HfEmbeddingDownloadStates.Verifying or HfEmbeddingDownloadStates.Testing;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        subscribed = true;
+        ChatDownloads.Changed += OnChat;
+        HfDownloads.Changed += OnHf;
+        CatalogDownloads.Changed += Queue;
+        await RefreshAsync();
+    }
+
+    private void OnChat(ChatDownloadProgress _) => Queue();
+    private void OnHf(HfEmbeddingDownloadProgress _) => Queue();
+
+    // Events come from the download threads: one refresh at a time waits for the dispatcher.
+    private void Queue()
+    {
+        if (Interlocked.Exchange(ref queued, 1) == 0) _ = InvokeAsync(RefreshAsync);
+    }
+
+    private async Task RefreshAsync()
+    {
+        Interlocked.Exchange(ref queued, 0);
+        if (disposed) return;
+        var request = ++latest;
+        try
+        {
+            var scope = await CircuitWork.RunAsync(Session.GetScopeAsync, CancellationToken.None);
+            // Paused downloads are read from disk: off the dispatcher.
+            var read = scope.IsAdministrator ? await CircuitWork.RunAsync(_ => Task.FromResult(Read()), CancellationToken.None) : [];
+            if (request != latest || disposed) return;
+            administrator = scope.IsAdministrator;
+            entries = read;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LoggerFactory.CreateLogger<ModelDownloadsMenu>().LogDebug(ex, "The model downloads could not be read");
+            return;
+        }
+        // Also called for download events, where no event handler renders afterwards.
+#pragma warning disable BL0012
+        StateHasChanged();
+#pragma warning restore BL0012
+    }
+
+    private IReadOnlyList<Entry> Read()
+    {
+        var since = DateTimeOffset.UtcNow - RecentFor;
+        return ChatDownloads.List()
+            .Select(d => new Entry("chat:" + d.ModelId, d.DisplayName, d.State, d.Fraction, d.UpdatedAt, "/admin/ai-models"))
+            .Concat(HfDownloads.List().Select(d => new Entry("hf:" + d.ModelId, d.DisplayName, d.State, d.Fraction, d.UpdatedAt, "/admin/models")))
+            .Concat(CatalogDownloads.Recent().Select(d => new Entry("embedding:" + d.State.ModelId, ModelCatalog.Find(d.State.ModelId)?.DisplayName ?? d.State.ModelId,
+                d.State.Downloading ? ChatDownloadStates.Downloading : d.State.Installed ? ChatDownloadStates.Completed : ChatDownloadStates.Failed,
+                d.State.Progress, d.UpdatedAt, "/admin/models")))
+            .Where(e => IsRunning(e.State) || e.UpdatedAt >= since)
+            .OrderByDescending(e => IsRunning(e.State)).ThenByDescending(e => e.UpdatedAt)
+            .ToList();
+    }
+
+    private string StateText(string state) => L[state switch
+    {
+        HfEmbeddingDownloadStates.Downloading => "Downloading",
+        HfEmbeddingDownloadStates.Verifying => "HfEmbVerifying",
+        HfEmbeddingDownloadStates.Testing => "HfEmbTesting",
+        HfEmbeddingDownloadStates.Completed => "Installed",
+        HfEmbeddingDownloadStates.Paused => "AiPaused",
+        _ => "RunStatus_Failed",
+    }];
+
+    public void Dispose()
+    {
+        disposed = true;
+        if (!subscribed) return;
+        ChatDownloads.Changed -= OnChat;
+        HfDownloads.Changed -= OnHf;
+        CatalogDownloads.Changed -= Queue;
+    }
+}

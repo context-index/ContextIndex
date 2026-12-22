@@ -213,7 +213,7 @@ identity provider.
 **MCP (Model Context Protocol).** The standard interface coding agents use to call tools. ContextIndex offers read-only built-in tools (see the [tool reference](../mcp/tools.md)),
 locally over **stdio** (`contextindex mcp`, started by the agent) and remotely over **Streamable HTTP** at `/mcp` (API key or OAuth).
 
-**AI chat.** Optional, off by default. Questions about your projects are answered by a local language model from the evidence that
+**AI chat.** Optional, on by default; it needs a downloaded model. Questions about your projects are answered by a local language model from the evidence that
 search finds, with validated citations.
 
 **Chat model.** A language model file in the GGUF format, downloaded from the curated catalog (Qwen3, Gemma 3, Phi-4-mini, IBM

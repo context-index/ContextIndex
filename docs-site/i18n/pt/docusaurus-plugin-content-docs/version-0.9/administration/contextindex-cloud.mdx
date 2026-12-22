@@ -1,0 +1,231 @@
+---
+unlisted: true
+title: "ContextIndex Cloud"
+description: "Vincular o servidor a uma conta do ContextIndex Cloud, a loja da nuvem desta versão, a licença gratuita que os plugins gratuitos recebem automaticamente, a instalação e renovação automáticas de licenças com período de tolerância e o que acontece offline."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+O **ContextIndex Cloud** emite as licenças dos plugins do ContextIndex, por exemplo as licenças gratuitas dos plugins gratuitos. Em **Administração → Plugins → ContextIndex Cloud**, um administrador vincula o servidor a uma conta da
+nuvem, vê a **loja da nuvem** exatamente desta versão do ContextIndex e obtém licenças; o servidor instala-as e renova-as automaticamente.
+
+:::note[Loja e instalações sem ligação]
+Por predefinição, a versão beta liga-se à loja de produção em `https://account.contextindex.ch`. Os respetivos plugins gratuitos (o Dark Mode e os plugins de aceleração para NVIDIA, AMD e Intel) recebem a sua licença gratuita automaticamente quando os instala; consulte [Licenças de plugins gratuitos](#free-plugin-licences).
+
+Para uma instalação numa rede isolada, defina `ContextIndex:Commerce:Enabled` como `false` (variável de ambiente `ContextIndex__Commerce__Enabled=false`) e reinicie o servidor. A loja fica oculta e o servidor deixa de enviar pedidos ao ContextIndex Cloud. A consulta do estado da nuvem devolve `enabled=false`. As operações da loja devolvem o código HTTP `409`.
+:::
+
+## Vincular o servidor a uma conta
+
+Como administrador, abra o menu de utilizador e selecione <span class="ci-ui" data-key="CloudTitle">ContextIndex Cloud</span> para ir diretamente à secção da conta na loja de plugins. O menu indica se a vinculação está pendente, se o servidor está sem vínculo ou a qual endereço de e-mail está vinculado.
+
+<Screenshot name="interface/user-menu-cloud" pending alt="O menu de utilizador mostra o endereço de e-mail da conta de nuvem vinculada" />
+
+1. Selecione <span class="ci-ui" data-key="CloudLink">Vincular a uma conta</span>. O servidor pede um código à nuvem (autorização de dispositivo, RFC 8628).
+2. Abra a página de aprovação, inicie sessão com o código enviado para o seu e-mail, verifique o código e o nome do servidor e aprove.
+3. A página deteta a aprovação em poucos segundos. O servidor armazena o respetivo **token de instância encriptado** com as chaves de Data
+   Protection do servidor (nunca em texto simples, nunca nos registos) e obtém as licenças da conta.
+
+Enquanto a ligação está pendente, a secção mostra o código. <span class="ci-ui" data-key="CloudApprove">Abrir a página de aprovação</span> abre a página de aprovação com o código num novo separador; <span class="ci-ui" data-key="Cancel">Cancelar</span> interrompe a ligação.
+
+<Screenshot
+  name="plugins/cloud-pending"
+  pending
+  alt="Uma ligação pendente: o código, o botão para a página de aprovação e Cancelar"
+/>
+
+<span class="ci-ui" data-key="CloudUnlink">Desvincular</span> remove a vinculação (a nuvem é informada quando estiver acessível); as licenças instaladas são mantidas. O campo <span class="ci-ui" data-key="CloudLicenseEmail">E-mail da licença</span>
+indica a conta desta instalação para a qual os lugares são ativados (vazio: o administrador que age).
+
+Quando o servidor está vinculado, a secção mostra a conta, quem vinculou o servidor e quando. <span class="ci-ui" data-key="CloudSyncLicenses">Verificar as licenças agora</span> obtém as licenças da conta, instala as novas e as renovadas e ativa os respetivos lugares; <span class="ci-ui" data-key="CloudCheck">Verificar</span> pede o estado à nuvem e recarrega a secção.
+
+A partir da CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.
+
+## A loja da nuvem
+
+<span class="ci-ui" data-key="CloudStoreRefresh">Consultar o catálogo</span> transfere o catálogo assinado **exatamente desta versão do ContextIndex**
+(`/catalog/v1/hosts/<version>/index.json`) e verifica a respetiva assinatura com a **chave de licença** da nuvem
+(`ContextIndex:Commerce:LicenseKeys`), não com as chaves de editor dos pacotes de plugins. Um catálogo que não é verificado não é mostrado;
+mantém-se o último verificado. Cada plugin mostra
+se é oferecida uma licença gratuita e a licença instalada aqui.
+
+Não precisa de o escolher: ao abrir a loja de plugins, o catálogo é transferido quando ainda não foi transferido para esta versão ou a última
+transferência tem mais de uma hora, e a verificação em segundo plano transfere-o uma vez por dia (e logo após uma atualização para outra
+versão). Sem ligação, a verificação em segundo plano é ignorada sem erros e mantém-se o último catálogo verificado.
+
+O interruptor <span class="ci-ui" data-key="CloudCatalogAutoCheck">Consultar o catálogo de plugins automaticamente</span> (junto ao e-mail da licença, guardado com ele; ativo por predefinição)
+desativa ambas as verificações automáticas: o ContextIndex Cloud passa a ser contactado para o catálogo apenas com Consultar o catálogo ou
+Tentar novamente. A alteração é auditada (`cloud.settings-changed`, antigo → novo). API HTTP: `catalogAutoCheck` de
+`PUT /api/v1/admin/cloud/settings`; CLI: `contextindex cloud settings --catalog-auto-check off`.
+
+**Transferir** instala o pacote do plugin para exatamente esta versão do ContextIndex: o servidor abre uma sessão de transferência com a conta
+vinculada (`POST <CloudUrl>/api/v1/downloads/sessions`, com a versão exata no cabeçalho `ContextIndex-Version`), transfere as partes diretamente das
+ligações de armazenamento (apenas HTTPS), verifica o tamanho e o SHA-256 de cada parte em relação à sessão **e** ao catálogo assinado e instala
+o pacote como um carregamento: a assinatura do editor é verificada e o plugin só é executado depois de o aprovar (`cloud.package.installed`). Uma
+transferência danificada ou uma licença em falta (`not-entitled`) é recusada com o respetivo motivo; não é
+instalado nada.
+
+### Plugins que não são compatíveis {#not-compatible}
+
+Os plugins oficiais são lançados com cada versão do ContextIndex sob essa mesma versão, e a loja disponibiliza o pacote lançado com esta versão. É a compatibilidade real de um plugin que decide se pode ser utilizado (consulte [Plugins](./plugins#version-lockstep)). Um plugin que não pode ser utilizado aqui **continua a ser listado** com a etiqueta **Não compatível** e o motivo:
+
+- **API de plugins:** o plugin precisa de uma API de plugins que este ContextIndex não oferece («Este plugin não é compatível: a sua versão do ContextIndex é 2.0.0 com a API de plugins 1.6 e o plugin requer a API de plugins 1.7. …»);
+- **Bloqueado pelo catálogo assinado:** a versão foi revogada ou retirada, ou é anterior à versão mínima («Esta versão do plugin está bloqueada: a versão 1.9.0 do plugin é anterior à versão mínima 1.9.5 (uma correção de segurança). Atualize o plugin para a versão 1.9.5 ou posterior.»);
+- **sistema operativo**, **arquitetura do processador** ou **hardware**: o motivo e o que fazer.
+
+Um plugin oficial compatível mostra <span class="ci-ui" data-key="PluginCompatTested">Compatível e testado com esta versão</span> ou <span class="ci-ui" data-key="PluginCompatUntested">Compatível, não testado com esta versão — atualização recomendada</span> (é executado; recomenda-se uma atualização).
+
+**Transferir** e **Obter a licença gratuita** abrem uma caixa de diálogo com este motivo, a sua
+versão do ContextIndex, a versão necessária e a versão correspondente, quando existe, **antes** de qualquer transferência ou licenciamento. A
+transferência e a licença gratuita continuam bloqueadas; a API HTTP e a CLI recusam-nas com o mesmo motivo
+(`compatibility.message` na loja, o erro de `cloud install` e `cloud free-license`). Cada recusa é auditada
+(`plugin.compatibility.blocked`).
+
+### Após uma atualização do ContextIndex {#after-an-update}
+
+Uma atualização do ContextIndex não obriga a atualizar os plugins: os plugins oficiais instalados continuam em execução enquanto a API de plugins de que precisam estiver disponível. Os que não foram testados com a nova versão são mostrados no seu cartão e na secção **Plugins para esta versão do ContextIndex** (consulte [Plugins](./plugins#version-lockstep)), que disponibiliza a versão lançada com ela. Mantém-nos em execução com <span class="ci-ui" data-key="PluginCompatAcknowledge">Manter em execução sem teste</span> (`plugin.compatibility.untested-acknowledged`) ou transfere as versões disponibilizadas depois de confirmar **Concordo em transferir estes pacotes do ContextIndex Cloud** (`plugin.host-version.updated`, um `cloud.package.installed` por pacote); a versão instalada continua em execução até aprovar a nova. As licenças não dependem da versão: a versão disponibilizada não precisa de uma nova licença.
+
+## Licenças de plugins gratuitos {#free-plugin-licences}
+
+Cada plugin gratuito recebe uma licença de plugin gratuito, para **utilização comercial e não comercial**, sem qualquer confirmação: o ContextIndex pede-a automaticamente na instalação (e, para os plugins gratuitos instalados anteriormente, no arranque seguinte com ligação à Internet), ativa o respetivo lugar e renova-a enquanto o servidor estiver online e o plugin for gratuito. É válida durante **14 dias** e, uma vez ativada, também funciona offline até expirar, mais os **7 dias** do período de tolerância. Sem uma licença válida, um plugin gratuito é carregado, mas fica inativo; consulte [Plugins gratuitos e a respetiva licença gratuita](./plugins#free-licence).
+
+A loja mostra um plugin gratuito como <span class="ci-ui" data-key="PluginCatalogFree">Gratuito</span> e a respetiva licença é pedida na instalação. Antes da instalação, a caixa de diálogo mostra os [termos de plugin gratuito](./plugins#free-plugin-terms) com uma ligação para os termos de licença publicados pelo ContextIndex Cloud (<span class="ci-ui" data-key="FreePluginLicenceTermsLink">Termos de licença (versão …)</span>); quando não há termos publicados, o texto é mostrado sem a ligação.
+
+<Screenshot
+  name="plugins/cloud-install-free-terms"
+  pending
+  alt="Transferência de um plugin gratuito: os termos de plugin gratuito com a ligação para os termos de licença publicados e a confirmação"
+/>
+
+### A declaração para as licenças gratuitas {#free-licence-declaration}
+
+Antes de o ContextIndex pedir a primeira licença gratuita do servidor, um administrador responde a <span class="ci-ui" data-key="FreeLicenseDeclarationTitle">Quem utiliza o ContextIndex?</span>: <span class="ci-ui" data-key="FreeLicenseDeclarationPerson">Particular</span> ou <span class="ci-ui" data-key="FreeLicenseDeclarationOrganisation">Empresa ou organização</span> e, para um particular, <span class="ci-ui" data-key="FreeLicenseDeclarationPrivate">Para fins privados</span> ou <span class="ci-ui" data-key="FreeLicenseDeclarationProject">Para um projeto (trabalho, um cliente ou um negócio)</span>. Ambas as respostas são obrigatórias. As caixas de diálogo de transferência e instalação de cada plugin gratuito e a caixa de diálogo da licença Personal gratuita fazem as perguntas enquanto não houver nenhuma declaração guardada para os termos de licença atuais; o botão de confirmação fica desativado até serem respondidas. Quando adiciona o pacote de um plugin gratuito em Administração → Plugins, a área de carregamento faz as perguntas e depois pede a licença gratuita do plugin (<span class="ci-ui" data-key="FreeLicenseDeclarationSaveAndRequest">Guardar e pedir a licença gratuita</span>).
+
+A declaração é **apenas registada**: o ContextIndex Cloud guarda-a com cada licença gratuita e com a versão dos termos de licença para a qual foi feita. Não altera o que as licenças gratuitas permitem; continuam gratuitas para qualquer utilização. O ContextIndex pergunta uma vez por instalação e novamente quando os termos de licença mudam, e envia a declaração com cada pedido de licença gratuita, incluindo as renovações. A sua resposta nunca leva à recusa ou à paragem de uma licença gratuita. As licenças gratuitas pedidas por uma versão do ContextIndex anterior à 0.9.0-beta.6 são renovadas como antes e ficam registadas como «não declarado» até um administrador fazer a declaração; entretanto, os administradores recebem a notificação <span class="ci-ui" data-key="NtfType_plugin_free_license_statement">Falta a declaração para as licenças gratuitas</span> (`plugin.free_license_statement`, uma vez por versão dos termos de licença) com uma ligação para a declaração. Todas as formas de pedir uma licença gratuita recolhem primeiro a declaração. A CLI faz as duas perguntas no terminal antes de `cloud free-license`, `cloud free-plugin-license` ou da instalação de um plugin gratuito, ou aceita `--use person-private`, `person-project` ou `organisation`; sem terminal e sem `--use`, para com o código de saída 2 e não envia nada. A API HTTP recusa um pedido de licença gratuita sem `use` (400 com o campo `use`) enquanto não houver nenhuma declaração guardada para os termos de licença atuais. Enquanto não houver nenhuma declaração guardada para os termos de licença atuais, o ContextIndex não pede nenhuma licença gratuita nova (`plugins install` sem `--server` também aceita `--use`); as licenças gratuitas pedidas antes são renovadas com a declaração guardada. O cartão do plugin tem uma ligação para a declaração, e a notificação referida acima também chega uma vez quando os termos de licença mudam depois da declaração.
+
+Na secção **ContextIndex Cloud**, o aviso acima das licenças gratuitas mostra a declaração, a versão dos termos de licença, quem a fez e quando; <span class="ci-ui" data-key="FreeLicenseDeclarationChange">Alterar</span> volta a abrir as perguntas. Cada alteração fica registada na auditoria (`cloud.free-license-declaration.changed`, antigo → novo) e as licenças gratuitas voltam a ser pedidas com ela enquanto o servidor estiver online. Responda com verdade e corrija a declaração quando deixar de estar correta. As estatísticas de utilização contam apenas números: `commerce.free-license-declaration.person-private`, `.person-project` e `.organisation` (declarações feitas por tipo), `.changed` (alterações), `.refused` (pedidos recusados por falta de declaração), `.held-back` (licenças gratuitas não pedidas por falta de declaração) e `.notified` (notificações enviadas).
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration"
+  pending
+  alt="A declaração para as licenças gratuitas acima das licenças gratuitas: ainda não feita, com o botão para a fazer"
+/>
+
+<Screenshot
+  name="plugins/cloud-free-licence-declaration-dialog"
+  pending
+  alt="A caixa de diálogo da declaração para as licenças gratuitas: particular, para um projeto"
+/>
+
+<Screenshot
+  name="plugins/free-licence-declaration-notification"
+  pending
+  alt="A notificação no sino: licenças gratuitas sem declaração, com a ligação para a declaração"
+/>
+
+### Avisos de licenciamento {#licensing-notices}
+
+O ContextIndex Cloud pode anunciar que o licenciamento de um plugin gratuito muda numa data definida. Enquanto a alteração estiver anunciada, o catálogo assinado contém a data (`licensingModel.licensingChangesAt`, um dia de calendário em UTC) e o ContextIndex mostra o aviso <span class="ci-msg" data-key="Svc_CloudLicensingChangeAnnounced">A licença gratuita de … é renovada até …. As licenças emitidas antes mantêm-se válidas até expirarem; depois, o plugin fica em pausa. O ContextIndex continua a funcionar.</span> em três sítios: como dica do distintivo <span class="ci-ui" data-key="CloudFreeUntilBadge">Gratuito até …</span> junto ao plugin na loja da nuvem, na [vista de detalhe](./plugin-store#store-detail) do plugin na loja e junto à licença gratuita do plugin nesta secção. Até essa data nada muda: a licença gratuita é renovada como antes.
+
+Uma vez por dia, enquanto o servidor tiver a licença gratuita de um plugin instalado com uma data anunciada, os administradores recebem a notificação <span class="ci-ui" data-key="NtfType_plugin_licensing_change">Aviso de licença de um plugin</span> (`plugin.licensing_change`, na aplicação por predefinição, com uma ligação para o plugin): uma vez quando a data aparece pela primeira vez, outra vez como aviso quando faltam 7 dias ou menos, e uma vez quando a data é retirada do catálogo antes de ser atingida (a alteração anunciada deixa de se aplicar; a licença gratuita continua a ser renovada). Uma data alterada é anunciada de novo. Ative ou desative a notificação e escolha os respetivos canais nas [definições de notificações](./notifications); só é listada aí enquanto o interruptor de lançamento estiver ativado. As estatísticas de utilização contam apenas números: `commerce.licensing-change.notified.announcement`, `.reminder` e `.withdrawn` (notificações enviadas por tipo) e `plugin-store.card.opened.licensing-change` (vistas de detalhe abertas com um aviso).
+
+<Screenshot
+  name="plugins/cloud-licensing-change"
+  pending
+  alt="Um plugin gratuito na loja da nuvem com o distintivo de uma alteração de licenciamento anunciada"
+/>
+
+<Screenshot
+  name="plugins/store-detail-licensing-change"
+  pending
+  alt="A vista de detalhe de um plugin gratuito na loja com o aviso de uma alteração de licenciamento anunciada"
+/>
+
+## Definições de licenciamento por plugin {#licensing-settings}
+
+A loja lê as definições de licenciamento de cada plugin a partir do catálogo assinado (`licensingModel`): se é oferecida uma licença Personal gratuita, quanto tempo dura uma licença gratuita antes de ser renovada e se o plugin tem um nível básico e um nível avançado. Um plugin sem licença Personal gratuita não a oferece. Num plugin com níveis, a loja da nuvem e a vista de detalhe da loja mostram o nível que a licença instalada concede, <span class="ci-ui" data-key="CloudLicenseLevelBasic">Nível básico</span> ou <span class="ci-ui" data-key="CloudLicenseLevelAdvanced">Nível avançado</span>, e a vista de detalhe explica: <span class="ci-ui" data-key="PluginStoreLevelsText">A licença gratuita inclui o nível básico; o nível avançado precisa de uma licença que o inclua.</span> Um catálogo sem estas definições mantém o comportamento anterior.
+
+Uma licença Personal gratuita não é renovada por cima de outra licença: quando, entretanto, foi instalada uma licença experimental utilizável ou outra licença do mesmo plugin, a renovação automática ignora a licença Personal gratuita e esquece-a, tal como já faz com a licença de plugins gratuitos.
+
+## Instalação e renovação automáticas
+
+Quando o servidor está vinculado, obtém as licenças da conta **diariamente** (e de hora a hora enquanto uma licença estiver nos últimos 7 dias
+ou no período de tolerância): as licenças novas são instaladas, as renovações substituem a licença anterior do mesmo plugin **sem
+reinstalar o plugin** e os lugares são ativados online (um lugar por plugin e por dispositivo). **Verificar as licenças agora** faz o mesmo
+de imediato.
+
+Uma licença continua a funcionar durante **7 dias de tolerância** após o fim enquanto a renovação é obtida. Se não chegar nenhuma
+renovação, o plugin para após o período de tolerância, também offline. Atrasar o relógio do sistema não
+ajuda: o servidor compara com a hora mais recente que registou e comunica **Suspeita de adulteração**.
+
+## Transferências {#downloads}
+
+Enquanto o servidor estiver vinculado, a parte <span class="ci-ui" data-key="CloudDownloadsTitle">Transferências</span> da secção transfere o
+que as licenças da conta incluem: o **pacote de plugin exatamente desta versão do ContextIndex**, **pacotes de índice**, **modelos** e outros
+ficheiros.
+
+Cada transferência mostra o respetivo estado e progresso. Um pacote de plugin concluído pode ser instalado com
+<span class="ci-ui" data-key="CloudDownloadInstall">Instalar</span> (as mesmas verificações de assinatura, política e licença que um
+carregamento).
+
+<Screenshot
+  name="plugins/cloud-artifacts"
+  pending
+  alt="As transferências de um plugin: tipo, versão e tamanho, com Transferir"
+  marks={[
+    {n: 1, region: 'files'},
+    {n: 2, region: 'download'},
+  ]}
+/>
+
+1. O botão **Transferências** de um plugin da loja lista os respetivos ficheiros com tipo, versão e tamanho.
+2. **Transferir** inicia a transferência em segundo plano.
+
+Como funciona uma transferência:
+
+- Cada transferência é uma **sessão** na nuvem. Um pedido repetido com a mesma chave de sessão corresponde à mesma sessão.
+- As partes vêm **diretamente do armazenamento** (nunca através da API da nuvem), cada uma verificada com o respetivo **SHA-256**; uma parte
+  que não corresponde é transferida novamente.
+- Uma ligação interrompida ou um reinício deixa a transferência
+  <span class="ci-ui" data-key="CloudDownloadStatus_interrupted">Interrompida: é retomada enquanto estiver online</span>: a próxima verificação
+  continua-a com pedidos HTTP Range a partir do ponto em que parou.
+- As ligações expiradas são renovadas durante 72 horas; depois disso, a sessão expira e uma nova transferência inicia uma nova sessão.
+
+A partir da CLI: `contextindex cloud artifacts <plugin-id>`, `cloud downloads`, `cloud download <artifact-id>`,
+`cloud download-cancel <id>`, `cloud download-install <id>`.
+
+## Novos plugins na loja {#new-plugins-in-the-store}
+
+Uma vez por dia, o servidor pergunta à nuvem pelos plugins publicados desde a última verificação e anuncia cada um com a notificação
+<span class="ci-ui" data-key="NtfType_plugin_new">Novo plugin na loja</span> (`plugin.new`; administradores, na aplicação por predefinição).
+Ative-a ou desative-a e escolha os respetivos canais nas [definições de notificações](./notifications), como para qualquer outro tipo; só é
+listada aí enquanto o interruptor de lançamento estiver ativado.
+
+## Estatísticas de utilização ao voltar a ligar
+
+Quando o servidor volta a contactar a nuvem depois de ter estado offline (por exemplo, a renovação de uma licença gratuita após um mês sem
+Internet), envia também de imediato as [estatísticas de utilização anónimas](./usage-statistics) em espera, **apenas se as estatísticas de
+utilização estiverem ativadas**.
+
+## API e CLI
+
+| Ação | API | CLI |
+|---|---|---|
+| Ligação e interruptores | `GET /api/v1/admin/cloud` | `cloud show` |
+| Vincular, consultar, desvincular | `POST /api/v1/admin/cloud/link`, `POST /api/v1/admin/cloud/link/poll`, `DELETE /api/v1/admin/cloud/link` | `cloud link`, `cloud link-poll`, `cloud unlink` |
+| E-mail da licença | `PUT /api/v1/admin/cloud/settings` | `cloud settings` |
+| Loja | `GET /api/v1/admin/cloud/store`, `POST /api/v1/admin/cloud/store/refresh` | `cloud store`, `cloud store-refresh` |
+| Licença gratuita | `GET /api/v1/admin/cloud/terms`, `POST /api/v1/admin/cloud/store/{pluginId}/free-license` | `cloud terms`, `cloud free-license` |
+| Licença de plugin gratuito (pedida automaticamente) | `POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}` | `cloud free-plugin-license` |
+| Declaração para as licenças gratuitas | `GET /api/v1/admin/cloud/free-license-declaration`, `PUT /api/v1/admin/cloud/free-license-declaration` | `cloud free-license-declaration`, `cloud free-license-declare` |
+| Transferir e instalar (esta versão exata) | `POST /api/v1/admin/cloud/store/{pluginId}/install` | `cloud install` |
+| Versões correspondentes após uma atualização | `GET /api/v1/admin/plugins/host-version`, `POST /api/v1/admin/plugins/host-version/update` | `plugins host-version`, `plugins host-version-update --consent` |
+| Licenças da conta | `POST /api/v1/admin/cloud/licenses/sync` | `cloud licenses-sync` |
+| Lugares | `GET /api/v1/admin/cloud/licenses/{pluginId}/seats` | `cloud seats` |
+| Transferências | `GET /api/v1/admin/cloud/artifacts`, `GET /api/v1/admin/cloud/downloads`, `POST /api/v1/admin/cloud/downloads`, `DELETE /api/v1/admin/cloud/downloads/{id}`, `POST /api/v1/admin/cloud/downloads/{id}/install` | `cloud artifacts`, `cloud downloads`, `cloud download`, `cloud download-cancel`, `cloud download-install` |
+
+Todas as alterações ficam registadas no [registo de auditoria](./security-and-audit) (`cloud.*`, `plugin.compatibility.blocked`, `plugin.host-version.updated`).

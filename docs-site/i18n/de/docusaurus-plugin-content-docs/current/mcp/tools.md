@@ -20,6 +20,7 @@ Wenn ein Analysator ein verknüpftes Projekt angibt, enthält die aufgelöste Be
 
 | Tool | Liefert | Typische Frage |
 |---|---|---|
+| [`search_documentation`](#search_documentation) | Abschnitte der Dokumentation von ContextIndex mit Links zu den Seiten | „Wie füge ich im Dashboard ein Projekt hinzu?“ |
 | [`search_knowledge`](#search_knowledge) | Passagen aus Dokumentation und Code mit Quellenangaben | „Wo wird der Bestellstatus geändert?“ |
 | [`get_document`](#get_document) | Den Text eines Dokuments nach Zeilenbereichen | „Zeige die Zeilen 40–80 von schema.sql.“ |
 | [`get_json_value`](#get_json_value) | Einen Wert eines JSON-Dokuments per JSON Pointer, ohne die Datei zu lesen | „Was ist das Ergebnis von Fall 12 in evidence.json?“ |
@@ -183,6 +184,21 @@ Wissen stützen müssen, übergeben `approvedOnly=true` und/oder `committedOnly=
 
 Werte über einem Maximum werden auf dieses gesenkt (kein Fehler); Werte unter 1 werden auf 1 angehoben. Die Einstellungen sind Systemeinstellungen der
 Administratoren (siehe [Einstellungen](../administration/settings.mdx)).
+
+## search_documentation {#search_documentation}
+
+> Search ContextIndex's own documentation (the version of this server): how ContextIndex and its dashboard work, their
+> pages, settings and features, installation, MCP, API and CLI. Use it first for every question about ContextIndex
+> itself and give the page url with the answer; when no result covers the question, say that the documentation does not
+> cover it instead of guessing. It never searches the user's projects (use search_knowledge for those).
+
+| Argument | Typ | Standardwert | Regeln |
+|---|---|---|---|
+| `query` | string | **erforderlich** | Die gesuchten Wörter. Der Produktname und Fragewörter werden ignoriert. |
+| `language` | string | `en` | `en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el` oder `ar`. Ein unbekannter Code bedeutet Englisch; ohne Treffer in einer Sprache antworten die englischen Seiten. |
+| `limit` | integer | `5` | Wird auf 1–10 begrenzt. |
+
+**Ergebnis.** `query`, `results[]` (`title`, `url`, `text`) und, wenn nichts passt, `note`. Die Seiten sind die Dokumentation der Version des Servers und in ihm enthalten: Es wird kein Projekt gelesen, und weder ein Modell noch das Netzwerk sind nötig. `url` zeigt auf die Dokumentationswebsite (`ContextIndex:Documentation:BaseUrl`) und ist leer, wenn die Links zur Dokumentation abgeschaltet sind.
 
 ## search_knowledge {#search_knowledge}
 

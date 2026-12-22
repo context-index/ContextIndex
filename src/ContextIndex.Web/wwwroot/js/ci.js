@@ -713,6 +713,23 @@ const chat = {
     bindComposer() {
         if (chat.bound) return;
         chat.bound = true;
+        // Images and files pasted or dropped on the chat go to the attachment inputs of the composer (ChatAttachmentBar.razor); without an
+        // input for a kind (no plugin) its button opens the dialog that names the plugin. A drop never makes the browser open the file.
+        const carriesFiles = (event) => event.target instanceof Element && event.target.closest(".ci-chat-page") !== null
+            && [...(event.dataTransfer?.types ?? [])].includes("Files");
+        document.addEventListener("dragover", (event) => { if (carriesFiles(event)) event.preventDefault(); });
+        document.addEventListener("drop", (event) => {
+            if (!carriesFiles(event)) return;
+            event.preventDefault();
+            chat.attach(event.target.closest(".ci-chat-page"), event.dataTransfer.files);
+        });
+        document.addEventListener("paste", (event) => {
+            const page = event.target instanceof Element ? event.target.closest(".ci-chat-composer") : null;
+            // With text on the clipboard (office applications add a picture of it) the text is what was meant.
+            if (!page || !event.clipboardData?.files.length || event.clipboardData.getData("text/plain")) return;
+            event.preventDefault();
+            chat.attach(page, event.clipboardData.files);
+        });
         document.addEventListener("keydown", (event) => {
             const target = event.target;
             if (!(target instanceof HTMLTextAreaElement) || !target.hasAttribute("data-ci-submit-on-enter")) return;
@@ -752,6 +769,22 @@ const chat = {
             button.textContent = button.getAttribute("data-copied") || label;
             setTimeout(() => { button.textContent = label; }, 1600);
         });
+    },
+    attach(root, files) {
+        for (const kind of ["image", "file"]) {
+            const list = [...files].filter((file) => file.type.startsWith("image/") === (kind === "image"));
+            if (!list.length) continue;
+            const input = root.querySelector(`input[type=file][data-ci-attach="${kind}"]`);
+            if (!input) {
+                root.querySelector(`[data-ci-attach-button="${kind}"]`)?.click();
+                continue;
+            }
+            if (input.disabled) continue;
+            const data = new DataTransfer();
+            list.forEach((file) => data.items.add(file));
+            input.files = data.files;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
     },
     /** The component that opens sources for citation links (a DotNetObjectReference). */
     register(target) { chat.target = target; },

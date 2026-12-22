@@ -25,6 +25,9 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`PATCH /api/v1/chat/conversations/{id}`](#patch-chat-conversations-id) | Rename a conversation or change its model, scope, answer modes (projectSearch, webSearch) or generation options (null fields are unchanged; an empty model selects the default; the chosen model is preselected for the caller's next conversation). | Session |
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Delete a conversation with all its messages. | Session |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Ask a question (or regenerate=true: replace the last answer); the answer streams as server-sent events (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Session |
+| [`GET /api/v1/chat/conversations/{id}/attachments`](#get-chat-conversations-id-attachments) | The attachments of a conversation, oldest first: waiting for the next question (messageId null) or sent with one. Never their content. | Session |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](#post-chat-conversations-id-attachments) | Attach an image or a file (multipart/form-data, one file) to the next question; the type is decided by the content. Needs an active plugin of the extension point chat-attachments. | Session |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](#delete-chat-conversations-id-attachments-attachmentid) | Remove an attachment that was not sent yet (sent ones are deleted with their conversation). | Session |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Stop the answer that is being generated (the partial answer is stored with status stopped). | Session |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Mark the conversation as seen: its last answer is no longer unseen (the conversation list and the chat badge follow). | Session |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | The conversation's memory notes (Markdown) and whether they are given to the model. | Session |
@@ -399,6 +402,126 @@ curl -X POST \
   -d '{"question":"Which tables does the order cancellation write to?","regenerate":false,"uiLanguage":"en"}' \
   -N \
   "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/messages"
+```
+
+## `GET /api/v1/chat/conversations/{id}/attachments` {#get-chat-conversations-id-attachments}
+
+The attachments of a conversation, oldest first: waiting for the next question (messageId null) or sent with one. Never their content.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | yes |  | Conversation id. |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: array of [`ChatAttachment`](#schema-chatattachment) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments"
+```
+
+## `POST /api/v1/chat/conversations/{id}/attachments` {#post-chat-conversations-id-attachments}
+
+Attach an image or a file (multipart/form-data, one file) to the next question; the type is decided by the content. Needs an active plugin of the extension point chat-attachments.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | yes |  | Conversation id. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Request body** (required)
+
+| Content type | Schema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `201` | Created | `application/json`: [`ChatAttachment`](#schema-chatattachment) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `409` | Conflict | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments"
+```
+
+## `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` {#delete-chat-conversations-id-attachments-attachmentid}
+
+Remove an attachment that was not sent yet (sent ones are deleted with their conversation).
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | yes |  | Conversation id. |
+| `attachmentId` | path | string (uuid) | yes |  | Attachment id within the conversation. |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `204` | No Content | No body |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/chat/conversations/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/attachments/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
 ```
 
 ## `POST /api/v1/chat/conversations/{id}/stop` {#post-chat-conversations-id-stop}
@@ -1038,6 +1161,18 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `fragment` | string, nullable | no |  |
 | `attachment` | [`AttachmentInfo`](#schema-attachmentinfo), nullable | no |  |
 
+### `ChatAttachment` {#schema-chatattachment}
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes |  |
+| `name` | string | yes |  |
+| `kind` | string | yes |  |
+| `mediaType` | string | yes |  |
+| `sizeBytes` | integer (int64) | yes |  |
+| `messageId` | integer (int64), nullable | yes |  |
+| `createdAt` | string (date-time) | yes |  |
+
 ### `ChatAttribution` {#schema-chatattribution}
 
 | Property | Type | Required | Description |
@@ -1117,6 +1252,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `messageCount` | integer (int32) | yes |  |
 | `projectSearch` | boolean | no |  |
 | `webSearch` | boolean | no |  |
+| `documentationOnly` | boolean | no |  |
 | `memoryEnabled` | boolean | no |  |
 | `showReasoning` | boolean | no |  |
 | `generating` | boolean | no |  |
@@ -1457,6 +1593,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), nullable | no |  |
 | `projectSearch` | boolean, nullable | no |  |
 | `webSearch` | boolean, nullable | no |  |
+| `documentationOnly` | boolean, nullable | no |  |
 | `showReasoning` | boolean, nullable | no |  |
 
 ### `DeletedCount` {#schema-deletedcount}
@@ -1464,6 +1601,10 @@ The JSON objects of the requests and responses on this page. Property names are 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `deleted` | integer (int32) | yes |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Type: string (binary).
 
 ### `ModelLoadProgress` {#schema-modelloadprogress}
 
@@ -1509,6 +1650,7 @@ The JSON objects of the requests and responses on this page. Property names are 
 | `options` | [`ChatGenerationOptions`](#schema-chatgenerationoptions), nullable | no |  |
 | `projectSearch` | boolean, nullable | no |  |
 | `webSearch` | boolean, nullable | no |  |
+| `documentationOnly` | boolean, nullable | no |  |
 | `showReasoning` | boolean, nullable | no |  |
 
 ### `UpdateMemoryRequest` {#schema-updatememoryrequest}

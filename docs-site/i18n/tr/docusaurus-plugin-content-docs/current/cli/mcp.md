@@ -23,7 +23,7 @@ Komutun kendine özgü bir seçeneği yoktur. Normalde bu komutu bir terminalde 
 |---|---|
 | Aktarım | stdio. **stdout yalnızca protokolü taşır**; tüm günlük satırları stderr akışına gider. |
 | Sunucu adı | Ürün sürümüyle birlikte `contextindex` (`contextindex --version` komutundaki sürümle aynı). |
-| Araçlar | [Araç başvurusundaki](../mcp/tools.md) salt okunur yerleşik araçlar: `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Her yerleşik araç salt okunur, tahribatsız, idempotent ve kapalı dünya olarak işaretlenir. Etkinleştirilmiş eklentilerin salt okunur araçları da eklenir; veri değiştiren eklenti araçları stdio üzerinden hiçbir zaman sunulmaz. |
+| Araçlar | [Araç başvurusundaki](../mcp/tools.md) salt okunur yerleşik araçlar: `search_documentation`, `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Her yerleşik araç salt okunur, tahribatsız, idempotent ve kapalı dünya olarak işaretlenir. Etkinleştirilmiş eklentilerin salt okunur araçları da eklenir; veri değiştiren eklenti araçları stdio üzerinden hiçbir zaman sunulmaz. |
 | İstem ve kaynaklar | `cite_sources` istemi ve atıf yapılan bölümlerin kaynak şablonu (`contextindex://project/{projectId}/file/{+path}`); bkz. [İstem ve kaynaklar](../mcp/tools.md#prompt-and-resources). |
 | Erişim | **Yerel okuyucu**: dizindeki her proje okunabilir. Süreci başlatabilen herkes zaten veri dizinini okuyabildiğinden, kullanıcı hesaplarının proje izinleri uygulanmaz. |
 | Veritabanı | **Şema açısından salt okunur** olarak açılır: hiçbir zaman veritabanı oluşturmaz, yükseltmez veya veritabanına geçiş uygulamaz. |
@@ -33,7 +33,9 @@ Komutun kendine özgü bir seçeneği yoktur. Normalde bu komutu bir terminalde 
 Sunucu ayrıca başlangıçta istemciye, ajana nereden başlayacağını söyleyen **talimatlar** gönderir:
 
 > ContextIndex provides read-only, source-backed knowledge about indexed software projects (documentation, source code, database
-> schemas and their relationships). Start with search_knowledge; open full text with get_document; use get_table_details,
+> schemas and their relationships). For questions about ContextIndex itself (its dashboard, settings and features)
+> call search_documentation first and do not guess a feature it does not describe. For the indexed projects
+> start with search_knowledge; open full text with get_document; use get_table_details,
 > get_entity_relationships, trace_dependencies and analyze_impact for structural questions. For sub-projects, solutions, workspaces,
 > modules, layers and how a project is organized call get_project_structure (get_project_information lists source folders, not
 > sub-projects). For one value of a large JSON file call get_json_value with its JSON Pointer (e.g. /cases/12/result) instead of

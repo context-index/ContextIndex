@@ -20,14 +20,18 @@ public sealed record PersonalProjectMetadata(
     IReadOnlyList<string> SourceStates, IndexRunStatus? LastRunStatus, DateTimeOffset? LastRunFinishedAt, int LastRunFilesFailed);
 
 /// <summary>What an administrator sees of one employee's personal area (client agent): counts, bytes, states and run status.</summary>
-/// <param name="QuotaBytes">The effective quota: the override, else the policy's.</param>
+/// <param name="QuotaBytes">The effective quota: the override, else the largest quota of the user's groups, else the policy's.</param>
+/// <param name="QuotaSource">Where <paramref name="QuotaBytes"/> comes from (<see cref="ClientAgentQuotaSources"/>).</param>
+/// <param name="QuotaGroup">The group whose quota applies (null unless the source is the group).</param>
+/// <param name="PolicyQuotaBytes">The quota without an own one (the groups' or the policy's per user).</param>
 /// <param name="SuspendedAt">When the area was suspended (null: it is not).</param>
 /// <param name="SuspensionReason"><see cref="PersonalAreaSuspensions"/>.</param>
 /// <param name="DeletionDueAt">Offboarding: the owner was deleted, the area is deleted at this time.</param>
 public sealed record PersonalAreaMetadata(
     string OwnerUserId, int ProjectCount, int SourceCount, int ActiveDeviceCount, long FileCount, long TotalBytes, long StoredBytes,
     long? QuotaOverrideBytes, DateTimeOffset? LastCommitAt, IReadOnlyList<PersonalProjectMetadata> Projects, long QuotaBytes = 0,
-    DateTimeOffset? SuspendedAt = null, string? SuspensionReason = null, DateTimeOffset? DeletionDueAt = null, long RawBytes = 0, string? OwnerName = null);
+    DateTimeOffset? SuspendedAt = null, string? SuspensionReason = null, DateTimeOffset? DeletionDueAt = null, long RawBytes = 0, string? OwnerName = null,
+    string QuotaSource = ClientAgentQuotaSources.Default, string? QuotaGroup = null, long PolicyQuotaBytes = 0);
 
 /// <summary>
 /// The administrators' view of the personal areas (plan decision Q8: metadata only). It is the only way an administrator learns about another
@@ -83,10 +87,12 @@ public sealed class PersonalAreaService(IClientSyncDb db, IIndexingDb indexing, 
                 own.Max(s => s.LastCommitAt), own.Select(s => s.State).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(),
                 run?.Status, run?.FinishedAt, run?.FilesFailed ?? 0);
         }).ToList();
-        var policyQuota = policies is null ? new ClientAgentPolicy().QuotaBytesPerUser : (await policies.GetAsync(cancellationToken)).QuotaBytesPerUser;
+        var policy = policies is null ? new ClientAgentPolicy() : await policies.GetAsync(cancellationToken);
+        var quota = policy.QuotaFor(storage);
         return new PersonalAreaMetadata(owner, items.Count, sources.Count, devices, sources.Sum(s => s.FileCount), sources.Sum(s => s.TotalBytes),
-            storage?.StoredBytes ?? 0, storage?.QuotaOverrideBytes, sources.Max(s => s.LastCommitAt), items, storage?.QuotaOverrideBytes ?? policyQuota,
+            storage?.StoredBytes ?? 0, storage?.QuotaOverrideBytes, sources.Max(s => s.LastCommitAt), items, quota.Bytes,
             storage?.SuspendedAt, storage?.SuspensionReason, storage?.DeletionDueAt, storage?.RawBytes ?? 0,
-            users is null ? null : (await users.FindAsync(owner, cancellationToken))?.DisplayName);
+            users is null ? null : (await users.FindAsync(owner, cancellationToken))?.DisplayName,
+            quota.Source, quota.Group, policy.QuotaFor(new ClientStorageUsage { Groups = storage?.Groups }).Bytes);
     }
 }

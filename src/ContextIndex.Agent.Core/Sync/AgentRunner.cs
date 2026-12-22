@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Collections.Concurrent;
+using System.Globalization;
+using System.Net.NetworkInformation;
 using ContextIndex.Agent.Protocol;
 using ContextIndex.Agent.State;
 
@@ -11,8 +13,10 @@ namespace ContextIndex.Agent.Sync;
 /// <summary>
 /// The foreground loop of <c>contextindex-agent run</c>: watches every synced folder, syncs a folder after its changes settle (debounce),
 /// rescans everything periodically (the safety net behind the watchers; after a watcher overflow or an inotify limit the folder falls back to
-/// rescans), sends a heartbeat handshake, and backs off exponentially while the server is unreachable or busy. Offline changes simply
-/// accumulate: the next successful sync sends the difference. A refused device (401/403) ends the loop with exit code 4.
+/// rescans), sends a heartbeat handshake, and backs off exponentially while the server is unreachable or busy. Offline, changed folders
+/// are scanned with the last known rules, so the queue of changes is recorded locally (paths and hashes only) and <c>status</c> shows it;
+/// a network change ends the wait at once, and the first attempt after a failure fetches the server's current rules before anything is
+/// uploaded. A refused device (401/403) ends the loop with exit code 4.
 /// </summary>
 public sealed class AgentRunner : IDisposable
 {
@@ -24,7 +28,10 @@ public sealed class AgentRunner : IDisposable
     private readonly ConcurrentDictionary<Guid, DateTimeOffset> dirty = new();
     private readonly ConcurrentDictionary<Guid, bool> overflowed = new();
     private readonly Dictionary<Guid, FileSystemWatcher> watchers = [];
+    /// <summary>Per folder, the change time its last offline scan covered.</summary>
+    private readonly Dictionary<Guid, DateTimeOffset> queued = [];
     private readonly TimeProvider time;
+    private volatile bool networkChanged;
 
     public AgentRunner(AgentWorkspace workspace, SyncEngine engine, TimeProvider? time = null)
     {
@@ -36,8 +43,14 @@ public sealed class AgentRunner : IDisposable
     /// <summary>How often the loop looks for work.</summary>
     public TimeSpan Tick { get; init; } = TimeSpan.FromSeconds(1);
 
+    /// <summary>The backoff while the server is unreachable or busy (tests replace it).</summary>
+    public Func<Backoff> BackoffFactory { get; init; } = () => new Backoff(TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(15));
+
     /// <summary>Raised after each folder sync (tests, status lines).</summary>
     public event Action<RootSyncResult>? Synced;
+
+    /// <summary>The network changed (an address came or went, a VPN connected): a wait for the server ends at the next tick.</summary>
+    internal void OnNetworkChanged() => networkChanged = true;
 
     /// <summary>Runs until cancelled; returns the exit code.</summary>
     public async Task<int> RunAsync(CancellationToken cancellationToken)
@@ -46,7 +59,8 @@ public sealed class AgentRunner : IDisposable
         var debounce = TimeSpan.FromSeconds(settings.DebounceSeconds);
         var heartbeat = TimeSpan.FromMinutes(settings.HeartbeatMinutes);
         var rescan = TimeSpan.FromMinutes(settings.RescanMinutes);
-        var backoff = new Backoff(TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(15));
+        var backoff = BackoffFactory();
+        var waiting = workspace.State.GetMeta(AgentMeta.NextAttemptAt) is not null;
         var nextHello = DateTimeOffset.MinValue;
         var nextRescan = time.GetUtcNow() + rescan;
         var nextFallback = time.GetUtcNow() + FallbackRescan;
@@ -59,12 +73,26 @@ public sealed class AgentRunner : IDisposable
             known[root.RootId] = root.Paused;
         }
         workspace.Log.Info($"Agent {AgentVersion.Current} running: {dirty.Count} folder(s), debounce {settings.DebounceSeconds} s, rescan every {settings.RescanMinutes} min.");
+        NetworkAddressChangedEventHandler addressChanged = (_, _) => OnNetworkChanged();
+        NetworkAvailabilityChangedEventHandler availabilityChanged = (_, e) => { if (e.IsAvailable) OnNetworkChanged(); };
+        Subscribe(addressChanged, availabilityChanged);
         try
         {
             while (!cancellationToken.IsCancellationRequested)
             {
                 var now = time.GetUtcNow();
-                if (now >= notBefore)
+                if (networkChanged)
+                {
+                    networkChanged = false;
+                    if (now < notBefore)
+                    {
+                        notBefore = now;
+                        backoff.Reset();
+                        workspace.Log.Info("The network changed; trying the server again now.");
+                    }
+                }
+                if (now < notBefore) ScanQueued(now, debounce, cancellationToken);
+                else
                 {
                     try
                     {
@@ -96,6 +124,13 @@ public sealed class AgentRunner : IDisposable
                             await SyncOneAsync(rootId, cancellationToken);
                         }
                         backoff.Reset();
+                        if (waiting)
+                        {
+                            waiting = false;
+                            queued.Clear();
+                            workspace.State.SetMeta(AgentMeta.NextAttemptAt, null);
+                            workspace.Log.Info("The server answers again; the queued changes are sent.");
+                        }
                     }
                     catch (AgentApiException ex) when (ex.ExitCode == AgentExitCodes.Forbidden)
                     {
@@ -106,6 +141,10 @@ public sealed class AgentRunner : IDisposable
                     {
                         var wait = backoff.Next(ex.RetryAfter);
                         notBefore = time.GetUtcNow() + wait;
+                        // The policy may change meanwhile (exclusions, secret scan): the next attempt asks for the current rules before it uploads.
+                        nextHello = DateTimeOffset.MinValue;
+                        waiting = true;
+                        workspace.State.SetMeta(AgentMeta.NextAttemptAt, notBefore.ToString("O", CultureInfo.InvariantCulture));
                         workspace.Log.Warn($"{ex.Message} Next attempt in {Math.Ceiling(wait.TotalSeconds)} s; changes are kept until then.");
                         foreach (var root in workspace.State.ListRoots()) dirty.TryAdd(root.RootId, DateTimeOffset.MinValue);
                     }
@@ -116,8 +155,58 @@ public sealed class AgentRunner : IDisposable
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
         }
+        finally
+        {
+            Unsubscribe(addressChanged, availabilityChanged);
+            if (waiting) workspace.State.SetMeta(AgentMeta.NextAttemptAt, null);
+        }
         workspace.Log.Info("Agent stopped.");
         return AgentExitCodes.Success;
+    }
+
+    /// <summary>Scans the folders that changed since their last offline scan (after the debounce), so their queue is recorded.</summary>
+    private void ScanQueued(DateTimeOffset now, TimeSpan debounce, CancellationToken cancellationToken)
+    {
+        foreach (var (rootId, changedAt) in dirty.ToArray())
+        {
+            if (now - changedAt < debounce || (queued.TryGetValue(rootId, out var covered) && covered >= changedAt)) continue;
+            queued[rootId] = changedAt;
+            try
+            {
+                if (engine.ScanQueued(rootId, cancellationToken) is { } scan)
+                    workspace.Log.Info($"Recorded the changes of {workspace.State.FindRoot(rootId)?.LocalPath} while the server is not reachable " +
+                                       $"({scan.Files.Count} files, {scan.Hashed} read); they are sent when it answers.");
+            }
+            catch (AgentException ex)
+            {
+                workspace.Log.Warn(ex.Message);
+            }
+        }
+    }
+
+    private static void Subscribe(NetworkAddressChangedEventHandler address, NetworkAvailabilityChangedEventHandler availability)
+    {
+        try
+        {
+            NetworkChange.NetworkAddressChanged += address;
+            NetworkChange.NetworkAvailabilityChanged += availability;
+        }
+        catch (Exception ex) when (ex is PlatformNotSupportedException or NetworkInformationException)
+        {
+            // Without network notifications the backoff alone decides when to try again.
+        }
+    }
+
+    private static void Unsubscribe(NetworkAddressChangedEventHandler address, NetworkAvailabilityChangedEventHandler availability)
+    {
+        try
+        {
+            NetworkChange.NetworkAddressChanged -= address;
+            NetworkChange.NetworkAvailabilityChanged -= availability;
+        }
+        catch (Exception ex) when (ex is PlatformNotSupportedException or NetworkInformationException)
+        {
+        }
     }
 
     private async Task SyncOneAsync(Guid rootId, CancellationToken cancellationToken)

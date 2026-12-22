@@ -125,3 +125,18 @@ altında listelenir; depolama çubuğu kotanızın ne kadarını kullandığın�
 
 Komut satırından: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` ve
 `contextindex agents devices revoke <id>` ([CLI başvurusu](../cli/reference)).
+
+## Kullanım {#usage}
+
+<Screenshot
+  name="client-agents/account-usage"
+  alt="İstemci aracı sayfasındaki kullanım kartı; dönem ve toplamlar"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'totals'},
+  ]}
+/>
+
+<span class="ci-ui" data-key="AgentUsageTitle">Kullanımınız</span>, bilgisayarlarınızın son 7, 30 veya 90 günde ne yaptığını gösterir: eşitlemeler ve başarısız
+eşitlemeler, eşitlenen dosyalar, yüklenen baytlar, kişisel projelerinizin dizinleme çalıştırmaları ve süreleri. Yalnızca sayılar. Komut
+satırından: `contextindex agents usage show --days 90`.

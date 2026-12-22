@@ -36,6 +36,8 @@ Les rôles et l'accès aux projets se gèrent dans [Utilisateurs et accès](../a
 
 :::
 
+Sur les grands écrans, le contenu de la page est centré entre la barre latérale et le bord de la fenêtre.
+
 ## La barre latérale {#the-sidebar}
 
 <Screenshot
@@ -82,6 +84,8 @@ Les rôles et l'accès aux projets se gèrent dans [Utilisateurs et accès](../a
    Suisse</span>.
 
 Une section sans aucune entrée pour votre rôle est omise, y compris son titre.
+
+Un clic sur un titre (ou <kbd>Enter</kbd> ou <kbd>Space</kbd>) ouvre ou ferme la section. Au départ, seule la première section est ouverte ; la section de la page affichée l'est aussi, pour que l'entrée mise en évidence reste visible. Ce navigateur retient les sections que vous avez ouvertes ou fermées, et changer de page n'en ferme jamais.
 
 L'entrée de la page sur laquelle vous vous trouvez est mise en évidence. Certaines entrées portent un **badge** :
 
@@ -150,6 +154,13 @@ La barre supérieure reste en place lorsque vous faites défiler la page.
 Entre le thème et votre compte, le bouton avec le point d’interrogation ouvre l’[aide](#help) de la page où vous êtes.
 
 Entre les notifications et la langue, le cœur (<span class="ci-ui" data-key="TopBarSupport">Vous aimez ContextIndex ? Soutenez le projet</span>) ouvre [Soutenir ContextIndex](./support) ; il n’apparaît pas lorsque la page de soutien est désactivée.
+
+À côté des notifications, deux icônes montrent ce qui s'exécute en arrière-plan, chacune avec un compteur tant que quelque chose est en cours :
+
+- <span class="ci-ui" data-key="TopBarDownloads">Téléchargements de modèles</span> (administrateurs uniquement) : les téléchargements de modèles de chat et d'embeddings en cours et ceux terminés depuis moins d'un jour, avec leur progression. Un modèle de chat ouvre [Modèles d'IA locaux](./local-ai-models), un modèle d'embeddings [Modèles et embeddings](./models-and-embeddings).
+- <span class="ci-ui" data-key="TopBarIndexing">Exécutions d'indexation</span> : les exécutions qui indexent en ce moment les projets que vous pouvez lire, avec le nom du projet, l'étape et la progression (les 100 plus récentes). Une exécution ouvre sa [page](./indexing-jobs).
+
+Les deux se mettent à jour d'eux-mêmes. Dans les fenêtres de moins de 1440 pixels de large, une icône qui n'a rien à lister est masquée et, tant que l'une d'elles est affichée, l'indicateur de ressources se réduit à son icône.
 
 ### Le fil d'Ariane {#breadcrumbs}
 
@@ -473,7 +484,7 @@ l’instance est masquée ; l’entrée du menu utilisateur reste toujours disp
 />
 
 1. Lorsqu'elle est réduite, la barre latérale affiche le logo, les icônes des entrées, le cœur et le drapeau. Chaque icône affiche son nom dans une infobulle ;
-   les lecteurs d'écran continuent de lire les noms.
+   les lecteurs d'écran continuent de lire les noms. Toutes les sections y sont ouvertes.
 2. <span class="ci-ui" data-key="ExpandNavigation">Développer la navigation</span> rétablit la barre latérale complète.
 
 Réduire la barre latérale donne plus de largeur à la page, par exemple pour l'[explorateur de graphes](./graph-explorer). Cette possibilité est proposée sur les écrans d'au moins

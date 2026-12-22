@@ -8,10 +8,10 @@
     <legend class="@(HideLabel ? "visually-hidden" : null)">@Label</legend>
     @foreach (var option in Options)
     {
-        var id = $"{name}-{Select<TValue>.KeyOf(option.Value)}";
+        var id = $"{Name ?? name}-{Select<TValue>.KeyOf(option.Value)}";
         var selected = EqualityComparer<TValue?>.Default.Equals(option.Value, Shown);
         <label class="ci-radio-card @(selected ? "ci-radio-card-selected" : "") @(option.Disabled ? "ci-radio-card-disabled" : "")" for="@id">
-            <input data-ui-id="@UiId" data-ui-key="@(UiId is null ? null : Select<TValue>.KeyOf(option.Value))" id="@id" type="radio" class="ci-radio" name="@name" checked="@selected" disabled="@option.Disabled"
+            <input data-ui-id="@UiId" data-ui-key="@(UiId is null ? null : Select<TValue>.KeyOf(option.Value))" id="@id" type="radio" class="ci-radio" name="@(Name ?? name)" value="@(Select<TValue>.KeyOf(option.Value))" checked="@selected" disabled="@option.Disabled"
                    aria-describedby="@(string.IsNullOrEmpty(option.Description) ? null : id + "-desc")" @onchange="() => Choose(option.Value)" />
             <span class="ci-radio-card-text">
                 <span class="ci-radio-card-title">
@@ -36,6 +36,10 @@
 
     [Parameter]
     public string? Id { get; set; }
+
+    /// <summary>The form field of a static (not interactive) form; generated otherwise.</summary>
+    [Parameter]
+    public string? Name { get; set; }
 
     private readonly string name = UiIds.Next("rc");
 

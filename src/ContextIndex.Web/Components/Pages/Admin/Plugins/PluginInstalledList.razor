@@ -93,7 +93,7 @@
                                     <Badge Tone="@VerificationTone(verification.State)" Variant="BadgeVariant.Outline" Icon="@(verification.State == PluginPackageVerificationInfo.Trusted ? Icons.ShieldCheck : Icons.Warning)"
                                            Title="@L["PluginVerification_" + verification.State]" data-testid="plugin-verification-chip" data-state="@verification.State"
                                            data-ui-id="admin.plugins.assemblies.card.verification">
-                                        @(verification.Publisher ?? plugin.Publisher ?? L["PluginVerification_" + verification.State])
+                                        @NameText.Or(verification.Publisher, NameText.Or(plugin.Publisher, L["PluginVerification_" + verification.State].Value))
                                     </Badge>
                                 }
                                 else if (plugin.Publisher is { } named)

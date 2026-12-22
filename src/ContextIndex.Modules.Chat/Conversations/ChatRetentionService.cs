@@ -13,7 +13,8 @@ namespace ContextIndex.Modules.Chat.Conversations;
 /// its user deletes it) and the model runtime's events older than <see cref="ChatSettings.ModelEventRetentionDays"/> (never by default) - run by
 /// the daily maintenance. A run that deleted conversations is audited (<c>chat.conversations-expired</c>: the number, never user content).
 /// </summary>
-public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings, ILogger<ChatRetentionService> logger, IAuditLog? audit = null)
+public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings, ILogger<ChatRetentionService> logger, IAuditLog? audit = null,
+    Attachments.ChatAttachmentStore? attachments = null)
 {
     public async Task<int> PurgeAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
@@ -29,6 +30,7 @@ public sealed class ChatRetentionService(IChatDb db, IChatSettingsStore settings
         {
             await db.ChatMessages.Where(m => batch.Contains(m.ConversationId)).ExecuteDeleteAsync(cancellationToken);
             deleted += await db.ChatConversations.Where(c => batch.Contains(c.Id)).ExecuteDeleteAsync(cancellationToken);
+            foreach (var id in batch) attachments?.DeleteConversation(id);
         }
         logger.LogInformation("Chat retention deleted {Count} conversations not updated since {Cutoff:u}", deleted, cutoff);
         if (deleted > 0 && audit is not null)

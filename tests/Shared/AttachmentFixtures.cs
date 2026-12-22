@@ -76,6 +76,52 @@ public static class AttachmentFixtures
         return Encoding.ASCII.GetBytes(sb.ToString());
     }
 
+    /// <summary>
+    /// A one-page PDF that places every glyph by itself, as PDF producers do: the glyphs of a line in content-stream order from left to right (or,
+    /// for a producer that writes right-to-left text in logical order, from right to left). A glyph is the text its code maps to (ToUnicode; a
+    /// ligature glyph maps to several letters); a vowel mark has no width and is drawn <paramref name="markOffset"/> points into the glyph after it.
+    /// The font is a Type 3 font without outlines: PdfPig ignores the ToUnicode map of a standard font.
+    /// </summary>
+    public static byte[] GlyphPdf(IReadOnlyList<IReadOnlyList<string>> lines, bool rightToLeft = false, double markOffset = 0)
+    {
+        var glyphs = lines.SelectMany(l => l).Distinct().ToList();
+        string Code(string glyph) => (0x21 + glyphs.IndexOf(glyph)).ToString("X2", CultureInfo.InvariantCulture);
+        static bool IsMark(string glyph) => glyph[0] == '\uFC60' || char.GetUnicodeCategory(glyph[0]) == UnicodeCategory.NonSpacingMark;
+
+        var content = new StringBuilder();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var x = rightToLeft ? 500.0 : 40.0;
+            foreach (var glyph in lines[i])
+            {
+                var width = IsMark(glyph) ? 0 : 6;
+                if (rightToLeft) x -= width;
+                content.Append(CultureInfo.InvariantCulture, $"BT /F1 10 Tf 1 0 0 1 {x + (IsMark(glyph) ? markOffset : 0)} {800 - 20 * i} Tm <{Code(glyph)}> Tj ET\n");
+                if (!rightToLeft) x += width;
+            }
+        }
+
+        var map = new StringBuilder("/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Adobe-Identity-UCS def /CMapType 2 def\n")
+            .Append(CultureInfo.InvariantCulture, $"1 begincodespacerange <00> <FF> endcodespacerange {glyphs.Count} beginbfchar\n");
+        foreach (var glyph in glyphs)
+            map.Append(CultureInfo.InvariantCulture, $"<{Code(glyph)}> <{string.Concat(glyph.Select(c => ((int)c).ToString("X4", CultureInfo.InvariantCulture)))}>\n");
+        map.Append("endbfchar endcmap CMapName currentdict /CMap defineresource pop end end");
+
+        var widths = string.Join(' ', glyphs.Select(g => IsMark(g) ? 0 : 600));
+        var differences = string.Concat(glyphs.Select(_ => " /g"));
+        return RawPdf(
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+            $"<< /Length {content.Length} >>\nstream\n{content}endstream",
+            "<< /Type /Font /Subtype /Type3 /FontBBox [0 0 600 800] /FontMatrix [0.001 0 0 0.001 0 0] /CharProcs << /g 7 0 R >> " +
+                $"/Encoding << /Type /Encoding /Differences [33{differences}] >> /FirstChar 33 /LastChar {32 + glyphs.Count} /Widths [{widths}] /ToUnicode 6 0 R >>",
+            $"<< /Length {map.Length} >>\nstream\n{map}\nendstream",
+            "<< /Length 9 >>\nstream\n600 0 d0\nendstream",
+        ]);
+    }
+
     /// <summary>A Word file: blocks are headings ("# Title", "## Sub"), paragraphs, or tables ("|a|b|" rows separated by '\n').</summary>
     public static byte[] Docx(IReadOnlyList<string> blocks, string? title = null)
     {

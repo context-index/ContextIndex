@@ -1,0 +1,127 @@
+---
+title: Informes
+description: Estadísticas de conocimiento, indexación y uso de todos los proyectos o de un proyecto durante un periodo de 7 a 365 días, y el informe HTML y PDF.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+**Informes** resume lo que ContextIndex sabe y cómo se utiliza: el tamaño del índice, la cobertura de embeddings, las búsquedas y las llamadas a herramientas MCP,
+las ejecuciones de indexación y los errores de archivo, para todos los proyectos o para un proyecto, durante un periodo. Las mismas cifras están disponibles como página HTML
+y como PDF para compartir.
+
+Abra la página desde la barra lateral, en **Supervisión → Informes** (dirección `/reports`). Todos los usuarios que hayan iniciado sesión pueden verla, con los proyectos para los que tienen
+permiso de lectura.
+
+En Búsqueda se muestran las solicitudes, la latencia y las búsquedas diarias. Indexación reúne archivos, ejecuciones, almacenamiento y una tabla de proyectos con búsqueda. Conocimiento muestra entidades, relaciones y embeddings. API y MCP agrupa las solicitudes por canal y herramienta. El proyecto, el periodo y las exportaciones se aplican a todas las pestañas.
+
+## La página {#the-page}
+
+<Screenshot
+  name="reports/page"
+  alt="Solicitudes de búsqueda, latencia y gráfico diario"
+  marks={[
+    {n: 1, region: 'export'},
+    {n: 2, region: 'filters'},
+    {n: 3, region: 'tiles'},
+    {n: 4, region: 'searches'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="OpenHtmlReport">Abrir informe HTML</span> abre el informe de la selección actual en una pestaña nueva; <span class="ci-ui" data-key="DownloadPdf">Descargar PDF</span>
+   lo descarga como `contextindex-report-<date>.pdf`. Consulte [El informe HTML y PDF](#the-html-and-pdf-report).
+2. La selección: <span class="ci-ui" data-key="GroupBy_project">Proyecto</span> (<span class="ci-ui" data-key="AllProjects">Todos los proyectos</span> o un proyecto) y
+   <span class="ci-ui" data-key="Period">Periodo</span> (<span class="ci-ui" data-key="Range7d">7 días</span>, <span class="ci-ui" data-key="Range30d">30 días</span> (predeterminado),
+   <span class="ci-ui" data-key="Range90d">90 días</span>, <span class="ci-ui">365 días</span>). A la derecha: <span class="ci-ui">Generado …</span>.
+3. Las [cifras clave](#key-figures).
+4. <span class="ci-ui" data-key="SearchSignalsPerDay">Búsquedas por día</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Solicitudes de búsqueda por día en el periodo seleccionado.</span> Pase el puntero sobre una barra
+   para ver el recuento del día y la duración media (`Ø …`, en milisegundos, o en segundos a partir de un segundo). Si no hay búsquedas: <span class="ci-ui" data-key="NoSearchesInPeriod">No hay búsquedas en este periodo.</span>
+
+La dirección conserva la selección: `/reports?project=gin&days=90` abre la página de Gin para un periodo de 90 días.
+
+## Cifras clave {#key-figures}
+
+<Screenshot name="reports/tiles" alt="Solicitudes de búsqueda y latencia" />
+
+| Tarjeta | Muestra | Periodo |
+|---|---|---|
+| <span class="ci-ui" data-key="DiagRptProjects">Proyectos</span> | Proyectos incluidos en la selección. | |
+| <span class="ci-ui" data-key="FilesIndexed">Archivos indexados</span> | Documentos del índice; debajo, <span class="ci-ui">… Markdown · … archivos de código fuente</span>. | |
+| <span class="ci-ui" data-key="MonSections">Secciones</span> | Secciones de los documentos; debajo, <span class="ci-ui">… fragmentos</span> (las partes en las que se busca y para las que se generan embeddings). | |
+| <span class="ci-ui" data-key="Entities">Entidades</span> | Clases, métodos, tablas, endpoints y otras entidades encontradas. | |
+| <span class="ci-ui" data-key="Edges">Relaciones</span> | Relaciones entre entidades; debajo, <span class="ci-ui">… sin resolver</span>. | |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | La proporción de fragmentos con un vector; debajo, fragmentos con un vector / total de fragmentos. | |
+| <span class="ci-ui" data-key="SearchRequests">Solicitudes de búsqueda</span> | Búsquedas; debajo, <span class="ci-ui">Ø … ms · p95 … ms</span>. | sí |
+| <span class="ci-ui" data-key="McpRequests">Solicitudes MCP</span> | Llamadas a herramientas de clientes MCP. | sí |
+| <span class="ci-ui" data-key="IndexRunRetention">Ejecuciones de indexación</span> | Ejecuciones puestas en cola durante el periodo; debajo, <span class="ci-ui">… con errores</span>. | sí |
+| <span class="ci-ui" data-key="FileErrors">Errores de archivo</span> | Diagnósticos de gravedad *Error* registrados durante el periodo. | sí |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">Último índice correcto</span> | Tiempo transcurrido desde que terminó la última ejecución correcta (la fecha se muestra como información emergente). | |
+| <span class="ci-ui" data-key="DiagRptStorage">Almacenamiento</span> | El tamaño de la base de datos, o su tipo si se desconoce el tamaño; el tipo se muestra como información emergente. | |
+
+Las cifras sin periodo reflejan el estado actual del índice.
+
+## Desgloses {#breakdowns}
+
+| Panel | Muestra |
+|---|---|
+| <span class="ci-ui" data-key="DocumentsByKind">Documentos por tipo</span> | Documentos por tipo (por ejemplo, Markdown, C#, Python, SQL). |
+| <span class="ci-ui" data-key="EntitiesByKind">Entidades por tipo</span> | Entidades por tipo. |
+| <span class="ci-ui" data-key="RelationshipsByCertainty">Relaciones por certeza</span> | Relaciones por certeza: <span class="ci-ui" data-key="CertaintyVerified">verificado</span> (demostrado por un analizador sintáctico o compilador), <span class="ci-ui" data-key="CertaintyDocumented">documentado</span> (indicado en la documentación), <span class="ci-ui" data-key="CertaintyInferred">inferido</span> (deducido mediante heurísticas; solo indica una posible relación) y <span class="ci-ui" data-key="CertaintyUnknown">desconocido</span>. |
+| <span class="ci-ui" data-key="RequestsByChannel">Solicitudes por canal</span> | Solicitudes registradas por canal durante el periodo: <span class="ci-ui" data-key="UsageChannelUi">Interfaz web</span> (incluido el chat de IA), <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>, <span class="ci-ui" data-key="UsageChannelMcp">MCP (agentes de IA)</span> y <span class="ci-ui" data-key="UsageChannelCli">Línea de comandos (CLI)</span>. |
+| <span class="ci-ui" data-key="ChannelMcpTools">Llamadas a herramientas MCP</span> | Llamadas MCP por herramienta durante el periodo. |
+| <span class="ci-ui" data-key="RunsByStatus">Ejecuciones por estado</span> | Ejecuciones del periodo por estado. |
+| <span class="ci-ui" data-key="EmbeddingsByModel">Embeddings por modelo</span> | Vectores por modelo de embeddings (espacio vectorial), incluidos los vectores de un modelo anterior que aún no se han quitado. |
+
+Un panel sin datos muestra <span class="ci-ui" data-key="NoData">No hay datos.</span>
+
+## Por proyecto {#per-project}
+
+| Columna | Muestra |
+|---|---|
+| <span class="ci-ui" data-key="GroupBy_project">Proyecto</span> | El nombre del proyecto (enlace al proyecto). |
+| <span class="ci-ui" data-key="FilesIndexed">Archivos indexados</span>, <span class="ci-ui" data-key="Entities">Entidades</span>, <span class="ci-ui" data-key="Edges">Relaciones</span>, <span class="ci-ui" data-key="Unresolved">Sin resolver</span> | Lo mismo que en las cifras clave, para este proyecto. |
+| <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | La cobertura de embeddings en porcentaje. |
+| <span class="ci-ui" data-key="Content">Contenido</span> | El tamaño del texto indexado. |
+| <span class="ci-ui" data-key="FailedRuns">Ejecuciones con errores</span> | Ejecuciones del periodo con el estado *Error*. |
+| <span class="ci-ui" data-key="FileErrors">Errores de archivo</span> | Errores registrados durante el periodo. |
+| <span class="ci-ui" data-key="LastSuccessfulIndex">Último índice correcto</span> | Fecha y hora. |
+
+Se puede ordenar por cualquier columna.
+
+## Quién ve qué {#who-sees-what}
+
+- Cada cifra cuenta únicamente los proyectos para los que usted tiene permiso de lectura.
+- Uso (búsquedas, solicitudes MCP, canales): al seleccionar un proyecto, se muestra el uso de ese proyecto. Con <span class="ci-ui" data-key="AllProjects">Todos los proyectos</span>,
+  los administradores ven todo el uso; los demás usuarios ven el uso de los proyectos para los que tienen permiso de lectura y su propia actividad.
+- Si selecciona un proyecto para el que no tiene permiso de lectura (por ejemplo, mediante un enlace antiguo), se muestra el error *No se encontró el proyecto «…» o no tiene
+  acceso a él.*
+
+## El informe HTML y PDF {#the-html-and-pdf-report}
+
+Ambos contienen las cifras de la selección actual (proyecto y periodo) y se generan a partir de los mismos datos que la página:
+
+| Formato | Dirección | Notas |
+|---|---|---|
+| HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | Se abre en una pestaña nueva. La página es inerte (sin scripts y con ejecución aislada), por lo que se puede guardar y reenviar. |
+| PDF | `/api/v1/reports/summary.pdf?days=30&projectId=…` | Nombre del archivo: `contextindex-report-<yyyyMMdd>.pdf`. |
+| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Las cifras para scripts, con una clave de API (consulte [Acceso a la API](./api-access)). |
+
+`days` está limitado a 1–365 (30 de forma predeterminada); sin `projectId`, se incluyen todos los proyectos para los que se tiene permiso de lectura.
+
+## Casos de uso {#use-cases}
+
+- **Un informe de estado mensual.** Seleccione <span class="ci-ui" data-key="Range30d">30 días</span> y, a continuación, <span class="ci-ui" data-key="DownloadPdf">Descargar PDF</span>.
+- **¿Está completa la búsqueda semántica?** Compruebe <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span>: por debajo del 100 %, algunos fragmentos aún no tienen vector. La
+  columna <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> por proyecto indica de qué proyecto se trata; [Trabajos de indexación](./indexing-jobs) muestra si alguna ejecución
+  sigue generando embeddings.
+- **¿Cuánto lo utilizan los agentes?** <span class="ci-ui" data-key="McpRequests">Solicitudes MCP</span> y <span class="ci-ui" data-key="ChannelMcpTools">Llamadas a herramientas MCP</span>; encontrará más detalles en
+  [Análisis de MCP](./mcp-analytics).
+
+## Páginas relacionadas {#related-pages}
+
+- [Trabajos de indexación](./indexing-jobs): las ejecuciones de las que proceden las cifras de indexación.
+- [Calidad de la búsqueda](./search-quality) y [Análisis de la API](./api-analytics): uso en detalle (administradores).
+- [Mi uso](./my-usage): su propio uso del chat y de MCP.

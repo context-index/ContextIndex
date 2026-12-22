@@ -30,7 +30,7 @@ public sealed class MonitoringRangeTests
     private static RequestMetric Request(int resolution, DateTimeOffset bucket, long count, string operation = "GET /api/v1/search") => new()
     {
         ResolutionMinutes = resolution, BucketStart = bucket, Instance = "test-host", Channel = RequestChannels.Api, Transport = "http", Operation = operation,
-        StatusCode = 200, Count = count, DurationSumMs = count * 10, DurationMaxMs = 40, Histogram = "0,0,0," + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        StatusCode = 200, Count = count, DurationSumMs = count * 10.0, DurationMaxMs = 40, Histogram = "0,0,0," + count.ToString(System.Globalization.CultureInfo.InvariantCulture),
     };
 
     [Theory]
@@ -212,7 +212,7 @@ public sealed class MonitoringRangeTests
                     {
                         ResolutionMinutes = Resolution.Day, BucketStart = Resolution.Floor(now.AddDays(-d), Resolution.Day), Instance = "test-host",
                         Channel = RequestChannels.Api, Transport = "http", Operation = "op" + (c % 8), StatusCode = c % 10 == 0 ? 500 : 200, UserId = "u" + (c % 20),
-                        ApiKeyId = c % 3 == 0 ? null : "k" + (c % 7), Count = 1 + c % 5, Failures = c % 10 == 0 ? 1 : 0, DurationSumMs = 10 * (1 + c % 5), DurationMaxMs = 30 + c % 50,
+                        ApiKeyId = c % 3 == 0 ? null : "k" + (c % 7), Count = 1 + c % 5, Failures = c % 10 == 0 ? 1 : 0, DurationSumMs = 10.0 * (1 + c % 5), DurationMaxMs = 30 + c % 50,
                         Histogram = $"0,0,{c % 4},{1 + c % 5}", RequestBytes = 100, ResponseBytes = 1000 + c, EstimatedTokens = 7,
                     };
                     db.RequestMetrics.Add(row);

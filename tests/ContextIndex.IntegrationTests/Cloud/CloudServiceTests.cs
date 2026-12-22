@@ -294,6 +294,76 @@ public sealed class CloudServiceTests
         Assert.NotNull(error);
     }
 
+    /// <summary>
+    /// Owner 2026-11-27: the catalog is used and checked periodically by default. Opening the store fetches it when it was never fetched or is
+    /// older than an hour; the maintenance pass checks it daily; offline the pass skips it quietly (no error, no audit, the verified catalog stays).
+    /// </summary>
+    [Fact]
+    public async Task The_store_and_the_maintenance_pass_check_the_catalog_without_a_click()
+    {
+        await using var setup = await CreateAsync();
+        int Fetches() => setup.Cloud.Calls.Count(c => c.Path.EndsWith("/index.json", StringComparison.Ordinal));
+
+        Assert.Equal(3, (await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct))).Plugins.Count);
+        Assert.Equal(1, Fetches());
+        await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(1, Fetches());
+        setup.Time.Now += TimeSpan.FromHours(2);
+        await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(2, Fetches());
+
+        // The maintenance pass: not again within the day; after it, offline: skipped quietly.
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(2, Fetches());
+        setup.Time.Now += TimeSpan.FromDays(1);
+        setup.Cloud.Offline = true;
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(3, Fetches());
+        var kept = await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Null(kept.Error);
+        Assert.Equal(3, kept.Plugins.Count);
+        Assert.All(await setup.AuditAsync("cloud.catalog-refreshed"), a => Assert.True(a.Success));
+
+        // Online again: the next pass fetches it (audited by the system).
+        setup.Cloud.Offline = false;
+        setup.Cloud.Plugins.RemoveAll(p => p.Id == "contextindex.old-plugin");
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(4, Fetches());
+        Assert.Equal(2, (await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins.Count);
+        Assert.Equal("system", (await setup.AuditAsync("cloud.catalog-refreshed")).Last().Actor);
+    }
+
+    /// <summary>The administrator can switch the automatic check off: no automatic request, Check the catalog still works; audited old → new.</summary>
+    [Fact]
+    public async Task The_automatic_catalog_check_can_be_switched_off()
+    {
+        await using var setup = await CreateAsync();
+        int Fetches() => setup.Cloud.Calls.Count(c => c.Path.EndsWith("/index.json", StringComparison.Ordinal));
+        Assert.True((await setup.RunAsync(s => s.GetAsync(TestEnvironment.Admin, false, Ct))).CatalogAutoCheck);
+
+        var off = await setup.RunAsync(s => s.SetSettingsAsync(TestEnvironment.Admin, new CloudSettingsRequest(Admin, false), Ct));
+        Assert.False(off.CatalogAutoCheck);
+        Assert.Equal(Admin, off.LicenseEmail);
+        var audit = Assert.Single(await setup.AuditAsync("cloud.settings-changed"));
+        Assert.Contains("catalogAutoCheck", audit.Details, StringComparison.Ordinal);
+        Assert.Matches("(?i)catalogAutoCheck: true → false", audit.Details);
+
+        Assert.Empty((await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct))).Plugins);
+        setup.Time.Now += TimeSpan.FromDays(2);
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Equal(0, Fetches());
+        Assert.Equal(3, (await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct))).Plugins.Count);
+        Assert.Equal(1, Fetches());
+
+        // Without catalogAutoCheck the value is kept; on again, the store checks when it opens.
+        Assert.False((await setup.RunAsync(s => s.SetSettingsAsync(TestEnvironment.Admin, new CloudSettingsRequest(null), Ct))).CatalogAutoCheck);
+        Assert.True((await setup.RunAsync(s => s.SetSettingsAsync(TestEnvironment.Admin, new CloudSettingsRequest(null, true), Ct))).CatalogAutoCheck);
+        setup.Time.Now += TimeSpan.FromHours(2);
+        await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(2, Fetches());
+        Assert.Equal(3, (await setup.AuditAsync("cloud.settings-changed")).Count);
+    }
+
     [Fact]
     public async Task A_catalog_refresh_before_any_status_never_leaves_a_partial_status_that_hides_linking()
     {

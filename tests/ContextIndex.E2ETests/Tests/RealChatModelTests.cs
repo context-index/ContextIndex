@@ -62,8 +62,7 @@ public sealed class RealChatModelTests(RealChatModelFixture fixture, PlaywrightF
         await entry.GetByTestId("ai-set-default").ClickAsync();
         await Page.Locator("[data-ui-id='admin.ai-models.tab.loaded']").ClickAsync();
         await Expect(Page.GetByTestId("ai-default-model")).ToHaveTextAsync(model.Ref);
-        await Page.GetByTestId("ai-enable").CheckAsync();
-        await Expect(Page.GetByText("The AI chat is enabled.")).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId("ai-enable")).ToBeCheckedAsync();
 
         await Page.SetViewportSizeAsync(1600, 1100);
         await GotoAsync("/chat");

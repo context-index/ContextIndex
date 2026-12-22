@@ -398,7 +398,7 @@ public sealed partial class DocsPartC
             { "none", "[data-testid=plugin-acceleration-none]" },
             { "provider", "[data-testid=plugin-acceleration-select]" },
             { "effective", "[data-testid=plugin-acceleration-effective]" },
-        });
+        }, hidePciAddresses: true);
         await CapturePluginDataAsync(page, variant);
         await CapturePluginVersionLockstepAsync(page, variant);
         await CapturePluginCatalogLockedAsync(page, variant);

@@ -124,6 +124,8 @@ public sealed partial class DocsPartC
                     await page.Locator($"{section} [data-testid=plugin-cloud-store-refresh]").ClickAsync();
                 await page.Locator($"{section} [data-testid=plugin-cloud-store-entry]").First.WaitForAsync(new() { Timeout = 30_000 });
                 await SettleAsync(page);
+                await DetailAsync(page, variant, "plugins/cloud-catalog-auto-check", $"{section} .ci-cloud-email",
+                    new Regions { { "switch", "[data-ui-id='admin.plugins.cloud.catalog-auto-check']" } });
                 await page.Locator("#plugin-cloud-license-email").FillAsync("docs@example.org");
                 await DetailAsync(page, variant, "plugins/cloud-settings-save-bar", "[data-ui-id='admin.plugins.cloud.save-bar']");
                 await page.Locator("[data-ui-id='admin.plugins.cloud.save-bar.discard']").ClickAsync();

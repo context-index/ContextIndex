@@ -1,0 +1,205 @@
+---
+title: Berichte
+description: Die Endpunkte für Berichte der ContextIndex-HTTP-API mit Zugriff, Parametern, Anfrage- und Antwortinhalten, Statuscodes und curl-Beispielen.
+toc_max_heading_level: 2
+---
+
+Die Statistiken deiner Projekte und der zusammenfassende Bericht als HTML oder PDF, wie auf der Seite [Berichte](../../user-guide/reports). Nur mit
+Browsersitzung; die Berichte umfassen die Projekte, für die du Leseberechtigung hast.
+
+So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpunkt | Zusammenfassung | Zugriff |
+|---|---|---|
+| [`GET /api/v1/reports/statistics`](#get-reports-statistics) | Index- und Nutzungsstatistiken für die Projekte des Aufrufers. | Sitzung |
+| [`GET /api/v1/reports/summary.html`](#get-reports-summary-html) | Zusammenfassender Bericht als HTML. | Sitzung |
+| [`GET /api/v1/reports/summary.pdf`](#get-reports-summary-pdf) | Zusammenfassender Bericht als PDF. | Sitzung |
+
+## `GET /api/v1/reports/statistics` {#get-reports-statistics}
+
+Index- und Nutzungsstatistiken für die Projekte des Aufrufers.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl Tage zurück ab jetzt.<br/>Bereich: 1 bis 3660. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`DashboardStatistics`](#schema-dashboardstatistics) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/reports/statistics"
+```
+
+## `GET /api/v1/reports/summary.html` {#get-reports-summary-html}
+
+Zusammenfassender Bericht als HTML.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl Tage zurück ab jetzt.<br/>Bereich: 1 bis 3660. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `text/html`: Zeichenfolge |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/reports/summary.html"
+```
+
+## `GET /api/v1/reports/summary.pdf` {#get-reports-summary-pdf}
+
+Zusammenfassender Bericht als PDF.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `projectId` | Abfrage | Zeichenfolge | nein |  | Nur dieses Projekt (Projekt-ID). Weglassen für alle Projekte, auf die du Zugriff hast. |
+| `days` | Abfrage | Ganzzahl (int32) | nein | `30` | Anzahl Tage zurück ab jetzt.<br/>Bereich: 1 bis 3660. |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/pdf`: Zeichenfolge (byte) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -o summary.pdf \
+  "http://127.0.0.1:5184/api/v1/reports/summary.pdf"
+```
+
+## Schemas {#schemas}
+
+Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
+
+### `CountItem` {#schema-countitem}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `count` | Ganzzahl (int64) | ja |  |
+
+### `DailyPoint` {#schema-dailypoint}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `day` | Zeichenfolge (date) | ja |  |
+| `count` | Ganzzahl (int64) | ja |  |
+| `averageMs` | Zahl (double) | ja |  |
+
+### `DashboardStatistics` {#schema-dashboardstatistics}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `generatedAt` | Zeichenfolge (date-time) | nein |  |
+| `periodDays` | Ganzzahl (int32) | nein |  |
+| `projectFilter` | Zeichenfolge, null zulässig | nein |  |
+| `projects` | Ganzzahl (int32) | nein |  |
+| `documents` | Ganzzahl (int64) | nein |  |
+| `markdownDocuments` | Ganzzahl (int64) | nein |  |
+| `sourceCodeFiles` | Ganzzahl (int64) | nein |  |
+| `chunks` | Ganzzahl (int64) | nein |  |
+| `entities` | Ganzzahl (int64) | nein |  |
+| `relations` | Ganzzahl (int64) | nein |  |
+| `unresolvedRelations` | Ganzzahl (int64) | nein |  |
+| `embeddedChunks` | Ganzzahl (int64) | nein |  |
+| `sections` | Ganzzahl (int64) | nein |  |
+| `documentsByKind` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `entitiesByKind` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `relationsByCertainty` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `embeddingsByModel` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `perProject` | Array von [`ProjectStatisticsRow`](#schema-projectstatisticsrow) | nein |  |
+| `runsInPeriod` | Ganzzahl (int32) | nein |  |
+| `failedRunsInPeriod` | Ganzzahl (int32) | nein |  |
+| `fileErrorsInPeriod` | Ganzzahl (int32) | nein |  |
+| `runsByStatus` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `lastSuccessfulIndex` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `searchRequests` | Ganzzahl (int64) | nein |  |
+| `searchAverageMs` | Zahl (double) | nein |  |
+| `searchP95Ms` | Zahl (double) | nein |  |
+| `mcpRequests` | Ganzzahl (int64) | nein |  |
+| `mcpByOperation` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `requestsByChannel` | Array von [`CountItem`](#schema-countitem) | nein |  |
+| `searchesPerDay` | Array von [`DailyPoint`](#schema-dailypoint) | nein |  |
+| `databaseSizeBytes` | Ganzzahl (int64), null zulässig | nein |  |
+| `storageProvider` | Zeichenfolge | nein |  |
+| `storageDescription` | Zeichenfolge | nein |  |
+
+### `ProjectStatisticsRow` {#schema-projectstatisticsrow}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `enabled` | boolesch | nein |  |
+| `documents` | Ganzzahl (int64) | nein |  |
+| `markdownDocuments` | Ganzzahl (int64) | nein |  |
+| `sourceCodeFiles` | Ganzzahl (int64) | nein |  |
+| `chunks` | Ganzzahl (int64) | nein |  |
+| `entities` | Ganzzahl (int64) | nein |  |
+| `relations` | Ganzzahl (int64) | nein |  |
+| `unresolvedRelations` | Ganzzahl (int64) | nein |  |
+| `embeddedChunks` | Ganzzahl (int64) | nein |  |
+| `embeddingCoverage` | Zahl (double) | nein |  |
+| `contentBytes` | Ganzzahl (int64) | nein |  |
+| `lastSuccessfulIndex` | Zeichenfolge (date-time), null zulässig | nein |  |
+| `lastRunStatus` | Zeichenfolge, null zulässig | nein |  |
+| `failedRuns` | Ganzzahl (int32) | nein |  |
+| `fileErrors` | Ganzzahl (int32) | nein |  |
+
+{/* END GENERATED API REFERENCE */}

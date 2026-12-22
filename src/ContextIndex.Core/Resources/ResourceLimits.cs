@@ -98,7 +98,7 @@ public static class ResourceLimits
     {
         var count = Math.Max(1, processorCount);
         if (percent >= MaxPercent) return count;
-        var threads = (int)Math.Floor(count * Math.Clamp(percent, MinPercent, MaxPercent) / 100.0);
+        var threads = (int)Math.Floor((double)count * Math.Clamp(percent, MinPercent, MaxPercent) / 100.0);
         return Math.Clamp(threads, 1, Math.Max(1, count - 1));
     }
 

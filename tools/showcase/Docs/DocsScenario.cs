@@ -114,7 +114,11 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
     private async Task SetupAsync(IBrowser browser)
     {
         log("First-run setup (local mode, SQLite)");
-        await using var host = await StartAsync("data-setup");
+        // The chosen models' downloads go to a closed port: a capture never downloads gigabytes.
+        await using var host = await StartAsync("data-setup", new Dictionary<string, string>
+        {
+            ["ContextIndex:Models:DownloadBaseUrl"] = "http://127.0.0.1:9", ["ContextIndex:Chat:DownloadBaseUrl"] = "http://127.0.0.1:9",
+        });
         await using var postgres = options.PostgresAdmin is { } admin
             ? await PostgresFixtures.CreateAsync(admin, ShownPaths.RunSuffix(options.WorkDirectory), log)
             : null;
@@ -178,7 +182,19 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 { "back", "[data-testid=setup-usage-preview] a[href='/account/setup']" },
             });
 
-            // 4. The administrator step, then a refused form (the passwords differ; nothing is created).
+            // 4. The models step (the recommendation is this machine's), then on to the administrator.
+            await GotoStaticAsync(page, "/account/setup?step=models");
+            await shots.DetailAsync(page, variant, "setup/models", "[data-testid=setup-models]", new Regions
+            {
+                { "hardware", "[data-testid=setup-models-hardware]" },
+                { "embedding", "#embeddingModel" },
+                { "chat", "#chatModel" },
+                { "accept", "[data-testid=setup-models-accept]" },
+                { "continue", "[data-testid=setup-models-continue]" },
+            }, pad: CardPad);
+            await ChooseModelsAsync(page);
+
+            // 5. The administrator step, then a refused form (the passwords differ; nothing is created).
             await GotoStaticAsync(page, "/account/setup?step=administrator");
             await shots.DetailAsync(page, variant, "setup/administrator", "[data-testid=setup-administrator]", new Regions
             {
@@ -280,10 +296,11 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
                 var page = await context.NewPageAsync();
                 if (pages.Count == 0)
                 {
-                    // The steps of the setup page: the token, then straight to the administrator (SQLite and the usage choice as they are).
+                    // The steps of the setup page: the token, the models as recommended, then the administrator (SQLite and the usage choice as they are).
                     await GotoStaticAsync(page, "/account/setup");
                     await AcceptTokenAsync(page, token);
-                    await GotoStaticAsync(page, "/account/setup?step=administrator");
+                    await GotoStaticAsync(page, "/account/setup?step=models");
+                    await ChooseModelsAsync(page);
                     await page.Locator("#password").FillAsync(DemoHost.AdminPassword);
                     await page.Locator("#confirmPassword").FillAsync(DemoHost.AdminPassword);
                     await page.Locator("[data-testid=setup-administrator-create]").ClickAsync();
@@ -375,6 +392,13 @@ public sealed partial class DocsScenario(ShowcaseOptions options, Action<string>
         await page.Locator(arrived).First.WaitForAsync(new LocatorWaitForOptions { Timeout = 60_000 });
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await SettleAsync(page);
+    }
+
+    /// <summary>The models step: the recommended models, their licenses accepted; the administrator step opens.</summary>
+    private static async Task ChooseModelsAsync(IPage page)
+    {
+        await page.Locator("[data-testid=setup-models-accept]").CheckAsync();
+        await SubmitStepAsync(page, "[data-testid=setup-models-continue]", "[data-testid=setup-administrator]");
     }
 
     /// <summary>The token step with the right token: this browser keeps the proof and the database step opens.</summary>

@@ -7,7 +7,7 @@
 @if (completed is { } done)
 {
     <div class="ci-stack" role="status" data-ui-id="admin.plugins.approve-dialog.done">
-        <strong>@L["PluginApproveDone", done.DisplayName ?? done.ExpectedPluginId]</strong>
+        <strong>@L["PluginApproveDone", NameText.Or(done.DisplayName, done.ExpectedPluginId)]</strong>
         <PluginStatusChip Plugin="done" UiId="admin.plugins.approve-dialog.done.status" />
         <div class="ci-cluster">
             <PluginNextActionButton Plugin="done" UiId="admin.plugins.approve-dialog.done.next-action" OnAction="NextAsync" />
@@ -28,7 +28,7 @@ else
                     <Callout Tone="Tone.Error" Icon="@Icons.Ban" data-testid="plugin-approve-refused">@L["Svc_PluginFirstPartyRequired"]</Callout>
                 }
                 <dl class="ci-facts">
-                    <div><dt>@L["Plugin"]</dt><dd>@(Candidate.DisplayName ?? Candidate.ExpectedPluginId) <span class="ci-mono">@Candidate.Version</span></dd></div>
+                    <div><dt>@L["Plugin"]</dt><dd>@NameText.Or(Candidate.DisplayName, Candidate.ExpectedPluginId) <span class="ci-mono">@Candidate.Version</span></dd></div>
                     @if (Candidate.Verification is { } verification)
                     {
                         <div>
@@ -83,13 +83,13 @@ else
                         {
                             <Checkbox Value="@approveDecisions.GetValueOrDefault(permission.Id)" ValueChanged="@(v => approveDecisions[permission.Id] = v)"
                                       Id="@("approve-permission-" + permission.Id.Replace(':', '-').Replace('.', '-'))" data-testid="plugin-approve-permission" data-permission-id="@permission.Id"
-                                      Label="@($"{L["PluginPermissionKind_" + permission.Kind]}: {permission.DisplayName ?? permission.Name}{(permission.Scope.Length > 0 ? " (" + permission.Scope + ")" : "")}")"
+                                      Label="@($"{L["PluginPermissionKind_" + permission.Kind]}: {NameText.Or(permission.DisplayName, permission.Name)}{(permission.Scope.Length > 0 ? " (" + permission.Scope + ")" : "")}")"
                                       Description="@(string.Join(" · ", new[] { permission.Optional ? L["PluginPermissionOptional"].Value : L["PluginPermissionRequired"].Value, permission.Purpose ?? "" }.Where(t => t.Length > 0)))" />
                             @if (permission.Endpoint && approveDecisions.GetValueOrDefault(permission.Id))
                             {
                                 <TextField Value="@approveAddresses.GetValueOrDefault(permission.Id)" ValueChanged="@((string? v) => approveAddresses[permission.Id] = v ?? "")" Immediate="true"
                                            Mono="true" AutoComplete="off" MaxLength="400" Type="url" dir="ltr" Id="@("approve-endpoint-" + permission.Name.Replace('.', '-'))"
-                                           Label="@L["PluginEndpointAddressFor", permission.DisplayName ?? permission.Name]" Error="@ErrorFor("address")"
+                                           Label="@L["PluginEndpointAddressFor", NameText.Or(permission.DisplayName, permission.Name)]" Error="@ErrorFor("address")"
                                            HelperText="@(string.IsNullOrEmpty(permission.ExampleAddress) ? L["PluginEndpointAllowed", permission.Scope].Value : L["PluginEndpointExample", permission.ExampleAddress, permission.Scope].Value)"
                                            data-testid="plugin-approve-endpoint-address" data-permission-id="@permission.Id" data-ui-id="admin.plugins.approve-dialog.permissions.endpoint-address" />
                             }

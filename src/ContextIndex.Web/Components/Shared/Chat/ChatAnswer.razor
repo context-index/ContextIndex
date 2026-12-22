@@ -6,6 +6,7 @@
 @using ContextIndex.Modules.Chat
 @using ContextIndex.Modules.Chat.Conversations
 @using ContextIndex.Modules.Chat.Rag
+@using ContextIndex.Modules.Chat.Tools
 @inject IStringLocalizer<SharedResource> L
 @inject IJSRuntime JS
 @* One assistant answer as a message row: avatar, name, model and time (on hover), the project data the read-only tools looked up ("Looked up
@@ -136,7 +137,7 @@
                     }
                     @if (summary.ProjectData)
                     {
-                        <span class="ci-origin ci-origin-data" title="@(OnlyReleaseNotes ? L["ChatOriginReleaseNotesHint"] : L["ChatOriginDataHint"])" data-testid="chat-origin-data"><Icon Path="@(OnlyReleaseNotes ? Icons.Megaphone : Icons.Database)" Size="12" StrokeWidth="2" />@(OnlyReleaseNotes ? L["ChatOriginReleaseNotes"] : L["ChatOriginData"])</span>
+                        <span class="ci-origin ci-origin-data" title="@L[UsedOrigin.HintKey]" data-testid="chat-origin-data"><Icon Path="@UsedOrigin.Icon" Size="12" StrokeWidth="2" />@L[UsedOrigin.LabelKey]</span>
                     }
                     @if (summary.Memory)
                     {
@@ -147,6 +148,16 @@
                         <span class="ci-origin ci-origin-model" title="@L["ChatOriginModelHint"]"><Icon Path="@Icons.Sparkle" Size="12" StrokeWidth="2" />@L["ChatOriginModelLong"]</span>
                     }
                 </p>
+                @if (DocumentationPages is { Count: > 0 } pages)
+                {
+                    <p class="ci-chat-from" data-ui-id="chat.log.answer.documentation" data-testid="chat-documentation-links">
+                        <span class="ci-chat-from-label">@L["ChatDocumentationPages"]</span>
+                        @foreach (var docPage in pages)
+                        {
+                            <a class="ci-link" href="@docPage.Url" target="_blank" rel="noopener noreferrer">@docPage.Title <Icon Path="@Icons.External" Size="12" /><span class="visually-hidden">@L["ChatOpensInNewTab"]</span></a>
+                        }
+                    </p>
+                }
                 @if (summary.NoProjectEvidence)
                 {
                     <p class="ci-chat-note" data-testid="chat-no-project-evidence"><Icon Path="@Icons.Info" Size="14" />@L["ChatNoProjectEvidenceNote"]</p>
@@ -239,9 +250,9 @@
                             <button type="button" class="ci-chat-source-card" data-testid="chat-source-card" data-source="@data.Id" title="@ToolTitle(data)"
                                     @onclick="() => OnOpenSources.InvokeAsync(data.Id)">
                                 <span class="ci-chat-source-id is-data">@data.Id</span>
-                                <Icon Path="@(data.Tool == ChatTools.ReleaseNotes ? Icons.Megaphone : Icons.Database)" Size="13" />
+                                <Icon Path="@ChatToolText.Origin([data]).Icon" Size="13" />
                                 <span class="ci-chat-source-name">@ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))</span>
-                                <span class="ci-chat-source-meta">@(data.Tool == ChatTools.ReleaseNotes ? L["ChatOriginReleaseNotes"] : L["ChatOriginData"])</span>
+                                <span class="ci-chat-source-meta">@L[ChatToolText.Origin([data]).LabelKey]</span>
                             </button>
                         </div>
                     }
@@ -423,20 +434,24 @@
         }
     }
 
-    /// <summary>The answer's looked-up data is only the release notes: its origin reads "Release notes", not "Project data".</summary>
-    private bool OnlyReleaseNotes =>
-        Message.ProjectData.Where(d => d.Trigger != ChatToolTriggers.Context).ToList() is { Count: > 0 } used && used.All(d => d.Tool == ChatTools.ReleaseNotes);
+    /// <summary>Where the answer's looked-up data comes from: "Release notes" or "Documentation" when it is only that, else "Project data".</summary>
+    private (string LabelKey, string HintKey, string Icon) UsedOrigin => ChatToolText.Origin(ToolCalls);
 
-    /// <summary>A paragraph whose cited data (or, without a citation, the answer's data) is the release notes.</summary>
-    private bool ReleaseNotesOnly(ChatParagraphAttribution paragraph)
+    /// <summary>The origin of a paragraph's cited data (without a citation: of the answer's data).</summary>
+    private (string LabelKey, string HintKey, string Icon) OriginOf(ChatParagraphAttribution paragraph)
     {
         var cited = Message.ProjectData.Where(d => paragraph.Citations.Contains(d.Id, StringComparer.OrdinalIgnoreCase)).ToList();
-        return cited.Count > 0 ? cited.All(d => d.Tool == ChatTools.ReleaseNotes) : OnlyReleaseNotes;
+        return cited.Count > 0 ? ChatToolText.Origin(cited) : UsedOrigin;
     }
+
+    /// <summary>The documentation pages the answer was given (links below the answer).</summary>
+    private IReadOnlyList<(string Title, string Url)> DocumentationPages => Message.ProjectData.Where(d => d.Tool == ChatTools.Documentation)
+        .SelectMany(d => DocumentationTool.Links(d.Text)).DistinctBy(p => p.Url).ToList();
 
     private static string ToolIcon(ChatProjectData call) => call.Error is not null ? Icons.Warning : call.Tool switch
     {
         ChatTools.ReleaseNotes => Icons.Megaphone,
+        ChatTools.Documentation => Icons.Help,
         ChatTools.ListProjects => Icons.Folder,
         ChatTools.ProjectStatistics => Icons.Chart,
         ChatTools.FindEntities => Icons.Cube,
@@ -498,7 +513,7 @@
         var sources = Message.Evidence.ToDictionary(e => e.Id, e => $"{e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}", StringComparer.OrdinalIgnoreCase);
         foreach (var web in Message.WebSources) sources[web.Id] = web.Url;
         foreach (var note in Message.Memory) sources[note.Id] = L["ChatOriginMemory"];
-        foreach (var data in Message.ProjectData) sources[data.Id] = $"{(data.Tool == ChatTools.ReleaseNotes ? L["ChatOriginReleaseNotes"] : L["ChatOriginData"])}: {ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))}";
+        foreach (var data in Message.ProjectData) sources[data.Id] = $"{L[ChatToolText.Origin([data]).LabelKey]}: {ChatToolText.Label(L, data, NameOf(data.ProjectId ?? "", data.ProjectName))}";
         var labels = new ChatMarkdownLabels(L["Copy"], L["Copied"], L["ChatCopyCode"], L["ChatSource"], L["ChatUnverifiedCitation"]);
         var prefix = $"{BasePath}#src-{Message.Id}-";
         var blocks = AnswerAttribution.Split(Text);
@@ -527,13 +542,12 @@
         parts.AddRange(paragraph.Projects.Select(p => NameOf(p, Message.Evidence.FirstOrDefault(e => e.ProjectId == p)?.ProjectName)));
         parts.AddRange(paragraph.Domains);
         if (paragraph.Memory) parts.Add(L["ChatOriginMemory"]);
-        var notes = ReleaseNotesOnly(paragraph);
-        var dataLabel = notes ? L["ChatOriginReleaseNotes"].Value : L["ChatOriginData"].Value;
+        var origin = OriginOf(paragraph);
+        var dataLabel = L[origin.LabelKey].Value;
         if (paragraph.ProjectData && paragraph.Origin == ChatOrigins.Mixed) parts.Add(dataLabel);
         var (icon, text, title) = paragraph.Origin switch
         {
-            ChatOrigins.Data => (notes ? Icons.Megaphone : Icons.Database, paragraph.Projects.Count > 0 ? $"{dataLabel} · {Short(parts)}" : dataLabel,
-                notes ? L["ChatOriginReleaseNotesHint"].Value : L["ChatOriginDataHint"].Value),
+            ChatOrigins.Data => (origin.Icon, paragraph.Projects.Count > 0 ? $"{dataLabel} · {Short(parts)}" : dataLabel, L[origin.HintKey].Value),
             ChatOrigins.Project => (Icons.Folder, Short(parts), L["ChatOriginProjectHint"].Value),
             ChatOrigins.Web => (Icons.Globe, Short(parts), L["ChatOriginWebHint"].Value),
             ChatOrigins.Memory => (Icons.Book, L["ChatOriginMemory"].Value, L["ChatOriginMemoryHint"].Value),

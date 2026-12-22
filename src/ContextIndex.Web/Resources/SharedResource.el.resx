@@ -2340,7 +2340,7 @@
   <data name="UpdTurnOffNotificationsHint" xml:space="preserve"><value>Μπορείτε να τις ενεργοποιήσετε ξανά στη Διαχείριση → Ενημερώσεις.</value></data>
   <data name="UpdTurnOffNotifications" xml:space="preserve"><value>Απενεργοποίηση ειδοποιήσεων ενημερώσεων</value></data>
   <data name="UpdChannelSetting" xml:space="preserve"><value>Κανάλι</value></data>
-  <data name="UpdChannelHint" xml:space="preserve"><value>Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</value></data>
+  <data name="UpdChannelHint" xml:space="preserve"><value>Η Σταθερή (προεπιλογή) προσφέρει μόνο τελικές εκδόσεις· σε μια εγκατάσταση που εκτελεί προέκδοση προσφέρει επίσης τις νεότερες προεκδόσεις, μέχρι να δημοσιευτεί νεότερη τελική έκδοση. Η Προέκδοση προσφέρει επίσης υποψήφιες εκδόσεις (release candidates) και εκδόσεις beta: για πρώιμη δοκιμή νέων εκδόσεων, για παράδειγμα σε διακομιστή δοκιμών.</value></data>
   <data name="UpdInterval" xml:space="preserve"><value>Διάστημα ελέγχου</value></data>
   <data name="UpdHoursShort" xml:space="preserve"><value>ώρ.</value></data>
   <data name="UpdSettingsSaved" xml:space="preserve"><value>Οι ρυθμίσεις ενημερώσεων αποθηκεύτηκαν.</value></data>
@@ -2688,7 +2688,7 @@
   <data name="AiOpenChat" xml:space="preserve"><value>Άνοιγμα συνομιλίας</value></data>
   <data name="AiLoadFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η φόρτωση της διαχείρισης μοντέλων.</value></data>
   <data name="AiStatus" xml:space="preserve"><value>Κατάσταση</value></data>
-  <data name="AiStatusHint" xml:space="preserve"><value>Η συνομιλία είναι απενεργοποιημένη μέχρι να την ενεργοποιήσετε. Όσο είναι απενεργοποιημένη, δεν φορτώνεται κανένα μοντέλο ούτε εγγενές περιβάλλον εκτέλεσης· το MCP και η αναζήτηση δεν επηρεάζονται.</value></data>
+  <data name="AiStatusHint" xml:space="preserve"><value>Η συνομιλία είναι ενεργοποιημένη από προεπιλογή. Χωρίς εγκατεστημένο μοντέλο συνομιλίας, και όσο η συνομιλία είναι απενεργοποιημένη, δεν φορτώνεται κανένα μοντέλο ούτε εγγενές περιβάλλον εκτέλεσης· το MCP και η αναζήτηση δεν επηρεάζονται.</value></data>
   <data name="AiEnableChat" xml:space="preserve"><value>Ενεργοποίηση της συνομιλίας AI</value></data>
   <data name="AiEnableChatHint" xml:space="preserve"><value>Οι συνδεδεμένοι χρήστες μπορούν τότε να κάνουν ερωτήσεις για τα έργα που μπορούν να διαβάσουν.</value></data>
   <data name="AiChatEnabled" xml:space="preserve"><value>Η συνομιλία AI είναι ενεργοποιημένη.</value></data>
@@ -3284,6 +3284,7 @@
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Για να ενεργοποιηθεί η αναζήτηση στον ιστό πρέπει να επιβεβαιώσετε ότι οι ερωτήσεις των χρηστών που την ενεργοποιούν αποστέλλονται στον πάροχο αναζήτησης.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν έχει ενεργοποιηθεί από διαχειριστή.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Η αναζήτηση στον ιστό είναι ενεργή για αυτήν τη συνομιλία, αλλά ένας διαχειριστής την απενεργοποίησε· η απάντηση δεν χρησιμοποιεί τον ιστό.</value></data>
+  <data name="Svc_ChatDocumentationNotCovered" xml:space="preserve"><value>Η τεκμηρίωση του ContextIndex δεν έχει σελίδα για αυτή την ερώτηση.</value></data>
   <data name="Svc_ChatWebSearchFailed" xml:space="preserve"><value>Η αναζήτηση στον ιστό απέτυχε: {0}</value></data>
   <data name="Svc_ChatNoWebResults" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν επέστρεψε αξιοποιήσιμα αποτελέσματα.</value></data>
   <data name="Svc_ChatModelNotActive" xml:space="preserve"><value>Το μοντέλο '{0}' δεν είναι ενεργοποιημένο για τη συνομιλία.</value></data>
@@ -4480,6 +4481,21 @@
   <data name="ChatToolReleaseNotes" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης</value></data>
   <data name="ChatToolReleaseNotesFor" xml:space="preserve"><value>Αναζητήθηκαν οι σημειώσεις έκδοσης: {0}</value></data>
   <data name="ChatSourcesReleaseNotes" xml:space="preserve"><value>Σημειώσεις έκδοσης ({0})</value></data>
+  <data name="ChatOriginDocumentation" xml:space="preserve"><value>Τεκμηρίωση</value></data>
+  <data name="ChatModeDocumentation" xml:space="preserve"><value>Βοήθεια για το ContextIndex</value></data>
+  <data name="ChatModeDocumentationHint" xml:space="preserve"><value>Απαντά μόνο από την τεκμηρίωση του ContextIndex, με συνδέσμους προς τις σελίδες της.</value></data>
+  <data name="ChatAnswerFromDocumentation" xml:space="preserve"><value>Τεκμηρίωση ContextIndex</value></data>
+  <data name="ChatIntroDocumentation" xml:space="preserve"><value>Ρωτήστε πώς λειτουργούν το ContextIndex και ο πίνακας ελέγχου του. Οι απαντήσεις προέρχονται μόνο από την τεκμηρίωση· δεν γίνεται αναζήτηση στα έργα σας ούτε στον ιστό.</value></data>
+  <data name="ChatPlaceholderDocumentation" xml:space="preserve"><value>Ρωτήστε για το ContextIndex…</value></data>
+  <data name="ChatSuggestDocProject" xml:space="preserve"><value>Πώς προσθέτω ένα έργο;</value></data>
+  <data name="ChatSuggestDocAgent" xml:space="preserve"><value>Πώς συνδέω τον πράκτορα προγραμματισμού μου μέσω MCP;</value></data>
+  <data name="ChatSuggestDocModels" xml:space="preserve"><value>Πώς κατεβάζω ένα τοπικό μοντέλο AI;</value></data>
+  <data name="ChatSuggestDocBackup" xml:space="preserve"><value>Πώς δημιουργώ αντίγραφο ασφαλείας του ContextIndex;</value></data>
+  <data name="ChatOriginDocumentationHint" xml:space="preserve"><value>Σελίδες από την τεκμηρίωση του ContextIndex που περιλαμβάνεται στην εγκατεστημένη έκδοση</value></data>
+  <data name="ChatSourcesDocumentation" xml:space="preserve"><value>Τεκμηρίωση ({0})</value></data>
+  <data name="ChatToolDocumentation" xml:space="preserve"><value>Αναζητήθηκε η τεκμηρίωση</value></data>
+  <data name="ChatToolDocumentationFor" xml:space="preserve"><value>Αναζητήθηκε η τεκμηρίωση: {0}</value></data>
+  <data name="ChatDocumentationPages" xml:space="preserve"><value>Σελίδες τεκμηρίωσης</value></data>
   <data name="ModelPickerChoose" xml:space="preserve"><value>Επιλέξτε μοντέλο</value></data>
   <data name="ModelPickerFollowsDefault" xml:space="preserve"><value>Ακολουθεί το προεπιλεγμένο μοντέλο</value></data>
   <data name="ModelPickerLoadedOn" xml:space="preserve"><value>Φορτωμένο σε {0}</value></data>
@@ -5072,6 +5088,11 @@
   <data name="Svc_DbSqliteReady" xml:space="preserve"><value>SQLite {0} με FTS5.</value></data>
   <data name="Svc_DbSqliteNoFts5" xml:space="preserve"><value>Στο SQLite {0} λείπει το FTS5 (αναζήτηση πλήρους κειμένου), που απαιτεί το ContextIndex.</value></data>
   <data name="Svc_DbSqliteCannotOpen" xml:space="preserve"><value>Δεν είναι δυνατό το άνοιγμα της βάσης δεδομένων SQLite: {0}</value></data>
+  <data name="Svc_DbSqliteFileRefused" xml:space="preserve"><value>Η βάση δεδομένων SQLite πρέπει να είναι αρχείο απευθείας στον κατάλογο δεδομένων, με όνομα από γράμματα, ψηφία, '.', '_' ή '-' που τελειώνει σε .db, .sqlite ή .sqlite3, για παράδειγμα contextindex.db. Άλλοι φάκελοι, διαδρομές δικτύου, σύνδεσμοι και βάσεις δεδομένων στη μνήμη δεν επιτρέπονται· μια βάση δεδομένων σε άλλη θέση μπορεί να οριστεί στη διαμόρφωση (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbSqliteSettingRefused" xml:space="preserve"><value>Αυτή η ρύθμιση της συμβολοσειράς σύνδεσης SQLite δεν επιτρέπεται εδώ. Μπορούν να οριστούν μόνο τα Data Source, Mode (ReadWriteCreate ή ReadWrite), Cache (Default ή Private), Foreign Keys και Pooling.</value></data>
+  <data name="Svc_DbPgSettingRefused" xml:space="preserve"><value>Αυτή η ρύθμιση της συμβολοσειράς σύνδεσης PostgreSQL δεν επιτρέπεται εδώ. Μπορούν να οριστούν μόνο τα Host, Port, Database, Username, Password, SSL Mode, Trust Server Certificate, Root Certificate (αρχείο στον φάκελο certificates του καταλόγου δεδομένων), Timeout, Command Timeout και Maximum Pool Size, το καθένα μία φορά· άλλες ρυθμίσεις μπορούν να οριστούν στη διαμόρφωση (ContextIndex__Database__ConnectionString).</value></data>
+  <data name="Svc_DbPgHostRefused" xml:space="preserve"><value>Το Host πρέπει να είναι ένα μόνο όνομα host ή μία διεύθυνση IP, για παράδειγμα postgres, localhost ή db.example.org. Λίστες από hosts, θύρα μέσα στο Host και διαδρομές Unix socket δεν επιτρέπονται· ορίστε τη θύρα με το Port.</value></data>
+  <data name="Svc_DbPgPoolSizeRange" xml:space="preserve"><value>Το Maximum Pool Size πρέπει να είναι μεταξύ 1 και 1000.</value></data>
   <data name="Phase_starting" xml:space="preserve"><value>Εκκίνηση</value></data>
   <data name="WatchProblemTitle" xml:space="preserve"><value>Οι αλλαγές δεν παρακολουθούνται.</value></data>
   <data name="NotifyIndexingWatchFailed" xml:space="preserve"><value>Η παρακολούθηση αλλαγών του {0} απέτυχε</value></data>
@@ -7003,6 +7024,8 @@
   <data name="CloudLicenceUntil" xml:space="preserve"><value>έως {0}</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>E-mail άδειας</value></data>
   <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Ο λογαριασμός αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις. Κενό: ο διαχειριστής που ενεργεί.</value></data>
+  <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Αυτόματος έλεγχος του καταλόγου προσθέτων</value></data>
+  <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>Όταν ανοίγει το κατάστημα προσθέτων και μία φορά την ημέρα. Απενεργοποιημένο: το ContextIndex Cloud καλείται για τον κατάλογο μόνο με Έλεγχος καταλόγου ή Νέα δοκιμή.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Σύνδεση με λογαριασμό</value></data>
   <data name="CloudLinkHint" xml:space="preserve"><value>Η σύνδεση αυτού του διακομιστή με λογαριασμό ContextIndex Cloud παρέχει τις άδειες χρήσης των προσθέτων του. Οι δωρεάν άδειες Personal δεν χρειάζονται λογαριασμό.</value></data>
   <data name="CloudLinked" xml:space="preserve"><value>Συνδεδεμένο με {0}</value></data>
@@ -7354,6 +7377,7 @@
   <data name="UiContribKind_settings" xml:space="preserve"><value>Ρυθμίσεις</value></data>
   <data name="UiContribKind_theme" xml:space="preserve"><value>Θέμα</value></data>
   <data name="Tool_list_ui_contributions" xml:space="preserve"><value>Η διεπαφή χρήστη που προσθέτουν τα πρόσθετα: σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις και θέματα.</value></data>
+  <data name="Tool_search_documentation" xml:space="preserve"><value>Αναζήτηση στην τεκμηρίωση του ContextIndex: σελίδες, ρυθμίσεις και λειτουργίες, με συνδέσμους προς τις σελίδες.</value></data>
   <data name="NavTokenAnalytics" xml:space="preserve"><value>Αναλυτικά στοιχεία tokens</value></data>
   <data name="TokenAnalyticsSubtitle" xml:space="preserve"><value>Πόσο περιεχόμενο επέστρεψε το ευρετήριο στους πελάτες AI και πόσα tokens θα είχαν διαβάσει χωρίς αυτό. Μόνο αριθμοί: δεν αποθηκεύεται κανένα ερώτημα, απόσπασμα ή όνομα αρχείου.</value></data>
   <data name="TokenAnalyticsCalls" xml:space="preserve"><value>Κλήσεις</value></data>
@@ -7454,6 +7478,8 @@
   <data name="PluginCompatAcknowledged" xml:space="preserve"><value>Επιβεβαιώθηκε: συνεχίζει να εκτελείται χωρίς δοκιμή</value></data>
   <data name="PluginCompatAcknowledgedToast" xml:space="preserve"><value>Τα πρόσθετα που δεν έχουν δοκιμαστεί συνεχίζουν να εκτελούνται με αυτήν την έκδοση του ContextIndex.</value></data>
   <data name="CloudStoreDownload" xml:space="preserve"><value>Λήψη</value></data>
+  <data name="CloudStoreNeedsLink" xml:space="preserve"><value>Η λήψη προσθέτων από το κατάστημα χρειάζεται λογαριασμό ContextIndex Cloud: συνδέστε πρώτα αυτόν τον διακομιστή με έναν λογαριασμό.</value></data>
+  <data name="CloudStoreNeedsLinkPending" xml:space="preserve"><value>Η σύνδεση με λογαριασμό βρίσκεται σε εξέλιξη: εγκρίνετε τον κωδικό που εμφανίζεται στο ContextIndex Cloud για να κάνετε λήψη προσθέτων.</value></data>
   <data name="CloudStoreBuy" xml:space="preserve"><value>Αγορά</value></data>
   <data name="CloudStoreInstallTitle" xml:space="preserve"><value>Λήψη του {0}</value></data>
   <data name="CloudStoreInstallText" xml:space="preserve"><value>Το {0} {1} για το ContextIndex {2} κατεβαίνει από το ContextIndex Cloud, ελέγχεται με τον υπογεγραμμένο κατάλογο και εγκαθίσταται. Χρειάζεται την έγκρισή σας πριν εκτελεστεί.</value></data>
@@ -7929,6 +7955,23 @@
   <data name="SetupTokenStepIntro" xml:space="preserve"><value>Εισαγάγετε το token ρύθμισης μίας χρήσης που εμφάνισε το ContextIndex στην κονσόλα ή στο αρχείο καταγραφής.</value></data>
   <data name="SetupPostgresIntro" xml:space="preserve"><value>Εισαγάγετε έναν διακομιστή PostgreSQL με pgvector. Όλοι οι έλεγχοι πρέπει να περάσουν πριν χρησιμοποιηθεί.</value></data>
   <data name="SetupUsageIntro" xml:space="preserve"><value>Επιλέξτε αν αυτή η εγκατάσταση θα μοιράζεται ανώνυμα στατιστικά χρήσης.</value></data>
+  <data name="SetupStepModels" xml:space="preserve"><value>Μοντέλα</value></data>
+  <data name="SetupModelsIntro" xml:space="preserve"><value>Επιλέξτε τα τοπικά μοντέλα που χρησιμοποιεί το ContextIndex από προεπιλογή: ένα για την αναζήτηση (ενσωματώσεις) και ένα για τη συνομιλία. Τα προτεινόμενα για αυτόν τον διακομιστή είναι ήδη επιλεγμένα.</value></data>
+  <data name="SetupModelsChat" xml:space="preserve"><value>Μοντέλο συνομιλίας</value></data>
+  <data name="SetupModelsHardware" xml:space="preserve"><value>Αυτός ο διακομιστής: {0} μνήμη, {1} νήματα επεξεργαστή.</value></data>
+  <data name="SetupModelsGpu" xml:space="preserve"><value>Κάρτα γραφικών: {0}.</value></data>
+  <data name="SetupModelsHardwareUnknown" xml:space="preserve"><value>Δεν ήταν δυνατός ο εντοπισμός του υλικού αυτού του διακομιστή.</value></data>
+  <data name="SetupModelsWhySmallest" xml:space="preserve"><value>το μικρότερο, επειδή το υλικό αυτού του διακομιστή είναι περιορισμένο ή άγνωστο</value></data>
+  <data name="SetupModelsWhyBalanced" xml:space="preserve"><value>καλή ισορροπία ποιότητας και ταχύτητας σε αυτόν τον διακομιστή</value></data>
+  <data name="SetupModelsWhyGpu" xml:space="preserve"><value>κατάλληλο για την κάρτα γραφικών αυτού του διακομιστή</value></data>
+  <data name="SetupModelsWhyQuality" xml:space="preserve"><value>καλύτερη ποιότητα αναζήτησης: αυτός ο διακομιστής έχει περιθώριο μνήμης και νημάτων επεξεργαστή</value></data>
+  <data name="SetupModelsWhyDisk" xml:space="preserve"><value>το μικρότερο, επειδή ο δίσκος έχει λίγο ελεύθερο χώρο</value></data>
+  <data name="SetupModelsBackground" xml:space="preserve"><value>Οι λήψεις ξεκινούν μόλις δημιουργηθεί ο διαχειριστής και εκτελούνται στο παρασκήνιο, οπότε δεν χρειάζεται να περιμένετε. Χωρίς πρόσβαση στο διαδίκτυο η ρύθμιση ολοκληρώνεται κανονικά: κατεβάστε τα μοντέλα αργότερα από {0}, στις σελίδες {1} και {2}.</value></data>
+  <data name="SetupModelsAccept" xml:space="preserve"><value>Αποδέχομαι τις άδειες των επιλεγμένων μοντέλων</value></data>
+  <data name="SetupModelsLicenses" xml:space="preserve"><value>Άδειες μοντέλων</value></data>
+  <data name="SetupModelsChooseEmbedding" xml:space="preserve"><value>Επιλέξτε μοντέλο ενσωμάτωσης.</value></data>
+  <data name="SetupModelsChooseChat" xml:space="preserve"><value>Επιλέξτε μοντέλο συνομιλίας.</value></data>
+  <data name="SetupModelsAcceptRequired" xml:space="preserve"><value>Αποδεχτείτε τις άδειες των επιλεγμένων μοντέλων για να συνεχίσετε.</value></data>
   <data name="SetupDockerLoopback" xml:space="preserve"><value>Μέσα σε κοντέινερ, το localhost είναι το ίδιο το κοντέινερ, όχι ο διακομιστής της βάσης δεδομένων σας. Εισαγάγετε το όνομα υπηρεσίας του Compose (για παράδειγμα postgres) ή το host.docker.internal.</value></data>
   <data name="SetupPasswordKept" xml:space="preserve"><value>Για αυτή τη ρύθμιση διατηρείται ένας κωδικός πρόσβασης (κρυπτογραφημένος, δεν επιστρέφεται ποτέ): αφήστε το πεδίο κενό για να τον χρησιμοποιήσετε.</value></data>
   <data name="SetupShowChecks" xml:space="preserve"><value>Εμφάνιση όλων των ελέγχων</value></data>
@@ -8190,6 +8233,10 @@
   <data name="AgentAreaQuotaUsePolicy" xml:space="preserve"><value>Χρήση του ορίου της πολιτικής ({0})</value></data>
   <data name="AgentAreaQuotaField" xml:space="preserve"><value>Όριο</value></data>
   <data name="AgentAreaQuotaSaved" xml:space="preserve"><value>Το όριο του χρήστη {0} αποθηκεύτηκε.</value></data>
+  <data name="AgentAreaQuotaFromGroup" xml:space="preserve"><value>Όριο της ομάδας {0}</value></data>
+  <data name="AgentPolicyGroupQuotas" xml:space="preserve"><value>Όριο αποθηκευτικού χώρου ανά ομάδα (MB)</value></data>
+  <data name="AgentPolicyGroupQuotasHint" xml:space="preserve"><value>Μία ανά γραμμή: ομάδα = MB. Πρώτα ισχύει το δικό όριο του χρήστη, μετά το μεγαλύτερο όριο των ομάδων του στον πάροχο ταυτότητας και μετά το όριο αποθηκευτικού χώρου ανά χρήστη.</value></data>
+  <data name="AgentPolicyGroupQuotasInvalid" xml:space="preserve"><value>Γράψτε μία ομάδα ανά γραμμή ως ομάδα = MB, κάθε ομάδα μία φορά.</value></data>
   <data name="AgentAreaSuspend" xml:space="preserve"><value>Αναστολή</value></data>
   <data name="AgentAreaSuspendNamed" xml:space="preserve"><value>Αναστολή του προσωπικού χώρου του χρήστη {0}</value></data>
   <data name="AgentAreaSuspendConfirm" xml:space="preserve"><value>Αναστολή του προσωπικού χώρου του χρήστη {0}; Οι συσκευές του σταματούν αμέσως τον συγχρονισμό· ο κάτοχος μπορεί ακόμη να κάνει αναζήτηση στα έργα. Μπορείτε να συνεχίσετε τον χώρο αργότερα.</value></data>
@@ -8280,4 +8327,65 @@
   <data name="NtfTitle_plugin_free_license_statement" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex</value></data>
   <data name="NtfType_plugin_free_license_statement" xml:space="preserve"><value>Λείπει η δήλωση για τις δωρεάν άδειες</value></data>
   <data name="Svc_CloudDeclarationRequired" xml:space="preserve"><value>Δηλώστε ποιος χρησιμοποιεί το ContextIndex πριν ζητηθεί δωρεάν άδεια: use = person-private, person-project ή organisation (ή κάντε τη δήλωση στη σελίδα ContextIndex Cloud). Δεν στάλθηκε τίποτα.</value></data>
+  <data name="ChatAddImage" xml:space="preserve"><value>Προσθήκη εικόνας</value></data>
+  <data name="ChatAddFile" xml:space="preserve"><value>Προσθήκη αρχείου</value></data>
+  <data name="ChatAttachmentRemove" xml:space="preserve"><value>Αφαίρεση συνημμένου {0}</value></data>
+  <data name="ChatAttachmentsNeededImages" xml:space="preserve"><value>Για εικόνες στη συνομιλία χρειάζεται το πρόσθετο Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededFiles" xml:space="preserve"><value>Για αρχεία στη συνομιλία χρειάζεται το πρόσθετο Chat attachments</value></data>
+  <data name="ChatAttachmentsNeededAdmin" xml:space="preserve"><value>Εγκαταστήστε και ενεργοποιήστε το πρόσθετο Chat attachments και μετά θέστε το σε χρήση στη Διαχείριση &gt; Πρόσθετα &gt; Σημεία επέκτασης.</value></data>
+  <data name="ChatAttachmentsNeededUser" xml:space="preserve"><value>Ζητήστε από έναν διαχειριστή να εγκαταστήσει και να θέσει σε χρήση το πρόσθετο Chat attachments.</value></data>
+  <data name="ChatAttachmentsOpenStore" xml:space="preserve"><value>Άνοιγμα του καταστήματος προσθέτων</value></data>
+  <data name="ExtensionPoint_chat-attachments" xml:space="preserve"><value>Συνημμένα συνομιλίας</value></data>
+  <data name="ExtensionPointDefault_chat-attachments" xml:space="preserve"><value>Ενσωματωμένο: η συνομιλία δέχεται μόνο κείμενο· τα «Προσθήκη εικόνας» και «Προσθήκη αρχείου» αναφέρουν το πρόσθετο που χρειάζεται.</value></data>
+  <data name="Svc_ChatAttachmentTooLarge" xml:space="preserve"><value>Το αρχείο είναι κενό ή μεγαλύτερο από {0}.</value></data>
+  <data name="Svc_ChatAttachmentType" xml:space="preserve"><value>Αυτός ο τύπος αρχείου δεν μπορεί να επισυναφθεί.</value></data>
+  <data name="Svc_ChatAttachmentPluginNeeded" xml:space="preserve"><value>Τα συνημμένα αυτού του είδους χρειάζονται το πρόσθετο Chat attachments.</value></data>
+  <data name="Svc_ChatAttachmentRejected" xml:space="preserve"><value>Το αρχείο δεν έγινε δεκτό: {0}</value></data>
+  <data name="Svc_ChatAttachmentFailed" xml:space="preserve"><value>Το πρόσθετο δεν μπόρεσε να παραλάβει το αρχείο. Δοκιμάστε ξανά ή ρωτήστε τον διαχειριστή σας.</value></data>
+  <data name="Svc_ChatAttachmentCount" xml:space="preserve"><value>Με μία ερώτηση μπορούν να σταλούν το πολύ {0} συνημμένα.</value></data>
+  <data name="Svc_ChatAttachmentQuota" xml:space="preserve"><value>Τα συνημμένα σας θα ξεπερνούσαν τα {0} που μπορείτε να αποθηκεύσετε. Διαγράψτε συνομιλίες που δεν χρειάζεστε πια.</value></data>
+  <data name="Svc_ChatAttachmentNotFound" xml:space="preserve"><value>Το συνημμένο δεν βρέθηκε.</value></data>
+  <data name="Svc_ChatAttachmentImagesUnsupported" xml:space="preserve"><value>Το μοντέλο '{0}' δεν μπορεί να διαβάσει εικόνες. Επιλέξτε μοντέλο που διαβάζει εικόνες ή αφαιρέστε τις εικόνες.</value></data>
+  <data name="Svc_ChatAttachmentImageUnreadable" xml:space="preserve"><value>Το τοπικό μοντέλο δεν μπόρεσε να διαβάσει μια εικόνα. Χρησιμοποιήστε εικόνα PNG ή JPEG.</value></data>
+  <data name="Svc_ChatAttachmentNotUsed" xml:space="preserve"><value>Μια συνημμένη εικόνα ή ένα αρχείο δεν χρησιμοποιήθηκε σε αυτή την απάντηση.</value></data>
+  <data name="AgentUsageTitle" xml:space="preserve"><value>Η χρήση σας</value></data>
+  <data name="AgentUsageHint" xml:space="preserve"><value>Τι συγχρόνισαν οι υπολογιστές σας και τι ευρετηρίασε ο διακομιστής σε αυτή την περίοδο. Μόνο αριθμοί.</value></data>
+  <data name="AgentTabUsage" xml:space="preserve"><value>Χρήση</value></data>
+  <data name="AgentUsageTeamsTitle" xml:space="preserve"><value>Χρήση ανά ομάδα</value></data>
+  <data name="AgentUsageTeamsHint" xml:space="preserve"><value>Ομάδα είναι μια ομάδα του παρόχου ταυτότητας, όπως καταγράφεται όταν συνδέονται οι χρήστες της. Ένας χρήστης με πολλές ομάδες μετριέται σε καθεμία.</value></data>
+  <data name="AgentUsageNoTeams" xml:space="preserve"><value>Δεν υπάρχουν ομάδες</value></data>
+  <data name="AgentUsageNoTeamsHint" xml:space="preserve"><value>Οι ομάδες εμφανίζονται όταν χρήστες με ομάδες του παρόχου ταυτότητας συνδέονται και συνδέουν έναν υπολογιστή.</value></data>
+  <data name="AgentUsageUsersTitle" xml:space="preserve"><value>Χρήση ανά χρήστη</value></data>
+  <data name="AgentUsageUsersHint" xml:space="preserve"><value>Μόνο αριθμοί: ποτέ ονόματα φακέλων, διαδρομές ή περιεχόμενο.</value></data>
+  <data name="AgentUsageNoUsers" xml:space="preserve"><value>Δεν υπάρχει ακόμη χρήση</value></data>
+  <data name="AgentUsageNoUsersHint" xml:space="preserve"><value>Η χρήση εμφανίζεται αφού οι χρήστες συνδέσουν έναν υπολογιστή.</value></data>
+  <data name="AgentUsageSyncs" xml:space="preserve"><value>Συγχρονισμοί</value></data>
+  <data name="AgentUsageFailedSyncs" xml:space="preserve"><value>Αποτυχημένοι συγχρονισμοί</value></data>
+  <data name="AgentUsageFilesSynced" xml:space="preserve"><value>Συγχρονισμένα αρχεία</value></data>
+  <data name="AgentUsageUploaded" xml:space="preserve"><value>Μεταφορτώθηκαν</value></data>
+  <data name="AgentUsageIndexRuns" xml:space="preserve"><value>Εκτελέσεις ευρετηρίασης</value></data>
+  <data name="AgentUsageIndexingTime" xml:space="preserve"><value>Χρόνος ευρετηρίασης</value></data>
+  <data name="AgentUsageTeam" xml:space="preserve"><value>Ομάδα</value></data>
+  <data name="TopBarDownloads" xml:space="preserve"><value>Λήψεις μοντέλων</value></data>
+  <data name="TopBarDownloadsRunning" xml:space="preserve"><value>Λήψεις μοντέλων ({0} σε εξέλιξη)</value></data>
+  <data name="TopBarDownloadsEmpty" xml:space="preserve"><value>Δεν υπάρχουν λήψεις σε εξέλιξη ή πρόσφατες.</value></data>
+  <data name="TopBarIndexing" xml:space="preserve"><value>Εκτελέσεις ευρετηρίασης</value></data>
+  <data name="TopBarIndexingRunning" xml:space="preserve"><value>Εκτελέσεις ευρετηρίασης ({0} σε εξέλιξη)</value></data>
+  <data name="FolderBrowse" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="FolderBrowseTitle" xml:space="preserve"><value>Επιλογή φακέλου</value></data>
+  <data name="FolderBrowseHint" xml:space="preserve"><value>Φάκελοι στον διακομιστή που επιτρέπεται να ευρετηριάσει το ContextIndex. Εμφανίζονται μόνο ονόματα φακέλων, ποτέ αρχεία.</value></data>
+  <data name="FolderBrowseHostHint" xml:space="preserve"><value>Φάκελοι του υπολογιστή σας που είναι κοινόχρηστοι με το ContextIndex στο Docker. Εμφανίζονται μόνο ονόματα φακέλων, ποτέ αρχεία.</value></data>
+  <data name="FolderBrowseUp" xml:space="preserve"><value>Επάνω</value></data>
+  <data name="FolderBrowseStart" xml:space="preserve"><value>Φάκελοι εκκίνησης</value></data>
+  <data name="FolderBrowseNoStart" xml:space="preserve"><value>Δεν υπάρχουν φάκελοι για επιλογή εδώ. Πληκτρολογήστε τη διαδρομή στο πεδίο.</value></data>
+  <data name="FolderBrowseNoSubfolders" xml:space="preserve"><value>Αυτός ο φάκελος δεν έχει υποφακέλους.</value></data>
+  <data name="FolderBrowseNotSelectable" xml:space="preserve"><value>Δεν επιτρέπεται</value></data>
+  <data name="FolderBrowseNotSelectableHint" xml:space="preserve"><value>Η πολιτική πηγών αυτού του διακομιστή δεν δέχεται τον ίδιο τον φάκελο. Ανοίξτε έναν από τους υποφακέλους του.</value></data>
+  <data name="FolderBrowseTruncated" xml:space="preserve"><value>Εμφανίζονται μόνο οι πρώτοι {0} φάκελοι. Πληκτρολογήστε την υπόλοιπη διαδρομή στο πεδίο.</value></data>
+  <data name="FolderBrowseAddHostFolder" xml:space="preserve"><value>Λείπει κάποιος φάκελος; Εκτελέστε ξανά το αρχείο εκκίνησης (start-contextindex) και προσθέστε τον: το ContextIndex επανεκκινείται με τον νέο φάκελο και κρατά τα δεδομένα σας.</value></data>
+  <data name="FolderBrowseInvalid" xml:space="preserve"><value>Πληκτρολογήστε μια απόλυτη διαδρομή φακέλου χωρίς '..', διαδρομή δικτύου ή διαδρομή συσκευής.</value></data>
+  <data name="FolderBrowseNotFound" xml:space="preserve"><value>Ο φάκελος δεν υπάρχει ή ο διακομιστής δεν μπορεί να τον διαβάσει.</value></data>
+  <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Αυτός ο φάκελος βρίσκεται εκτός των φακέλων που επιτρέπεται να ευρετηριάσει αυτός ο διακομιστής.</value></data>
+  <data name="FolderBrowseChoose" xml:space="preserve"><value>Επιλογή αυτού του φακέλου</value></data>
+  <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>Το {0} είναι φάκελος του υπολογιστή σας που το ContextIndex στο Docker δεν μπορεί να δει. Εκτελέστε ξανά το αρχείο εκκίνησης (start-contextindex) και προσθέστε αυτόν τον φάκελο ή έναν φάκελο πιο πάνω, ή προσαρτήστε τον στο αρχείο Compose· έπειτα επιλέξτε τον ξανά.</value></data>
 </root>

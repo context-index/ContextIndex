@@ -301,6 +301,12 @@ public static class ClientAgentEndpoints
             .WithSummary("Revoke one of your client agent devices: its device token stops working with its next request.").Produces(StatusCodes.Status204NoContent);
 
         // Browser connect: the page /account/agent/connect shows the request of a user code and approves or denies it (browser sessions only).
+        account.MapGet("/usage", async (HttpContext http, ClientAgentUsageReportService reports, int? days) =>
+                Results.Ok(await reports.ForCallerAsync(await http.GetAccessScopeAsync(), days, http.RequestAborted)))
+            .RequireAuthorization(Policies.Write)
+            .WithSummary("Your client agent usage over the last days (default 30, at most the usage retention): computers, folders, storage, syncs, uploads and indexing time.")
+            .Produces<ClientAgentOwnUsage>();
+
         account.MapGet("/connect/{userCode}", async (HttpContext http, AgentConnectService connect, string userCode) =>
                 await connect.FindPendingAsync(await http.GetAccessScopeAsync(), userCode, http.RequestAborted) is { } request
                     ? Results.Ok(request)
@@ -398,6 +404,10 @@ public static class ClientAgentEndpoints
             })
             .Audited("agent.device-revoked")
             .WithSummary("Revoke any user's client agent device: its device token stops working with its next request.").Produces(StatusCodes.Status204NoContent);
+        admin.MapGet("/usage", async (HttpContext http, ClientAgentUsageReportService reports, int? days) =>
+                Results.Ok(await reports.ForAllAsync(await http.GetAccessScopeAsync(), days, http.RequestAborted)))
+            .WithSummary("Client agent usage per user and per team (identity-provider group) over the last days, with the total; numbers only, no folder names or content.")
+            .Produces<ClientAgentUsageReport>();
         admin.MapGet("/policy", async (HttpContext http, ClientAgentPolicyService policies) => Results.Ok(await policies.GetAsync(http.RequestAborted)))
             .WithSummary("The client agent policy: on or off, who may use it, quotas and limits, exclusions, secret scan, code and token lifetimes, personal indexing, updates.")
             .Produces<ClientAgentPolicy>();

@@ -214,7 +214,7 @@ provider di identità.
 **MCP (Model Context Protocol).** L'interfaccia standard usata dagli agenti di programmazione per chiamare strumenti. ContextIndex offre strumenti integrati di sola lettura (vedi il [riferimento degli strumenti](../mcp/tools.md)),
 localmente tramite **stdio** (`contextindex mcp`, avviato dall'agente) e da remoto tramite **Streamable HTTP** su `/mcp` (chiave API o OAuth).
 
-**Chat IA.** Facoltativa, disattivata per impostazione predefinita. Un modello linguistico locale risponde alle domande sui tuoi progetti basandosi sulle evidenze
+**Chat IA.** Facoltativa, attiva per impostazione predefinita; richiede un modello scaricato. Un modello linguistico locale risponde alle domande sui tuoi progetti basandosi sulle evidenze
 trovate dalla ricerca, con citazioni validate.
 
 **Modello di chat.** Un file di modello linguistico in formato GGUF, scaricato dal catalogo selezionato (Qwen3, Gemma 3, Phi-4-mini, IBM

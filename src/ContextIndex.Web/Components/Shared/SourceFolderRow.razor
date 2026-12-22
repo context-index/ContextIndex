@@ -9,7 +9,7 @@
 @* A folder of the project wizard: server path with live source-policy validation, overlap check and the folder slug.
    After a failed "Next" the page passes RequiredMessage: an empty path is then marked invalid and offers "Remove empty folder". *@
 <div class="ci-folder-row @(HasProblem ? "ci-folder-row-invalid" : null)" data-testid="source-folder-row" data-invalid="@(HasProblem ? "true" : null)">
-    <PathInput Label="@PathLabel" Value="@Folder.Path" ValueChanged="PathChangedAsync" OnBlur="CheckNowAsync" State="State" Message="@Message"
+    <PathInput Label="@PathLabel" Value="@ShownPath" ValueChanged="PathChangedAsync" OnBlur="CheckNowAsync" State="State" Message="@Message"
                Placeholder="@Placeholder" Detail="@(State == PathState.Ok ? Folder.Name : null)" Id="@PathId">
         <Actions>
             @if (MissingPath)
@@ -26,6 +26,10 @@
             }
         </Actions>
         <Trailing>
+            @if (Browse is not null)
+            {
+                <FolderBrowseButton Browse="Browse" Value="@Folder.Path" OnSelected="BrowsedAsync" FieldLabel="@PathLabel" UiId="projects.new.folder-row.browse" UiKey="@Folder.Id.ToString()" />
+            }
             <Button Variant="ButtonVariant.Ghost" IconOnly="true" Icon="@Icons.Close" AriaLabel="@($"{L["RemoveFolder"]}: {Folder.Path}")" OnClick="() => OnRemove.InvokeAsync()" />
         </Trailing>
     </PathInput>
@@ -96,9 +100,27 @@
 
     private string? NameError => Errors.TryGetValue("Name", out var error) ? error : NameProblem;
 
+    /// <summary>Translates between host paths and server paths of folders mounted from the Docker host (null: none).</summary>
+    [Parameter] public SourcePathPolicy? HostPaths { get; set; }
+    /// <summary>Lists folders for the Browse button (SourcePolicyService.BrowseFolders); null: no Browse button.</summary>
+    [Parameter] public Func<string?, CancellationToken, Task<FolderListing>>? Browse { get; set; }
+
+    /// <summary>The path as the user knows it: the host path of a folder mounted from the Docker host, else the server path.</summary>
+    private string ShownPath => HostPaths?.ToHostPath(Folder.Path) ?? Folder.Path;
+
+    /// <summary>A folder chosen with Browse (a server path): checked right away.</summary>
+    private async Task BrowsedAsync(string path)
+    {
+        Folder.Path = path;
+        if (!nameEdited) Folder.Name = SuggestName(Folder.Path);
+        await Changed.InvokeAsync();
+        await CheckNowAsync();
+    }
+
     private async Task PathChangedAsync(string? value)
     {
-        Folder.Path = value ?? "";
+        // A host path typed or pasted in Docker is stored as its container path.
+        Folder.Path = HostPaths?.ToServerPath(value ?? "") ?? value ?? "";
         if (!nameEdited) Folder.Name = SuggestName(Folder.Path);
         await Changed.InvokeAsync();
         using var check = checks.Begin();

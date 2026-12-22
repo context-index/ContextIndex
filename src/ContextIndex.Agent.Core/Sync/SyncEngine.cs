@@ -7,6 +7,7 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
+using ContextIndex.Agent.AiTools;
 using ContextIndex.Agent.Protocol;
 using ContextIndex.Agent.Scanning;
 using ContextIndex.Agent.State;
@@ -29,6 +30,8 @@ public sealed record RootSyncResult
     public int Renamed { get; init; }
     public int UploadedBlobs { get; init; }
     public long UploadedBytes { get; init; }
+    /// <summary>Contents the server took from its copy of the company repository instead of an upload (git-aware sync).</summary>
+    public int Seeded { get; init; }
     public int Skipped { get; init; }
     public int Rejected { get; init; }
     public int Hashed { get; init; }
@@ -91,8 +94,10 @@ public sealed class SyncEngine
     public async Task<AgentHelloResponse> HelloAsync(CancellationToken cancellationToken = default)
     {
         var reportAutostart = Background && workspace.State.GetMeta(AgentMeta.AutostartReported) is null;
+        var aiTools = AiToolConfig.Ids.Where(id => workspace.State.GetMeta(AgentMeta.AiTool + id) == "pending").ToArray();
+        var reportTray = workspace.State.GetMeta(AgentMeta.TrayShown) == "pending";
         var request = new AgentHelloRequest(AgentVersion.Current, Core.Versioning.ProductInfo.RuntimeIdentifier, Truncate(RuntimeInformation.OSDescription, 128),
-            workspace.DeviceName) { AutostartInstalled = reportAutostart };
+            workspace.DeviceName) { AutostartInstalled = reportAutostart, AiToolsSetUp = aiTools, TrayShown = reportTray };
         var hello = await RetryAsync(() => api.HelloAsync(request, cancellationToken), cancellationToken);
         if (hello.MinimumAgentVersion is { } minimum && SemanticVersion.TryParse(minimum, out var required)
             && SemanticVersion.TryParse(AgentVersion.Current, out var current) && current.CompareTo(required) < 0)
@@ -115,6 +120,8 @@ public sealed class SyncEngine
         state.SetMeta(AgentMeta.LastHello, JsonSerializer.Serialize(hello with { RotateToken = null }, ClientAgentJsonContext.Default.AgentHelloResponse));
         state.SetMeta(AgentMeta.LastHelloAt, DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
         if (reportAutostart) state.SetMeta(AgentMeta.AutostartReported, "1");
+        if (reportTray) state.SetMeta(AgentMeta.TrayShown, "reported");
+        foreach (var id in aiTools) state.SetMeta(AgentMeta.AiTool + id, "reported");
         if (api.ClockSkew is { } skew && skew.Duration() > TimeSpan.FromMinutes(5))
             workspace.Log.Warn($"The clock of this computer differs from the server's by {(int)skew.Duration().TotalMinutes} minutes; check the time settings.");
         Hello = hello;
@@ -124,7 +131,17 @@ public sealed class SyncEngine
     /// <summary>Synchronises every folder that is not paused; one folder's failure does not stop the others (except a refused device).</summary>
     public async Task<IReadOnlyList<(AgentRoot Root, RootSyncResult? Result, AgentException? Error)>> SyncAllAsync(bool full, CancellationToken cancellationToken = default)
     {
-        await HelloAsync(cancellationToken);
+        try
+        {
+            await HelloAsync(cancellationToken);
+        }
+        catch (AgentApiException ex) when (ex.IsTransient)
+        {
+            // Not reachable: every folder that would sync now waits with its changes.
+            foreach (var root in workspace.State.ListRoots().Where(r => !r.Paused && r.State is not (AgentRootStates.TakenOver or AgentRootStates.Missing)))
+                workspace.State.SaveRoot(root with { State = AgentRootStates.Waiting, LastError = Truncate(ex.Message, 500) });
+            throw;
+        }
         var results = new List<(AgentRoot, RootSyncResult?, AgentException?)>();
         foreach (var root in workspace.State.ListRoots())
         {
@@ -160,12 +177,52 @@ public sealed class SyncEngine
         }
         catch (AgentException ex) when (ex is not AgentApiException { ExitCode: AgentExitCodes.Forbidden })
         {
+            // Unreachable or busy is no error: the changes wait here until the server answers.
+            var waiting = ex is AgentApiException { IsTransient: true };
             var current = state.FindRoot(rootId) ?? root;
             if (current.State is not (AgentRootStates.TakenOver or AgentRootStates.Missing))
-                state.SaveRoot(current with { State = AgentRootStates.Error, LastError = Truncate(ex.Message, 500) });
-            workspace.Log.Error($"Sync of {root.LocalPath} failed: {ex.Message}");
+                state.SaveRoot(current with { State = waiting ? AgentRootStates.Waiting : AgentRootStates.Error, LastError = Truncate(ex.Message, 500) });
+            if (waiting) workspace.Log.Warn($"Sync of {root.LocalPath} waits for the server: {ex.Message}");
+            else workspace.Log.Error($"Sync of {root.LocalPath} failed: {ex.Message}");
             throw;
         }
+    }
+
+    /// <summary>
+    /// While the server cannot be reached: scans a folder with the rules of the last handshake and records what changed, so the queue of
+    /// changes (paths and hashes, never content) is known locally and <c>status</c> counts it. Nothing is sent; the next sync asks the server
+    /// for its current rules first and scans again with them, reusing the hashes of unchanged files. Null when there is nothing to scan.
+    /// </summary>
+    public AgentScanResult? ScanQueued(Guid rootId, CancellationToken cancellationToken = default)
+    {
+        var state = workspace.State;
+        var root = state.FindRoot(rootId);
+        if (root is null || root.Paused || root.State is AgentRootStates.TakenOver or AgentRootStates.Missing || !Directory.Exists(root.LocalPath)) return null;
+        var hello = Hello ?? (state.GetMeta(AgentMeta.LastHello) is { } stored
+            ? JsonSerializer.Deserialize(stored, ClientAgentJsonContext.Default.AgentHelloResponse)
+            : null);
+        if (hello is null) return null;
+        var scan = scanner.Scan(root, hello.Rules, hello.Limits, workspace.Settings.Settings.ExtraExcludePatterns, state, full: false, cancellationToken);
+        state.MarkWaiting(rootId);
+        return scan;
+    }
+
+    private bool? offline;
+
+    /// <summary>Records since when the server has not answered (kept until the next answer), for <c>status</c> in any process.</summary>
+    private void MarkOffline()
+    {
+        if (offline == true) return;
+        offline = true;
+        if (workspace.State.GetMeta(AgentMeta.OfflineSince) is null)
+            workspace.State.SetMeta(AgentMeta.OfflineSince, DateTimeOffset.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private void MarkOnline()
+    {
+        if (offline == false) return;
+        offline = false;
+        workspace.State.SetMeta(AgentMeta.OfflineSince, null);
     }
 
     private async Task<RootSyncResult> SyncCoreAsync(AgentRoot root, AgentHelloResponse hello, bool full, CancellationToken cancellationToken)
@@ -204,6 +261,9 @@ public sealed class SyncEngine
         }
 
         var baseGeneration = source.Generation;
+        // Git-aware sync: a working copy of a repository with a remote names its base commits (ids only), so the server can take the files
+        // it has unchanged from its copy of the company repository.
+        IReadOnlyList<string> gitBases = GitRemote.Read(root.LocalPath) is null ? [] : GitBase.Read(root.LocalPath);
         for (var attempt = 1; ; attempt++)
         {
             var scan = scanner.Scan(root, hello.Rules, hello.Limits, workspace.Settings.Settings.ExtraExcludePatterns, state, full, cancellationToken);
@@ -232,8 +292,9 @@ public sealed class SyncEngine
             try
             {
                 var answer = full
-                    ? await RetryAsync(() => api.PutManifestAsync(session.SessionId, wanted.Values.OrderBy(e => e.Path, StringComparer.Ordinal), cancellationToken), cancellationToken)
-                    : await RetryAsync(() => api.PutChangesAsync(session.SessionId, changes, cancellationToken), cancellationToken);
+                    ? await RetryAsync(() => api.PutManifestAsync(session.SessionId, wanted.Values.OrderBy(e => e.Path, StringComparer.Ordinal), cancellationToken, gitBases),
+                        cancellationToken)
+                    : await RetryAsync(() => api.PutChangesAsync(session.SessionId, changes, cancellationToken, gitBases), cancellationToken);
                 var missing = new List<string>(answer.Missing);
                 var rejected = new List<ClientRejectedEntry>(answer.Rejected);
                 for (var page = answer.NextPage; page is not null;)
@@ -279,11 +340,13 @@ public sealed class SyncEngine
                         Sources = [.. cached.Sources.Select(s => s.SourceId == root.SourceId ? s with { Generation = commit.Generation, State = ClientSourceStates.Active } : s)],
                     };
                 workspace.Log.Info($"Synced {root.LocalPath}: generation {commit.Generation}, +{commit.Added} ~{commit.Changed} -{commit.Deleted} " +
-                                   $"renamed {commit.Renamed}, {blobs} blobs ({bytes} bytes) uploaded, {scan.Skipped.Count} skipped, {rejected.Count} rejected.");
+                                   $"renamed {commit.Renamed}, {blobs} blobs ({bytes} bytes) uploaded, {answer.Seeded} taken from the company repository, " +
+                                   $"{scan.Skipped.Count} skipped, {rejected.Count} rejected.");
                 return new RootSyncResult
                 {
                     Root = root, Mode = full ? "full" : "delta", Generation = commit.Generation, Files = committed.Count, Added = commit.Added, Changed = commit.Changed,
-                    Deleted = commit.Deleted, Renamed = commit.Renamed, UploadedBlobs = blobs, UploadedBytes = bytes, Skipped = scan.Skipped.Count, Rejected = rejected.Count,
+                    Deleted = commit.Deleted, Renamed = commit.Renamed, UploadedBlobs = blobs, UploadedBytes = bytes, Seeded = answer.Seeded, Skipped = scan.Skipped.Count,
+                    Rejected = rejected.Count,
                     Hashed = scan.Hashed, Warnings = scan.Warnings,
                 };
             }
@@ -329,7 +392,7 @@ public sealed class SyncEngine
         long bytes = 0;
         var largeThreshold = limits.LargeFileThreshold > 0 ? limits.LargeFileThreshold : ClientAgentProtocol.Defaults.LargeFileThreshold;
         var maxPack = limits.MaxPackBytes > 0 ? limits.MaxPackBytes : ClientAgentProtocol.Defaults.MaxPackBytes;
-        var pack = new MemoryStream();
+        using var pack = new MemoryStream();
         var header = new byte[PackFrame.HeaderBytes];
         var inPack = 0;
         foreach (var hash in missing.Distinct(StringComparer.Ordinal))
@@ -466,16 +529,25 @@ public sealed class SyncEngine
         var backoff = BackoffFactory();
         for (var attempt = 1; ; attempt++)
         {
+            T result;
             try
             {
-                return await request();
+                result = await request();
             }
             catch (AgentApiException ex) when (ex.IsTransient && attempt < MaxRequestAttempts)
             {
                 var wait = backoff.Next(ex.RetryAfter);
                 workspace.Log.Warn($"{ex.Message} Retrying in {Math.Ceiling(wait.TotalSeconds)} s.");
                 await Delay(wait, cancellationToken);
+                continue;
             }
+            catch (AgentApiException ex) when (ex.IsTransient)
+            {
+                MarkOffline();
+                throw;
+            }
+            MarkOnline();
+            return result;
         }
     }
 

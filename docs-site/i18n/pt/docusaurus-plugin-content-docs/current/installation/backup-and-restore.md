@@ -19,6 +19,7 @@ chaves de API, definições, definições de projetos, registo de auditoria** e 
 | Conjunto de chaves | `<data>/keys/` | **sim**. Desencripta `database.json`, as palavras-passe guardadas das bases de dados, as chaves de assinatura OAuth e os cookies de início de sessão. |
 | Seleção da base de dados | `<data>/database.json` (cadeia de ligação encriptada) | **sim** |
 | Modelos de embedding e de chat | `<data>/models`, `<data>/chat-models` | não: podem ser transferidos novamente |
+| Anexos do chat | `<data>/chat-attachments` | não: copie você mesmo a pasta se tiver de os conservar |
 | Plugins, espelhos Git, relatórios | `<data>/plugins`, `git-mirrors`, `reports` | não: são reproduzíveis |
 | Dados dos plugins (relógio da licença e outros valores dos plugins; existe uma segunda cópia na base de dados de gestão) | `<data>/plugin-data` | não |
 | Registos ([arquivo de registos](../administration/observability#local-log-store)) | `<data>/logs`, ou a pasta escolhida em Observabilidade | não: copie-os você mesmo se tiver de os conservar |

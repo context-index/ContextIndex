@@ -55,6 +55,17 @@ public sealed class ClientSyncMaintenance(IClientSyncDb db, ClientBlobStore stor
     /// <summary>Staging and uploads of sessions that are not open anymore, and abandoned uploads, are kept this long.</summary>
     public static readonly TimeSpan StagingGrace = TimeSpan.FromHours(24);
 
+    /// <summary>
+    /// Deletes the finished sync sessions created before <paramref name="cutoff"/> (the usage retention: the usage reports read them), but never
+    /// those of the diagnostics window. Returns how many.
+    /// </summary>
+    public Task<int> PurgeSessionsAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)
+    {
+        var window = time.GetUtcNow() - ClientAgentDiagnosticsService.Window;
+        var before = cutoff < window ? cutoff : window;
+        return db.ClientSyncSessions.Where(s => s.CreatedAt < before && s.State != ClientSyncSessionStates.Open).ExecuteDeleteAsync(cancellationToken);
+    }
+
     /// <summary>One cleanup of every user's area.</summary>
     public async Task<ClientSyncCleanup> RunAsync(CancellationToken cancellationToken)
     {

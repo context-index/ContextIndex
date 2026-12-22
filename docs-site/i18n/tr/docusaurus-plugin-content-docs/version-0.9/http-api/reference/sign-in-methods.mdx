@@ -1,0 +1,328 @@
+---
+title: Sign-in methods
+description: ContextIndex HTTP API'sinin Sign-in methods grubundaki uç noktalar; parametreler, istek ve yanıt gövdeleri, durum kodları ve curl örnekleriyle.
+toc_max_heading_level: 2
+---
+
+*Sign-in methods* grubunun uç noktaları. Bu sayfanın nasıl okunacağı: [API başvurusu](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Uç nokta | Özet | Erişim |
+|---|---|---|
+| [`GET /api/v1/admin/sign-in-policy`](#get-admin-sign-in-policy) | Oturum açma politikası, kaç yerel hesabın politikanın kabul ettiği bir ikinci faktöre sahip olduğu, hangi SMS gizli değerlerinin saklandığı ve son SMS testi. | Yönetici |
+| [`PUT /api/v1/admin/sign-in-policy`](#put-admin-sign-in-policy) | Oturum açma politikasını değiştir (doğrulanır; eski → yeni olarak denetim kaydına alınır). SMS kodlarına yalnızca aynı sağlayıcı ayarlarıyla başarılı bir test SMS'inden sonra izin verilebilir. | Yönetici |
+| [`PUT /api/v1/admin/sign-in-policy/secrets/{name}`](#put-admin-sign-in-policy-secrets-name) | Bir SMS sağlayıcısı gizli değerini şifrelenmiş olarak sakla (değer hiçbir zaman döndürülmez veya kaydedilmez; denetim kaydına alınır). | Yönetici |
+| [`DELETE /api/v1/admin/sign-in-policy/secrets/{name}`](#delete-admin-sign-in-policy-secrets-name) | Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır). | Yönetici |
+| [`POST /api/v1/admin/sign-in-policy/sms-test`](#post-admin-sign-in-policy-sms-test) | Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönder ve sonucu kaydet (SMS kodlarına izin vermenin koşulu; numara maskelenerek denetim kaydına alınır). | Yönetici |
+
+## `GET /api/v1/admin/sign-in-policy` {#get-admin-sign-in-policy}
+
+Oturum açma politikası, kaç yerel hesabın politikanın kabul ettiği bir ikinci faktöre sahip olduğu, hangi SMS gizli değerlerinin saklandığı ve son SMS testi.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`SignInPolicyView`](#schema-signinpolicyview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
+```
+
+## `PUT /api/v1/admin/sign-in-policy` {#put-admin-sign-in-policy}
+
+Oturum açma politikasını değiştir (doğrulanır; eski → yeni olarak denetim kaydına alınır). SMS kodlarına yalnızca aynı sağlayıcı ayarlarıyla başarılı bir test SMS'inden sonra izin verilebilir.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`SignInPolicy`](#schema-signinpolicy) |
+
+Örnek (Varsayılanlar):
+
+```json
+{
+  "requirement": "Optional",
+  "allowAuthenticatorApp": true,
+  "allowPasskeys": true,
+  "allowEmailCodes": true,
+  "allowSms": false,
+  "allowSignInLinks": false,
+  "rememberDeviceDays": 0,
+  "sms": {
+    "provider": "none",
+    "httpMethod": "POST",
+    "httpContentType": "application/json"
+  }
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`SignInPolicyView`](#schema-signinpolicyview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"requirement":"Optional","allowAuthenticatorApp":true,"allowPasskeys":true,"allowEmailCodes":true,"allowSms":false,"allowSignInLinks":false,"rememberDeviceDays":0,"sms":{"provider":"none","httpMethod":"POST","httpContentType":"application/json"}}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy"
+```
+
+## `PUT /api/v1/admin/sign-in-policy/secrets/{name}` {#put-admin-sign-in-policy-secrets-name}
+
+Bir SMS sağlayıcısı gizli değerini şifrelenmiş olarak sakla (değer hiçbir zaman döndürülmez veya kaydedilmez; denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `name` | yol | dize | evet |  | Gizli değerin adı.<br/>Yaygın değerler:<br/>- `sms-twilio-auth-token`: Twilio kimlik doğrulama token'ı<br/>- `sms-http-auth-value`: HTTP SMS ağ geçidinin kimlik doğrulama başlığının değeri |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`SignInSecretRequest`](#schema-signinsecretrequest) |
+
+Örnek (Bir Twilio kimlik doğrulama token'ı):
+
+```json
+{
+  "value": "0123456789abcdef0123456789abcdef"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"value":"0123456789abcdef0123456789abcdef"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
+```
+
+## `DELETE /api/v1/admin/sign-in-policy/secrets/{name}` {#delete-admin-sign-in-policy-secrets-name}
+
+Bir SMS sağlayıcısı gizli değerini kaldır (denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `name` | yol | dize | evet |  | Gizli değerin adı.<br/>Yaygın değerler:<br/>- `sms-twilio-auth-token`: Twilio kimlik doğrulama token'ı<br/>- `sms-http-auth-value`: HTTP SMS ağ geçidinin kimlik doğrulama başlığının değeri |
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `204` | İçerik Yok | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/secrets/sms-twilio-auth-token"
+```
+
+## `POST /api/v1/admin/sign-in-policy/sms-test` {#post-admin-sign-in-policy-sms-test}
+
+Kaydedilmiş sağlayıcı ayarlarıyla bir test SMS'i gönder ve sonucu kaydet (SMS kodlarına izin vermenin koşulu; numara maskelenerek denetim kaydına alınır).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `application/json` | [`SmsTestRequest`](#schema-smstestrequest) |
+
+Örnek (Bir telefon numarası (E.164)):
+
+```json
+{
+  "phoneNumber": "+41791234567"
+}
+```
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`SignInSendResult`](#schema-signinsendresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"phoneNumber":"+41791234567"}' \
+  "http://127.0.0.1:5184/api/v1/admin/sign-in-policy/sms-test"
+```
+
+## Şemalar {#schemas}
+
+Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
+
+### `SignInPolicy` {#schema-signinpolicy}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `requirement` | [`TwoFactorRequirement`](#schema-twofactorrequirement) | hayır |  |
+| `allowAuthenticatorApp` | mantıksal | hayır |  |
+| `allowPasskeys` | mantıksal | hayır |  |
+| `allowEmailCodes` | mantıksal | hayır |  |
+| `allowSms` | mantıksal | hayır |  |
+| `allowSignInLinks` | mantıksal | hayır |  |
+| `rememberDeviceDays` | tam sayı (int32) | hayır |  |
+| `sms` | [`SmsProviderSettings`](#schema-smsprovidersettings) | hayır |  |
+
+### `SignInPolicyView` {#schema-signinpolicyview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `policy` | [`SignInPolicy`](#schema-signinpolicy) | evet |  |
+| `localUsers` | tam sayı (int32) | evet |  |
+| `localUsersWithSecondFactor` | tam sayı (int32) | evet |  |
+| `storedSecrets` | dize dizisi | evet |  |
+| `lastSmsTest` | [`SmsTestRecord`](#schema-smstestrecord), null olabilir | evet |  |
+
+### `SignInSecretRequest` {#schema-signinsecretrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `value` | dize | evet |  |
+
+### `SignInSendResult` {#schema-signinsendresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `success` | mantıksal | evet |  |
+| `error` | dize, null olabilir | evet |  |
+
+### `SmsProviderSettings` {#schema-smsprovidersettings}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `provider` | dize | hayır |  |
+| `twilioAccountSid` | dize, null olabilir | hayır |  |
+| `twilioFrom` | dize, null olabilir | hayır |  |
+| `httpUrl` | dize, null olabilir | hayır |  |
+| `httpMethod` | dize | hayır |  |
+| `httpBody` | dize, null olabilir | hayır |  |
+| `httpContentType` | dize | hayır |  |
+| `httpAuthHeader` | dize, null olabilir | hayır |  |
+
+### `SmsTestRecord` {#schema-smstestrecord}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `at` | dize (date-time) | evet |  |
+| `succeeded` | mantıksal | evet |  |
+| `error` | dize, null olabilir | evet |  |
+| `fingerprint` | dize | evet |  |
+
+### `SmsTestRequest` {#schema-smstestrequest}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `phoneNumber` | dize | evet |  |
+
+### `TwoFactorRequirement` {#schema-twofactorrequirement}
+
+Tür: şu değerlerden biri: `Optional`, `Administrators`, `Everyone`.
+
+{/* END GENERATED API REFERENCE */}

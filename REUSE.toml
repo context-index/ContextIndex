@@ -66,7 +66,7 @@ SPDX-License-Identifier = "LicenseRef-CISAL-1.1"
 # Documentation pages keep their 4-line header after the Docusaurus front matter. Long front matter (translated descriptions) can push
 # the header beyond the part of the file `reuse` reads, so the pages are also annotated here (the file's own header stays authoritative).
 [[annotations]]
-path = ["docs-site/docs/**/*.md", "docs-site/docs/**/*.mdx", "docs-site/i18n/**/*.md", "docs-site/i18n/**/*.mdx", "tools/benchmarks/realhw/README.md"]
+path = ["docs-site/docs/**/*.md", "docs-site/docs/**/*.mdx", "docs-site/i18n/**/*.md", "docs-site/i18n/**/*.mdx", "docs-site/versioned_docs/**/*.md", "docs-site/versioned_docs/**/*.mdx", "tools/benchmarks/realhw/README.md"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Husam Ebish"
 SPDX-License-Identifier = "LicenseRef-CISAL-1.1"

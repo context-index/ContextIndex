@@ -201,7 +201,7 @@ settings.retentionDays: القيمة 0 (الافتراضية) تحتفظ بال�
 ```json
 {
   "settings": {
-    "enabled": false,
+    "enabled": true,
     "projectModels": {},
     "activeModels": [],
     "defaultProjectSearch": false,
@@ -299,7 +299,7 @@ curl -X PUT \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   -H "Content-Type: application/json" \
-  -d '{"settings":{"enabled":false,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false,"allowPrivateNetworkHttp":false},"remoteEndpointsConsent":false,"privateNetworkHttpConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
+  -d '{"settings":{"enabled":true,"projectModels":{},"activeModels":[],"defaultProjectSearch":false,"defaultWebSearch":false,"defaultShowReasoning":false,"projectTools":true,"projectToolsReadDisk":true,"reasoningBudgetTokens":2048,"webSearch":{"enabled":false,"provider":"searxng","endpoint":"","maxResults":5,"fetchPages":3,"pageTimeoutSeconds":8,"maxPageKilobytes":1024,"budgetTokens":1500,"allowHttpPages":false,"safeSearch":true},"limits":{"maxOutputTokens":4096,"maxContextBudgetTokens":16384,"maxEvidence":20,"maxHistoryTurns":20},"conversationMemoryAllowed":true,"userMemoryAllowed":false,"memoryBudgetTokens":600,"temperature":0.2,"maxOutputTokens":1024,"contextBudgetTokens":3000,"maxEvidence":8,"relationshipExpansion":true,"historyTurns":6,"contextLength":8192,"threads":0,"gpuAcceleration":"auto","gpuLayers":0,"maxConcurrentGenerations":4,"maxQueueLength":8,"maxBackgroundAnswersPerUser":3,"generationTimeoutSeconds":300,"runtime":{"defaultParallelChats":1,"maxLoadedModels":2,"autoLoad":true,"memoryBudgetPercent":75,"unloadIdleForRoom":false,"energySaving":true,"idleUnloadMinutes":30,"schedules":[],"models":{}},"retentionDays":0,"defaultsRevision":0,"modelEventRetentionDays":0,"ollama":{"enabled":false,"endpoint":"http://127.0.0.1:11434","models":[],"hasApiKey":false},"openAiCompatible":{"enabled":false,"endpoint":"http://127.0.0.1:8080","models":[],"hasApiKey":false},"allowRemoteEndpoints":false,"allowPrivateNetworkHttp":false},"remoteEndpointsConsent":false,"privateNetworkHttpConsent":false,"webSearchConsent":false,"confirmConversationCleanup":false}' \
   "http://127.0.0.1:5184/api/v1/admin/chat/settings"
 ```
 
@@ -1396,6 +1396,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `reasoningSwitch` | قيمة منطقية | لا |  |
 | `tools` | قيمة منطقية | لا |  |
 | `vision` | قيمة منطقية، يقبل null | لا |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector)، يقبل null | لا |  |
+| `downloadBytes` | عدد صحيح (int64) | لا |  |
 | `reasoningTemperature` | عدد (double)، يقبل null | لا |  |
 | `reasoningTopP` | عدد (double)، يقبل null | لا |  |
 | `capabilities` | [`ChatModelCapabilities`](#schema-chatmodelcapabilities) | لا |  |
@@ -1409,6 +1411,14 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `notes` | سلسلة نصية، يقبل null | لا |  |
 | `ref` | سلسلة نصية | لا |  |
 | `repositoryId` | سلسلة نصية | لا |  |
+
+### `ChatCatalogProjector` {#schema-chatcatalogprojector}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `fileName` | سلسلة نصية | نعم |  |
+| `sha256` | سلسلة نصية | نعم |  |
+| `sizeBytes` | عدد صحيح (int64) | نعم |  |
 
 ### `ChatDownloadProgress` {#schema-chatdownloadprogress}
 
@@ -2125,6 +2135,8 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 | `useMirror` | قيمة منطقية | لا |  |
 | `licenseAcceptedBy` | سلسلة نصية، يقبل null | لا |  |
 | `licenseAcceptedAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `projector` | [`ChatCatalogProjector`](#schema-chatcatalogprojector)، يقبل null | لا |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
 
 ### `RuntimeLoad` {#schema-runtimeload}
 

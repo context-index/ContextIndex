@@ -88,7 +88,7 @@
                     </HeaderContent>
                     <RowTemplate>
                         <td data-ui-id="admin.plugins.data.details.project" data-ui-key="@(context.ProjectId ?? "-")" data-testid="plugin-data-project">
-                            <span class="ci-cell-title">@(context.ProjectId is null ? L["PluginDataPluginWide"].Value : context.ProjectName ?? context.ProjectId)</span>
+                            <span class="ci-cell-title">@(context.ProjectId is null ? L["PluginDataPluginWide"].Value : NameText.Or(context.ProjectName, context.ProjectId))</span>
                             @if (context.ProjectId is { } pid)
                             {
                                 <div class="ci-cell-sub"><span class="ci-mono" dir="ltr">@pid</span>@(context.ProjectMissing ? " · " + L["PluginDataProjectMissing"] : "")</div>

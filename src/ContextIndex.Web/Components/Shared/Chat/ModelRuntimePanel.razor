@@ -102,7 +102,7 @@
                     data-ui-id="admin.ai-models.loaded-card" data-ui-key="@model.Ref">
                     <div class="ci-rt-card-head">
                         <div class="ci-rt-name">
-                            <h4 class="ci-rt-model-name" dir="auto">@(model.DisplayName ?? model.Ref)</h4>
+                            <h4 class="ci-rt-model-name" dir="auto">@NameText.Or(model.DisplayName, model.Ref)</h4>
                             <span class="ci-mono ci-xs ci-muted">@model.Ref</span>
                         </div>
                         <div class="ci-cluster ci-rt-badges">
@@ -137,7 +137,7 @@
                     <div class="ci-rt-activity" data-testid="runtime-activity">
                         @if (model.LoadProgress is { Phase: not ModelLoadPhases.Ready } load)
                         {
-                            <ModelLoadProgressBar Progress="load" ModelName="@(model.DisplayName ?? model.Ref)" TestId="runtime-load-progress" Row="true" />
+                            <ModelLoadProgressBar Progress="load" ModelName="@NameText.Or(model.DisplayName, model.Ref)" TestId="runtime-load-progress" Row="true" />
                         }
                         else
                         {
@@ -311,7 +311,7 @@
                                 <dt>@L["AiRtEnergyRuleLabel"]</dt>
                                 <dd class="ci-rt-rule-value" data-testid="runtime-energy-model">
                                     <span data-testid="runtime-energy-model-rule">@EnergyRuleOf(model)</span>
-                                    @SettingsLinkTo(model, EnergyField(model), L["AiRtEnergyModelEdit"], "runtime-energy-model-link", L["AiRtEnergyModelEditLabel", model.DisplayName ?? model.Ref])
+                                    @SettingsLinkTo(model, EnergyField(model), L["AiRtEnergyModelEdit"], "runtime-energy-model-link", L["AiRtEnergyModelEditLabel", NameText.Or(model.DisplayName, model.Ref)])
                                 </dd>
                             </div>
                         }
@@ -349,7 +349,7 @@
                                         </span>
                                         @if (model.Instances.Count > 1 && instance.LoadProgress is { Phase: not ModelLoadPhases.Ready } instanceLoad)
                                         {
-                                            <ModelLoadProgressBar Progress="instanceLoad" Compact="true" Announce="false" ModelName="@($"{model.DisplayName ?? model.Ref} #{instance.Id}")"
+                                            <ModelLoadProgressBar Progress="instanceLoad" Compact="true" Announce="false" ModelName="@($"{NameText.Or(model.DisplayName, model.Ref)} #{instance.Id}")"
                                                                   TestId="runtime-instance-load-progress" />
                                         }
                                         <span class="ci-rt-instance-stats">
@@ -358,7 +358,7 @@
                                             {
                                                 <span class="ci-rt-num ci-xs" data-testid="runtime-instance-share">@L["AiPlInstanceShare", Math.Round(instance.QueueShare * 100)]</span>
                                             }
-                                            <span class="ci-rt-num ci-xs ci-rt-instance-speed" data-testid="runtime-instance-speed">@L["AiPlInstanceSpeed", Speed(instance.TokensPerSecondNow ?? instance.LastTokensPerSecond)]</span>
+                                            <span class="ci-rt-num ci-xs ci-rt-instance-speed" data-testid="runtime-instance-speed">@L["AiPlInstanceSpeed", Speed(instance.TokensPerSecondNow.HasValue ? instance.TokensPerSecondNow : instance.LastTokensPerSecond)]</span>
                                         </span>
                                         @foreach (var row in instance.PluginRows)
                                         {
@@ -407,7 +407,7 @@
                                 @* Stops the load within a moment (llama.cpp's progress callback), releases its memory; the model stays not loaded. *@
                                 <Button Size="ControlSize.Small" Variant="ButtonVariant.Danger" Icon="@Icons.Stop" Disabled="cancelling" Loading="cancelling"
                                         OnClick="() => OnCancelLoad.InvokeAsync(model.Ref)" Title="@L["AiRtCancelLoadHint"]"
-                                        aria-label="@L["AiRtCancelLoadNamed", model.DisplayName ?? model.Ref]" data-testid="runtime-cancel-load" data-cancelling="@(cancelling ? "true" : "false")"
+                                        aria-label="@L["AiRtCancelLoadNamed", NameText.Or(model.DisplayName, model.Ref)]" data-testid="runtime-cancel-load" data-cancelling="@(cancelling ? "true" : "false")"
                                         data-ui-id="admin.ai-models.loaded-card.cancel-load">@(cancelling ? L["AiRtCancellingLoad"].Value : L["AiRtCancelLoad"].Value)</Button>
                             }
                             else if (loaded && !model.EjectPending)

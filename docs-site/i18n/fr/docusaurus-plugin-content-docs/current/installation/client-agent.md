@@ -176,9 +176,23 @@ renommé ou supprimé. Un contenu que le serveur possède déjà n'est jamais t�
 s'est arrêté. Après une synchronisation, le serveur indexe le dossier dans sa propre file réservée aux projets personnels (par défaut environ
 une minute après la dernière synchronisation) ; vous le trouvez ensuite dans la recherche, le chat IA et via MCP.
 
+**Synchronisation consciente de Git.** Lorsqu'un dossier est une copie de travail Git d'un dépôt qui est aussi un projet de l'entreprise
+sur le serveur (indexé à partir de la copie de ce dépôt détenue par le serveur) et que vous pouvez lire ce projet, l'agent indique les
+commits sur lesquels repose votre copie de travail, et le serveur prend dans sa propre copie chaque fichier que vous n'avez pas modifié
+au lieu de le demander. Seul ce qui diffère (vos modifications, les nouveaux fichiers) est téléversé, ce qui épargne l'essentiel du
+premier téléversement d'un grand dépôt. Pour cela, seuls les identifiants des commits quittent votre ordinateur. Rien n'est pris dans un
+projet que vous ne pouvez pas lire, ni pour un fichier que ce projet n'indexe pas.
+
 `contextindex-agent status` affiche le serveur, votre compte, l'appareil, chaque dossier avec ses modifications en attente, ses fichiers
 ignorés et l'état de son index, ainsi que votre stockage. `contextindex-agent pause` et `resume` suspendent et reprennent la synchronisation
 d'un dossier.
+
+**Sans connexion** (pas de réseau, VPN non connecté, serveur arrêté ou occupé), `run` continue de surveiller vos dossiers : il enregistre
+sur votre ordinateur les fichiers modifiés (chemins et empreintes uniquement, jamais le contenu), et `status` les affiche comme
+modifications en file d'attente, avec l'heure depuis laquelle le serveur ne répond plus. Un dossier dans cet état est *en attente*, pas en
+erreur. Lorsque le réseau change (par exemple quand le VPN se connecte), l'agent réessaie aussitôt ; sinon, il réessaie après des pauses
+de plus en plus longues, jusqu'à 15 minutes. Avant de téléverser à nouveau quoi que ce soit, il récupère les règles actuelles du serveur,
+de sorte que les exclusions ou une analyse des secrets plus stricte définies entre-temps s'appliquent aussi aux modifications en attente.
 
 Ce que l'agent ne téléverse jamais et signale à la place :
 
@@ -218,6 +232,63 @@ connecté ; `loginctl enable-linger` la maintient active sans session.
 Les administrateurs peuvent le configurer pour tous les utilisateurs de l'ordinateur avec `--all-users` (invite avec élévation de
 privilèges ou `sudo`) : une tâche planifiée pour le groupe Utilisateurs, un LaunchAgent dans `/Library/LaunchAgents`, une unité dans
 `/etc/systemd/user`. L'agent démarre à la prochaine ouverture de session de chaque utilisateur, sous l'identité de cet utilisateur.
+
+## Icône dans la zone de notification {#tray-icon}
+
+Sur un bureau, l'agent en arrière-plan affiche une icône dans la zone de notification de Windows, la barre des menus de macOS ou un
+panneau Linux. Son menu indique le serveur, le compte, le nombre de dossiers synchronisés, les modifications en attente et la dernière
+synchronisation, et propose **Connecter cet ordinateur…** (l'[approbation dans le navigateur](#enroll-browser), quand une adresse de
+serveur est configurée), **Suspendre la synchronisation**, **Reprendre la synchronisation**, **Ouvrir le tableau de bord** et **Masquer
+cette icône** (jusqu'à la prochaine ouverture de session). Ses textes suivent la langue d'affichage de l'ordinateur.
+
+```bash
+contextindex-agent tray   # affiche l'icône maintenant
+```
+
+- `run --background` lance l'icône quand il y a un bureau. Les serveurs et les sessions SSH fonctionnent comme avant, sans icône.
+- Pour la désactiver, définissez la variable d'environnement `CONTEXTINDEX_AGENT_TRAY` sur `0`.
+- L'icône est un processus à part : elle lit et écrit l'état de l'agent comme les commandes, et une panne du bureau n'arrête jamais la
+  synchronisation.
+
+## Configurer vos outils d'IA {#ai-tools}
+
+L'agent peut ajouter le serveur MCP ContextIndex de votre entreprise aux outils d'IA de votre ordinateur, pour qu'ils puissent
+rechercher dans les connaissances du serveur avec votre compte. Il ne modifie rien tant que vous n'exécutez pas `tools setup` :
+
+```bash
+contextindex-agent tools list                    # les outils trouvés, et s'ils ont l'entrée
+contextindex-agent tools setup all --dry-run     # affiche les fichiers qui changeraient, n'écrit rien
+contextindex-agent tools setup all               # chaque outil trouvé ; ou un seul : claude, vscode, cursor
+contextindex-agent tools remove all              # supprime de nouveau l'entrée
+```
+
+| Outil | Fichier |
+|---|---|
+| Claude Code | `~/.claude.json` (si `CLAUDE_CONFIG_DIR` est définie : `.claude.json` dans ce dossier) |
+| VS Code (profil par défaut) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Seule l'entrée nommée `contextindex` est ajoutée, modifiée ou supprimée ; les autres serveurs et réglages restent, et le fichier
+précédent est conservé à côté sous le nom `<file>.contextindex-backup-<time>`. Un fichier qui n'est pas du JSON pur (commentaires
+compris) n'est pas modifié ; ajoutez alors le serveur à la main ([Connecter un agent de programmation](../mcp/connect-a-client)). Un serveur nommé
+`contextindex` qui pointe ailleurs est laissé tel quel, sauf si vous ajoutez `--replace`.
+
+Les outils ne reçoivent pas le jeton d'appareil de l'agent, qui sert uniquement à synchroniser. Ils se connectent eux-mêmes. Sans
+`--auth`, l'agent interroge le serveur : OAuth lorsque les applications peuvent s'enregistrer elles-mêmes (ou avec `--client-id`),
+sinon une clé d'API.
+
+- **OAuth** (`--auth oauth`) : l'entrée ne contient que l'adresse. L'outil ouvre le navigateur à sa première connexion (dans Claude
+  Code : `/mcp`) et vous autorisez l'accès en lecture. Le serveur doit laisser les applications s'enregistrer elles-mêmes
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), ou un administrateur enregistre un client et vous indiquez son identifiant avec `--client-id`.
+- **Clé d'API** (`--auth api-key`) : aucune clé n'est écrite dans le fichier. Créez une clé avec l'accès <span class="ci-ui" data-key="ApiKeyAccessRead">Lecture seule</span> sous
+  <span class="ci-ui" data-key="NavDevelopers">Développeurs</span> → <span class="ci-ui" data-key="NavApiAccess">Accès API</span>. VS Code la demande une fois et la garde dans son stockage de secrets. Claude Code et
+  Cursor la lisent dans la variable d'environnement `CONTEXTINDEX_API_KEY` de votre utilisateur : définissez-la et redémarrez l'outil.
+
+Les administrateurs qui enregistrent un seul client pour les trois outils sous [<span class="ci-ui" data-key="OAuthClients">Clients OAuth</span>](../administration/oauth-clients)
+saisissent ces URI de redirection : `http://localhost/callback`, `http://127.0.0.1/`, `https://vscode.dev/redirect`
+et `http://localhost:8787/callback`.
+
+`logout` ne touche pas à ces fichiers ; utilisez `tools remove`.
 
 ## Retirer un dossier ou l'ordinateur {#remove}
 

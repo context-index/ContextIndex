@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Security.Cryptography;
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Persistence;
@@ -436,7 +437,7 @@ public sealed class PluginPackageInstaller(
         }
         catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException)
         {
-            logger.LogError(ex, "Could not audit the rejected plugin package {Package}", name);
+            logger.LogError(ex, "Could not audit the rejected plugin package {Package}", LogText.OneLine(name));
         }
     }
 

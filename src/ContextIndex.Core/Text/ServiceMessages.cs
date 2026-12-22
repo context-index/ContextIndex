@@ -388,6 +388,11 @@ public static class ServiceMessages
     public const string DbSqliteReady = "SQLite {0} with FTS5.";
     public const string DbSqliteNoFts5 = "SQLite {0} lacks FTS5 (full-text search), which ContextIndex requires.";
     public const string DbSqliteCannotOpen = "The SQLite database cannot be opened: {0}";
+    public const string DbSqliteFileRefused = "The SQLite database must be a file directly in the data directory, with a name of letters, digits, '.', '_' or '-' that ends in .db, .sqlite or .sqlite3, for example contextindex.db. Other folders, network paths, links and in-memory databases are not allowed; a database elsewhere can be set in the configuration (ContextIndex__Database__ConnectionString).";
+    public const string DbSqliteSettingRefused = "This SQLite connection string setting is not allowed here. Only Data Source, Mode (ReadWriteCreate or ReadWrite), Cache (Default or Private), Foreign Keys and Pooling can be set.";
+    public const string DbPgSettingRefused = "This PostgreSQL connection string setting is not allowed here. Only Host, Port, Database, Username, Password, SSL Mode, Trust Server Certificate, Root Certificate (a file in the certificates folder of the data directory), Timeout, Command Timeout and Maximum Pool Size can be set, each once; other settings can be set in the configuration (ContextIndex__Database__ConnectionString).";
+    public const string DbPgHostRefused = "Host must be one host name or IP address, for example postgres, localhost or db.example.org. Lists of hosts, a port in Host and Unix socket paths are not allowed; set the port with Port.";
+    public const string DbPgPoolSizeRange = "Maximum Pool Size must be between 1 and 1000.";
 
     // ------------------------------------------------------------------ updates
     public const string UpdateChannelInvalid = "The update channel must be stable or prerelease.";
@@ -451,6 +456,17 @@ public static class ServiceMessages
     public const string ChatQuestionLength = "The question must contain 1-4000 characters.";
     public const string ChatConversationNotFound = "The conversation was not found.";
     public const string ChatTitleLength = "The title must contain 1-200 characters.";
+    public const string ChatAttachmentTooLarge = "The file is empty or larger than {0}.";
+    public const string ChatAttachmentType = "This type of file cannot be attached.";
+    public const string ChatAttachmentPluginNeeded = "Attachments of this kind need the Chat attachments plugin.";
+    public const string ChatAttachmentRejected = "The file was not accepted: {0}";
+    public const string ChatAttachmentFailed = "The plugin could not take the file. Try again, or ask your administrator.";
+    public const string ChatAttachmentCount = "At most {0} attachments can be sent with one question.";
+    public const string ChatAttachmentQuota = "Your attachments would use more than the {0} you can store. Delete conversations you no longer need.";
+    public const string ChatAttachmentNotFound = "The attachment was not found.";
+    public const string ChatAttachmentImagesUnsupported = "The model '{0}' cannot read images. Choose a model that reads images, or remove the images.";
+    public const string ChatAttachmentImageUnreadable = "The local model could not read an image. Use a PNG or JPEG image.";
+    public const string ChatAttachmentNotUsed = "An attached image or file was not used in this answer.";
     public const string ChatScopeInvalid = "The scope must be project, projects or all.";
     public const string ChatScopeProjectRequired = "Choose exactly one project for this scope.";
     public const string ChatScopeProjectsRequired = "Choose at least one project for this scope.";
@@ -510,6 +526,7 @@ public static class ServiceMessages
     public const string ChatWebConsentRequired = "Enabling web search requires confirming that the questions of users who switch it on are sent to the search provider.";
     public const string ChatWebSearchDisabled = "Web search is not enabled by an administrator.";
     public const string ChatWebSearchSkipped = "Web search is on for this conversation but an administrator disabled it; the answer does not use the web.";
+    public const string ChatDocumentationNotCovered = "The ContextIndex documentation has no page about this question.";
     public const string ChatWebSearchFailed = "The web search failed: {0}";
     public const string ChatNoWebResults = "The web search returned no usable results.";
     public const string ChatWebSearchJsonDisabled = "The SearXNG instance refused the JSON format (HTTP 403). Most public instances block it: run a local instance with search.formats: [html, json] (see the web search setup in the chat settings).";

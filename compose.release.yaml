@@ -22,7 +22,8 @@ services:
       - contextindex-data:/data
       # Models in their own volume: kept when the data volume is reset, shared across upgrades.
       - contextindex-models:/data/models
-      # Mount documentation and source folders READ-ONLY and register the container paths (/sources/...) in the UI:
+      # Mount documentation and source folders READ-ONLY and register the container paths (/sources/...) in the UI (the start file
+      # start-contextindex does this for you: it asks for the folders and writes compose.host-folders.yaml):
       # - /path/on/host/docs:/sources/docs:ro
     environment:
       ContextIndex__DeploymentMode: Local

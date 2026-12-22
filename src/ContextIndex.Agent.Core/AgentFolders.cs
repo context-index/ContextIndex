@@ -182,3 +182,109 @@ public static class GitRemote
         return null;
     }
 }
+
+/// <summary>
+/// The commits a working copy is based on, for the git-aware sync: the commit of HEAD, of the upstream of its branch and of
+/// <c>origin/HEAD</c>, read from the <c>.git</c> directory without Git (loose and packed refs, linked worktrees). The server takes the
+/// unchanged files from its copy of the company repository instead of asking for them. Empty when the folder is no repository root.
+/// </summary>
+public static class GitBase
+{
+    private const int MaxSymbolicDepth = 5;
+
+    public static IReadOnlyList<string> Read(string directory)
+    {
+        try
+        {
+            if (Locate(directory) is not { } located) return [];
+            var (gitDir, commonDir) = located;
+            var commits = new List<string>();
+            void Add(string? id)
+            {
+                if (ClientAgentProtocol.IsCommitId(id) && !commits.Contains(id!) && commits.Count < ClientAgentProtocol.MaxGitBases) commits.Add(id!);
+            }
+            var head = ReadText(Path.Combine(gitDir, "HEAD"));
+            string? branch = null;
+            if (head?.StartsWith("ref:", StringComparison.Ordinal) == true)
+            {
+                var name = head[4..].Trim();
+                if (name.StartsWith("refs/heads/", StringComparison.Ordinal)) branch = name["refs/heads/".Length..];
+                Add(Resolve(gitDir, commonDir, name));
+            }
+            else Add(head);
+            if (branch is not null && Upstream(Path.Combine(commonDir, "config"), branch) is { } upstream) Add(Resolve(gitDir, commonDir, upstream));
+            Add(Resolve(gitDir, commonDir, "refs/remotes/origin/HEAD"));
+            return commits;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>The repository's own directory (a worktree's) and its common directory (refs, packed refs, config).</summary>
+    private static (string GitDir, string CommonDir)? Locate(string directory)
+    {
+        var git = Path.Combine(directory, ".git");
+        if (Directory.Exists(git)) return (git, git);
+        if (!File.Exists(git) || ReadText(git) is not { } pointer || !pointer.StartsWith("gitdir:", StringComparison.Ordinal)) return null;
+        var gitDir = Path.GetFullPath(Path.Combine(directory, pointer["gitdir:".Length..].Trim()));
+        var common = ReadText(Path.Combine(gitDir, "commondir"));
+        return (gitDir, common is null ? gitDir : Path.GetFullPath(Path.Combine(gitDir, common)));
+    }
+
+    /// <summary>The commit a ref names: a loose ref (the worktree's, then the common one), a symbolic ref, or a line of <c>packed-refs</c>.</summary>
+    private static string? Resolve(string gitDir, string commonDir, string name)
+    {
+        for (var depth = 0; depth < MaxSymbolicDepth; depth++)
+        {
+            if (!name.StartsWith("refs/", StringComparison.Ordinal) || name.Contains("..", StringComparison.Ordinal) || name.Any(char.IsControl)) return null;
+            var value = ReadText(Path.Combine(gitDir, name)) ?? ReadText(Path.Combine(commonDir, name));
+            if (value is null) return Packed(commonDir, name);
+            if (!value.StartsWith("ref:", StringComparison.Ordinal)) return value;
+            name = value[4..].Trim();
+        }
+        return null;
+    }
+
+    private static string? Packed(string commonDir, string name)
+    {
+        var path = Path.Combine(commonDir, "packed-refs");
+        if (!File.Exists(path)) return null;
+        foreach (var line in File.ReadLines(path))
+        {
+            if (line.Length == 0 || line[0] is '#' or '^') continue;
+            var space = line.IndexOf(' ');
+            if (space > 0 && line[(space + 1)..] == name) return line[..space];
+        }
+        return null;
+    }
+
+    /// <summary>The remote-tracking ref of <paramref name="branch"/>'s upstream (<c>branch.&lt;name&gt;.remote</c> and <c>.merge</c>).</summary>
+    internal static string? Upstream(string configPath, string branch)
+    {
+        if (!File.Exists(configPath)) return null;
+        string? remote = null, merge = null;
+        var inBranch = false;
+        foreach (var raw in File.ReadLines(configPath))
+        {
+            var line = raw.Trim();
+            if (line.StartsWith('['))
+            {
+                inBranch = line == $"[branch \"{branch}\"]";
+                continue;
+            }
+            if (!inBranch) continue;
+            var eq = line.IndexOf('=');
+            if (eq < 0) continue;
+            var key = line[..eq].Trim();
+            var value = line[(eq + 1)..].Trim();
+            if (key.Equals("remote", StringComparison.OrdinalIgnoreCase)) remote = value;
+            else if (key.Equals("merge", StringComparison.OrdinalIgnoreCase)) merge = value;
+        }
+        if (remote is null || merge is null || !merge.StartsWith("refs/heads/", StringComparison.Ordinal)) return null;
+        return remote == "." ? merge : $"refs/remotes/{remote}/{merge["refs/heads/".Length..]}";
+    }
+
+    private static string? ReadText(string path) => File.Exists(path) ? File.ReadAllText(path).Trim() : null;
+}

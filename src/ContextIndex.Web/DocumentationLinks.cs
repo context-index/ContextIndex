@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Globalization;
+using ContextIndex.Infrastructure.Configuration;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace ContextIndex.Web;
@@ -23,7 +24,9 @@ public sealed record DocumentationPage(string Route, string Page)
 /// The links of the Help icon (top bar) and the Documentation entry (user menu) into the documentation site (<c>docs-site/</c>, Docusaurus,
 /// <c>ContextIndex:Documentation:BaseUrl</c>). The one place that maps the screens to their docs pages: DocumentationLinksTests checks
 /// that every page exists in <c>docs-site/docs</c> and that every entry of the side navigation has one. The site is in the nine UI
-/// languages: English at <c>&lt;base&gt;docs/…</c>, the others at <c>&lt;base&gt;&lt;code&gt;/docs/…</c>.
+/// languages: English at <c>&lt;base&gt;docs/…</c>, the others at <c>&lt;base&gt;&lt;code&gt;/docs/…</c>. The site keeps one version of the
+/// documentation per minor release: a link carries the version it was asked for (<c>&lt;base&gt;docs/0.9/…</c>, <c>docs/next/…</c> for
+/// main; <see cref="DocumentationOptions.ResolveVersion"/> gives the running build's), without one it opens the latest release.
 /// </summary>
 public static class DocumentationLinks
 {
@@ -114,9 +117,10 @@ public static class DocumentationLinks
     /// <summary>
     /// The address of the docs page of <paramref name="relativePath"/> in the language of <paramref name="uiCulture"/>, or of the site's
     /// start page for a screen without a page. Null when <paramref name="baseUrl"/> is empty or not an absolute http(s) URL (no link).
+    /// <paramref name="version"/> is the folder of a documentation version (<c>0.9</c>, <c>next</c>); null opens the latest release.
     /// </summary>
-    public static string? For(string? baseUrl, string relativePath, CultureInfo uiCulture) =>
-        Link(baseUrl, Find(relativePath)?.Page, uiCulture);
+    public static string? For(string? baseUrl, string relativePath, CultureInfo uiCulture, string? version = null) =>
+        Link(baseUrl, Find(relativePath)?.Page, uiCulture, version);
 
     /// <summary>The docs page "Installing the CLI" (the command on the PATH): linked from the CLI hints of Integrations &amp; MCP.</summary>
     public const string CliInstallPage = "cli/install";
@@ -131,12 +135,12 @@ public static class DocumentationLinks
     /// The address of the docs page <paramref name="page"/> (below <c>docs/</c>, without extension) in the language of
     /// <paramref name="uiCulture"/>; null without a valid base URL (no link).
     /// </summary>
-    public static string? ForPage(string? baseUrl, string page, CultureInfo uiCulture) => Link(baseUrl, page, uiCulture);
+    public static string? ForPage(string? baseUrl, string page, CultureInfo uiCulture, string? version = null) => Link(baseUrl, page, uiCulture, version);
 
     /// <summary>The start page of the site in the language of <paramref name="uiCulture"/>; null without a valid base URL.</summary>
-    public static string? StartPage(string? baseUrl, CultureInfo uiCulture) => Link(baseUrl, null, uiCulture);
+    public static string? StartPage(string? baseUrl, CultureInfo uiCulture) => Link(baseUrl, null, uiCulture, null);
 
-    private static string? Link(string? baseUrl, string? page, CultureInfo uiCulture)
+    private static string? Link(string? baseUrl, string? page, CultureInfo uiCulture, string? version)
     {
         if (string.IsNullOrWhiteSpace(baseUrl)
             || !Uri.TryCreate(baseUrl.Trim(), UriKind.Absolute, out var site)
@@ -145,6 +149,8 @@ public static class DocumentationLinks
         var root = site.GetLeftPart(UriPartial.Path).TrimEnd('/') + "/";
         var language = UiLanguages.For(uiCulture);
         var locale = language.Code == UiLanguages.DefaultCode ? "" : language.Code + "/";
-        return page is null ? root + locale : $"{root}{locale}docs/{page}";
+        // The start page of the site is the same for every version; a page lives in the folder of its version.
+        var folder = DocumentationOptions.IsVersionFolder(version) ? version + "/" : "";
+        return page is null ? root + locale : $"{root}{locale}docs/{folder}{page}";
     }
 }

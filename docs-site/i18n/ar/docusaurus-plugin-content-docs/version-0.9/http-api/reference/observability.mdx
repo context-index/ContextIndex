@@ -1,0 +1,450 @@
+---
+title: قابلية المراقبة
+description: نقاط نهاية قابلية المراقبة في واجهة HTTP API الخاصة بـ ContextIndex، مع متطلبات الوصول والمعلمات ومتون الطلبات والاستجابات ورموز الحالة وأمثلة curl.
+toc_max_heading_level: 2
+---
+
+تصدير OpenTelemetry (نقطة النهاية، والبروتوكول، والترويسات، والفاصل الزمني، ومجموعات المقاييس، والتتبّعات، والسجلات) وإعدادات مخزن السجلات المحلي واختبار الاتصال. تتطلب جلسة مسؤول. قيم الترويسات متاحة للكتابة فقط: يمكن للطلبات تعيينها، وتعرض الاستجابات أسماءها فقط.
+يُسجَّل كل تغيير واختبار في [سجل التدقيق](../../administration/security-and-audit). في واجهة الويب:
+[قابلية المراقبة](../../administration/observability). كيفية قراءة هذه الصفحة: [مرجع API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| نقطة النهاية | الملخص | الوصول |
+|---|---|---|
+| [`GET /api/v1/admin/observability`](#get-admin-observability) | إعدادات تصدير بيانات القياس عن بُعد ومخزن السجلات مع حالتها (لا تُرجَع قيم الترويسات أبدًا). | مسؤول |
+| [`PUT /api/v1/admin/observability`](#put-admin-observability) | حفظ الإعدادات؛ تُطبَّق فورًا (يُسجَّل في سجل التدقيق، مع إخفاء قيم الترويسات). headers: القيمة null تُبقي، و"" تُزيل، وأزواج name=value تستبدل. | مسؤول |
+| [`POST /api/v1/admin/observability/test`](#post-admin-observability-test) | إرسال إشارة اختبار لكل إشارة محددة إلى نقطة النهاية في الإعدادات المعطاة والإبلاغ عن النجاح أو الخطأ (يُسجَّل في سجل التدقيق). | مسؤول |
+| [`GET /api/v1/admin/observability/exported-signals`](#get-admin-observability-exported-signals) | ما يرسله تصدير القياس عن بُعد: حالة المقاييس والتتبّعات والسجلات وسجل الأمان، وكل مقياس مسجّل بحسب المجموعة (الاسم، والمقياس، والنوع، والوحدة، وأنه يُصدَّر أم لا)، وما لا يُصدَّر أبدًا. | مسؤول |
+
+## `GET /api/v1/admin/observability` {#get-admin-observability}
+
+إعدادات تصدير بيانات القياس عن بُعد ومخزن السجلات مع حالتها (لا تُرجَع قيم الترويسات أبدًا).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `PUT /api/v1/admin/observability` {#put-admin-observability}
+
+حفظ الإعدادات؛ تُطبَّق فورًا (يُسجَّل في سجل التدقيق، مع إخفاء قيم الترويسات). headers: القيمة null تُبقي، و"" تُزيل، وأزواج name=value تستبدل.
+
+كما في التأكيدات الثانية في الصفحة: يحتاج فاصل التصدير الأقل من 5 ثوانٍ إلى confirmShortInterval=true، ويحتاج تشغيل الحذف التلقائي لملفات السجل (بمدة احتفاظ أو بحذف الأقدم عند بلوغ حد للحجم) إلى confirmAutoDelete=true؛ ومن دونهما: 400.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `confirmShortInterval` | الاستعلام | قيمة منطقية | لا |  | تأكيد ثانٍ لفاصل تصدير أقل من 5 ثوانٍ (بيانات كثيرة واستهلاك كبير للمعالج). |
+| `confirmAutoDelete` | الاستعلام | قيمة منطقية | لا |  | تأكيد ثانٍ لتفعيل الحذف التلقائي لملفات السجل (مدة الاحتفاظ أو حذف الأقدم عند بلوغ حد الحجم). |
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ObservabilitySaveRequest`](#schema-observabilitysaverequest) |
+
+مثال (Grafana Cloud مع رمز وصول):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "https://otlp-gateway-prod-eu-west-2.grafana.net/otlp",
+    "protocol": "http/protobuf",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": true,
+    "logMinimumLevel": "Warning",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  },
+  "headers": "Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ObservabilityView`](#schema-observabilityview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"https://otlp-gateway-prod-eu-west-2.grafana.net/otlp","protocol":"http/protobuf","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":true,"logMinimumLevel":"Warning","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}},"headers":"Authorization=Basic MTIzNDU2OmdsY19leGFtcGxl"}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability"
+```
+
+## `POST /api/v1/admin/observability/test` {#post-admin-observability-test}
+
+إرسال إشارة اختبار لكل إشارة محددة إلى نقطة النهاية في الإعدادات المعطاة والإبلاغ عن النجاح أو الخطأ (يُسجَّل في سجل التدقيق).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| ترويسة CSRF | `X-Requested-With: ContextIndex` مع جلسة المتصفح ([السبب](../authentication#the-csrf-header)) |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
+
+**متن الطلب** (مطلوب)
+
+| نوع المحتوى | المخطط |
+|---|---|
+| `application/json` | [`ObservabilityViewTestRequest`](#schema-observabilityviewtestrequest) |
+
+مثال (اختبار مجمِّع محلي):
+
+```json
+{
+  "settings": {
+    "exportEnabled": true,
+    "endpoint": "http://otel-collector:4317",
+    "protocol": "grpc",
+    "headerNames": [],
+    "exportIntervalSeconds": 10,
+    "metricsEnabled": true,
+    "metrics": {},
+    "tracesEnabled": true,
+    "traceSampleRatio": 1,
+    "logsEnabled": false,
+    "logMinimumLevel": "Information",
+    "includeUserNames": false,
+    "localLogs": {
+      "enabled": true,
+      "minimumLevel": "Information",
+      "maxFileSizeMb": 32,
+      "diskFreeWarningMb": 2048,
+      "retention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      },
+      "securityRetention": {
+        "retentionDays": 0,
+        "maxTotalSizeMb": 0,
+        "sizeCapAction": "stop",
+        "autoDeletes": false
+      }
+    }
+  }
+}
+```
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`TelemetryConnectionTest`](#schema-telemetryconnectiontest) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"settings":{"exportEnabled":true,"endpoint":"http://otel-collector:4317","protocol":"grpc","headerNames":[],"exportIntervalSeconds":10,"metricsEnabled":true,"metrics":{},"tracesEnabled":true,"traceSampleRatio":1,"logsEnabled":false,"logMinimumLevel":"Information","includeUserNames":false,"localLogs":{"enabled":true,"minimumLevel":"Information","maxFileSizeMb":32,"diskFreeWarningMb":2048,"retention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false},"securityRetention":{"retentionDays":0,"maxTotalSizeMb":0,"sizeCapAction":"stop","autoDeletes":false}}}}' \
+  "http://127.0.0.1:5184/api/v1/admin/observability/test"
+```
+
+## `GET /api/v1/admin/observability/exported-signals` {#get-admin-observability-exported-signals}
+
+ما يرسله تصدير القياس عن بُعد: حالة المقاييس والتتبّعات والسجلات وسجل الأمان، وكل مقياس مسجّل بحسب المجموعة (الاسم، والمقياس، والنوع، والوحدة، وأنه يُصدَّر أم لا)، وما لا يُصدَّر أبدًا.
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [API](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`ExportedSignals`](#schema-exportedsignals) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/observability/exported-signals"
+```
+
+## المخططات {#schemas}
+
+كائنات JSON للطلبات والاستجابات في هذه الصفحة. أسماء الخصائص بصيغة `camelCase`؛ وتُحذف الخصائص التي تكون قيمتها `null` من الاستجابات.
+
+### `ExportedMetric` {#schema-exportedmetric}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `name` | سلسلة نصية | نعم |  |
+| `meter` | سلسلة نصية | نعم |  |
+| `set` | سلسلة نصية | نعم |  |
+| `type` | سلسلة نصية | نعم |  |
+| `unit` | سلسلة نصية، يقبل null | نعم |  |
+| `description` | سلسلة نصية، يقبل null | نعم |  |
+| `exported` | قيمة منطقية | نعم |  |
+
+### `ExportedMetricGroup` {#schema-exportedmetricgroup}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `name` | سلسلة نصية | نعم |  |
+| `description` | سلسلة نصية | نعم |  |
+| `selected` | قيمة منطقية | نعم |  |
+| `exported` | قيمة منطقية | نعم |  |
+| `sets` | مصفوفة من [`ExportedMetricSet`](#schema-exportedmetricset) | نعم |  |
+| `metrics` | مصفوفة من [`ExportedMetric`](#schema-exportedmetric) | نعم |  |
+
+### `ExportedMetricSet` {#schema-exportedmetricset}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `id` | سلسلة نصية | نعم |  |
+| `selected` | قيمة منطقية | نعم |  |
+| `metrics` | عدد صحيح (int32) | نعم |  |
+
+### `ExportedSignalStates` {#schema-exportedsignalstates}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `exportActive` | قيمة منطقية | نعم |  |
+| `inactiveReason` | سلسلة نصية، يقبل null | نعم |  |
+| `metrics` | قيمة منطقية | نعم |  |
+| `traces` | قيمة منطقية | نعم |  |
+| `traceSampleRatio` | عدد (double) | نعم |  |
+| `logs` | قيمة منطقية | نعم |  |
+| `logMinimumLevel` | سلسلة نصية | نعم |  |
+| `securityLog` | سلسلة نصية | نعم |  |
+| `userNamesInMetrics` | قيمة منطقية | نعم |  |
+
+### `ExportedSignals` {#schema-exportedsignals}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `signals` | [`ExportedSignalStates`](#schema-exportedsignalstates) | نعم |  |
+| `groups` | مصفوفة من [`ExportedMetricGroup`](#schema-exportedmetricgroup) | نعم |  |
+| `neverExported` | مصفوفة من السلاسل النصية | نعم |  |
+| `notes` | مصفوفة من السلاسل النصية | نعم |  |
+| `metricCount` | عدد صحيح (int32) | لا |  |
+| `exportedMetricCount` | عدد صحيح (int32) | لا |  |
+
+### `HttpValidationProblemDetails` {#schema-httpvalidationproblemdetails}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `type` | سلسلة نصية، يقبل null | لا |  |
+| `title` | سلسلة نصية، يقبل null | لا |  |
+| `status` | عدد صحيح (int32)، يقبل null | لا |  |
+| `detail` | سلسلة نصية، يقبل null | لا |  |
+| `instance` | سلسلة نصية، يقبل null | لا |  |
+| `errors` | خريطة من السلاسل النصية إلى قيم من النوع مصفوفة من السلاسل النصية | لا |  |
+
+### `LocalLogSettings` {#schema-locallogsettings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | قيمة منطقية | لا |  |
+| `directory` | سلسلة نصية، يقبل null | لا |  |
+| `minimumLevel` | سلسلة نصية | لا |  |
+| `maxFileSizeMb` | عدد صحيح (int32) | لا |  |
+| `diskFreeWarningMb` | عدد صحيح (int32) | لا |  |
+| `retention` | [`LogRetentionSettings`](#schema-logretentionsettings) | لا |  |
+| `securityRetention` | [`LogRetentionSettings`](#schema-logretentionsettings) | لا |  |
+
+### `LogRetentionSettings` {#schema-logretentionsettings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `retentionDays` | عدد صحيح (int32) | لا |  |
+| `maxTotalSizeMb` | عدد صحيح (int32) | لا |  |
+| `sizeCapAction` | سلسلة نصية | لا |  |
+| `autoDeletes` | قيمة منطقية | لا |  |
+
+### `LogStoreStatus` {#schema-logstorestatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `enabled` | قيمة منطقية | لا |  |
+| `folder` | سلسلة نصية | نعم |  |
+| `configuredFolder` | سلسلة نصية | نعم |  |
+| `fallbackActive` | قيمة منطقية | لا |  |
+| `writable` | قيمة منطقية | لا |  |
+| `error` | سلسلة نصية، يقبل null | لا |  |
+| `freeBytes` | عدد صحيح (int64)، يقبل null | لا |  |
+| `diskLow` | قيمة منطقية | لا |  |
+| `streams` | مصفوفة من [`LogStreamStatus`](#schema-logstreamstatus) | نعم |  |
+
+### `LogStreamStatus` {#schema-logstreamstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `stream` | سلسلة نصية | نعم |  |
+| `folder` | سلسلة نصية | نعم |  |
+| `activeFile` | سلسلة نصية، يقبل null | لا |  |
+| `totalBytes` | عدد صحيح (int64) | لا |  |
+| `files` | عدد صحيح (int32) | لا |  |
+| `oldestDay` | سلسلة نصية (date)، يقبل null | لا |  |
+| `capReached` | قيمة منطقية | لا |  |
+| `dropped` | عدد صحيح (int64) | لا |  |
+
+### `ObservabilitySaveRequest` {#schema-observabilitysaverequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
+| `headers` | سلسلة نصية، يقبل null | نعم |  |
+
+### `ObservabilitySettings` {#schema-observabilitysettings}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `exportEnabled` | قيمة منطقية | لا |  |
+| `endpoint` | سلسلة نصية، يقبل null | لا |  |
+| `protocol` | سلسلة نصية، يقبل null | لا |  |
+| `headerNames` | مصفوفة من السلاسل النصية | لا |  |
+| `exportIntervalSeconds` | عدد صحيح (int32) | لا |  |
+| `metricsEnabled` | قيمة منطقية | لا |  |
+| `metrics` | خريطة من السلاسل النصية إلى قيم من النوع قيمة منطقية | لا |  |
+| `tracesEnabled` | قيمة منطقية | لا |  |
+| `traceSampleRatio` | عدد (double) | لا |  |
+| `logsEnabled` | قيمة منطقية | لا |  |
+| `logMinimumLevel` | سلسلة نصية | لا |  |
+| `includeUserNames` | قيمة منطقية | لا |  |
+| `localLogs` | [`LocalLogSettings`](#schema-locallogsettings) | لا |  |
+
+### `ObservabilityView` {#schema-observabilityview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
+| `export` | [`TelemetryExportStatus`](#schema-telemetryexportstatus) | نعم |  |
+| `logs` | [`LogStoreStatus`](#schema-logstorestatus) | نعم |  |
+| `savedInDashboard` | قيمة منطقية | نعم |  |
+| `environmentEndpoint` | سلسلة نصية، يقبل null | نعم |  |
+| `defaultLogFolder` | سلسلة نصية | نعم |  |
+
+### `ObservabilityViewTestRequest` {#schema-observabilityviewtestrequest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `settings` | [`ObservabilitySettings`](#schema-observabilitysettings) | نعم |  |
+| `headers` | سلسلة نصية، يقبل null | نعم |  |
+
+### `TelemetryConnectionTest` {#schema-telemetryconnectiontest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `success` | قيمة منطقية | نعم |  |
+| `endpoint` | سلسلة نصية | نعم |  |
+| `protocol` | سلسلة نصية | نعم |  |
+| `signals` | مصفوفة من [`TelemetrySignalTest`](#schema-telemetrysignaltest) | نعم |  |
+| `milliseconds` | عدد (double) | نعم |  |
+
+### `TelemetryExportStatus` {#schema-telemetryexportstatus}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `active` | قيمة منطقية | لا |  |
+| `inactiveReason` | سلسلة نصية، يقبل null | لا |  |
+| `endpoint` | سلسلة نصية، يقبل null | لا |  |
+| `protocol` | سلسلة نصية، يقبل null | لا |  |
+| `source` | سلسلة نصية، يقبل null | لا |  |
+| `headerCount` | عدد صحيح (int32) | لا |  |
+| `metrics` | قيمة منطقية | لا |  |
+| `traces` | قيمة منطقية | لا |  |
+| `logs` | قيمة منطقية | لا |  |
+| `exportIntervalSeconds` | عدد صحيح (int32) | لا |  |
+| `activeSince` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastSuccessAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastErrorAt` | سلسلة نصية (date-time)، يقبل null | لا |  |
+| `lastError` | سلسلة نصية، يقبل null | لا |  |
+| `savedInDashboard` | قيمة منطقية | لا |  |
+
+### `TelemetrySignalTest` {#schema-telemetrysignaltest}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `signal` | سلسلة نصية | نعم |  |
+| `success` | قيمة منطقية | نعم |  |
+| `error` | سلسلة نصية، يقبل null | نعم |  |
+
+{/* END GENERATED API REFERENCE */}

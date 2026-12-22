@@ -41,6 +41,7 @@ public sealed class IndexingPageLoadingTests : IAsyncDisposable
     private readonly BunitContext context = TestHost.Create();
     private readonly string directory = Path.Combine(Path.GetTempPath(), "ci-indexing-page-" + Guid.NewGuid().ToString("N"));
     private readonly BlockingStatistics statistics = new();
+    private AccessScope caller = AccessScope.LocalAdministrator("ui");
 
     public IndexingPageLoadingTests()
     {
@@ -66,7 +67,7 @@ public sealed class IndexingPageLoadingTests : IAsyncDisposable
         context.Services.AddScoped<IProjectsDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         context.Services.AddScoped<IIndexingDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         context.Services.AddScoped<IMonitoringDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
-        context.Services.AddScoped(_ => new UiSession(new Anonymous(), new Resolver()));
+        context.Services.AddScoped(_ => new UiSession(new Anonymous(), new Resolver(() => caller)));
         context.Services.AddSingleton(new InteractiveOperationLimiter(new RateLimiting.Settings(10, TimeSpan.FromMinutes(1), 60, 10, 10, 4)));
         context.Services.AddSingleton<IIndexProgressTracker, IndexProgressTracker>();
         context.Services.AddSingleton(Stub<IIndexingCoordinator>.Create(statistics));
@@ -182,14 +183,30 @@ public sealed class IndexingPageLoadingTests : IAsyncDisposable
         await Task.CompletedTask;
     }
 
+    /// <summary>A running run of a project the caller may not read is not on the page: no card, not in the totals (it was, for every user).</summary>
+    [Fact]
+    public void Running_runs_of_projects_the_caller_may_not_read_are_not_shown()
+    {
+        caller = new AccessScope { IsAuthenticated = true, DisplayName = "reader", ReadableProjects = new HashSet<string> { "alpha" } };
+        statistics.Release();
+        var cut = context.Render<IndexingPage>();
+        cut.WaitForAssertion(() => One(cut, "[data-testid=run-history-total]"));
+        var tracker = context.Services.GetRequiredService<IIndexProgressTracker>();
+        foreach (var project in new[] { "secret-project", "alpha" })
+            tracker.Report(new IndexProgress { ProjectId = project, RunId = Guid.NewGuid(), Phase = "read", FilesTotal = 10, FilesProcessed = 1, StartedAt = DateTimeOffset.UtcNow });
+
+        cut.WaitForAssertion(() => One(cut, "[data-testid=indexing-now] [data-testid=index-progress]"));
+        Assert.DoesNotContain("secret-project", cut.Markup, StringComparison.Ordinal);
+    }
+
     private sealed class Anonymous : AuthenticationStateProvider
     {
         public override Task<AuthenticationState> GetAuthenticationStateAsync() => Task.FromResult(new AuthenticationState(new ClaimsPrincipal()));
     }
 
-    private sealed class Resolver : IAccessScopeResolver
+    private sealed class Resolver(Func<AccessScope> caller) : IAccessScopeResolver
     {
-        public Task<AccessScope> ResolveAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) => Task.FromResult(AccessScope.LocalAdministrator("ui"));
+        public Task<AccessScope> ResolveAsync(ClaimsPrincipal principal, CancellationToken cancellationToken) => Task.FromResult(caller());
     }
 
     /// <summary>The project statistics, blocking synchronously (like a running SQLite statement) until the test releases them.</summary>

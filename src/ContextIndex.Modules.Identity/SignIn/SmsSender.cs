@@ -23,6 +23,8 @@ public sealed class SmsSender(SignInPolicyStore policies, IHttpClientFactory htt
 {
     public const string HttpClientName = "ContextIndex.Sms";
     public const string TwilioBaseUrl = "https://api.twilio.com";
+    private const string JsonContentType = "application/json";
+    private const string FormContentType = "application/x-www-form-urlencoded";
 
     public async Task<bool> AvailableAsync(CancellationToken cancellationToken = default)
     {
@@ -37,11 +39,12 @@ public sealed class SmsSender(SignInPolicyStore policies, IHttpClientFactory htt
     /// <summary>Sends with <paramref name="sms"/> (the saved settings, or the ones being tested).</summary>
     internal async Task<SignInSendResult> SendWithAsync(SmsProviderSettings sms, string phoneNumber, string message, CancellationToken cancellationToken)
     {
-        if (!PhoneNumbers.IsE164(phoneNumber)) return SignInSendResult.Failed("the phone number is not in international format");
+        // The request carries the number rebuilt from '+' and digits, not the text it was given.
+        if (PhoneNumbers.Canonical(phoneNumber) is not { } number) return SignInSendResult.Failed("the phone number is not in international format");
         using var request = sms.Provider switch
         {
-            SmsProviders.Twilio => await TwilioRequestAsync(sms, phoneNumber, message, cancellationToken),
-            SmsProviders.Http => await HttpRequestAsync(sms, phoneNumber, message, cancellationToken),
+            SmsProviders.Twilio => await TwilioRequestAsync(sms, number, message, cancellationToken),
+            SmsProviders.Http => await HttpRequestAsync(sms, number, message, cancellationToken),
             _ => null,
         };
         if (request is null) return SignInSendResult.Failed("no SMS provider is set up");
@@ -87,10 +90,11 @@ public sealed class SmsSender(SignInPolicyStore policies, IHttpClientFactory htt
         var request = new HttpRequestMessage(sms.HttpMethod == "GET" ? HttpMethod.Get : HttpMethod.Post, url);
         if (request.Method == HttpMethod.Post && sms.HttpBody is { } body)
         {
-            var json = sms.HttpContentType == "application/json";
+            // Only the two documented body types are ever sent (never HTML); the placeholders are JSON-escaped or URL-encoded for that type.
+            var json = sms.HttpContentType != FormContentType;
             string Escape(string value) => json ? JsonEncodedText.Encode(value).ToString() : Uri.EscapeDataString(value);
             request.Content = new StringContent(body.Replace("{to}", Escape(to), StringComparison.Ordinal).Replace("{message}", Escape(message), StringComparison.Ordinal),
-                Encoding.UTF8, sms.HttpContentType);
+                Encoding.UTF8, json ? JsonContentType : FormContentType);
         }
         if (sms.HttpAuthHeader is { } header && await policies.GetSecretAsync(SignInSecrets.SmsHttpAuthValue, cancellationToken) is { Length: > 0 } value)
             request.Headers.TryAddWithoutValidation(header, value);

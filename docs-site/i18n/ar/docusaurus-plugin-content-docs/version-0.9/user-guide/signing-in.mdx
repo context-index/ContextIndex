@@ -1,0 +1,407 @@
+---
+title: "تسجيل الدخول وأمان الحساب"
+description: "صفحة تسجيل الدخول، وكلمات المرور المنسية، ورموز الاسترداد، والتحقق بخطوتين باستخدام مفاتيح المرور وتطبيقات المصادقة والرموز، وروابط تسجيل الدخول، وقسم الأمان في الملف التعريفي."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+هذه الصفحة مخصّصة لكل من يسجّل الدخول إلى ContextIndex باستخدام **حساب محلي** (اسم مستخدم وكلمة مرور أُنشئا في ContextIndex).
+تشرح صفحة تسجيل الدخول، وما يمكنك فعله إذا نسيت كلمة المرور، ورموز الاسترداد، والخطوة الثانية بعد كلمة المرور
+(التحقق بخطوتين)، ومفاتيح المرور وروابط تسجيل الدخول، وقسم **الأمان** في ملفك التعريفي.
+
+تسجّل حسابات موفّر الهوية الخاص بالشركة ([تسجيل الدخول الموحّد](../administration/single-sign-on)) الدخول لدى الموفّر؛ إذ تُدار كلمات مرورها
+ومفاتيح مرورها والتحقق بخطوتين لديه، ولا تنطبق عليها الصفحات أدناه. ولا تتأثر مفاتيح API ورموز OAuth لعملاء MCP
+بأي مما يرد في هذه الصفحة أيضًا؛ فهي تواصل العمل دون خطوة ثانية.
+
+يحدّد المسؤولون الطرق المسموح بها ومن يجب عليه استخدام عامل ثانٍ: [طرق تسجيل الدخول](../administration/sign-in-methods).
+طرق استعادة الوصول إلى الحساب للمستخدمين والمسؤولين: [استرداد كلمة المرور](../administration/password-recovery).
+
+## صفحة تسجيل الدخول {#the-sign-in-page}
+
+صفحة تسجيل الدخول هي `/account/login`: <span class="ci-ui" data-key="SignInIntro">سجّل الدخول إلى مساحة عمل المعرفة.</span> تُوجّهك كل صفحة إليها عندما
+لا تكون قد سجّلت الدخول.
+
+<Screenshot
+  name="sign-in/page"
+  alt="صفحة تسجيل الدخول: اسم المستخدم وكلمة المرور، وتسجيل الدخول بمفتاح مرور، وروابط الاسترداد، وخيار رابط تسجيل الدخول، وتسجيل الدخول عبر موفّر الشركة"
+  marks={[
+    {n: 1, region: 'form'},
+    {n: 2, region: 'passkey'},
+    {n: 3, region: 'recovery-links'},
+    {n: 4, region: 'sign-in-link'},
+    {n: 5, region: 'sso'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserName">اسم المستخدم</span> (وليس اسم العرض أو عنوان البريد الإلكتروني)، و<span class="ci-ui" data-key="Password">كلمة المرور</span>، و<span class="ci-ui" data-key="SignIn">تسجيل الدخول</span>.
+2. <span class="ci-ui" data-key="SignInWithPasskey">تسجيل الدخول بمفتاح مرور</span>: يظهر فقط عندما يسمح المسؤول بمفاتيح المرور **ويكون** العنوان الذي تستخدمه داعمًا لها
+   (HTTPS، أو `http://localhost` على الجهاز نفسه؛ راجع [مفاتيح المرور](#passkeys)). لا تحتاج إلى اسم مستخدم.
+3. <span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span> (فقط عندما يعمل البريد الإلكتروني، راجع [أدناه](#forgot-password)) و<span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span> (دائمًا).
+4. <span class="ci-ui" data-key="SignInLinkOffer">إرسال رابط لتسجيل الدخول بالبريد الإلكتروني</span>: يظهر فقط عندما يسمح المسؤول بـ[روابط تسجيل الدخول](#sign-in-links) ويعمل البريد الإلكتروني.
+5. زر تسجيل الدخول عبر موفّر الهوية في الشركة، عند إعداد تسجيل الدخول الموحّد.
+
+تحتوي كل صفحة من صفحات تسجيل الدخول أيضًا على مبدِّل <span class="ci-ui" data-key="Language">اللغة</span>. يُحفظ الاختيار في ملف تعريف ارتباط في هذا المتصفح لمدة سنة؛ ولدى المستخدم المسجَّل دخوله يصبح أيضًا لغة إشعاراته (ويُسجَّل في سجل التدقيق باسم `user.language-changed`). انظر [اللغة](./interface#language).
+
+أثناء إرسال نموذج، يعرض زره رسمًا متحركًا صغيرًا يشير إلى الانشغال بدلًا من أيقونته؛ وعند تفعيل *تقليل الحركة* في نظام التشغيل،
+يعرض علامة ثابتة.
+
+| الرسالة | المعنى |
+|---|---|
+| <span class="ci-msg" data-key="LoginInvalid">اسم المستخدم أو كلمة المرور غير صحيحة.</span> | كلمة المرور غير صحيحة، أو اسم المستخدم غير موجود، أو الحساب معطَّل (تظهر الإجابة نفسها في الحالات الثلاث). |
+| <span class="ci-msg" data-key="LoginLocked">قُفل الحساب مؤقتًا بعد محاولات فاشلة كثيرة.</span> | أُدخلت كلمة مرور خاطئة 5 مرات متتالية؛ انتظر 15 دقيقة أو اطلب من المسؤول إلغاء قفل الحساب. |
+| <span class="ci-msg" data-key="LoginSecondStepExpired">استغرق تسجيل الدخول وقتًا طويلًا جدًا. سجّل الدخول من جديد.</span> | لم تكتمل الخطوة الثانية خلال 10 دقائق. |
+| <span class="ci-msg" data-key="LoginSecondStepThrottled">أُدخلت رموز خاطئة كثيرة. انتظر 15 دقيقة ثم سجّل الدخول من جديد.</span> | أُدخلت 5 رموز خاطئة في الخطوة الثانية. |
+| <span class="ci-msg" data-key="PasswordChangedSignIn">تغيّرت كلمة المرور وأُنهيت جميع الجلسات. سجّل الدخول بكلمة المرور الجديدة.</span> | تظهر بعد إعادة التعيين باستخدام رمز استرداد أو رابط بريد إلكتروني. |
+
+لمزيد من الأسباب والحلول: [مشكلات تسجيل الدخول](../troubleshooting/sign-in-problems).
+
+## هل نسيت كلمة المرور؟ {#forgot-your-password}
+
+هناك أربع طرق لاستعادة الوصول. وتعتمد الطرق المتاحة على الخادم:
+
+| الطريقة | المتطلبات | المكان |
+|---|---|---|
+| **رمز استرداد** | أحد رموزك الـ10 المحفوظة. متاح دائمًا للحسابات المحلية. | <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span> ([أدناه](#reset-with-a-recovery-code)) |
+| **رابط إعادة تعيين بالبريد الإلكتروني** | أن يكون المسؤول قد أعدّ البريد الإلكتروني واختبره، وأن يكون لحسابك عنوان بريد إلكتروني. | <span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span> ([أدناه](#forgot-password)) |
+| **مسؤول** | مسؤول آخر يمكنه تسجيل الدخول. | [المستخدمون والوصول](../administration/users-and-access#reset-a-password) |
+| **الخادم** | الوصول إلى الخادم الذي يشغّل ContextIndex. | [`contextindex reset-password`](../cli/users#reset-password) |
+
+تُعيّن كل طريقة كلمة مرور جديدة، وتلغي القفل، وتسجّل خروج الحساب من كل جهاز.
+
+### إعادة التعيين باستخدام رمز استرداد {#reset-with-a-recovery-code}
+
+يفتح <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span> صفحة <span class="ci-ui" data-key="RecoverTitle">إعادة تعيين كلمة المرور برمز استرداد</span>
+(`/account/recover`): <span class="ci-ui" data-key="RecoverIntro">أدخل اسم المستخدم وأحد رموز الاسترداد وكلمة مرور جديدة. كل رمز يعمل مرة واحدة.</span>
+
+<Screenshot
+  name="sign-in/recover"
+  alt="إعادة تعيين كلمة المرور برمز استرداد: اسم المستخدم، ورمز الاسترداد، وكلمة المرور الجديدة، والتأكيد، والزر"
+  marks={[
+    {n: 1, region: 'user-name'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'submit'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserName">اسم المستخدم</span>.
+2. <span class="ci-ui" data-key="RecoveryCode">رمز الاسترداد</span>: <span class="ci-ui" data-key="RecoveryCodeHint">10 أحرف، مثل abcde-fgh23 (لا يهم حالة الأحرف ولا الشرطات).</span>
+3. <span class="ci-ui" data-key="NewPassword">كلمة المرور الجديدة</span>: <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span>
+4. <span class="ci-ui" data-key="ConfirmPassword">تأكيد كلمة المرور</span>.
+5. <span class="ci-ui" data-key="SetNewPassword">تعيين كلمة المرور الجديدة</span>. ثم تُفتح صفحة تسجيل الدخول وتعرض
+   <span class="ci-msg" data-key="PasswordChangedSignIn">تغيّرت كلمة المرور وأُنهيت جميع الجلسات. سجّل الدخول بكلمة المرور الجديدة.</span>
+
+يُستنفد الرمز بعد استخدامه. وبعد استخدام آخر رمز لديك، يعرض ContextIndex مجموعة جديدة عند تسجيل دخولك التالي.
+
+| الرسالة | السبب |
+|---|---|
+| <span class="ci-msg" data-key="RecoverInvalid">اسم المستخدم أو رمز الاسترداد غير صالح، أو سبق استخدام الرمز.</span> | اسم المستخدم غير صحيح، أو الرمز مكتوب خطأ، أو سبق استخدامه. لأسباب أمنية، لا تحدّد الإجابة أيًّا منها. |
+| <span class="ci-msg" data-key="RecoverThrottled">محاولات كثيرة جدًا لهذا الحساب. حاول مرة أخرى بعد 15 دقيقة.</span> | أُدخلت 5 رموز خاطئة لاسم المستخدم هذا خلال 15 دقيقة. |
+| <span class="ci-msg" data-key="RecoverExternalAccount">يسجّل هذا الحساب الدخول عبر موفّر هوية: أعد تعيين كلمة المرور لدى موفّر الهوية.</span> | لا تتوفر رموز استرداد لحسابات تسجيل الدخول الموحّد. |
+| <span class="ci-msg" data-key="PasswordMismatch">كلمتا المرور غير متطابقتين.</span> | التأكيد مختلف (لا يُفحص الرمز ويظل صالحًا). |
+
+<span class="ci-ui" data-key="RecoverNoCodes">لم تبقَ رموز؟ يمكن للمسؤول إعادة تعيين كلمة المرور أو تشغيل 'contextindex reset-password' على الخادم.</span>
+
+### هل نسيت كلمة المرور؟ {#forgot-password}
+
+يظهر رابط <span class="ci-ui" data-key="ForgotPassword">هل نسيت كلمة المرور؟</span> في صفحة تسجيل الدخول فقط عندما يكون المسؤول قد أعدّ البريد الإلكتروني (SMTP)،
+ونجحت آخر رسالة اختبار بالإعدادات الحالية، وكان إعداد *إعادة تعيين كلمة المرور بالبريد الإلكتروني* مفعَّلًا، وكان ContextIndex يعرف عنوانه العام
+لاستخدامه في الرابط. وإلا فلن يظهر الرابط؛ وتظل رموز الاسترداد تعمل. يمكن للمسؤولين معرفة السبب في
+[المستخدمون والوصول](../administration/users-and-access#password-reset-by-e-mail-is-not-available).
+
+<Screenshot
+  name="sign-in/forgot-password"
+  alt="إعادة تعيين كلمة المرور بالبريد الإلكتروني: حقل اسم المستخدم أو عنوان البريد الإلكتروني، وإرسال الرابط، ورابط رمز الاسترداد"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+    {n: 3, region: 'links'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">اسم المستخدم أو عنوان البريد الإلكتروني</span>.
+2. <span class="ci-ui" data-key="SendResetLink">إرسال الرابط</span>. الإجابة هي نفسها دائمًا:
+   <span class="ci-ui" data-key="ForgotPasswordSent">إذا كان هناك حساب بهذا الاسم أو العنوان، فقد أرسلنا رابطًا إلى عنوان بريده الإلكتروني.</span>
+   <span class="ci-ui" data-key="ForgotPasswordSentHint">الرابط صالح لمدة 30 دقيقة ويعمل مرة واحدة. لم يصل شيء؟ تحقّق من مجلد الرسائل غير المرغوب فيها أو استخدم رمز استرداد.</span>
+3. <span class="ci-ui" data-key="BackToSignIn">العودة إلى تسجيل الدخول</span> و<span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span>.
+
+<span class="ci-ui" data-key="ForgotPasswordLocalOnly">لا تتلقى الرابط إلا الحسابات المحلية التي لها عنوان بريد إلكتروني. أما حسابات موفّر الهوية فتعيد تعيين كلمة المرور لديه.</span>
+يُرسل بحد أقصى 3 روابط لكل حساب في الساعة؛ وتكون الرسالة بلغة إشعاراتك.
+
+يفتح الرابط صفحة <span class="ci-ui" data-key="ResetPasswordTitle">اختيار كلمة مرور جديدة</span> (`/account/reset-password`): أدخل كلمة المرور الجديدة مرتين واختر
+<span class="ci-ui" data-key="SetNewPassword">تعيين كلمة المرور الجديدة</span>. إذا سبق استخدام الرابط، أو انتهت صلاحيته، أو كان مرتبطًا بكلمة مرور أقدم، فستظهر
+<span class="ci-msg" data-key="ResetLinkInvalid">هذا الرابط غير صالح أو سبق استخدامه أو انتهت صلاحيته (الروابط صالحة لمدة 30 دقيقة).</span> مع
+<span class="ci-ui" data-key="RequestNewLink">طلب رابط جديد</span>.
+
+<Screenshot
+  name="sign-in/reset-password"
+  pending
+  alt="اختيار كلمة مرور جديدة: كلمة المرور الجديدة مرتين والزر الذي يعيّنها"
+  marks={[
+    {n: 1, region: 'password'},
+    {n: 2, region: 'confirm'},
+    {n: 3, region: 'submit'},
+  ]}
+/>
+
+1. كلمة المرور الجديدة، مع القاعدة <span class="ci-ui" data-key="PasswordRules">12 حرفًا على الأقل، منها 4 أحرف مختلفة على الأقل.</span>
+2. كلمة المرور نفسها مرة أخرى.
+3. <span class="ci-ui" data-key="SetNewPassword">تعيين كلمة المرور الجديدة</span>: تنتهي جميع جلسات الحساب، ويُرفع أي قفل عنه.
+
+## رموز الاسترداد {#recovery-codes}
+
+لكل حساب محلي **10 رموز استرداد**، كل منها بالصيغة `xxxxx-xxxxx` ويمكن استخدامه مرة واحدة. وهي الطريقة الوحيدة لإعادة تعيين
+كلمة مرور منسية دون بريد إلكتروني ودون مسؤول، كما تحل محل الخطوة الثانية عند فقدان هاتفك أو مفتاح المرور.
+
+### حفظ الرموز {#saving-the-codes}
+
+تظهر لك مجموعة جديدة (`/account/recovery-codes`) بعد:
+
+- إعداد التشغيل الأول (المسؤول الأول، <span class="ci-ui" data-key="SetupStepCodes">التشغيل الأول · الخطوة 2 من 3</span>)؛
+- أول تسجيل دخول لك، عندما يكون المسؤول قد أنشأ حسابك؛
+- إعادة إنشاء المسؤول لرموزك، أو إعادة تعيين كلمة مرورك أو طرق تسجيل دخولك، أو تشغيل `contextindex reset-password`؛
+- استخدام آخر رمز لديك؛
+- أول تسجيل دخول بعد الترقية إلى إصدار يدعم رموز الاسترداد.
+
+حتى تؤكّد، لا تتيح جلسة المتصفح هذه الوصول إلا إلى هذه الصفحة و<span class="ci-ui" data-key="SignOut">تسجيل الخروج</span>: تعيدك الصفحات الأخرى إلى هنا،
+ويُرجع HTTP API وMCP الرمز `403` للجلسة (تواصل مفاتيح API ورموز OAuth العمل).
+
+<Screenshot
+  name="sign-in/recovery-codes"
+  alt="صفحة رموز الاسترداد: الشرح، والرموز العشرة، ونسخ وتنزيل وطباعة، والتأكيد، ومتابعة"
+  marks={[
+    {n: 1, region: 'explanation'},
+    {n: 2, region: 'codes'},
+    {n: 3, region: 'actions'},
+    {n: 4, region: 'confirm'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="RecoveryCodesIntro">احفظ رموز الاسترداد العشرة هذه قبل المتابعة. لن تُعرض إلا الآن.</span> وشرح أهميتها.
+2. الرموز الـ10.
+3. <span class="ci-ui" data-key="Copy">نسخ</span>، و<span class="ci-ui" data-key="RecoveryCodesDownload">تنزيل (.txt)</span> (ملف `contextindex-recovery-codes-<user>.txt` يحتوي على
+   الحساب والتاريخ وشرح مختصر والرموز)، و<span class="ci-ui" data-key="RecoveryCodesPrint">طباعة</span>.
+4. <span class="ci-ui" data-key="RecoveryCodesSavedCheck">حفظت رموز الاسترداد</span>.
+5. <span class="ci-ui" data-key="Continue">متابعة</span>. دون تحديد مربع الاختيار: <span class="ci-msg" data-key="RecoveryCodesConfirmRequired">أكّد أنك حفظت الرموز. أُنشئت رموز جديدة، فاحفظها.</span>
+
+تعرض كل زيارة للصفحة مجموعة **جديدة**، وتتوقف المجموعة السابقة غير المحفوظة عن العمل. وإذا حفظت رموزًا في علامة تبويب أخرى خلال ذلك،
+فستعرض الصفحة <span class="ci-msg" data-key="RecoveryCodesOutdated">استُبدلت تلك الرموز (مثلًا في علامة تبويب أخرى). احفظ هذه الرموز الجديدة بدلًا منها، فالسابقة لا تعمل.</span>
+
+:::tip[أين تحتفظ بها]
+
+في مدير كلمات مرور (ويُفضّل ألا تكون بجانب كلمة المرور في السجل نفسه إن أمكنك تجنّب ذلك) أو على ورقة. يستطيع أي شخص يعرف اسم المستخدم
+ومعه رمز واحد أن يعيّن كلمة مرور جديدة لحسابك.
+
+:::
+
+## التحقق بخطوتين {#two-step-verification}
+
+عندما يكون لحسابك **عامل ثانٍ**، لا تكفي كلمة المرور الصحيحة؛ إذ تليها صفحة <span class="ci-ui" data-key="TwoFactorTitle">التحقق بخطوتين</span>
+(`/account/two-factor`). <span class="ci-ui">كلمة مرور … صحيحة. أكّد تسجيل الدخول بالعامل الثاني.</span>
+لديك 10 دقائق لإتمامها.
+
+<Screenshot
+  name="sign-in/two-factor"
+  alt="التحقق بخطوتين: استخدام مفتاح مرور، والرمز من تطبيق المصادقة، وتذكّر هذا الجهاز، والتحقق، وطرق أخرى للتأكيد"
+  marks={[
+    {n: 1, region: 'passkey'},
+    {n: 2, region: 'code'},
+    {n: 3, region: 'remember'},
+    {n: 4, region: 'verify'},
+    {n: 5, region: 'other-ways'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="TwoFactorUsePasskey">استخدام مفتاح مرور</span>، عندما يكون لديك واحد.
+2. رمز الطريقة المحدّدة: <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">الرمز من تطبيق المصادقة</span> (<span class="ci-ui" data-key="TwoFactorAuthenticatorHelp">6 أرقام؛ يعرض التطبيق رمزًا جديدًا كل 30 ثانية.</span>)،
+   أو رمز عبر البريد الإلكتروني أو SMS بعد <span class="ci-ui">إرسال رمز إلى …</span>
+   (<span class="ci-ui">6 أرقام، صالح لمدة 10 دقائق ولمرة واحدة.</span>).
+3. <span class="ci-ui" data-key="TwoFactorRemember">تذكّر هذا الجهاز لمدة … أيام</span>: يظهر فقط عندما يسمح المسؤول بذلك. يتخطّى هذا المتصفح عندئذٍ الخطوة
+   الثانية طوال هذه المدة.
+4. <span class="ci-ui" data-key="TwoFactorVerify">التحقق</span>.
+5. <span class="ci-ui" data-key="TwoFactorOtherWays">طرق أخرى للتأكيد</span>: طرقك الأخرى، ويتوفر دائمًا <span class="ci-ui" data-key="TwoFactorWayRecoveryCode">استخدام رمز استرداد</span>.
+   يلغي <span class="ci-ui" data-key="TwoFactorCancel">تسجيل الدخول بحساب آخر</span> عملية تسجيل الدخول.
+
+يُستنفد رمز الاسترداد المستخدم هنا، كما يحدث عند إعادة تعيين كلمة المرور. تظل الطريقة التي تعطّلت قناة إرسالها (مثل توقف خادم البريد)
+معروضة، ويظهر ما يوضّح ذلك: <span class="ci-msg" data-key="TwoFactorSendFailed">تعذّر إرسال الرمز. اختر طريقة أخرى أو استخدم رمز استرداد.</span>
+
+| الرسالة | السبب |
+|---|---|
+| <span class="ci-msg" data-key="Svc_SignInCodeInvalid">الرمز غير صالح. تحقّق منه وحاول مرة أخرى.</span> | الرمز خاطئ، أو سبق استخدامه، أو انتهت صلاحيته. تحقّق من وقت هاتفك عند استخدام رموز تطبيق المصادقة. |
+| <span class="ci-msg">أُرسل رمز للتو. انتظر قبل طلب رمز آخر (المدة بالثواني: …).</span> | رمز واحد كل 30 ثانية. |
+| <span class="ci-msg">أُرسلت رموز كثيرة. حاول مرة أخرى بعد … دقيقة أو اختر طريقة أخرى.</span> | بحد أقصى 5 رموز لكل طريقة خلال 15 دقيقة. |
+| <span class="ci-msg" data-key="TwoFactorUnavailable">لا يمكن استخدام هذه الطريقة الآن. اختر طريقة أخرى أو استخدم رمز استرداد.</span> | منع المسؤول هذه الطريقة، أو لم تُعَدّ قناة إرسالها. |
+| <span class="ci-msg" data-key="PasskeyFailed">تعذّر التحقق من مفتاح المرور. حاول مرة أخرى أو اختر طريقة أخرى.</span> | ينتمي مفتاح المرور إلى حساب أو خادم آخر، أو فشل التحقق. |
+
+بعد إدخال 5 رموز خاطئة خلال 15 دقيقة، تبدأ عملية تسجيل الدخول من جديد في صفحة تسجيل الدخول.
+
+### عندما يكون العامل الثاني مطلوبًا {#when-a-second-factor-is-required}
+
+يمكن للمسؤول اشتراط عامل ثانٍ للمسؤولين أو للجميع. عندئذٍ، تظهر للحساب الذي لا يملك عاملًا ثانيًا صفحة
+<span class="ci-ui" data-key="TwoFactorSetupTitle">إعداد التحقق بخطوتين</span> (`/account/two-factor/setup`) بعد كلمة المرور:
+<span class="ci-ui" data-key="TwoFactorSetupIntro">يشترط المسؤول عاملًا ثانيًا لحسابك، فاضبط عاملًا ثانيًا لتتمكن من المتابعة.</span> وحتى تفعل ذلك، لا تتيح هذه الجلسة
+الوصول إلا إلى هذه الصفحة و<span class="ci-ui" data-key="SignOut">تسجيل الخروج</span>.
+
+<Screenshot
+  name="sign-in/two-factor-setup"
+  alt="إعداد التحقق بخطوتين: قسم مفتاح المرور، وتطبيق المصادقة مع رمز QR الخاص به، والرمز عبر البريد الإلكتروني"
+  marks={[
+    {n: 1, region: 'passkey'},
+    {n: 2, region: 'authenticator'},
+    {n: 3, region: 'qr'},
+    {n: 4, region: 'code'},
+    {n: 5, region: 'email'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInKindPasskey">مفتاح مرور</span>: اسم (اختياري) و<span class="ci-ui" data-key="PasskeyAdd">إضافة مفتاح مرور</span>.
+2. <span class="ci-ui" data-key="SignInKindAuthenticator">تطبيق المصادقة</span>: ثبّت تطبيقًا (مثل Microsoft Authenticator أو Google Authenticator أو Aegis أو
+   مدير كلمات مرور).
+3. رمز QR، و<span class="ci-ui" data-key="AuthenticatorManualKey">مفتاح للإدخال اليدوي</span> (<span class="ci-ui" data-key="AuthenticatorManualDetails">قائم على الوقت، 6 أرقام، كل 30 ثانية (SHA-1).</span>).
+4. <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">الرمز من تطبيق المصادقة</span> و<span class="ci-ui" data-key="AuthenticatorConfirm">تأكيد وإضافة</span>: لا يُضاف التطبيق بوصفه طريقة
+   إلا بعد إدخال أول رمز صحيح منه.
+5. <span class="ci-ui" data-key="SignInKindEmail">رمز عبر البريد الإلكتروني</span>: <span class="ci-ui" data-key="EmailCodeSend">إرسال رمز تأكيد</span>، ثم أدخل الرمز. يظهر هذا الخيار فقط عندما
+   يعمل البريد الإلكتروني ويكون لحسابك عنوان بريد إلكتروني.
+
+خلال فترة قصيرة بعد تسجيل الدخول، لا تحتاج إلى تأكيد إضافي؛ وبعد ذلك تطلب النماذج <span class="ci-ui" data-key="CurrentPassword">كلمة المرور الحالية</span>.
+يحتاج المسؤولون إلى عامل غير SMS. وبعد الإضافة: <span class="ci-ui" data-key="TwoFactorSetupAdded">أُضيف العامل الثاني. سيُطلب من الآن فصاعدًا بعد كلمة المرور.</span>
+
+## مفاتيح المرور {#passkeys}
+
+<span class="ci-ui" data-key="PasskeyExplanation">يسجّل مفتاح المرور دخولك باستخدام قفل شاشة جهازك (بصمة الإصبع أو الوجه أو PIN) أو مفتاح أمان. لا يمكن سرقته بالتصيّد ولا يحتاج إلى كلمة مرور.</span> يتيح مفتاح المرور تسجيل الدخول بالكامل: عند استخدامه لا يُطلب أي عامل آخر. ويمكنك أيضًا استخدامه بوصفه خطوة ثانية بعد كلمة المرور.
+
+تتيح المتصفحات مفاتيح المرور فقط في **سياق آمن باستخدام اسم مضيف**:
+
+| تفتح ContextIndex على | مفاتيح المرور |
+|---|---|
+| `https://contextindex.example.com` | تعمل |
+| `http://localhost:5184` على الجهاز نفسه | تعمل |
+| `http://127.0.0.1:5184` (العنوان المحلي الافتراضي) | لا تعمل مع عنوان IP: <span class="ci-msg">لا تعمل مفاتيح المرور مع عنوان IP. افتح ContextIndex على http://localhost:5184 لاستخدامها.</span> |
+| `http://…` مع اسم مضيف آخر | <span class="ci-msg" data-key="PasskeyNeedsHttps">تحتاج مفاتيح المرور إلى HTTPS (أو http://localhost على هذا الجهاز). اطلب من المسؤول إعداد HTTPS.</span> |
+| اسم غير الاسم الذي ترتبط به مفاتيح المرور | <span class="ci-msg">مفاتيح المرور في هذا الخادم مرتبطة بـ …. افتح ContextIndex على هذا العنوان لاستخدامها.</span> |
+
+عندما يتعذر عمل مفاتيح المرور، لا يظهر زر مفتاح المرور في صفحة تسجيل الدخول، وتوضّح الصفحات الأخرى ما يمكنك استخدامه بدلًا منها.
+
+## روابط تسجيل الدخول {#sign-in-links}
+
+عندما يسمح المسؤول باستخدامها، يفتح <span class="ci-ui" data-key="SignInLinkOffer">إرسال رابط لتسجيل الدخول بالبريد الإلكتروني</span> صفحة <span class="ci-ui" data-key="SignInLinkTitle">تسجيل الدخول برابط</span> (`/account/sign-in-link`): أدخل <span class="ci-ui" data-key="UserNameOrEmail">اسم المستخدم أو عنوان البريد الإلكتروني</span> واختر
+<span class="ci-ui" data-key="SignInLinkSend">إرسال الرابط</span>. تكون الاستجابة دائمًا <span class="ci-ui" data-key="SignInLinkSent">إذا كانت البيانات تخص حسابًا له عنوان بريد إلكتروني، فرابط تسجيل الدخول في طريقه إليك.</span>
+
+<Screenshot
+  name="sign-in/sign-in-link"
+  pending
+  alt="تسجيل الدخول برابط: حقل اسم المستخدم أو عنوان البريد الإلكتروني وزر إرسال الرابط"
+  marks={[
+    {n: 1, region: 'name-or-email'},
+    {n: 2, region: 'send'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UserNameOrEmail">اسم المستخدم أو عنوان البريد الإلكتروني</span>.
+2. <span class="ci-ui" data-key="SignInLinkSend">إرسال الرابط</span>.
+
+يفتح الرابط الوارد في البريد الإلكتروني هذه الصفحة في المتصفح نفسه:
+
+<Screenshot
+  name="sign-in/sign-in-link-confirm"
+  pending
+  alt="صفحة رابط تسجيل الدخول: متابعة تسجيل الدخول"
+  marks={[
+    {n: 1, region: 'continue'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="SignInLinkContinue">متابعة تسجيل الدخول</span>: يسجّل دخولك (ويُطلب بعدها العامل الثاني إن كان مُعدًّا).
+
+- يعمل الرابط **مرة واحدة**، لمدة **15 دقيقة**، و**في المتصفح الذي طلبه فقط**. إذا أُعيد توجيه الرابط أو فُتح في متصفح آخر، تظهر الرسالة <span class="ci-msg" data-key="SignInLinkOtherBrowser">طُلب رابط تسجيل الدخول هذا في متصفح آخر. افتحه في المتصفح الذي طلبته منه، أو اطلب رابطًا جديدًا هنا.</span>
+- لا يؤدي فتح الرابط إلى تسجيل دخولك بعد: تعرض الصفحة <span class="ci-ui" data-key="SignInLinkContinue">متابعة تسجيل الدخول</span> (حتى لا تستهلك أدوات فحص البريد التي تفتح الروابط صلاحية الرابط).
+- يحل الرابط محل كلمة المرور، ولا يحل محل العامل الثاني: <span class="ci-ui">إذا كان لحسابك عامل ثانٍ، فسيُطلب بعد ذلك.</span>
+- يُسمح بحد أقصى 3 روابط لكل حساب خلال 15 دقيقة. عند استخدام رابط سبق استخدامه أو انتهت صلاحيته: <span class="ci-msg" data-key="SignInLinkInvalid">رابط تسجيل الدخول هذا غير صالح: سبق استخدامه أو انتهت صلاحيته أو أنه غير مكتمل. اطلب رابطًا جديدًا.</span>
+
+## ملفك التعريفي: الأمان ورموز الاسترداد {#your-profile}
+
+افتح قائمة المستخدم في أعلى اليسار ← **الملف التعريفي** (`/account/profile`). إلى جانب <span class="ci-ui" data-key="ChangePassword">تغيير كلمة المرور</span>، تحتوي الصفحة على قسمين للحسابات المحلية.
+
+في أعلى الملف الشخصي يظهر حسابك: دورك، وصلاحية وصولك إلى المشاريع، ومبدِّل <span class="ci-ui" data-key="Language">اللغة</span> للواجهة، وهو يحدِّد أيضًا لغة إشعاراتك.
+
+<Screenshot
+  name="profile/account"
+  pending
+  alt="قسم الحساب في الملف الشخصي: الدور والوصول إلى المشاريع واللغة"
+/>
+
+### رموز الاسترداد في الملف التعريفي {#recovery-codes-in-the-profile}
+
+<Screenshot
+  name="profile/recovery-codes"
+  alt="قسم رموز الاسترداد في الملف التعريفي: الرموز غير المستخدمة، والتحذير عند تبقّي عدد قليل منها، وحقل كلمة المرور، وإنشاء رموز استرداد جديدة"
+  marks={[
+    {n: 1, region: 'left'},
+    {n: 2, region: 'warning'},
+    {n: 3, region: 'password'},
+    {n: 4, region: 'create'},
+  ]}
+/>
+
+1. <span class="ci-ui">رموز الاسترداد غير المستخدمة: … من 10.</span>
+2. عند تبقّي رمزين أو أقل: <span class="ci-ui" data-key="RecoveryCodesLow">لم يتبقَّ سوى عدد قليل من رموز الاسترداد. أنشئ مجموعة جديدة الآن حتى لا تفقد الوصول.</span>
+3. <span class="ci-ui" data-key="RecoveryCodesPasswordLabel">التأكيد بكلمة المرور</span>: <span class="ci-ui" data-key="RecoveryCodesRegenerateHint">تحل المجموعة الجديدة محل جميع الرموز الحالية: تتوقف الرموز القديمة عن العمل.</span> تُحتسب كلمات المرور الخاطئة كما في تغيير كلمة المرور (5 خلال 15 دقيقة).
+4. <span class="ci-ui" data-key="RecoveryCodesRegenerate">إنشاء رموز استرداد جديدة</span>: يعرض المجموعة الجديدة مرة واحدة مع خيارات نسخ وتنزيل وطباعة؛ احفظها، ثم اختر
+   <span class="ci-ui" data-key="RecoveryCodesDone">حفظتها</span>.
+
+### الأمان: مفاتيح المرور والعوامل الثانية {#security}
+
+<span class="ci-ui" data-key="SecuritySectionHint">مفاتيح المرور والعوامل الثانية لحسابك. يُطلب العامل الثاني بعد كلمة المرور، وتعمل رموز الاسترداد بدلًا منه دائمًا.</span>
+
+<Screenshot
+  name="profile/security"
+  alt="قسم الأمان في الملف التعريفي: تأكيد الهوية، وقائمة الطرق مع إعادة التسمية والإزالة، وأزرار الإضافة، ونسيان الأجهزة المتذكَّرة"
+  marks={[
+    {n: 1, region: 'confirm'},
+    {n: 2, region: 'methods'},
+    {n: 3, region: 'method-actions'},
+    {n: 4, region: 'add'},
+    {n: 5, region: 'devices'},
+  ]}
+/>
+
+1. **أكّد هويتك** أولًا: <span class="ci-ui" data-key="SecurityConfirmIntro">أكّد هويتك لإضافة طرق تسجيل الدخول أو إعادة تسميتها أو إزالتها.</span> أدخل
+   <span class="ci-ui" data-key="CurrentPassword">كلمة المرور الحالية</span> واختر <span class="ci-ui" data-key="Confirm">تأكيد</span>، أو <span class="ci-ui" data-key="SecurityConfirmWithPasskey">التأكيد بمفتاح مرور</span>. لا يلزم ذلك خلال 10 دقائق من تسجيل الدخول. بعد ذلك: <span class="ci-ui">أُكّدت الهوية: يمكن إجراء التغييرات حتى ….</span> (10 دقائق).
+2. طرقك: النوع، والاسم، والعنوان أو الرقم المحجوب جزئيًا، ووقت الإضافة وآخر استخدام. إذا لم توجد أي طريقة:
+   <span class="ci-ui" data-key="SecurityNoMethods">لا توجد مفاتيح مرور أو عوامل ثانية بعد.</span>
+3. <span class="ci-ui" data-key="SecurityRename">إعادة تسمية</span> و<span class="ci-ui" data-key="SecurityRemove">إزالة</span> (<span class="ci-msg" data-key="SecurityRemoveConfirm">هل تريد إزالة …؟ لن تعود هذه الطريقة صالحة لتسجيل الدخول، وستطلب الأجهزة المتذكَّرة عاملًا ثانيًا من جديد.</span>). لا يمكنك إزالة آخر عامل ثانٍ تفرضه السياسة:
+   <span class="ci-msg" data-key="Svc_SignInLastRequiredFactor">حسابك يتطلب عاملًا ثانيًا: أضف عاملًا آخر قبل إزالة هذا العامل.</span> بعد الإزالة تعرض الصفحة <span class="ci-msg" data-key="SecurityRemoved">أُزيلت طريقة تسجيل الدخول.</span> وتؤدي إزالة طريقة إلى نسيان الأجهزة المتذكَّرة أيضًا، ولا يمكن لمسؤول أن يبقي على الرسائل القصيرة SMS وحدها.
+4. <span class="ci-ui" data-key="PasskeyAdd">إضافة مفتاح مرور</span>، <span class="ci-ui" data-key="AuthenticatorAdd">إضافة تطبيق مصادقة</span>، <span class="ci-ui" data-key="EmailCodeAdd">إضافة الرموز عبر البريد الإلكتروني</span>، <span class="ci-ui" data-key="SmsCodeAdd">إضافة الرموز عبر SMS</span>: تظهر فقط الأنواع التي يسمح بها المسؤول وتعمل على هذا الخادم.
+5. <span class="ci-ui" data-key="SecurityForgetDevices">نسيان الأجهزة المتذكَّرة</span>: يطلب كل متصفح متذكَّر العامل الثاني من جديد. يظهر هذا الخيار فقط عندما يُسمح بتذكّر الأجهزة.
+
+كيفية إضافة كل طريقة:
+
+| الطريقة | الخطوات | ملاحظات |
+|---|---|---|
+| <span class="ci-ui" data-key="SignInKindPasskey">مفتاح مرور</span> | اسم (اختياري، <span class="ci-ui" data-key="PasskeyNamePlaceholder">مثل: الحاسوب المحمول أو YubiKey</span>)، ثم <span class="ci-ui" data-key="PasskeyCreate">إنشاء مفتاح المرور</span>، ثم اتبع مطالبة المتصفح. | يحتاج إلى HTTPS أو `http://localhost`. يمكن إضافة عدة مفاتيح لكل حساب. |
+| <span class="ci-ui" data-key="SignInKindAuthenticator">تطبيق المصادقة</span> | امسح رمز QR (أو اكتب المفتاح)، وأدخل أول <span class="ci-ui" data-key="TwoFactorAuthenticatorCode">الرمز من تطبيق المصادقة</span>، ثم اختر <span class="ci-ui" data-key="AuthenticatorConfirm">تأكيد وإضافة</span>. | يعمل دون اتصال. يُخزّن المفتاح مشفّرًا ولا يُعرض مجددًا. |
+| <span class="ci-ui" data-key="SignInKindEmail">رمز عبر البريد الإلكتروني</span> | اختر <span class="ci-ui" data-key="EmailCodeSend">إرسال رمز تأكيد</span> لإرساله إلى عنوان حسابك، وأدخل الرمز، ثم اختر إضافة. | يحتاج إلى بريد إلكتروني يعمل وعنوان بريد إلكتروني في حسابك (<span class="ci-ui" data-key="EmailCodeNoAddress">تتطلب الرموز عبر البريد الإلكتروني وجود عنوان بريد إلكتروني في حسابك. اطلب من المسؤول إضافة عنوان.</span>). |
+| <span class="ci-ui" data-key="SignInKindSms">رمز عبر SMS</span> | أدخل <span class="ci-ui" data-key="SmsPhoneNumber">رقم الهاتف المحمول</span> بالصيغة الدولية (<span class="ci-ui">+41 79 123 45 67</span>)، واختر <span class="ci-ui" data-key="EmailCodeSend">إرسال رمز تأكيد</span>، ثم أدخل الرمز. | <span class="ci-ui" data-key="SmsWeakestHint">SMS هي أضعف عامل ثانٍ (تبديل شريحة SIM، والاعتراض). يحتاج المسؤولون إلى عامل آخر إلى جانب SMS.</span> |
+
+يمكن إضافة ما يصل إلى 10 طرق من كل نوع. يُسجّل كل تغيير في [سجل التدقيق](../administration/security-and-audit)، دون تسجيل أي رمز أو مفتاح.
+
+عند إضافة تطبيق مصادقة أو رموز عبر SMS يمكن تسميتهما في الحقل <span class="ci-ui" data-key="SignInMethodName">الاسم (اختياري)</span>، ويغيِّر <span class="ci-ui" data-key="SecurityRename">إعادة تسمية</span> اسم الطريقة في مربع حوار (<span class="ci-ui" data-key="Save">حفظ</span>، بحد أقصى 64 حرفًا). أما الرمز الذي يصلك بالبريد الإلكتروني أو برسالة SMS فيُدخل في الحقل <span class="ci-ui" data-key="TwoFactorReceivedCode">الرمز</span>.
+
+<Screenshot
+  name="profile/rename-method"
+  pending
+  alt="مربع حوار إعادة تسمية طريقة تسجيل الدخول"
+/>
+
+## صفحات ذات صلة {#related-pages}
+
+- [استرداد كلمة المرور](../administration/password-recovery): جميع طرق استعادة الوصول إلى حساب، للمسؤولين.
+- [طرق تسجيل الدخول](../administration/sign-in-methods): ما يسمح به المسؤولون وما يفرضونه.
+- [مشكلات تسجيل الدخول](../troubleshooting/sign-in-problems).
+- [تسجيل الدخول الموحّد](../administration/single-sign-on).

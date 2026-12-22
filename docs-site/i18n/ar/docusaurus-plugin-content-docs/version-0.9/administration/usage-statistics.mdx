@@ -1,0 +1,471 @@
+---
+title: "إحصاءات استخدام مجهولة الهوية"
+description: "ما تتضمنه إحصاءات الاستخدام المجهولة وما لا تتضمنه أبدًا، وكل عدّاد ومفتاح لاستخدام الميزات، والمعاينة الدقيقة للتقرير، وآخر التقارير المُرسَلة مع إجابة المستقبِل، ومفتاحا التبديل، والحالة، وإرسال الآن وحذف الإحصاءات المحلية، وكيفية حماية البيانات، والإعدادات."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+يمكن لـ ContextIndex إرسال **إحصاءات استخدام مجهولة الهوية**: أعداد تعكس كيفية استخدامه (عمليات البحث، وطلبات API وMCP، وتشغيلات الفهرسة، وإجابات المحادثة، والوحدات النصية (tokens) للنماذج والتضمين، واختياريًا الصفحات والميزات المستخدمة)، وفئات تصف هذا التثبيت (الإصدار، ونظام التشغيل، وفئات العتاد، ونوع قاعدة البيانات). تساعد هذه الإحصاءات على معرفة الميزات والمنصات المهمة، ولا تُستخدم لأي غرض آخر. يمكنك الاطلاع **بالضبط** على ما سيُرسَل قبل إرساله، وإيقاف الإرسال في أي وقت. تسرد هذه الصفحة كل ما يمكن أن يتضمنه التقرير.
+
+افتح الصفحة من الشريط الجانبي ضمن **الإدارة ← إحصاءات الاستخدام** (العنوان `/admin/usage-statistics`)، أو من
+**الإدارة ← الإعدادات** باستخدام الزر <span class="ci-ui" data-key="NavUsageStatistics">إحصاءات الاستخدام</span>. لا تظهر إلا للمسؤولين.
+
+<Screenshot
+  name="usage-statistics/page"
+  alt="صفحة إحصاءات الاستخدام: ما يُرسَل وما لا يُرسَل أبدًا، ومفتاح التبديل، والحالة، ومعاينة التقرير التالي"
+  marks={[
+    {n: 1, region: 'explanation'},
+    {n: 2, region: 'switch'},
+    {n: 3, region: 'status'},
+    {n: 4, region: 'preview'},
+  ]}
+/>
+
+1. ما يُرسَل، وما لا يُرسَل أبدًا، وكيفية حمايته. انظر [ما الذي يُرسَل](#what-is-sent).
+2. <span class="ci-ui" data-key="UsageStatsEnable">جمع إحصاءات الاستخدام المجهولة وإرسالها</span> و<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>: مفتاحا
+   التبديل. انظر [مفتاحا التبديل](#the-switches).
+3. <span class="ci-ui" data-key="AiStatus">الحالة</span>: المستقبِل، والساعات المخزَّنة، وفحص السلامة، وآخر إرسال. انظر [الحالة](#status).
+4. <span class="ci-ui" data-key="UsageStatsPreviewTitle">التقرير التالي (معاينة)</span>: محتوى JSON الفعلي للتقرير التالي. انظر [المعاينة](#the-preview).
+
+وبين الحالة والمعاينة يعرض قسم <span class="ci-ui" data-key="UsageStatsLastSentTitle">آخر تقرير أُرسِل</span> ما أُرسِل فعلًا في المرة الأخيرة، وبماذا أجاب المستقبِل.
+انظر [آخر تقرير أُرسِل](#last-sent-report).
+
+عنوان الصفحة هو <span class="ci-ui" data-key="UsageStatsTitle">إحصاءات استخدام مجهولة الهوية</span>: <span class="ci-ui" data-key="UsageStatsSubtitle">إحصاءات مجهولة الهوية تساعد على تحسين ContextIndex. يمكنك رؤية ما يُرسَل بالضبط وإيقافه في أي وقت.</span>
+
+:::info[مفعَّل افتراضيًا، ويُختار أثناء الإعداد]
+
+يقدّم [إعداد التشغيل الأول](../getting-started/first-run-setup) الخيار <span class="ci-ui" data-key="UsageStatsSetupOption">مشاركة إحصاءات استخدام مجهولة الهوية</span>
+(<span class="ci-ui">موصى به. يمكنك تغيير ذلك في أي وقت من الإدارة ← إحصاءات الاستخدام.</span>) والخيار
+<span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">موصى به. يعدّ الصفحات والميزات المستخدمة؛ بلا نقرات وبلا محتوى. ينطبق فقط عند مشاركة إحصاءات الاستخدام.</span>)، وكلاهما محدَّد افتراضيًا. يعرض الرابط
+<span class="ci-ui" data-key="UsageStatsPreviewLink">معاينة التقرير التالي</span> (`/account/setup/usage-statistics`) التقرير الفعلي (دون أعداد الساعات بعد)
+قبل أن تقرر. يُعدّ الخيار **مفعَّلًا** في أي تثبيت لم يُحدَّد فيه اختيار قط.
+
+:::
+
+## ما الذي يُرسَل {#what-is-sent}
+
+<Screenshot
+  name="usage-statistics/settings"
+  alt="ما يُرسَل وما لا يُرسَل أبدًا، وملاحظة السلامة، ومفتاح التبديل"
+  marks={[
+    {n: 1, region: 'what'},
+    {n: 2, region: 'never'},
+    {n: 3, region: 'honesty'},
+    {n: 4, region: 'switch'},
+  ]}
+/>
+
+في الأعلى: <span class="ci-ui" data-key="UsageStatsPurpose">تُستخدم للإحصاء وتحسين المنتج فقط.</span> <span class="ci-ui" data-key="UsageStatsHow">يحسب ContextIndex الأعداد محليًا لكل ساعة، ويرسلها مرة واحدة يوميًا في تقرير واحد.</span>
+
+1. <span class="ci-ui" data-key="UsageStatsWhatTitle">ما الذي يُرسَل</span>: <span class="ci-ui" data-key="UsageStatsWhat">أعداد كل ساعة (عمليات البحث حسب الوضع، وطلبات HTTP API حسب المجال، واستدعاءات أدوات MCP، وتشغيلات الفهرسة، والمقاطع المضمَّنة ووحداتها النصية، وإجابات المحادثة والوحدات النصية المولَّدة، وعمليات تحميل النماذج المحلية حسب التوزيع وفئة حجم النموذج، وتنزيلات نماذج التضمين حسب المصدر: الكتالوج أو Hugging Face، وفئات سرعة التضمين حسب فئة الجهاز والنموذج والدقة)، ومعرّفات الكتالوج للنماذج المستخدمة (ويظهر النموذج من Hugging Face بالقيمة "huggingface" فقط، دون اسمه أبدًا)، وفئات هذا التثبيت: الإصدار، ونظام التشغيل، وأنوية المعالج، والذاكرة، والشركة المصنّعة للمعالج الرسومي وفئته، ونماذج المحادثة المحلية حسب إعداد التوزيع، ونماذج التضمين المحلية حسب اختيار العتاد وفئة الجهاز وسبب التراجع، ونوع قاعدة البيانات، وعدد المشاريع، والمجاميع التقريبية للملفات المفهرسة.</span> وأسفله: <span class="ci-ui" data-key="UsageStatsWhatFeatures">مع استخدام الميزات: عدد مرات استخدام كل صفحة (بصيغة نمط العنوان دون معرّفات)، وكل ميزة (البحث حسب الوضع، ومحادثة الذكاء الاصطناعي بنموذج محلي أو بعيد، والمستكشفات، وتحليل الأثر، والتقارير، والتصدير إلى PDF، وتشغيلات الفهرسة حسب المشغِّل)، وكل أداة MCP، وكل مجال في HTTP API، وكل أمر CLI، وأنواع الأخطاء المعروضة، وسمة الجلسات ولغتها، والإعدادات في صورة أنواع ونطاقات (تفعيل SSO أو عدمه، وأنواع قنوات الإشعارات، وأعداد المشاريع والمستخدمين والمكوّنات الإضافية).</span>
+2. <span class="ci-ui" data-key="UsageStatsNeverTitle">ما الذي لا يُرسَل أبدًا</span>: <span class="ci-ui" data-key="UsageStatsNever">لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو موجّهات، ولا أسماء مستخدمين. لا تُخزَّن عناوين IP: يستنتج المستقبِل من الاتصال البلد والقارة فقط.</span> <span class="ci-ui" data-key="UsageStatsNeverFeatures">لا تتبّع للنقرات: لا مواضع نقر، ولا تسجيل للجلسات، ولا أوقات للإجراءات الفردية، ولا عناوين تحتوي على معرّفات.</span>
+3. <span class="ci-ui" data-key="UsageStatsHonesty">الساعات المخزَّنة مرتبطة بسلسلة تجزئة وكل تقرير موقَّع، لذا تُكتشف أي تعديلات على الإحصاءات المخزَّنة. لكن لا يمكن تحصين عميل كوده المصدري علني تحصينًا تامًا من العبث، فالحماية الحقيقية هي فحوص المستقبِل.</span>
+4. مفتاحا التبديل (انظر [أدناه](#the-switches)).
+
+### ما الذي لا يُرسَل أبدًا {#what-is-never-sent}
+
+لا بيانات شخصية، ولا محتوى ملفات، ولا أسماء مشاريع أو ملفات، ولا مسارات، ولا استعلامات بحث أو موجّهات، ولا إجابات، ولا أسماء مستخدمين أو عناوين بريد إلكتروني، ولا أسماء ملفات النماذج المخصَّصة. **لا تتبّع للنقرات:** لا مواضع نقر، ولا تسجيل للجلسات، ولا أوقات للإجراءات الفردية، ولا عناوين صفحات تحتوي على معرّفات (تُحصى الصفحات وفق قوالب مساراتها، مثل `/projects/{id}`). كل ما في التقرير هو **عدد**، أو **فئة** (نطاق بدلًا من قيمة دقيقة)، أو **معرّف من قائمة مضمَّنة**؛ ولا يأتي أي شيء من مدخلات المستخدم. يستنتج المستقبِل البلد والقارة من الاتصال، ولا يخزّن عنوان IP.
+
+### التقرير {#the-report}
+
+كل تقرير هو مستند JSON واحد، موقَّع بسرّ التثبيت (الترويسة `X-ContextIndex-Signature: v1=…`، باستخدام HMAC-SHA-256). ومخطط JSON هو الملف `src/ContextIndex.Infrastructure/UsageStatistics/usage-report.schema.json` في الكود المصدري.
+
+| الجزء | المحتوى |
+|---|---|
+| `schema` | `1` دون استخدام الميزات، و`2` مع القسم `features`. |
+| `batchId`, `createdAt` | معرّف عشوائي للتقرير (يحتفظ التقرير المُعاد إرساله بعد فقدان الرد بمعرّفه، ليُحتسَب مرة واحدة)، ووقت إنشائه (UTC). |
+| `installationId` | معرّف عشوائي يصدره المستقبِل عند أول إرسال؛ وتكون قيمته `null` قبل ذلك. يعرّف التثبيت لدى المستقبِل، ولا يعرّف شخصًا أو جهازًا. |
+| `installation` | `productVersion` (دون بيانات البناء الوصفية)، و`channel` (`stable`، `prerelease`، `dev`)، و`os` (`windows`، `linux`، `macos`، `other`)، و`architecture`، و`container` (true/false)، و`deploymentMode` (`local`، `central`)، و`managementDatabase` (`sqlite`، `postgresql`)، و`cpuCores` في صورة فئة (`1-3`، `4-7`، `8-15`، `16-31`، `32-63`، `64+`)، و`memory` في صورة فئة (`<4gb` … `128gb+`)، و`gpus` حسب الشركة المصنّعة (`nvidia`، `amd`، `intel`، `apple`، `qualcomm`، `virtual`، `other`)، والنوع (`discrete`، `integrated`، `unknown`)، وفئة الذاكرة (ولا يتضمن اسم الطراز أبدًا)، و`uiLanguages` (عدد المستخدمين لكل لغة واجهة). |
+| `state` | `projects` (عدد)، والمشاريع لكل قاعدة بيانات معرفة (`sqlite`، `postgresql`، `shared`)، وأعداد `files` و`chunks` و`entities` و`relations` المفهرسة كفئات (`0`، `1-9`، `10-99`، … `10m+`)، والمشاريع لكل نموذج تضمين (معرّفات الكتالوج، أو `huggingface`، أو `custom`، أو `none`)، ونماذج المحادثة والتضمين المثبَّتة (معرّفات الكتالوج؛ وأي نموذج آخر يُصنَّف `custom`؛ وتُدرَج `huggingface` مرة واحدة عند تثبيت نماذج تضمين من Hugging Face)، و[أعداد النماذج حسب العتاد](#hardware-counts) لنماذج المحادثة والتضمين، وعدد المكوّنات الإضافية المعتمدة (دون أسماء)، وما إذا كانت تحليلات الطلبات مفعَّلة. |
+| `buckets` | إدخال واحد لكل ساعة مكتملة: `sequence`، و`hour` (UTC)، و`previousHash`، و`hash`، و`counters` ([أدناه](#hourly-counters)). |
+| `chain` | `verified`: نتيجة فحص السلامة الذي يجريه العميل بنفسه للسلسلة المخزَّنة. |
+| `features` | المخطط 2 فقط: استخدام الميزات خلال فترة زمنية ([أدناه](#feature-usage)). |
+
+### العدّادات بالساعة {#hourly-counters}
+
+مفتاح العدّاد هو `metric{dimension=value,…}` (مع ترتيب الأبعاد بالاسم)؛ الأسماء والقيم محارف ASCII بأحرف صغيرة من قوائم مدمجة، وتُحذف الأعداد الصفرية. أبعاد النماذج هي معرّفات الكتالوج؛ وأي نموذج آخر يُمثَّل بنوعه فقط، ولا يُذكر اسمه مطلقًا: نماذج المحادثة `local-custom` و`ollama` و`openai-compatible` و`other`؛ ونماذج التضمين `huggingface` (نموذج مثبَّت من Hugging Face: لا يُذكر مستودعه مطلقًا، فقد يكون خاصًا)، أو `custom` (يشمل أيضًا Ollama والمزوّدين المتوافقين مع OpenAI ومزوّدي المكوّنات الإضافية)، أو `none`. تُحتسب تشغيلات الفهرسة ضمن الساعة التي انتهت فيها.
+
+| العدّاد | الأبعاد | ما يُحتسب |
+|---|---|---|
+| `api.requests` | `group`, `status` | طلبات HTTP API بحسب المجال (مجموعة المسارات، مثل `search`) وفئة الحالة (`2xx`، `4xx`، `5xx`). |
+| `mcp.tool_calls`, `mcp.tool_errors` | `tool`, `transport` | استدعاءات أدوات MCP والاستدعاءات الفاشلة منها، بحسب الأداة ووسيلة النقل (`stdio`، `http`). |
+| `mcp.http_requests` | `status` | طلبات HTTP إلى نقطة نهاية MCP. |
+| `search.requests`, `search.failures` | `channel`, `mode` | عمليات البحث وعمليات البحث الفاشلة بحسب القناة (`ui`، `api`، `mcp`، `cli`) والوضع. |
+| `search.latency` | `le`, `mode` | مدرّج تكراري لزمن استجابة البحث (مللي ث: 50، 100، 250، 500، 1000، 2500، inf). |
+| `index.runs` | `trigger` | تشغيلات الفهرسة المنتهية. |
+| `index.runs_failed`, `index.duration_ms`, `index.files_processed`, `index.chunks_written` | لا شيء | التشغيلات الفاشلة، ومجموع أزمنة التشغيل، والملفات المضافة أو المعدَّلة أو المعاد تسميتها أو المحذوفة، والمقاطع المكتوبة. |
+| `embedding.chunks_embedded` | `model` | المقاطع التي حُسبت تضميناتها أثناء التشغيلات. |
+| `embedding.tokens_embedded` | `model` | الوحدات النصية المرسلة إلى نموذج التضمين لهذه المقاطع ([أدناه](#embedding-tokens)). |
+| `chat.answers` | `model`, `status` | إجابات المحادثة. |
+| `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | المحادثات الجديدة، والوحدات النصية المولَّدة، والوحدات النصية للموجّه. |
+| `chat.tokens_per_second` | `le`, `model` | مدرّج تكراري لسرعة التوليد (5، 10، 20، 40، 80، inf). |
+| `chat.tools` | `kind` | استدعاءات الأدوات، وعمليات البحث على الويب، والإجابات التي بحثت في المشاريع. |
+| `ai.model_loads` | `device`, `model` | عمليات تحميل نماذج المحادثة المحلية بحسب فئة الجهاز. |
+| `ai.model_load_failures`, `ai.model_downloads` | `model` | عمليات التحميل الفاشلة ونماذج المحادثة المثبَّتة. |
+| `ai.model_load_placements` | `choice`, `outcome`, `size` | عمليات تحميل نماذج المحادثة المحلية بحسب موضع التحميل ([أدناه](#model-placement)). |
+| `ai.model_load_no_single_gpu_fit` | `fit`, `gpus`, `outcome`, `size` | عمليات التحميل التي لم تتسع فيها ذاكرة وحدة GPU المختارة للنموذج، فوُضعت طبقات على CPU. |
+| `ai.model_load_fits_combined_gpus` | `gpus`, `memory`, `outcome`, `size` | العمليات التي لم تكن ذاكرة أي وحدة GPU منفردة لتتسع لنموذجها، لكن ذاكرة وحدات GPU مجتمعة كانت ستتسع له. |
+| `embedding.model_downloads` | `source` | نماذج التضمين المثبَّتة بحسب المصدر: `catalog` أو `huggingface` (دون اسم النموذج أو المستودع). |
+| `embedding.throughput` | `device`, `le`, `model`, `precision` | إنتاجية الفهرسة المقاسة لنماذج التضمين المحلية ([أدناه](#embedding-throughput)). |
+| `embedding.indexing_seconds` | `device` | الثواني التي قضتها نماذج التضمين المحلية في حساب التضمينات للفهرسة، بحسب فئة الجهاز ([أدناه](#indexing-load)). |
+| `index.concurrency_minutes` | `runs` | الدقائق التي شهدت تشغيلات فهرسة، بحسب أكبر عدد من التشغيلات المتزامنة خلال الدقيقة: `1`، `2`، `3`، `4+`. |
+| `index.db_write_minutes` | `le` | الدقائق التي شهدت كتابة في قواعد بيانات المعرفة، بحسب عدد الصفوف في الثانية أثناء الكتابة: `10`، `100`، `1000`، `10000`، `inf`. |
+
+#### الوحدات النصية للتضمين {#embedding-tokens}
+
+الوحدات النصية للتضمين هي الوحدات النصية للمدخلات التي تلقّاها النموذج فعليًا (بما فيها بادئات مثل `passage: `)، وتُحتسب حيث يكون عددها معروفًا أصلًا، فلا يكلّف عدّها شيئًا:
+
+| المزوّد | مصدر العدد |
+|---|---|
+| نماذج ONNX المحلية | مطابق تمامًا: عدد معرّفات الوحدات النصية بعد اقتطاع المدخلات وفق *الحد الأقصى للوحدات النصية في الإدخال* في الملف التعريفي، بما فيها الوحدات النصية الخاصة (لا يُحتسب الحشو في دفعات GPU). ولا يُقسَّم أي نص إلى وحدات نصية مرتين. |
+| Ollama | الحقل `prompt_eval_count` في استجابة `/api/embed`. |
+| الخوادم المتوافقة مع OpenAI | الحقل `usage.prompt_tokens` في استجابة `/v1/embeddings`، وإلا فالحقل `usage.total_tokens`. |
+| الخوادم التي لا تتضمن حقل استخدام، ومزوّدو المكوّنات الإضافية | مقدَّر بالطريقة نفسها التي يُقدَّر بها عدد الوحدات النصية المخزَّن لكل مقطع: نحو أربعة محارف لكل وحدة نصية في كل مُدخل كما أُرسل. وقد يقتطع الخادم المزيد، لذا قد يتجاوز التقدير ما عالجه فعلًا. |
+
+يخزّن كل تشغيل فهرسة عدده، أما التشغيلات المسجَّلة قبل هذا الإصدار فعددها 0 ولا تضيف أي عدّاد.
+
+#### أعداد العتاد {#hardware-counts}
+
+جزء من `state`، ويتضمن الأعداد فقط، مع إدراج جميع الفئات، دون أي اسم أو معرّف لملف تعريفي أو نموذج أو وحدة GPU:
+
+| الحقل | ما يُحتسب |
+|---|---|
+| `chatModelPlacements` | نماذج المحادثة المحلية المثبَّتة بحسب إعداد موضع التحميل: `automatic`، `pinned-gpu`، `pinned-cpu`، `plugin`. |
+| `embeddingDeviceChoices` | ملفات التضمين التعريفية المحلية (ONNX) قيد الاستخدام بحسب [اختيار العتاد](../user-guide/models-and-embeddings#hardware): `default-auto`، `default-cpu`، `default-gpu`، `own-auto`، `own-cpu`، `own-gpu`. |
+| `embeddingDevices` | الملفات التعريفية نفسها بحسب فئة الجهاز الذي تعمل عليه: `cpu` أو `gpu-<vendor>-<kind>` (المورّد `nvidia`، `amd`، `intel`، `other`؛ والنوع `discrete`، `integrated`، `other`). |
+| `embeddingFallbacks` | الملفات التعريفية التي كان من المفترض أن تستخدم GPU لكنها لا تعمل عليه، بحسب السبب: `unsupported-os`، `no-directml`، `no-device`، `device-missing`، `load-failed`، `device-lost`، `gpu-memory`. |
+| `embeddingFallbackPolicy` | السياسة البديلة المختارة لفضاء المتجهات: القيمة 1 لـ`pause` أو `continue-mark` أو `switch-space`. |
+| `embeddingSessionsPerGpu` | عدد الجلسات المختار لكل وحدة GPU: القيمة 1 لـ`auto` أو `1` أو `2` أو `3` أو `4`. |
+| `embeddingConsistency` | فحوص اتساق نماذج الفهرس على وحدات GPU مقارنة بوحدة المعالجة المركزية: `<precision>.<vendor>.<bucket>` (الدقة `fp32` أو `fp16` أو `q4` أو `int8`، والمصنّع كما سبق، وأدنى تشابه جيب التمام `ge-0.99999` أو `ge-0.9999` أو `ge-0.999` أو `ge-0.99` أو `lt-0.99`). دون اسم نموذج أو وحدة GPU ودون قيم. |
+| `embeddingBatchIndependence` | الفحوص نفسها: `<precision>.<vendor>.independent` أو `.dependent` (حين تغيّر الدفعات المكمَّلة بالحشو المتجهات). |
+| `embeddingVectorChecks` | فحوص فضاءات المتجهات: مدة الفحص الدوري (1 لإحدى القيم `spot-check.off` و`.le-24h` و`.le-168h` و`.gt-168h`)، وعدد أيام غياب الجهاز المسموح بها (1 لإحدى القيم `device-gone.le-3d` و`.le-7d` و`.le-30d` و`.gt-30d`)، وفضاءات المتجهات المستخدمة بحسب الحالة (`space.checked-consistent` و`space.checked-differs` و`space.unchecked` و`space.decision-pending` و`space.other-machine`). دون إصدار برنامج تشغيل أو معرّف جهاز أو أي قيمة. |
+
+#### إنتاجية التضمين {#embedding-throughput}
+
+يقيس المزوّد المدمج استدعاءات الفهرسة لتحديد [سرعة الفهرسة المتوقعة](../user-guide/models-and-embeddings#expected-indexing-speed).
+عند تفعيل الإحصاءات، يحتفظ أيضًا بأعداد المقاطع والوقت لكل ساعة ونموذج وفئة جهاز ودقة، مصنَّفة مسبقًا ضمن فئات. تُحتسب كل ساعة تتضمن 64 مقطعًا على الأقل لتوليفة واحدة مرة واحدة ضمن فئتها: `le` مقطعًا في الثانية (2، 5، 10، 20، 50، 100، 200، 500، inf)، و`device` بقيمة `cpu` أو `gpu-<vendor>-<kind>`، و`model` بقيمة معرّف كتالوج أو `huggingface` أو `custom`، و`precision` بقيمة `int8` أو `q4` أو `fp16` أو `fp32`. لا يُدرج أي اسم أو معرّف لنموذج أو مستودع أو وحدة GPU أو جهاز. تُظهر هذه البيانات سرعة حساب التضمينات عمليًا على مختلف أنواع العتاد، بحيث تستند القيم الافتراضية والتقديرات إلى عمليات تثبيت فعلية. عند تعطيل الإحصاءات، لا تُحفظ أي بيانات لهذا الغرض (لكن القياس المحلي للسرعة المتوقعة يستمر).
+
+#### حمل الفهرسة {#indexing-load}
+
+توضّح `embedding.indexing_seconds` و`index.concurrency_minutes` و`index.db_write_minutes`، ضمن فئات، الحمل الذي تفرضه الفهرسة على بيئة التثبيت (وهي الأرقام نفسها المعروضة في [الاستخدام المباشر](../user-guide/models-and-embeddings#live-usage) على بطاقات النماذج). تأتي الثواني لكل فئة جهاز من المجاميع بالساعة نفسها المستخدمة للإنتاجية. وتأتي الدقائق من مجموعات البيانات بالدقيقة التي يخزّنها مراقب النظام أصلًا (أكبر عدد من التشغيلات خلال الدقيقة، وعدد الصفوف في الثانية أثناء الكتابة)، لذا تغيب هذه البيانات عندما لا يجمع مراقب النظام البيانات. لا يُدرج أي اسم لمشروع أو نموذج أو وحدة GPU أو جهاز أو مثيل.
+
+#### توزيع النماذج {#model-placement}
+
+تُخزّن كل عملية تحميل ناجحة لنموذج محادثة محلي موضع تحميله ضمن فئات مع حدث التحميل؛ وتحتسب مجموعات البيانات بالساعة الفئات فقط، دون النموذج ودون أسماء الأجهزة أو معرّفاتها:
+
+| البعد | القيم |
+|---|---|
+| `choice` | ما اختاره المسؤول للنموذج: `automatic`، `pinned-gpu`، `pinned-cpu`، `plugin`. |
+| `outcome` | الموضع النهائي للتحميل: `gpu-full`، `gpu-partial` (بقية الطبقات على CPU لأن الذاكرة لم تتسع للنموذج)، `gpu-partial-limited` (حدّد المسؤول عدد طبقات GPU)، `cpu-no-fit`، `cpu` (موضع مثبّت، أو تسريع GPU متوقف، أو لا توجد وحدة GPU قابلة للاستخدام، أو فشل في GPU)، `gpu-split` (وزّع مكوّن إضافي الطبقات على وحدات GPU)، `multi-instance` (نسخ متماثلة من مكوّن إضافي). |
+| `size` | الذاكرة التي يحتاج إليها النموذج كاملًا وفق تقدير آلية تحديد موضع التحميل: `0-1gb`، `2-3gb`، `4-7gb`، `8-15gb`، `16-23gb`، `24-47gb`، `48-95gb`، `96gb+`، `unknown`. |
+| `gpus` | وحدات GPU التي كان بإمكان آلية تحديد موضع التحميل استخدامها وقت التحميل: `0`، `1`، `2`، `3`، `4+`. |
+| `fit` | الموضع الذي كانت ذاكرته ستتسع لنموذج لم تتسع له ذاكرة وحدة GPU المختارة، عند وجود وحدتي GPU قابلتين للاستخدام أو أكثر: `single`، `free` (الذاكرة الحرة لجميع وحدات GPU مجتمعة)، `total` (ذاكرتها الإجمالية فقط)، `none`؛ وتكون القيمة `unknown` في الحالات الأخرى. |
+| `memory` | `free` أو `total` كما في `fit`: لا تُحتسب في `ai.model_load_fits_combined_gpus` إلا عمليات التحميل هذه. |
+
+تقبل الجهات المستقبِلة العدّادات الجديدة والحقول الاختيارية الجديدة دون تحديث: فهي تتحقق من صياغة مفتاح العدّاد ونطاقات القيم، ولا تعتمد على قائمة أسماء، وتتجاهل أي حقل لا تعرفه بعد.
+
+### استخدام الميزات {#feature-usage}
+
+عند تفعيل <span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>، يتضمن التقرير (المخطط 2) أيضًا أعدادًا مجمَّعة لفترة زمنية. تأتي هذه الأعداد من عدّادات قليلة الكلفة في الذاكرة (دون كتابة في قاعدة البيانات مع كل استخدام)؛ وتخزّن كل عملية (مضيف الويب، أو خادم MCP عبر stdio، أو أمر CLI) أعدادها في قاعدة بيانات الإدارة كل خمس دقائق وعند توقّفها. يضمّها التقرير التالي؛ ويحمل التقرير الذي يُعاد إرساله بعد فقدان الاستجابة القسم نفسه تمامًا؛ وبمجرد تأكيد الجهة المستقبِلة استلامه، تُحذف الأعداد وتبدأ فترة جديدة. لا تُحتسب إلا مفاتيح قائمة سماح مدمجة (بحد أقصى 4,096 مفتاحًا، وبسقف 1,000,000,000 لكل مفتاح).
+
+| الحقل | المحتوى |
+|---|---|
+| `from`, `to` | بداية فترة العدّ ونهايتها (UTC، بالثواني). |
+| `counts` | `category:name` ← عدد مرات الاستخدام خلال الفترة (تُحذف الأعداد الصفرية). |
+| `settings.sso` | تسجيل الدخول عبر مزوّد هوية خارجي (OIDC) مفعَّل (`true`/`false`). |
+| `settings.notificationChannels` | أنواع قنوات الإشعارات التي جرى إعدادها: `email`، `telegram`، `webhook-generic`، `webhook-teams`، `webhook-slack`، `webhook-discord`. |
+| `settings.projects`, `settings.users`, `settings.plugins` | أعداد المشاريع وحسابات المستخدمين والمكوّنات الإضافية المعتمدة ضمن نطاقات: `0`، `1`، `2-5`، `6-20`، `21-100`، `101-500`، `501+` (قد تتيح الأعداد الصغيرة الدقيقة تمييز بيئة تثبيت بعينها). |
+
+#### جميع المفاتيح التي يمكن إرسالها {#every-feature-key}
+
+قائمة السماح هي الملف `src/ContextIndex.Core/Usage/feature-usage-keys.json` في الكود المصدري، وتتجاهل الجهة المستقبِلة أعداد المفاتيح التي لا تعرفها.
+تقبل الجهة المستقبِلة كل مفتاح في هذه القائمة، وتحتفظ بالمفاتيح التي تتوقف الإصدارات اللاحقة عن احتسابها، كي تحتفظ التثبيتات الأقدم بأعدادها؛ ويثبّت اختبارٌ القائمتين كلتيهما برقم الإصدار وعدد المفاتيح وقيمة SHA-256.
+لا يُحتسب أي شيء آخر مطلقًا. تتحقق الاختبارات من أن كل مسار صفحة وأداة MCP ومجموعة مسارات API وأمر CLI في النسخة المبنية مدرج في القائمة.
+
+| الفئة | متى يُحتسب الاستخدام | الأسماء |
+|---|---|---|
+| `page:` | عند فتح صفحة (بالتنقل التفاعلي أو بعرض صفحة يصيّرها الخادم؛ لا يُحتسب التصيير المسبق لصفحة تفاعلية مرتين؛ ولا يُعدّ تغيير سلسلة الاستعلام أو الجزء المرجعي صفحة جديدة). | `/`, `/account/api-keys`, `/account/consent`, `/account/denied`, `/account/forgot-password`, `/account/login`, `/account/notifications`, `/account/profile`, `/account/recover`, `/account/recovery-codes`, `/account/reset-password`, `/account/setup`, `/account/setup/email`, `/account/setup/usage-statistics`, `/account/sign-in-link`, `/account/sign-in-link/confirm`, `/account/two-factor`, `/account/two-factor/setup`, `/account/usage`, `/admin/ai-models`, `/admin/ai-models/events`, `/admin/audit`, `/admin/database`, `/admin/database-connections`, `/admin/diagnostics`, `/admin/logs`, `/admin/models`, `/admin/monitoring`, `/admin/notifications`, `/admin/oauth-clients`, `/admin/observability`, `/admin/plugins`, `/admin/settings`, `/admin/sign-in`, `/admin/updates`, `/admin/usage-statistics`, `/admin/users`, `/chat`, `/chat/{conversationid}`, `/developers`, `/documents/{id}`, `/error`, `/error/{statuscode}`, `/explore`, `/explore/entity`, `/explore/hierarchy`, `/explore/table`, `/graph`, `/graph/{view}`, `/impact`, `/indexing`, `/indexing/runs/{runid}`, `/monitoring/api`, `/monitoring/chat`, `/monitoring/mcp`, `/monitoring/models`, `/monitoring/search`, `/monitoring/system`, `/operations`, `/projects`, `/projects/new`, `/projects/{id}`, `/projects/{id}/statistics`, `/release-notes`, `/reports`, `/search`, `/support`, `/ui-kit` |
+| `feature:` | عند استخدام ميزة من واجهة الويب أو HTTP API أو CLI (يُحتسب استخدام عملاء MCP بحسب الأداة بدلًا من ذلك). | `search.hybrid`، `search.keyword`، `search.semantic`، `search.none` (البحث بحسب الوضع المستخدم فعليًا)، `quick-search` (البحث العام، Ctrl+K)، `document.open`، `knowledge-explorer.entity`، `knowledge-explorer.dependencies`، `knowledge-explorer.table`، `impact-analysis`، `graph-explorer.files`، `graph-explorer.architecture`، `graph-explorer.knowledge`، `graph-explorer.cross-project`، `huggingface.embedding-search` (بحث عن نماذج تضمين على Hugging Face؛ لا يُدرج الاستعلام مطلقًا)، `chat.local` (إجابة من نموذج يشغّله ContextIndex)، `chat.remote` (Ollama أو نقطة نهاية متوافقة مع OpenAI؛ لا يُدرج اسم النموذج مطلقًا)، `report.html`، `report.pdf`، `index.manual`، `index.schedule`، `index.watch`، `index.startup`، `index.api`، `index.cli`، `index.configuration-change`، `index.storage-migration`، `index.client-sync` (تشغيلات الفهرسة المنتهية بحسب المحفّز)، `embedding.automatic.gpu` و`embedding.automatic.cpu` و`embedding.automatic.vector-space` (حيث حمّل الوضع *التلقائي* نموذج تضمين محليًا)، و`embedding.sessions.auto` و`embedding.sessions.manual` (عمليات التحميل على وحدة GPU بحسب إعداد الجلسات)، و`embedding.batch-one-text` (تحميل على وحدة GPU بنص واحد في كل دفعة)، و`embedding.fallback.consistent` و`embedding.fallback.pause` و`embedding.fallback.continue-mark` و`embedding.fallback.switch-space` (البدائل بحسب النتيجة)، و`embedding.resumed`، `embedding.reprobe.driver`، `embedding.reprobe.runtime`، `embedding.reprobe.os`، `embedding.reprobe.machine`، `embedding.reprobe.probe-version`، `embedding.reprobe.device` (إعادة قياس نصوص الاختبار بحسب ما تغيّر)، `embedding.spot-check.consistent`، `embedding.spot-check.drifted` (الفحوص الدورية بحسب النتيجة)، `embedding.driver-changed` (إعادة تحميل نموذج محمَّل بعد تحديث برنامج تشغيل وحدة GPU)، `embedding.rehomed` (تولّي جهاز من جهاز آخر فضاءَ متجهات)، `embedding.decision-raised.device-gone`، `embedding.decision-raised.machine-changed`، `embedding.decision.re-embed-here`، `embedding.decision.continue-mark`، `embedding.decision.keep-waiting` (القرارات المطلوبة والمتخذة), `agent.policy.enabled`، `agent.policy.disabled` (تشغيل سياسة وكيل العميل أو إيقافها)، `agent.code.created`، `agent.enroll.code`، `agent.enroll.installer`، `agent.enroll.failed` (رموز التسجيل المُنشأة، وعمليات التسجيل حسب نوع الرمز، وعمليات التسجيل المرفوضة)، `agent.device.revoked.self`، `agent.device.revoked.admin`، `agent.device.revoked.offboarding`، `agent.device.revoked.token-reuse` (أجهزة وكيل العميل المُبطلة حسب السبب)، `agent.platform.windows`، `agent.platform.macos`، `agent.platform.linux` (الأجهزة المسجّلة حسب عائلة نظام التشغيل)، `agent.ai-tool.claude`، `agent.ai-tool.vscode`، `agent.ai-tool.cursor` (الأجهزة التي أعدّ فيها الأمر `tools setup` أداة الذكاء الاصطناعي المذكورة، مرة واحدة لكل جهاز وأداة)، `agent.autostart.installed` (الأجهزة التي تبلّغ عن بدء التشغيل في الخلفية، مرة واحدة لكل جهاز)، `api-key.read`, `api-key.write`, `api-key.admin`، `api-key.mcp-write` (المفاتيح المنشأة بنطاق أدوات MCP الخاصة بالمكوّنات الإضافية)، `oauth.consent.mcp-write` (موافقات OAuth التي تتضمنه)، `plugin-license.*` (تراخيص المكوّنات الإضافية: `applied`، `renewed`، `removed`، `format-1`/`format-2`، `seats-1`/`seats-2-5`/`seats-6-20`/`seats-21-plus`، `activation.local`/`activation.offline`/`activation.online`، `seat-request-exported`، `seat-deactivated`، `seat-replaced`، `settings-changed`، `offline-refused`، `hardware-transfer`، ونتائج التفعيل عبر الإنترنت `online.retried`/`online.unreachable`/`online.invalid-answer`/`online.refused.<code>` (رمز الخطأ الصادر عن خدمة الترخيص)، و`release.online`/`release.online-failed`، والربط بالأجهزة `hardware.components-1`…`-4`/`hardware.container`/`hardware.virtual-machine`، إضافة إلى `state.*` و`expiry.*` و`installed.first-party`/`installed.third-party` مرة يوميًا لكل ترخيص مثبَّت؛ دون أي بريد إلكتروني أو اسم أو معرّف)، و`commerce.*` (عميل ContextIndex Cloud: `link.started`/`link.completed`/`link.denied`/`link.expired`/`link.failed`، و`unlinked`، و`settings-changed`، و`catalog.refreshed.ok`/`.failed`، و`free-license.issued`/`renewed`/`refused`/`renewal-failed`/`non-commercial-confirmed`، و`free-license.refused.<code>` و`trial.refused.<code>` (رمز الرفض الذي ترسله السحابة، للرموز المعروفة فقط)، و`trial.started`/`trial.started.ui`/`trial.refused`، و`licenses.synced`/`sync-failed`/`installed`/`renewed`/`failed`، و`seats.listed`، و`reconnected`؛ أعداد فقط، دون أي بريد إلكتروني أو ترخيص أو معرّف تثبيت أبدًا)، و`token-analytics.*` ([تحليلات الوحدات النصية](../user-guide/token-analytics): `summary.ui`/`summary.api`/`summary.mcp`، و`export.csv`/`export.json`/`export.records`/`export.daily`، و`delete.all`/`delete.period`، و`setting.enabled`/`setting.disabled`، و`setting.raw-retention.<days>`، و`write-failed`، ومرة يوميًا `collection.enabled`/`collection.disabled`، و`raw-retention.<days>`، و`daily-calls.<range>`، و`counting.chars4`/`counting.model`، و`reader.first-party`/`reader.third-party`؛ أعداد فقط، ولا يُرسَل أبدًا عدد الوحدات النصية لأي استدعاء) |
+| `mcp:` | عند استدعاء أداة MCP مدمجة (عبر stdio وHTTP). | `analyze_impact`, `find_entities`, `get_architecture_map`, `get_cross_project_map`, `get_document`, `get_document_hierarchy`, `get_entity_relationships`, `get_file_dependencies`, `get_impact_diagram`, `get_indexing_status`, `get_project_information`, `get_project_structure`, `get_table_details`, `get_token_usage_summary`, `search_documentation`, `search_knowledge`, `trace_dependencies` |
+| `api:` | عند استدعاء HTTP API ناجح (2xx/3xx)، بحسب مجموعة مسارات نقطة النهاية المطابقة (لا يُدرج URL مطلقًا). | `account`, `admin`, `chat`, `document`, `documents`, `entities`, `graph`, `health`, `hierarchy`, `indexing`, `manage`, `monitoring`, `projects`, `reports`, `search`, `structure`, `tables` |
+| `cli:` | يُشغَّل أمر من أوامر سطر الأوامر، ويُحصى بحسب كلماته ووضعه: تُحصى عمليات التشغيل المحلية مع قاعدة البيانات المحلية، وعمليات التشغيل البعيدة لدى الخادم (إذ تذكر أداة سطر الأوامر الأمر مرة واحدة في الترويسة `X-ContextIndex-Cli`). لا تُحصى الوسائط أو المعرّفات أو الأسماء أو المسارات أبدًا، ولا يُحصى `version` و`service`. | `<noun>.<verb>.local`, `<noun>.<verb>.remote`: `index.local`, `index.remote`, `projects.add.local`, `projects.update.remote`, `embedding.hardware.pin.remote`, `api-keys.create.local`, … (every command and mode, `keys.cli` of `feature-usage-keys.json`) |
+| `error:` | عند عرض واجهة الويب خطأ، بحسب النوع (لا تُدرج الرسالة مطلقًا). | `validation`، `not-found`، `access-denied`، `ambiguous`، `rejected` (حالة رفض أخرى من ContextIndex)، `unexpected` |
+| `theme:` | عند بدء جلسة تفاعلية، بحسب سمة العرض فيها. | `dark`, `light` |
+| `language:` | عند بدء جلسة تفاعلية، بحسب لغة واجهتها. | `ar`, `de`, `el`, `en`, `es`, `fr`, `it`, `pt`, `tr` |
+
+وضع النشر ونوع قاعدة البيانات ولغات الواجهة مدرجة بالفعل في `installation`، كما تُدرج عمليات البحث بحسب الوضع وتشغيلات الفهرسة بحسب المحفّز وإجابات المحادثة لكل نموذج في العدّادات بالساعة؛ ويحتسبها قسم الميزات بصورة مستقلة عن تحليلات الطلبات.
+
+#### عدّادات المكوّنات الإضافية {#plugin-meters}
+
+يمكن للمكوّنات الإضافية أن تحصي استخدامها عبر قناة الاستخدام المخصّصة لها (واجهة API للمكوّنات الإضافية 1.6، [الإضافات](./plugins)).
+وعدّاداتها جزء من استخدام الميزات مثل عدّادات النواة: لا يُسجَّل أي شيء ما دامت الإحصاءات أو استخدام الميزات متوقفة، وتُخزَّن وتُرسَل بالطريقة نفسها،
+وتُحتسب ضمن الحدود نفسها. ولا يمكن للمكوّن الإضافي أن يحصي إلا الأسماء التي يصرّح بها ملف البيان، وفق صياغة ثابتة (أحرف لاتينية صغيرة، وأرقام، و`.`
+و`-`)؛ ويُهمَل كل ما عدا ذلك.
+
+| المفتاح | متى يُحتسب الاستخدام |
+|---|---|
+| `feature:plugin.<plugin>.<meter>` | عندما يسجّل مكوّن إضافي رسمي (حزمته موقّعة بمفتاح ناشر تابع لـ ContextIndex ومعرّفه `contextindex.<plugin>`) عدّادًا مدرجًا في قائمة السماح، مثل `feature:plugin.nvidia-acceleration.devices.1` أو `feature:plugin.amd-acceleration.provider.migraphx.ready`. وتُحتسب الحالات اليومية (مثل الوضع المستخدم) مرة واحدة في اليوم. أما المكوّن الإضافي الذي يحمل معرّفًا `contextindex.*` دون هذا التوقيع، فيُحتسب مثل أي مكوّن إضافي آخر: ضمن المجاميع فقط. |
+| `feature:plugin.third-party.count` | عندما يسجّل أي مكوّن إضافي آخر استخدامًا لأحد العدّادات التي صرّح بها (مجموعها كلها). |
+| `feature:plugin.third-party.state` | عندما يبلّغ أي مكوّن إضافي آخر عن حالة يومية (مرة واحدة يوميًا لكل مكوّن إضافي وعدّاد وفئة). |
+| `feature:plugin.third-party.plugin-days` | عندما يسجّل أي مكوّن إضافي آخر شيئًا في ذلك اليوم (مرة واحدة يوميًا لكل مكوّن إضافي). |
+| `feature:plugin-usage.dropped.<reason>` | عند إهمال عدّاد: `undeclared` (غير مصرَّح به في ملف البيان)، و`invalid` (اسم أو مقدار غير صحيح الصياغة)، و`not-allow-listed` (عدّاد لمكوّن إضافي رسمي لا يعرفه هذا الإصدار)، و`limit` (أكثر من 256 اسمًا لمكوّن إضافي واحد). |
+
+لا تغادر أسماء المكوّنات الإضافية الأخرى ولا أسماء عدّاداتها بيئة التثبيت أبدًا. وتضم قائمة السماح عدّادات المكوّنات الإضافية الرسمية، وتُعدّ
+حالة الترخيص والإعدادات المستخدمة حالاتٍ يومية:
+
+- `plugin.nvidia-acceleration.*` و`plugin.amd-acceleration.*` و`plugin.intel-acceleration.*` (حزم تسريع GPU): عدد وحدات GPU التي عُثر عليها
+  من الشركة المصنّعة، وحالة كل مزوّد تنفيذ ومصدره (مكتبة مهيّأة أو Windows ML)، وبالنسبة إلى NVIDIA إصدار CUDA من llama.cpp لنماذج المحادثة.
+
+ضمن الإدارة ← إحصاءات الاستخدام، يسرد الجدول <span class="ci-ui" data-key="UsageStatsPluginMetersTitle">عدّادات المكوّنات في هذا التقرير</span>
+أسفل المعاينة أعداد `feature:plugin.*` في التقرير التالي.
+
+#### المشاركة لكل مكوّن إضافي {#plugin-sharing}
+
+يتبع كل مكوّن إضافي الإعدادات أعلاه: ما دامت إحصاءات الاستخدام واستخدام الميزات مفعّلتين، تكون عدّاداته جزءًا من التقرير. ولكل مكوّن إضافي مثبّت أيضًا مفتاحه الخاص، <span class="ci-ui" data-key="PluginUsageSharing">مشاركة إحصاءات استخدام هذا المكوّن الإضافي</span>، في بطاقته ضمن الإدارة ← المكوّنات الإضافية وفي صفحة المكوّن الإضافي. عند إيقافه يبقى المكوّن الإضافي خارج كل تقرير: لا تُحتسب عدّاداته بعد ذلك (ولا يُضاف المكوّن الإضافي الخارجي إلى مجاميع `plugin.third-party.*`)، وتُحذف فورًا الأعداد التي سجّلها من قبل، سواء كانت مخزّنة أو تنتظر في تقرير لم يُسلَّم بعد. وعند تفعيله يتبع الإعداد العام من جديد. تتقدّم المفاتيح العامة دائمًا: ما دامت إحصاءات الاستخدام أو استخدام الميزات متوقفة، لا يُرسَل شيء عن أي مكوّن إضافي.
+
+أسفل المعاينة يعرض الجدول <span class="ci-ui" data-key="UsageStatsPluginSharingTitle">إحصاءات الاستخدام لكل مكوّن إضافي</span> كل مكوّن إضافي مع حالته في التقرير التالي (<span class="ci-ui" data-key="UsageStatsPluginSharingIncluded">مشمول</span>، <span class="ci-ui" data-key="UsageStatsPluginSharingExcluded">مستبعد</span>، أو لا يُرسَل ما دامت الإعدادات العامة متوقفة)، وهل تُذكر عدّاداته بالاسم أم ضمن مجاميع المكوّنات الإضافية الخارجية فقط.
+
+يُدقَّق كل تغيير في سجل التدقيق (`usage-statistics.plugin-usage-enabled`, `usage-statistics.plugin-usage-disabled`) مع معرّف المكوّن الإضافي والقيمة القديمة والجديدة. والمفتاح نفسه متاح في واجهة HTTP API (`GET /api/v1/admin/usage-statistics/plugins`, `PUT /api/v1/admin/usage-statistics/plugins/{pluginId}`) وفي واجهة CLI (`contextindex usage-statistics plugins`, `contextindex usage-statistics plugin <plugin-id> <on|off>`). ويُحتسب التغيير نفسه دون أي اسم: `feature:plugins.usage-sharing.enabled` / `feature:plugins.usage-sharing.disabled`.
+
+### مثال {#example}
+
+تقرير بالمخطط 2 (مختصر: مجموعة بيانات واحدة لساعة واحدة):
+
+```json
+{
+  "schema": 2,
+  "batchId": "6f1c2a4e-8b0d-4c4e-9a51-2f7d3c1b9e10",
+  "installationId": "0b7e6a52-3c1d-4f0e-8a2b-9d4c5e6f7a81",
+  "createdAt": "2026-11-23T14:05:12Z",
+  "installation": { "productVersion": "0.9.0", "channel": "stable", "os": "windows", "architecture": "x64", "container": false,
+    "deploymentMode": "local", "managementDatabase": "sqlite", "cpuCores": "8-15", "memory": "32-63gb",
+    "gpus": [{ "vendor": "nvidia", "kind": "discrete", "memory": "8-15gb" }], "uiLanguages": { "de": 1 } },
+  "state": { "projects": 3, "projectsByDatabase": { "postgresql": 0, "shared": 0, "sqlite": 3 }, "files": "1k-9k", "chunks": "10k-99k",
+    "entities": "10k-99k", "relations": "10k-99k", "embeddingModels": { "multilingual-e5-small": 3 }, "installedChatModels": ["qwen3-4b-q4km"],
+    "installedEmbeddingModels": ["multilingual-e5-small"], "approvedPlugins": 0, "requestAnalytics": true },
+  "buckets": [{ "sequence": 41, "hour": "2026-11-23T08:00:00Z", "previousHash": "…", "hash": "…",
+    "counters": { "embedding.chunks_embedded{model=multilingual-e5-small}": 120,
+      "embedding.tokens_embedded{model=multilingual-e5-small}": 31744, "search.requests{channel=ui,mode=hybrid}": 4 } }],
+  "chain": { "verified": true },
+  "features": {
+    "from": "2026-11-22T14:03:40Z",
+    "to": "2026-11-23T14:05:12Z",
+    "counts": {
+      "api:search": 12,
+      "cli:index.local": 1,
+      "error:validation": 1,
+      "feature:chat.local": 5,
+      "feature:impact-analysis": 2,
+      "feature:index.watch": 9,
+      "feature:report.pdf": 1,
+      "feature:search.hybrid": 17,
+      "language:de": 3,
+      "mcp:search_knowledge": 40,
+      "page:/": 3,
+      "page:/projects/{id}": 7,
+      "page:/search": 6,
+      "theme:dark": 3
+    },
+    "settings": { "sso": false, "notificationChannels": ["email", "webhook-teams"], "projects": "2-5", "users": "1", "plugins": "0" }
+  }
+}
+```
+
+## مفتاحا التبديل {#the-switches}
+
+<Screenshot
+  name="usage-statistics/feature-usage"
+  alt="مفتاحا التبديل: جمع إحصاءات الاستخدام المجهولة وإرسالها وتضمين استخدام الميزات، مع عرض يُعدّ استخدام الميزات منذ في الحالة"
+  marks={[
+    {n: 1, region: 'enable'},
+    {n: 2, region: 'feature-usage'},
+    {n: 3, region: 'feature-since'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UsageStatsEnable">جمع إحصاءات الاستخدام المجهولة وإرسالها</span>: <span class="ci-ui" data-key="UsageStatsEnableHint">عند الإيقاف يتوقف الجمع والإرسال فورًا، وتبقى الإحصاءات المخزَّنة إلى أن تحذفها.</span> يظهر التأكيد <span class="ci-ui" data-key="UsageStatsTurnedOn">إحصاءات الاستخدام مفعّلة.</span> أو
+   <span class="ci-ui" data-key="UsageStatsTurnedOff">إحصاءات الاستخدام متوقفة.</span> وعندما يكون متوقفًا: <span class="ci-ui" data-key="UsageStatsDisabledNote">إحصاءات الاستخدام متوقفة: لا يُجمَع ولا يُرسَل أي شيء.</span> يؤدي إيقافه أيضًا إلى حذف أعداد استخدام الميزات.
+2. <span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span>: <span class="ci-ui" data-key="UsageStatsFeatureUsageHint">يعدّ مرات استخدام الصفحات والميزات وأدوات MCP ومجالات واجهة API وأوامر CLI. عند الإيقاف تستمر الإحصاءات الأساسية وتُحذف أعداد الميزات فورًا.</span> لا يمكنك تغييره إلا عندما تكون
+   الإحصاءات مفعّلة، ويظهر التأكيد <span class="ci-ui" data-key="UsageStatsFeatureUsageOn">استخدام الميزات مضمَّن.</span> أو <span class="ci-ui" data-key="UsageStatsFeatureUsageOffDone">لم يعد استخدام الميزات مضمَّنًا؛ حُذفت أعداده.</span> عندما يكون متوقفًا، تستخدم التقارير المخطط 1 ولا يُعدّ أي استخدام للميزات.
+3. <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">يُعدّ استخدام الميزات منذ</span> في الحالة: بداية فترة العدّ الحالية، أو
+   <span class="ci-ui" data-key="UsageStatsFeatureUsageOff">غير مضمَّن</span>.
+
+| مفتاح التبديل | افتراضي | التأثير |
+|---|---|---|
+| <span class="ci-ui" data-key="UsageStatsEnable">جمع إحصاءات الاستخدام المجهولة وإرسالها</span> | مفعَّل | يوقف التعطيل الجمع والإرسال فورًا ويحذف أعداد استخدام الميزات. تبقى الأعداد المخزَّنة لكل ساعة حتى تختار <span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span>. |
+| <span class="ci-ui" data-key="UsageStatsFeatureUsage">تضمين استخدام الميزات</span> | مفعَّل (عندما تكون الإحصاءات مفعّلة) | يُبقي التعطيل الإحصاءات الأساسية (المخطط 1) ويحذف أعداد استخدام الميزات فورًا (المخزَّنة والموجودة في الذاكرة)؛ ولا يُعدّ أي استخدام للميزات حتى تفعّله مجددًا. |
+
+يبدأ العدّ من الساعة الحالية عند تفعيل الإحصاءات مجددًا؛ ولا تُستكمل لاحقًا بيانات الفترة التي كانت فيها متوقفة. يُسجَّل كل تغيير في
+[سجل التدقيق](./security-and-audit) ([أدناه](#audit)).
+
+:::note[مستقبِل لا يتعرّف على استخدام الميزات بعد]
+
+يرفض المستقبِل الذي لا يقبل إلا المخطط 1 أي تقرير بالمخطط 2. عندئذٍ يعيد ContextIndex إرسال التقرير نفسه (بالمعرّف نفسه والساعات نفسها)
+بالمخطط 1، ويسقط أعداد استخدام الميزات لتلك الفترة، ويرسل بالمخطط 1 لمدة 7 أيام قبل أن يحاول استخدام المخطط 2 مجددًا. توضّح الصفحة ذلك:
+<span class="ci-ui">لا يقبل المستقبِل استخدام الميزات بعد: تُرسَل التقارير من دونه حتى …</span>
+
+:::
+
+## الحالة {#status}
+
+<Screenshot
+  name="usage-statistics/status"
+  alt="الحالة: المستقبِل وساعات بانتظار الإرسال وفحص السلامة وزرّا إرسال الآن وحذف والتلميح"
+  marks={[
+    {n: 1, region: 'receiver'},
+    {n: 2, region: 'pending'},
+    {n: 3, region: 'chain'},
+    {n: 4, region: 'actions'},
+    {n: 5, region: 'hint'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UsageStatsReceiver">المستقبِل</span>: اسم مضيف المستقبِل الذي تُرسَل إليه التقارير، أو سبب عدم إرسال أي شيء:
+
+   | نص | المعنى |
+   |---|---|
+   | اسم مضيف | تُرسَل التقارير إليه مرة يوميًا. ترسل نُسخ الإصدار إلى المستقبِل الذي يديره مشروع ContextIndex. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverPlaceholder">لا يحتوي هذا البناء على مستقبِل بعد، فلا يُرسَل أي شيء.</span> | لم يُعَدّ المستقبِل المدمج في هذا الإصدار. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">بناء تطويري: لا يُستخدم المستقبِل المدمج، فلا يُرسَل أي شيء. اضبط ContextIndex:UsageStatistics:Endpoint للإرسال.</span> | بناء من الكود المصدري (كما في لقطات الشاشة). |
+   | <span class="ci-ui" data-key="UsageStatsReceiverOff">الإرسال متوقف في الإعدادات (قيمة ContextIndex:UsageStatistics:Endpoint فارغة)، فلا يُرسَل أي شيء.</span> | عطّلت الإعدادات الإرسال. |
+   | <span class="ci-ui" data-key="UsageStatsReceiverInvalid">المستقبِل المضبوط (ContextIndex:UsageStatistics:Endpoint) ليس عنوان HTTPS، فلا يُرسَل أي شيء.</span> | عنوان غير صحيح في الإعدادات. |
+
+2. <span class="ci-ui" data-key="UsageStatsPending">ساعات بانتظار الإرسال</span>: مجموعات بيانات لكل ساعة، مخزَّنة ولم تُرسَل بعد. وبجانبها: <span class="ci-ui" data-key="PluginInstanceId">معرّف التثبيت</span>
+   (أو <span class="ci-ui" data-key="UsageStatsNotRegistered">يعيّنه المستقبِل عند أول إرسال</span>)، و<span class="ci-ui" data-key="UsageStatsCollectingSince">الجمع منذ</span>،
+   و<span class="ci-ui" data-key="UsageStatsFeatureUsageSince">يُعدّ استخدام الميزات منذ</span> و<span class="ci-ui">الساعات المرسَلة (تُحفَظ … أيام)</span>.
+3. <span class="ci-ui" data-key="UsageStatsChain">فحص السلامة</span>: <span class="ci-ui" data-key="UsageStatsChainOk">سليمة</span>، أو <span class="ci-ui">منقطعة عند الساعة رقم …: عُدِّلت الإحصاءات المخزَّنة ولن تُرسَل. احذف الإحصاءات المحلية للبدء من جديد.</span> معلومات أخرى: <span class="ci-ui" data-key="UsageStatsLastSend">آخر إرسال</span>
+   (أو <span class="ci-ui" data-key="UsageStatsNotYet">ليس بعد</span>)، و<span class="ci-ui" data-key="Result">النتيجة</span> و<span class="ci-ui" data-key="UsageStatsNextSend">الإرسال التالي</span>.
+4. يرسل <span class="ci-ui" data-key="UsageStatsSendNow">إرسال الآن</span> جميع الساعات المنتظرة فورًا (ويُسجَّل في التدقيق باسم `usage-statistics.sent`)؛ ثم تعرض *النتيجة*
+   ما حدث (وتعلن قارئات الشاشة <span class="ci-ui" data-key="UsageStatsSendDone">اكتمل الإرسال.</span>). يعرض <span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span> السؤال <span class="ci-ui" data-key="UsageStatsDeleteConfirm">هل تريد حذف كل إحصاءات الاستخدام المخزَّنة على هذا الخادم؟ تبقى التقارير المرسَلة سابقًا لدى المستقبِل.</span> ويؤكّد بالرسالة
+   <span class="ci-ui" data-key="UsageStatsDeleted">حُذفت إحصاءات الاستخدام المحلية.</span> (ويُسجَّل في التدقيق باسم `usage-statistics.deleted`)؛ وتبدأ سلسلة جديدة وتُحذف
+   أعداد استخدام الميزات و[سجل آخر عمليات الإرسال](#last-sent-report) أيضًا.
+5. سبب تعطيل <span class="ci-ui" data-key="UsageStatsSendNow">إرسال الآن</span>: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">فعّل إحصاءات الاستخدام لتتمكن من الإرسال.</span> أو
+   <span class="ci-ui" data-key="UsageStatsSendNowNoReceiver">يتطلب «إرسال الآن» مستقبِلًا (ContextIndex:UsageStatistics:Endpoint).</span>
+
+نتائج الإرسال:
+
+| النتيجة | المعنى |
+|---|---|
+| <span class="ci-ui">أُرسِل (… ساعات)</span> | خزَّن المستقبِل التقرير. |
+| <span class="ci-ui" data-key="UsageStatsResultNothing">لا شيء للإرسال</span> | لم تكن هناك أي ساعة بانتظار الإرسال. |
+| <span class="ci-ui" data-key="UsageStatsResultChainBroken">لم يُرسَل: عُدِّلت الإحصاءات المخزَّنة</span> | فشل فحص السلامة؛ احذف الإحصاءات المحلية. |
+| <span class="ci-ui" data-key="UsageStatsResultRegistrationFailed">لم يُرسَل: فشل التسجيل لدى المستقبِل؛ ستُعاد المحاولة لاحقًا</span> | فشل الاتصال الأول. |
+| <span class="ci-ui" data-key="UsageStatsResultUnauthorized">لم يُرسَل: لم يقبل المستقبِل التوقيع؛ سيسجّل ContextIndex من جديد</span> | لم يعد المستقبِل يتعرّف على التثبيت. |
+| <span class="ci-ui">رفض المستقبِل تقريرًا (…)</span> | رُفض نهائيًا (بسبب المخطط أو السلسلة أو معقولية البيانات)؛ ولن يُرسَل مجددًا. |
+| <span class="ci-ui">لم يُرسَل (…)؛ تبقى الساعات مخزَّنة وتُرسَل لاحقًا</span> | خطأ في الشبكة، أو انتهاء المهلة، أو تجاوز حدّ معدل الطلبات، أو خطأ في الخادم. |
+
+## المعاينة {#the-preview}
+
+<span class="ci-ui" data-key="UsageStatsPreviewHint">هذا هو JSON الفعلي الذي سيُرسَل في المرة القادمة، وتُضاف الساعة الجارية بعد انتهائها.</span> تُنشَأ المعاينة
+من الساعات المخزَّنة وأعداد استخدام الميزات الحالية بالطريقة نفسها تمامًا التي يُنشَأ بها التقرير الفعلي (مع قيمة `batchId` لتقرير ينتظر
+إعادة المحاولة، وإلا فتكون `null`). يعيد <span class="ci-ui" data-key="UsageStatsRefreshPreview">تحديث المعاينة</span> إنشاءها. اقرأها قبل أن تقرّر: ما تراه هو كل ما
+يُرسَل.
+
+## آخر تقرير أُرسِل {#last-sent-report}
+
+تعرض المعاينة ما *سيُرسَل*، أما <span class="ci-ui" data-key="UsageStatsLastSentTitle">آخر تقرير أُرسِل</span> فيعرض ما *أُرسِل*: <span class="ci-ui" data-key="UsageStatsLastSentHint">التقرير كما أُرسِل تمامًا، ووقت إرساله، وما أجاب به المستقبِل. تُحفَظ آخر 10 عمليات إرسال على هذا الخادم فقط، ولا يُرسَل أي شيء إضافي.</span>
+
+<Screenshot
+  name="usage-statistics/last-sent"
+  alt="آخر تقرير أُرسِل: وقت الإرسال وإجابة المستقبِل، والمحتوى كما أُرسِل، وقائمة آخر عمليات الإرسال"
+  marks={[
+    {n: 1, region: 'answer'},
+    {n: 2, region: 'payload'},
+    {n: 3, region: 'history'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="UsageStatsAnswer">إجابة المستقبِل</span>، ومعها <span class="ci-ui" data-key="MonSent">المرسَل</span> (الوقت)، و<span class="ci-ui" data-key="UsageStatsReportId">معرّف التقرير</span>
+   (قيمة `batchId`)، و<span class="ci-ui" data-key="Content">المحتوى</span> (عدد الساعات والمخطط والحجم)، و<span class="ci-ui" data-key="UsageStatsSentBy">مصدر الإرسال</span>:
+   <span class="ci-ui" data-key="UsageStatsSentByUi">زر «إرسال الآن» في هذه الصفحة</span>، أو <span class="ci-ui" data-key="UsageStatsSentByApi">«إرسال الآن» عبر واجهة API أو سطر الأوامر</span>،
+   أو <span class="ci-ui" data-key="UsageStatsSentByReconnect">الإرسال بعد استعادة الاتصال</span>، أو <span class="ci-ui" data-key="UsageStatsSentBySystem">الإرسال اليومي</span>. وتظهر الإجابة شارةً
+   مع رمز حالة HTTP ورمز الخطأ الذي أعاده المستقبِل:
+
+   | الإجابة | المعنى |
+   |---|---|
+   | <span class="ci-ui" data-key="PathOk">مقبول</span> | خزّن المستقبِل التقرير (`HTTP 200`). وتظهر العبارة <span class="ci-ui" data-key="UsageStatsOutcomeDuplicateHint">كان المستقبِل قد خزّن هذا التقرير من قبل، فاحتُسِب مرة واحدة.</span> حين يكون الإرسال تكرارًا لتقرير ضاعت إجابته. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeRejected">مرفوض</span> | <span class="ci-ui" data-key="UsageStatsOutcomeRejectedHint">رفض المستقبِل هذه الساعات نهائيًا، فلن تُرسَل مرة أخرى.</span> (مثل `HTTP 400 · invalid-schema` أو `HTTP 422 · implausible`). |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeUnauthorized">رُفِض التوقيع</span> | `HTTP 401`: لم يعد المستقبِل يعرف هذا التثبيت، فيعيد ContextIndex التسجيل. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeConflict">معرّف التقرير مستخدَم</span> | `HTTP 409`: لدى المستقبِل تقرير آخر يحمل المعرّف نفسه. |
+   | <span class="ci-ui" data-key="UsageStatsOutcomeNotStored">لم يُخزَّن</span> | خطأ في الخادم، أو تجاوز لحد معدل الطلبات، أو <span class="ci-ui" data-key="UsageStatsNoAnswer">لا إجابة (خطأ في الشبكة أو انتهاء المهلة)</span>. <span class="ci-ui" data-key="UsageStatsOutcomeRetryHint">تبقى الساعات مخزَّنة وتُرسَل مرة أخرى لاحقًا.</span> |
+
+2. <span class="ci-ui" data-key="UsageStatsPayloadTitle">المحتوى كما أُرسِل</span>: نص الطلب كما نُقِل تمامًا. <span class="ci-ui">يُعرَض بمسافات بادئة لتسهيل القراءة، وقد أُرسِل بصيغة JSON مضغوطة حجمها …</span> وتُعيد واجهة HTTP API النص نفسه بايتًا بايتًا.
+3. <span class="ci-ui">آخر عمليات الإرسال (10 كحد أقصى)</span>، الأحدث أولًا، مع الوقت والإجابة وعدد الساعات والحجم.
+   ويفتح زر <span class="ci-ui" data-key="UiContribShow">إظهار</span> ذلك التقرير في الأعلى. وإذا كان المستقبِل لا يقبل بيانات استخدام الميزات بعد، تظهر عمليتا
+   إرسال للتقرير نفسه: الأولى <span class="ci-ui" data-key="UsageStatsOutcomeRejected">مرفوض</span> مع `invalid-schema`، ثم الساعات نفسها دون بيانات استخدام الميزات، وقد
+   قُبِلت.
+
+السجل جدول في قاعدة بيانات الإدارة (`ci_usage_sent_reports`). لا يحتوي إلا على ما أُرسِل من قبل، ولا يُرسَل هو نفسه أبدًا، وتُحذف
+الإدخالات الأقدم بعد عملية الإرسال العاشرة، ويحذفه <span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span>. ولا تُسجَّل قراءته في التدقيق
+(لأنها لا تغيّر شيئًا). وتتوفر البيانات نفسها في واجهة HTTP API وفي سطر الأوامر:
+
+| الغرض | واجهة HTTP API | سطر الأوامر |
+|---|---|---|
+| آخر عمليات الإرسال (دون المحتوى) | `GET /api/v1/admin/usage-statistics/sent` | `contextindex usage-statistics sent` |
+| آخر تقرير مع محتواه الدقيق | `GET /api/v1/admin/usage-statistics/sent/last` | `contextindex usage-statistics last-sent` |
+| تقرير واحد من السجل | `GET /api/v1/admin/usage-statistics/sent/{id}` | `contextindex usage-statistics sent-report <id>` |
+
+وقبل أول عملية إرسال يعرض القسم <span class="ci-ui" data-key="UsageStatsLastSentNone">لم يُرسَل أي تقرير بعد.</span>، وتجيب الواجهة بالرمز `404` مع الرمز
+`usage-statistics-not-sent`.
+
+## آلية العمل {#how-it-works}
+
+- **العدّ**: تتحول كل ساعة انتهت (بعد خمس دقائق من انتهائها) إلى مجموعة مخزَّنة واحدة من العدّادات، حتى الساعة التي لم تشهد أي استخدام (فيرى
+  المستقبِل عندئذٍ أن التثبيت كان يعمل). لا يُخزَّن أي حدث أو استعلام أو طلب منفرد.
+- **الإرسال**: تُرسَل جميع الساعات المنتظرة مرة يوميًا (كل 24 ساعة مع تأخير عشوائي يصل إلى ساعة واحدة؛ وفي المرة الأولى بعد 5–30 دقيقة من بدء التشغيل)،
+  بحدّ أقصى 168 ساعة لكل تقرير و10 تقارير لكل إرسال. بعد الفشل، تنتظر المحاولة التالية 15 دقيقة، وتتضاعف مدة الانتظار حتى تصل إلى 12 ساعة.
+  لا يُرسَل أي شيء عندما يكون الخادم غير متصل بالإنترنت؛ وتبقى كل البيانات منتظرة محليًا حتى يُرسَل التقرير التالي بنجاح. وعندما يصل
+  الخادم إلى [ContextIndex Cloud](./contextindex-cloud) مجددًا بعد انقطاع (مثل تجديد ترخيص مجاني بعد شهر دون إنترنت)، تُرسَل الساعات
+  المنتظرة فورًا بدلًا من الانتظار حتى انقضاء مهلة التراجع، وذلك فقط ما دامت إحصاءات الاستخدام مفعَّلة.
+- **الاتصال**: عبر HTTPS فقط، وإلى عناوين عامة فقط، من دون عمليات إعادة توجيه أو ملفات تعريف ارتباط، وباستخدام وكيل المستخدم
+  `ContextIndex-UsageStatistics/1`. لا يرسل العميل أي موقع جغرافي.
+- **التسجيل**: عند أول إرسال، يسجّل التثبيت لدى المستقبِل، الذي يصدر `installationId` وسرًا؛ ثم يُوقَّع كل تقرير
+  بهذا السر (HMAC-SHA-256). وعندما يتوقف المستقبِل عن قبول التوقيع، يسجّل ContextIndex من جديد.
+- **الحماية**: تشمل قيمة التجزئة لكل مجموعة عدّاداتها وقيمة تجزئة المجموعة السابقة (سلسلة تجزئة)؛ ويكشف HMAC محلي بمفتاح تحميه
+  مفاتيح Data Protection الخاصة بالتثبيت أي تغييرات في المجموعات المخزَّنة. لا يمكن تحصين عميل كوده المصدري متاح للعامة تحصينًا
+  تامًا من العبث، والحماية الفعلية هي فحوص المستقبِل (توقيع لكل تثبيت، واحتساب معرّفات التقارير مرة واحدة، واستمرارية السلسلة، وحدود
+  المعقولية والحجم، وقائمة السماح الصارمة للميزات).
+- **الاحتفاظ**: يُحتفَظ بالساعات المرسَلة محليًا لمدة 30 يومًا (`RetentionDays`) ولا تُرسَل مجددًا؛ وتُحذف الساعات التي تعذّر إرسالها
+  بعد 90 يومًا من دون إرسالها (`UnsentRetentionDays`).
+
+## التدقيق {#audit}
+
+يُسجَّل كل تغيير في [سجل التدقيق](./security-and-audit) (الهدف `usage-statistics`، مع القناة `ui` أو `api` أو `setup` أو `system`):
+`usage-statistics.enabled` / `.disabled` و`.feature-usage-enabled` / `.feature-usage-disabled` (القيمة القديمة ← القيمة الجديدة، وأعداد استخدام الميزات
+المتخلَّص منها)، و`.sent` / `.send-failed` (كل إرسال وصل إلى المستقبِل، ويُنسب إلى المسؤول عند استخدام <span class="ci-ui" data-key="UsageStatsSendNow">إرسال الآن</span>، وإلا
+فإلى `system`؛ ويُسجَّل لكل تقرير معرّفه وساعاته ومخططه وأعداد استخدام الميزات التي أُعيد ضبطها)، و`.registered` / `.registration-failed`، و`.deleted`
+(<span class="ci-ui" data-key="UsageStatsDelete">حذف الإحصاءات المحلية</span>، مع أعداد استخدام الميزات المتخلَّص منها) و`.pruned` (الساعات المرسَلة التي أُزيلت بعد انتهاء
+مدة الاحتفاظ).
+
+## إعدادات التكوين {#configuration}
+
+| المفتاح | افتراضي | التأثير |
+|---|---|---|
+| `ContextIndex:UsageStatistics:Endpoint` | غير مضبوط: المستقبِل المدمج (نُسخ الإصدار فقط) | عنوان URL الأساسي للمستقبِل (HTTPS). سلسلة فارغة، أو `off` أو `none`: لا يُرسَل أي شيء مطلقًا، وتظل المعاينة تعمل. |
+| `ContextIndex:UsageStatistics:RetentionDays` | `30` | عدد أيام الاحتفاظ بالساعات المرسَلة محليًا. |
+| `ContextIndex:UsageStatistics:UnsentRetentionDays` | `90` | عدد أيام الاحتفاظ بالساعات غير المرسَلة قبل حذفها من دون إرسالها. |
+| `ContextIndex:UsageStatistics:MaxBucketsPerBatch` | `168` | عدد الساعات لكل تقرير (أسبوع واحد). |
+| `ContextIndex:UsageStatistics:MaxBatchesPerSend` | `10` | عدد التقارير لكل إرسال. |
+
+يتحكّم المسؤول في جمع الإحصاءات واستخدام الميزات من هذه الصفحة، ولا تتحكّم فيهما إعدادات التهيئة. لضمان ألا يرسل التثبيت
+أي شيء مطلقًا، اضبط `ContextIndex__UsageStatistics__Endpoint=off`.
+
+تتوفر الوظائف نفسها في HTTP API للمسؤولين (بجلسة متصفح، مع تسجيل كل تغيير في التدقيق):
+`GET /api/v1/admin/usage-statistics`، و`GET …/preview`، و`GET …/sent`، و`GET …/sent/last`، و`GET …/sent/{id}`، و`PUT …/enabled`، و`PUT …/feature-usage`، و`POST …/send` (بالرمز `409` مع
+`usage-statistics-disabled` أو `usage-statistics-no-endpoint`) و`DELETE …/data`. راجع
+[مرجع API](../http-api/reference/administration).
+
+| الرسالة | الحل |
+|---|---|
+| <span class="ci-ui" data-key="UsageStatsLoadFailed">تعذّر تحميل إحصاءات الاستخدام.</span> | اختر <span class="ci-ui" data-key="AiRetry">إعادة المحاولة</span>؛ وتحقّق من سجل الخادم. |
+
+## صفحات ذات صلة {#related-pages}
+
+- [إعداد التشغيل الأول](../getting-started/first-run-setup): الاختيار عند البدء.
+- [الإعدادات](./settings) و[الأمان والتدقيق](./security-and-audit).
+- [التحديثات](./updates): التحقّق من التحديثات، وهو الاتصال الاختياري الآخر بالإنترنت.
+- [مرجع الإعدادات](./configuration-reference).

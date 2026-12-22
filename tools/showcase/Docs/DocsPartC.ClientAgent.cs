@@ -64,6 +64,7 @@ public sealed partial class DocsPartC
                     { "enabled", "[data-ui-id='admin.client-agents.policy.enabled']" },
                     { "roles", "[data-ui-id='admin.client-agents.policy.allowed-roles']" },
                     { "quota", "[data-ui-id='admin.client-agents.policy.quota']" },
+                    { "group-quotas", "[data-ui-id='admin.client-agents.policy.group-quotas']" },
                     { "secret-scan", "[data-ui-id='admin.client-agents.policy.secret-scan']" },
                 });
                 await DetailAsync(page, variant, "client-agents/admin-policy-notifications", "[data-ui-id='admin.client-agents.policy.notifications']", new Regions
@@ -143,6 +144,11 @@ public sealed partial class DocsPartC
                     { "devices", "[data-ui-id='account.agent.devices']" },
                     { "folders", "[data-ui-id='account.agent.folders']" },
                 });
+                await DetailAsync(page, variant, "client-agents/account-usage", "[data-ui-id='account.agent.usage']", new Regions
+                {
+                    { "period", "[data-ui-id='account.agent.usage.period']" },
+                    { "totals", "[data-ui-id='account.agent.usage.totals']" },
+                });
                 await page.Locator("[data-testid=agent-create-code]").ClickAsync();
                 await page.Locator("[data-testid=agent-code-value]").WaitForAsync();
                 await SettleAsync(page);
@@ -213,6 +219,17 @@ public sealed partial class DocsPartC
                     { "quota", "[data-testid=agent-area-quota]" },
                     { "suspend", "[data-testid=agent-area-suspend]" },
                     { "delete", "[data-testid=agent-area-delete]" },
+                });
+
+                await GotoAsync(page, "/admin/client-agents?tab=usage");
+                await page.Locator("[data-testid=agent-usage-users]").WaitForAsync();
+                await SettleAsync(page);
+                await PageAsync(page, variant, "client-agents/admin-usage", "/admin/client-agents?tab=usage", new Regions
+                {
+                    { "period", "[data-ui-id='admin.client-agents.usage.period']" },
+                    { "total", "[data-ui-id='admin.client-agents.usage.total']" },
+                    { "teams", "[data-ui-id='admin.client-agents.usage.teams']" },
+                    { "users", "[data-ui-id='admin.client-agents.usage.users']" },
                 });
             });
             shots.Save();

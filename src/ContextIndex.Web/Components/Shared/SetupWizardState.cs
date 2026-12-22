@@ -21,7 +21,7 @@ public sealed record SetupWizardState
     /// <summary><c>issued</c> or <c>wait</c>: the answer to "Request a new token".</summary>
     public string? TokenRequest { get; init; }
 
-    /// <summary>A known error code of the address (token, token-expired, username, mismatch, validation); others show "unexpected error".</summary>
+    /// <summary>A known error code of the address (token, token-expired, username, mismatch, validation, models); others show "unexpected error".</summary>
     public string? Error { get; init; }
 
     /// <summary>The values entered so far (defaults when the browser has no draft).</summary>
@@ -48,6 +48,9 @@ public sealed record SetupWizardState
 
     /// <summary>The documentation page of the first-run setup in the UI language (null without a documentation address).</summary>
     public string? DocsUrl { get; init; }
+
+    /// <summary>What the models step offers (set for that step only).</summary>
+    public SetupModelsView? Models { get; init; }
 
     public int StepIndex => SetupSteps.IndexOf(Step);
 }

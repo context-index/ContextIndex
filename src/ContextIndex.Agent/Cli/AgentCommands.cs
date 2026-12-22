@@ -184,6 +184,15 @@ internal static class AgentCommands
     /// <summary>Waits between two polls of the browser connect (tests replace it).</summary>
     internal static Func<TimeSpan, CancellationToken, Task> ConnectDelay { get; set; } = (delay, token) => Task.Delay(delay, token);
 
+    private static readonly AsyncLocal<Action<string>?> connectCodeShown = new();
+
+    /// <summary>Receives the code of a browser approval (the tray shows it in its menu); set per async flow.</summary>
+    internal static Action<string>? ConnectCodeShown
+    {
+        get => connectCodeShown.Value;
+        set => connectCodeShown.Value = value;
+    }
+
     /// <summary>Opens an address in the user's browser; false when it could not (tests replace it).</summary>
     internal static Func<string, bool> OpenBrowser { get; set; } = OpenInBrowser;
 
@@ -210,6 +219,7 @@ internal static class AgentCommands
         var say = context.Json ? context.Error : context.Output;
         say.WriteLine($"To connect this computer, open {start.VerificationUri} in your browser, sign in and approve the code {start.UserCode}.");
         say.WriteLine($"Code: {start.UserCode}   valid until {start.ExpiresAt.ToLocalTime():HH:mm}");
+        ConnectCodeShown?.Invoke(start.UserCode);
         if (!context.Has("no-open") && OpenBrowser(start.VerificationUriComplete)) say.WriteLine("The browser was opened. Waiting for the approval...");
         else say.WriteLine("Waiting for the approval...");
         say.Flush();
@@ -317,6 +327,10 @@ internal static class AgentCommands
         var roots = state.ListRoots();
         var counts = roots.ToDictionary(r => r.RootId, r => state.Counts(r.RootId));
         var skipped = counts.Values.SelectMany(c => c.Skipped).GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.Sum(p => p.Value));
+        // Offline: since when, what waits, and when the running agent tries again (it records the queue while it waits).
+        var offlineSince = failure is { IsTransient: true } ? MetaTime(state, AgentMeta.OfflineSince) : null;
+        var nextAttempt = offlineSince is not null && AgentBackground.IsRunning(workspace.Paths) ? MetaTime(state, AgentMeta.NextAttemptAt) : null;
+        var queued = counts.Values.Sum(c => c.Pending);
         if (context.Json)
         {
             var folders = new JsonArray();
@@ -344,6 +358,8 @@ internal static class AgentCommands
                 {
                     ["id"] = state.GetMeta(AgentMeta.DeviceId), ["name"] = workspace.DeviceName, ["tokenProtection"] = workspace.Tokens.Protection,
                 },
+                ["offlineSince"] = offlineSince?.ToString("O", CultureInfo.InvariantCulture), ["nextAttempt"] = nextAttempt?.ToString("O", CultureInfo.InvariantCulture),
+                ["queued"] = queued,
                 ["quota"] = hello is null ? null : Quota(hello.Quota), ["folders"] = folders, ["skipped"] = SkippedJson(skipped),
                 ["agentVersion"] = AgentVersion.Current,
             });
@@ -353,6 +369,12 @@ internal static class AgentCommands
             var reach = failure is null ? $"reachable {(int)(latency?.TotalMilliseconds ?? 0)} ms" : "NOT reachable";
             context.Output.WriteLine($"Server   {server}  {reach}   Account {hello?.AccountName ?? state.GetMeta(AgentMeta.AccountName)}   Device {workspace.DeviceName}");
             if (failure is not null) context.Output.WriteLine("         " + failure.Message);
+            if (offlineSince is { } since)
+                context.Output.WriteLine($"         Offline since {since.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}: " +
+                                         $"{queued:N0} change(s) queued here (paths and hashes, no content), sent when the server answers" +
+                                         (nextAttempt is { } next
+                                             ? $"; the running agent tries again at {next.ToLocalTime().ToString("HH:mm", CultureInfo.InvariantCulture)} or when the network changes."
+                                             : "; no agent runs: start it with contextindex-agent run, or sync once with contextindex-agent sync."));
             WriteFolders(context, roots, counts, index);
             var line = "Skipped: " + (skipped.Count == 0 ? "none" : string.Join(", ", skipped.OrderBy(s => s.Key, StringComparer.Ordinal).Select(s => $"{s.Value} {Describe(s.Key)}")));
             if (hello is not null) line += $"   Storage {Bytes(hello.Quota.UsedBytes)} of {Bytes(hello.Quota.LimitBytes)}";
@@ -362,6 +384,9 @@ internal static class AgentCommands
         }
         return failure?.ExitCode ?? AgentExitCodes.Success;
     }
+
+    private static DateTimeOffset? MetaTime(AgentStateDb state, string key) =>
+        DateTimeOffset.TryParse(state.GetMeta(key), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time) ? time : null;
 
     public static Task<int> ListAsync(AgentContext context)
     {
@@ -490,7 +515,7 @@ internal static class AgentCommands
             {
                 ["path"] = o.Root.LocalPath, ["mode"] = o.Result?.Mode, ["generation"] = o.Result?.Generation, ["files"] = o.Result?.Files, ["added"] = o.Result?.Added,
                 ["changed"] = o.Result?.Changed, ["deleted"] = o.Result?.Deleted, ["renamed"] = o.Result?.Renamed, ["uploadedBlobs"] = o.Result?.UploadedBlobs,
-                ["uploadedBytes"] = o.Result?.UploadedBytes, ["skipped"] = o.Result?.Skipped, ["rejected"] = o.Result?.Rejected, ["error"] = o.Error?.Message,
+                ["uploadedBytes"] = o.Result?.UploadedBytes, ["seeded"] = o.Result?.Seeded, ["skipped"] = o.Result?.Skipped, ["rejected"] = o.Result?.Rejected, ["error"] = o.Error?.Message,
             })]));
         }
         else if (outcomes.Count == 0) context.Output.WriteLine("No synced folders: add one with contextindex-agent add <folder>.");
@@ -514,7 +539,8 @@ internal static class AgentCommands
         "skipped" => result.Message ?? "skipped",
         _ => string.Create(CultureInfo.InvariantCulture,
             $"{result.Mode} sync, generation {result.Generation}: {result.Added} added, {result.Changed} changed, {result.Deleted} deleted, {result.Renamed} renamed; " +
-            $"{result.UploadedBlobs} uploaded ({Bytes(result.UploadedBytes)}), {result.Skipped} skipped{(result.Rejected > 0 ? $", {result.Rejected} rejected by the server" : "")}"),
+            $"{result.UploadedBlobs} uploaded ({Bytes(result.UploadedBytes)}){(result.Seeded > 0 ? $", {result.Seeded} taken from the company repository" : "")}, " +
+            $"{result.Skipped} skipped{(result.Rejected > 0 ? $", {result.Rejected} rejected by the server" : "")}"),
     };
 
     public static async Task<int> RunAsync(AgentContext context)

@@ -71,8 +71,10 @@ public static class AccountEndpoints
 
         account.MapPost("/setup", async (HttpContext http, SetupService setup, ISetupTokenStore tokens, SignInManager<ApplicationUser> signIn, SetupState state,
             PasswordRecoveryService recovery, SetupDrafts drafts, IAuditLog audit, Infrastructure.UsageStatistics.UsageStatisticsService usage, ILoggerFactory loggers,
+            SetupModels models, ContextIndexOptions options,
             [FromForm] string userName, [FromForm] string? displayName, [FromForm] string password, [FromForm] string confirmPassword, [FromForm] string? setupToken,
-            [FromForm] string? usageStatistics, [FromForm] string? usageFeatureUsage) =>
+            [FromForm] string? usageStatistics, [FromForm] string? usageFeatureUsage,
+            [FromForm] string? embeddingModel, [FromForm] string? chatModel, [FromForm] string? acceptModelLicenses) =>
         {
             if (!await setup.IsSetupRequiredAsync()) return Results.LocalRedirect("/account/login");
             // Every first-run setup needs the token (console banner, log or `contextindex setup-token --new`), also on this machine.
@@ -80,6 +82,17 @@ public static class AccountEndpoints
             if (await RejectSetupTokenAsync(tokens.Verify(candidate), audit, "administrator form") is { } tokenError)
                 return Results.Redirect("/account/setup?error=" + tokenError);
             SetupTokenProof.Remember(http, candidate!);
+            // The models of their step, posted along by the form. A post without them (a script) chooses nothing and downloads nothing.
+            var chosen = embeddingModel is not null || chatModel is not null;
+            if (chosen && SetupModels.Validate(options, embeddingModel, chatModel, SetupSteps.IsChecked(acceptModelLicenses)) is { Count: > 0 } modelIssues)
+            {
+                var draft = drafts.Update(http, d => d with
+                {
+                    Models = new SetupModelsDraft { Embedding = embeddingModel, Chat = chatModel, Issues = modelIssues },
+                    Result = d.Result + 1,
+                });
+                return Results.LocalRedirect($"/account/setup?step={SetupSteps.Models}&error=models&result={draft.Result.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+            }
             // A refused form keeps the user name and the display name (never the passwords) in the browser's draft; the page shows the
             // problems of this post (result=n) next to the fields. Only known error codes travel in the address.
             IResult Refuse(string code, IReadOnlyList<SetupIssue> issues)
@@ -87,6 +100,8 @@ public static class AccountEndpoints
                 var draft = drafts.Update(http, d => d with
                 {
                     Administrator = new SetupAdministratorDraft { UserName = userName?.Trim() ?? "", DisplayName = displayName?.Trim() ?? "", Issues = issues },
+                    // The form posts the models along: they stay chosen even when the earlier draft has expired.
+                    Models = chosen ? new SetupModelsDraft { Embedding = embeddingModel, Chat = chatModel, LicensesAccepted = true } : d.Models,
                     Result = d.Result + 1,
                 });
                 return Results.Redirect($"/account/setup?step={SetupSteps.Administrator}&error={code}&result={draft.Result.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
@@ -109,6 +124,8 @@ public static class AccountEndpoints
                 {
                     loggers.CreateLogger("ContextIndex.Setup").LogWarning(ex, "Storing the usage statistics choice failed");
                 }
+                // The chosen models become the defaults; their downloads run in the background.
+                if (chosen) await models.ApplyAsync(user.UserName!, user.Id, embeddingModel!, chatModel);
                 // Next steps of the wizard: save the recovery codes (required), then optionally set up e-mail.
                 await recovery.RequireNewCodesAsync(user, CancellationToken.None, "first-run setup: the administrator saves the codes in the next step; channel=ui");
                 SetupTokenProof.Forget(http);
@@ -130,6 +147,7 @@ public static class AccountEndpoints
         }).Audited("setup.administrator-created").RequireRateLimiting(RateLimiting.AuthPolicy);
         account.MapSetupDatabaseEndpoints();
         account.MapSetupStepEndpoints();
+        SetupModels.Map(account);
         account.MapPost("/setup/token", async (HttpContext http, SetupService setup, SetupTokenAnnouncer announcer, IAntiforgery antiforgery) =>
         {
             if (!await antiforgery.IsRequestValidAsync(http)) return Results.BadRequest();
@@ -158,7 +176,7 @@ public static class AccountEndpoints
             {
                 http.Response.Cookies.Append(CookieRequestCultureProvider.DefaultCookieName,
                     CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(language.Code)),
-                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax });
+                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax, Secure = http.Request.IsHttps });
                 // Notifications (e-mail, Telegram, webhooks) are written in the language the user last chose.
                 if (http.User.Identity?.IsAuthenticated == true && http.User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier) is { } userId)
                 {

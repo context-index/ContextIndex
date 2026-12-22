@@ -109,8 +109,7 @@ public sealed class GitRefConnector(GitClient git, IndexedRepositoryStore? repos
         var url = folder.RemoteUrl ?? throw new InvalidOperationException("A remote URL is required.");
         if (!ProjectValidation.IsSupportedRemote(url)) throw new InvalidOperationException("Unsupported remote URL.");
         Directory.CreateDirectory(workDirectory);
-        var name = folder.Id.ToString("N") + "-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(url)))[..8] + ".git";
-        var path = Path.Combine(workDirectory, name);
+        var path = MirrorPath(workDirectory, folder.Id, url);
         mirrorPaths[folder.Id] = path;
         if (!Directory.Exists(path))
         {
@@ -129,6 +128,10 @@ public sealed class GitRefConnector(GitClient git, IndexedRepositoryStore? repos
         }
         return new GitLocation(path, Bare: true);
     }
+
+    /// <summary>Where the bare mirror of a <see cref="GitMode.RemoteMirror"/> folder lives (below the server's Git mirror directory).</summary>
+    public static string MirrorPath(string workDirectory, Guid folderId, string remoteUrl) =>
+        Path.Combine(workDirectory, folderId.ToString("N") + "-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(remoteUrl)))[..8] + ".git");
 
     private Task<GitResult> RunAsync(GitLocation location, IReadOnlyList<string> args, CancellationToken cancellationToken) =>
         location.Bare ? git.RunBareAsync(location.Path, args, ListTimeout, cancellationToken) : git.RunAsync(location.Path, args, ListTimeout, cancellationToken);

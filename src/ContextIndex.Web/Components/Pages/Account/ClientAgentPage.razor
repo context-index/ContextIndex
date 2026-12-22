@@ -262,6 +262,23 @@
                          Tone="@(QuotaShare >= 0.9 ? Tone.Warning : Tone.Accent)" TestId="agent-storage-bar" />
             <p class="ci-small ci-text-2">@L["AgentStorageFiles", view.FileCount]</p>
         </Section>
+
+        @if (usage is not null)
+        {
+            <Section Title="@L["AgentUsageTitle"]" Description="@L["AgentUsageHint"]" data-testid="agent-usage" data-ui-id="account.agent.usage">
+                <Actions>
+                    <Select TValue="int" Value="usageDays" ValueChanged="UsagePeriodAsync" Label="@L["Period"]" HideLabel="true" Id="agent-usage-period"
+                            data-ui-id="account.agent.usage.period">
+                        <SelectOption Value="7">@L["Range7d"]</SelectOption>
+                        <SelectOption Value="30">@L["Range30d"]</SelectOption>
+                        <SelectOption Value="90">@L["Range90d"]</SelectOption>
+                    </Select>
+                </Actions>
+                <ChildContent>
+                    <AgentUsageTiles Usage="usage.Usage" UiId="account.agent.usage.totals" />
+                </ChildContent>
+            </Section>
+        }
     }
 </div>
 

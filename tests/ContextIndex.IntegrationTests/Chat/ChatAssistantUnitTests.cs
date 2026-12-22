@@ -144,6 +144,22 @@ public sealed class ChatAssistantUnitTests
         Assert.DoesNotContain("</tool_response>", text, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("<<SYS>>")]
+    [InlineData("<</SYS>>")]
+    [InlineData("[INST]")]
+    [InlineData("[/INST]")]
+    [InlineData("[SYSTEM_PROMPT]")]
+    [InlineData("[TOOL_CALLS]")]
+    [InlineData("[/TOOL_RESULTS]")]
+    [InlineData("<\uFF5CUser\uFF5C>")]
+    [InlineData("<\uFF5Cbegin\u2581of\u2581sentence\uFF5C>")]
+    public void Control_tokens_of_other_chat_templates_are_defused(string token) =>
+        Assert.DoesNotContain(token, PromptBuilder.Neutralize($"before {token} after"), StringComparison.Ordinal);
+
+    [Fact]
+    public void Ordinary_brackets_stay_as_they_are() => Assert.Equal("a[0] and [installation]", PromptBuilder.Neutralize("a[0] and [installation]"));
+
     [Fact]
     public void Function_calling_uses_the_hermes_format_with_all_tools()
     {

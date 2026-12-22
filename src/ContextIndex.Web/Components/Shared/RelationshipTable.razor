@@ -21,7 +21,7 @@
         <td><span class="ci-mono">@context.Kind</span></td>
         <td>
             <div class="ci-cluster">
-                <a href="@Ui.EntityUrl(context.OtherKey)" class="ci-break">@(context.OtherName ?? context.OtherKey)</a>
+                <a href="@Ui.EntityUrl(context.OtherKey)" class="ci-break">@NameText.Or(context.OtherName, context.OtherKey)</a>
                 @if (!string.IsNullOrEmpty(context.OtherKind))
                 {
                     <Badge Mono="true">@context.OtherKind</Badge>

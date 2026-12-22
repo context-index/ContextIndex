@@ -1,0 +1,536 @@
+---
+title: Plugins
+description: Los endpoints del grupo Plugins de la API HTTP de ContextIndex con sus parámetros, cuerpos de solicitud y respuesta, códigos de estado y ejemplos de curl.
+toc_max_heading_level: 2
+---
+
+Los endpoints del grupo *Plugins*. Cómo leer esta página: [Referencia de la API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Endpoint | Resumen | Acceso |
+|---|---|---|
+| [`GET /api/v1/ui-contributions`](#get-ui-contributions) | Las aportaciones a la interfaz de los plugins que el llamante ve ahora (páginas, secciones, tarjetas, elementos de la barra superior, secciones de ajustes, temas). | Lectura |
+| [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | El contenido de una página, sección, tarjeta o elemento de la barra superior: títulos, textos, cifras, tablas, barras, avisos, enlaces y botones. | Lectura |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los suyos o, para los administradores, los de la instalación). | Lectura |
+| [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Cambiar una sección de ajustes de un plugin (solo valores que ofrece su formulario; los campos omitidos conservan sus valores). | Sesión |
+| [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Descargar el archivo que generó un botón de un plugin (el enlace del resultado de la acción). | Lectura |
+| [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Pulsar un botón del contenido de una aportación (solo los botones que su contenido ofrece ahora). | Sesión |
+
+## `GET /api/v1/ui-contributions` {#get-ui-contributions}
+
+Las aportaciones a la interfaz de los plugins que el llamante ve ahora (páginas, secciones, tarjetas, elementos de la barra superior, secciones de ajustes, temas).
+
+Vacía sin un plugin de ui-contributions seleccionado y con licencia. Se omiten las aportaciones ocultas, no disponibles y las destinadas a otros públicos.
+
+| | |
+|---|---|
+| Acceso | Lectura: cualquier solicitante autenticado. Solo son visibles los proyectos que el solicitante puede leer; cualquier otro proyecto devuelve `404`. |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: matriz de [`UiContributionView`](#schema-uicontributionview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions"
+```
+
+## `GET /api/v1/ui-contributions/content` {#get-ui-contributions-content}
+
+El contenido de una página, sección, tarjeta o elemento de la barra superior: títulos, textos, cifras, tablas, barras, avisos, enlaces y botones.
+
+key es '&lt;plugin id>/&lt;extension id>/&lt;contribution id>'. failed es true cuando el plugin ha fallado o ha sido demasiado lento (la interfaz muestra una tarjeta de error).
+
+| | |
+|---|---|
+| Acceso | Lectura: cualquier solicitante autenticado. Solo son visibles los proyectos que el solicitante puede leer; cualquier otro proyecto devuelve `404`. |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiRenderedContribution`](#schema-uirenderedcontribution) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/content?key=table%3Asales.orders"
+```
+
+## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
+
+Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los suyos o, para los administradores, los de la instalación).
+
+| | |
+|---|---|
+| Acceso | Lectura: cualquier solicitante autenticado. Solo son visibles los proyectos que el solicitante puede leer; cualquier otro proyecto devuelve `404`. |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings?key=table%3Asales.orders"
+```
+
+## `PUT /api/v1/ui-contributions/settings` {#put-ui-contributions-settings}
+
+Cambiar una sección de ajustes de un plugin (solo valores que ofrece su formulario; los campos omitidos conservan sus valores).
+
+| | |
+|---|---|
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
+| Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+
+**Cuerpo de la solicitud** (obligatorio)
+
+| Tipo de contenido | Esquema |
+|---|---|
+| `application/json` | [`TopBarSettingsRequest`](#schema-topbarsettingsrequest) |
+
+Ejemplo (Mostrar la GPU predeterminada):
+
+```json
+{
+  "key": "example.top-bar/gpu-usage",
+  "values": {
+    "show": [
+      "default"
+    ]
+  }
+}
+```
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`TopBarSettingsView`](#schema-topbarsettingsview) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"example.top-bar/gpu-usage","values":{"show":["default"]}}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/settings"
+```
+
+## `GET /api/v1/ui-contributions/downloads/{token}` {#get-ui-contributions-downloads-token}
+
+Descargar el archivo que generó un botón de un plugin (el enlace del resultado de la acción).
+
+La url de download en el resultado de POST /api/v1/ui-contributions/actions: válida durante 5 minutos y solo para el usuario que pulsó el botón. Siempre como adjunto (CSV, JSON, PDF, texto o Excel; nunca en línea), nunca en caché. Cada descarga se audita con el plugin, el nombre del archivo, su tamaño y su SHA-256. 404 si el enlace es desconocido, ha caducado o es de otro usuario.
+
+| | |
+|---|---|
+| Acceso | Lectura: cualquier solicitante autenticado. Solo son visibles los proyectos que el solicitante puede leer; cualquier otro proyecto devuelve `404`. |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `token` | ruta | cadena | sí |  | Token de descarga de un solo uso del enlace que devolvió un botón de un plugin; vinculado al usuario que pulsó el botón, válido durante 5 minutos. |
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | Sin cuerpo |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/downloads/dl_8f3c2a91b7e04d6a"
+```
+
+## `POST /api/v1/ui-contributions/actions` {#post-ui-contributions-actions}
+
+Pulsar un botón del contenido de una aportación (solo los botones que su contenido ofrece ahora).
+
+| | |
+|---|---|
+| Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
+| Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
+| Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
+| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+
+**Parámetros**
+
+| Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
+|---|---|---|---|---|---|
+| `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
+
+**Cuerpo de la solicitud** (obligatorio)
+
+| Tipo de contenido | Esquema |
+|---|---|
+| `application/json` | [`UiActionRequest`](#schema-uiactionrequest) |
+
+Ejemplo (Pulsar un botón de una aportación):
+
+```json
+{
+  "key": "acme.analytics/insights/token-savings",
+  "actionId": "refresh"
+}
+```
+
+**Respuestas**
+
+| Estado | Significado | Cuerpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`UiActionOutcome`](#schema-uiactionoutcome) |
+| `400` | Solicitud incorrecta | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `401` | No autorizado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `403` | Prohibido | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `404` | No encontrado | `application/problem+json`: [detalles del problema](../errors#the-format) |
+| `429` | Demasiadas solicitudes | `application/problem+json`: [detalles del problema](../errors#the-format) |
+
+**Ejemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"key":"acme.analytics/insights/token-savings","actionId":"refresh"}' \
+  "http://127.0.0.1:5184/api/v1/ui-contributions/actions"
+```
+
+## Esquemas {#schemas}
+
+Los objetos JSON de las solicitudes y respuestas de esta página. Los nombres de las propiedades usan `camelCase`; las propiedades cuyo valor es `null` se omiten en las respuestas.
+
+### `TopBarSettingField` {#schema-topbarsettingfield}
+
+Un campo de configuración.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí | Clave estable (letras minúsculas, dígitos y '-'; 40 caracteres como máximo). |
+| `label` | cadena | sí |  |
+| `kind` | cadena | sí | Valores de TopBarSettingKinds. |
+| `options` | matriz de [`TopBarSettingOption`](#schema-topbarsettingoption) | sí | Las opciones de una selección o selección múltiple (vacías para números y textos). |
+| `values` | matriz de cadenas | sí | Los valores actuales (los guardados o el valor predeterminado del proveedor); los números y los textos tienen como máximo uno. |
+| `help` | cadena, admite null | no |  |
+| `shownWhenField` | cadena, admite null | no | Mostrar el campo solo mientras el campo de selección con esta clave tenga el valor ShownWhenValue. |
+| `shownWhenValue` | cadena, admite null | no |  |
+| `min` | número (double), admite null | no | Números: el valor mínimo permitido (null: sin límite inferior). |
+| `max` | número (double), admite null | no | Números: el valor máximo permitido (null: sin límite superior). |
+| `step` | número (double), admite null | no | Números: el paso entre los valores permitidos, contado desde el valor mínimo (o 0); p. ej., 1 para números enteros (null: cualquier valor). |
+| `unit` | cadena, admite null | no | Números: la unidad que se muestra tras el campo y que los lectores de pantalla leen con él ("tokens", "%", "MB"; como máximo 24 caracteres). |
+| `maxLength` | entero (int32), admite null | no | Textos: el valor más largo (de 1 a 2000 caracteres; por defecto 200). |
+| `pattern` | cadena, admite null | no | Textos: una expresión regular de .NET que debe cumplir el valor completo, p. ej., [A-Z]\{3\} (como máximo 200 caracteres; describe el formato en la ayuda). |
+| `required` | booleano | no | Números y textos: se rechaza un valor vacío. |
+
+### `TopBarSettingOption` {#schema-topbarsettingoption}
+
+Una opción de un campo.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `value` | cadena | sí | Lo que se almacena (100 caracteres como máximo). |
+| `label` | cadena | sí | Lo que lee el usuario. |
+| `detail` | cadena, admite null | no | Una segunda línea (opcional). |
+
+### `TopBarSettingsForm` {#schema-topbarsettingsform}
+
+El cuadro de diálogo de configuración de un proveedor.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `title` | cadena | sí |  |
+| `description` | cadena, admite null | sí |  |
+| `fields` | matriz de [`TopBarSettingField`](#schema-topbarsettingfield) | sí |  |
+
+### `TopBarSettingsRequest` {#schema-topbarsettingsrequest}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí |  |
+| `values` | mapa de cadenas a valores de tipo matriz de cadenas, admite null | sí |  |
+
+### `TopBarSettingsView` {#schema-topbarsettingsview}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí |  |
+| `displayName` | cadena | sí |  |
+| `form` | [`TopBarSettingsForm`](#schema-topbarsettingsform) | sí |  |
+
+### `UiActionOutcome` {#schema-uiactionoutcome}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí |  |
+| `actionId` | cadena | sí |  |
+| `succeeded` | booleano | sí |  |
+| `message` | cadena, admite null | sí |  |
+| `download` | [`UiDownloadLink`](#schema-uidownloadlink), admite null | no |  |
+
+### `UiActionRequest` {#schema-uiactionrequest}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí |  |
+| `actionId` | cadena | sí |  |
+| `projectId` | cadena, admite null | no |  |
+
+### `UiBar` {#schema-uibar}
+
+Una barra: su etiqueta, su longitud (0-100) y el valor que se muestra a su lado.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `label` | cadena | sí |  |
+| `percent` | número (double) | sí |  |
+| `value` | cadena, admite null | no |  |
+
+### `UiBlock` {#schema-uiblock}
+
+Un bloque de contenido. El servidor muestra cada tipo con su propio componente.
+
+Tipo: `UiBlockUiHeading` o `UiBlockUiText` o `UiBlockUiStats` o `UiBlockUiTable` o `UiBlockUiBars` o `UiBlockUiCallout` o `UiBlockUiLink` o `UiBlockUiButtons`.
+
+### `UiBlockUiBars` {#schema-uiblockuibars}
+
+Barras horizontales, p. ej. una proporción por modelo (como máximo 50).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `bars` | no |  |
+| `items` | matriz de [`UiBar`](#schema-uibar) | sí |  |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiBlockUiButtons` {#schema-uiblockuibuttons}
+
+Botones que llaman a InvokeActionAsync del proveedor (como máximo 6).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `buttons` | no |  |
+| `items` | matriz de [`UiButton`](#schema-uibutton) | sí |  |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiBlockUiCallout` {#schema-uiblockuicallout}
+
+Un mensaje destacado (UiTones).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `callout` | no |  |
+| `tone` | cadena | sí |  |
+| `text` | cadena | sí |  |
+| `title` | cadena, admite null | no |  |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiBlockUiHeading` {#schema-uiblockuiheading}
+
+Un subtítulo (como máximo 120 caracteres).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `heading` | no |  |
+| `text` | cadena | sí |  |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiBlockUiLink` {#schema-uiblockuilink}
+
+Un enlace: una ruta de ContextIndex ("/projects", "/plugins/acme.analytics/savings") o una dirección https (se abre en una pestaña nueva).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `link` | no |  |
+| `text` | cadena | sí |  |
+| `href` | cadena | sí |  |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiBlockUiStats` {#schema-uiblockuistats}
+
+Una fila de cifras clave (como máximo 8).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `stats` | no |  |
+| `items` | matriz de [`UiStat`](#schema-uistat) | sí |  |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiBlockUiTable` {#schema-uiblockuitable}
+
+Una tabla de celdas de texto sin formato (como máximo 12 columnas y 200 filas; las celdas que faltan quedan vacías).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `table` | no |  |
+| `caption` | cadena | sí | El nombre accesible de la tabla. |
+| `columns` | matriz de cadenas | sí |  |
+| `rows` | matriz de matriz de cadenas | sí |  |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiBlockUiText` {#schema-uiblockuitext}
+
+Un párrafo (como máximo 2000 caracteres; se conservan los saltos de línea).
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `type` | cadena, uno de los valores `text` | no |  |
+| `text` | cadena | sí |  |
+| `muted` | booleano | no | Se muestra en el color de texto secundario. |
+| `key` | cadena, admite null | no | Clave estable opcional dentro de la aportación (minúsculas, dígitos, '-'): el id de interfaz del bloque es el id de interfaz de la aportación, un punto y la clave. |
+
+### `UiButton` {#schema-uibutton}
+
+Un botón.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | cadena | sí | El id de la acción que se pasa a InvokeActionAsync del proveedor (minúsculas, dígitos, '-'). |
+| `label` | cadena | sí | El texto del botón. |
+| `primary` | booleano | no | El botón principal del bloque. |
+| `confirm` | cadena, admite null | no | Una pregunta que el usuario confirma antes de que se ejecute la acción (null: sin confirmación). |
+
+### `UiContent` {#schema-uicontent}
+
+El contenido de una aportación: bloques en orden de lectura.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `blocks` | matriz de [`UiBlock`](#schema-uiblock) | sí | Como máximo 40 bloques. |
+| `figure` | [`UiFigure`](#schema-uifigure), admite null | no |  |
+
+### `UiContributionView` {#schema-uicontributionview}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `key` | cadena | sí |  |
+| `point` | cadena | sí |  |
+| `pluginId` | cadena | sí |  |
+| `pluginName` | cadena | sí |  |
+| `id` | cadena | sí |  |
+| `kind` | cadena | sí |  |
+| `title` | cadena | sí |  |
+| `description` | cadena, admite null | sí |  |
+| `slot` | cadena, admite null | sí |  |
+| `audience` | cadena | sí |  |
+| `icon` | cadena, admite null | sí |  |
+| `uiId` | cadena | sí |  |
+| `route` | cadena, admite null | sí |  |
+| `order` | entero (int32) | sí |  |
+| `hidden` | booleano | sí |  |
+| `available` | booleano | sí |  |
+| `problem` | cadena, admite null | sí |  |
+| `settingsScope` | cadena, admite null | no |  |
+| `themeId` | cadena, admite null | no |  |
+| `themeBase` | cadena, admite null | no |  |
+
+### `UiDownloadLink` {#schema-uidownloadlink}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `url` | cadena | sí |  |
+| `fileName` | cadena | sí |  |
+| `mediaType` | cadena | sí |  |
+| `sizeBytes` | entero (int64) | sí |  |
+| `sha256` | cadena | sí |  |
+| `expiresAt` | cadena (date-time) | sí |  |
+
+### `UiFigure` {#schema-uifigure}
+
+La cifra de un elemento de la barra superior: «Etiqueta valor» con una descripción emergente.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `label` | cadena | sí |  |
+| `value` | cadena | sí |  |
+| `detail` | cadena, admite null | no |  |
+| `tone` | cadena, admite null | no |  |
+
+### `UiRenderedContribution` {#schema-uirenderedcontribution}
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `contribution` | [`UiContributionView`](#schema-uicontributionview) | sí |  |
+| `content` | [`UiContent`](#schema-uicontent) | sí |  |
+| `failed` | booleano | sí |  |
+
+### `UiStat` {#schema-uistat}
+
+Una cifra clave: su etiqueta, su valor y una indicación opcional.
+
+| Propiedad | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `label` | cadena | sí |  |
+| `value` | cadena | sí |  |
+| `hint` | cadena, admite null | no |  |
+| `tone` | cadena, admite null | no |  |
+
+{/* END GENERATED API REFERENCE */}

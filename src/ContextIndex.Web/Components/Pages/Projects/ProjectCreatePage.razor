@@ -17,6 +17,7 @@
 @using ContextIndex.Infrastructure.Storage
 @inject IIndexingCoordinator Coordinator
 @inject ContextIndexOptions Options
+@inject IServiceProvider Services
 
 <BrandedPageTitle>@L["AddAProject"]</BrandedPageTitle>
 
@@ -407,7 +408,7 @@
                 @for (var i = 0; i < folders.Count; i++)
                 {
                     var folder = folders[i];
-                    <SourceFolderRow @key="folder.Id" @ref="rows[folder]" Folder="folder" Siblings="AllFolders.ToList()" Validate="CheckLocationAsync" PathLabel="@FolderPathLabel(kind, i)"
+                    <SourceFolderRow @key="folder.Id" @ref="rows[folder]" Folder="folder" Siblings="AllFolders.ToList()" Validate="CheckLocationAsync" Browse="BrowseFoldersAsync" HostPaths="HostPaths" PathLabel="@FolderPathLabel(kind, i)"
                                      Errors="FolderErrors(folder)" RequiredMessage="@RequiredMessageFor(folder, false)" NameProblem="@FolderNameProblem(folder)"
                                      OnRemove="() => RemoveFolder(folders, folder)" Changed="StateHasChanged" />
                 }
@@ -430,6 +431,15 @@
         rows.Remove(folder);
         flaggedEmpty.Remove(folder);
     }
+
+    /// <summary>The Browse button: one level of the folders an administrator may choose (permissions re-read on every call).</summary>
+    private async Task<FolderListing> BrowseFoldersAsync(string? path, CancellationToken cancellationToken)
+    {
+        Session.Invalidate();
+        return await FolderBrowsing.ListAsync(ScopeFactory, await GetScopeAsync(), path, cancellationToken);
+    }
+
+    private SourcePathPolicy? HostPaths => FolderBrowsing.HostPaths(Services);
 
     private async Task<SourcePathViolation?> CheckLocationAsync(SourceFolder folder, CancellationToken cancellationToken)
     {

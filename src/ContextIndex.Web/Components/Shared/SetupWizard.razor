@@ -3,7 +3,10 @@
 @* SPDX-FileCopyrightText: 2026 Husam Ebish *@
 @* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
 @inherits CultureAwareComponentBase
+@using ContextIndex.Core.Versioning
+@using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Infrastructure.Storage
+@using ContextIndex.Modules.Chat.Models
 @inject IStringLocalizer<SharedResource> L
 @* The first-run setup page (static, docs/SECURITY.md "First-run setup"): one step at a time with the step indicator, one sentence of
    guidance, the fields, and the longer explanations under "More help". Every form posts with Blazor's enhanced form handling
@@ -22,6 +25,9 @@
         case SetupSteps.Usage:
             @UsageStep
             break;
+        case SetupSteps.Models:
+            @ModelsStep
+            break;
         case SetupSteps.Administrator:
             @AdministratorStep
             break;
@@ -29,6 +35,7 @@
             @TokenStep
             break;
     }
+    <p class="ci-help" data-testid="setup-version" data-ui-id="account.setup.version">@L["LicProductVersion", ProductInfo.Current.Version]</p>
 </div>
 
 @code {
@@ -38,7 +45,8 @@
     public const string SummaryId = "setup-error";
     public const string TestResultId = "setup-test-result";
 
-    private IReadOnlyList<string> StepLabels => [L["SetupToken"], L["SetupDatabaseTitle"], L["SetupStepUsage"], L["SetupAdministratorTitle"]];
+    private IReadOnlyList<string> StepLabels => 
+        [L["SetupToken"], L["SetupDatabaseTitle"], L["SetupStepUsage"], L["SetupStepModels"], L["SetupAdministratorTitle"]];
 
     private static string StepHref(int index) => "/account/setup?step=" + SetupSteps.All[index];
 
@@ -180,6 +188,9 @@
         "userName" => L["UserName"],
         "displayName" => L["DisplayName"],
         "confirmPassword" => L["ConfirmPassword"],
+        "embeddingModel" => L["EmbeddingModel"],
+        "chatModel" => L["SetupModelsChat"],
+        "acceptModelLicenses" => L["SetupModelsAccept"],
         _ => "",
     };
 
@@ -292,6 +303,7 @@
                                data-ui-id="account.setup.database.postgres-form.user" />
                     @* The password is never sent back; a password entered before is kept (encrypted) on the server and used when this stays empty. *@
                     <TextField Id="pgPassword" Label="@L["Password"]" Type="password" Required="@(!keptPassword)" MaxLength="1024" AutoComplete="new-password"
+                               Placeholder="@(keptPassword ? L["PasswordStoredPlaceholder"].Value : null)"
                                HelperText="@(keptPassword ? L["SetupPasswordKept"].Value : null)" Error="@FieldError(issues, "pgPassword")" name="password"
                                data-ui-id="account.setup.database.postgres-form.password" />
                     <TextField Id="pgDatabase" Label="@L["DbManagementDatabaseName"]" Required="true" Mono="true" MaxLength="63" AutoComplete="off"
@@ -398,7 +410,88 @@
         </section>
     };
 
-    // ------------------------------------------------------------------ 4. administrator
+    // ------------------------------------------------------------------ 4. models
+
+    private IReadOnlyList<ValidationIssue> ModelIssues => State.Error == "models" && State.ShowResult && Draft.Models is { Issues.Count: > 0 } models
+        ? models.Issues.Select(issue => new ValidationIssue(Text(issue), FieldLabel(issue.Field ?? ""), issue.Field)).ToList()
+        : TokenIssues;
+
+    private static string Chosen(string? draft, IEnumerable<string> offered, string recommended) =>
+        draft is not null && offered.Contains(draft) ? draft : recommended;
+
+    /// <summary>Download size (or "Installed") and why the model is recommended, or what it is good for.</summary>
+    private UiOption<string> ModelOption(string id, string name, long bytes, string license, bool installed, string? recommendedBecause, string about) => new(
+        id,
+        recommendedBecause is null ? name : name + " · " + L["AiRecommended"],
+        string.Join(" · ", installed ? L["Installed"].Value : Ui.Bytes(bytes), license, recommendedBecause is null ? about : L[recommendedBecause].Value));
+
+    private RenderFragment ModelsStep => __builder =>
+    {
+        if (State.Models is not { } view) return;
+        var hardware = view.Hardware;
+        var recommendation = view.Recommendation;
+        var embedding = view.Embedding.Select(m => ModelOption(m.Id, m.DisplayName, m.TotalBytes, m.License, view.Installed.Contains(m.Id),
+            m.Id == recommendation.Embedding ? recommendation.EmbeddingReason : null, L[ModelAdvice.AdviceKey(m)].Value)).ToList();
+        var chat = view.Chat.Select(m => ModelOption(m.Id, m.DisplayName, m.SizeBytes, m.License, view.Installed.Contains(m.Id),
+            m.Id == recommendation.Chat ? recommendation.ChatReason : null, L.Localize(m.Description))).ToList();
+        @* An <article>, not the <section> of the other steps: the enhanced navigation's DOM merge would reuse their checked check boxes as
+           radios here, which leaves no embedding model checked. A different element is replaced instead. *@
+        <article class="ci-stack" data-testid="setup-models" data-ui-id="account.setup.models" aria-labelledby="setup-step-title">
+            @StepHeading(L["SetupStepModels"])
+            <p class="ci-text-2">@L["SetupModelsIntro"]</p>
+            <ErrorSummary Issues="ModelIssues" Static="true" Id="@SummaryId" data-ui-id="account.setup.error" />
+            <p class="ci-help" data-testid="setup-models-hardware" data-ui-id="account.setup.models.hardware">
+                @if (hardware.MemoryBytes is { } memory)
+                {
+                    @L["SetupModelsHardware", Ui.Bytes(memory), hardware.Threads]
+                    if (hardware.GpuName is { } gpu)
+                    {
+                        @(" " + L["SetupModelsGpu", gpu])
+                    }
+                }
+                else
+                {
+                    @L["SetupModelsHardwareUnknown"]
+                }
+            </p>
+            <form method="post" action="/account/setup/models" class="ci-stack" data-enhance data-testid="setup-models-form">
+                <AntiforgeryToken />
+                <RadioCards TValue="string" Id="embeddingModel" Name="embeddingModel" UiId="account.setup.models.embedding" Label="@L["EmbeddingModel"]"
+                            Options="embedding" Value="@Chosen(Draft.Models?.Embedding, embedding.Select(o => o.Value), recommendation.Embedding)" />
+                @if (chat.Count > 0)
+                {
+                    <RadioCards TValue="string" Id="chatModel" Name="chatModel" UiId="account.setup.models.chat" Label="@L["SetupModelsChat"]"
+                                Options="chat" Value="@Chosen(Draft.Models?.Chat, chat.Select(o => o.Value), recommendation.Chat)" />
+                }
+                else
+                {
+                    <Callout Tone="Tone.Info" Dense="true" data-testid="setup-models-chat-disabled">@L["Svc_ChatDisabledByConfiguration"]</Callout>
+                }
+                <Callout Tone="Tone.Info" Dense="true" data-testid="setup-models-background">@L["SetupModelsBackground", L["Administration"], L["NavModels"], L["NavAiModels"]]</Callout>
+                <label class="ci-check" for="acceptModelLicenses">
+                    <input id="acceptModelLicenses" name="acceptModelLicenses" type="checkbox" value="true" required checked="@(Draft.Models?.LicensesAccepted ?? false)"
+                           data-testid="setup-models-accept" data-ui-id="account.setup.models.accept" />
+                    <span class="ci-check-text"><span>@L["SetupModelsAccept"]</span></span>
+                </label>
+                <Disclosure Summary="@L["SetupModelsLicenses"]" TestId="setup-models-licenses" data-ui-id="account.setup.models.licenses">
+                    <ul class="ci-stack ci-stack-xs ci-small" role="list">
+                        @foreach (var (name, license, url) in view.Embedding.Select(m => (m.DisplayName, m.License, m.LicenseUrl))
+                                      .Concat(view.Chat.Select(m => (m.DisplayName, m.License, m.LicenseUrl))))
+                        {
+                            <li>@name: <a href="@url" target="_blank" rel="noopener">@license<span class="visually-hidden"> @L["ChatOpensInNewTab"]</span></a></li>
+                        }
+                    </ul>
+                </Disclosure>
+                <div class="ci-cluster">
+                    <Button Type="submit" Variant="ButtonVariant.Primary" data-testid="setup-models-continue"
+                            data-ui-id="account.setup.models.continue">@L["Continue"]</Button>
+                    <Button Variant="ButtonVariant.Ghost" Href="@StepHref(2)" data-testid="setup-models-back" data-ui-id="account.setup.models.back">@L["Back"]</Button>
+                </div>
+            </form>
+        </article>
+    };
+
+    // ------------------------------------------------------------------ 5. administrator
 
     private IReadOnlyList<ValidationIssue> AdministratorIssues
     {
@@ -449,10 +542,22 @@
                 {
                     <input type="hidden" name="usageFeatureUsage" value="true" />
                 }
+                @if (Draft.Models is { } models)
+                {
+                    <input type="hidden" name="embeddingModel" value="@models.Embedding" />
+                    @if (models.Chat is not null)
+                    {
+                        <input type="hidden" name="chatModel" value="@models.Chat" />
+                    }
+                    @if (models.LicensesAccepted)
+                    {
+                        <input type="hidden" name="acceptModelLicenses" value="true" />
+                    }
+                }
                 <div class="ci-cluster">
                     <Button Type="submit" Variant="ButtonVariant.Primary" Icon="@Icons.ShieldCheck" data-testid="setup-administrator-create"
                             data-ui-id="account.setup.administrator.create">@L["CreateAdministrator"]</Button>
-                    <Button Variant="ButtonVariant.Ghost" Href="@StepHref(2)" data-testid="setup-administrator-back"
+                    <Button Variant="ButtonVariant.Ghost" Href="@StepHref(3)" data-testid="setup-administrator-back"
                             data-ui-id="account.setup.administrator.back">@L["Back"]</Button>
                 </div>
             </form>

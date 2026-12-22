@@ -697,6 +697,19 @@ public static class ApiEndpoints
             })
             .WithSummary("Check a folder path (or a remote URL with gitMode=RemoteMirror) against the source policy without saving anything.")
             .Produces<SourcePathCheckResponse>();
+        admin.MapGet("/source-policy/folders", async (HttpContext http, SourcePolicyService policy, [FromQuery] string? path) =>
+            {
+                var listing = policy.BrowseFolders(await http.GetAccessScopeAsync(), path);
+                return listing.Problem is { } problem
+                    ? Results.Problem(listing.Message, statusCode: problem == FolderBrowseProblem.Invalid ? StatusCodes.Status400BadRequest : StatusCodes.Status404NotFound)
+                    : Results.Ok(listing);
+            })
+            .WithSummary("List the folders an administrator may choose as source folders, one level at a time (folder names only, never files).")
+            .WithDescription("Without path: the starting folders (the folders mounted from the Docker host, else the allowed source roots, else the local " +
+                             "drives). With path (a server path, or a host path of a mounted folder): its subfolders. displayPath is the host path in " +
+                             "Docker; register path. selectable: the source policy accepts the folder. Links that leave the starting folder, network " +
+                             "paths and protected locations are never listed. Read-only API keys are refused.")
+            .Produces<FolderListing>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status404NotFound);
         admin.MapGet("/audit", async (HttpContext http, Infrastructure.Auditing.AuditLogQuery audit, int? limit, int? offset, string? actor, string? action,
                 string? area, string? channel, string? target, DateTimeOffset? from, DateTimeOffset? to, bool? failuresOnly) =>
             {

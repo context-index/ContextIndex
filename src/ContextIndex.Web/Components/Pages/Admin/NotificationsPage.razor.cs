@@ -45,7 +45,7 @@ public partial class NotificationsPage
         var search = query.Trim();
         return this.view.Types.Where(type =>
             type.Id.Contains(search, StringComparison.OrdinalIgnoreCase)
-            || (type.Name ?? NotificationUi.TypeName(this.L, type.Id)).Contains(search, StringComparison.CurrentCultureIgnoreCase)
-            || (type.PluginName ?? type.PluginId ?? this.L["AccelerationSource_built-in"].Value).Contains(search, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            || NameText.Or(type.Name, NotificationUi.TypeName(this.L, type.Id)).Contains(search, StringComparison.CurrentCultureIgnoreCase)
+            || NameText.Or(type.PluginName, NameText.Or(type.PluginId, this.L["AccelerationSource_built-in"].Value)).Contains(search, StringComparison.CurrentCultureIgnoreCase)).ToList();
     }
 }

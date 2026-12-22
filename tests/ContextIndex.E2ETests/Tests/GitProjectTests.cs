@@ -81,7 +81,7 @@ public sealed class GitProjectTests(SeededServerFixture fixture, PlaywrightFixtu
             await Page.GetByRole(AriaRole.Button, new() { Name = "Add folder" }).ClickAsync();
             var added = Page.GetByTestId("folder-editor").Nth(1);
             await added.GetByLabel("Folder name").FillAsync("feat");
-            await added.GetByLabel("Absolute path").FillAsync(feature);
+            await added.GetByLabel("Absolute path", new() { Exact = true }).FillAsync(feature);
             await Page.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true }).ClickAsync();
 
             // Saving checks both folders with Git as well (the policy needs their repositories and branches).

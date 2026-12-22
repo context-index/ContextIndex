@@ -20,7 +20,7 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210211100_ClientAgentAreas";
+    public override string LastMigrationId => "20261217190009_ChatDocumentationMode";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1582,6 +1582,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("CreatedAt")
                     .HasColumnType("INTEGER");
 
+                b.Property<bool>("DocumentationOnly")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long?>("LastAnswerAt")
                     .HasColumnType("INTEGER");
 
@@ -1771,6 +1774,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<Guid>("ConversationId")
                     .HasColumnType("TEXT");
+
+                b.Property<bool>("DocumentationOnly")
+                    .HasColumnType("INTEGER");
 
                 b.Property<int>("DurationMs")
                     .HasColumnType("INTEGER");

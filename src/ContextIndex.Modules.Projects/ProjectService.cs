@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
@@ -91,6 +92,7 @@ public sealed class ProjectService(
     {
         if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectCreateAdminOnly);
         Normalize(project);
+        ThrowIfUnsharedHostFolders(project);
         ProjectValidation.ValidateProject(project);
         // The personal namespace (client agent) is never used by a company project, so no id there can be probed or confused.
         if (PersonalProjectIds.IsReserved(project.Id)) throw ValidationException.For(nameof(Project.Id), ServiceMessages.PersonalProjectIdReserved);
@@ -249,7 +251,7 @@ public sealed class ProjectService(
             }.Where(d => d is not null)),
         }, cancellationToken);
         await events.PublishAsync(new ProjectChanged(project.Id, "created"), cancellationToken);
-        logger.LogInformation("Project {ProjectId} created by {Actor}", project.Id, scope.DisplayName);
+        logger.LogInformation("Project {ProjectId} created by {Actor}", LogText.OneLine(project.Id), scope.DisplayName);
         return project;
     }
 
@@ -301,6 +303,7 @@ public sealed class ProjectService(
     {
         if (!scope.CanManage(update.Id)) throw new AccessDeniedException(ServiceMessages.Format(ServiceMessages.ProjectCannotManage, update.Id));
         Normalize(update);
+        ThrowIfUnsharedHostFolders(update);
         ProjectValidation.ValidateProject(update);
         var existing = await db.Projects.Include(p => p.Folders).Include(p => p.Links).AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == update.Id, cancellationToken)
@@ -556,7 +559,7 @@ public sealed class ProjectService(
             Details = $"Project '{journal.ProjectName}' is being deleted: indexing is cancelled, its databases are removed, then the project. " +
                       "Original source files are untouched.",
         }, CancellationToken.None);
-        logger.LogInformation("Deletion of project {ProjectId} requested by {Actor}", id, scope.DisplayName);
+        logger.LogInformation("Deletion of project {ProjectId} requested by {Actor}", LogText.OneLine(id), scope.DisplayName);
         Schedule(id);
         return ProjectDeletionStatus.From(journal);
     }
@@ -656,7 +659,7 @@ public sealed class ProjectService(
                                (resumed ? ", resumed" : "") + "). Original source files are untouched.", 4000),
             }, CancellationToken.None);
             usage?.Count(ProjectDeletionUsage.Category, resumed ? ProjectDeletionUsage.CompletedAfterResume : ProjectDeletionUsage.Completed);
-            logger.LogInformation("Project {ProjectId} deleted ({Summary})", id, journal.Summary);
+            logger.LogInformation("Project {ProjectId} deleted ({Summary})", LogText.OneLine(id), journal.Summary);
             await events.PublishAsync(new ProjectChanged(id, "deleted"), CancellationToken.None);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -667,7 +670,7 @@ public sealed class ProjectService(
         catch (Exception ex)
         {
             var reason = SafeErrors.MessageFor(ex);
-            logger.LogError(ex, "Deleting project {ProjectId} failed (attempt {Attempt})", id, journal.Attempts);
+            logger.LogError(ex, "Deleting project {ProjectId} failed (attempt {Attempt})", LogText.OneLine(id), journal.Attempts);
             // Nothing half-done of the failed step may be saved with the failure record.
             Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Infrastructure.ICurrentDbContext>(db.Projects)
                 .Context.ChangeTracker.Clear();
@@ -745,7 +748,17 @@ public sealed class ProjectService(
         if (errors.Count > 0) throw new ValidationException(errors);
     }
 
-    private static void Normalize(Project project)
+    /// <summary>
+    /// A Windows path on a Linux or macOS server (ContextIndex in Docker) that no mounted host folder covers gets the policy's message (share
+    /// the folder with the start file) instead of "the path must be absolute".
+    /// </summary>
+    private void ThrowIfUnsharedHostFolders(Project project)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        ThrowIfAny(policy.ValidateFolders(project.Folders.Where(f => f.GitMode != GitMode.RemoteMirror && SourcePathPolicy.IsWindowsDrivePath(f.Path))));
+    }
+
+    private void Normalize(Project project)
     {
         project.Id = project.Id?.Trim().ToLowerInvariant() ?? "";
         project.Name = project.Name?.Trim() ?? "";
@@ -756,7 +769,7 @@ public sealed class ProjectService(
             folder.ProjectId = project.Id;
             folder.Name = folder.Name?.Trim().ToLowerInvariant() ?? "";
             folder.Path = folder.GitMode == GitMode.RemoteMirror && string.IsNullOrWhiteSpace(folder.Path)
-                ? "" : ProjectValidation.NormalizePath(folder.Path);
+                ? "" : ProjectValidation.NormalizePath(policy.ToServerPath(folder.Path ?? ""));
             folder.GitRef = string.IsNullOrWhiteSpace(folder.GitRef) ? null : folder.GitRef.Trim();
             folder.RemoteUrl = string.IsNullOrWhiteSpace(folder.RemoteUrl) ? null : folder.RemoteUrl.Trim();
             folder.IncludeExtensions = folder.IncludeExtensions

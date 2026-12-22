@@ -484,6 +484,7 @@ public sealed class ContextIndexDbContext(DbContextOptions<ContextIndexDbContext
             e.Property(c => c.ProjectIdsJson).IsRequired();
             e.Property(c => c.ProjectSearch).IsRequired();
             e.Property(c => c.WebSearch).IsRequired();
+            e.Property(c => c.DocumentationOnly).IsRequired();
             e.Property(c => c.MemoryEnabled).IsRequired();
             e.Property(c => c.ShowReasoning).IsRequired();
             e.Property(c => c.LastAnswerStatus).HasMaxLength(16);

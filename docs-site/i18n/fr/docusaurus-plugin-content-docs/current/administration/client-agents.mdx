@@ -18,8 +18,7 @@ Les utilisateurs connectent leurs ordinateurs depuis leur propre page ([Agent cl
 
 ## La page d'administration {#the-administration-page}
 
-Ouvrez <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Elle comporte quatre onglets : la
-vue d'ensemble, tous les appareils, les espaces personnels et la stratégie.
+Ouvrez <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Ses onglets sont la vue d'ensemble, tous les appareils, les espaces personnels, les rapports d'utilisation, la stratégie et les téléchargements de l'agent.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -35,7 +34,7 @@ vue d'ensemble, tous les appareils, les espaces personnels et la stratégie.
    stratégie et vers cette documentation. Chaque administrateur le masque pour lui-même avec <span class="ci-ui" data-key="AgentNoticeDismiss">Masquer</span> (journalisé comme
    `agent.notice-dismissed`) ; il n'est plus affiché une fois la fonctionnalité activée. Tous les administrateurs reçoivent aussi une
    notification unique lorsque la fonctionnalité devient disponible.
-2. **Les onglets** : vue d'ensemble, appareils, espaces personnels et stratégie.
+2. **Les onglets** : vue d'ensemble, appareils, espaces personnels, utilisation, stratégie et téléchargements.
 3. **La vue d'ensemble** : appareils actifs, appareils actifs au cours des dernières 24 heures, utilisateurs, dossiers synchronisés,
    stockage et dossiers présentant des problèmes (quota dépassé, synchronisation complète nécessaire, suspendu), jamais de noms, de
    chemins ni de contenu.
@@ -74,6 +73,7 @@ fonctionnalité avec <span class="ci-ui" data-key="AgentPolicyEnabled">Agent cli
 | Agent client activé | désactivé | Les utilisateurs peuvent créer des codes d'inscription et les agents connectés peuvent synchroniser. La désactivation arrête chaque agent dès sa requête suivante. |
 | Rôles, groupes, utilisateurs autorisés | aucun | Vide : tous les utilisateurs actifs. Sinon, un utilisateur doit avoir l'un des rôles, appartenir à l'un des groupes du fournisseur d'identité ou figurer parmi les utilisateurs listés. |
 | Quota de stockage par utilisateur | 5120 MB | L'ensemble des projets personnels d'un utilisateur. |
+| Quota de stockage par groupe | aucun | Remplace le quota par utilisateur pour les membres d'un groupe du fournisseur d'identité (une ligne par groupe : groupe = Mo). |
 | Fichier le plus volumineux | 50 MB | Les fichiers plus volumineux restent sur l'ordinateur. |
 | Fichiers par dossier, dossiers synchronisés par utilisateur, appareils par utilisateur | 200000, 10, 5 | Nombres par utilisateur. |
 | Exclusions supplémentaires | aucune | Modèles `.gitignore` en plus des exclusions globales du serveur. |
@@ -85,11 +85,13 @@ fonctionnalité avec <span class="ci-ui" data-key="AgentPolicyEnabled">Agent cli
 | Appareil non vu après | 14 jours | Le propriétaire et les administrateurs sont informés une fois lorsqu'un appareil n'a pas contacté le serveur depuis ce nombre de jours (0 : jamais ; moins de jours que pour la révocation des appareils inactifs). |
 | Avertissement de quota à | 90 % | Le propriétaire et les administrateurs sont informés lorsqu'un espace personnel atteint cette part de son quota (50–99 % ; 0 : jamais). |
 
+Le quota d'un utilisateur est, dans cet ordre : son propre quota (onglet des espaces personnels), sinon le plus grand quota de ses groupes, sinon le quota de stockage par utilisateur. Les groupes pris en compte sont ceux enregistrés à sa dernière connexion dans le navigateur ou lors du code d'inscription ; sans groupes enregistrés, le quota par utilisateur s'applique. Abaisser un quota sous l'espace utilisé refuse les nouveaux envois et ne supprime rien.
+
 Chaque modification est journalisée comme `agent.policy-changed` avec les anciennes et les nouvelles valeurs. En ligne de commande :
 
 ```bash
 contextindex agents policy show
-contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240
+contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
 `agents policy set` ne modifie que les options indiquées (aussi `--stale-device-days`, `--quota-warning-percent`,
@@ -242,7 +244,7 @@ projet, un chemin ni du contenu (le contenu d'un projet personnel reste lisible 
 
 1. **Les espaces.**
 2. **Quota** : attribuez à l'utilisateur son propre quota de stockage au lieu de celui de la stratégie, ou revenez au quota de la
-   stratégie.
+   stratégie. Le tableau indique d'où vient chaque quota.
 3. **Suspendre** arrête immédiatement la synchronisation de l'espace : les appareils ne téléversent rien et n'ajoutent aucun dossier
    jusqu'à sa reprise ; le propriétaire retrouve toujours le contenu synchronisé dans la recherche et voit pourquoi sur la page de
    l'agent client. **Reprendre** permet aux appareils de synchroniser à nouveau.
@@ -315,6 +317,35 @@ propriétaire et des nombres, jamais un chemin ni du contenu.
    avec leur nombre, puis les dossiers avec leur état, leur génération, leurs fichiers et leur dernière exécution d'indexation.
 
 En ligne de commande : `contextindex agents diagnostics device <id>` et `agents diagnostics user <user>`.
+
+## Rapports d'utilisation {#usage-reports}
+
+<Screenshot
+  name="client-agents/admin-usage"
+  alt="L'onglet Utilisation : la période, le total, l'utilisation par équipe et l'utilisation par utilisateur"
+  marks={[
+    {n: 1, region: 'period'},
+    {n: 2, region: 'total'},
+    {n: 3, region: 'teams'},
+    {n: 4, region: 'users'},
+  ]}
+/>
+
+L'onglet <span class="ci-ui" data-key="AgentTabUsage">Utilisation</span> rend compte de l'agent client par utilisateur et par équipe sur les 7, 30 ou 90 derniers jours :
+appareils, projets personnels, dossiers synchronisés, fichiers et stockage, ainsi que les synchronisations, les synchronisations en échec,
+les fichiers synchronisés, les octets envoyés, les exécutions d'indexation et le temps d'indexation de la période, avec un total.
+
+- Une équipe est un groupe de votre fournisseur d'identité, tel qu'enregistré à la connexion de ses utilisateurs. Un utilisateur de
+  plusieurs groupes compte dans chacun, les équipes peuvent donc dépasser le total. Sans groupes du fournisseur d'identité, il n'y a pas
+  d'équipes.
+- Seuls les administrateurs voient les autres utilisateurs. Chaque utilisateur voit ses propres chiffres sur sa page <span class="ci-ui" data-key="NavClientAgents">Agents client</span>.
+- Le rapport ne contient que des nombres, des tailles et des durées, jamais de noms de dossiers, de chemins ni de contenu. Une période ne
+  remonte jamais au-delà de la conservation des données d'utilisation ; les sessions de synchronisation terminées plus anciennes sont
+  supprimées (les 7 derniers jours sont toujours conservés pour le diagnostic).
+- La lecture du rapport n'est pas auditée, comme le diagnostic ; les statistiques d'utilisation anonymes comptent son ouverture.
+
+En ligne de commande : `contextindex agents usage show --all --days 90`. API HTTP : `GET /api/v1/admin/client-agents/usage?days=90`, et
+`GET /api/v1/account/agent/usage` pour les chiffres d'un utilisateur.
 
 ## Audit et statistiques d'utilisation
 

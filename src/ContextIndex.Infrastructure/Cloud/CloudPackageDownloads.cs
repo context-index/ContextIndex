@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Core.Auditing;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Text;
 using ContextIndex.Core.Usage;
@@ -131,7 +132,7 @@ public sealed class CloudPackageDownloads(ContextIndexDbContext db, CloudStateSt
 
     private async Task FailAsync(AccessScope scope, string target, string details, CancellationToken cancellationToken)
     {
-        logger.LogWarning("Installing {Plugin} from the ContextIndex Cloud failed: {Details}", target, details);
+        logger.LogWarning("Installing {Plugin} from the ContextIndex Cloud failed: {Details}", LogText.OneLine(target), LogText.OneLine(details));
         await PluginAccess.AuditAsync(audit, scope, "cloud.package.installed", target, false, details, cancellationToken);
         Count("commerce.package.failed");
     }

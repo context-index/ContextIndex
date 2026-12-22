@@ -18,7 +18,7 @@ breve per chi scrive è `docs-site/README.md`.
 | Generatore | [Docusaurus](https://docusaurus.io/) 3 con TypeScript, in `docs-site/`. Le versioni sono fissate esattamente (`.npmrc` contiene `save-exact=true`) e incluse nei commit insieme a `package-lock.json`. |
 | Node.js | 20 o successivo (`engines` in `package.json`; per lo sviluppo si usa Node 24). Il sito è l'unica parte del repository che richiede Node. |
 | Lingue | Le nove lingue del prodotto (`LOCALES` in `docusaurus.config.ts`): l'inglese è la lingua di origine, l'arabo si legge da destra a sinistra. |
-| Offline | Il sito non carica nulla da terze parti: i font sono i file del prodotto stesso (inclusi durante la compilazione da `src/ContextIndex.Web/wwwroot/fonts`), la ricerca usa un indice locale creato insieme al sito ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)) e non sono presenti strumenti di analisi del traffico. |
+| Offline | Il sito non carica font, script o servizi di ricerca da terze parti; solo gli screenshot provengono dal loro repository pubblico su GitHub (vedi [Dove si trovano le immagini](#where-the-images-live)). I font sono i file del prodotto stesso (inclusi durante la compilazione da `src/ContextIndex.Web/wwwroot/fonts`), la ricerca usa un indice locale creato insieme al sito ([@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)) e non sono presenti strumenti di analisi del traffico. |
 | Indicizzazione | `noIndex: true` finché il sito è in anteprima: ai motori di ricerca viene chiesto di non indicizzarlo. |
 | Rigorosità | `onBrokenLinks`, `onBrokenAnchors`, `onDuplicateRoutes` e gli hook per i link e le immagini Markdown sono tutti impostati su `throw`: un link o un'ancora non validi fanno fallire la compilazione. |
 
@@ -61,8 +61,8 @@ All'inizio di `docs-site/docusaurus.config.ts`:
 | `src/theme/` | Due estensioni del tema: `Navbar` (la barra superiore del sito web, le schede di sezione che restano visibili durante lo scorrimento e la ricerca) e `Footer` (il piè di pagina del sito web) |
 | `src/pages/` | La pagina iniziale; `/docs` reindirizza a essa |
 | `src/data/screenshots.json` | Scritto dal generatore di screenshot: dimensioni, tipo e indicatori numerati di ogni screenshot. Non modificarlo mai a mano. |
-| `screenshots/` | Non presente in main (ignorata da Git): gli screenshot, `img/docs/<name>.<lang>.<theme>.webp`, scaricati dal branch `docs-screenshots` (vedi [Dove si trovano le immagini](#where-the-images-live)) |
-| `scripts/` | `fetch-screenshots.mjs` e `check-screenshots.mjs` (vedi [Dove si trovano le immagini](#where-the-images-live)) |
+| `screenshots/` | Ignorata da Git, serve solo per lavorare sugli screenshot: le immagini del generatore, scaricate dal branch `docs-screenshots` (vedi [Dove si trovano le immagini](#where-the-images-live)) |
+| `scripts/` | Tra gli altri, i controlli degli screenshot, `check-screenshots.mjs` e `check-built-images.mjs`, e `fetch-screenshots.mjs` (vedi [Dove si trovano le immagini](#where-the-images-live)) |
 | `static/img/brand/` | Copie dei loghi da `docs/brand` |
 
 ## Scrittura delle pagine {#writing-pages}
@@ -112,7 +112,7 @@ import Screenshot from '@site/src/components/Screenshot';
 Come funziona:
 
 - Renderizza entrambe le varianti del tema e lascia che il CSS mostri quella corrispondente alla modalità colore del sito (`ci-only-light`, `ci-only-dark`).
-- La pagina mostra una schermata aggiornata nella tua lingua se la somma di controllo del file coincide con quella del registro e le aree numerate corrispondono a `marks`. Se la variante manca, è obsoleta o non corrisponde, la pagina mostra un avviso tradotto e mantiene la didascalia.
+- La pagina mostra una schermata nella tua lingua se il registro la indica come aggiornata e le aree numerate corrispondono a `marks`. Se la variante manca, è obsoleta o non corrisponde, la pagina mostra un avviso tradotto e mantiene la didascalia. Se un'immagine non può essere caricata, al suo posto compare un testo tradotto con il testo alternativo.
 - Ogni immagine rimanda al proprio file a dimensioni intere.
 
 ## Il generatore di screenshot {#the-screenshot-generator}
@@ -161,20 +161,26 @@ Cosa è reale:
 
 ### Dove si trovano le immagini {#where-the-images-live}
 
-Le immagini **non sono in main**: circa 2000 file (nove lingue, due temi) che cambiano a ogni modifica dell'interfaccia renderebbero più pesante ogni
-clone. Si trovano nel branch orfano `docs-screenshots`, che contiene solo `img/docs/<name>.<lang>.<theme>.webp` e un README;
-main conserva `src/data/screenshots.json` (dimensioni e indicatori). `docs-site/screenshots/` (ignorata da Git) le contiene in locale:
+Le immagini **non sono in main e non fanno parte del sito**: circa 9000 file (nove lingue, due temi) che cambiano a ogni modifica
+dell'interfaccia renderebbero più pesante ogni clone e il sito più grande di quanto consenta GitHub Pages. Si trovano nel repository pubblico
+`context-index/contextindex-docs-screenshots`, che contiene solo `img/docs/<name>.<lang>.<theme>.webp`, un README e la licenza, con un tag per
+ogni rilascio. Ogni pagina rimanda lì alle proprie immagini e il browser le carica nella pagina. main conserva `src/data/screenshots.json`
+(dimensioni e indicatori), così il testo non si sposta mentre un'immagine viene caricata.
+
+`docs-site/docs-images.config.json` è l'unico punto che indica dove si trovano le immagini: `repository`, `base` (l'indirizzo, con i segnaposto
+`{repository}`, `{owner}`, `{name}` e `{tag}`) e `tags` (il tag di ogni versione; `current` è *Prossima versione*). `src/components/imageUrl.ts`
+ne ricava ogni indirizzo.
 
 | Comando (in `docs-site/`) | Uso |
 |---|---|
-| `npm run fetch-screenshots` | Una copia di `img/docs` del branch, per compilare il sito e visualizzarne l'anteprima. Scarica il branch da `origin`; usa il branch locale quando è più avanti. Opzioni: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
+| `npm run check-images` | Controlla senza compilazione che ogni pagina citi solo screenshot registrati che hanno un'immagine. `-- --images <dir>` confronta una cartella con le somme di controllo registrate, `-- --remote` cerca le immagini nei tag del repository delle immagini. |
+| `npm run check-built-images` | Apre in Chrome cinque pagine della compilazione completata, una delle quali in arabo e con il tema scuro, e controlla che le immagini si carichino. |
+| `npm run check-screenshots` | Conta gli screenshot mostrati da ogni versione prima di ogni compilazione di produzione. |
+| `npm run fetch-screenshots` | Una copia delle immagini del generatore (`img/docs` del branch `docs-screenshots`) in `docs-site/screenshots/`, per esaminare le nuove schermate prima della pubblicazione: finché la cartella esiste, il server di sviluppo le mostra in *Prossima versione*. Usa il branch locale quando è più avanti. Opzioni: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
 | `npm run fetch-screenshots -- --worktree` | Un worktree Git del branch, per il generatore: esegui lì il commit delle nuove immagini. |
-| `npm run check-screenshots` | Conta le immagini verificate e le varianti in attesa di acquisizione prima di ogni build di produzione. |
 
-Una compilazione di produzione copia le immagini una sola volta in `build/img/docs` e tutte le lingue rimandano a quel percorso (la cartella statica verrebbe
-copiata nella parte della compilazione di ogni lingua, nove volte). Il server di sviluppo serve `screenshots/` come cartella statica. Il workflow
-`.github/workflows/docs-site.yml` scarica il branch con una profondità di un commit, compila tutte le lingue e pubblica il sito su GitHub Pages finché il
-repository è pubblico.
+Il workflow `.github/workflows/docs-site.yml` esegue i controlli, compila tutte le lingue e pubblica il sito su GitHub Pages finché il repository è
+pubblico. Per una pull request si limita a compilare e controllare.
 
 ### Tipi di immagine {#image-types}
 
@@ -261,6 +267,17 @@ Convenzioni:
   ancore dei titoli, tipi di avviso e struttura Markdown. Traduci `title`, `description`, `alt`, `caption`, i
   titoli degli avvisi e il testo.
 - Rivedi ogni traduzione: struttura intatta, link e ancore funzionanti (`npm run build` li verifica), nessuna aggiunta o omissione.
+
+## Versioni {#versions}
+
+Il sito conserva una versione della documentazione per ogni versione minore (0.9, 0.10, …). `/docs/…` è l'ultimo rilascio, `/docs/0.9/…` uno precedente e `/docs/next/…` le pagine di `main` (*Prossima versione*). Il menu delle versioni sotto la barra superiore passa dall'una all'altra e resta sulla stessa pagina quando entrambe le versioni la contengono. Finché non è stata creata nessuna versione, il sito non ha versioni e `/docs` è `main`.
+
+- **Quello che modifichi** è sempre `main`: `docs/` e `i18n/<code>/docusaurus-plugin-content-docs/current/`. Una versione creata è una copia congelata; modificala solo per correggere un errore in un rilascio già pubblicato e modifica anche `main`.
+- **La creazione** avviene una volta per rilascio, nella pull request con le sue note di rilascio ([Creare la versione della documentazione](./contributing.md#documentation-version)): `npm run docs-version -- cut <release>` copia le pagine, le traduzioni, le barre laterali e gli screenshot mostrati dalle pagine. Un rilascio successivo della stessa versione minore (una beta, il rilascio stabile, una patch) aggiorna questa copia.
+- **I componenti** (`src/components`, `src/theme`) sono condivisi da tutte le versioni, perché una versione creata non viene compilata dal proprio codice sorgente: mantieni compatibili le loro proprietà.
+- **Gli screenshot** non fanno parte del sito, quindi una versione aggiunge solo le proprie pagine. `docs-images.config.json` indica il tag del repository delle immagini mostrato da ogni versione; una versione conserva le proprie immagini quando cambiano quelle di `main`.
+- **Le dimensioni.** GitHub Pages accetta un sito fino a 1 GB. Ogni build mostra dove si trovano i byte e fallisce oltre 950 MB (`DOCS_MAX_SITE_MB`); compila allora meno versioni (`DOCS_ONLY_VERSIONS`, elenco separato da virgole; `current` è *Prossima versione*).
+- **L'applicazione** apre le pagine della propria versione (`ContextIndex:Documentation:Version` lo cambia; [Riferimento della configurazione](../administration/configuration-reference#documentation)).
 
 ## Aggiornamento di Docusaurus {#upgrading-docusaurus}
 

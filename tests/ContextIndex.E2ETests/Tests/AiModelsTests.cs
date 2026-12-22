@@ -214,13 +214,14 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
     {
         await GotoAsync("/admin/ai-models?tab=loaded");
         var toggle = Page.GetByTestId("ai-enable");
-        await Expect(toggle).Not.ToBeCheckedAsync();
-        await toggle.CheckAsync();
-        await Expect(Page.GetByText("The AI chat is enabled.")).ToBeVisibleAsync();
-        await GotoAsync("/admin/ai-models?tab=loaded");
-        await Expect(Page.GetByTestId("ai-enable")).ToBeCheckedAsync();
-        await Page.GetByTestId("ai-enable").UncheckAsync();
+        // On by default.
+        await Expect(toggle).ToBeCheckedAsync();
+        await toggle.UncheckAsync();
         await Expect(Page.GetByText("The AI chat is disabled.")).ToBeVisibleAsync();
+        await GotoAsync("/admin/ai-models?tab=loaded");
+        await Expect(Page.GetByTestId("ai-enable")).Not.ToBeCheckedAsync();
+        await Page.GetByTestId("ai-enable").CheckAsync();
+        await Expect(Page.GetByText("The AI chat is enabled.")).ToBeVisibleAsync();
         await AssertHealthyAsync();
     }
 

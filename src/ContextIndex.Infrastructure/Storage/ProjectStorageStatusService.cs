@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Text;
 using System.Diagnostics;
 using ContextIndex.Core.Indexing;
@@ -97,7 +98,7 @@ public sealed class ProjectStorageStatusService(
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                logger.LogDebug(ex, "Counting the shared copy of {Project} failed", projectId);
+                logger.LogDebug(ex, "Counting the shared copy of {Project} failed", LogText.OneLine(projectId));
             }
         }
         size = await SizeAsync(route, cancellationToken);
@@ -137,7 +138,7 @@ public sealed class ProjectStorageStatusService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogDebug(ex, "Statistics of {Project} are unavailable", route.ProjectId);
+            logger.LogDebug(ex, "Statistics of {Project} are unavailable", LogText.OneLine(route.ProjectId));
         }
         var options = services.GetService<Configuration.ContextIndexOptions>()?.Storage ?? new Configuration.ProjectStorageOptions();
         return (chunks, LargeSqliteProject.Tier(options, ProjectStorageProviders.Sqlite, route.Database is not null, chunks ?? 0, size));
@@ -169,7 +170,7 @@ public sealed class ProjectStorageStatusService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogWarning(ex, "Health check of the database of {Project} failed", route.ProjectId);
+            logger.LogWarning(ex, "Health check of the database of {Project} failed", LogText.OneLine(route.ProjectId));
             return (false, ex is ProjectStorageUnavailableException ? ex.Message : ServiceMessages.StorageHealthError);
         }
     }
@@ -191,7 +192,7 @@ public sealed class ProjectStorageStatusService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogDebug(ex, "Size of the database of {Project} is unavailable", route.ProjectId);
+            logger.LogDebug(ex, "Size of the database of {Project} is unavailable", LogText.OneLine(route.ProjectId));
             return null;
         }
     }

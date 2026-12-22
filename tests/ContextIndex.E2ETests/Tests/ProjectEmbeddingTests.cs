@@ -338,7 +338,7 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         await Page.Locator("#project-name").FillAsync("Picker RTL");
         var next = Page.GetByRole(AriaRole.Button, new() { Name = "التالي", Exact = true });
         await next.ClickAsync();
-        var remove = Page.Locator("[data-testid=source-folder-row] .ci-path-row button");
+        var remove = Page.Locator("[data-testid=source-folder-row] .ci-path-row button:not([data-testid=folder-browse])");
         await Expect(remove).ToHaveCountAsync(2);
         for (var count = 2; count > 0; count--)
         {

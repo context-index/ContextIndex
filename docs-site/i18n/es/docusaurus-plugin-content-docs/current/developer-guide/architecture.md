@@ -308,7 +308,7 @@ El explorador (`/graph` en la interfaz, `/api/v1/graph/explorer/…`, las herram
 
 ## El entorno de ejecución del chat {#the-chat-runtime}
 
-El chat de IA opcional (desactivado de forma predeterminada) se encuentra en `ContextIndex.Modules.Chat`. El comportamiento de cara al usuario se describe en
+El chat de IA opcional (activado de forma predeterminada) se encuentra en `ContextIndex.Modules.Chat`. El comportamiento de cara al usuario se describe en
 [Chat de IA](../user-guide/ai-chat.mdx) y [Modelos de IA locales](../user-guide/local-ai-models).
 
 ```mermaid

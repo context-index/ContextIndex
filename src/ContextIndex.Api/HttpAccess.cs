@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Security;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Projects;
@@ -172,7 +173,7 @@ public sealed class DomainExceptionFilter : IEndpointFilter
         {
             // Framework/library exceptions can contain SQL, paths or internals: log them, return a generic message.
             context.HttpContext.RequestServices.GetService<Microsoft.Extensions.Logging.ILoggerFactory>()?.CreateLogger<DomainExceptionFilter>()
-                .LogError(ex, "Unexpected error in {Path}", context.HttpContext.Request.Path);
+                .LogError(ex, "Unexpected error in {Path}", LogText.OneLine(context.HttpContext.Request.Path));
             return Results.Problem(SafeErrors.GenericMessage, statusCode: StatusCodes.Status500InternalServerError, title: "Unexpected error");
         }
     }

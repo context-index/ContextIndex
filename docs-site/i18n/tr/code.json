@@ -2,6 +2,9 @@
   "docs.screenshot.pending": {
     "message": "Güncel bir ekran görüntüsü hazırlanıyor."
   },
+  "docs.screenshot.failed": {
+    "message": "Ekran görüntüsü yüklenemedi."
+  },
   "home.section.start.title": {
     "message": "Başlangıç"
   },
@@ -484,6 +487,14 @@
   "ci.site.language": {
     "message": "Dil",
     "description": "Label of the language menu in the top bar"
+  },
+  "ci.site.version": {
+    "message": "Belge sürümü",
+    "description": "Label of the version menu below the top bar (the documentation exists once per release)"
+  },
+  "ci.site.versionLatest": {
+    "message": "en son",
+    "description": "Version menu: marks the most recent release"
   },
   "ci.site.theme": {
     "message": "Tema",

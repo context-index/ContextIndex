@@ -141,8 +141,13 @@ internal static class VulkanNative
     public static GpuProbeResult Probe()
     {
         if (LoaderName is not { } loaderName) return GpuProbeResult.Unavailable(GpuFallbackReasons.NoBackend, "Vulkan is not used on this operating system.");
-        if (!NativeLibrary.TryLoad(loaderName, typeof(VulkanNative).Assembly, DllImportSearchPath.SafeDirectories | DllImportSearchPath.System32, out var loader)
-            && !NativeLibrary.TryLoad(loaderName, out loader))
+        // Windows: the loader the GPU driver installs in System32, never the default search (a machine without Vulkan must not load
+        // a vulkan-1.dll that someone put there). Elsewhere the system's library search applies.
+        IntPtr loader;
+        var loaded = OperatingSystem.IsWindows()
+            ? NativeLibrary.TryLoad(loaderName, typeof(VulkanNative).Assembly, DllImportSearchPath.System32, out loader)
+            : NativeLibrary.TryLoad(loaderName, out loader);
+        if (!loaded)
             return GpuProbeResult.Unavailable(GpuFallbackReasons.NoLoader, $"{loaderName} was not found: no GPU driver with Vulkan support is installed.");
         T Get<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(loader, name));
 

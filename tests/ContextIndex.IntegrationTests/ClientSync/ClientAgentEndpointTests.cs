@@ -7,8 +7,11 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ContextIndex.Api;
+using ContextIndex.Cli.Commands;
+using ContextIndex.Cli.Framework;
 using ContextIndex.Core.ClientAgents;
 using ContextIndex.Core.Security;
+using ContextIndex.IntegrationTests.Parity;
 using ContextIndex.Modules.ClientSync;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -21,6 +24,7 @@ namespace ContextIndex.IntegrationTests.ClientSync;
 /// The client agent over HTTP in Central mode: a browser session creates a code, the agent enrolls anonymously and uses its device token only on
 /// the agent protocol; revocation, a disabled owner and the policy switch refuse the next request; the enrollment and device rate limits.
 /// </summary>
+[Collection(nameof(CliParityTests))] // the CLI test uses the static RemoteApi.HandlerFactory
 public sealed class ClientAgentEndpointTests
 {
     private sealed class Factory(Dictionary<string, string?>? extra = null) : WebTestFactory
@@ -313,6 +317,45 @@ public sealed class ClientAgentEndpointTests
         Assert.Contains("StaleDeviceDays", await invalid.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
         invalid = await admin.PutAsJsonAsync("/api/v1/admin/client-agents/policy", policy with { QuotaWarningPercent = 20 });
         Assert.Contains("QuotaWarningPercent", await invalid.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task The_CLI_sets_group_quotas_and_the_areas_say_where_the_quota_comes_from()
+    {
+        await using var factory = new Factory();
+        var admin = await factory.EnsureAdminAsync();
+        var aliceId = await factory.CreateUserAsync("alice", Roles.Reader);
+        await factory.SetPolicyAsync(new ClientAgentPolicy { Enabled = true });
+        await factory.EnrollAsync(await factory.CodeAsync(aliceId)); // an area is listed once it has a device
+        using (var scope = factory.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<PersonalAreaAdministration>().RecordGroupsAsync(aliceId, ["developers", "qa"], CancellationToken.None);
+        var keyFile = Path.Combine(factory.Root, "admin.key");
+        await File.WriteAllTextAsync(keyFile, await factory.CreateScopedKeyAsync(admin, [ApiKeyScopes.Admin]), TestContext.Current.CancellationToken);
+
+        async Task<(int Exit, string Output)> CliAsync(params string[] args)
+        {
+            var output = new StringWriter();
+            var exit = await CliApplication.RunAsync([.. args, "--server", "http://localhost", "--api-key-file", keyFile], output, output,
+                new StringReader(""), inputRedirected: true);
+            return (exit, output.ToString());
+        }
+        var previous = RemoteApi.HandlerFactory;
+        RemoteApi.HandlerFactory = () => factory.Server.CreateHandler();
+        try
+        {
+            var set = await CliAsync("agents", "policy", "set", "--group-quota-mb", "developers=20480,qa=10240");
+            Assert.True(set.Exit == 0, set.Output);
+            var list = await CliAsync("agents", "areas", "list", "--json");
+            Assert.True(list.Exit == 0, list.Output);
+            var area = Assert.Single(JsonDocument.Parse(list.Output).RootElement.EnumerateArray(), a => a.GetProperty("ownerUserId").GetString() == aliceId);
+            Assert.Equal((20 * ClientAgentPolicy.GiB, "group", "developers"),
+                (area.GetProperty("quotaBytes").GetInt64(), area.GetProperty("quotaSource").GetString(), area.GetProperty("quotaGroup").GetString()));
+            Assert.NotEqual(0, (await CliAsync("agents", "policy", "set", "--group-quota-mb", "developers")).Exit);
+        }
+        finally
+        {
+            RemoteApi.HandlerFactory = previous;
+        }
     }
 
     [Fact]

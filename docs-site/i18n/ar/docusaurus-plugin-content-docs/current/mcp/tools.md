@@ -20,6 +20,7 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 
 | الأداة | ما تُرجعه | سؤال نموذجي |
 |---|---|---|
+| [`search_documentation`](#search_documentation) | أقسام من توثيق ContextIndex نفسه، مع روابط إلى الصفحات | «كيف أضيف مشروعًا في لوحة التحكم؟» |
 | [`search_knowledge`](#search_knowledge) | مقاطع نصية من التوثيق والكود، مع استشهادات | «أين تُغيَّر حالة الطلب؟» |
 | [`get_document`](#get_document) | نص مستند واحد، حسب نطاقات الأسطر | «اعرض الأسطر 40–80 من schema.sql.» |
 | [`get_json_value`](#get_json_value) | قيمة واحدة من مستند JSON عبر JSON Pointer، دون قراءة الملف | «ما نتيجة الحالة 12 في evidence.json؟» |
@@ -181,6 +182,21 @@ description: جميع أدوات MCP في ContextIndex مع وسيطاتها (ا
 
 تُخفَّض القيم التي تتجاوز الحد الأقصى إلى ذلك الحد (دون خطأ)؛ وتُرفَع القيم الأقل من 1 إلى 1. وهذه الإعدادات من إعدادات النظام
 التي يضبطها المسؤولون (راجع [الإعدادات](../administration/settings.mdx)).
+
+## search_documentation {#search_documentation}
+
+> Search ContextIndex's own documentation (the version of this server): how ContextIndex and its dashboard work, their
+> pages, settings and features, installation, MCP, API and CLI. Use it first for every question about ContextIndex
+> itself and give the page url with the answer; when no result covers the question, say that the documentation does not
+> cover it instead of guessing. It never searches the user's projects (use search_knowledge for those).
+
+| الوسيطة | النوع | القيمة الافتراضية | القواعد |
+|---|---|---|---|
+| `query` | سلسلة نصية | **مطلوب** | الكلمات المطلوب البحث عنها. ويُتجاهل اسم المنتج وأدوات الاستفهام. |
+| `language` | سلسلة نصية | `en` | `en` أو `de` أو `fr` أو `es` أو `it` أو `pt` أو `tr` أو `el` أو `ar`. الرمز غير المعروف يعني الإنجليزية، واللغة التي لا نتائج فيها تُجاب بالصفحات الإنجليزية. |
+| `limit` | عدد صحيح | `5` | يُحصر بين 1 و10. |
+
+**النتيجة.** `query` و`results[]` (`title` و`url` و`text`)، و`note` حين لا يطابق شيء. والصفحات هي توثيق إصدار الخادم نفسه ومضمَّنة فيه: لا يُقرأ أي مشروع، ولا حاجة إلى نموذج ولا إلى شبكة. ويشير `url` إلى موقع التوثيق (`ContextIndex:Documentation:BaseUrl`)، ويكون فارغًا حين تكون روابط التوثيق متوقفة.
 
 ## search_knowledge {#search_knowledge}
 

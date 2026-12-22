@@ -56,6 +56,7 @@ public sealed class FileClassifier(MediaConfig config)
         new() { Pattern = "contrib/**", Kind = "none", Reason = "contributor files" },
         new() { Pattern = "tools/release/**", Kind = "none", Reason = "release tool" },
         new() { Pattern = "*.yaml", Kind = "none", Reason = "compose files" },
+        new() { Pattern = "start-contextindex.*", Kind = "none", Reason = "Docker start files" },
         new() { Pattern = "*.sln", Kind = "none", Reason = "solution" },
         new() { Pattern = "*.slnLaunch", Kind = "none", Reason = "solution" },
         new() { Pattern = ".gitignore", Kind = "none", Reason = "Git settings" },

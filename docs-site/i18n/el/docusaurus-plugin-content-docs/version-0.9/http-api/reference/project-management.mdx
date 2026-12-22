@@ -1,0 +1,739 @@
+---
+title: Διαχείριση έργων
+description: Τα τελικά σημεία διαχείρισης έργων του HTTP API του ContextIndex με πρόσβαση, παραμέτρους, σώματα αιτημάτων και αποκρίσεων, κωδικούς κατάστασης και παραδείγματα curl.
+toc_max_heading_level: 2
+---
+
+Δημιουργήστε, τροποποιήστε και διαγράψτε έργα, θέστε σε αναμονή εκτελέσεις ευρετηρίασης και διαβάστε την κατάσταση Git των φακέλων ενός έργου. Μόνο με συνεδρία προγράμματος περιήγησης: η δημιουργία
+και η διαγραφή ενός έργου απαιτούν τον ρόλο διαχειριστή, ενώ τα υπόλοιπα τελικά σημεία απαιτούν δικαίωμα διαχείρισης στο έργο. Οι ίδιες λειτουργίες στη διαδικτυακή
+διεπαφή: [Έργα](../../user-guide/projects). Ένα πλήρες script που θέτει σε αναμονή μια εκτέλεση: [Ενεργοποίηση ευρετηρίασης](../../http-api#example-indexing).
+
+Πώς να διαβάσετε αυτή τη σελίδα και τα παραδείγματα `curl`: [Αναφορά API](../reference).
+
+{/* BEGIN GENERATED API REFERENCE: written by ApiReferencePagesTests from the OpenAPI document. Do not edit by hand; edit the prose outside the markers. */}
+
+| Τελικό σημείο | Σύνοψη | Πρόσβαση |
+|---|---|---|
+| [`GET /api/v1/manage/projects`](#get-manage-projects) | Διαμορφώσεις έργων ορατές στον καλούντα (διαδρομές φακέλων μόνο για έργα που μπορεί να διαχειριστεί ο καλών). | Συνεδρία |
+| [`POST /api/v1/manage/projects`](#post-manage-projects) | Δημιουργία ενός έργου και της βάσης δεδομένων γνώσης του. | Διαχειριστής |
+| [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Μία διαμόρφωση έργου (διαδρομές φακέλων μόνο όταν ο καλών μπορεί να διαχειριστεί το έργο)· το Location ενός έργου που δημιουργήθηκε. | Συνεδρία |
+| [`PUT /api/v1/manage/projects/{id}`](#put-manage-projects-id) | Ενημέρωση ενός έργου (ρυθμίσεις, φάκελοι, συνδέσεις). | Συνεδρία |
+| [`DELETE /api/v1/manage/projects/{id}`](#delete-manage-projects-id) | Διαγραφή ενός έργου, των βάσεων δεδομένων του και των δεδομένων ευρετηρίου του (τα αρχεία πηγών δεν αγγίζονται ποτέ). | Διαχειριστής |
+| [`PUT /api/v1/manage/projects/{id}/file-size-limit`](#put-manage-projects-id-file-size-limit) | Ορίζει το μέγιστο μέγεθος αρχείου ενός φακέλου πηγών (folderId ή όνομα φακέλου) ή του έργου (κανένα από τα δύο), σε KB· το null κληρονομεί. | Συνεδρία |
+| [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Η κατάσταση μιας διαγραφής έργου: pending, running, failed (με την αιτία) ή completed. | Διαχειριστής |
+| [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Θέτει σε αναμονή μια εκτέλεση ευρετηρίασης. | Συνεδρία |
+| [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Κλάδος Git, commit, worktrees και αλλαγές χωρίς commit των φακέλων του έργου. | Συνεδρία |
+
+## `GET /api/v1/manage/projects` {#get-manage-projects}
+
+Διαμορφώσεις έργων ορατές στον καλούντα (διαδρομές φακέλων μόνο για έργα που μπορεί να διαχειριστεί ο καλών).
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: πίνακας από [`Project`](#schema-project) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `POST /api/v1/manage/projects` {#post-manage-projects}
+
+Δημιουργία ενός έργου και της βάσης δεδομένων γνώσης του.
+
+Το storage=sqlite|postgresql|shared επιλέγει τη βάση δεδομένων (προεπιλογή: η προεπιλογή της εγκατάστασης). Όταν το PostgreSQL δεν μπορεί να δημιουργήσει τη βάση δεδομένων, δεν δημιουργείται τίποτα και το 409 storage-unavailable απαριθμεί τους λόγους· επαναλάβετε με storage=sqlite&fallbackConfirmed=true (και fallbackReason) για να χρησιμοποιηθεί SQLite αντί γι' αυτό. Η εναλλακτική λύση καταγράφεται στο αρχείο ελέγχου και στο έργο. Μοντέλο ενσωματώσεων: το embeddingProfileId στο σώμα επιλέγει ένα προφίλ (null: η προεπιλογή του συστήματος)· το embeddingModel=&lt;catalog model id> επιλέγει αντί γι' αυτό ένα εγκατεστημένο μοντέλο καταλόγου (το προκαθορισμένο προφίλ του δημιουργείται όταν κανένα προφίλ δεν χρησιμοποιεί ακόμη το μοντέλο).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `storage` | ερώτημα | συμβολοσειρά, μία από τις τιμές `sqlite`, `postgresql`, `shared` | όχι |  | Βάση δεδομένων του νέου έργου (προεπιλογή: η προεπιλογή της εγκατάστασης στο Διαχείριση > Συνδέσεις βάσεων δεδομένων).<br/>Επιτρεπτές τιμές:<br/>- `sqlite`: Ένα δικό του αρχείο SQLite (δεν απαιτείται διακομιστής).<br/>- `postgresql`: Μια δική του βάση δεδομένων PostgreSQL στον διαμορφωμένο διακομιστή (pgvector).<br/>- `shared`: Οι κοινόχρηστοι πίνακες της βάσης δεδομένων διαχείρισης (λειτουργία συμβατότητας· πρέπει να επιτρέπεται). |
+| `fallbackConfirmed` | ερώτημα | λογική τιμή | όχι | `false` | Αποδοχή του SQLite μετά από απάντηση 409 storage-unavailable για το PostgreSQL (με καταγραφή ελέγχου). |
+| `fallbackReason` | ερώτημα | συμβολοσειρά | όχι |  | Γιατί χρησιμοποιείται SQLite αντί για PostgreSQL (καταγράφεται μαζί με την εναλλακτική λύση). |
+| `embeddingModel` | ερώτημα | συμβολοσειρά | όχι |  | Ενσωματωμένο μοντέλο ενσωματώσεων (id καταλόγου) προς χρήση· το προκαθορισμένο προφίλ του δημιουργείται όταν δεν το χρησιμοποιεί ακόμη κανένα προφίλ. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Παράδειγμα (Φάκελος τεκμηρίωσης, ευρετηριάζεται κάθε ώρα):
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 0
+    }
+  ],
+  "links": []
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `201` | Δημιουργήθηκε | `application/json`: [`Project`](#schema-project) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects"
+```
+
+## `GET /api/v1/manage/projects/{id}` {#get-manage-projects-id}
+
+Μία διαμόρφωση έργου (διαδρομές φακέλων μόνο όταν ο καλών μπορεί να διαχειριστεί το έργο)· το Location ενός έργου που δημιουργήθηκε.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}` {#put-manage-projects-id}
+
+Ενημέρωση ενός έργου (ρυθμίσεις, φάκελοι, συνδέσεις).
+
+Το embeddingProfileId επιλέγει το προφίλ ενσωματώσεων του έργου (null: η προεπιλογή του συστήματος). Το embeddingModel=&lt;catalog model id> αναθέτει αντί γι' αυτό ένα εγκατεστημένο μοντέλο καταλόγου· η δημιουργία του προκαθορισμένου προφίλ του (όταν κανένα προφίλ δεν χρησιμοποιεί το μοντέλο) απαιτεί διαχειριστή.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+| `embeddingModel` | ερώτημα | συμβολοσειρά | όχι |  | Ενσωματωμένο μοντέλο ενσωματώσεων (id καταλόγου) προς χρήση· το προκαθορισμένο προφίλ του δημιουργείται όταν δεν το χρησιμοποιεί ακόμη κανένα προφίλ. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`Project`](#schema-project) |
+
+Παράδειγμα (Φάκελος τεκμηρίωσης, ευρετηριάζεται κάθε ώρα):
+
+```json
+{
+  "id": "shop-docs",
+  "name": "Shop documentation",
+  "description": "Architecture and operations handbook of the shop.",
+  "enabled": true,
+  "indexingMode": "Interval",
+  "intervalMinutes": 60,
+  "createdAt": "2026-11-01T09:00:00+00:00",
+  "updatedAt": "2026-11-01T09:00:00+00:00",
+  "folders": [
+    {
+      "id": "3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90",
+      "projectId": "shop-docs",
+      "name": "docs",
+      "path": "/srv/repos/shop/docs",
+      "kind": "Documentation",
+      "enabled": true,
+      "includeExtensions": [],
+      "excludePatterns": [],
+      "gitMode": "Auto",
+      "scope": "Local",
+      "respectGitIgnore": true,
+      "maxFileSizeKb": 0
+    }
+  ],
+  "links": []
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"shop-docs","name":"Shop documentation","description":"Architecture and operations handbook of the shop.","enabled":true,"indexingMode":"Interval","intervalMinutes":60,"createdAt":"2026-11-01T09:00:00+00:00","updatedAt":"2026-11-01T09:00:00+00:00","folders":[{"id":"3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90","projectId":"shop-docs","name":"docs","path":"/srv/repos/shop/docs","kind":"Documentation","enabled":true,"includeExtensions":[],"excludePatterns":[],"gitMode":"Auto","scope":"Local","respectGitIgnore":true,"maxFileSizeKb":0}],"links":[]}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `DELETE /api/v1/manage/projects/{id}` {#delete-manage-projects-id}
+
+Διαγραφή ενός έργου, των βάσεων δεδομένων του και των δεδομένων ευρετηρίου του (τα αρχεία πηγών δεν αγγίζονται ποτέ).
+
+Η διαγραφή εκτελείται στο παρασκήνιο και δεν τη σταματά ποτέ το αίτημα: ακυρώνει τις ευρετηριάσεις του έργου, αφαιρεί τις βάσεις δεδομένων του (αρχεία SQLite, βάσεις δεδομένων PostgreSQL) και έπειτα το έργο. Το αίτημα περιμένει έως wait δευτερόλεπτα (προεπιλογή 10, 0-60): 204 όταν το έργο δεν υπάρχει πια, 202 με την κατάσταση της διαγραφής (Location: GET .../deletion) όσο εκτελείται, 409 με τον κωδικό project-deletion-failed αν απέτυχε (επαναλάβετε το DELETE για νέα προσπάθεια). Η επανάληψη του αιτήματος κατά τη διαγραφή συνδέεται με αυτήν· τίποτα δεν εκτελείται δύο φορές. Καταγράφεται ως project.deletion-requested και, όταν τελειώσει, ως project.deleted.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+| `wait` | ερώτημα | ακέραιος (int32) | όχι | `10` | Δευτερόλεπτα αναμονής του αιτήματος για τη διαγραφή (εκτελείται έτσι κι αλλιώς στο παρασκήνιο): 204 όταν ολοκληρώθηκε, αλλιώς 202 με την κατάστασή της.<br/>Εύρος: 0 έως 60. |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `204` | Χωρίς περιεχόμενο | Χωρίς σώμα |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X DELETE \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend"
+```
+
+## `PUT /api/v1/manage/projects/{id}/file-size-limit` {#put-manage-projects-id-file-size-limit}
+
+Ορίζει το μέγιστο μέγεθος αρχείου ενός φακέλου πηγών (folderId ή όνομα φακέλου) ή του έργου (κανένα από τα δύο), σε KB· το null κληρονομεί.
+
+1 KB έως 4 GB (4194304 KB). Ένας φάκελος χωρίς δικό του όριο χρησιμοποιεί το όριο του έργου, ένα έργο χωρίς όριο την προεπιλογή του διακομιστή (Διαχείριση > Ρυθμίσεις, 256 MB αν δεν αλλάξει). Τα μεγαλύτερα αρχεία παραλείπονται και αναφέρονται στα διαγνωστικά της εκτέλεσης· η αλλαγή βάζει στην ουρά μια εκτέλεση που ευρετηριάζει τα αρχεία που παρέλειψε το παλιό όριο. Επιτρέπονται όρια πάνω από 50 MB: ο χρόνος ευρετηρίασης, ο χώρος στον δίσκο και το κόστος ενσωμάτωσης αυξάνονται με το μέγεθος.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (υποχρεωτικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`FileSizeLimitUpdate`](#schema-filesizelimitupdate) |
+
+Παράδειγμα (Αύξηση του ορίου του φακέλου docs στα 512 MB):
+
+```json
+{
+  "folder": "docs",
+  "maxFileSizeKb": 524288
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`Project`](#schema-project) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X PUT \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"folder":"docs","maxFileSizeKb":524288}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/file-size-limit"
+```
+
+## `GET /api/v1/manage/projects/{id}/deletion` {#get-manage-projects-id-deletion}
+
+Η κατάσταση μιας διαγραφής έργου: pending, running, failed (με την αιτία) ή completed.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectDeletionStatus`](#schema-projectdeletionstatus) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/deletion"
+```
+
+## `POST /api/v1/manage/projects/{id}/index` {#post-manage-projects-id-index}
+
+Θέτει σε αναμονή μια εκτέλεση ευρετηρίασης.
+
+Η κεφαλίδα Location δείχνει στο GET /api/v1/monitoring/indexing/runs/\{runId\}: την κατάσταση, τους χρόνους και τη ζωντανή πρόοδο της εκτέλεσης.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Σώμα αιτήματος** (προαιρετικό)
+
+| Τύπος περιεχομένου | Σχήμα |
+|---|---|
+| `application/json` | [`IndexRequest`](#schema-indexrequest), με δυνατότητα null |
+
+Παράδειγμα (Ευρετηρίαση μόνο των αρχείων που άλλαξαν):
+
+```json
+{
+  "fullRebuild": false
+}
+```
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`IndexRunSummary`](#schema-indexrunsummary) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: application/json" \
+  -d '{"fullRebuild":false}' \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/index"
+```
+
+## `GET /api/v1/manage/projects/{id}/git` {#get-manage-projects-id-git}
+
+Κλάδος Git, commit, worktrees και αλλαγές χωρίς commit των φακέλων του έργου.
+
+| | |
+|---|---|
+| Πρόσβαση | Συνεδρία: ένας συνδεδεμένος χρήστης ή ένα κλειδί API με το εύρος `write`. Τα τελικά σημεία ενός έργου ελέγχουν επίσης το δικαίωμα σε αυτό το έργο ([ποιος μπορεί να καλεί τι](../authentication#who-may-call-what)). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `write`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `id` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: πίνακας από [`GitFolderInfo`](#schema-gitfolderinfo) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/git"
+```
+
+## Σχήματα {#schemas}
+
+Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
+
+### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `folderId` | συμβολοσειρά (uuid), με δυνατότητα null | ναι |  |
+| `folder` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `maxFileSizeKb` | ακέραιος (int32), με δυνατότητα null | ναι |  |
+
+### `GitFolderInfo` {#schema-gitfolderinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `folder` | συμβολοσειρά | ναι |  |
+| `revision` | [`SourceRevision`](#schema-sourcerevision) | ναι |  |
+| `uncommittedFiles` | ακέραιος (int32) | ναι |  |
+| `worktrees` | πίνακας από [`GitWorktreeInfo`](#schema-gitworktreeinfo) | ναι |  |
+| `localBranches` | πίνακας συμβολοσειρών | ναι |  |
+| `remotes` | πίνακας συμβολοσειρών | ναι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+
+### `GitMode` {#schema-gitmode}
+
+Πώς διαβάζεται ένας φάκελος.
+
+Τύπος: μία από τις τιμές `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`, `ClientSync`.
+
+### `GitWorktreeInfo` {#schema-gitworktreeinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `path` | συμβολοσειρά | ναι |  |
+| `branch` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `commit` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `isMain` | λογική τιμή | ναι |  |
+
+### `IndexDeviceProgress` {#schema-indexdeviceprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `kind` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `utilization` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `sessions` | ακέραιος (int32) | ναι |  |
+| `note` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `share` | αριθμός (double) | όχι |  |
+
+### `IndexRequest` {#schema-indexrequest}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `fullRebuild` | λογική τιμή | όχι | Προεπιλογή: `false`. |
+
+### `IndexRunSummary` {#schema-indexrunsummary}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | ναι |  |
+| `projectId` | συμβολοσειρά | ναι |  |
+| `status` | συμβολοσειρά | ναι |  |
+| `trigger` | συμβολοσειρά | ναι |  |
+| `fullRebuild` | λογική τιμή | όχι |  |
+| `queuedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `finishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `durationSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `filesDiscovered` | ακέραιος (int32) | όχι |  |
+| `filesAdded` | ακέραιος (int32) | όχι |  |
+| `filesChanged` | ακέραιος (int32) | όχι |  |
+| `filesUnchanged` | ακέραιος (int32) | όχι |  |
+| `filesDeleted` | ακέραιος (int32) | όχι |  |
+| `filesRenamed` | ακέραιος (int32) | όχι |  |
+| `filesFailed` | ακέραιος (int32) | όχι |  |
+| `filesSkipped` | ακέραιος (int32) | όχι |  |
+| `chunksEmbedded` | ακέραιος (int32) | όχι |  |
+| `embeddingsPending` | ακέραιος (int32) | όχι |  |
+| `entitiesExtracted` | ακέραιος (int32) | όχι |  |
+| `relationsExtracted` | ακέραιος (int32) | όχι |  |
+| `summary` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `requestedBy` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `timings` | [`IndexRunTimings`](#schema-indexruntimings), με δυνατότητα null | όχι |  |
+| `phase` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `filesProcessed` | ακέραιος (int32) | όχι |  |
+| `embeddingsTotal` | ακέραιος (int32) | όχι |  |
+| `progressUpdatedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `stages` | πίνακας από [`IndexStageProgress`](#schema-indexstageprogress), με δυνατότητα null | όχι |  |
+
+### `IndexRunTimings` {#schema-indexruntimings}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `queueWaitMs` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `scanMs` | ακέραιος (int64) | όχι |  |
+| `readMs` | ακέραιος (int64) | όχι |  |
+| `parseMs` | ακέραιος (int64) | όχι |  |
+| `storeMs` | ακέραιος (int64) | όχι |  |
+| `corpusMs` | ακέραιος (int64) | όχι |  |
+| `linkMs` | ακέραιος (int64) | όχι |  |
+| `embedMs` | ακέραιος (int64) | όχι |  |
+| `bytesRead` | ακέραιος (int64) | όχι |  |
+| `cpuTimeMs` | ακέραιος (int64) | όχι |  |
+| `cpuPercent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `peakWorkingSetBytes` | ακέραιος (int64) | όχι |  |
+| `filesPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `embeddingsPerSecond` | αριθμός (double), με δυνατότητα null | όχι |  |
+
+### `IndexStageProgress` {#schema-indexstageprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `stage` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `total` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `etaSeconds` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `queueDepth` | ακέραιος (int32) | όχι | Προεπιλογή: `0`. |
+| `unit` | συμβολοσειρά | όχι | Προεπιλογή: `items`. |
+| `workers` | πίνακας από [`IndexWorkerProgress`](#schema-indexworkerprogress) | όχι |  |
+| `devices` | πίνακας από [`IndexDeviceProgress`](#schema-indexdeviceprogress) | όχι |  |
+| `note` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `queuedItems` | ακέραιος (int64) | όχι |  |
+| `queueDevice` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `elapsedSeconds` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `step` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `current` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `finishedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `estimatedTotal` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `computedAhead` | ακέραιος (int64) | όχι |  |
+| `parallelism` | ακέραιος (int32) | όχι |  |
+| `expectedTotal` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+| `workerCount` | ακέραιος (int32) | όχι |  |
+| `busyWorkers` | ακέραιος (int32) | όχι |  |
+| `percent` | αριθμός (double), με δυνατότητα null | όχι |  |
+| `estimating` | λογική τιμή | όχι |  |
+
+### `IndexWorkerProgress` {#schema-indexworkerprogress}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | ναι |  |
+| `label` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `done` | ακέραιος (int64) | ναι |  |
+| `perSecond` | αριθμός (double), με δυνατότητα null | ναι |  |
+| `current` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `device` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `IndexingMode` {#schema-indexingmode}
+
+Τύπος: μία από τις τιμές `Inherit`, `Manual`, `Interval`, `Watch`.
+
+### `KnowledgeScope` {#schema-knowledgescope}
+
+Διακρίνει την εγκεκριμένη/κεντρική γνώση από τα τοπικά αντίγραφα εργασίας των προγραμματιστών.
+
+Τύπος: μία από τις τιμές `Local`, `Approved`.
+
+### `Project` {#schema-project}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά | όχι |  |
+| `name` | συμβολοσειρά | όχι |  |
+| `description` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `enabled` | λογική τιμή | όχι |  |
+| `indexingMode` | [`IndexingMode`](#schema-indexingmode) | όχι |  |
+| `intervalMinutes` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `embeddingProfileId` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `indexingParseWorkers` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `embeddingSessionsPerDevice` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `embeddingBatchSize` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `embeddingQueueDepth` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `gpuLimitPercent` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `cpuLimitPercent` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `maxFileSizeKb` | ακέραιος (int32), με δυνατότητα null | όχι |  |
+| `createdAt` | συμβολοσειρά (date-time) | όχι |  |
+| `updatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `folders` | πίνακας από [`SourceFolder`](#schema-sourcefolder) | όχι |  |
+| `links` | πίνακας από [`ProjectLink`](#schema-projectlink) | όχι |  |
+
+### `ProjectDeletionStatus` {#schema-projectdeletionstatus}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `projectName` | συμβολοσειρά | ναι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `requestedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `requestedBy` | συμβολοσειρά | ναι |  |
+| `attempts` | ακέραιος (int32) | όχι |  |
+| `startedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `completedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `error` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `summary` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `done` | λογική τιμή | όχι |  |
+
+### `ProjectLink` {#schema-projectlink}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | όχι |  |
+| `linkedProjectId` | συμβολοσειρά | όχι |  |
+| `kind` | [`ProjectLinkKind`](#schema-projectlinkkind) | όχι |  |
+
+### `ProjectLinkKind` {#schema-projectlinkkind}
+
+Τύπος: μία από τις τιμές `DependsOn`, `SharesDatabase`, `Related`.
+
+### `SourceFolder` {#schema-sourcefolder}
+
+Ένας φάκελος (ή Git ref) που ευρετηριάζεται μόνο για ανάγνωση.
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `id` | συμβολοσειρά (uuid) | όχι |  |
+| `projectId` | συμβολοσειρά | όχι |  |
+| `name` | συμβολοσειρά | όχι | Σύντομο, μοναδικό (ανά έργο) slug που χρησιμοποιείται στις διαδρομές εγγράφων, π.χ. "docs" ή "backend". |
+| `path` | συμβολοσειρά | όχι |  |
+| `kind` | [`SourceKind`](#schema-sourcekind) | όχι |  |
+| `enabled` | λογική τιμή | όχι |  |
+| `includeExtensions` | πίνακας συμβολοσειρών | όχι | Επεκτάσεις αρχείων (με αρχική τελεία) που περιλαμβάνονται. Κενό = προεπιλογές για το SourceKind SourceFolder.Kind. |
+| `excludePatterns` | πίνακας συμβολοσειρών | όχι | Πρόσθετα μοτίβα glob για εξαίρεση (σε στυλ gitignore), σχετικά με το string SourceFolder.Path. |
+| `gitMode` | [`GitMode`](#schema-gitmode) | όχι |  |
+| `gitRef` | συμβολοσειρά, με δυνατότητα null | όχι | Κλάδος, ετικέτα ή commit προς ευρετηρίαση στις λειτουργίες GitMode.Ref / GitMode.RemoteMirror. |
+| `remoteUrl` | συμβολοσειρά, με δυνατότητα null | όχι | URL απομακρυσμένου αποθετηρίου για το GitMode.RemoteMirror. |
+| `scope` | [`KnowledgeScope`](#schema-knowledgescope) | όχι |  |
+| `respectGitIgnore` | λογική τιμή | όχι |  |
+| `maxFileSizeKb` | ακέραιος (int32) | όχι | Μέγιστο μέγεθος ενός αρχείου που ευρετηριάζει αυτός ο φάκελος, σε KB (1 KB έως 4 GB)· 0 (η προεπιλογή): το όριο του έργου, αλλιώς η προεπιλογή του διακομιστή.<br/>Τα μεγαλύτερα αρχεία παραλείπονται και αναφέρονται (ποτέ σιωπηλά)· τα δυαδικά αρχεία εξαιρούνται με βάση το περιεχόμενό τους, όχι το μέγεθός τους. |
+| `lastIndexedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `lastIndexedCommit` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+| `lastIndexedBranch` | συμβολοσειρά, με δυνατότητα null | όχι |  |
+
+### `SourceKind` {#schema-sourcekind}
+
+Τύπος: μία από τις τιμές `Documentation`, `Code`, `Mixed`.
+
+### `SourceRevision` {#schema-sourcerevision}
+
+Πληροφορίες ελέγχου εκδόσεων για μια πηγή, όπως διαβάστηκε.
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `isGitRepository` | λογική τιμή | ναι |  |
+| `repositoryRoot` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `commonGitDirectory` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `isWorktree` | λογική τιμή | ναι |  |
+| `branch` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `commit` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `ref` | συμβολοσειρά, με δυνατότητα null | ναι |  |
+| `hasUncommittedChanges` | λογική τιμή | ναι |  |
+
+{/* END GENERATED API REFERENCE */}

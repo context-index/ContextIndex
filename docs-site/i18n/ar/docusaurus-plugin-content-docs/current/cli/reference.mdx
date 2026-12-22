@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-428 من الأوامر في 52 من المجموعات.
+433 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -149,6 +149,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`agents areas resume`](#agents-areas-resume) | بعيد | استئناف مساحة شخصية معلّقة (للمسؤولين). |
 | [`agents areas delete`](#agents-areas-delete) | بعيد | حذف المساحة الشخصية لمستخدم الآن: مشاريعه الشخصية ومجلداته المتزامنة والمحتوى المرفوع (للمسؤولين). |
 | [`agents areas quota`](#agents-areas-quota) | بعيد | تعيين حصة تخزين خاصة بمستخدم بدلًا من حصة السياسة (للمسؤولين). |
+| [`agents usage show`](#agents-usage-show) | بعيد | عرض استخدام وكيل العميل خلال الأيام الأخيرة (استخدامك؛ ومع --all لكل مستخدم ولكل فريق للمسؤولين). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | بعيد | تشخيص جهاز لوكيل العميل (للمسؤولين): آخر اتصال والرمز المميز والإصدار والمجلدات والجلسات والمشكلات. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | بعيد | تشخيص المساحة الشخصية لمستخدم وأجهزته (للمسؤولين): السياسة والحصة ومغادرة المستخدم والجلسات والمشكلات. |
 | [`models list`](#models-list) | محلي أو بعيد | نماذج التضمين (الكتالوج المدمج وHugging Face) وما إذا كانت مثبَّتة. |
@@ -203,6 +204,9 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`chat delete`](#chat-delete) | بعيد | حذف محادثة. |
 | [`chat delete-all`](#chat-delete-all) | بعيد | حذف جميع محادثاتك. |
 | [`chat ask`](#chat-ask) | بعيد | طرح سؤال وطباعة الإجابة أثناء بثها (يجيب --regenerate عن السؤال الأخير مجددًا). |
+| [`chat attachments list`](#chat-attachments-list) | بعيد | صور المحادثة وملفاتها، المنتظرة والمرسلة (دون محتواها إطلاقاً). |
+| [`chat attachments add`](#chat-attachments-add) | بعيد | إرفاق صورة أو ملف بالسؤال التالي (يتطلب المكوّن الإضافي الخاص بنوعه). |
+| [`chat attachments remove`](#chat-attachments-remove) | بعيد | إزالة مرفق لم يُرسَل بعد. |
 | [`chat stop`](#chat-stop) | بعيد | إيقاف الإجابة الجارية. |
 | [`chat feedback`](#chat-feedback) | بعيد | تقييم إجابة. |
 | [`chat consent`](#chat-consent) | بعيد | الرد على طلب المحادثة للوصول إلى مشروع (--allow أو --decline). |
@@ -353,6 +357,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`storage connections`](#storage-connections) | محلي أو بعيد | تجمّعات اتصالات قواعد البيانات وميزانياتها. |
 | [`source-policy show`](#source-policy-show) | بعيد | سياسة المجلدات المصدرية (الجذور المسموح بها والمضيفات البعيدة) والمجلدات التي تخالفها. |
 | [`source-policy check`](#source-policy-check) | بعيد | التحقق من مسار مجلد (أو --remote url) وفق سياسة المصادر دون حفظ. |
+| [`source-policy folders`](#source-policy-folders) | بعيد | يسرد المجلدات التي يمكنك اختيارها مجلدات مصادر (بدون مسار: مجلدات البداية). |
 | [`support`](#support) | محلي | روابط الدعم لهذا التثبيت (صفحة المساعدة والدعم). |
 | [`plugins licenses`](#plugins-licenses) | محلي أو بعيد | تراخيص الإضافات المثبتة مع حالتها (صالح، ينتهي قريبًا، فترة السماح، المقعد غير مفعَّل، تغيَّرت الأجهزة، …). |
 | [`plugins license`](#plugins-license) | محلي أو بعيد | ترخيص واحد: الحالة والعميل والمدة والمقاعد ومطابقة الحساب والربط بالأجهزة. |
@@ -427,7 +432,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`cloud link`](#cloud-link) | بعيد | ربط الخادم بحساب في ContextIndex Cloud: يعرض الرمز الذي يجب اعتماده في المتصفح (تدفق الجهاز). |
 | [`cloud link-poll`](#cloud-link-poll) | بعيد | التحقق مرة واحدة مما إذا كان الربط قد اعتُمد (ويُخزَّن رمز المثيل حينئذٍ مشفَّرًا على الخادم). |
 | [`cloud unlink`](#cloud-unlink) | بعيد | إلغاء ربط الخادم بحسابه في ContextIndex Cloud (أو إلغاء ربط قيد التنفيذ)؛ ويُحتفظ بالتراخيص المثبَّتة. |
-| [`cloud settings`](#cloud-settings) | بعيد | تعيين البريد الإلكتروني للترخيص: حساب التثبيت الذي تُفعَّل له المقاعد. |
+| [`cloud settings`](#cloud-settings) | بعيد | تعيين البريد الإلكتروني للترخيص (حساب التثبيت الذي تُفعَّل له المقاعد) والتحقق التلقائي من الكتالوج. |
 | [`cloud store`](#cloud-store) | بعيد | متجر السحابة: الكتالوج الموثَّق لهذا الإصدار من ContextIndex، مع ما هو مثبَّت ومرخَّص هنا. |
 | [`cloud store-refresh`](#cloud-store-refresh) | بعيد | جلب كتالوج السحابة الموقَّع لهذا الإصدار من ContextIndex والتحقق منه بمفتاح الترخيص الخاص بالسحابة. |
 | [`cloud terms`](#cloud-terms) | بعيد | شروط الترخيص الحالية (الإصدار والرابط) التي يشير إليها تأكيد الاستخدام غير التجاري. |
@@ -2770,7 +2775,7 @@ contextindex agents policy show
 تغيير سياسة وكيل العميل (للمسؤولين؛ تحتفظ الخيارات غير المحددة بقيمها).
 
 ```text
-contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
+contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>] [--allowed-groups <list>] [--allowed-users <list>] [--quota-mb <number>] [--group-quota-mb <list>] [--max-file-mb <number>] [--max-devices <number>] [--max-folders <number>] [--code-minutes <number>] [--secret-scan <skip|warn|off>] [--exclusions <list>] [--offboarding-days <number>] [--stale-device-days <number>] [--quota-warning-percent <number>] [--file <path>]
 ```
 
 | | |
@@ -2786,6 +2791,7 @@ contextindex agents policy set [--enabled <true|false>] [--allowed-roles <list>]
 | `--allowed-groups <list>` | مجموعات موفر الهوية التي يحق لها استخدامه، مفصولة بفواصل. |
 | `--allowed-users <list>` | معرّفات المستخدمين أو أسماؤهم الذين يحق لهم استخدامه، مفصولة بفواصل. |
 | `--quota-mb <number>` | حصة التخزين لكل مستخدم بالميغابايت. |
+| `--group-quota-mb <list>` | حصص التخزين لمجموعات موفر الهوية بالصيغة group=MB ومفصولة بفواصل؛ تحل محل جميع الحصص السابقة (قيمة فارغة: لا شيء). |
 | `--max-file-mb <number>` | أكبر ملف يرفعه الوكيل، بالميغابايت. |
 | `--max-devices <number>` | عدد الأجهزة لكل مستخدم. |
 | `--max-folders <number>` | عدد المجلدات المتزامنة لكل مستخدم. |
@@ -2949,6 +2955,27 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 |---|---|
 | `--mb <number>` | الحصة بوحدة MB. |
 | `--policy` | استخدام حصة السياسة لكل مستخدم مجددًا. |
+
+### `contextindex agents usage show` {#agents-usage-show}
+
+عرض استخدام وكيل العميل خلال الأيام الأخيرة (استخدامك؛ ومع --all لكل مستخدم ولكل فريق للمسؤولين).
+
+أرقام فقط: الأجهزة والمجلدات ومساحة التخزين وعمليات المزامنة والملفات المرفوعة ووقت الفهرسة، دون أسماء المجلدات أو محتواها إطلاقاً. الفريق هو مجموعة لدى موفر الهوية، والمستخدم المنتمي إلى عدة مجموعات يُحتسب في كل منها.
+
+```text
+contextindex agents usage show [--all] [--days <number>]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/account/agent/usage`<br/>`GET /api/v1/admin/client-agents/usage` |
+| سجل التدقيق | لا شيء |
+
+| الخيار | الوصف |
+|---|---|
+| `--all` | استخدام جميع المستخدمين والفرق (للمسؤولين). |
+| `--days <number>` | طول الفترة بالأيام (الافتراضي 30، وبحد أقصى مدة الاحتفاظ ببيانات الاستخدام في الخادم). |
 
 ### `contextindex agents diagnostics device` {#agents-diagnostics-device}
 
@@ -3736,7 +3763,7 @@ contextindex chat show <conversation>
 إنشاء محادثة.
 
 ```text
-contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3753,6 +3780,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 | `--project <id>` | مشروع تبحث فيه (قابل للتكرار). (قابل للتكرار) |
 | `--project-search <true\|false>` | البحث في المشاريع. |
 | `--web-search <true\|false>` | البحث على الويب. |
+| `--documentation-only <true\|false>` | الإجابة من توثيق ContextIndex فقط. |
 | `--show-reasoning <true\|false>` | عرض استدلال النموذج. |
 
 ### `contextindex chat update` {#chat-update}
@@ -3760,7 +3788,7 @@ contextindex chat create [--title <text>] [--model <model>] [--scope <mode>] [--
 إعادة تسمية محادثة أو تغيير نموذجها ومشاريعها وأوضاعها.
 
 ```text
-contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--show-reasoning <true|false>]
+contextindex chat update <conversation> [--title <text>] [--model <model>] [--scope <mode>] [--project <id>] [--project-search <true|false>] [--web-search <true|false>] [--documentation-only <true|false>] [--show-reasoning <true|false>]
 ```
 
 | | |
@@ -3777,6 +3805,7 @@ contextindex chat update <conversation> [--title <text>] [--model <model>] [--sc
 | `--project <id>` | مشروع تبحث فيه (قابل للتكرار). (قابل للتكرار) |
 | `--project-search <true\|false>` | البحث في المشاريع. |
 | `--web-search <true\|false>` | البحث على الويب. |
+| `--documentation-only <true\|false>` | الإجابة من توثيق ContextIndex فقط. |
 | `--show-reasoning <true\|false>` | عرض استدلال النموذج. |
 
 ### `contextindex chat delete` {#chat-delete}
@@ -3825,6 +3854,48 @@ contextindex chat ask <conversation> <question...> [--regenerate] [--consent-mes
 |---|---|
 | `--regenerate` | الإجابة عن السؤال الأخير مجددًا. |
 | `--consent-message <id>` | المتابعة بعد طلب وصول إلى مشروع. |
+
+### `contextindex chat attachments list` {#chat-attachments-list}
+
+صور المحادثة وملفاتها، المنتظرة والمرسلة (دون محتواها إطلاقاً).
+
+```text
+contextindex chat attachments list <conversation>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/chat/conversations/{id}/attachments` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex chat attachments add` {#chat-attachments-add}
+
+إرفاق صورة أو ملف بالسؤال التالي (يتطلب المكوّن الإضافي الخاص بنوعه).
+
+```text
+contextindex chat attachments add <conversation> <file>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `POST /api/v1/chat/conversations/{id}/attachments` |
+| سجل التدقيق | `chat.attachment-added` |
+
+### `contextindex chat attachments remove` {#chat-attachments-remove}
+
+إزالة مرفق لم يُرسَل بعد.
+
+```text
+contextindex chat attachments remove <conversation> <attachment>
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` |
+| سجل التدقيق | `chat.attachment-removed` |
 
 ### `contextindex chat stop` {#chat-stop}
 
@@ -6995,6 +7066,20 @@ contextindex source-policy check <path> [--remote <url>]
 |---|---|
 | `--remote <url>` | التحقق من عنوان URL لمستودع بعيد. |
 
+### `contextindex source-policy folders` {#source-policy-folders}
+
+يسرد المجلدات التي يمكنك اختيارها مجلدات مصادر (بدون مسار: مجلدات البداية).
+
+```text
+contextindex source-policy folders [<path>]
+```
+
+| | |
+|---|---|
+| الوضع | بعيد |
+| HTTP API | `GET /api/v1/admin/source-policy/folders` |
+| سجل التدقيق | لا شيء |
+
 ## `support` {#support}
 
 ### `contextindex support` {#support}
@@ -7618,10 +7703,10 @@ contextindex cloud unlink
 
 ### `contextindex cloud settings` {#cloud-settings}
 
-تعيين البريد الإلكتروني للترخيص: حساب التثبيت الذي تُفعَّل له المقاعد.
+تعيين البريد الإلكتروني للترخيص (حساب التثبيت الذي تُفعَّل له المقاعد) والتحقق التلقائي من الكتالوج.
 
 ```text
-contextindex cloud settings [--license-email <e-mail>]
+contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on|off>]
 ```
 
 | | |
@@ -7633,6 +7718,7 @@ contextindex cloud settings [--license-email <e-mail>]
 | الخيار | الوصف |
 |---|---|
 | `--license-email <e-mail>` | البريد الإلكتروني لحساب مفعَّل؛ اتركه لاستخدام بريد المسؤول الذي ينفّذ الأمر. |
+| `--catalog-auto-check <on\|off>` | التحقق من الكتالوج الموقَّع عند فتح المتجر ومرة كل يوم (on، وهو الافتراضي) أو عند الطلب فقط (off)؛ ويبقى البريد الإلكتروني للترخيص كما هو ما لم يُحدَّد --license-email. |
 
 ### `contextindex cloud store` {#cloud-store}
 

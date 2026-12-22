@@ -87,6 +87,12 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
     /// <summary>Page size of the missing hashes (small values test the paging).</summary>
     public int MissingPageSize { get; set; } = 10_000;
 
+    /// <summary>The <c>gitBase</c> values of the last manifest or changes request (git-aware sync).</summary>
+    public List<string> GitBases { get; private set; } = [];
+
+    /// <summary>Contents of the company repository (by hash) the fake takes instead of asking for them when a request names a git base.</summary>
+    public Dictionary<string, byte[]> CompanyRepository { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Paths rejected in manifests and changes with reason <c>excluded</c>.</summary>
     public HashSet<string> RejectPaths { get; } = new(StringComparer.Ordinal);
 
@@ -268,6 +274,7 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
                     return new HttpResponseMessage(HttpStatusCode.NoContent);
                 case "/manifest":
                 {
+                    GitBases = GitBaseValues(request);
                     var entries = Lines(body, Json.ClientManifestEntry);
                     var rejected = entries.Where(e => RejectPaths.Contains(e.Path) || !ClientPath.IsValid(e.Path)).Select(e => new ClientRejectedEntry(e.Path, ClientRejectionReasons.Excluded)).ToList();
                     session.Staged = entries.Where(e => rejected.All(r => r.Path != e.Path)).ToDictionary(e => e.Path, StringComparer.Ordinal);
@@ -275,6 +282,7 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
                 }
                 case "/changes":
                 {
+                    GitBases = GitBaseValues(request);
                     var changes = Lines(body, Json.ClientChangeEntry);
                     session.Changes.AddRange(changes);
                     var staged = new Dictionary<string, ClientManifestEntry>(source.Manifest, StringComparer.Ordinal);
@@ -381,18 +389,30 @@ internal sealed partial class FakeAgentServer : HttpMessageHandler
 
     private HttpResponseMessage MissingPage(Session session, List<ClientRejectedEntry> rejected)
     {
+        var seeded = 0;
+        if (GitBases.Count > 0)
+            foreach (var hash in session.Staged!.Values.Select(e => e.Hash).Distinct().Where(h => !Blobs.ContainsKey(h) && CompanyRepository.ContainsKey(h)).ToList())
+            {
+                Blobs[hash] = CompanyRepository[hash];
+                seeded++;
+            }
         session.Missing = session.Staged!.Values.Select(e => e.Hash).Distinct().Where(h => !Blobs.ContainsKey(h)).Order(StringComparer.Ordinal).ToList();
-        return Page(session, 0, rejected);
+        return Page(session, 0, rejected, seeded);
     }
 
-    private HttpResponseMessage Page(Session session, int page, List<ClientRejectedEntry> rejected)
+    private static List<string> GitBaseValues(HttpRequestMessage request) =>
+        [.. (request.RequestUri!.Query.TrimStart('?')).Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Where(p => p.StartsWith(ClientAgentProtocol.GitBaseParameter + "=", StringComparison.Ordinal))
+            .Select(p => Uri.UnescapeDataString(p[(ClientAgentProtocol.GitBaseParameter.Length + 1)..]))];
+
+    private HttpResponseMessage Page(Session session, int page, List<ClientRejectedEntry> rejected, int seeded = 0)
     {
         var slice = session.Missing.Skip(page * MissingPageSize).Take(MissingPageSize).ToList();
         var more = (page + 1) * MissingPageSize < session.Missing.Count;
         return Ok(new ClientManifestResult
         {
             Missing = slice, MissingCount = session.Missing.Count, NextPage = more ? (page + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : null,
-            Rejected = rejected,
+            Rejected = rejected, Seeded = seeded,
         }, Json.ClientManifestResult);
     }
 

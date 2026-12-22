@@ -20,6 +20,7 @@ Quando un analizzatore indica un progetto collegato, `get_entity_relationships` 
 
 | Strumento | Risposta | Domanda tipica |
 |---|---|---|
+| [`search_documentation`](#search_documentation) | Sezioni della documentazione di ContextIndex, con i link alle pagine | «Come aggiungo un progetto nella dashboard?» |
 | [`search_knowledge`](#search_knowledge) | Passaggi di documentazione e codice, con citazioni | «Dove viene modificato lo stato dell'ordine?» |
 | [`get_document`](#get_document) | Il testo di un documento, per intervalli di righe | «Mostra le righe 40–80 di schema.sql.» |
 | [`get_json_value`](#get_json_value) | Un valore di un documento JSON tramite JSON Pointer, senza leggere il file | «Qual è il risultato del caso 12 in evidence.json?» |
@@ -182,6 +183,21 @@ conoscenze già sottoposte a revisione passano `approvedOnly=true` e/o `committe
 
 I valori superiori a un massimo vengono ridotti a tale massimo (senza errori); i valori inferiori a 1 vengono portati a 1. Le impostazioni sono quelle di sistema gestite dagli
 amministratori (vedi [Impostazioni](../administration/settings.mdx)).
+
+## search_documentation {#search_documentation}
+
+> Search ContextIndex's own documentation (the version of this server): how ContextIndex and its dashboard work, their
+> pages, settings and features, installation, MCP, API and CLI. Use it first for every question about ContextIndex
+> itself and give the page url with the answer; when no result covers the question, say that the documentation does not
+> cover it instead of guessing. It never searches the user's projects (use search_knowledge for those).
+
+| Argomento | Tipo | Predefinito | Regole |
+|---|---|---|---|
+| `query` | string | **obbligatorio** | Le parole da cercare. Il nome del prodotto e le parole interrogative vengono ignorati. |
+| `language` | string | `en` | `en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el` o `ar`. Un codice sconosciuto vale come inglese; se in una lingua non ci sono risultati, rispondono le pagine in inglese. |
+| `limit` | integer | `5` | Limitato a 1–10. |
+
+**Risultato.** `query`, `results[]` (`title`, `url`, `text`) e, se non c'è nessuna corrispondenza, `note`. Le pagine sono la documentazione della versione del server, inclusa in esso: non viene letto alcun progetto e non servono né un modello né la rete. `url` punta al sito della documentazione (`ContextIndex:Documentation:BaseUrl`) ed è vuoto quando i link alla documentazione sono disattivati.
 
 ## search_knowledge {#search_knowledge}
 

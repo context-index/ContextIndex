@@ -308,7 +308,7 @@ The explorer (`/graph` in the UI, `/api/v1/graph/explorer/…`, the MCP tools `g
 
 ## The chat runtime {#the-chat-runtime}
 
-The optional AI chat (off by default) lives in `ContextIndex.Modules.Chat`. The user-facing behaviour is in
+The optional AI chat (on by default) lives in `ContextIndex.Modules.Chat`. The user-facing behaviour is in
 [AI chat](../user-guide/ai-chat.mdx) and [Local AI models](../user-guide/local-ai-models).
 
 ```mermaid

@@ -103,7 +103,7 @@ public sealed class TopBarUiTests : IAsyncDisposable
             .Select(m => m.Groups[1].Value.Trim()).ToList();
         Assert.DoesNotContain(hidden, selector => selector.Contains("ci-topbar-support", StringComparison.Ordinal));
         Assert.Contains(hidden, selector => selector.Contains(".ci-topbar-help", StringComparison.Ordinal));
-        Assert.Contains("<HelpLink BaseUrl=\"@DocumentationBaseUrl\" Class=\"ci-topbar-help\" />", Source("Components", "UI", "TopBar.razor"), StringComparison.Ordinal);
+        Assert.Contains("<HelpLink BaseUrl=\"@DocumentationBaseUrl\" Version=\"@DocumentationVersion\" Class=\"ci-topbar-help\" />", Source("Components", "UI", "TopBar.razor"), StringComparison.Ordinal);
     }
 
     [Theory]

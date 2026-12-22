@@ -54,7 +54,7 @@ public sealed class UsageRangeTests(SeededServerFixture fixture, PlaywrightFixtu
     private static RequestMetric Row(DateTimeOffset day, string channel, string operation, long count, string instance, string? projectId = null, string? userId = null) => new()
     {
         ResolutionMinutes = Resolution.Day, BucketStart = day, Instance = instance, Channel = channel, Transport = "http", Operation = operation, StatusCode = 200,
-        ProjectId = projectId, UserId = userId, Count = count, DurationSumMs = count * 12, DurationMaxMs = 40,
+        ProjectId = projectId, UserId = userId, Count = count, DurationSumMs = count * 12.0, DurationMaxMs = 40,
         Histogram = "0,0,0," + count.ToString(CultureInfo.InvariantCulture),
     };
 

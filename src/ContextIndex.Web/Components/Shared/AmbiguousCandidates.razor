@@ -17,7 +17,7 @@
         </HeaderContent>
         <RowTemplate>
             <td>
-                <a href="@(Href?.Invoke(context) ?? (TableView && Ui.IsTableKind(context.Kind) ? Ui.TableUrl(context.Key) : Ui.EntityUrl(context.Key)))" class="ci-cell-title">@(context.QualifiedName ?? context.Name)</a>
+                <a href="@(Href?.Invoke(context) ?? (TableView && Ui.IsTableKind(context.Kind) ? Ui.TableUrl(context.Key) : Ui.EntityUrl(context.Key)))" class="ci-cell-title">@NameText.Or(context.QualifiedName, context.Name)</a>
                 <div class="ci-cell-sub ci-mono ci-break">@context.Key</div>
             </td>
             <td><Badge Mono="true">@context.Kind</Badge></td>

@@ -108,10 +108,12 @@ public sealed class DatabaseConnectorHealthMonitor(
                 .SetProperty(c => c.LastTestJson, json), cancellationToken);
 
         var server = $"{profile.Host}:{profile.Port}";
+        // Logs name the server rebuilt from the characters of server names and the failed checks by id; the messages stay in the notification.
+        var logServer = ConnectorSettings.LogServer(profile.Host, profile.Port);
         if (report.CanProvision)
         {
             if (await notifications.ResolveAsync(NotificationKey, new HashSet<string>(StringComparer.Ordinal), cancellationToken) > 0)
-                logger.LogInformation("The PostgreSQL connection check of {Server} passes again", server);
+                logger.LogInformation("The PostgreSQL connection check of {Server} passes again", logServer);
             return report;
         }
 
@@ -121,7 +123,9 @@ public sealed class DatabaseConnectorHealthMonitor(
         // Critical while existing PostgreSQL projects cannot be reached; otherwise only new projects are affected.
         var inUse = await db.ProjectDatabases.AnyAsync(d => d.ConnectorId == profile.Id && d.State == ProjectDatabaseStates.Active, cancellationToken);
         var severity = inUse && !report.Reachable ? "critical" : "warning";
-        logger.LogWarning("The PostgreSQL connection check of {Server} failed: {Reasons}", server, reasonText);
+        var failedChecks = report.BlockingCheckIds();
+        logger.LogWarning("The PostgreSQL connection check of {Server} failed (checks: {Checks}); the reasons are in the notification",
+            logServer, failedChecks.Count == 0 ? "incomplete" : string.Join(", ", failedChecks));
         await notifications.RaiseAsync(NotificationKey, NotificationKinds.DatabaseConnectorCheckFailed, severity, $"PostgreSQL connection check failed ({server})",
             $"{reasonText} New PostgreSQL project databases cannot be created until this is fixed (Administration → Database connections).",
             // One reason (a service message) per line: the notification texts translate them one by one.

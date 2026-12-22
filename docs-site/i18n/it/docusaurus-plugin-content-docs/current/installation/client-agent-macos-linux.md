@@ -93,6 +93,15 @@ contextindex-agent --version
   arresta e rimuove l'eseguibile e l'unità; `apt purge` elimina anche `/etc/contextindex-agent`. Nessun passaggio del pacchetto tocca i
   dati di un utente.
 
+## L'icona su Linux e macOS {#tray-icon}
+
+I pacchetti aggiungono la voce di avvio automatico XDG `/etc/xdg/autostart/contextindex-agent-tray.desktop`, così
+l'[icona](./client-agent#tray-icon) compare al successivo accesso al desktop; `autostart install` scrive la stessa voce per l'eseguibile
+installato. Un utente la disattiva con un file con lo stesso nome in `~/.config/autostart/` che contiene `Hidden=true`. L'icona richiede
+GTK 3 e `libayatana-appindicator3` (o `libappindicator3`); GNOME la mostra solo con un'estensione AppIndicator. Senza, e sui server,
+l'agente funziona come prima e `contextindex-agent tray` spiega perché non c'è l'icona. Su macOS l'avvio in background dell'agente mostra
+l'icona nella barra dei menu.
+
 ## Impostazioni per tutti gli utenti {#settings}
 
 La configurazione della macchina contiene le impostazioni che l'IT decide per tutti gli utenti; il formato è quello di `agent.json`:

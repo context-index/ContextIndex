@@ -1,0 +1,102 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@using ContextIndex.Modules.ClientSync
+@* The usage tab of /admin/client-agents: usage per team (identity-provider group) and per user, numbers only. Loaded when the tab is opened. *@
+
+<div class="ci-stack" data-testid="agent-admin-usage" data-ui-id="admin.client-agents.usage">
+    <Section Title="@L["AgentTabUsage"]">
+        <Actions>
+            <Select TValue="int" Value="days" ValueChanged="PeriodAsync" Label="@L["Period"]" HideLabel="true" Id="agent-usage-period"
+                    data-ui-id="admin.client-agents.usage.period">
+                <SelectOption Value="7">@L["Range7d"]</SelectOption>
+                <SelectOption Value="30">@L["Range30d"]</SelectOption>
+                <SelectOption Value="90">@L["Range90d"]</SelectOption>
+            </Select>
+        </Actions>
+        <ChildContent>
+            @if (report is null)
+            {
+                <IndexScan Block="true" Size="40" />
+            }
+            else
+            {
+                <AgentUsageTiles Usage="report.Total" UiId="admin.client-agents.usage.total" />
+            }
+        </ChildContent>
+    </Section>
+    @if (report is not null)
+    {
+        <Section Title="@L["AgentUsageTeamsTitle"]" Description="@L["AgentUsageTeamsHint"]" Flush="true" data-ui-id="admin.client-agents.usage.teams">
+            <DataTable Items="report.Teams" Caption="@L["AgentUsageTeamsTitle"]" MinWidth="320px" Key="t => t.Team" TestId="agent-usage-teams">
+                <HeaderContent>
+                    <SortHeader Title="@L["AgentUsageTeam"]" SortBy="t => t.Team" />
+                    <SortHeader Title="@L["AgentStatUsers"]" SortBy="t => t.Users" Class="ci-col-md" />
+                    <SortHeader Title="@L["AgentStatStorage"]" SortBy="t => t.Usage.StoredBytes" />
+                    <SortHeader Title="@L["AgentUsageSyncs"]" SortBy="t => t.Usage.Syncs" Class="ci-col-md" />
+                    <SortHeader Title="@L["AgentUsageUploaded"]" SortBy="t => t.Usage.UploadedBytes" Class="ci-col-lg" />
+                    <SortHeader Title="@L["AgentUsageIndexingTime"]" SortBy="t => t.Usage.IndexingSeconds" Class="ci-col-lg" />
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-ui-key="@context.Team"><span class="ci-cell-title ci-break" dir="auto">@context.Team</span></td>
+                    <td class="ci-col-md">@N(context.Users)</td>
+                    <td class="ci-nowrap">@Ui.Bytes(context.Usage.StoredBytes)</td>
+                    <td class="ci-col-md">@N(context.Usage.Syncs)</td>
+                    <td class="ci-col-lg ci-nowrap">@Ui.Bytes(context.Usage.UploadedBytes)</td>
+                    <td class="ci-col-lg ci-nowrap">@AgentUsageTiles.Duration(context.Usage.IndexingSeconds)</td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Users" Title="@L["AgentUsageNoTeams"]" Description="@L["AgentUsageNoTeamsHint"]" /></EmptyContent>
+            </DataTable>
+        </Section>
+        <Section Title="@L["AgentUsageUsersTitle"]" Description="@L["AgentUsageUsersHint"]" Flush="true" data-ui-id="admin.client-agents.usage.users">
+            <DataTable Items="report.Users" Caption="@L["AgentUsageUsersTitle"]" MinWidth="320px" Key="u => u.UserId" TestId="agent-usage-users">
+                <HeaderContent>
+                    <SortHeader Title="@L["User"]" SortBy="u => u.Name ?? u.UserId" />
+                    <th scope="col" class="ci-col-lg">@L["AgentUsageTeam"]</th>
+                    <SortHeader Title="@L["AgentStatStorage"]" SortBy="u => u.Usage.StoredBytes" />
+                    <SortHeader Title="@L["AgentUsageSyncs"]" SortBy="u => u.Usage.Syncs" Class="ci-col-md" />
+                    <SortHeader Title="@L["AgentUsageUploaded"]" SortBy="u => u.Usage.UploadedBytes" Class="ci-col-lg" />
+                    <SortHeader Title="@L["AgentUsageIndexingTime"]" SortBy="u => u.Usage.IndexingSeconds" Class="ci-col-lg" />
+                    <SortHeader Title="@L["AgentLastSync"]" SortBy="u => u.Usage.LastSyncAt" Class="ci-col-md" />
+                </HeaderContent>
+                <RowTemplate>
+                    <td data-ui-key="@context.UserId"><span class="ci-cell-title ci-break">@(string.IsNullOrEmpty(context.Name) ? context.UserId : context.Name)</span></td>
+                    <td class="ci-col-lg ci-break" dir="auto">@(context.Teams.Count == 0 ? "–" : string.Join(", ", context.Teams))</td>
+                    <td class="ci-nowrap">@Ui.Bytes(context.Usage.StoredBytes)</td>
+                    <td class="ci-col-md">@N(context.Usage.Syncs)</td>
+                    <td class="ci-col-lg ci-nowrap">@Ui.Bytes(context.Usage.UploadedBytes)</td>
+                    <td class="ci-col-lg ci-nowrap">@AgentUsageTiles.Duration(context.Usage.IndexingSeconds)</td>
+                    <td class="ci-col-md ci-nowrap">@(context.Usage.LastSyncAt is { } at ? Ui.Relative(L, at) : L["AgentNeverSynced"])</td>
+                </RowTemplate>
+                <EmptyContent><EmptyState Compact="true" Icon="@Icons.Activity" Title="@L["AgentUsageNoUsers"]" Description="@L["AgentUsageNoUsersHint"]" /></EmptyContent>
+            </DataTable>
+        </Section>
+    }
+</div>
+
+@code {
+    private int days = ClientAgentUsageReportService.DefaultDays;
+    private ClientAgentUsageReport? report;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Prerendering) return;
+        await LoadAsync();
+    }
+
+    private Task PeriodAsync(int value)
+    {
+        days = value;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var period = days;
+        await TryAsync(async () => report = await QueryAdminAsync((sp, scope, ct) => sp.Get<IClientAgentDashboard>().UsageReportAsync(scope, period, ct)));
+    }
+
+    private static string N(long value) => value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+}

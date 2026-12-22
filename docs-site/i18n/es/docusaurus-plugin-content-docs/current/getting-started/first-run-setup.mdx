@@ -1,6 +1,6 @@
 ---
 title: Configuración inicial
-description: El token de configuración, la base de datos, las estadísticas de uso y el primer administrador, paso a paso; después, los códigos de recuperación y el paso opcional de correo electrónico. Cada campo, cada comprobación y cada mensaje de la configuración inicial.
+description: El token de configuración, la base de datos, las estadísticas de uso, los modelos predeterminados y el primer administrador, paso a paso; después, los códigos de recuperación y el paso opcional de correo electrónico. Cada campo, cada comprobación y cada mensaje de la configuración inicial.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -14,7 +14,7 @@ la **página de configuración inicial** (`/account/setup`). La configuración i
 
 1. La **página de configuración inicial** (<span class="ci-ui" data-key="SetupTitle">Bienvenido a ContextIndex</span>), una parte cada vez: el
    **token de configuración** de un solo uso de la consola o del registro del servidor, la **base de datos** que almacena usuarios, configuración y
-   proyectos, la elección sobre las **estadísticas de uso** y la **cuenta de administrador**.
+   proyectos, la elección sobre las **estadísticas de uso**, los **modelos** predeterminados y la **cuenta de administrador**.
 2. Los **códigos de recuperación** del administrador (<span class="ci-ui" data-key="SetupStepCodes">Primer inicio · paso 2 de 3</span>).
 3. Opcionalmente, el **correo electrónico (SMTP)** con un mensaje de prueba (<span class="ci-ui" data-key="SetupStepEmail">Primer inicio · paso 3 de 3 (opcional)</span>).
 
@@ -60,6 +60,7 @@ En la mayoría de las instalaciones solo se necesitan el token y una contraseña
   (<span class="ci-ui" data-key="ValidationProblemsOne">1 problema por corregir</span>), y cada campo muestra su propio mensaje.
   La lista recibe el foco (los lectores de pantalla la leen); cada entrada salta a su campo. El resultado de una prueba de conexión aparece justo
   debajo del botón de prueba.
+- **Se muestra la versión.** Cada página de la configuración inicial muestra abajo la versión de ContextIndex.
 
 ## Antes de empezar {#before-you-start}
 
@@ -203,6 +204,7 @@ ContextIndex, al igual que ocurre al [elegir PostgreSQL](#after-choosing-postgre
 Después de una prueba, la página vuelve a mostrar sus valores. El campo de contraseña queda vacío: la contraseña que introdujo se conserva en el
 servidor, cifrada, solo para esta configuración, y se usa cuando el campo queda vacío
 (<span class="ci-ui" data-key="SetupPasswordKept">Se conserva una contraseña para esta configuración (cifrada, nunca se devuelve): deje el campo vacío para usarla.</span>).
+El campo vacío muestra entonces <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (almacenada)</span>.
 Escriba una nueva para sustituirla. Se descarta cuando se guarda PostgreSQL, cuando vuelve a SQLite, cuando se completa la configuración, tras
 30 minutos sin uso o cuando ContextIndex se reinicia.
 
@@ -458,7 +460,44 @@ La vista previa es el JSON real del próximo informe de esta instalación, antes
 2. <span class="ci-ui" data-key="UsageStatsBackToSetup">Volver a la configuración</span>. La vista previa solo existe mientras la
    configuración es necesaria; después la muestra Administración → Estadísticas de uso.
 
-### 4. Administrador {#step-1--administrator}
+### 4. Modelos {#models-step}
+
+<span class="ci-ui" data-key="SetupModelsIntro">Elija los modelos locales que ContextIndex usa de forma predeterminada: uno para la búsqueda (embeddings) y otro para el chat. Los recomendados para este servidor ya están seleccionados.</span>
+
+<Screenshot
+  name="setup/models"
+  pending
+  alt="La parte de los modelos: el hardware de este servidor, el modelo de embeddings y el modelo de chat con los recomendados seleccionados, la casilla de las licencias y Continuar"
+  marks={[
+    {n: 1, region: 'hardware'},
+    {n: 2, region: 'embedding'},
+    {n: 3, region: 'chat'},
+    {n: 4, region: 'accept'},
+    {n: 5, region: 'continue'},
+  ]}
+/>
+
+1. El hardware que ContextIndex ha detectado: memoria, hilos de procesador y, cuando puede usarla, la tarjeta gráfica.
+2. <span class="ci-ui" data-key="EmbeddingModel">Modelo de embeddings</span>: se usa para la búsqueda. Cada opción muestra el tamaño de la descarga (o que está instalado), la licencia y para qué sirve el modelo; la preseleccionada indica <span class="ci-ui" data-key="AiRecommended">Recomendado</span> y por qué.
+3. <span class="ci-ui" data-key="SetupModelsChat">Modelo de chat</span>: el modelo predeterminado del chat. Se omiten los modelos que no caben en tres cuartos de la memoria. Cuando la configuración deshabilita el chat (`ContextIndex:Chat:Allowed=false`), solo se elige el modelo de embeddings.
+4. <span class="ci-ui" data-key="SetupModelsAccept">Acepto las licencias de los modelos elegidos</span> es obligatorio. <span class="ci-ui" data-key="SetupModelsLicenses">Licencias de los modelos</span> enlaza cada licencia.
+5. <span class="ci-ui" data-key="Continue">Continuar</span>: la elección se guarda y se aplica al crear el administrador.
+
+Lo que aparece preseleccionado depende del servidor:
+
+| Este servidor | Modelo de embeddings | Modelo de chat |
+|---|---|---|
+| Hardware desconocido, menos de 7 GB de memoria o menos de 4 hilos de procesador | multilingual-e5-small (int8, unos 130 MB) | Qwen2.5 0.5B Instruct (unos 0.5 GB) |
+| Una tarjeta gráfica dedicada | multilingual-e5-small (fp16, unos 240 MB) | Qwen3 8B con al menos 7,5 GB de memoria de vídeo y 15 GB de memoria; en caso contrario, como en las filas siguientes |
+| Sin tarjeta gráfica, al menos 30 GB de memoria y 16 hilos de procesador | Snowflake Arctic Embed L v2.0 (unos 560 MB) | Qwen3 4B (unos 2.3 GB) |
+| Al menos 15 GB de memoria y 8 hilos de procesador | multilingual-e5-small (int8, unos 130 MB) | Qwen3 4B (unos 2.3 GB) |
+| Cualquier otro servidor | multilingual-e5-small (int8, unos 130 MB) | Qwen3 1.7B (unos 1.7 GB) |
+
+Cuando el disco no tiene espacio libre suficiente para los modelos recomendados, se preseleccionan los dos más pequeños. Un modelo con condiciones de licencia propias (EmbeddingGemma) nunca se preselecciona.
+
+No se descarga nada antes de que exista el administrador. Entonces los modelos elegidos pasan a ser los predeterminados y sus descargas continúan **en segundo plano**: la configuración sigue de inmediato. Sígalas, y repita una fallida, en <span class="ci-ui" data-key="Administration">Administración</span> → <span class="ci-ui" data-key="NavModels">Modelos y embeddings</span> y <span class="ci-ui" data-key="NavAiModels">Modelos de IA locales</span>; una descarga terminada o fallida también genera una notificación. **Sin acceso a internet** la configuración termina igualmente; descargue los modelos más tarde en esas páginas. El comando `contextindex setup-admin` no elige modelos.
+
+### 5. Administrador {#step-1--administrator}
 
 <span class="ci-ui" data-key="SetupIntro">Cree la primera cuenta de administrador. La contraseña debe tener al menos 12 caracteres.</span>
 
@@ -480,7 +519,7 @@ La vista previa es el JSON real del próximo informe de esta instalación, antes
 | 2 | <span class="ci-ui" data-key="DisplayName">Nombre para mostrar</span> | no | `Administrator` | Hasta 120 caracteres. Se muestra en la interfaz y en el registro de auditoría. Vacío: se usa el nombre de usuario. |
 | 3 | <span class="ci-ui" data-key="Password">Contraseña</span> | sí | – | <span class="ci-ui" data-key="PasswordRules">Al menos 12 caracteres, con al menos 4 caracteres distintos.</span> Hasta 256 caracteres. |
 | 4 | <span class="ci-ui" data-key="ConfirmPassword">Confirmar contraseña</span> | sí | – | La misma contraseña de nuevo. |
-| 5 | <span class="ci-ui" data-key="CreateAdministrator">Crear administrador</span> | | | Crea la cuenta con el rol Administrador y la elección sobre las estadísticas de uso, inicia su sesión y abre [los códigos de recuperación](#step-2--recovery-codes). |
+| 5 | <span class="ci-ui" data-key="CreateAdministrator">Crear administrador</span> | | | Crea la cuenta con el rol Administrador, la elección sobre las estadísticas de uso y los modelos elegidos, inicia su sesión y abre [los códigos de recuperación](#step-2--recovery-codes). |
 
 Un formulario rechazado conserva el nombre de usuario y el nombre para mostrar; los dos campos de contraseña quedan vacíos
 (<span class="ci-ui" data-key="SetupPasswordAgain">Vuelva a escribir la contraseña: nunca se devuelve al navegador.</span>):

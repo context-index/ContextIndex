@@ -78,6 +78,7 @@ Chaque version comprend les fichiers suivants :
 | `contextindex-<version>-linux-x64.tar.gz` | Linux x64 (glibc) |
 | `contextindex-<version>-linux-arm64.tar.gz` | Linux ARM64 |
 | `contextindex-<version>-osx-arm64.tar.gz` | macOS sur Apple Silicon |
+| `contextindex-<version>-docker.zip` | Les [fichiers de démarrage](./installation/docker#start-file) et les fichiers Compose pour Docker avec PostgreSQL |
 | `SHA256SUMS.txt` | La somme de contrôle SHA-256 de chaque fichier de la version |
 | `SHA256SUMS.txt.sigstore.json` | La signature Sigstore sans clé de `SHA256SUMS.txt` |
 | `*.spdx.json` | Nomenclatures logicielles (SPDX 2.3) |

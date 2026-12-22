@@ -86,9 +86,12 @@ public partial class AccelerationPackSuggestions : IDisposable
     private void DocsClicked() => this.Services.GetService<AccelerationPackSuggestionUsage>()?.DocsClicked();
 
     /// <summary>The pack's page of the documentation site (its guide, else the plugin store page); null without a documentation address.</summary>
-    private string? GuideLink(AccelerationPackSuggestion suggestion) =>
-        DocumentationLinks.For(this.Services.GetService<ContextIndexOptions>()?.Documentation.BaseUrl,
-            "admin/plugins/store?plugin=" + Uri.EscapeDataString(suggestion.PluginId), CultureInfo.CurrentUICulture);
+    private string? GuideLink(AccelerationPackSuggestion suggestion)
+    {
+        var documentation = this.Services.GetService<ContextIndexOptions>()?.Documentation;
+        return DocumentationLinks.For(documentation?.BaseUrl,
+            "admin/plugins/store?plugin=" + Uri.EscapeDataString(suggestion.PluginId), CultureInfo.CurrentUICulture, documentation?.ResolveVersion());
+    }
 
     /// <summary>The sentence of the suggestion; the device and the pack are isolated (<c>bdi</c>) so that Latin names stay intact in right-to-left text.</summary>
     private MarkupString Message(AccelerationPackSuggestion suggestion)

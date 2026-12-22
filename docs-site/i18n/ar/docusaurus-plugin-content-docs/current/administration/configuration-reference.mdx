@@ -64,6 +64,9 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:AllowInsecureHttp` | منطقي | `false` | في وضع Central فقط: السماح باستخدام HTTP غير المشفّر. استخدمه فقط خلف وكيل ينهي اتصال TLS. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | منطقي | `false` | يسمح لمفاتيح API ذات النطاق `admin` بتغيير البنية التحتية لقواعد البيانات: اتصالات قواعد البيانات (الإنشاء والتغيير والحذف والاختبار)، وقاعدة بيانات الإدارة (الاختبار والاختيار)، وقاعدة البيانات الافتراضية للمشاريع الجديدة، وقواعد بيانات المشاريع (النقل والإرجاع والإزالة). عند إيقافه لا يغيّرها إلا جلسات المتصفح الخاصة بالمسؤولين وأداة سطر الأوامر في الوضع المحلي على الخادم، ولا تتأثر القراءة. يُسجَّل أي تغيير في سجل التدقيق عند بدء التشغيل (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | قائمة نصوص | (لا شيء) | المجلدات التي يُسمح بتسجيل مجلدات المصادر ضمنها. إذا كانت فارغة: يقبل وضع Local أي مسار محلي على قرص ثابت، ولا يقبل وضع Central أي مسار. لا تُقبل مسارات UNC إلا ضمن جذر UNC محدد صراحةً؛ ويُرفض دليل البيانات دائمًا. |
+| `ContextIndex:HostFolders:n:HostPath` | نص | (فارغ) | مجلد على مضيف Docker مربوط في الحاوية، بالمسار الذي يعرفه المستخدم (مثل `C:\Users\me\source`). يكتبه ملف التشغيل في `compose.host-folders.yaml`. تعرض حقول المجلدات هذا المسار وتحوّل المسار الملصوق؛ ولا يسمح بشيء لا يسمح به `AllowedSourceRoots`. |
+| `ContextIndex:HostFolders:n:ContainerPath` | نص | (فارغ) | موضع ربط هذا المجلد داخل الحاوية (مثل `/sources/source`). |
+| `ContextIndex:HostFolders:n:PollForChanges` | منطقي | `false` | لا يُبلغ الربط عن تغييرات الملفات (Docker Desktop على Windows): لذلك تفحص المشاريع في وضع المراقبة المجلد كل دقيقة بدلًا من ذلك. |
 
 ## قاعدة البيانات {#database}
 
@@ -96,6 +99,13 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:Storage:FederatedQueryConcurrency` | عدد صحيح | 32 | عدد قواعد بيانات المشاريع التي يُستعلَم منها بالتوازي في عملية بحث واحدة عبر المشاريع. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | عدد صحيح | 30 | المهلة المحددة لقاعدة بيانات مشروع واحدة ضمن بحث عبر المشاريع؛ ويُبلَّغ عن المشاريع الأبطأ بوصفها حالات فشل جزئي. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | عدد صحيح | 15 | مدة تخزين تعيين المشاريع لقواعد البيانات مؤقتًا (تُطبَّق تغييرات هذه العملية فورًا). |
+| `ContextIndex:Storage:BundledPostgres:Enabled` | منطقي | `false` | يضبطه [ملف تشغيل Docker](../installation/docker#start-file). عند `true` مع قاعدة بيانات إدارة على PostgreSQL: يحفظ التشغيل الأول خادم المفاتيح التالية ضمن [اتصالات قواعد البيانات](./database-connections) ويجعله الخيار الافتراضي للمشاريع الجديدة. لا يتغير شيء بعد حفظ الخيار الافتراضي. |
+| `ContextIndex:Storage:BundledPostgres:Host` | نص | `postgres` | اسم خادم PostgreSQL المرفق داخل شبكة Compose. |
+| `ContextIndex:Storage:BundledPostgres:Port` | عدد صحيح | 5432 | منفذ ذلك الخادم. |
+| `ContextIndex:Storage:BundledPostgres:Username` | نص | `contextindex` | الدور الذي ينشئ قواعد بيانات المشاريع (يحتاج إلى CREATEDB). |
+| `ContextIndex:Storage:BundledPostgres:Password` | نص | (لا شيء) | كلمة مرور ذلك الدور. |
+| `ContextIndex:Storage:BundledPostgres:RuntimeUsername` | نص | `contextindex_runtime` | دور من دون CREATEDB يقرأ ويكتب في قواعد بيانات المشاريع؛ يُستخدم عند تحديد كلمة مروره. |
+| `ContextIndex:Storage:BundledPostgres:RuntimePassword` | نص | (لا شيء) | كلمة مرور دور وقت التشغيل. عند عدم تحديدها: الدور الذي ينشئ قواعد البيانات هو الذي يقرأ ويكتب فيها أيضًا. |
 
 ## تسجيل الدخول والجلسات والوكلاء وحدود المعدل {#security}
 
@@ -197,6 +207,9 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:Chat:DownloadBaseUrl` | نص | (لا شيء) | مرآة متوافقة مع Hugging Face لنماذج المحادثة في الكتالوج. عند تعيينها، لا يمكن تنزيل سوى نماذج الكتالوج (ذات المجاميع الاختبارية المثبّتة). يُسمح بـ HTTP غير المشفّر لمرايا الاسترجاع المحلي فقط. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | قائمة نصوص | (لا شيء) | المضيفون المسموح باستخدامهم للتنزيلات وإعادات التوجيه الخاصة بها: أسماء مطابقة تمامًا أو `*.domain`؛ عبر HTTPS فقط؛ وتُرفض العناوين غير العامة دائمًا. فارغة: `huggingface.co`، و`*.huggingface.co`، و`*.hf.co`. |
 | `ContextIndex:Chat:MaxDownloadBytes` | عدد صحيح | 42949672960 | أكبر ملف نموذج يُسمح بتنزيله (بالبايت؛ 40 GB). |
+| `ContextIndex:Chat:AttachmentsDirectory` | نص | (لا شيء) | مجلد الصور والملفات المرفقة بأسئلة المحادثة. إذا لم يُحدَّد: `<data>/chat-attachments`. |
+| `ContextIndex:Chat:MaxAttachmentBytes` | عدد صحيح | 20971520 | أكبر صورة أو ملف يُسمح بإرفاقه (بالبايت؛ 20 MB). |
+| `ContextIndex:Chat:AttachmentQuotaBytes` | عدد صحيح | 524288000 | المساحة التي يُسمح لمرفقات المستخدم الواحد بشغلها على القرص (بالبايت؛ 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | منطقي | `true` | تزيل القيمة `false` البحث في الويب من المحادثة بالكامل؛ ولا يمكن للمسؤولين تفعيله. |
 
 ## إدخالات إضافية في كتالوج المحادثة {#chat-catalog}
@@ -232,6 +245,9 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningSwitch` | منطقي | `false` | يُفعَّل الاستدلال أو يُعطَّل لكل طلب ضمن الموجّه (`/think`، و`/no_think`). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Tools` | منطقي | `false` | استدعاء الدوال بتنسيق Hermes/Qwen (أدوات المشروع للقراءة فقط). |
 | `ContextIndex:Chat:AdditionalCatalog:n:Vision` | منطقي | (لا شيء) | يقرأ النموذج الصور عبر ملف الإسقاط متعدد الوسائط (`mmproj`): القيمة `true` أو `false` كما تذكر بطاقة النموذج؛ وإذا لم تُضبط فهي غير معروفة. بعد التثبيت يقرأ النموذج الصور متى وُضع ملف الإسقاط بجوار ملف النموذج. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:FileName` | نص | (لا شيء) | ملف إسقاط الصور (`mmproj`) في المستودع نفسه وعند المراجعة نفسها، ويُنزَّل مع النموذج ليتمكن من قراءة الصور. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:Sha256` | نص | (لا شيء) | قيمة SHA-256 لملف الإسقاط. |
+| `ContextIndex:Chat:AdditionalCatalog:n:Projector:SizeBytes` | عدد صحيح | 0 | حجم ملف الإسقاط بالبايت. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTemperature` | عدد | (لا شيء) | أخذ العينات أثناء الاستدلال: درجة الحرارة. |
 | `ContextIndex:Chat:AdditionalCatalog:n:ReasoningTopP` | عدد | (لا شيء) | أخذ العينات أثناء الاستدلال: top-p. |
 | `ContextIndex:Chat:AdditionalCatalog:n:CitationReminder` | منطقي | `true` | تكرار قاعدة الاستشهاد بالمصادر بعد السؤال. |
@@ -429,6 +445,7 @@ description: جميع مفاتيح إعدادات ContextIndex في appsettings.
 | المفتاح | النوع | افتراضي | التأثير |
 |---|---|---|---|
 | `ContextIndex:Documentation:BaseUrl` | نص | `https://docs.contextindex.ch/` | عنوان موقع التوثيق. تفتح أيقونة المساعدة صفحة الشاشة الحالية بلغة المستخدم (`<BaseUrl>docs/…` بالإنجليزية، و`<BaseUrl>ar/docs/…` بالعربية، وهكذا) في علامة تبويب جديدة، ويفتح *التوثيق* الصفحة الرئيسية للموقع. وفي شبكة بلا اتصال بالإنترنت، اجعله يشير إلى نسخة مستضافة محليًا من الموقع (مبنية من `docs-site/`). وحيث لا يمكن تثبيت المكوّنات الإضافية على هذا الخادم، يفتح الزر <span class="ci-ui" data-key="AccPackSuggestDocsButton">اقرأ الدليل</span> لمكوّن تسريع مقترح توثيق المكوّن في الموقع نفسه. تُخفي القيمة الفارغة الأيقونة والعنصر وهذا الزر. لا يُنزَّل شيء من هذا العنوان: المتصفح وحده يتبع الرابط. |
+| `ContextIndex:Documentation:Version` | نص | (لا شيء) | إصدار التوثيق الذي تفتحه روابط المساعدة. يحتفظ الموقع بإصدار واحد لكل إصدار فرعي (`docs/0.9/…`)، وبأحدث إصدار منشور دون بادئة، وبالفرع `main` في `docs/next/…`. إذا لم يُضبط: إصدار هذا البناء (`0.9` للإصدار 0.9.3، و`next` للبناء التطويري). تفتح القيمة `latest` العنوان دون بادئة (أحدث إصدار منشور)، لنسخة من الموقع تحتوي على إصدار واحد فقط؛ وتثبّت القيمة `next` أو إصدار فرعي مثل `0.9` إصدارًا بعينه. |
 
 ## متغيرات البيئة وإعدادات المضيف الأخرى {#other-environment-variables}
 

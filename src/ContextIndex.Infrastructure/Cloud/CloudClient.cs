@@ -6,6 +6,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Infrastructure.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -136,7 +137,8 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
             return new(CloudOutcome.InvalidAnswer, null, null, null, host, "The ContextIndex Cloud address is not HTTPS (ContextIndex:Commerce:CloudUrl).");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         limit.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(Settings.TimeoutSeconds, 5, 120)));
-        var logPath = endpoint.AbsolutePath;
+        var logHost = LogText.OneLine(host);
+        var logPath = LogText.OneLine(endpoint.AbsolutePath);
         try
         {
             using var message = new HttpRequestMessage(method, endpoint) { Content = content, Version = HttpVersion.Version11 };
@@ -154,7 +156,7 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
             connectivity.Reached();
             if (response.IsSuccessStatusCode)
             {
-                logger.LogInformation("ContextIndex Cloud {Host} {Method} {Path}: {Status}.", host, method.Method, logPath, status);
+                logger.LogInformation("ContextIndex Cloud {Host} {Method} {Path}: {Status}.", logHost, method.Method, logPath, status);
                 if (body is null) return new(CloudOutcome.InvalidAnswer, null, null, status, host, "The answer is larger than allowed.");
                 // A token for a non-tester still receives the public catalog. Only the private pair can carry test items.
                 if (bytes && token is not null && response.Headers.CacheControl is not { Private: true, NoStore: true })
@@ -173,19 +175,19 @@ public sealed class CloudClient(IHttpClientFactory httpClients, ContextIndexOpti
                 }
             }
             var problem = ReadProblem(status, body);
-            logger.LogWarning("ContextIndex Cloud {Host} {Method} {Path}: {Status} ({Code}).", host, method.Method, logPath, status, problem.Code);
+            logger.LogWarning("ContextIndex Cloud {Host} {Method} {Path}: {Status} ({Code}).", logHost, method.Method, logPath, status, problem.Code);
             return new(CloudOutcome.Refused, null, problem, status, host, null);
         }
         catch (HttpRequestException ex)
         {
             connectivity.Failed();
-            logger.LogWarning("ContextIndex Cloud {Host} {Method} {Path}: no connection ({Error}).", host, method.Method, logPath, ex.GetType().Name);
+            logger.LogWarning("ContextIndex Cloud {Host} {Method} {Path}: no connection ({Error}).", logHost, method.Method, logPath, ex.GetType().Name);
             return new(CloudOutcome.Unreachable, null, null, null, host, $"{ex.GetType().Name}: {Clip(ex.Message)}");
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             connectivity.Failed();
-            logger.LogWarning("ContextIndex Cloud {Host} {Method} {Path}: no answer in time.", host, method.Method, logPath);
+            logger.LogWarning("ContextIndex Cloud {Host} {Method} {Path}: no answer in time.", logHost, method.Method, logPath);
             return new(CloudOutcome.Unreachable, null, null, null, host, "No answer in time.");
         }
     }

@@ -395,7 +395,7 @@ public static class DependencyInjection
 
         // Modules
         VectorCacheSettings.IdleEviction = TimeSpan.FromMinutes(Math.Max(0, options.Storage.VectorCacheIdleMinutes));
-        services.AddSingleton(new SourcePathPolicy(new SourcePathPolicyOptions
+        var sourcePathPolicy = new SourcePathPolicy(new SourcePathPolicyOptions
         {
             DeploymentMode = options.DeploymentMode,
             AllowedSourceRoots = options.AllowedSourceRoots,
@@ -403,12 +403,18 @@ public static class DependencyInjection
             ProtectedPaths = ProtectedInstallationPaths(options, database, configuration),
             ProtectedSubtrees = [AppContext.BaseDirectory],
             AllowedRemoteHosts = options.Git.AllowedRemoteHosts,
-        }));
+            HostFolders = options.HostFolders.Where(f => !string.IsNullOrWhiteSpace(f.HostPath) && !string.IsNullOrWhiteSpace(f.ContainerPath))
+                .Select(f => new HostFolder(f.HostPath.Trim(), f.ContainerPath.Trim(), f.PollForChanges)).ToList(),
+        });
+        services.AddSingleton(sourcePathPolicy);
+        services.AddSingleton(new SourceFolderBrowser(sourcePathPolicy));
         services.AddSingleton(options.Git);
         services.TryAddSingleton<WorktreeMixingGuard>();
         services.TryAddScoped<ProjectService>();
         services.AddIndexingModule(o =>
         {
+            // Watch mode on folders mounted from a Windows host: their changes are found by checking the files (no change notifications).
+            if (sourcePathPolicy.Options.HostFolders.Any(f => f.PollForChanges)) o.PollForChanges = sourcePathPolicy.NeedsPolling;
             o.MaxConcurrentRuns = options.Monitoring.Budgets.MaxConcurrentIndexingRuns is > 0 and var configured
                 ? Math.Min(configured, 16)
                 // Projects have their own databases (SQLite files or PostgreSQL databases), so different projects index in parallel;
@@ -460,15 +466,25 @@ public static class DependencyInjection
         if (host == ContextIndexHostKind.Web) services.AddHostedService<ServiceLifecycleNotifier>();
         // The client agent's content store and sync protocol (per-user content-addressed store; cleaned up by the daily maintenance).
         services.AddClientSyncStore(options.ClientAgents);
+        // Git-aware sync: unchanged files of a working copy come from the bare mirror of a company project the owner can read.
+        services.AddScoped<IClientGitBase, ClientGitBase>();
         // Client agent (free core feature, off until an administrator enables its policy; offered in Central mode only). The web host tells the
         // administrators once that it exists.
         services.AddClientSyncModule(central: options.DeploymentMode == DeploymentMode.Central, backgroundServices: host == ContextIndexHostKind.Web);
         services.AddScoped<IClientSyncDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
         services.AddScoped<IAgentUserDirectory, ClientAgents.ClientAgentUserDirectory>();
-        // AI chat (optional; disabled until an administrator enables it). Nothing here loads a model or a native library: the local GGUF
+        // AI chat (optional; enabled by default, an administrator can switch it off). Nothing here loads a model or a native library: the local GGUF
         // runtime is registered by the web host (ContextIndex.Infrastructure.LlamaCpp) and loads llama.cpp only for the first generation.
         services.AddChatModule(options.Chat);
         services.AddScoped<IChatDb>(sp => sp.GetRequiredService<ContextIndexDbContext>());
+        // Images and files attached to chat questions (extension point chat-attachments): files below the data directory, per conversation.
+        services.AddSingleton(sp => new ContextIndex.Modules.Chat.Attachments.ChatAttachmentStore(
+            string.IsNullOrWhiteSpace(options.Chat.AttachmentsDirectory)
+                ? Path.Combine(sp.GetRequiredService<DataPaths>().DataDirectory, "chat-attachments")
+                : Path.GetFullPath(Environment.ExpandEnvironmentVariables(options.Chat.AttachmentsDirectory)),
+            sp.GetRequiredService<ILogger<ContextIndex.Modules.Chat.Attachments.ChatAttachmentStore>>()));
+        services.AddSingleton<ContextIndex.Modules.Chat.Attachments.IChatAttachmentTextExtractor, Chat.ChatAttachmentTextExtractor>();
+        services.AddScoped<ContextIndex.Modules.Chat.Attachments.ChatAttachmentService>();
         services.AddSingleton<ChatSettingsStore>();
         services.AddSingleton<IChatSettingsStore>(sp => sp.GetRequiredService<ChatSettingsStore>());
         services.AddSingleton<IChatSecretStore, ChatSecretStore>();

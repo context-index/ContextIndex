@@ -67,10 +67,13 @@ LABEL org.opencontainers.image.title="ContextIndex" \
 # llama.cpp libraries of the optional AI chat (loaded only when a local chat model generates).
 # /data/models exists in the image so that a separate named volume mounted there inherits the non-root owner.
 # apt-get upgrade: security fixes of the base image's packages (e.g. glibc) published after the pinned base digest was built.
+# /usr/bin/pebble: a Go service manager that the base image ships and ContextIndex never starts (the entrypoint is dotnet). Its Go
+# standard library carries fixable High findings that fail the release scan, so it is removed instead of waiting for a new base.
 RUN apt-get update \
  && apt-get upgrade -y --no-install-recommends \
  && apt-get install -y --no-install-recommends git curl libgomp1 libvulkan1 mesa-vulkan-drivers \
  && rm -rf /var/lib/apt/lists/* \
+ && rm -f /usr/bin/pebble \
  && mkdir -p /data/models /sources \
  && chown -R $APP_UID /data
 WORKDIR /app

@@ -202,6 +202,7 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `setup.token-rejected` | Kurulum token'ı eksik, yanlış veya süresi dolmuş olan bir kurulum isteği reddedildi. |
 | `setup.token-accepted` | Kurulum token'ı kurulum sayfasında girildi ve kabul edildi; tarayıcı, kurulum tamamlanana kadar şifrelenmiş bir kanıt saklar (token asla kaydedilmez). |
 | `setup.email-skipped` | İlk çalıştırma kurulumunun e-posta adımı atlandı. |
+| `setup.models-chosen` | İlk kurulumda varsayılan embedding ve sohbet modelleri seçildi ve lisansları kabul edildi (model kimlikleri). |
 
 **user**
 
@@ -507,6 +508,8 @@ okuma işlemleridir (dışa aktarma ve indirme).
 
 | Eylem | Kaydedilenler |
 |---|---|
+| `chat.attachment-added` | Bir sohbet konuşmasına dosya veya resim eklendi (tür ve boyut; ad ve içerik yok). |
+| `chat.attachment-removed` | Bir ek, gönderilmeden önce sohbet konuşmasından kaldırıldı. |
 | `chat.conversation-created` | Bir sohbet konuşması oluşturuldu (model, kapsam). |
 | `chat.conversation-updated` | Bir konuşmanın ayarları değiştirildi (model, projeler, web araması, akıl yürütme, seçenekler: eski → yeni; yeni bir başlık için yalnızca değiştiği kaydedilir). |
 | `chat.conversation-deleted` | Bir konuşma silindi. |

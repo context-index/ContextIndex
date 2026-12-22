@@ -125,7 +125,7 @@
                         break;
                     case "processor":
                         <CpuPanel View="view" />
-                        <ProcessPanel View="view" Runs="Progress.Current" />
+                        <ProcessPanel View="view" Runs="Progress.CurrentFor(CurrentScope)" />
                         break;
                     case "memory":
                         <MemoryPanel View="view" />

@@ -9,6 +9,7 @@
 @implements IAsyncDisposable
 @using ContextIndex.Core.Projects
 @using ContextIndex.Modules.Chat
+@using ContextIndex.Modules.Chat.Attachments
 @using ContextIndex.Modules.Chat.Conversations
 @using ContextIndex.Web.Components.Shared.Chat
 @inject IJSRuntime JS
@@ -159,12 +160,19 @@
                                                         data-testid="chat-web-setup-card">@L["ChatWebSetup"]</Button>
                                             </div>
                                         }
+                                        <button type="button" class="ci-chat-mode-card" aria-pressed="@(documentationOnly ? "true" : "false")" @onclick="ToggleDocumentationAsync"
+                                                disabled="@(!status.Enabled)" data-testid="chat-mode-card" data-mode="documentation" data-ui-id="chat.welcome.documentation-card">
+                                            <span class="ci-chat-mode-card-icon"><Icon Path="@Icons.Help" Size="18" /></span>
+                                            <span class="ci-chat-mode-card-title">@L["ChatModeDocumentation"]</span>
+                                            <span class="ci-chat-mode-card-check" aria-hidden="true">@if (documentationOnly) { <Icon Path="@Icons.Check" Size="14" StrokeWidth="2.4" /> }</span>
+                                            <span class="ci-chat-mode-card-text">@L["ChatModeDocumentationHint"]</span>
+                                        </button>
                                     </div>
                                     <div class="ci-chat-suggestions" role="list" aria-label="@L["ChatSuggestions"]">
                                         @foreach (var suggestion in Suggestions)
                                         {
                                             <div role="listitem" @key="suggestion.Text">
-                                                <button type="button" class="ci-chat-suggestion" @onclick="() => AskSuggestionAsync(suggestion.Text)" disabled="@(!status.Enabled)"
+                                                <button type="button" class="ci-chat-suggestion" @onclick="() => AskSuggestionAsync(suggestion.Text)" disabled="@(!CanAnswer)"
                                                         data-testid="chat-suggestion">
                                                     <Icon Path="@suggestion.Icon" Size="14" />
                                                     <span>@suggestion.Text</span>
@@ -189,12 +197,21 @@
                                                 }
                                             </div>
                                             <div class="ci-chat-bubble"><p dir="@TextDirection.Of(message.Content)">@message.Content</p></div>
+                                            @if (chatFiles.Any(f => f.MessageId == message.Id))
+                                            {
+                                                <div class="ci-chat-sent-files" data-testid="chat-question-attachments">
+                                                    @foreach (var file in chatFiles.Where(f => f.MessageId == message.Id))
+                                                    {
+                                                        <Badge Icon="@(file.Kind == ContextIndex.Core.Plugins.ChatAttachmentKinds.Image ? Icons.Image : Icons.File)"><bdi>@file.Name</bdi></Badge>
+                                                    }
+                                                </div>
+                                            }
                                         </div>
                                     </div>
                                 }
                                 else if (message.Consent is not null)
                                 {
-                                    <ChatConsentCard @key="message.Id" Message="message" Actionable="@(!generating && !consentBusy && message.Id == LastMessageId && status.Enabled)"
+                                    <ChatConsentCard @key="message.Id" Message="message" Actionable="@(!generating && !consentBusy && message.Id == LastMessageId && CanAnswer)"
                                                      Busy="@(consentBusy && consentBusyId == message.Id)" AutoFocus="@(message.Id == focusConsentId)"
                                                      OnAllow="ids => AllowConsentAsync(message.Id, ids)" OnAllowOnce="ids => AllowConsentAsync(message.Id, ids, once: true)"
                                                      OnDecline="() => DeclineConsentAsync(message.Id)"
@@ -203,7 +220,7 @@
                                 else
                                 {
                                     <ChatAnswer @key="message.Id" Message="message" BasePath="@AnswerPath" ProjectNames="projectNames" ModelName="@ModelNameOf(message.Model)" IsAdministrator="@IsAdministrator"
-                                                CanRegenerate="@(!generating && message.Id == LastAnswerId && status.Enabled)" IsLast="@(message.Id == LastAnswerId && !generating)"
+                                                CanRegenerate="@(!generating && message.Id == LastAnswerId && CanAnswer)" IsLast="@(message.Id == LastAnswerId && !generating)"
                                                 OnOpenSources="id => OpenSources(message.Id, id)" OnRegenerate="RegenerateAsync" OnFeedback="value => FeedbackAsync(message.Id, value)"
                                                 OnAcceptMemory="AcceptProposalAsync" OnDismissMemory="DismissProposalAsync" />
                                     @if (modelIssue is { } issue && issue.MessageId == message.Id && message.Id == LastAnswerId)
@@ -295,6 +312,11 @@
                                     <Button Size="ControlSize.Small" Variant="ButtonVariant.Ghost" Icon="@Icons.Sliders" Href="/admin/ai-models#web-search" Class="ci-chat-web-setup"
                                             data-testid="chat-web-setup">@L["ChatWebSetup"]</Button>
                                 }
+                                <button type="button" class="ci-chat-mode" aria-pressed="@(documentationOnly ? "true" : "false")" title="@L["ChatModeDocumentationHint"]"
+                                        @onclick="ToggleDocumentationAsync" disabled="@(generating || !status.Enabled)" data-testid="chat-toggle-documentation"
+                                        data-ui-id="chat.composer.mode-documentation">
+                                    <Icon Path="@(documentationOnly ? Icons.Check : Icons.Help)" Size="14" StrokeWidth="2" /><span>@L["ChatModeDocumentation"]</span>
+                                </button>
                             </div>
                             @* Think sits outside the mode group: it stays visible on phones, where the modes scroll sideways. *@
                             <ChatThinkToggle Model="SelectedOption" On="showReasoning" Disabled="@(generating || !status.Enabled)" OnToggle="ThinkToggledAsync"
@@ -303,12 +325,14 @@
                                              ThinkOn="ThinkOn" Disabled="@(status.Enabled != true || generating)" Class="ci-chat-model-select" />
 
                         </div>
+                        <ChatAttachmentBar ConversationId="details?.Conversation.Id" LastQuestionId="LastQuestionId" Disabled="@(generating || !status.Enabled)"
+                                           EnsureConversation="ConversationForAttachmentAsync" Changed="files => chatFiles = files" />
                         <div class="ci-chat-composer-box">
                             <label for="chat-question" class="visually-hidden">@L["ChatQuestion"]</label>
                             @* Read-only until the page is interactive: the prerendered composer is replaced when the circuit takes over, so text typed
                                into it (for example right after a language switch reloads the page) was silently discarded and Send stayed disabled. *@
                             <textarea id="chat-question" class="ci-chat-input" rows="1" maxlength="4000" placeholder="@Placeholder" @bind="question" @bind:event="oninput"
-                                      disabled="@(!status.Enabled)" readonly="@(!RendererInfo.IsInteractive)"
+                                      disabled="@(!CanAnswer)" readonly="@(!RendererInfo.IsInteractive)"
                                       data-testid="chat-input" data-ci-submit-on-enter data-ci-autosize aria-describedby="chat-composer-hint chat-composer-summary"></textarea>
                             @if (generating)
                             {
@@ -436,6 +460,7 @@
     private string model = "";
     private bool projectSearch;
     private bool webSearch;
+    private bool documentationOnly;
     private bool showReasoning;
     private string? question;
     private double? temperature;
@@ -495,7 +520,10 @@
 
     private string AnswerPath => details is null ? "/chat" : $"/chat/{details.Conversation.Id}";
 
-    private bool CanSend => status?.Enabled == true && !generating && !string.IsNullOrWhiteSpace(question)
+    /// <summary>The chat is on and a model can answer. Without one the composer is off and the status warning names the next step.</summary>
+    private bool CanAnswer => status?.Enabled == true && status.Models.Any(m => m.Available);
+
+    private bool CanSend => CanAnswer && !generating && !string.IsNullOrWhiteSpace(question)
                             && (!projectSearch || scopeMode == ChatScopeModes.All || selectedProjects.Count > 0);
 
     private bool MemoryAvailable => status is not null && (status.ConversationMemoryAllowed || status.UserMemoryAllowed);
@@ -543,6 +571,10 @@
 
     /// <summary>An access request can be decided only while it is the conversation's last message.</summary>
     private long LastMessageId => messages.LastOrDefault()?.Id ?? 0;
+    private long LastQuestionId => messages.LastOrDefault(m => m.Role == ChatRoles.User)?.Id ?? 0;
+
+    /// <summary>The conversation's images and files (read by the attachment bar of the composer).</summary>
+    private IReadOnlyList<ChatAttachment> chatFiles = [];
 
     /// <summary>A decision on an access request is being applied.</summary>
     private bool consentBusy;
@@ -554,21 +586,24 @@
 
     private ChatMessageView? SourcesMessage => messages.FirstOrDefault(m => m.Id == sourcesMessage) ?? (generating && sourcesMessage == 0 ? pending : null);
 
-    private string Placeholder => projectSearch && webSearch ? L["ChatPlaceholderAll"] : projectSearch ? L["ChatPlaceholderProjects"] : webSearch ? L["ChatPlaceholderWeb"] : L["ChatPlaceholderGeneral"];
+    private string Placeholder => documentationOnly ? L["ChatPlaceholderDocumentation"] : projectSearch && webSearch ? L["ChatPlaceholderAll"] : projectSearch ? L["ChatPlaceholderProjects"] : webSearch ? L["ChatPlaceholderWeb"] : L["ChatPlaceholderGeneral"];
 
-    private string WelcomeText => projectSearch && webSearch ? L["ChatIntroAll"] : projectSearch ? L["ChatIntroProjects"] : webSearch ? L["ChatIntroWeb"] : L["ChatIntroGeneral"];
+    private string WelcomeText => documentationOnly ? L["ChatIntroDocumentation"] : projectSearch && webSearch ? L["ChatIntroAll"] : projectSearch ? L["ChatIntroProjects"] : webSearch ? L["ChatIntroWeb"] : L["ChatIntroGeneral"];
 
-    /// <summary>General chat: neither the projects nor the web are searched (the model's own knowledge).</summary>
-    /// <summary>The source of the answer: General (model knowledge) or My projects, exclusive. Web is an independent addition to either.</summary>
-    private bool IsGeneral => !projectSearch;
+    /// <summary>
+    /// The source of the answer: General (model knowledge) or My projects, exclusive; web is an independent addition to either. Help with
+    /// ContextIndex (the documentation only) excludes all of them.
+    /// </summary>
+    private bool IsGeneral => !projectSearch && !documentationOnly;
 
-    private string ModeIcon => projectSearch && webSearch ? Icons.Layers : projectSearch ? Icons.Folder : webSearch ? Icons.Globe : Icons.Chat;
+    private string ModeIcon => documentationOnly ? Icons.Help : projectSearch && webSearch ? Icons.Layers : projectSearch ? Icons.Folder : webSearch ? Icons.Globe : Icons.Chat;
 
     /// <summary>"Answering from: model knowledge / projects: X / web" - always visible in the header and under the composer.</summary>
     private string ModeSummary
     {
         get
         {
+            if (documentationOnly) return L["ChatAnsweringFrom", L["ChatAnswerFromDocumentation"].Value];
             var parts = new List<string>();
             if (projectSearch) parts.Add(L["ChatAnswerFromProjects", ScopeSummary]);
             if (webSearch && status?.WebSearchAvailable == true) parts.Add(L["ChatAnswerFromWeb"]);
@@ -594,6 +629,11 @@
         get
         {
             var list = new List<Suggestion>();
+            if (documentationOnly)
+            {
+                string[] keys = ["ChatSuggestDocProject", "ChatSuggestDocAgent", "ChatSuggestDocModels", "ChatSuggestDocBackup"];
+                return keys.Select(key => new Suggestion(L[key], L["ChatOriginDocumentation"], Icons.Help)).ToList();
+            }
             if (projectSearch)
             {
                 var name = projects.FirstOrDefault(p => scopeMode == ChatScopeModes.All || selectedProjects.Contains(p.Id))?.Name;
@@ -695,7 +735,7 @@
                                 {
                                     <a href="@($"/chat/{conversation.Id}")" aria-current="@(conversation.Id == ConversationId ? "page" : null)" @onclick="() => sidebarDrawerOpen = false"
                                        title="@($"{name} · {(stateText is null ? "" : stateText + " · ")}{Ui.Relative(L, conversation.UpdatedAt)} · {L["ChatMessagesCount", conversation.MessageCount]}")">
-                                        <Icon Path="@(conversation.ProjectSearch ? Icons.Folder : conversation.WebSearch ? Icons.Globe : Icons.Chat)" Size="14" />
+                                        <Icon Path="@(conversation.DocumentationOnly ? Icons.Help : conversation.ProjectSearch ? Icons.Folder : conversation.WebSearch ? Icons.Globe : Icons.Chat)" Size="14" />
                                         <span class="ci-chat-conversation-title" dir="@TextDirection.Of(conversation.Title)">@name</span>
                                         <ChatConversationState Kind="@state" QueuePosition="@activity?.QueuePosition" />
                                     </a>
@@ -840,6 +880,7 @@
         model = preferredModel;
         projectSearch = status?.DefaultProjectSearch == true && projects.Count > 0;
         webSearch = status?.DefaultWebSearch == true && status.WebSearchAvailable;
+        documentationOnly = false;
         // Think: the user's last choice, else the administrator's default.
         showReasoning = status?.PreferredShowReasoning == true;
         thinkHintOpen = false;
@@ -883,6 +924,7 @@
             model = details.ModelUnavailable ? "" : details.Conversation.Model ?? "";
             projectSearch = details.Conversation.ProjectSearch;
             webSearch = details.Conversation.WebSearch && status?.WebSearchAvailable == true;
+            documentationOnly = details.Conversation.DocumentationOnly;
             showReasoning = details.Conversation.ShowReasoning;
             temperature = details.Options.Temperature;
             maxOutputTokens = details.Options.MaxOutputTokens;
@@ -1104,12 +1146,24 @@
         {
             details = await QueryAsync((sp, scope, ct) => sp.Get<ChatService>().CreateAsync(scope, new CreateConversationRequest
             {
-                Model = model, ScopeMode = scopeMode, ProjectIds = selectedProjects, ProjectSearch = projectSearch, WebSearch = webSearch, ShowReasoning = showReasoning,
+                Model = model, ScopeMode = scopeMode, ProjectIds = selectedProjects, ProjectSearch = projectSearch, WebSearch = webSearch, DocumentationOnly = documentationOnly,
+                ShowReasoning = showReasoning,
                 Options = temperature is null && maxOutputTokens is null && contextBudget is null && maxEvidence is null && historyTurns is null ? null : CurrentOptions(),
             }, ct));
             loadedConversation = details.Conversation.Id;
             ConversationId = details.Conversation.Id;
         });
+    }
+
+    /// <summary>A first attachment in a new conversation creates it, like a first question.</summary>
+    private async Task<Guid?> ConversationForAttachmentAsync()
+    {
+        if (!await EnsureConversationAsync() || details is null) return null;
+        var id = details.Conversation.Id;
+        if (!Navigation.Uri.Contains(id.ToString(), StringComparison.OrdinalIgnoreCase))
+            Navigation.NavigateTo($"/chat/{id}", new NavigationOptions { ReplaceHistoryEntry = true });
+        StateHasChanged();
+        return id;
     }
 
     private async Task AskSuggestionAsync(string text)
@@ -1160,6 +1214,8 @@
         if (!ok || started is null)
         {
             messages.RemoveAll(m => m.Id == -1);
+            // A refused question (for example images for a model that reads none) goes back into the composer.
+            if (!again && details?.Conversation.Id == id && string.IsNullOrEmpty(question)) question = text;
             if (details?.Conversation.Id == id)
             {
                 if (again) await LoadConversationAsync();
@@ -1340,6 +1396,7 @@
         selectedProjects = updated.Conversation.ProjectIds.ToList();
         projectSearch = updated.Conversation.ProjectSearch;
         webSearch = updated.Conversation.WebSearch && status?.WebSearchAvailable == true;
+        documentationOnly = updated.Conversation.DocumentationOnly;
         await RefreshListAsync();
         StateHasChanged();
         return messages.FirstOrDefault(m => m.Id == messageId)?.Consent;
@@ -1390,7 +1447,8 @@
     private async Task ToggleProjectSearchAsync()
     {
         projectSearch = !projectSearch;
-        if (!projectSearch) scopeOpen = false;
+        if (projectSearch) documentationOnly = false;
+        else scopeOpen = false;
         await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = projectSearch });
     }
 
@@ -1398,9 +1456,17 @@
     private async Task SetGeneralAsync()
     {
         if (IsGeneral) return;
-        projectSearch = false;
+        projectSearch = documentationOnly = false;
         scopeOpen = false;
-        await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = false });
+        await UpdateConversationAsync(new UpdateConversationRequest { ProjectSearch = false, DocumentationOnly = false });
+    }
+
+    /// <summary>Help with ContextIndex: answers from the product documentation only; the searches go off with it.</summary>
+    private async Task ToggleDocumentationAsync()
+    {
+        documentationOnly = !documentationOnly;
+        if (documentationOnly) projectSearch = webSearch = scopeOpen = false;
+        await UpdateConversationAsync(new UpdateConversationRequest { DocumentationOnly = documentationOnly });
     }
 
     private async Task FeedbackAsync(long messageId, string? value)
@@ -1443,6 +1509,7 @@
             text.Append("## ").Append(message.Role == ChatRoles.User ? L["ChatYou"].Value : L["ChatAssistant"].Value);
             if (message.Role == ChatRoles.Assistant && ModelNameOf(message.Model) is { } name) text.Append(" (").Append(name).Append(')');
             text.Append("\n\n").Append(message.Content.Trim()).Append("\n\n");
+            foreach (var file in chatFiles.Where(f => f.MessageId == message.Id)) text.Append("- ").Append(file.Name).Append('\n');
             var sources = message.Evidence.Select(e => $"- [{e.Id}] {e.ProjectId}/{e.Source}/{e.Path}:{Ui.Lines(e.StartLine, e.EndLine)}")
                 .Concat(message.WebSources.Select(w => $"- [{w.Id}] {w.Url}")).ToList();
             if (sources.Count > 0) text.Append(L["ChatSourcesTitle"].Value).Append(":\n").AppendJoin("\n", sources).Append("\n\n");
@@ -1463,6 +1530,7 @@
     private async Task ToggleWebSearchAsync()
     {
         webSearch = !webSearch;
+        if (webSearch) documentationOnly = false;
         await UpdateConversationAsync(new UpdateConversationRequest { WebSearch = webSearch });
     }
 

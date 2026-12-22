@@ -18,7 +18,8 @@ public sealed record ChatUserData(string UserId, int Conversations);
 /// with the number only (<c>chat.account-conversations-deleted</c>). Called by the user service for every account deletion (dashboard, HTTP API,
 /// CLI); disabling an account deletes nothing. The anonymous answer records of the chat analytics (no text) follow the usage retention.
 /// </summary>
-public sealed class ChatAccountDeletion(IChatDb db, ChatGenerationRegistry registry, ChatAnswerManager? answers = null, IAuditLog? audit = null)
+public sealed class ChatAccountDeletion(IChatDb db, ChatGenerationRegistry registry, ChatAnswerManager? answers = null, IAuditLog? audit = null,
+    Attachments.ChatAttachmentStore? attachments = null)
     : IUserDeletionParticipant
 {
     /// <summary>How many conversations deleting the account of <paramref name="userId"/> deletes with it (the delete confirmation names it).</summary>
@@ -39,6 +40,7 @@ public sealed class ChatAccountDeletion(IChatDb db, ChatGenerationRegistry regis
         foreach (var batch in ids.Chunk(200))
             await db.ChatMessages.Where(m => batch.Contains(m.ConversationId)).ExecuteDeleteAsync(cancellationToken);
         var deleted = await db.ChatConversations.Where(c => c.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+        foreach (var id in ids) attachments?.DeleteConversation(id);
         var preferences = await db.ChatUserSettings.Where(s => s.UserId == userId).ExecuteDeleteAsync(cancellationToken);
         if (deleted == 0 && preferences == 0) return null;
         if (audit is not null)

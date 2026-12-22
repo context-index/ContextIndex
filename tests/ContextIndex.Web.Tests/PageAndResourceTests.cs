@@ -115,7 +115,7 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         // The PATH hint is still there (typing contextindex in a terminal needs the PATH), with the link to "Installing the CLI".
         Assert.Equal("developers.local.cli-path-hint", One(cut, "[data-testid=cli-path-hint]").GetAttribute("data-ui-id"));
         Assert.Contains("PATH", One(cut, "[data-testid=cli-path-hint]").TextContent, StringComparison.Ordinal);
-        Assert.Equal(DocumentationOptions.DefaultBaseUrl + "docs/cli/install", One(cut, "[data-testid=cli-install-docs]").GetAttribute("href"));
+        Assert.Equal(DocumentationOptions.DefaultBaseUrl + "docs/" + new DocumentationOptions().ResolveVersion() + "/cli/install", One(cut, "[data-testid=cli-install-docs]").GetAttribute("href"));
         // The path contains spaces: quoted in shell commands.
         Assert.Contains(All(cut, ".ci-codeblock code"), c => c.TextContent.EndsWith($"-- \"{cli}\" mcp", StringComparison.Ordinal));
         All(cut, "[role=radio]").First(b => b.TextContent.Trim() == "Codex CLI").Click();
@@ -140,7 +140,7 @@ public sealed partial class PageAndResourceTests : IAsyncDisposable
         Assert.Contains("PATH", One(cut, "[data-testid=cli-on-path]").TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("DEPLOYMENT.md", One(cut, "[data-testid=cli-on-path]").TextContent, StringComparison.Ordinal);
         var docs = One(cut, "[data-testid=cli-install-docs]");
-        Assert.Equal(DocumentationOptions.DefaultBaseUrl + "docs/cli/install", docs.GetAttribute("href"));
+        Assert.Equal(DocumentationOptions.DefaultBaseUrl + "docs/" + new DocumentationOptions().ResolveVersion() + "/cli/install", docs.GetAttribute("href"));
         Assert.Equal("_blank", docs.GetAttribute("target"));
         Assert.Contains(All(cut, ".ci-codeblock code"), c => c.TextContent.EndsWith(" -- contextindex mcp", StringComparison.Ordinal));
     }

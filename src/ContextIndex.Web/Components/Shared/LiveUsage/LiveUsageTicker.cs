@@ -7,6 +7,7 @@ using ContextIndex.Infrastructure.LiveUsage;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Web.Components.UI;
+using ContextIndex.Web.Security;
 using Microsoft.Extensions.Logging;
 
 namespace ContextIndex.Web.Components.Shared.LiveUsage;
@@ -23,6 +24,7 @@ public sealed class LiveUsageTicker : IDisposable
     public static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
     private readonly ModelLiveUsageService service;
+    private readonly UiSession session;
     private readonly PageVisibility visibility;
     private readonly IIndexProgressTracker progress;
     private readonly EmbeddingActivity activity;
@@ -39,9 +41,10 @@ public sealed class LiveUsageTicker : IDisposable
     private bool disposed;
 
     public LiveUsageTicker(ModelLiveUsageService service, PageVisibility visibility, IIndexProgressTracker progress, EmbeddingActivity activity,
-        ILogger<LiveUsageTicker> logger, ChatModelRuntime? chat = null, TimeProvider? time = null)
+        UiSession session, ILogger<LiveUsageTicker> logger, ChatModelRuntime? chat = null, TimeProvider? time = null)
     {
         this.service = service;
+        this.session = session;
         this.visibility = visibility;
         this.progress = progress;
         this.activity = activity;
@@ -145,7 +148,8 @@ public sealed class LiveUsageTicker : IDisposable
         try
         {
             var since = Interlocked.Exchange(ref wokeAt, 0);
-            snapshot = await service.GetAsync(since == 0 ? null : new DateTimeOffset(since, TimeSpan.Zero), cancellationToken);
+            var shared = await service.GetAsync(since == 0 ? null : new DateTimeOffset(since, TimeSpan.Zero), cancellationToken);
+            snapshot = shared.VisibleTo(await session.GetScopeAsync(cancellationToken));
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
         {

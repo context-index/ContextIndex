@@ -232,6 +232,19 @@ cochée, la variable de dépôt `RELEASE_PUBLISHING_ENABLED` vaut `true` et un r
 Une exécution est lancée avec **Exécuter le workflow** dans l'onglet Actions (toujours pour les bêtas et les promotions) ou en poussant un tag de préversion `vX.Y.Z-PRE`
 (le tag est réutilisé, pas créé). Les tags stables ne lancent jamais le workflow ; ils sont créés uniquement par une promotion.
 
+### Créer la version de la documentation {#documentation-version}
+
+La documentation existe une fois par version mineure (`0.9` pour 0.9.0-beta.2, 0.9.0 et 0.9.1) et sous le nom *À venir* pour `main` ([Versions](./documentation.md#versions)). Créez ou mettez à jour la version d'une publication **dans la pull request qui ajoute ses notes de version** : à la première étape de [Publier une bêta](#publishing-a-beta) et de [Promouvoir une bêta en version stable](#promoting-a-beta-to-stable), et dans la correction de [Correctifs depuis une branche de publication](#hotfixes). Le commit que construit le pipeline porte ainsi sa propre documentation. Exécutez la commande sur le commit publié (pour un correctif, sur sa branche `release/X.Y`, pas sur `main`) :
+
+```bash
+cd docs-site
+npm ci
+npm run docs-version -- cut 0.9.0-beta.2   # creates the version 0.9 or updates it
+npm run docs-version -- check
+```
+
+Validez `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` et les dossiers `version-0.9` sous `i18n/`. Validez aussi `docs-images.config.json` : la commande y inscrit le tag du dépôt des images que la version affiche (celui de *À venir* ou `--images-tag <tag>`). Ce tag doit exister avant la construction du site et n'est jamais déplacé, afin que les images restent disponibles pour cette version. L'icône d'aide d'une version publiée ouvre `docs/0.9/…`, celle d'une version de développement `docs/next/…`.
+
 ### Publier une bêta {#publishing-a-beta}
 
 1. **Notes de version.** Dans une pull request vers `main`, déplacez les entrées `## [Unreleased]` de `CHANGELOG.md` dans
@@ -550,7 +563,7 @@ Pour le propriétaire du dépôt, dans l'interface web de GitHub (*Paramètres* 
 une simulation.
 
 1. **Ensemble de règles de branches** `all-branches-pull-requests-only` (*Paramètres → Règles → Ensembles de règles → Nouvel ensemble de règles de branches*), *Actif*, liste de contournement
-   vide, cibles *Inclure toutes les branches* et *Exclure par motif* `dependabot/**`, `docs-screenshots` (les images publiées,
+   vide, cibles *Inclure toutes les branches* et *Exclure par motif* `dependabot/**`, `docs-screenshots` (les images du générateur de captures d'écran,
    remplacées à chaque régénération) et `maintainer/**` (les branches de travail des mainteneurs ; elles n'atteignent tout de même `main`
    que par une pull request avec toutes les vérifications requises).
    Règles : *Restreindre les suppressions* ; *Exiger une pull request

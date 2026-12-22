@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Diagnostics;
 using ContextIndex.Core.Plugins;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Extensions;
@@ -768,7 +769,7 @@ public sealed partial class PluginAdministrationService(
         }
         catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException)
         {
-            logger.LogError(ex, "Could not write the audit entry {Action} for {Target}", action, target);
+            logger.LogError(ex, "Could not write the audit entry {Action} for {Target}", action, LogText.OneLine(target));
             throw;
         }
     }

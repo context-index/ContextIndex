@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+# NVIDIA GPU overlay for compose.release.yaml (published image <version>-gpu-nvidia). The start files add it when an NVIDIA card works in
+# Docker (Docker Desktop with WSL 2 GPU support, or Linux with the NVIDIA Container Toolkit):
+#   docker compose -f compose.release.yaml -f compose.release.postgres.yaml -f compose.release.gpu.yaml up -d
+# It changes only the image and the GPU access: the data and model volumes stay those of compose.release.yaml, so switching between
+# the CPU and the GPU keeps every project, setting and model (unlike compose.gpu.yaml, which builds from source with volumes of its own).
+services:
+  contextindex:
+    image: ${CONTEXTINDEX_IMAGE:?Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)}:${CONTEXTINDEX_VERSION:?Set CONTEXTINDEX_VERSION in .env to an explicit release version}-gpu-nvidia
+    environment:
+      # The NVIDIA Vulkan driver too (local chat and WebGPU embeddings), not only compute.
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

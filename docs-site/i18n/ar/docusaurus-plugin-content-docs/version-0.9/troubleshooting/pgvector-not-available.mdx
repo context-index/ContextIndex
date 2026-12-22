@@ -1,0 +1,244 @@
+---
+title: pgvector غير متاح
+description: لا يتوفر امتداد pgvector على خادم PostgreSQL، أو يتعذر تفعيله في قواعد البيانات الجديدة. تعرّف على سبب حاجة ContextIndex إليه، وكيفية تثبيته على كل منصة والتحقق منه.
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+import Screenshot from '@site/src/components/Screenshot';
+
+لا يمكن لـ ContextIndex استخدام خادم PostgreSQL إلا إذا كان امتداد **pgvector** متوفرًا عليه. عند غيابه، أو عند تعذّر تفعيله في قواعد البيانات الجديدة، تفشل فحوص الاتصال ولا يمكنك اختيار PostgreSQL. لا يتأثر SQLite بذلك؛ فهو لا يحتاج إلى أي من هذا.
+
+## ما يظهر لك {#what-you-see}
+
+تتضمن فحوص اتصال PostgreSQL (في [إعداد التشغيل الأول](../getting-started/first-run-setup#what-test-connection-checks) وضمن **الإدارة ← اتصالات قواعد البيانات ← اختبار**) سطرين يخصان pgvector:
+
+<Screenshot
+  name="setup/checks-no-pgvector"
+  alt="فحوص الاتصال: فشل فحص توفر pgvector، ولم يُختبر pgvector في قواعد البيانات الجديدة"
+  marks={[
+    {n: 1, region: 'available'},
+    {n: 2, region: 'installable'},
+  ]}
+/>
+
+1. <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span>: هل الامتداد مثبَّت على الخادم؟
+2. <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector في قواعد البيانات الجديدة</span>: هل يمكن تفعيل الامتداد في قاعدة بيانات مشروع جديدة؟
+
+الرسائل بنصها الدقيق ومعنى كل منها:
+
+| الفحص | الحالة | الرسالة | المعنى |
+|---|---|---|---|
+| pgvector متاح | <span class="ci-ui" data-key="AccelerationState_failed">فاشل</span> | <span class="ci-msg" data-key="Svc_PgVectorMissing">الامتداد pgvector غير مثبَّت على الخادم. ثبّت حزمة pgvector لإصدار PostgreSQL هذا.</span> | لا توجد ملفات pgvector على الخادم. [ثبّت pgvector](#install-pgvector). |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckUnknown">غير معروف – لم يُختبر</span> | <span class="ci-msg" data-key="Svc_PgVectorNotTested">لم يُختبر (pgvector غير متاح).</span> | ناتج عن السطر أعلاه. |
+| pgvector متاح | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 متاح.</span> | مثبَّت (الإصدار المتوفر على الخادم). |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg">pgvector 0.8.7 مثبَّت في template1: ترثه قواعد بيانات المشاريع الجديدة.</span> | الحالة الموصى بها لدور لديه CREATEDB. |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg" data-key="Svc_PgVectorSuperuser">يمكن للمستخدمين الفائقين تفعيل pgvector في قواعد البيانات الجديدة.</span> | مستخدم التهيئة هو مستخدم فائق. |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span> | <span class="ci-msg" data-key="Svc_PgVectorTrusted">pgvector امتداد موثوق: يمكن لمالك قاعدة بيانات مشروع جديدة تفعيله.</span> | وُضع الامتداد ضمن الامتدادات الموثوقة على هذا الخادم. |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckNotPermitted">غير مسموح</span> | <span class="ci-msg" data-key="Svc_PgVectorUntrusted">pgvector ليس امتدادًا موثوقًا على هذا الخادم، فلا يفعّله إلا مستخدم فائق. ثبّته في template1 (ترثه قواعد البيانات الجديدة) أو اجعله امتدادًا موثوقًا.</span> | مثبَّت، لكن الدور الذي لديه CREATEDB فقط لا يستطيع تفعيله. [فعّله في template1](#enable-pgvector-for-new-databases-template1). |
+| pgvector في قواعد البيانات الجديدة | <span class="ci-ui" data-key="CheckNotPermitted">غير مسموح</span> | <span class="ci-msg" data-key="Svc_PgVectorTrustedNoCreate">pgvector موثوق، لكن هذا الدور لا يستطيع إنشاء قواعد بيانات (وامتلاكها).</span> | امنح الدور CREATEDB: `ALTER ROLE "name" CREATEDB;` |
+
+عند اختبار قاعدة بيانات الإدارة نفسها (الإدارة ← قاعدة البيانات)، تظهر الرسالة
+<span class="ci-msg">يمكن الوصول إلى PostgreSQL …، لكن امتداد pgvector غير مثبّت على الخادم.</span> أو
+<span class="ci-msg">يتوفر pgvector 0.8.7 في PostgreSQL …، لكن هذا الدور لا يملك صلاحية تفعيله. اطلب من مسؤول قاعدة البيانات تنفيذ: CREATE EXTENSION vector;</span>
+
+## لماذا يحتاج ContextIndex إلى pgvector {#why-contextindex-needs-pgvector}
+
+يخزّن ContextIndex **تضمينًا** (متجهًا من الأعداد يصف معنى النص) لكل مقطع من الكود البرمجي والتوثيق يفهرسه. يعثر البحث الدلالي والهجين على المقاطع التي تكون متجهاتها الأقرب إلى متجه سؤالك. في PostgreSQL، تُخزَّن هذه المتجهات في أعمدة من النوع `vector`، ويجري البحث فيها باستخدام فهرس HNSW؛ وكلاهما يوفره pgvector. تنفّذ كل قاعدة بيانات مشروع الأمر `CREATE EXTENSION IF NOT EXISTS vector` عند إنشائها، لذا يجب أن يكون الامتداد **مثبَّتًا على الخادم** و**مسموحًا به في قواعد البيانات الجديدة**.
+
+## تثبيت pgvector {#install-pgvector}
+
+يُثبَّت pgvector على **خادم قاعدة البيانات**، ويجب أن يطابق **الإصدار الرئيسي نفسه** من PostgreSQL قيد التشغيل. اعرف الإصدار أولًا:
+
+```sql
+SELECT version();
+SHOW server_version;
+```
+
+استبدل `19` في الأوامر أدناه برقم إصدارك الرئيسي (مثل `17` أو `18`). لا تحتاج إلى إعادة تشغيل PostgreSQL بعد التثبيت. تتبع الأوامر [ملف README لمشروع pgvector](https://github.com/pgvector/pgvector#installation) (الإصدار 0.8.7).
+
+### Windows (مثبّت EDB) {#windows-edb-installer}
+
+لا يتضمن مثبّت EDB لـ PostgreSQL امتداد pgvector؛ ابنِه من المصدر باستخدام أدوات Microsoft C++.
+
+1. ثبّت [أدوات بناء C++ في Visual Studio](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line?view=msvc-170#download-and-install-the-tools)
+   (حمل العمل **Desktop development with C++**) و[Git](https://git-scm.com/).
+2. افتح **x64 Native Tools Command Prompt for VS** *بصلاحيات المسؤول* (قائمة ابدأ ← انقر بزر الفأرة الأيمن ← تشغيل كمسؤول).
+3. ابنِ الامتداد وثبّته:
+
+   ```bat
+   set "PGROOT=C:\Program Files\PostgreSQL\19"
+   cd %TEMP%
+   git clone --branch v0.8.7 https://github.com/pgvector/pgvector.git
+   cd pgvector
+   nmake /F Makefile.win
+   nmake /F Makefile.win install
+   ```
+
+| المشكلة (من ملف README لمشروع pgvector) | الحل |
+|---|---|
+| `Cannot open include file: 'postgres.h': No such file or directory` | قيمة `PGROOT` غير صحيحة: يجب أن تشير إلى مجلد إصدار PostgreSQL لديك. |
+| `error C2196: case value '4' already used` | استخدم موجه Native Tools Command Prompt لمعمارية **x64**، وشغّل `nmake /F Makefile.win clean`، ثم أعد البناء. |
+| `unresolved external symbol float_to_shortest_decimal_bufn` | في PostgreSQL من 17.0 إلى 17.2: رقِّ إلى 17.3 أو إصدار أحدث. |
+| `Access is denied` | شغّل موجه الأوامر بصلاحيات المسؤول. |
+
+### Debian وUbuntu (APT) {#debian-and-ubuntu-apt}
+
+بعد إعداد [مستودع PostgreSQL لـ APT](https://wiki.postgresql.org/wiki/Apt):
+
+```bash
+sudo apt install postgresql-19-pgvector
+```
+
+### Red Hat وRocky وAlma وFedora (DNF / Yum) {#red-hat-rocky-alma-fedora-dnf--yum}
+
+بعد إعداد [مستودع PostgreSQL لـ Yum](https://www.postgresql.org/download/linux/redhat/):
+
+```bash
+sudo dnf install pgvector_19
+```
+
+### macOS (Homebrew) {#macos-homebrew}
+
+```bash
+brew install pgvector
+```
+
+يضيف هذا pgvector إلى وصفتَي Homebrew `postgresql@19` و`postgresql@18`. يتضمن Postgres.app امتداد pgvector بالفعل.
+
+### البناء من المصدر (Linux وmacOS) {#build-from-source-linux-and-macos}
+
+عندما لا تتوفر حزمة لنظامك:
+
+```bash
+cd /tmp
+git clone --branch v0.8.7 https://github.com/pgvector/pgvector.git
+cd pgvector
+make
+make install # may need sudo
+```
+
+إذا كانت لديك عدة إصدارات من PostgreSQL مثبَّتة، فوجّه عملية البناء إلى الإصدار الصحيح باستخدام `export PG_CONFIG=/path/to/pg_config` (مثل `/usr/lib/postgresql/19/bin/pg_config`) واستخدم `sudo --preserve-env=PG_CONFIG make install`. يعني غياب `postgres.h` أن ملفات تطوير الخادم غير موجودة: `sudo apt install postgresql-server-dev-19`.
+
+### Docker {#docker}
+
+استخدم صورة pgvector الرسمية بدلًا من صورة `postgres` الأساسية؛ فهي تحتوي على PostgreSQL نفسه مع إضافة pgvector:
+
+```bash
+docker pull pgvector/pgvector:pg19
+```
+
+اختر وسم إصدارك الرئيسي (`pg17`، `pg18`، `pg19`، …). يستخدم ملف `compose.postgres.yaml` في ContextIndex الصورة `pgvector/pgvector:0.8.7-pg17`، المثبّتة ببصمة المحتوى. احتفظ بوحدة تخزين البيانات عند تحويل حاوية موجودة إلى هذه الصورة، واستخدم الإصدار الرئيسي نفسه.
+
+### PostgreSQL المُدار في السحابة {#managed-postgresql-in-the-cloud}
+
+يوفر معظم المزوّدين pgvector باسم الامتداد `vector`. وعادةً ما يجب تفعيله لكل قاعدة بيانات باستخدام دور المسؤول لدى المزوّد، لأن هذا الدور ليس مستخدمًا فائقًا فعليًا:
+
+- تحقّق من قائمة الامتدادات المدعومة لدى المزوّد (يتطلب بعضهم، مثل Azure Database for PostgreSQL، السماح بـ `VECTOR` في إحدى معلمات الخادم أولًا)؛
+- اتصل باستخدام دور المسؤول لدى المزوّد وشغّل `CREATE EXTENSION vector;` في `template1` إذا كان المزوّد يسمح بذلك (راجع القسم التالي)، وإلا فشغّله في كل قاعدة بيانات؛
+- إذا تعذّر على قواعد البيانات الجديدة أن ترث الامتداد، فاستخدم دور المسؤول لدى المزوّد بوصفه مستخدم التهيئة في ContextIndex، أو أنشئ قواعد بيانات المشاريع مع الامتداد مسبقًا.
+
+## تفعيل pgvector لقواعد البيانات الجديدة (template1) {#enable-pgvector-for-new-databases-template1}
+
+pgvector **ليس** امتدادًا موثوقًا: لا يجوز تشغيل `CREATE EXTENSION vector` إلا لمستخدم فائق. ينبغي أن يكون لدى مستخدم التهيئة في ContextIndex إذن CREATEDB دون أن يكون مستخدمًا فائقًا. الحل هو تفعيل الامتداد **مرة واحدة في `template1`**، وهو القالب الذي تُنسخ منه كل قاعدة بيانات جديدة. ستحتوي قواعد بيانات المشاريع الجديدة حينئذٍ على الامتداد بالفعل.
+
+اتصل بـ `template1` باسم مستخدم فائق (مثل `postgres`) وشغّل:
+
+```sql
+-- psql -U postgres -d template1
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+اختبر الاتصال في ContextIndex مجددًا: سيعرض سطر <span class="ci-ui" data-key="CheckPgvectorInstallable">pgvector في قواعد البيانات الجديدة</span> الآن
+<span class="ci-msg">pgvector 0.8.7 مثبَّت في template1: ترثه قواعد بيانات المشاريع الجديدة.</span>
+
+:::caution[تعيين الامتداد امتدادًا موثوقًا]
+
+تذكر الرسالة أيضًا تعيين الامتداد امتدادًا **موثوقًا** (`trusted = true` في ملف الامتداد `vector.control`). عندئذٍ يمكن لأي مالك قاعدة بيانات تفعيله. يغيّر هذا أحد ملفات التثبيت، وتستبدل تحديثات pgvector هذا التغيير، كما أنه ينطبق على كل قواعد البيانات على الخادم. يُفضَّل استخدام `template1`.
+
+:::
+
+## التحقق {#verify}
+
+شغّل هذه الاستعلامات باسم مستخدم فائق. يعرض كل استعلام ما يراه الفحص المقابل له.
+
+```sql
+-- Installed on the server? (pgvector available)
+SELECT name, default_version, installed_version
+FROM pg_available_extensions
+WHERE name = 'vector';
+
+-- Trusted? (false is normal for pgvector)
+SELECT version, trusted
+FROM pg_available_extension_versions
+WHERE name = 'vector';
+
+-- Enabled in template1? Run this connected to template1. (pgvector in new databases)
+SELECT extversion FROM pg_extension WHERE extname = 'vector';
+
+-- May the provisioning role create databases? (Database creation privilege)
+SELECT rolname, rolcreatedb, rolsuper FROM pg_roles WHERE rolname = 'contextindex';
+```
+
+ثم اختر <span class="ci-ui" data-key="ObsTestConnection">اختبار الاتصال</span> مجددًا في ContextIndex. ينبغي أن يعرض سطرا pgvector الحالة
+<span class="ci-ui" data-key="CheckVerified">متحقَّق منه</span>.
+
+## تحديث pgvector لاحقًا {#updating-pgvector-later}
+
+ثبّت الإصدار الجديد بالطريقة نفسها التي استخدمتها سابقًا، ثم حدّث الامتداد في `template1` وفي كل قاعدة بيانات تستخدمه (قواعد بيانات المشاريع وقاعدة بيانات الإدارة):
+
+```sql
+ALTER EXTENSION vector UPDATE;
+SELECT extversion FROM pg_extension WHERE extname = 'vector';
+```
+
+## اسأل مساعد ذكاء اصطناعي {#ask-an-ai-assistant}
+
+تختلف إدارة الخوادم باختلاف الأنظمة. يمكن لمساعد ذكاء اصطناعي أن يساعدك على تكييف هذه الخطوات مع نظامك. استخدم **نموذجًا كبيرًا حديثًا للأغراض العامة**. النماذج المحلية الصغيرة (التي تقل عن نحو 14 مليار معلمة) غير موثوقة لإدارة الخوادم: فهي تختلق أسماء الحزم والخيارات بثقة.
+
+:::danger[لا تلصق الأسرار أبدًا]
+
+لا تلصق كلمات المرور أو سلاسل الاتصال التي تتضمن كلمات مرور أو المفاتيح الخاصة أو الرموز المميزة (tokens) في أي مساعد. استبدلها بعناصر نائبة مثل `<password>`.
+
+:::
+
+انسخ هذا الموجّه، واملأ ما بين الأقواس الزاوية، والصق الرسائل تمامًا كما يعرضها ContextIndex:
+
+```text
+I want to use PostgreSQL with the pgvector extension for ContextIndex (a self-hosted application).
+Its connection test reports these checks:
+<paste the lines "pgvector available" and "pgvector in new databases" with their messages>
+
+My system:
+- Operating system and version: <for example Windows Server 2022, Ubuntu 24.04>
+- PostgreSQL version (SELECT version();): <paste>
+- How PostgreSQL was installed: <EDB installer / apt from apt.postgresql.org / dnf / Homebrew / Docker image / managed cloud service, name>
+- The role ContextIndex uses has CREATEDB and is not a superuser.
+
+Please give me step-by-step commands to:
+1. install pgvector for exactly this PostgreSQL version,
+2. enable it in template1 so new databases inherit it,
+3. verify each step with a query.
+Say which commands need administrator or superuser rights, and how to undo each step.
+Do not suggest disabling authentication or making the role a superuser.
+```
+
+تحقّق من كل أمر قبل تشغيله، وشغّل الأوامر على خادم اختبار أولًا إن أمكنك ذلك.
+
+## هل لا يزال الفحص يفشل؟ {#still-failing}
+
+| العَرَض | السبب | الحل |
+|---|---|---|
+| الامتداد مثبَّت، لكن فحص <span class="ci-ui" data-key="CheckPgvectorAvailable">pgvector متاح</span> لا يزال يفشل | بُني pgvector أو ثُبّت لإصدار **آخر** من PostgreSQL (توجد عدة إصدارات على الجهاز). | ثبّته للإصدار الذي يعرضه `SELECT version();` (باستخدام `PGROOT` على Windows، و`PG_CONFIG` على Linux وmacOS، والحزمة ذات رقم الإصدار الصحيح). |
+| ظهور `could not open extension control file ".../vector.control"` عند تشغيل `CREATE EXTENSION` | السبب نفسه المذكور أعلاه: الملفات ليست في مجلد امتدادات هذا الخادم. | كما ورد أعلاه. |
+| `permission denied to create extension "vector"` | الدور ليس مستخدمًا فائقًا وpgvector غير موثوق. | [فعّله في template1](#enable-pgvector-for-new-databases-template1) باسم مستخدم فائق. |
+| Docker: لا يزال pgvector غير متوفر بعد تغيير الصورة | لا تزال الحاوية تشغّل الصورة القديمة. | أعد إنشاء الحاوية (`docker compose up -d --force-recreate`) مع الاحتفاظ بوحدة تخزين البيانات. |
+| السحابة المُدارة: ظهور `extension "vector" is not allow-listed` أو رسالة مشابهة | يتطلب المزوّد تفعيل الامتداد أولًا. | فعّل `vector` في إعدادات المزوّد، ثم أنشئه. |
+
+## صفحات ذات صلة {#related-pages}
+
+- [إعداد التشغيل الأول](../getting-started/first-run-setup): خطوة قاعدة البيانات وفحوصها.
+- [PostgreSQL مع pgvector](../installation/postgresql): تجهيز خادم لـ ContextIndex.
+- [فشل فحوص اتصال PostgreSQL](./postgresql-connection): الاتصال والمصادقة وTLS وCREATEDB.

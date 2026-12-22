@@ -1,0 +1,27 @@
+/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */
+/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */
+/* SPDX-FileCopyrightText: 2026 Husam Ebish */
+/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */
+/* Sections are told apart by a hairline above every section but the first and a heading in the accent text colour
+   (--ci-accent-text meets WCAG AA for small text on the sidebar in both themes); the links stay calm. */
+.ci-sidenav-section + .ci-sidenav-section { border-top: 1px solid var(--ci-border); padding-top: 6px; }
+.ci-sidenav-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; list-style: none; cursor: pointer; border-radius: var(--ci-radius-sm); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ci-accent-text); padding: 10px 10px 6px; font-weight: 600; }
+.ci-sidenav-heading::-webkit-details-marker { display: none; }
+.ci-sidenav-heading:hover { background: var(--ci-hover); }
+.ci-sidenav-heading:focus-visible { outline: 2px solid var(--ci-border-focus); outline-offset: -2px; }
+/* Arabic has no capitals and no letter spacing (css/rtl.css): one pixel more keeps the heading legible. */
+[dir="rtl"] .ci-sidenav-heading { font-size: 12px; }
+/* The chevron points down while the section is open and to the start of the text's direction while it is closed. */
+.ci-sidenav-chevron { display: inline-flex; flex: none; transition: transform var(--ci-duration) var(--ci-ease); }
+.ci-sidenav-section:not([open]) .ci-sidenav-chevron { transform: rotate(-90deg); }
+[dir="rtl"] .ci-sidenav-section:not([open]) .ci-sidenav-chevron { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .ci-sidenav-chevron { transition: none; } }
+
+/* Collapsed, the heading itself is the divider (a 1 px line); the section draws none. */
+.ci-sidenav-collapsed .ci-sidenav-section + .ci-sidenav-section { border-top: 0; padding-top: 0; }
+.ci-sidenav-collapsed .ci-sidenav-heading { height: 1px; padding: 0; margin: 8px 6px; overflow: hidden; color: transparent; background: var(--ci-border); pointer-events: none; }
+.ci-sidenav-collapsed .ci-sidenav-chevron { display: none; }
+@media (max-width: 1023.98px) {
+    .ci-sidenav-collapsed .ci-sidenav-section + .ci-sidenav-section { border-top: 1px solid var(--ci-border); padding-top: 6px; }
+    .ci-sidenav-collapsed .ci-sidenav-heading { height: auto; padding: 10px 10px 6px; margin: 0; color: var(--ci-accent-text); background: transparent; }
+}

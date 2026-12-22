@@ -174,9 +174,23 @@ renomeado ou eliminado. O conteúdo que o servidor já tem nunca é carregado du
 uma sincronização, o servidor indexa a pasta na sua faixa própria para projetos pessoais (por predefinição, cerca de um minuto após a
 última sincronização); depois disso, encontra-a na pesquisa, no chat de IA e através do MCP.
 
+**Sincronização com reconhecimento do Git.** Quando uma pasta é uma cópia de trabalho Git de um repositório que também é um projeto da
+empresa no servidor (indexado a partir da cópia desse repositório que o servidor tem) e pode ler esse projeto, o agente indica os commits
+em que a sua cópia de trabalho se baseia, e o servidor obtém da sua própria cópia todos os ficheiros que não alterou, em vez de os pedir.
+Só é carregado o que difere (as suas alterações, ficheiros novos), o que poupa a maior parte do primeiro carregamento de um repositório
+grande. Para isso, apenas os identificadores dos commits saem do seu computador. Nada é obtido de um projeto que não pode ler, nem para um
+ficheiro que esse projeto não indexa.
+
 `contextindex-agent status` apresenta o servidor, a sua conta, o dispositivo, cada pasta com as alterações pendentes, os ficheiros
 ignorados e o estado do índice, bem como o seu armazenamento. `contextindex-agent pause` e `resume` param e retomam a sincronização de
 uma pasta.
+
+**Sem ligação** (sem rede, com a VPN desligada, com o servidor em baixo ou ocupado), `run` continua a vigiar as suas pastas: regista no
+seu computador os ficheiros alterados (apenas caminhos e hashes, nunca conteúdo), e `status` apresenta-os como alterações em fila, com o
+momento desde o qual o servidor não responde. Uma pasta neste estado está *em espera*, não em erro. Quando a rede muda (por exemplo,
+quando a VPN liga), o agente tenta novamente de imediato; caso contrário, volta a tentar após pausas cada vez mais longas, até 15
+minutos. Antes de voltar a carregar o que quer que seja, obtém as regras atuais do servidor, para que as exclusões ou uma análise de
+segredos mais rigorosa definidas entretanto se apliquem também às alterações em fila.
 
 O que o agente nunca carrega, comunicando-o em alternativa:
 
@@ -215,6 +229,63 @@ iniciada; `loginctl enable-linger` mantém-na em execução sem uma sessão.
 Os administradores podem configurá-lo para todos os utilizadores do computador com `--all-users` (linha de comandos com privilégios
 elevados ou `sudo`): uma tarefa agendada para o grupo Utilizadores, um LaunchAgent em `/Library/LaunchAgents`, uma unidade em
 `/etc/systemd/user`. O agente inicia no próximo início de sessão de cada utilizador, como esse utilizador.
+
+## Ícone na área de notificação {#tray-icon}
+
+Num ambiente de trabalho, o agente em segundo plano mostra um ícone na área de notificação do Windows, na barra de menus do macOS ou num
+painel do Linux. O seu menu mostra o servidor, a conta, o número de pastas sincronizadas, as alterações em espera e a última
+sincronização, e oferece **Ligar este computador…** (a [aprovação no navegador](#enroll-browser), quando há um endereço de servidor
+configurado), **Pausar a sincronização**, **Retomar a sincronização**, **Abrir o painel** e **Ocultar este ícone** (até ao próximo início
+de sessão). Os textos seguem o idioma de apresentação do computador.
+
+```bash
+contextindex-agent tray   # mostra o ícone agora
+```
+
+- `run --background` inicia o ícone quando há ambiente de trabalho. Os servidores e as sessões SSH funcionam como antes, sem ícone.
+- Para o desligar, defina a variável de ambiente `CONTEXTINDEX_AGENT_TRAY` como `0`.
+- O ícone é um processo próprio: lê e escreve o estado do agente como os comandos, e uma falha do ambiente de trabalho nunca interrompe
+  a sincronização.
+
+## Configurar as suas ferramentas de IA {#ai-tools}
+
+O agente pode adicionar o servidor MCP do ContextIndex da sua empresa às ferramentas de IA do seu computador, para que pesquisem no
+conhecimento do servidor com a sua conta. Não altera nada até executar `tools setup`:
+
+```bash
+contextindex-agent tools list                    # as ferramentas encontradas e se têm a entrada
+contextindex-agent tools setup all --dry-run     # apresenta os ficheiros que mudariam, não escreve nada
+contextindex-agent tools setup all               # todas as ferramentas encontradas; ou uma: claude, vscode, cursor
+contextindex-agent tools remove all              # remove novamente a entrada
+```
+
+| Ferramenta | Ficheiro |
+|---|---|
+| Claude Code | `~/.claude.json` (com `CLAUDE_CONFIG_DIR` definida: `.claude.json` nessa pasta) |
+| VS Code (perfil predefinido) | Windows `%APPDATA%\Code\User\mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Linux `~/.config/Code/User/mcp.json` |
+| Cursor | `~/.cursor/mcp.json` |
+
+Só é adicionada, alterada ou removida a entrada chamada `contextindex`; os outros servidores e definições mantêm-se e o ficheiro
+anterior é guardado ao lado como `<file>.contextindex-backup-<time>`. Um ficheiro que não seja JSON simples (incluindo
+comentários) fica intacto; nesse caso adicione o servidor à mão ([Ligar um agente de programação](../mcp/connect-a-client)). Um servidor chamado
+`contextindex` que aponta para outro sítio fica como está, a menos que adicione `--replace`.
+
+As ferramentas não recebem o token de dispositivo do agente, que só serve para sincronizar. Iniciam sessão por si próprias. Sem
+`--auth` o agente pergunta ao servidor: OAuth quando as aplicações se podem registar sozinhas (ou com `--client-id`); caso
+contrário, uma chave de API.
+
+- **OAuth** (`--auth oauth`): a entrada contém apenas o endereço. A ferramenta abre o navegador quando se liga pela primeira vez (no
+  Claude Code: `/mcp`) e o utilizador permite o acesso de leitura. O servidor tem de permitir que as aplicações se registem sozinhas
+  (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), ou um administrador regista um cliente e indica o respetivo ID com `--client-id`.
+- **Chave de API** (`--auth api-key`): não é escrita nenhuma chave no ficheiro. Crie uma chave com o acesso <span class="ci-ui" data-key="ApiKeyAccessRead">Só leitura</span> em
+  <span class="ci-ui" data-key="NavDevelopers">Programadores</span> → <span class="ci-ui" data-key="NavApiAccess">Acesso à API</span>. O VS Code pede-a uma vez e guarda-a no seu armazenamento de segredos. O Claude Code e o
+  Cursor leem-na da variável de ambiente `CONTEXTINDEX_API_KEY` do seu utilizador: defina-a e reinicie a ferramenta.
+
+Os administradores que registam um só cliente para as três ferramentas em [<span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span>](../administration/oauth-clients)
+introduzem estes URI de redirecionamento: `http://localhost/callback`, `http://127.0.0.1/`,
+`https://vscode.dev/redirect` e `http://localhost:8787/callback`.
+
+O `logout` não toca nestes ficheiros; use `tools remove`.
 
 ## Remover uma pasta ou o computador {#remove}
 

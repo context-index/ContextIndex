@@ -45,14 +45,13 @@ ein geladenes Modell antwortet sofort. Geladene Modelle belegen auch dann Speich
 4. <span class="ci-ui" data-key="AiRtLoadedModels">Geladene Modelle</span>: die [Übersichtskacheln](#summary-tiles) und eine [Karte pro Modell](#anatomy-of-a-model-card).
    Dieser Bereich wird alle 2 Sekunden aktualisiert, solange der Browser-Tab sichtbar ist, und sofort, wenn sich der Zustand eines Modells ändert.
 
-Der Bereich trägt den Titel <span class="ci-ui" data-key="AiStatus">Status</span> und enthält den Hinweis <span class="ci-ui" data-key="AiStatusHint">Der Chat ist aus, bis du ihn
-einschaltest. Solange er aus ist, wird kein Modell und keine native Laufzeit geladen; MCP und Suche sind nicht betroffen.</span>
+Der Bereich trägt den Titel <span class="ci-ui" data-key="AiStatus">Status</span> und enthält den Hinweis <span class="ci-ui" data-key="AiStatusHint">Der Chat ist standardmässig eingeschaltet. Ohne installiertes Chat-Modell und solange der Chat aus ist, wird kein Modell und keine native Laufzeit geladen; MCP und Suche sind nicht betroffen.</span>
 
 ### KI-Chat einschalten {#enable-the-ai-chat}
 
 | Element | Funktion |
 |---|---|
-| <span class="ci-ui" data-key="AiEnableChat">KI-Chat einschalten</span> | Schaltet den KI-Chat für alle ein: <span class="ci-ui" data-key="AiEnableChatHint">Angemeldete Benutzer können dann Fragen zu den Projekten stellen, die sie lesen dürfen.</span> Standardmässig ausgeschaltet. Beim Ausschalten werden alle Modelle entladen (jedes nach Abschluss seiner laufenden Antworten). |
+| <span class="ci-ui" data-key="AiEnableChat">KI-Chat einschalten</span> | Schaltet den KI-Chat für alle ein: <span class="ci-ui" data-key="AiEnableChatHint">Angemeldete Benutzer können dann Fragen zu den Projekten stellen, die sie lesen dürfen.</span> Standardmässig eingeschaltet (eine gespeicherte Einstellung bleibt). Beim Ausschalten werden alle Modelle entladen (jedes nach Abschluss seiner laufenden Antworten). |
 
 Der Schalter ist deaktiviert, und ein Hinweis lautet <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">Der KI-Chat ist durch die Serverkonfiguration ausgeschaltet
 (ContextIndex:Chat:Allowed=false).</span>, wenn die Serverkonfiguration den Chat verbietet. Das lässt sich nur über die Konfiguration ändern.
@@ -297,14 +296,15 @@ Die Liste <span class="ci-ui" data-key="AiGpuDeviceLabel">Gerät</span> auf der 
 Dieses zweite, kleine Modell wurde an die integrierte GPU angeheftet, um die dedizierte GPU dem Standardmodell zu überlassen:
 
 1. Die Kennzeichnung <span class="ci-ui">Angeheftet: Radeon 890M</span>: Das Modell hat ein eigenes Gerät.
-2. Die angeheftete GPU konnte bei diesem Laden nicht verwendet werden, und die Karte nennt den Grund: <span class="ci-ui">Angeheftet an Radeon 890M, läuft auf RTX
-   5080</span>, hier, weil das Laden auf die integrierte GPU fehlgeschlagen ist (<span class="ci-msg">Das Laden des Modells auf die GPU ist fehlgeschlagen (oft
-   zu wenig Grafikspeicher)</span>; der Treiber dieses Rechners hat das Gerät abgelehnt). Wenn der Planer bereits zu wenig Speicher erkennt, lautet der
-   Grund <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrierte GPU: zu wenig freier Arbeitsspeicher (sie nutzt den Arbeitsspeicher des Systems; die Grenze ist der freie Arbeitsspeicher,
-   nicht der für die GPU sichtbare Speicher).</span> Eine integrierte GPU darf den freien Arbeitsspeicher abzüglich einer Reserve für das
-   Betriebssystem nutzen (20 % des Speichers, mindestens 2 GB). <span class="ci-ui" data-key="AiDevChange">Gerät ändern</span> öffnet die Einstellungen des Modells; <span class="ci-ui" data-key="AiRtTechnicalDetails">Technische
-   Details</span> zeigt die englische Detailangabe des Planers. Das Modell behält die Zuordnung bei und verwendet die GPU bei einem späteren Laden wieder, wenn genügend
-   freier Speicher vorhanden ist.
+2. Die angeheftete GPU konnte bei diesem Laden nicht verwendet werden, und die Karte nennt den Grund: <span class="ci-ui">Angeheftet an
+   Radeon 890M, läuft auf RTX 5080</span>, hier, weil der Planer zu wenig freien Speicher erkannt hat:
+   <span class="ci-msg" data-key="AiGpuReason_no_system_memory">Integrierte GPU: zu wenig freier Arbeitsspeicher (sie nutzt den
+   Arbeitsspeicher des Systems; die Grenze ist der freie Arbeitsspeicher, nicht der für die GPU sichtbare Speicher).</span> Schlägt
+   stattdessen das Laden auf die angeheftete GPU fehl, nennt die Karte diesen Grund. Eine integrierte GPU darf den freien Arbeitsspeicher
+   abzüglich einer Reserve für das Betriebssystem nutzen (20 % des Speichers, mindestens 2 GB).
+   <span class="ci-ui" data-key="AiDevChange">Gerät ändern</span> öffnet die Einstellungen des Modells;
+   <span class="ci-ui" data-key="AiRtTechnicalDetails">Technische Details</span> zeigt die englische Detailangabe des Planers. Das Modell
+   behält die Zuordnung bei und verwendet die GPU bei einem späteren Laden wieder, wenn genügend freier Speicher vorhanden ist.
 3. Seine Geräteliste, die die angeheftete GPU zeigt.
 4. Ein Modell mit einem parallelen Chat: <span class="ci-ui" data-key="AiRtOneSlotHint">Nur 1 Chat gleichzeitig: weitere Anfragen von dir oder anderen Benutzern warten in der
    Warteschlange.</span> <span class="ci-ui" data-key="AiRtIncreaseParallel">Parallele Chats erhöhen</span> öffnet die Einstellung; danach folgt der Speicherbedarf eines weiteren Chats.
@@ -595,7 +595,7 @@ Katalogkarten, in der Tabelle der anderen installierten Modelle und in den Huggi
 <Screenshot
   name="ai-models/catalog-vision"
   pending
-  alt="Der Katalog gefiltert auf Modelle, die Bilder lesen: der Filter, der Zähler und Gemma 3 mit seiner Kennzeichnung Liest Bilder"
+  alt="Der Katalog gefiltert auf Modelle, die Bilder lesen: der Filter, der Zähler und ein Modell mit seiner Kennzeichnung Liest Bilder"
   marks={[
     {n: 1, region: 'filter'},
     {n: 2, region: 'count'},
@@ -618,7 +618,7 @@ unbekannt, und es wird keine Kennzeichnung angezeigt.
 | Ollama | Die Fähigkeiten des Modells aus `/api/show` | <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Nimmt laut Ollama Bilder an (die Fähigkeiten des Modells).</span> |
 | OpenAI-kompatibler Endpunkt | Die Modellangaben von `/v1/models`, sofern der Server sie liefert (Eingabemodalitäten, `supports_vision`) | <span class="ci-ui" data-key="ModelReadsImagesHint_endpoint">Nimmt laut den Modellangaben des Endpunkts Bilder an.</span> |
 
-Der Katalog lädt nur die Modelldatei herunter. Gemma 3 liest Bilder, sobald seine Projektordatei im Ordner des Modells liegt: Lade
+Die Qwen3-VL-Modelle im Katalog (2B für kleinere PCs, 8B für grössere) werden zusammen mit ihrem Projektor heruntergeladen und lesen sofort Bilder. Bei Gemma 3 lädt der Katalog nur die Modelldatei herunter. Gemma 3 liest Bilder, sobald seine Projektordatei im Ordner des Modells liegt: Lade
 `mmproj-model-f16.gguf` aus dem Repository des Modells auf Hugging Face (`ggml-org/gemma-3-4b-it-GGUF`) herunter und kopiere sie neben die
 Modelldatei. Bis dahin zeigt die Karte <span class="ci-ui" data-key="ModelVisionNeedsProjector">Projektor fehlt</span>: <span class="ci-ui" data-key="ModelVisionNeedsProjectorHint">Dieses Modell liest Bilder nur mit seiner multimodalen Projektordatei (mmproj), die nicht installiert ist: Lege sie neben die Modelldatei im Ordner des Modells.</span>
 

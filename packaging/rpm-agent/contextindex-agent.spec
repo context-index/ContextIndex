@@ -9,8 +9,8 @@
 #   ci_stage    the extracted archive (contextindex-agent, README.md, LICENSE.md, THIRD-PARTY-NOTICES.md, VERSION)
 #   ci_root     the repository (packaging/agent-linux: the user unit and the machine configuration)
 # Layout: /usr/bin/contextindex-agent, the systemd user unit /usr/lib/systemd/user/contextindex-agent.service (enabled for every user on
-# the first installation) and the machine configuration /etc/contextindex-agent/agent.json (%config(noreplace): upgrades keep the
-# administrator's changes). The users' data (enrollment, device token, state and logs in their home folders) is never touched.
+# the first installation), the tray icon's autostart entry /etc/xdg/autostart/contextindex-agent-tray.desktop and the machine
+# configuration /etc/contextindex-agent/agent.json (both %config(noreplace): upgrades keep the administrator's changes). The users' data (enrollment, device token, state and logs in their home folders) is never touched.
 
 # A self-contained .NET single-file executable: no stripping, no debuginfo, no build-id links, no automatic dependencies (the bundled
 # runtime would turn into wrong Provides); the real runtime dependencies are listed below.
@@ -57,6 +57,7 @@ computer once with "contextindex-agent enroll".
 install -D -m 0755 %{ci_stage}/contextindex-agent %{buildroot}%{_bindir}/contextindex-agent
 install -D -m 0644 %{ci_root}/packaging/agent-linux/contextindex-agent.service %{buildroot}%{_prefix}/lib/systemd/user/contextindex-agent.service
 install -D -m 0644 %{ci_root}/packaging/agent-linux/agent.json %{buildroot}%{_sysconfdir}/contextindex-agent/agent.json
+install -D -m 0644 %{ci_root}/packaging/agent-linux/contextindex-agent-tray.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/contextindex-agent-tray.desktop
 install -D -m 0644 %{ci_stage}/LICENSE.md %{buildroot}%{_datadir}/licenses/%{name}/LICENSE.md
 install -D -m 0644 %{ci_stage}/THIRD-PARTY-NOTICES.md %{buildroot}%{_datadir}/licenses/%{name}/THIRD-PARTY-NOTICES.md
 install -D -m 0644 %{ci_stage}/README.md %{buildroot}%{_docdir}/%{name}/README.md
@@ -104,6 +105,7 @@ fi
 %{_prefix}/lib/systemd/user/contextindex-agent.service
 %dir %{_sysconfdir}/contextindex-agent
 %config(noreplace) %{_sysconfdir}/contextindex-agent/agent.json
+%config(noreplace) %{_sysconfdir}/xdg/autostart/contextindex-agent-tray.desktop
 %license %{_datadir}/licenses/%{name}/LICENSE.md
 %license %{_datadir}/licenses/%{name}/THIRD-PARTY-NOTICES.md
 %doc %{_docdir}/%{name}/README.md

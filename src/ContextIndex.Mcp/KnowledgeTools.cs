@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Security;
+using ContextIndex.Modules.Chat.Tools;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Documents;
@@ -37,6 +38,9 @@ public sealed class LocalMcpAccessContext : IMcpAccessContext
     public Task<AccessScope> GetScopeAsync(CancellationToken cancellationToken) => Task.FromResult(AccessScope.LocalReader("mcp"));
 }
 
+/// <summary>The sections of the product documentation that match a query (<c>search_documentation</c>).</summary>
+public sealed record DocumentationSearchResponse(string Query, IReadOnlyList<DocumentationSection> Results, string? Note);
+
 /// <summary>
 /// Read-only MCP tools. No tool modifies source files, documentation, Git history or configuration.
 /// All results are scoped to the projects the caller may read and carry source citations (path + lines).
@@ -63,6 +67,20 @@ public sealed partial class KnowledgeTools(IServiceProvider services)
     [McpServerTool(Name = "get_build_state", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Read this ContextIndex host's build state (official, development or modified).")]
     public string GetBuildState() => services.GetRequiredService<Infrastructure.Plugins.HostBuildState>().State;
+
+    [McpServerTool(Name = "search_documentation", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
+    [Description("Search ContextIndex's own documentation (the version of this server): how ContextIndex and its dashboard work, their pages, settings and features, installation, MCP, API and CLI. Use it first for every question about ContextIndex itself and give the page url with the answer; when no result covers the question, say that the documentation does not cover it instead of guessing. It never searches the user's projects (use search_knowledge for those).")]
+    public Task<DocumentationSearchResponse> SearchDocumentation(
+        [Description("Words to look for, e.g. add a project.")] string query,
+        [Description("Language of the pages: en (default), de, fr, es, it, pt, tr, el or ar.")] string language = "en",
+        [Description("Maximum sections (default 5, max 10).")] int limit = 5,
+        CancellationToken cancellationToken = default) =>
+        RunAsync("search_documentation", (_, sp) =>
+        {
+            var results = sp.GetRequiredService<IDocumentationSearch>().Search(query, language, Math.Clamp(limit, 1, 10));
+            return Task.FromResult(new DocumentationSearchResponse(query, results,
+                results.Count == 0 ? "The documentation does not cover this. Say so; do not guess a feature." : null));
+        }, cancellationToken);
 
     [McpServerTool(Name = "search_knowledge", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false)]
     [Description("Search indexed documentation and source code (hybrid keyword + semantic by default) in one, several or all accessible projects, even when they use different databases. Every result names its originating project (projectId, projectName), source, path, exact line numbers and a citation; failedProjects lists projects whose database could not be searched (partial result); reranking (present when a search reranker is configured) tells whether it re-ordered the leading results (status applied, fallback or skipped; reranked results carry reranked and rerankScore). Use get_document for full text. Queries may be in any language supported by the embedding model (e.g. English, German, French, Italian).")]

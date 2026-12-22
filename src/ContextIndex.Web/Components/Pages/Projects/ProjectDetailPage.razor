@@ -187,7 +187,7 @@ else
                             <FolderEditor @key="folder.Id" Folder="folder" ReadOnly="@(!canManage)" LocationReadOnly="@(!isAdministrator)" Errors="@FolderErrors(folder)" OnRemove="() => RemoveFolderAsync(folder)"
                                           InheritedMaxFileSizeKb="@(edit.MaxFileSizeKb ?? fileLimits?.ServerLimitKb)"
                                           ShowGit="@(canManage && GitInspector.IsGitAvailable)" Git="@(git.TryGetValue(folder.Id, out var info) ? info : null)" GitLoading="@gitLoading.Contains(folder.Id)"
-                                          ValidateLocation="@(isAdministrator && canManage ? CheckLocationAsync : null)" Changed="FolderChanged" Siblings="edit.Folders" />
+                                          ValidateLocation="@(isAdministrator && canManage ? CheckLocationAsync : null)" Browse="@(isAdministrator && canManage ? BrowseFoldersAsync : null)" HostPaths="HostPaths" Changed="FolderChanged" Siblings="edit.Folders" />
                         }
                     </ChildContent>
                 </Section>
@@ -559,6 +559,15 @@ else
     private static void FolderChanged()
     {
     }
+
+    /// <summary>The Browse button: one level of the folders an administrator may choose (permissions re-read on every call).</summary>
+    private async Task<FolderListing> BrowseFoldersAsync(string? path, CancellationToken cancellationToken)
+    {
+        Session.Invalidate();
+        return await FolderBrowsing.ListAsync(ScopeFactory, await GetScopeAsync(), path, cancellationToken);
+    }
+
+    private SourcePathPolicy? HostPaths => PathPolicy.Options.HostFolders.Count > 0 ? PathPolicy : null;
 
     /// <summary>Live source-policy validation of a folder location (administrators; same check as saving and indexing).</summary>
     private async Task<SourcePathViolation?> CheckLocationAsync(SourceFolder folder, CancellationToken cancellationToken)

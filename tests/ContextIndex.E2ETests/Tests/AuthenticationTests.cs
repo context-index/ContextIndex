@@ -130,6 +130,7 @@ public sealed class AccountUiTests(SeededServerFixture fixture, PlaywrightFixtur
         await GotoAsync("/");
         var navigation = Page.Locator("[data-testid=side-nav]");
         await Expect(navigation.GetByText("Administration", new() { Exact = true })).ToBeVisibleAsync();
+        await OpenNavSectionsAsync();
         foreach (var name in new[] { "Settings", "Database", "Models & Embeddings", "Users & Access", "Plugins", "Security & Audit", "Diagnostics" })
             await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = name, Exact = true })).ToBeVisibleAsync();
         await navigation.GetByRole(AriaRole.Link, new() { Name = "Security & Audit" }).ClickAsync();

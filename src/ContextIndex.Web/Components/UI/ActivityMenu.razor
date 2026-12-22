@@ -1,0 +1,31 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@* A top bar icon with a count badge and a drop-down (the shared Menu): what is running in the background. The caller fills the list with
+   MenuItems and gives the root its data-ui-id. An icon with nothing to list makes room below 1440 px (ActivityMenu.razor.css). *@
+<div class="ci-activity @(Idle ? "ci-activity-idle" : null)" @attributes="AdditionalAttributes">
+    <Menu AriaLabel="@Label" Title="@Label" TriggerClass="ci-activity-trigger" TestId="@TestId" OnOpen="OnOpen">
+        <Trigger><Icon Path="@Icon" Size="16" StrokeWidth="2" /></Trigger>
+        <Header>@Header</Header>
+        <ChildContent>@ChildContent</ChildContent>
+    </Menu>
+    @if (Count > 0)
+    {
+        <span class="ci-activity-count" aria-hidden="true" data-testid="@(TestId + "-count")">@(Count > 99 ? "99+" : Count.ToString(System.Globalization.CultureInfo.CurrentCulture))</span>
+    }
+</div>
+
+@code {
+    /// <summary>Accessible name and tooltip of the button (with the number of running items).</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+    [Parameter, EditorRequired] public string TestId { get; set; } = "";
+    [Parameter] public int Count { get; set; }
+    /// <summary>Nothing to list: hidden where the top bar is short of room.</summary>
+    [Parameter] public bool Idle { get; set; }
+    [Parameter] public EventCallback OnOpen { get; set; }
+    [Parameter] public RenderFragment? Header { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

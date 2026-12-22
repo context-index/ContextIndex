@@ -15,7 +15,7 @@
     <LineChart Resolution="@View.ResolutionLabel" Title="@L["MonMemoryChart"]" Height="160" Stacked="true" ShowLegend="true" ShowTable="View.Tables" From="View.From" To="View.To" MaxGap="View.MaxGap"
                MaxValue="@(memory.HostTotalBytes is { } t ? t / Gb : null)" ValueFormat="v => MonitoringUi.Gigabytes((long)(v * Gb))" EmptyText="@L["LiveUsageEmpty"]"
                TestId="memory-chart"
-               Series="@([View.Series(L["MonInUse"], s => s.Memory.HostUsedBytes, ResourceMetrics.HostMemoryUsedBytes, ToGb), View.Series(L["MonCacheAvailable"], s => s.Memory.HostReclaimableBytes ?? s.Memory.HostCachedBytes, ResourceMetrics.HostMemoryCachedBytes, ToGb)])" />
+               Series="@([View.Series(L["MonInUse"], s => s.Memory.HostUsedBytes, ResourceMetrics.HostMemoryUsedBytes, ToGb), View.Series(L["MonCacheAvailable"], s => s.Memory.HostReclaimableBytes.HasValue ? s.Memory.HostReclaimableBytes : s.Memory.HostCachedBytes, ResourceMetrics.HostMemoryCachedBytes, ToGb)])" />
     <dl class="ci-facts ci-mon-facts" data-testid="memory-facts">
         <div><dt>@L["HostTotal"]</dt><dd class="ci-num">@MonitoringUi.Bytes(memory.HostTotalBytes)</dd></div>
         <div><dt>@L["MonInUse"]</dt><dd class="ci-num">@MonitoringUi.Bytes(memory.HostUsedBytes) (@MonitoringUi.Percent(memory.HostUsedPercent))</dd></div>

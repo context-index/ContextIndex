@@ -102,6 +102,7 @@ base de datos con datos reales.
 | `CONTEXTINDEX_TEST_GPU_PLACEMENT=1` | Ejecuta las pruebas de ubicación de modelos; `CONTEXTINDEX_TEST_SECOND_MODEL` indica el segundo modelo (predeterminado: `qwen3-4b-q4km`). |
 | `CONTEXTINDEX_TEST_PINNED_MODELS_DIR` | Una carpeta con los archivos de Qwen3 4B y Gemma 3 4B del catálogo: asignación fija de dispositivos por modelo. |
 | `CONTEXTINDEX_TEST_PARALLEL_MODELS_DIR` | Una carpeta con los archivos de Qwen3 1.7B y Gemma 3 4B del catálogo: dos modelos y chats en paralelo. |
+| `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | Una carpeta con los archivos de Qwen3-VL 2B del catálogo (modelo y proyector); junto con `CONTEXTINDEX_TEST_VISION_IMAGE` (un PNG que muestra el número 4417): un modelo real lee una imagen adjunta. `CONTEXTINDEX_TEST_VISION_CPU=1` la ejecuta sin la GPU. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | Las pruebas de progreso de carga de modelos (`CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS` para los resultados). |
 
 Estas pruebas no descargan nada: coloque usted mismo los archivos de los modelos en esas carpetas (por ejemplo, con la CLI, [`contextindex models`](../cli/models.md), o

@@ -53,11 +53,22 @@ imzasını eklenti paketi yayıncı anahtarlarıyla değil, bulutun **lisans ana
 Doğrulanamayan bir katalog gösterilmez; son doğrulanan katalog kalır. Her eklenti, ücretsiz bir lisans sunulup sunulmadığını ve burada
 kurulu lisansı gösterir.
 
+Bunu seçmeniz gerekmez: eklenti mağazası açıldığında, bu sürüm için henüz bir katalog indirilmediyse veya son indirme bir saatten eskiyse
+katalog indirilir; arka plan denetimi de onu günde bir kez (ve başka bir sürüme güncellemenin hemen ardından) indirir. Çevrimdışıyken arka
+plan denetimi sessizce atlanır ve son doğrulanan katalog kalır.
+
+<span class="ci-ui" data-key="CloudCatalogAutoCheck">Eklenti kataloğunu otomatik denetle</span> anahtarı (lisans e-postasının yanında, onunla birlikte kaydedilir; varsayılan olarak açık) her iki
+otomatik denetimi de kapatır: bu durumda ContextIndex Cloud'a katalog için yalnızca Kataloğu denetle veya Yeniden dene ile başvurulur.
+Değişiklik denetim kaydına yazılır (`cloud.settings-changed`, eski → yeni). HTTP API: `PUT /api/v1/admin/cloud/settings` içindeki
+`catalogAutoCheck`; CLI: `contextindex cloud settings --catalog-auto-check off`.
+
 **İndir**, eklentinin tam olarak bu ContextIndex sürümüne ait paketini kurar: sunucu bağlı hesapla bir indirme oturumu açar
 (`POST <CloudUrl>/api/v1/downloads/sessions`, tam sürüm `ContextIndex-Version` başlığında), parçaları doğrudan depolama bağlantılarından (yalnızca
 HTTPS) indirir, her parçanın boyutunu ve SHA-256 değerini oturuma **ve** imzalı kataloğa göre denetler ve paketi bir yükleme gibi kurar:
 yayıncı imzası doğrulanır ve eklenti yalnızca siz onayladıktan sonra çalışır (`cloud.package.installed`). Hasarlı bir indirme veya eksik bir
 lisans (`not-entitled`) nedeniyle birlikte reddedilir; hiçbir şey kurulmaz.
+
+İndirmeler, ücretsiz eklentiler dahil, bir hesaba bağlantı gerektirir (indirme oturumu hesaba aittir). Sunucu bağlı olmadığı sürece bulut mağazası <span class="ci-ui" data-key="CloudStoreDownload">İndir</span> düğmesini göstermez; listenin üstünde <span class="ci-ui" data-key="CloudStoreNeedsLink">Mağazadan eklenti indirmek için bir ContextIndex Cloud hesabı gerekir: önce bu sunucuyu bir hesaba bağlayın.</span> uyarısı ve <span class="ci-ui" data-key="CloudLink">Bir hesaba bağla</span> düğmesi görünür: Bu düğme yukarıda açıklanan bağlamayı başlatır ve onaylanacak koda kaydırır. Bağlama onay beklerken <span class="ci-ui" data-key="CloudStoreNeedsLinkPending">Bir hesaba bağlama işlemi sürüyor: eklenti indirmek için ContextIndex Cloud altında gösterilen kodu onaylayın.</span> uyarısı görünür. Uyarı yalnızca bir eklenti indirilebilecek durumdaysa (uyumlu, bu sürüm için bir paketi var, hâlâ satışta) görünür; eklenti mağazasının [ayrıntı görünümü](./plugin-store#store-detail) aynı uyarıyı gösterir. [Eklenti kataloğundan](./plugins#catalog-source) <span class="ci-ui" data-key="PluginCatalogInstall">Kur</span> işlemi bağlantı gerektirmez.
 
 ### Uyumlu olmayan eklentiler {#not-compatible}
 

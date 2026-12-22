@@ -47,10 +47,21 @@ public sealed record SetupAdministratorDraft
     public IReadOnlyList<SetupIssue> Issues { get; init; } = [];
 }
 
+/// <summary>The choice of the models step, applied when the administrator is created.</summary>
+public sealed record SetupModelsDraft
+{
+    public string? Embedding { get; init; }
+    public string? Chat { get; init; }
+    public bool LicensesAccepted { get; init; }
+    public IReadOnlyList<SetupIssue> Issues { get; init; } = [];
+}
+
 /// <summary>The values a browser entered on the setup page so far: kept on the server, so no post, error or reload loses them.</summary>
 public sealed record SetupDraft
 {
     public SetupDatabaseDraft Database { get; init; } = new();
+    /// <summary>Null until the models step was posted.</summary>
+    public SetupModelsDraft? Models { get; init; }
     public SetupAdministratorDraft Administrator { get; init; } = new();
     /// <summary>The usage statistics choice of its step (both pre-selected, as the step shows them).</summary>
     public bool UsageStatistics { get; init; } = true;

@@ -179,7 +179,7 @@ public static class NpuPreparationWorker
             for (var r = 0; r < request.Runs; r++) NpuSessions.Embed(session, inputs, output, pooling, full, shape.Sequence, tokenizer.PadId);
             var latency = Stopwatch.GetElapsedTime(timer).TotalMilliseconds / Math.Max(1, request.Runs);
             log($"{shape}: compiled in {compile:0.0} s, {latency:0.0} ms per call, NPU share {share:P0}, min cosine {minimum:0.0000}.");
-            shapes.Add(new NpuShapeResult(shape.Batch, shape.Sequence, Math.Round(compile, 1), Math.Round(latency, 2), Math.Round(shape.Batch * 1000 / latency, 1),
+            shapes.Add(new NpuShapeResult(shape.Batch, shape.Sequence, Math.Round(compile, 1), Math.Round(latency, 2), Math.Round(shape.Batch * 1000.0 / latency, 1),
                 share is { } v ? Math.Round(v, 4) : null, Math.Round(minimum, 6)));
         }
         return new NpuPrepareResult { Shapes = shapes, BatchDimension = dimensions.Batch, SequenceDimension = dimensions.Sequence };

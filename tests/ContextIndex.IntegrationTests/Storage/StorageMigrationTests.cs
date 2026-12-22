@@ -2,12 +2,17 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Storage;
+using ContextIndex.IntegrationTests.Indexing;
+using ContextIndex.Modules.Indexing;
+using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Knowledge;
 using ContextIndex.Modules.Knowledge.Graph;
 using ContextIndex.Modules.Knowledge.Search;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using static ContextIndex.IntegrationTests.Storage.StorageTestSupport;
 
@@ -108,6 +113,23 @@ public sealed class StorageMigrationTests
         Assert.Equal(ProjectDatabaseStates.Retired, databases.Single(d => d.Id == original.Id).State);
         Assert.Equal(ProjectDatabaseStates.Active, databases.Single(d => d.Id != original.Id).State);
         Assert.True(File.Exists(SqliteFile(env, original)));
+        Assert.NotEmpty((await SearchAsync(env, "alphazeta2", "alpha")).Results);
+    }
+
+    /// <summary>The indexing run of a database change that fails with an exception ends too (it stayed "Running" until the next start).</summary>
+    [Fact]
+    public async Task A_reindexing_that_throws_rolls_back_and_ends_its_run()
+    {
+        var tracker = new ThrowingProgressTracker { Armed = false };
+        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddSingleton<IIndexProgressTracker>(tracker));
+        await CreateAndIndexAsync(env, "alpha", null);
+        tracker.Armed = true;
+        var job = await ChangeAsync(env, "alpha", "sqlite", StorageJobMethods.Reindex);
+        Assert.Equal(StorageJobStatuses.RolledBack, job.Status);
+        var run = await env.WithScopeAsync(sp => sp.GetRequiredService<IIndexingDb>().IndexRuns.AsNoTracking()
+            .SingleAsync(r => r.Trigger == IndexTrigger.StorageMigration, Ct));
+        Assert.Equal((IndexRunStatus.Failed, "simulated: the progress tracker failed"), (run.Status, run.Error));
+        Assert.NotNull(run.FinishedAt);
         Assert.NotEmpty((await SearchAsync(env, "alphazeta2", "alpha")).Results);
     }
 
