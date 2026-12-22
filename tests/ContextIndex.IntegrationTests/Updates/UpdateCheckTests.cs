@@ -176,31 +176,131 @@ public sealed class UpdateCheckTests
         Assert.Contains(UpdateWarnings.MajorUpgrade, major.Warnings);
     }
 
-    /// <summary>The first release is the prerelease 0.9.0-beta.1 (docs/VERSIONING.md, "Version plan").</summary>
+    /// <summary>
+    /// The first release is the prerelease 0.9.0-beta.1 (docs/VERSIONING.md, "Version plan"). A beta installation is offered the later betas
+    /// on both channels (the stored channel of new and upgraded installations is "stable"), and the final release once it is published:
+    /// from then on the stable channel offers final releases only.
+    /// </summary>
     [Fact]
-    public void The_first_beta_is_offered_later_betas_on_the_prerelease_channel_and_the_stable_release_on_both()
+    public void A_beta_installation_is_offered_later_betas_on_both_channels_and_the_final_release_once_it_exists()
     {
         var installed = ProductInfo.Parse("0.9.0-beta.1+abcdef1", "prerelease", null, null, null);
-        var betas = new UpdateCheckState
+        var betas = Releases(("v0.9.0-beta.2", true, ""), ("v0.9.0-beta.1", true, ""));
+        foreach (var channel in new[] { UpdateChannels.Stable, UpdateChannels.Prerelease })
         {
-            Success = true,
-            Releases = GitHubReleaseClient.Parse(Encoding.UTF8.GetBytes(ReleasesJson(("v0.9.0-beta.2", true, false, ""), ("v0.9.0-beta.1", true, false, ""))), ["github.com"]).Releases,
-        };
-        Assert.False(UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Stable }, betas, true, Repository, DeploymentKind.Direct).UpdateAvailable);
-        var prerelease = UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Prerelease }, betas, true, Repository, DeploymentKind.Direct);
-        Assert.True(prerelease.UpdateAvailable);
-        Assert.Equal("0.9.0-beta.2", prerelease.Latest!.Version);
-        Assert.DoesNotContain(UpdateWarnings.InstalledNotPublished, prerelease.Warnings);
+            var status = UpdateService.Evaluate(installed, new UpdateSettings { Channel = channel }, betas, true, Repository, DeploymentKind.Direct);
+            Assert.True(status.UpdateAvailable, channel);
+            Assert.Equal("0.9.0-beta.2", status.Latest!.Version);
+            Assert.Equal(["0.9.0-beta.2"], status.Newer.Select(r => r.Version));
+            Assert.DoesNotContain(UpdateWarnings.InstalledNotPublished, status.Warnings);
+        }
 
-        var stable = new UpdateCheckState
+        var final = Releases(("v0.9.1-beta.1", true, ""), ("v0.9.0", false, ""), ("v0.9.0-beta.1", true, ""));
+        var stable = UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Stable }, final, true, Repository, DeploymentKind.Direct);
+        Assert.True(stable.UpdateAvailable);
+        Assert.Equal("0.9.0", stable.Latest!.Version);
+        Assert.Equal(["0.9.0"], stable.Newer.Select(r => r.Version));
+        Assert.DoesNotContain(UpdateWarnings.MajorUpgrade, stable.Warnings);
+        var prerelease = UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Prerelease }, final, true, Repository, DeploymentKind.Direct);
+        Assert.Equal("0.9.1-beta.1", prerelease.Latest!.Version);
+        Assert.Equal(["0.9.1-beta.1", "0.9.0"], prerelease.Newer.Select(r => r.Version));
+    }
+
+    [Fact]
+    public void A_final_installation_gets_final_releases_on_the_stable_channel_and_prereleases_only_on_the_prerelease_channel()
+    {
+        var installed = ProductInfo.Parse("1.0.0+abcdef1", "stable", null, null, null);
+        var state = Releases(("v1.1.0-rc.1", true, ""), ("v1.0.1", false, ""), ("v1.0.0", false, ""));
+        var stable = UpdateService.Evaluate(installed, new UpdateSettings(), state, true, Repository, DeploymentKind.Direct);
+        Assert.Equal("1.0.1", stable.Latest!.Version);
+        Assert.Equal(["1.0.1"], stable.Newer.Select(r => r.Version));
+        var prerelease = UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Prerelease }, state, true, Repository, DeploymentKind.Direct);
+        Assert.Equal("1.1.0-rc.1", prerelease.Latest!.Version);
+        Assert.Equal(["1.1.0-rc.1", "1.0.1"], prerelease.Newer.Select(r => r.Version));
+
+        // Only a newer prerelease: a final installation on the stable channel stays up to date.
+        var onlyBeta = Releases(("v1.1.0-beta.1", true, ""), ("v1.0.0", false, ""));
+        var upToDate = UpdateService.Evaluate(installed, new UpdateSettings(), onlyBeta, true, Repository, DeploymentKind.Direct);
+        Assert.False(upToDate.UpdateAvailable);
+        Assert.Equal("1.0.0", upToDate.Latest!.Version);
+        Assert.Empty(upToDate.Newer);
+        Assert.False(UpdateService.OffersPrereleases(installed, new UpdateSettings(), onlyBeta.Releases));
+    }
+
+    [Fact]
+    public void An_installation_newer_than_every_release_is_up_to_date_on_both_channels()
+    {
+        var beta = ProductInfo.Parse("0.9.0-beta.8+abcdef1", "prerelease", null, null, null);
+        var final = ProductInfo.Parse("1.0.0+abcdef1", "stable", null, null, null);
+        var state = Releases(("v0.9.0", false, ""), ("v0.9.0-beta.7", true, ""), ("v0.9.0-beta.6", true, ""));
+        var betas = Releases(("v0.9.0-beta.7", true, ""), ("v0.9.0-beta.6", true, ""));
+        foreach (var channel in new[] { UpdateChannels.Stable, UpdateChannels.Prerelease })
         {
-            Success = true,
-            Releases = GitHubReleaseClient.Parse(Encoding.UTF8.GetBytes(ReleasesJson(("v0.9.0", false, false, ""), ("v0.9.0-beta.1", true, false, ""))), ["github.com"]).Releases,
-        };
-        var final = UpdateService.Evaluate(installed, new UpdateSettings { Channel = UpdateChannels.Stable }, stable, true, Repository, DeploymentKind.Direct);
-        Assert.True(final.UpdateAvailable);
-        Assert.Equal("0.9.0", final.Latest!.Version);
-        Assert.DoesNotContain(UpdateWarnings.MajorUpgrade, final.Warnings);
+            var settings = new UpdateSettings { Channel = channel };
+            var newestBeta = UpdateService.Evaluate(beta, settings, betas, true, Repository, DeploymentKind.Direct);
+            Assert.False(newestBeta.UpdateAvailable, channel);
+            Assert.Empty(newestBeta.Newer);
+            Assert.Equal("0.9.0-beta.7", newestBeta.Latest!.Version);
+            Assert.Contains(UpdateWarnings.InstalledNotPublished, newestBeta.Warnings);
+            var newestFinal = UpdateService.Evaluate(final, settings, state, true, Repository, DeploymentKind.Direct);
+            Assert.False(newestFinal.UpdateAvailable, channel);
+            Assert.Empty(newestFinal.Newer);
+        }
+    }
+
+    /// <summary>
+    /// The notification path of the owner report: an upgraded installation (settings written by the migration UpdateCheckDefaultOn:
+    /// periodic check off, channel "stable", notifications on) running 0.9.0-beta.6 checks and is told about 0.9.0-beta.7, as a warning
+    /// when its notes have a Security section, in-app and on the notification channels.
+    /// </summary>
+    [Fact]
+    public async Task A_beta_installation_with_the_stored_stable_channel_is_notified_of_a_newer_beta_with_security_fixes_as_a_warning()
+    {
+        var publisher = new Chat.CapturingPublisher();
+        var (env, github, service) = await CreateAsync(installed: "0.9.0-beta.6", channel: "prerelease",
+            configure: s => s.AddSingleton<ContextIndex.Core.Notifications.INotificationPublisher>(publisher));
+        await using var _ = env;
+        await service.SaveSettingsAsync(new UpdateSettings { Enabled = false, Channel = UpdateChannels.Stable, Notify = true }, "upgrade", null, CancellationToken.None);
+        github.Respond = _ => FakeGitHub.Json(ReleasesJson(
+            ("v0.9.0-beta.7", true, false, "### Security\n\n- Fixed a path traversal."), ("v0.9.0-beta.6", true, false, "### Added\n\n- things")));
+
+        var status = await service.CheckNowAsync("admin", null, CancellationToken.None);
+
+        Assert.Equal(UpdateChannels.Stable, status.Settings.Channel);
+        Assert.True(status.UpdateAvailable);
+        Assert.True(status.SecurityUpdate);
+        Assert.Equal("0.9.0-beta.7", status.Latest!.Version);
+        var item = env.Services.GetRequiredService<NotificationCenter>().Transient.Single();
+        Assert.Equal(UpdateService.SecurityNotificationKind, item.Kind);
+        Assert.Equal("warning", item.Severity);
+        var sent = Assert.Single(await publisher.WaitForAsync(ContextIndex.Core.Notifications.NotificationEventTypes.UpdateAvailable));
+        Assert.Equal(ContextIndex.Core.Notifications.NotificationSeverity.Warning, sent.Severity);
+        Assert.Equal("Security update: ContextIndex 0.9.0-beta.7 is available", sent.Title);
+    }
+
+    private static UpdateCheckState Releases(params (string Tag, bool Prerelease, string Body)[] releases) => new()
+    {
+        Success = true,
+        Releases = GitHubReleaseClient.Parse(Encoding.UTF8.GetBytes(ReleasesJson(releases.Select(r => (r.Tag, r.Prerelease, false, r.Body)).ToArray())), ["github.com"]).Releases,
+    };
+
+    /// <summary>
+    /// Owner report 2026-12-21: an installed 0.9.0-beta.6 with the default (stable) channel said "up to date" although 0.9.0-beta.7 was
+    /// published. Every release so far is a prerelease, so the stable channel had no candidate at all.
+    /// </summary>
+    [Fact]
+    public void A_prerelease_installation_on_the_stable_channel_is_offered_a_newer_prerelease()
+    {
+        var installed = ProductInfo.Parse("0.9.0-beta.6+abcdef1", "prerelease", null, null, null);
+        var state = Releases(("v0.9.0-beta.7", true, ""), ("v0.9.0-beta.6", true, ""), ("v0.9.0-beta.5", true, ""));
+
+        var status = UpdateService.Evaluate(installed, new UpdateSettings(), state, true, Repository, DeploymentKind.Direct);
+
+        Assert.Equal(UpdateChannels.Stable, status.Settings.Channel);
+        Assert.True(status.UpdateAvailable);
+        Assert.Equal("0.9.0-beta.7", status.Latest!.Version);
+        Assert.Equal(["0.9.0-beta.7"], status.Newer.Select(r => r.Version));
+        Assert.DoesNotContain(UpdateWarnings.InstalledNotPublished, status.Warnings);
     }
 
     /// <summary>The release workflow copies the CHANGELOG section into the GitHub release, so "### Security" marks a security release.</summary>
