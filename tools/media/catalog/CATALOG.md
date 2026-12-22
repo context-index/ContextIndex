@@ -2095,12 +2095,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Check errors `admin.updates.availability.errors` (element): 1 / 0 / 0 — **changed**
       - Update warnings `admin.updates.availability.warnings` (element): 3 / 0 / 0 — **changed**
     - Update check `admin.updates.check` (section): 3 / 0 / 0 — **changed**
-    - Check now `admin.updates.check-now` (action): 6 / 0 / 0 — **changed**
+    - Check now `admin.updates.check-now` (action): 6 / 0 / 0
     - Installed version `admin.updates.installed` (section): 4 / 0 / 0 — **changed**
       - Release notes of the installed version `admin.updates.installed.release-notes-link` (action): 3 / 0 / 0 — **changed**
     - Loading `admin.updates.loading` (element): 1 / 0 / 0 — **changed**
     - Navigation 'New' mark `admin.updates.nav-badge` (behavior): 0 / 0 / 0 — **changed**
-    - Periodic check `admin.updates.periodic-check` (behavior): 0 / 0 / 0 — **changed**
+    - Periodic check `admin.updates.periodic-check` (behavior): 0 / 0 / 0
     - Release notes `admin.updates.release-notes` (section): 6 / 0 / 0 — **changed**
     - Search `admin.updates.release-search` (setting): 11 / 0 / 0 — **changed**
     - Update check settings `admin.updates.settings` (section): 4 / 0 / 0 — **changed**
@@ -2534,13 +2534,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:Support:Sponsors `config.support.sponsors` (setting): 0 / 0 / 0
     - ContextIndex:Support:Stripe `config.support.stripe` (setting): 0 / 0 / 0
     - ContextIndex:Support `config.support.validation` (behavior): 0 / 0 / 0
-  - Configuration: updates `config.updates` (section): 0 / 0 / 0 — **changed**
-    - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0 — **changed**
-    - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0 — **changed**
-    - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0 — **changed**
-    - Updates: DownloadDirectory `config.updates.download-directory` (setting): 0 / 0 / 0 — **changed**
-    - Updates: MaxDownloadBytes `config.updates.max-download-bytes` (setting): 0 / 0 / 0 — **changed**
-    - Updates: Repository `config.updates.repository` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: updates `config.updates` (section): 0 / 0 / 0
+    - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0
+    - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0
+    - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0
+    - Updates: DownloadDirectory `config.updates.download-directory` (setting): 0 / 0 / 0
+    - Updates: MaxDownloadBytes `config.updates.max-download-bytes` (setting): 0 / 0 / 0
+    - Updates: Repository `config.updates.repository` (setting): 0 / 0 / 0
   - Configuration: usage-statistics `config.usage-statistics` (section): 0 / 0 / 0
     - ContextIndex:UsageStatistics:Endpoint `config.usage-statistics.endpoint` (setting): 0 / 0 / 0
     - ContextIndex:UsageStatistics:MaxBatchesPerSend `config.usage-statistics.max-batches` (setting): 0 / 0 / 0
@@ -3730,7 +3730,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - GitHub `release-notes.installed.github` (action): 7 / 0 / 0 — **changed**
   - Release notes `release-notes.mark-seen` (behavior): 2 / 0 / 0 — **changed**
   - New since your last visit `release-notes.new-since` (element): 1 / 0 / 0 — **changed**
-  - Newer release available: v{0}. Its release notes and the upgrade steps are on the Updates page. `release-notes.newer-available` (element): 0 / 0 / 0 — **changed**
+  - Newer release available: v{0}. Its release notes and the upgrade steps are on the Updates page. `release-notes.newer-available` (element): 0 / 0 / 0
   - No matching entries `release-notes.no-match` (element): 0 / 0 / 0
   - Release notes `release-notes.release` (section): 2 / 0 / 0 — **changed**
     - All changes ({0}) `release-notes.release.all-changes` (action): 2 / 0 / 0 — **changed**
@@ -3738,7 +3738,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Added `release-notes.release.sections` (element): 2 / 0 / 0 — **changed**
   - Matching entries: {0} (versions: {1}) `release-notes.result` (element): 0 / 0 / 0
   - Search the release notes `release-notes.search` (setting): 2 / 0 / 0 — **changed**
-  - No release information `release-notes.update-check-timeline` (element): 2 / 0 / 0 — **changed**
+  - No release information `release-notes.update-check-timeline` (element): 2 / 0 / 0
 - Reports `reports` (page, /reports): 11 / 0 / 0 — **changed**
   - Breakdowns `reports.breakdowns` (element): 3 / 0 / 0 — **changed**
   - Report filters `reports.filters` (section): 2 / 0 / 0 — **changed**
