@@ -96,7 +96,10 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
         sp.GetRequiredService<IEmbeddingService>().Invalidate();
     });
 
-    /// <summary>The wizard's sources step without folders (the initial empty rows removed).</summary>
+    /// <summary>
+    /// From the details step to the wizard's embedding model step: the sources step without folders (the initial empty rows removed),
+    /// the schedule and the database with their defaults.
+    /// </summary>
     private async Task SkipFoldersAsync(ILocator next)
     {
         await next.ClickAsync();
@@ -107,7 +110,11 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
             await remove.First.ClickAsync();
             await Expect(remove).ToHaveCountAsync(count - 1);
         }
-        await next.ClickAsync();
+        foreach (var step in new[] { "schedule", "database", "embedding" })
+        {
+            await next.ClickAsync();
+            await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", step);
+        }
     }
 
     private async Task OpenProjectsTabAsync(string query = "")
@@ -345,7 +352,11 @@ public sealed class ProjectEmbeddingTests(ProjectEmbeddingServerFixture fixture,
             await remove.First.ClickAsync();
             await Expect(remove).ToHaveCountAsync(count - 1);
         }
-        await next.ClickAsync();
+        foreach (var step in new[] { "schedule", "database", "embedding" })
+        {
+            await next.ClickAsync();
+            await Expect(Page.Locator("#wizard-step")).ToHaveAttributeAsync("data-step", step);
+        }
         cards = Page.GetByTestId("project-embedding").GetByTestId("embedding-default-group").GetByTestId("embedding-choice");
         // The click returns before the next step is rendered: measure the two cards once they are there.
         await Expect(cards).ToHaveCountAsync(2);
