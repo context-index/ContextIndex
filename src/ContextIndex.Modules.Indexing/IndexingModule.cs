@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Text;
 using ContextIndex.Core.Events;
 using ContextIndex.Modules.Indexing.Analysis;
 using ContextIndex.Modules.Indexing.Coordination;
@@ -21,6 +22,9 @@ public static class IndexingModule
     /// </summary>
     public static IServiceCollection AddIndexingModule(this IServiceCollection services, Action<IndexingOptions>? configure = null, bool enableBackgroundService = true)
     {
+        // Legacy code pages (windows-1256, shift_jis ...) for the whole process: web pages and plugins look encodings up by name. The engine's
+        // text decoder does not register them for its host.
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         var options = new IndexingOptions();
         configure?.Invoke(options);
         options.EnableBackgroundScheduling &= enableBackgroundService;

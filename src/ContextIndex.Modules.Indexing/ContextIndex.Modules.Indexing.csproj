@@ -12,6 +12,9 @@
     <ProjectReference Include="..\ContextIndex.Modules.Projects\ContextIndex.Modules.Projects.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Text decoding of ContextIndex Engine (docs/design/ENGINE-ADOPTION.md, slice 4). The licence and the notice of the engine are delivered by
+         ContextIndex.Analyzers, which every program with this module references. -->
+    <PackageReference Include="ContextIndex.Engine" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
   </ItemGroup>
   <ItemGroup>
