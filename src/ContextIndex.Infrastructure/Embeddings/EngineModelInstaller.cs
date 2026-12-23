@@ -13,11 +13,14 @@ namespace ContextIndex.Infrastructure.Embeddings;
 /// download continues where it stopped, intact files of a damaged model are kept, and the previous version stays until the new one is complete.
 /// <para>It shares the models directory with everything installed before. A model lies in the same folder in both layouts
 /// (<see cref="ModelCatalog.SafeDirectoryName"/> of a catalog id is the id); the engine adds <c>model.json</c> to it and keeps its working
-/// folders (<c>.staging</c>, <c>.downloads</c>, <c>.replaced</c>, <c>.locks</c>) next to it. A model without <c>model.json</c> (installed by an
+/// folders (<c>.engine-staging</c>, <c>.engine-downloads</c>, <c>.replaced</c>, <c>.locks</c>) next to it. A model without <c>model.json</c> (installed by an
 /// earlier version, or copied by hand) stays usable; installing it again only checks its files and adds the record.</para>
 /// </summary>
 internal static class EngineModelInstaller
 {
+    /// <summary>The name of this product in the record (<c>model.json</c>) of a model it installs.</summary>
+    internal const string Application = "ContextIndex";
+
     /// <summary>
     /// A mirror can fetch a file of several gigabytes from its upstream before it sends the first byte, so this is far above the engine's
     /// default of one minute.
@@ -60,7 +63,7 @@ internal static class EngineModelInstaller
     {
         try
         {
-            if (!new[] { ".staging", ".replaced", ".downloads" }.Any(name => Directory.Exists(Path.Join(modelsDirectory, name)))) return;
+            if (!new[] { ".engine-staging", ".replaced", ".engine-downloads" }.Any(name => Directory.Exists(Path.Join(modelsDirectory, name)))) return;
             Task.Run(async () => await EngineModels.ModelInstaller.OpenAsync(new EngineModels.ModelInstallerOptions { ModelsFolder = modelsDirectory }))
                 .GetAwaiter().GetResult();
         }
@@ -96,6 +99,11 @@ internal static class EngineModelInstaller
             var installer = await EngineModels.ModelInstaller.OpenAsync(new EngineModels.ModelInstallerOptions
             {
                 ModelsFolder = modelsDirectory,
+                Application = Application,
+                // The engine asks before it deletes files that no record of this product lists: here an older or damaged version of the model
+                // that an earlier installer or the administrator put there, which an installation has always replaced. What another
+                // application installed stays (ModelFolderHasOtherFiles).
+                ConfirmReplaceAsync = (replacement, _) => ValueTask.FromResult(replacement.InstalledBy is null or Application),
                 Catalog = new EngineModels.ModelCatalog([ManifestOf(model)]),
                 AcceptLicenceAsync = (_, _) => ValueTask.FromResult(true),
                 StallTimeout = StallTimeout,
