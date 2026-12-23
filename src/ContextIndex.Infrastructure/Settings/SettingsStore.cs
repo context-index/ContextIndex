@@ -100,12 +100,13 @@ public sealed class SettingsStore(IServiceScopeFactory scopeFactory) : ISettings
 
     /// <summary>
     /// Applies the CPU and GPU limits of the stored settings to the running process: the indexing CPU budget, the resource limits of every
-    /// consumer (<see cref="ResourceLimits"/>), on Windows the GPU scheduling priority of background work, and the PDF reader of this host
-    /// (<see cref="PdfReaderSelection"/>).
+    /// consumer (<see cref="ResourceLimits"/>), on Windows the GPU scheduling priority of background work, and the PDF and
+    /// Office readers of this host (<see cref="PdfReaderSelection"/>, <see cref="OfficeReaderSelection"/>).
     /// </summary>
     private static void ApplyLimits(SystemSettings settings, IServiceProvider services)
     {
         if (services.GetService<PdfReaderSelection>() is { } pdf) pdf.UseEngineReader = settings.AttachmentPdfEngineReader;
+        if (services.GetService<OfficeReaderSelection>() is { } office) office.UseEngineReader = settings.AttachmentOfficeEngineReader;
         IndexingCpuBudget.Configure(settings.IndexingMaxCpuPercent);
         ResourceLimits.Configure(settings);
         GpuSchedulingPriority.Apply(settings.BackgroundPriority);

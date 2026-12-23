@@ -192,6 +192,12 @@ public sealed class SystemSettings
     public bool AttachmentExcelEnabled { get; set; } = true;
     /// <summary>Largest Excel file indexed, in MB (1-4096, default 50).</summary>
     public int AttachmentExcelMaxMb { get; set; } = 50;
+    /// <summary>
+    /// Word, PowerPoint and Excel files are read by the readers of ContextIndex Engine, which stream them with limits for nesting, text and unpacked
+    /// size (default on; settings stored without the value get it too). Off: the previous reader (Open XML SDK), kept for one release (docs:
+    /// "Attachments"). Chat uploads always use the engine's reader. A change reads every indexed Word, PowerPoint and Excel file again once.
+    /// </summary>
+    public bool AttachmentOfficeEngineReader { get; set; } = true;
     /// <summary>Images (.png, .jpg, .jpeg, .gif, .webp, .bmp): file name, size, dimensions and the alt texts of the documents that show them (default on).</summary>
     public bool AttachmentImagesEnabled { get; set; } = true;
     /// <summary>Largest image indexed, in MB (1-4096, default 25).</summary>
