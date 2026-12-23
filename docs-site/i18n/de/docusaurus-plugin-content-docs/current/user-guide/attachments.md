@@ -54,12 +54,31 @@ Schaltest du <span class="ci-ui" data-key="AttachmentPdfEngineReader">PDF-Dateie
 vorherige Leser die indexierten Ordner wieder, ohne diesen Schutz; er bleibt in diesem Release erhalten und wird danach entfernt. Eine
 Änderung liest alle indexierten PDF-Dateien einmal neu ein.
 
+## Wie Word-, PowerPoint- und Excel-Dateien gelesen werden {#office-reader}
+
+ContextIndex liest diese Dateien mit den Lesern von ContextIndex Engine. Sie gehen eine Datei Stück für Stück durch und lehnen sie ab, wenn ihr Inhalt mehr
+als 256 Ebenen tief verschachtelt ist oder eine Grenze überschreitet: Die Datei wird als
+<span class="ci-ui" data-key="FileLimitReason_unreadable">Unlesbar</span> mit der Grenze aufgeführt, und die nächste Datei wird gelesen. Im Chat
+angehängte Dateien werden immer so gelesen. Im Vergleich zu den vorherigen Lesern:
+
+- **Word:** Auch der Text von Fussnoten (nach dem Absatz, der auf sie verweist), von Inhaltssteuerelementen und von Tabellen in Tabellen wird
+  indexiert. Kommentare und gelöschter Text werden wie bisher nicht indexiert.
+- **PowerPoint:** Eine Tabellenzeile ist eine Zeile, ihre Zellwerte sind durch ` | ` getrennt. Die Notizen folgen dem Text der Folie ohne die
+  Beschriftung `Notes:`. Folien ohne Text sind kein eigener Teil.
+- **Excel:** Ausgeblendete Tabellenblätter werden wie bisher indexiert. Diagrammblätter sind kein eigener Teil und werden nicht mitgezählt.
+- Eine Datei mit mehr als 8 Millionen Zeichen Text oder 2 Millionen Zellen wird nicht indexiert (die vorherigen Leser indexierten ihren ersten
+  Teil). Autor und Thema der Datei werden nicht erfasst.
+
+Schaltest du <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Office-Dateien mit ContextIndex Engine lesen</span> aus, lesen die vorherigen
+Leser die indexierten Ordner wieder; sie bleiben in diesem Release erhalten und werden danach entfernt. Eine Änderung liest alle indexierten
+Word-, PowerPoint- und Excel-Dateien einmal neu ein.
+
 ## Was indiziert wird {#what-is-indexed}
 
 | Typ | Dateien | Indiziert | Anker einer Passage | Standardmässige maximale Grösse |
 |---|---|---|---|---|
 | PDF | `.pdf` | Der Text jeder Seite in Lesereihenfolge | `Page 3` | 100 MB |
-| Word | `.docx` | Absätze, Überschriften (als Abschnitte) und Tabellen | der Überschriftenpfad (`Installation > Requirements`) | 50 MB |
+| Word | `.docx` | Absätze, Überschriften (als Abschnitte), Tabellen und Fussnoten | der Überschriftenpfad (`Installation > Requirements`) | 50 MB |
 | PowerPoint | `.pptx` | Titel, Text und Notizen jeder Folie | `Slide 4 › Title` | 200 MB |
 | Excel | `.xlsx` | Die Zeilen jedes Tabellenblatts (Zellwerte getrennt durch ` \| `) | `Sheet Revenue` | 50 MB |
 | Bilder | `.png` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` | Name, Format, Grösse, Abmessungen; die Alternativtexte der Seiten, die sie zeigen | – | 25 MB |
@@ -150,6 +169,7 @@ Administration → Einstellungen → <span class="ci-ui" data-key="Attachments">
 | PDF-, Word-, PowerPoint-, Excel-Dateien, Bilder: ein/aus und <span class="ci-ui" data-key="AttachmentMaxSize">Maximale Grösse</span> | ein; 100, 50, 200, 50, 25 MB | 1 MB bis 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Auch in Codeordnern</span> | aus | |
 | <span class="ci-ui" data-key="AttachmentPdfEngineReader">PDF-Dateien in einem eigenen Prozess lesen</span> | ein | |
+| <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Office-Dateien mit ContextIndex Engine lesen</span> | ein | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Zeitlimit pro Datei</span> | 120 s | 10 bis 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Download-Links gültig für</span> | 10 min | 1 bis 60 min |
 
@@ -167,7 +187,8 @@ Ein Anhang wird nie stillschweigend übersprungen. Jeder wird auf der Seite des 
 | <span class="ci-ui" data-key="FileLimitReason_unreadable">Unlesbar</span> | Eine beschädigte oder abgeschnittene Datei, eine Datei, die nicht ist, was ihre Erweiterung sagt, ein verdächtiger Container (eine Office-Datei, die sich auf mehr als 1 GB entpacken würde oder ein extremes Kompressionsverhältnis hat: eine *Zip-Bombe*) oder eine Extraktion, die länger als das Zeitlimit gedauert hat. |
 | <span class="ci-ui" data-key="FileLimitReason_attachment-size">Anhang zu gross</span> | Grösser als die maximale Grösse seines Typs. |
 
-Sehr lange Anhänge werden teilweise indiziert: höchstens 8 Millionen Zeichen Text, 5000 Seiten, Folien oder Tabellenblätter und 2 Millionen
-Tabellenzellen pro Datei; der Lauf führt solche Dateien mit dem angewendeten Limit auf. Dateien werden als Stream gelesen (eine Kopie in einer
+Sehr lange Anhänge werden teilweise indiziert: höchstens 5000 Seiten, Folien oder Tabellenblätter pro Datei; der Lauf führt solche Dateien mit
+dem angewendeten Limit auf. Eine Datei mit mehr als 8 Millionen Zeichen Text oder 2 Millionen Tabellenzellen wird nicht indiziert (die
+vorherigen Leser indizieren ihren ersten Teil). Dateien werden als Stream gelesen (eine Kopie in einer
 temporären Datei, wenn die Quelle keinen wahlfreien Zugriff erlaubt, zum Beispiel bei einem grossen Git-Blob), sodass der Speicherbedarf unabhängig von
 ihrer Grösse begrenzt bleibt.

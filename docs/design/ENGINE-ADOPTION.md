@@ -151,6 +151,13 @@ Slices 1, 2, 3 and 5 are independent of each other and can run in parallel. Ever
 `CONTEXTINDEX_STRICT_TRANSLATIONS=1` (`LocalizationTests`, `TranslationCatalogTests`, `ApiDocsLocalizationTests`) when it adds a text, adds an
 audit event for every new state-changing action (G12) and keeps the usage meters (G13).
 
+**Slice 2, result (2026-12-23, engine `0.1.0-preview.2`).** `EngineWordAnalyzer`, `EnginePowerPointAnalyzer` and `EngineExcelAnalyzer`
+(`Attachments/EngineOfficeAnalyzers.cs`) read by default; `SystemSettings.AttachmentOfficeEngineReader` keeps the previous readers for one
+release; chat uploads always use the engine. Differences on the fixtures (`EngineOfficeAnalyzerTests`): footnotes, content controls and nested
+tables are added; comments were never indexed; slide table rows are one line; the `Notes: ` label, slides without text, chart sheets, author and
+subject are gone; more than 8 million characters or 2 million cells are refused. DocumentFormat.OpenXml goes together with the previous readers
+(the test fixtures keep using it).
+
 ## 5. Risks and open owner questions
 
 **Risks.**
