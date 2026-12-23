@@ -3,29 +3,20 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Text;
+using DecodedText = ContextIndex.Engine.Text.DecodedText;
+using DecodeOutcome = ContextIndex.Engine.Text.DecodeOutcome;
 
-namespace ContextIndex.Modules.Indexing.Pipeline;
+namespace ContextIndex.IntegrationTests.Indexing;
 
-public enum DecodeOutcome { Text, Binary, Generated }
-
-public sealed record DecodedText(DecodeOutcome Outcome, string Content, string EncodingName);
-
-/// <summary>Converts raw bytes to text: BOM detection, strict UTF-8 with Windows-1252 fallback, binary and generated-file detection.</summary>
-public static class TextDecoder
+/// <summary>
+/// The text decoder ContextIndex used before it took the one of ContextIndex Engine, unchanged except for its result types and the code page
+/// taken from its provider without registering it. Only the reference of <see cref="TextDecoderEquivalenceTests"/>: content hashes and chunks of
+/// existing indexes depend on this output, so a new engine version must still produce it. Never fix or extend it.
+/// </summary>
+internal static class PreviousTextDecoder
 {
     private static readonly Encoding StrictUtf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
-    private static readonly Lazy<Encoding> Windows1252 = new(() =>
-    {
-        try
-        {
-            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-            return Encoding.GetEncoding(1252);
-        }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
-        {
-            return Encoding.Latin1;
-        }
-    });
+    private static readonly Encoding Windows1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
 
     private static readonly string[] GeneratedMarkers =
     [
@@ -106,7 +97,7 @@ public static class TextDecoder
     }
 
     /// <summary>Windows-1252 (Latin-1 where code pages are not available): the fallback for text that is not valid UTF-8.</summary>
-    public static Encoding Fallback => Windows1252.Value;
+    public static Encoding Fallback => Windows1252;
 
     /// <summary>UTF-8 that throws on invalid bytes (a file that fails is read again as <see cref="Fallback"/>).</summary>
     public static Encoding Utf8Strict => StrictUtf8;
@@ -130,8 +121,8 @@ public static class TextDecoder
         }
         catch (DecoderFallbackException)
         {
-            encoding = Windows1252.Value.WebName;
-            return Windows1252.Value.GetString(bytes);
+            encoding = Windows1252.WebName;
+            return Windows1252.GetString(bytes);
         }
     }
 
