@@ -6998,6 +6998,8 @@
   <data name="AttachmentTypePdf" xml:space="preserve"><value>ملفات PDF</value></data>
   <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>قراءة ملفات PDF في عملية منفصلة</value></data>
   <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>عند التشغيل (الافتراضي): يقرأ قارئ PDF في ContextIndex Engine كل ملف PDF في عملية مستقلة بحدود للذاكرة والوقت والصفحات، فلا يستطيع ملف تالف أو ضار إيقاف ContextIndex. عند الإيقاف: يُستخدم القارئ السابق داخل ContextIndex، وهو بلا هذه الحماية، ويبقى متاحًا في هذا الإصدار فقط. أما الملفات المرفقة في المحادثة فتُقرأ دائمًا في عملية منفصلة. يؤدي التغيير إلى قراءة كل ملفات PDF المفهرسة من جديد.</value></data>
+  <data name="AttachmentOfficeEngineReader" xml:space="preserve"><value>قراءة ملفات Office باستخدام ContextIndex Engine</value></data>
+  <data name="AttachmentOfficeEngineReaderHint" xml:space="preserve"><value>عند التشغيل (الافتراضي): تقرأ قارئات ContextIndex Engine ملفات Word وPowerPoint وExcel. وهي ترفض الملفات المتداخلة بعمق مفرط أو التي تتجاوز الحدود، وتفهرس أيضًا الحواشي السفلية وعناصر تحكم المحتوى في Word. عند الإيقاف: تُستخدم القارئات السابقة، وتبقى متاحة في هذا الإصدار فقط. أما الملفات المرفقة في المحادثة فيقرؤها ContextIndex Engine دائمًا. يؤدي التغيير إلى قراءة كل ملفات Word وPowerPoint وExcel المفهرسة من جديد.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>ملفات PowerPoint ‏(.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>ملفات Word ‏(.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>مصنف Excel</value></data>

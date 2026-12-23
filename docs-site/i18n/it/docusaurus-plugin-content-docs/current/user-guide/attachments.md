@@ -56,12 +56,31 @@ Se disattivi <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i fi
 torna a leggere le cartelle indicizzate, senza questa protezione; resta disponibile in questa versione e poi viene rimosso. Una modifica
 rilegge una volta tutti i file PDF indicizzati.
 
+## Come vengono letti i file Word, PowerPoint ed Excel {#office-reader}
+
+ContextIndex legge questi file con i lettori di ContextIndex Engine. Scorrono un file parte per parte e lo rifiutano se il suo contenuto è annidato per più
+di 256 livelli o supera un limite: il file viene elencato come
+<span class="ci-ui" data-key="FileLimitReason_unreadable">Illeggibile</span> con il limite e viene letto il file successivo. I file allegati nella
+chat vengono sempre letti in questo modo. Rispetto ai lettori precedenti:
+
+- **Word:** viene indicizzato anche il testo delle note a piè di pagina (dopo il paragrafo che vi rimanda), dei controlli contenuto e delle
+  tabelle dentro altre tabelle. I commenti e il testo eliminato non vengono indicizzati, come prima.
+- **PowerPoint:** una riga di tabella è una sola riga, con i valori delle celle separati da ` | `. Le note del relatore seguono il testo della
+  diapositiva senza l'etichetta `Notes:`. Le diapositive senza testo non sono una parte a sé.
+- **Excel:** i fogli nascosti vengono indicizzati, come prima. I fogli grafico non sono una parte a sé e non vengono contati.
+- Un file con più di 8 milioni di caratteri di testo o 2 milioni di celle non viene indicizzato (i lettori precedenti ne indicizzavano la prima
+  parte). Autore e oggetto del file non vengono registrati.
+
+Se disattivi <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Leggi i file Office con ContextIndex Engine</span>, i lettori precedenti tornano
+a leggere le cartelle indicizzate; restano disponibili in questa versione e poi vengono rimossi. Una modifica rilegge una volta tutti i file
+Word, PowerPoint ed Excel indicizzati.
+
 ## Cosa viene indicizzato {#what-is-indexed}
 
 | Tipo | File | Indicizzato | Ancora di un passaggio | Dimensione massima predefinita |
 |---|---|---|---|---|
 | PDF | `.pdf` | Il testo di ogni pagina nell'ordine di lettura | `Page 3` | 100 MB |
-| Word | `.docx` | Paragrafi, titoli (come sezioni) e tabelle | il percorso dei titoli (`Installation > Requirements`) | 50 MB |
+| Word | `.docx` | Paragrafi, titoli (come sezioni), tabelle e note a piè di pagina | il percorso dei titoli (`Installation > Requirements`) | 50 MB |
 | PowerPoint | `.pptx` | Titolo, testo e note del relatore di ogni diapositiva | `Slide 4 › Title` | 200 MB |
 | Excel | `.xlsx` | Le righe di ogni foglio (valori delle celle separati da ` \| `) | `Sheet Revenue` | 50 MB |
 | Immagini | `.png` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` | Nome, formato, dimensione, risoluzione; i testi alternativi delle pagine che le mostrano | – | 25 MB |
@@ -154,6 +173,7 @@ Amministrazione → Impostazioni → <span class="ci-ui" data-key="Attachments">
 | File PDF, Word, PowerPoint, Excel, immagini: attivo/disattivo e <span class="ci-ui" data-key="AttachmentMaxSize">Dimensione massima</span> | attivo; 100, 50, 200, 50, 25 MB | da 1 MB a 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Anche nelle cartelle di codice</span> | disattivato | |
 | <span class="ci-ui" data-key="AttachmentPdfEngineReader">Leggi i file PDF in un processo separato</span> | attivo | |
+| <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Leggi i file Office con ContextIndex Engine</span> | attivo | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Limite di tempo per file</span> | 120 s | da 10 a 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validità dei link di download</span> | 10 min | da 1 a 60 min |
 
@@ -173,7 +193,8 @@ suo motivo:
 | <span class="ci-ui" data-key="FileLimitReason_unreadable">Illeggibile</span> | Un file danneggiato o troncato, un file che non è ciò che dice la sua estensione, un contenitore sospetto (un file Office che si decomprimerebbe in più di 1 GB, o con un rapporto di compressione estremo: una *zip bomb*), o un'estrazione che ha richiesto più tempo del limite. |
 | <span class="ci-ui" data-key="FileLimitReason_attachment-size">Allegato troppo grande</span> | Più grande della dimensione massima del suo tipo. |
 
-Gli allegati molto lunghi vengono indicizzati in parte: al massimo 8 milioni di caratteri di testo, 5.000 pagine, diapositive o fogli e 2 milioni
-di celle di foglio di calcolo per file; l'esecuzione elenca questi file con il limite applicato. I file vengono letti come flusso (con una copia in
+Gli allegati molto lunghi vengono indicizzati in parte: al massimo 5.000 pagine, diapositive o fogli per file; l'esecuzione elenca questi file
+con il limite applicato. Un file con più di 8 milioni di caratteri di testo o 2 milioni di celle di foglio di calcolo non viene indicizzato (i
+lettori precedenti ne indicizzano la prima parte). I file vengono letti come flusso (con una copia in
 un file temporaneo quando la sorgente non consente l'accesso casuale, ad esempio un grande blob Git), quindi la memoria resta limitata qualunque sia
 la loro dimensione.

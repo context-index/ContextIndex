@@ -28,7 +28,7 @@ ContextIndex is source-available under the ContextIndex Source Available License
 | ZXing.Net 0.16.11 (Michael Jahn, https://github.com/micjahn/ZXing.Net) | Apache-2.0 | QR codes of the donation links on the *Support ContextIndex* page, encoded locally |
 | Otp.NET 1.4.1 (Kyle Spearrin, https://github.com/kspearrin/Otp.NET) | MIT | time-based one-time codes (RFC 6238) of authenticator apps, computed locally |
 | YamlDotNet | MIT | front matter |
-| ContextIndex Engine 0.1.0-preview.2: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | text of PDF attachments, read in a separate process with limits |
+| ContextIndex Engine 0.1.0-preview.2: ContextIndex.Engine.Analyzers.Pdf, ContextIndex.Engine.Analyzers.Documents, ContextIndex.Engine.Abstractions (Copyright © 2026 Husam Ebish, https://github.com/context-index/ContextIndex-Engine) | ContextIndex Engine Source Available License 1.0 (`LICENSES/LicenseRef-ContextIndex-Engine-1.0.md`) | text of PDF attachments (read in a separate process with limits) and of Word, PowerPoint and Excel attachments |
 | AngleSharp | MIT | HTML/SVG parsing |
 | Microsoft.CodeAnalysis (Roslyn) | MIT | C# analysis |
 | Microsoft.SqlServer.TransactSql.ScriptDom | MIT | T-SQL parsing |
