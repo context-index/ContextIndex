@@ -6998,6 +6998,8 @@
   <data name="AttachmentTypePdf" xml:space="preserve"><value>File PDF</value></data>
   <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Leggi i file PDF in un processo separato</value></data>
   <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Attivato (predefinito): il lettore PDF di ContextIndex Engine legge ogni file PDF in un proprio processo con limiti di memoria, tempo e pagine, così un file danneggiato o malevolo non può fermare ContextIndex. Disattivato: il lettore precedente all'interno di ContextIndex, senza questa protezione, disponibile in questa versione. I file allegati nella chat vengono sempre letti in un processo separato. Una modifica rilegge tutti i file PDF indicizzati.</value></data>
+  <data name="AttachmentOfficeEngineReader" xml:space="preserve"><value>Leggi i file Office con ContextIndex Engine</value></data>
+  <data name="AttachmentOfficeEngineReaderHint" xml:space="preserve"><value>Attivato (predefinito): i lettori di ContextIndex Engine leggono i file Word, PowerPoint ed Excel. Rifiutano i file annidati troppo in profondità o che superano i limiti e indicizzano anche le note a piè di pagina e i controlli contenuto di Word. Disattivato: i lettori precedenti, disponibili in questa versione. I file allegati nella chat vengono sempre letti da ContextIndex Engine. Una modifica rilegge tutti i file Word, PowerPoint ed Excel indicizzati.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>File PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>File Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Cartella di lavoro Excel</value></data>

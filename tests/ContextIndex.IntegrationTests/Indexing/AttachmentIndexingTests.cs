@@ -303,4 +303,60 @@ public sealed class AttachmentIndexingTests
         await store.SaveAsync(settings, "Alice Admin", Ct);
         Assert.Equal(1, (await env.IndexAsync("pdfs")).FilesChanged);
     }
+
+    [Fact]
+    public async Task The_engine_office_reader_is_the_default_refuses_hostile_files_and_is_switchable_audited_but_not_for_chat_uploads()
+    {
+        const string docxType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        await using var env = await TestEnvironment.CreateAsync();
+        var docs = Directory.CreateDirectory(Path.Join(env.Root, "sources", "docs")).FullName;
+        var contract = AttachmentFixtures.RichDocx();
+        var nested = AttachmentFixtures.NestedDocx(5_000);
+        File.WriteAllBytes(Path.Join(docs, "contract.docx"), contract);
+        File.WriteAllBytes(Path.Join(docs, "deck.pptx"), AttachmentFixtures.Pptx([("Roadmap", $"Milestones {SlideMarker}", null)]));
+        File.WriteAllBytes(Path.Join(docs, "report.xlsx"), AttachmentFixtures.Xlsx([("Revenue", [["Region", "Amount"], [SheetMarker, 1200]])]));
+        File.WriteAllBytes(Path.Join(docs, "nested.docx"), nested);
+        await env.CreateProjectAsync("office", ("docs", docs, SourceKind.Documentation));
+
+        // Default: the engine's reader, also for settings stored without the value.
+        var store = env.Services.GetRequiredService<ISettingsStore>();
+        Assert.True((await store.GetAsync(Ct)).AttachmentOfficeEngineReader);
+        Assert.True(System.Text.Json.JsonSerializer.Deserialize<SystemSettings>("{}")!.AttachmentOfficeEngineReader);
+        var first = await env.IndexAsync("office");
+        Assert.True(first.Status is IndexRunStatus.Succeeded, first.Summary + " " + first.Error);
+        Assert.Equal(3, first.FilesAdded);
+        Assert.Equal(1, first.FilesSkipped);
+        await env.WithScopeAsync(async sp =>
+        {
+            var diagnostics = await sp.GetRequiredService<IIndexingDb>().IndexDiagnostics.AsNoTracking().Where(d => d.RunId == first.Id && d.Reason != null).ToListAsync(Ct);
+            Assert.Contains(diagnostics, d => d.Path == "nested.docx" && d.Reason == FileLimitReasons.Unreadable && d.Message.Contains("Depth", StringComparison.Ordinal));
+            return true;
+        });
+        Assert.Equal(0, (await env.IndexAsync("office")).FilesChanged);
+        // The text of a footnote is found, under the heading of its paragraph.
+        async Task<IReadOnlyList<SearchResultItem>> FindFootnoteAsync() => await env.WithScopeAsync(async sp => (await sp.GetRequiredService<SearchService>()
+            .SearchAsync(TestEnvironment.Admin, new SearchRequest { Query = "zqxfootnote", Mode = SearchModes.Keyword, Projects = ["office"] }, Ct)).Results);
+        Assert.Equal("Contract", Assert.Single(await FindFootnoteAsync()).HeadingPath);
+
+        // Turned off: audited with its old and new value, and the three files are read again.
+        File.Delete(Path.Join(docs, "nested.docx"));
+        var settings = await store.GetAsync(Ct);
+        settings.AttachmentOfficeEngineReader = false;
+        await store.SaveAsync(settings, "Alice Admin", Ct);
+        Assert.False(env.Services.GetRequiredService<OfficeReaderSelection>().UseEngineReader);
+        Assert.True(env.Services.GetRequiredService<PdfReaderSelection>().UseEngineReader);
+        var audit = await env.WithScopeAsync(sp => sp.GetRequiredService<IIdentityDb>().AuditEvents.AsNoTracking().Where(a => a.Action == "settings.updated").ToListAsync(Ct));
+        Assert.Contains(audit, a => a.Actor == "Alice Admin" && a.Details!.Contains("AttachmentOfficeEngineReader: true → false", StringComparison.Ordinal));
+        Assert.Equal(3, (await env.IndexAsync("office")).FilesChanged);
+        Assert.Empty(await FindFootnoteAsync());
+
+        // A chat upload is read by the engine's reader even now.
+        var extractor = env.Services.GetRequiredService<ContextIndex.Modules.Chat.Attachments.IChatAttachmentTextExtractor>();
+        Assert.Null(await extractor.ExtractAsync(docxType, nested, Ct));
+        Assert.Contains("Valid until the end of 2027 (zqxfootnote).", (await extractor.ExtractAsync(docxType, contract, Ct))!, StringComparison.Ordinal);
+
+        settings.AttachmentOfficeEngineReader = true;
+        await store.SaveAsync(settings, "Alice Admin", Ct);
+        Assert.Equal(3, (await env.IndexAsync("office")).FilesChanged);
+    }
 }

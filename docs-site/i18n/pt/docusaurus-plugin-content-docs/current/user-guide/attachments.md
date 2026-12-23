@@ -54,12 +54,31 @@ Desativar <span class="ci-ui" data-key="AttachmentPdfEngineReader">Ler os fichei
 para as pastas indexadas, sem esta proteção; mantém-se nesta versão e depois é removido. Uma alteração volta a ler uma vez todos os ficheiros
 PDF indexados.
 
+## Como são lidos os ficheiros Word, PowerPoint e Excel {#office-reader}
+
+O ContextIndex lê estes ficheiros com os leitores do ContextIndex Engine. Estes percorrem um ficheiro parte a parte e recusam-no se o conteúdo estiver
+aninhado a mais de 256 níveis ou exceder um limite: o ficheiro é listado como
+<span class="ci-ui" data-key="FileLimitReason_unreadable">Ilegível</span> com o limite e é lido o ficheiro seguinte. Os ficheiros anexados no
+chat são sempre lidos desta forma. Em comparação com os leitores anteriores:
+
+- **Word:** também é indexado o texto das notas de rodapé (depois do parágrafo que remete para elas), dos controlos de conteúdo e das tabelas
+  dentro de tabelas. Os comentários e o texto eliminado não são indexados, tal como antes.
+- **PowerPoint:** uma linha de tabela é uma única linha, com os valores das células separados por ` | `. As notas do orador seguem o texto do
+  diapositivo sem a etiqueta `Notes:`. Os diapositivos sem texto não são uma parte própria.
+- **Excel:** as folhas ocultas são indexadas, tal como antes. As folhas de gráfico não são uma parte própria e não são contadas.
+- Um ficheiro com mais de 8 milhões de caracteres de texto ou 2 milhões de células não é indexado (os leitores anteriores indexavam a sua
+  primeira parte). O autor e o assunto do ficheiro não são registados.
+
+Desativar <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Ler os ficheiros do Office com o ContextIndex Engine</span> repõe os leitores
+anteriores para as pastas indexadas; mantêm-se nesta versão e depois são removidos. Uma alteração volta a ler uma vez todos os ficheiros Word,
+PowerPoint e Excel indexados.
+
 ## O que é indexado {#what-is-indexed}
 
 | Tipo | Ficheiros | Indexado | Âncora de uma passagem | Tamanho máximo predefinido |
 |---|---|---|---|---|
 | PDF | `.pdf` | O texto de cada página pela ordem de leitura | `Page 3` | 100 MB |
-| Word | `.docx` | Parágrafos, títulos (como secções) e tabelas | o caminho de títulos (`Installation > Requirements`) | 50 MB |
+| Word | `.docx` | Parágrafos, títulos (como secções), tabelas e notas de rodapé | o caminho de títulos (`Installation > Requirements`) | 50 MB |
 | PowerPoint | `.pptx` | Título, texto e notas do orador de cada diapositivo | `Slide 4 › Title` | 200 MB |
 | Excel | `.xlsx` | As linhas de cada folha (valores das células separados por ` \| `) | `Sheet Revenue` | 50 MB |
 | Imagens | `.png` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` | Nome, formato, tamanho, dimensões; os textos alternativos das páginas que as mostram | – | 25 MB |
@@ -153,6 +172,7 @@ Administração → Definições → <span class="ci-ui" data-key="Attachments">
 | Ficheiros PDF, Word, PowerPoint, Excel, imagens: ativado/desativado e <span class="ci-ui" data-key="AttachmentMaxSize">Tamanho máximo</span> | ativado; 100, 50, 200, 50, 25 MB | De 1 MB a 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Também em pastas de código</span> | desativado | |
 | <span class="ci-ui" data-key="AttachmentPdfEngineReader">Ler os ficheiros PDF num processo separado</span> | ativado | |
+| <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Ler os ficheiros do Office com o ContextIndex Engine</span> | ativado | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Limite de tempo por ficheiro</span> | 120 s | De 10 a 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validade das ligações de transferência</span> | 10 min | De 1 a 60 min |
 
@@ -170,7 +190,8 @@ Um anexo nunca é ignorado em silêncio. Cada um é listado na página da execu�
 | <span class="ci-ui" data-key="FileLimitReason_unreadable">Ilegível</span> | Um ficheiro danificado ou truncado, um ficheiro que não é o que a extensão indica, um contentor suspeito (um ficheiro do Office que se descomprimiria em mais de 1 GB, ou com uma taxa de compressão extrema: uma *bomba zip*), ou uma extração que demorou mais do que o limite de tempo. |
 | <span class="ci-ui" data-key="FileLimitReason_attachment-size">Anexo demasiado grande</span> | Maior do que o tamanho máximo do respetivo tipo. |
 
-Os anexos muito longos são indexados em parte: no máximo 8 milhões de caracteres de texto, 5000 páginas, diapositivos ou folhas e 2 milhões de
-células de folha de cálculo por ficheiro; a execução lista esses ficheiros com o limite que se aplicou. Os ficheiros são lidos como fluxo (uma
+Os anexos muito longos são indexados em parte: no máximo 5000 páginas, diapositivos ou folhas por ficheiro; a execução lista esses ficheiros com
+o limite que se aplicou. Um ficheiro com mais de 8 milhões de caracteres de texto ou 2 milhões de células de folha de cálculo não é indexado (os
+leitores anteriores indexam a sua primeira parte). Os ficheiros são lidos como fluxo (uma
 cópia num ficheiro temporário quando a origem não permite posicionamento aleatório, por exemplo um blob Git grande), pelo que a memória se
 mantém limitada seja qual for o tamanho.
