@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Ricerca sicura</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Leggi anche pagine HTTP non cifrate</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Disattivato: vengono lette solo pagine HTTPS; i risultati HTTP contribuiscono con il proprio estratto.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>Ricerca web con ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>Attivato (predefinito): ContextIndex Engine interroga SearXNG e legge le pagine dei risultati, con un controllo più rigoroso degli indirizzi e senza proxy. Disattivato: la ricerca web precedente, disponibile in questa versione, per esempio quando SearXNG è raggiungibile solo tramite un proxy.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>Attivata da {0} il {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>Inviare le domande a un provider di ricerca web?</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>Con la ricerca web, le domande degli utenti che la attivano vengono inviate al provider di ricerca configurato e le pagine dei risultati vengono scaricate da Internet. Il contenuto dei progetti non viene mai inviato. Gli utenti vedono un avviso ogni volta che la ricerca web è attiva.</value></data>

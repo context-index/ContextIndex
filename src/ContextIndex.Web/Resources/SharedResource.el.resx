@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Ασφαλής αναζήτηση</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Ανάγνωση και μη κρυπτογραφημένων σελίδων HTTP</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Απενεργοποιημένο: διαβάζονται μόνο σελίδες HTTPS· τα αποτελέσματα HTTP συνεισφέρουν το απόσπασμά τους.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>Αναζήτηση στον ιστό με το ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>Ενεργοποιημένο (προεπιλογή): το ContextIndex Engine ρωτά το SearXNG και διαβάζει τις σελίδες αποτελεσμάτων, με αυστηρότερο έλεγχο διευθύνσεων και χωρίς διακομιστή μεσολάβησης. Απενεργοποιημένο: η προηγούμενη αναζήτηση στον ιστό, διαθέσιμη σε αυτή την έκδοση, για παράδειγμα όταν το SearXNG είναι προσβάσιμο μόνο μέσω διακομιστή μεσολάβησης.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>Ενεργοποιήθηκε από τον χρήστη {0} στις {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>Αποστολή ερωτήσεων σε πάροχο αναζήτησης στον ιστό;</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>Με την αναζήτηση στον ιστό, οι ερωτήσεις των χρηστών που την ενεργοποιούν αποστέλλονται στον διαμορφωμένο πάροχο αναζήτησης και οι σελίδες αποτελεσμάτων λαμβάνονται από το διαδίκτυο. Το περιεχόμενο των έργων δεν αποστέλλεται ποτέ. Οι χρήστες βλέπουν ειδοποίηση όσο η αναζήτηση στον ιστό είναι ενεργή.</value></data>

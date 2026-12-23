@@ -24,12 +24,16 @@ namespace ContextIndex.IntegrationTests.Chat;
 /// <summary>The chat host with a fake SearXNG instance and web pages on loopback (result pages may be fetched from loopback in these tests only).</summary>
 public sealed class WebChatTestFactory : ChatTestFactory
 {
+    /// <summary>The servers on loopback that play the public web for the engine's page reader (set before the host starts).</summary>
+    public List<ContextIndex.Engine.WebSearch.InternalWebTarget> PageServers { get; } = [];
+
     protected override void ConfigureTestServices(IServiceCollection services)
     {
         base.ConfigureTestServices(services);
         // Production fetches result pages from public addresses on ports 80/443 only (see OutboundConnectionTests); the fake pages live on loopback.
         static bool LoopbackOrPublic(IPAddress a) => IPAddress.IsLoopback(a) || OutboundHttp.IsPublic(a);
         services.AddSingleton<IWebPageFetcher>(new WebPageFetcher(new HttpClient(OutboundHttp.CreateHandler(LoopbackOrPublic)), LoopbackOrPublic, defaultPortsOnly: false));
+        services.AddSingleton<IWebSearchEngine>(_ => new EngineWebSearch([.. PageServers]));
     }
 }
 
@@ -67,6 +71,7 @@ public sealed class ChatModesFixture : IAsyncLifetime
                     break;
             }
         });
+        Factory.PageServers.Add(new("127.0.0.1", Pages.Port));
         Searxng = await LocalHttpServer.StartAsync(async context =>
         {
             context.Response.ContentType = "application/json";
@@ -246,10 +251,13 @@ public sealed class ChatModesTests(ChatModesFixture fixture) : IClassFixture<Cha
         Assert.DoesNotContain(prompt, m => m.Content.Contains("<source", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public async Task Project_search_and_web_search_combine_and_every_paragraph_is_attributed()
+    /// <summary>With ContextIndex Engine (default) and with the previous web search (switchable for one release).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Project_search_and_web_search_combine_and_every_paragraph_is_attributed(bool engine)
     {
-        await fixture.EnableWebAsync();
+        await fixture.EnableWebAsync(s => s with { WebSearch = s.WebSearch with { UseEngine = engine } });
         try
         {
             var alice = await fixture.ScopeAsync(fixture.AliceId);

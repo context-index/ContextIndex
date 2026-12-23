@@ -535,6 +535,16 @@ public sealed class UpdateCheckTests
     [InlineData("2002:a00:1::1", false)]
     [InlineData("2001:0:4136:e378::1", false)]
     [InlineData("192.88.99.1", false)]
+    [InlineData("168.63.129.16", false)]
+    [InlineData("::ffff:168.63.129.16", false)]
+    [InlineData("100.100.100.200", false)]
+    [InlineData("fd00:ec2::254", false)]
+    [InlineData("2001:2::1", false)]
+    [InlineData("2001:20::1", false)]
+    [InlineData("3fff::1", false)]
+    [InlineData("64:ff9b::a00:1", false)]
+    [InlineData("4000::1", false)]
+    [InlineData("2001:4860:4860::8888", true)]
     public void Only_public_addresses_are_connected_to(string address, bool allowed) =>
         Assert.Equal(allowed, OutboundHttp.IsPublic(IPAddress.Parse(address)));
 

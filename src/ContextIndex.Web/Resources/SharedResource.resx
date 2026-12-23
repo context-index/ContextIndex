@@ -3264,6 +3264,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Safe search</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Also read plain HTTP pages</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Off: only HTTPS pages are read; HTTP results contribute their snippet.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>Web search with ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>On (default): ContextIndex Engine asks SearXNG and reads the result pages, with stricter address checks and without a proxy. Off: the previous web search, kept for this release, for example when SearXNG can only be reached through a proxy.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>Enabled by {0} on {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>Send questions to a web search provider?</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>With web search, the questions of users who switch it on are sent to the configured search provider, and result pages are downloaded from the internet. Project content is never sent. Users see a notice whenever web search is on.</value></data>
