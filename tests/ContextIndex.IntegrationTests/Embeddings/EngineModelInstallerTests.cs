@@ -286,7 +286,7 @@ public sealed class EngineModelInstallerTests
             await File.WriteAllBytesAsync(Path.Join(source, ModelCatalog.TokenizerFileName), Tokenizer, Ct);
             var other = await EngineModels.ModelInstaller.OpenAsync(new EngineModels.ModelInstallerOptions
             {
-                ModelsFolder = Models(env), Application = "Another App", AcceptLicenceAsync = (_, _) => ValueTask.FromResult(true),
+                ModelsFolder = Models(env), Application = "Another App", Catalog = new EngineModels.ModelCatalog([EngineModelInstaller.ManifestOf(theirs)]),
             }, Ct);
             await other.InstallFromDirectoryAsync(source, EngineModelInstaller.ManifestOf(theirs), null, Ct);
         }
