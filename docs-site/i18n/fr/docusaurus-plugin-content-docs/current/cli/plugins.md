@@ -1,6 +1,6 @@
 ---
 title: "contextindex plugins"
-description: "Listez, installez, mettez à jour et désinstallez des paquets de plugins en ligne de commande, avec les mêmes validations, la même politique de signature et le même journal d'audit que dans Administration → Plugins."
+description: "Liste, installe, mets à jour et désinstalle des paquets de plugins en ligne de commande, avec les mêmes validations, la même politique de signature et le même journal d'audit que dans Administration → Plugins."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -43,7 +43,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acm
 |---|---|
 | `blocked-by-configuration` | Le chargement des plugins est désactivé (`ContextIndex:Plugins:Enabled = false`). |
 | `not-approved` | Installé, en attente de l'approbation d'un administrateur. |
-| `changed` | Un fichier diffère de celui qui a été approuvé : examinez-le et approuvez-le à nouveau. |
+| `changed` | Un fichier diffère de celui qui a été approuvé : examine-le et approuve-le à nouveau. |
 | `approved` | Approuvé, mais pas encore chargé. |
 | `active` | Chargé et en cours d'exécution. |
 | `failed` | Le chargement ou l'enregistrement a échoué ; l'application web en affiche la raison. |
@@ -94,11 +94,11 @@ Toutes renvoient le code de sortie `2` ; le rejet d'un paquet est consigné dan
 | Message | Cause et solution |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Chemin de fichier incorrect. |
-| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Le paquet a été modifié ou endommagé. Récupérez-le à nouveau auprès de l'éditeur. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | Le paquet a été modifié ou endommagé. Récupère-le à nouveau auprès de l'éditeur. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Le plugin nécessite une autre version de l'API des plugins ou de ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Fichier endommagé ou trop volumineux. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | Le paquet ne correspond pas à son manifeste. |
-| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> et les autres vérifications de l'assembly | Le paquet de plugin n'est pas valide ; contactez l'éditeur. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> et les autres vérifications de l'assembly | Le paquet de plugin n'est pas valide ; contacte l'éditeur. |
 | <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Un dossier étranger portant l'identifiant du plugin se trouve dans le répertoire et empêche l'installation. |
 
 ## plugins uninstall {#plugins-uninstall}
@@ -109,7 +109,7 @@ conservées, de sorte qu'une réinstallation restaure un plugin sous licence.
 | Sortie | Signification |
 |---|---|
 | <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Terminé. |
-| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Redémarrez l'application web pour le décharger. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Redémarre l'application web pour le décharger. |
 
 | Erreur (code de sortie `2`) | Cause |
 |---|---|
@@ -135,7 +135,7 @@ contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--add
 | Commande | Ce qu'elle fait |
 |---|---|
 | `permissions` | Un bloc par plugin : son résumé (`none`, `granted`, `limited`, `pending`, `denied`), puis une ligne par autorisation avec son état, son identifiant (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), les schémas et ports ou l'adresse du point de terminaison, si une valeur est enregistrée pour un identifiant de connexion (jamais la valeur) et l'objet. |
-| `permission-grant` | Accorde des autorisations ; un point de terminaison réseau a besoin de son adresse (`--address http://search.internal:8080` ; relancez la commande avec une autre adresse pour le déplacer). Un plugin dont toutes les autorisations obligatoires sont désormais accordées est activé s'il est approuvé. |
+| `permission-grant` | Accorde des autorisations ; un point de terminaison réseau a besoin de son adresse (`--address http://search.internal:8080` ; relance la commande avec une autre adresse pour le déplacer). Un plugin dont toutes les autorisations obligatoires sont désormais accordées est activé s'il est approuvé. |
 | `permission-deny` | Refuse des autorisations (demande d'abord confirmation) ; une autorisation obligatoire refusée maintient le plugin désactivé. |
 | `credential-set` | Saisit ou remplace un identifiant : la valeur provient d'une invite (sans écho) ou de `CONTEXTINDEX_SECRET`, est chiffrée sur le serveur et n'est jamais affichée. |
 | `credential-remove` | Supprime un identifiant enregistré (demande d'abord confirmation). |

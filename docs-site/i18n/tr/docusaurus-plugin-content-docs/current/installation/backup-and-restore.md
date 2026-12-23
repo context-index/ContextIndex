@@ -8,28 +8,28 @@ description: "Yedeklenecek öğeler, contextindex backup ve backup verify, Postg
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex'in bilgileri, kaynaklar yeniden dizinlenerek her zaman yeniden oluşturulabilir. Yeniden oluşturulamayanlar ise **kullanıcılar, izinler,
-API anahtarları, ayarlar, proje tanımları, denetim günlüğü** ve parolaları şifreleyen **anahtarlardır**. Bunları yedekleyin.
+API anahtarları, ayarlar, proje tanımları, denetim günlüğü** ve parolaları şifreleyen **anahtarlardır**. Bunları yedekle.
 
 ## Neler yedeklenmeli {#what-to-back-up}
 
 | Bileşen | Konum | `contextindex backup` kapsamı |
 |---|---|---|
-| Yönetim veritabanı (kullanıcılar, izinler, projeler, ayarlar, denetim, …) | SQLite `<data>/contextindex.db` veya bir PostgreSQL veritabanı | SQLite: **evet**. PostgreSQL: **hayır**, `pg_dump` kullanın |
+| Yönetim veritabanı (kullanıcılar, izinler, projeler, ayarlar, denetim, …) | SQLite `<data>/contextindex.db` veya bir PostgreSQL veritabanı | SQLite: **evet**. PostgreSQL: **hayır**, `pg_dump` kullan |
 | Proje bilgi veritabanları | SQLite `<data>/projects/*.db` veya PostgreSQL `ci_<project>_<hash>` veritabanları | SQLite: **evet**. PostgreSQL: **hayır** |
 | Anahtar halkası | `<data>/keys/` | **evet**. `database.json` dosyasının, kaydedilmiş veritabanı parolalarının, OAuth imzalama anahtarlarının ve oturum açma çerezlerinin şifresini çözer. |
 | Veritabanı seçimi | `<data>/database.json` (şifrelenmiş bağlantı dizesi) | **evet** |
 | Embedding ve sohbet modelleri | `<data>/models`, `<data>/chat-models` | hayır: yeniden indirilebilirler |
-| Sohbet ekleri | `<data>/chat-attachments` | hayır: saklamanız gerekiyorsa klasörü kendiniz kopyalayın |
+| Sohbet ekleri | `<data>/chat-attachments` | hayır: saklaman gerekiyorsa klasörü kendin kopyala |
 | Eklentiler, Git yansıları, raporlar | `<data>/plugins`, `git-mirrors`, `reports` | hayır: yeniden oluşturulabilirler |
 | Eklenti verileri (lisans saati ve diğer eklenti değerleri; ikinci bir kopyası yönetim veritabanındadır) | `<data>/plugin-data` | hayır |
-| Günlükler ([günlük deposu](../administration/observability#local-log-store)) | `<data>/logs` veya Gözlemlenebilirlik sayfasında seçilen klasör | hayır: saklamanız gerekiyorsa kendiniz kopyalayın |
-| Yapılandırdıysanız anahtar halkasının PFX sertifikası (Linux, macOS) | `ContextIndex:DataProtection:CertificatePath` ayarının gösterdiği konum | hayır: yedeklerle birlikte saklayın |
-| Yapılandırmanız (ortam değişkenleri, `appsettings.json`, `.env`) | Veri dizininin dışında | hayır |
+| Günlükler ([günlük deposu](../administration/observability#local-log-store)) | `<data>/logs` veya Gözlemlenebilirlik sayfasında seçilen klasör | hayır: saklaman gerekiyorsa kendin kopyala |
+| Yapılandırdıysan anahtar halkasının PFX sertifikası (Linux, macOS) | `ContextIndex:DataProtection:CertificatePath` ayarının gösterdiği konum | hayır: yedeklerle birlikte sakla |
+| Yapılandırman (ortam değişkenleri, `appsettings.json`, `.env`) | Veri dizininin dışında | hayır |
 
-:::danger[Anahtar halkasını veritabanlarıyla birlikte saklayın]
+:::danger[Anahtar halkasını veritabanlarıyla birlikte sakla]
 
 Eşleşen `keys/` klasörünü içermeyen bir yedek, `database.json` dosyasının, kaydedilmiş veritabanı parolalarının veya OAuth anahtarlarının şifresini çözemez. Anahtar halkasını
-**içeren** bir yedek, veri dizininin kendisi kadar hassastır: şifrelenmiş olarak ve erişimi kısıtlanmış şekilde saklayın. Yedekler hiçbir zaman
+**içeren** bir yedek, veri dizininin kendisi kadar hassastır: şifrelenmiş olarak ve erişimi kısıtlanmış şekilde sakla. Yedekler hiçbir zaman
 tanılama paketlerine dahil edilmez.
 
 :::
@@ -69,10 +69,10 @@ Bir yedek klasörü şöyle görünür:
 ```
 
 Yükseltme öncesi yedekler otomatik olarak oluşturulur ve `<timestamp>-pre-upgrade-<version>` adıyla kaydedilir. Yedekler **hiçbir zaman otomatik olarak
-silinmez**: `<data>/backups` ve `<data>/projects/backups` dizinlerindeki eski yedekleri kendiniz kaldırın.
+silinmez**: `<data>/backups` ve `<data>/projects/backups` dizinlerindeki eski yedekleri kendin kaldır.
 
-CLI'yi web sunucusuyla **aynı veri dizinini ve aynı hesabı** kullanarak çalıştırın ([Linux](./linux#3-install-as-a-server-systemd-system-service)
-ve [Windows](./windows#run-as-a-windows-service) sayfalarına bakın); aksi takdirde başka, belki de boş bir veri dizinini yedekler.
+CLI'yi web sunucusuyla **aynı veri dizinini ve aynı hesabı** kullanarak çalıştır ([Linux](./linux#3-install-as-a-server-systemd-system-service)
+ve [Windows](./windows#run-as-a-windows-service) sayfalarına bak); aksi takdirde başka, belki de boş bir veri dizinini yedekler.
 
 ### Bir yedeği doğrulama {#verify-a-backup}
 
@@ -82,7 +82,7 @@ contextindex backup verify <backup-folder>
 ```
 
 Her özeti, SQLite dosyalarının bütünlüğünü ve kaydedilmiş geçiş geçmişini denetler. Kopyaları başka bir
-depolama alanına taşıdıktan sonra doğrulayın.
+depolama alanına taşıdıktan sonra doğrula.
 
 ### Zamanlanmış yedeklemeler {#scheduled-backups}
 
@@ -102,12 +102,12 @@ $trigger = New-ScheduledTaskTrigger -Daily -At 2:30am
 Register-ScheduledTask -TaskName 'ContextIndex backup' -Action $action -Trigger $trigger
 ```
 
-Eski yedek klasörlerini her zamanki saklama politikanıza göre silin ve yedekleri başka bir makineye veya ortama kopyalayın.
+Eski yedek klasörlerini her zamanki saklama politikana göre sil ve yedekleri başka bir makineye veya ortama kopyala.
 
 ## PostgreSQL {#postgresql}
 
-ContextIndex, PostgreSQL veritabanlarını yedeklemez. Yönetim veritabanını **ve her proje veritabanını** `pg_dump` ile yedekleyin veya
-platformunuzun yedekleme ya da belirli bir zamana geri yükleme olanaklarını kullanın:
+ContextIndex, PostgreSQL veritabanlarını yedeklemez. Yönetim veritabanını **ve her proje veritabanını** `pg_dump` ile yedekle veya
+platformunun yedekleme ya da belirli bir zamana geri yükleme olanaklarını kullan:
 
 ```bash
 # the databases of this installation
@@ -124,15 +124,15 @@ Proje veritabanlarının adları Yönetim → Veritabanı bağlantıları → Pr
 
 ## Docker {#docker}
 
-**SQLite** (`compose.release.yaml`): yedek, veri birimine yazılır; dışarıya kopyalayın:
+**SQLite** (`compose.release.yaml`): yedek, veri birimine yazılır; dışarıya kopyala:
 
 ```bash
 docker compose -f compose.release.yaml exec contextindex contextindex backup
 docker compose -f compose.release.yaml cp contextindex:/data/backups ./contextindex-backups
 ```
 
-**PostgreSQL ek yapılandırması:** `postgres` kapsayıcısındaki veritabanlarının dökümünü alın (süper kullanıcı, güncel dosyalarla oluşturulan
-birimlerde `postgres`, eski birimlerde `contextindex` hesabıdır) ve veri biriminin anahtar halkasını yedekleyin:
+**PostgreSQL ek yapılandırması:** `postgres` kapsayıcısındaki veritabanlarının dökümünü al (süper kullanıcı, güncel dosyalarla oluşturulan
+birimlerde `postgres`, eski birimlerde `contextindex` hesabıdır) ve veri biriminin anahtar halkasını yedekle:
 
 ```bash
 F="-f compose.release.yaml -f compose.release.postgres.yaml"
@@ -155,9 +155,9 @@ docker compose -f compose.release.yaml start
 
 ### Aynı makinede (SQLite) {#on-the-same-machine-sqlite}
 
-1. Tüm ContextIndex süreçlerini durdurun (web sunucusu, CLI, kodlama ajanlarınızın MCP sunucuları).
-2. Yedeği doğrulayın: `contextindex backup verify <backup-folder>`.
-3. Dosyaları geri kopyalayın ve eski WAL dosyalarını kaldırın:
+1. Tüm ContextIndex süreçlerini durdur (web sunucusu, CLI, kodlama ajanlarının MCP sunucuları).
+2. Yedeği doğrula: `contextindex backup verify <backup-folder>`.
+3. Dosyaları geri kopyala ve eski WAL dosyalarını kaldır:
 
    ```bash
    cp <backup-folder>/management/contextindex.db <data>/contextindex.db
@@ -167,45 +167,45 @@ docker compose -f compose.release.yaml start
    cp <backup-folder>/database.json <data>/                    # if present
    ```
 
-4. Yedeği oluşturan **aynı sürümü** başlatın (veya daha yeni bir sürümü; eski bir sürüm, daha yeni bir veritabanını reddeder).
+4. Yedeği oluşturan **aynı sürümü** başlat (veya daha yeni bir sürümü; eski bir sürüm, daha yeni bir veritabanını reddeder).
 
 Yedeklemeden sonra yapılan değişiklikler kaybolur. O zamandan beri değişmiş olan projeler, bir sonraki dizinleme çalışmasında güncellenir.
 
 ### PostgreSQL {#postgresql-restore}
 
-Tüm süreçleri durdurun, ardından her dökümü geri yükleyin, örneğin:
+Tüm süreçleri durdur, ardından her dökümü geri yükle, örneğin:
 
 ```bash
 pg_restore -U contextindex --clean --if-exists -d contextindex contextindex.dump
 pg_restore -U contextindex --clean --if-exists -d ci_orders_3f2a9c1b07 ci_orders_3f2a9c1b07.dump
 ```
 
-Artık mevcut olmayan bir veritabanını önce hazırlık kullanıcısının sahipliğinde oluşturun:
+Artık mevcut olmayan bir veritabanını önce hazırlık kullanıcısının sahipliğinde oluştur:
 `createdb -U contextindex ci_orders_3f2a9c1b07` (pgvector, `template1` şablonundan gelir). Gerekirse `keys/` klasörünü ve `database.json` dosyasını
-`--management-only` seçeneğiyle oluşturulan yedekten geri yükleyin, ardından ContextIndex'i başlatın.
+`--management-only` seçeneğiyle oluşturulan yedekten geri yükle, ardından ContextIndex'i başlat.
 
 ### Başka bir makinede {#restore-on-another-machine}
 
-1. ContextIndex'in aynı sürümünü (veya daha yeni bir sürümünü) yükleyin.
-2. Veri dizinini yukarıda açıklandığı gibi yeni makinenin veri dizinine geri yükleyin (veya `ContextIndex__DataDirectory` ayarını geri yüklenen
-   klasöre ayarlayın).
-3. Yapılandırmanızı (ortam değişkenleri, `.env`) ve Linux ile macOS'ta anahtar halkasının PFX sertifikasını geri yükleyin.
-4. **Kaynak klasörleri** denetleyin: yolları eski makinede oldukları şekliyle saklanır. Kaynaklar artık başka bir konumdaysa projelerdeki
-   klasör yollarını değiştirin (yalnızca yöneticiler), ardından dizinleyin.
+1. ContextIndex'in aynı sürümünü (veya daha yeni bir sürümünü) yükle.
+2. Veri dizinini yukarıda açıklandığı gibi yeni makinenin veri dizinine geri yükle (veya `ContextIndex__DataDirectory` ayarını geri yüklenen
+   klasöre ayarla).
+3. Yapılandırmanı (ortam değişkenleri, `.env`) ve Linux ile macOS'ta anahtar halkasının PFX sertifikasını geri yükle.
+4. **Kaynak klasörleri** denetle: yolları eski makinede oldukları şekliyle saklanır. Kaynaklar artık başka bir konumdaysa projelerdeki
+   klasör yollarını değiştir (yalnızca yöneticiler), ardından dizinle.
 
 :::warning[Windows: anahtar halkası hesaba aittir]
 
 Windows'ta anahtar halkası, ContextIndex'i çalıştıran kullanıcı hesabı için DPAPI ile korunur. Başka bir makinede veya başka bir
 hesap altında şifresi çözülemez: herkesin yeniden oturum açması gerekir; kaydedilmiş veritabanı parolaları ve şifrelenmiş `database.json` dosyası
-(kurulumda seçilen bir PostgreSQL yönetim veritabanı) okunamaz. Bu durumda PostgreSQL bağlantısını yeniden girin (veya
-yapılandırma yoluyla ayarlayın) ve parolayı Veritabanı bağlantıları altında yeniden kaydedin. Linux ve macOS'ta anahtar halkasını taşınabilir ve şifrelenmiş hâle getirmek için bir PFX sertifikası
-(`ContextIndex:DataProtection:CertificatePath`) kullanın.
+(kurulumda seçilen bir PostgreSQL yönetim veritabanı) okunamaz. Bu durumda PostgreSQL bağlantısını yeniden gir (veya
+yapılandırma yoluyla ayarla) ve parolayı Veritabanı bağlantıları altında yeniden kaydet. Linux ve macOS'ta anahtar halkasını taşınabilir ve şifrelenmiş hâle getirmek için bir PFX sertifikası
+(`ContextIndex:DataProtection:CertificatePath`) kullan.
 
 :::
 
-## Yedeklerinizi test edin {#test-your-backups}
+## Yedeklerini test et {#test-your-backups}
 
-Zaman zaman bir yedeği test makinesine (veya `--data` seçeneğiyle geçici bir veri dizinine) geri yükleyin ve oturum açın. Hiç
+Zaman zaman bir yedeği test makinesine (veya `--data` seçeneğiyle geçici bir veri dizinine) geri yükle ve oturum aç. Hiç
 geri yüklenmemiş bir yedek, yedek değil bir umuttur.
 
 ```bash

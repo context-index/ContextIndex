@@ -1038,7 +1038,7 @@ Análise do chat de todos os utilizadores: totais, por utilizador, por modelo e 
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `range` | consulta | cadeia de caracteres | não | `30d` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
+| `range` | consulta | cadeia de caracteres | não | `30d` | Intervalo de tempo que termina agora (ou indica from e to em alternativa).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `model` | consulta | cadeia de caracteres | não |  | Apenas este modelo de chat (ID do modelo). |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
@@ -1076,7 +1076,7 @@ Utilização do chat por dia, utilizador e modelo, em CSV.
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `range` | consulta | cadeia de caracteres | não | `30d` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
+| `range` | consulta | cadeia de caracteres | não | `30d` | Intervalo de tempo que termina agora (ou indica from e to em alternativa).<br/>Valores comuns:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `365d`: Último ano |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas este utilizador (ID do utilizador). |
 | `model` | consulta | cadeia de caracteres | não |  | Apenas este modelo de chat (ID do modelo). |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
@@ -1270,7 +1270,7 @@ Os eventos de modelos de chat guardados (carregamentos, descarregamentos, falhas
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `model` | consulta | cadeia de caracteres | não |  | Apenas este modelo de chat (ID do modelo). |
-| `kind` | consulta | cadeia de caracteres | não |  | Tipos de documento a incluir (repita para vários), por exemplo markdown, csharp, sql, typescript, yaml, ou um grupo: documentation (docs), code, schema, configuration. O tipo vem do arquivo, também em pastas indexadas como código.<br/>Valores comuns:<br/>- `documentation`: Documentação em qualquer formato (markdown, text, html, svg, mermaid)<br/>- `code`: Código-fonte em qualquer linguagem exceto SQL<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
+| `kind` | consulta | cadeia de caracteres | não |  | Tipos de documento a incluir (repete para vários), por exemplo markdown, csharp, sql, typescript, yaml, ou um grupo: documentation (docs), code, schema, configuration. O tipo vem do arquivo, também em pastas indexadas como código.<br/>Valores comuns:<br/>- `documentation`: Documentação em qualquer formato (markdown, text, html, svg, mermaid)<br/>- `code`: Código-fonte em qualquer linguagem exceto SQL<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
 | `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 até ao limite do servidor. |

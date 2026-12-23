@@ -13,7 +13,7 @@ des projets, chat, supervision, notifications et administration pour les utilisa
 
 Cette section explique comment utiliser l'API. La référence de chaque point de terminaison, paramètre et réponse est disponible à deux endroits : la
 [référence de l'API](./http-api/reference) de ce site, générée à partir du document OpenAPI de cette version, et la référence
-interactive sur **votre propre instance** à l'adresse `/api/docs`, générée à partir du code de la version exacte que vous exécutez.
+interactive sur **ta propre instance** à l'adresse `/api/docs`, générée à partir du code de la version exacte que tu exécutes.
 
 | Page | Contenu |
 |---|---|
@@ -25,7 +25,7 @@ interactive sur **votre propre instance** à l'adresse `/api/docs`, générée �
 
 ## La référence interactive : /api/docs {#the-interactive-reference-apidocs}
 
-Ouvrez **`http(s)://<your host>/api/docs`** dans le navigateur, par exemple `http://127.0.0.1:5184/api/docs` sur une installation locale. Dans
+Ouvre **`http(s)://<your host>/api/docs`** dans le navigateur, par exemple `http://127.0.0.1:5184/api/docs` sur une installation locale. Dans
 l'interface web, l'entrée <span class="ci-ui" data-key="NavApiDocs">Documentation de l'API</span> du menu latéral et le bouton du même nom sur la page
 <span class="ci-ui" data-key="NavDevelopers">Développeurs</span> l'ouvrent dans un nouvel onglet.
 
@@ -33,13 +33,13 @@ l'interface web, l'entrée <span class="ci-ui" data-key="NavApiDocs">Documentati
 |---|---|
 | Qui peut l'ouvrir | Uniquement les sessions de navigateur connectées. Une requête avec une clé d'API ou un jeton OAuth reçoit `403`. |
 | Ce qu'elle affiche | Chaque opération de `/api/v1`, regroupée par tag, avec les descriptions, les valeurs par défaut, les valeurs autorisées, les limites, les réponses de problème et des exemples réalistes nommés pour les paramètres et les corps JSON (le sélecteur d'exemples remplit la requête). |
-| Essai des requêtes | Les requêtes sont envoyées depuis la page elle-même. Tant que vous êtes connecté, le navigateur joint automatiquement votre cookie de session : le schéma *Cookie* ne nécessite aucune saisie. Pour essayer une requête avec une clé d'API, choisissez **Bearer** dans le panneau d'authentification (il est présélectionné) et collez `cix_…` ; si le champ Bearer reste vide, la requête utilise votre session. Rien de ce que vous saisissez n'est stocké dans le navigateur. |
+| Essai des requêtes | Les requêtes sont envoyées depuis la page elle-même. Tant que tu es connecté, le navigateur joint automatiquement ton cookie de session : le schéma *Cookie* ne nécessite aucune saisie. Pour essayer une requête avec une clé d'API, choisis **Bearer** dans le panneau d'authentification (il est présélectionné) et colle `cix_…` ; si le champ Bearer reste vide, la requête utilise ta session. Rien de ce que tu saisis n'est stocké dans le navigateur. |
 | Opérations modifiant l'état | Elles indiquent l'en-tête obligatoire `X-Requested-With: ContextIndex`, prérempli (voir [l'en-tête CSRF](./authentication.md#the-csrf-header)). |
-| Hors ligne | La page ne charge rien depuis l'extérieur de votre serveur : aucune télémétrie, aucun agent IA, aucune intégration MCP et aucune police web. |
+| Hors ligne | La page ne charge rien depuis l'extérieur de ton serveur : aucune télémétrie, aucun agent IA, aucune intégration MCP et aucune police web. |
 
 ### Langue de la référence {#language-of-the-reference}
 
-La référence utilise la **langue de l'interface** que vous avez choisie dans ContextIndex (le sélecteur de langue l'enregistre dans le cookie de culture) :
+La référence utilise la **langue de l'interface** que tu as choisie dans ContextIndex (le sélecteur de langue l'enregistre dans le cookie de culture) :
 
 - l'interface de la référence elle-même (boutons, panneaux) s'affiche dans cette langue, de droite à gauche pour l'arabe ;
 - les descriptions de l'API (introduction, noms des groupes, résumés, descriptions des paramètres et des schémas, titres des exemples) sont traduites :
@@ -65,7 +65,7 @@ affiche ces mêmes messages de service traduits.
 | Accès | Tout appelant authentifié : session du navigateur, clé d'API ou jeton d'accès OAuth. Les requêtes anonymes reçoivent `401`. |
 | Périmètre | Uniquement l'API HTTP sous `/api/v1`. Les points de terminaison des formulaires du navigateur sous `/account` et `/culture`, le point de terminaison MCP `/mcp` et les points de terminaison OAuth sous `/connect` n'en font pas partie. |
 
-Sur la page <span class="ci-ui" data-key="NavDevelopers">Développeurs</span>, le bouton <span class="ci-ui">OpenAPI (JSON)</span> l'ouvre dans le navigateur. Téléchargez
+Sur la page <span class="ci-ui" data-key="NavDevelopers">Développeurs</span>, le bouton <span class="ci-ui">OpenAPI (JSON)</span> l'ouvre dans le navigateur. Télécharge
 le document pour un générateur de clients :
 
 ```bash
@@ -96,11 +96,11 @@ d'API ou jeton OAuth) ; « Session » désigne une session de navigateur conn
 | [Gestion des projets](./http-api/reference/project-management) | `/api/v1/manage/projects…` | Session | Création, modification et suppression de projets, mise en file d'attente des exécutions d'indexation, état Git des dossiers |
 | [Indexation](./http-api/reference/indexing) | `/api/v1/manage/runs…` | Session | Exécutions récentes, annulation d'une exécution, diagnostics d'indexation |
 | [Bases de données des projets](./http-api/reference/project-databases) | `/api/v1/manage/projects/{projectId}/storage…`, `/api/v1/admin/storage…` | Session | Base de données d'un projet : état, vérification de la connexion, déplacement vers une autre base de données |
-| [Clés d'API](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Session | Création, liste et révocation de vos propres clés d'API |
+| [Clés d'API](./http-api/reference/api-keys) | `/api/v1/account/api-keys` | Session | Création, liste et révocation de tes propres clés d'API |
 | [Rapports](./http-api/reference/reports) | `/api/v1/reports/statistics`, `/summary.html`, `/summary.pdf` | Session | Statistiques et rapport de synthèse |
-| [Chat](./http-api/reference/chat) | `/api/v1/chat…` | Session | Conversations du chat IA (les réponses sont diffusées en `text/event-stream`), mémoire, votre propre utilisation du chat |
+| [Chat](./http-api/reference/chat) | `/api/v1/chat…` | Session | Conversations du chat IA (les réponses sont diffusées en `text/event-stream`), mémoire, ta propre utilisation du chat |
 | [Supervision](./http-api/reference/monitoring) | `/api/v1/monitoring…` | Session | Alertes, analyse de l'indexation, qualité des connaissances, journaux des exécutions |
-| [Mes notifications](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Session | Vos propres préférences de notification, Telegram et webhook personnel |
+| [Mes notifications](./http-api/reference/my-notifications) | `/api/v1/account/notifications…` | Session | Tes propres préférences de notification, Telegram et webhook personnel |
 | [Administration](./http-api/reference/administration) | `/api/v1/admin/settings`, `/users`, `/permissions`, `/audit`, `/source-policy`, `/models`, `/embedding-profiles`, `/project-embeddings`, `/plugins`, `/updates`, `/usage-statistics`, `/oauth-clients` | Session administrateur | Paramètres système, utilisateurs et autorisations, journal d'audit, modèles d'embedding, plugins, mises à jour, statistiques d'utilisation, clients OAuth |
 | [Administration du chat](./http-api/reference/chat-administration) | `/api/v1/admin/chat…` | Session administrateur | Modèles de chat, téléchargements, moteur d'exécution, paramètres, analyses |
 | [Administration de la supervision](./http-api/reference/monitoring-administration) | `/api/v1/admin/monitoring…` | Session administrateur | Tableau de bord, ressources, analyse des requêtes et du MCP, qualité de la recherche, paquet de diagnostic, rétention |
@@ -115,14 +115,14 @@ MCP ; ils sont décrits dans [MCP distant via HTTP](../mcp/remote-mcp.md).
 ## Conventions {#conventions}
 
 - **JSON.** Les requêtes et les réponses sont au format JSON avec des noms en `camelCase` ; les énumérations sont des chaînes (`"Queued"`, `"keyword"`) ; les propriétés dont la valeur
-  est `null` sont omises des réponses. Envoyez les corps avec `Content-Type: application/json` (sinon `415`).
+  est `null` sont omises des réponses. Envoie les corps avec `Content-Type: application/json` (sinon `415`).
 - **Autres formats :** `/api/v1/graph/mermaid` et `/graph/explorer/{view}/mermaid` répondent en `text/plain`, `/reports/summary.html` en HTML,
   `/reports/summary.pdf` avec un PDF, les points de terminaison `*.csv` en CSV et la réponse du chat en `text/event-stream`.
 - **Les erreurs** sont des détails de problème conformes à la RFC 9457 (`application/problem+json`) dans tous les environnements : voir [Erreurs](./errors.md).
 - **Aucune mise en cache.** Les réponses de `/api`, `/mcp` et `/connect` contiennent `Cache-Control: no-store`.
-- **Autorisation par projet.** L'autorisation est vérifiée pour chaque projet, dont les données sont lues dans sa propre base de données. Un projet que vous ne pouvez pas lire
+- **Autorisation par projet.** L'autorisation est vérifiée pour chaque projet, dont les données sont lues dans sa propre base de données. Un projet que tu ne peux pas lire
   se comporte comme un projet inexistant (`404`), et une recherche sur plusieurs projets ne renvoie que les résultats des projets accessibles en lecture.
-- **Les opérations longues** (indexation, déplacements de bases de données, téléchargements de modèles) démarrent une tâche en arrière-plan et répondent `202 Accepted` ; suivez la tâche avec
+- **Les opérations longues** (indexation, déplacements de bases de données, téléchargements de modèles) démarrent une tâche en arrière-plan et répondent `202 Accepted` ; suis la tâche avec
   son point de terminaison d'état.
 - **Paramètres répétés.** Les paramètres tels que `project` et `kind` peuvent être répétés (`project=shop&project=erp`), avec au plus 50 valeurs chacun.
 
@@ -141,7 +141,7 @@ Toutes les valeurs par défaut et maximales : [Gestion des versions et limites]
 
 ## Exemples {#examples}
 
-Les exemples utilisent une clé d'API dans la variable d'environnement `CONTEXTINDEX_KEY` et une instance locale à l'adresse `http://127.0.0.1:5184`. Créez la
+Les exemples utilisent une clé d'API dans la variable d'environnement `CONTEXTINDEX_KEY` et une instance locale à l'adresse `http://127.0.0.1:5184`. Crée la
 clé sous <span class="ci-ui" data-key="NavApiAccess">Accès API</span> dans l'interface web (voir [Accès API](../user-guide/api-access.mdx)) ; le secret n'est affiché
 qu'une seule fois.
 
@@ -197,7 +197,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects/sh
 ```
 
 `path` correspond à `<source folder name>/<relative path>` ou au chemin relatif seul. La réponse contient `document` (métadonnées), `content` et les
-champs de pagination ; lorsque `truncated` vaut `true`, demandez la partie suivante avec `startLine=<nextStartLine>`. `outline=true` renvoie le plan
+champs de pagination ; lorsque `truncated` vaut `true`, demande la partie suivante avec `startLine=<nextStartLine>`. `outline=true` renvoie le plan
 du document.
 
 ### Analyse d'impact {#example-impact}
@@ -210,7 +210,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/graph/impac
 Invoke-RestMethod -Headers $headers "http://127.0.0.1:5184/api/v1/graph/impact?key=table:sales.orders&depth=3"
 ```
 
-`key` est une clé d'entité (`table:sales.orders`) ou un nom ; trouvez les clés avec `GET /api/v1/entities?name=orders`. Un nom qui correspond à plusieurs
+`key` est une clé d'entité (`table:sales.orders`) ou un nom ; trouve les clés avec `GET /api/v1/entities?name=orders`. Un nom qui correspond à plusieurs
 entités entraîne un `409` avec les `candidates` parmi lesquels choisir (voir [Erreurs](./errors.md#ambiguous-entity)). Par défaut, les relations vérifiées et documentées
 sont utilisées ; `minimumCertainty=inferred` (ou `includeInferred=true`) ajoute les relations déduites. `diagram=true` ajoute un diagramme
 Mermaid.
@@ -218,7 +218,7 @@ Mermaid.
 ### Déclencher l'indexation {#example-indexing}
 
 La mise en file d'attente d'une exécution d'indexation est une opération de **gestion** : elle nécessite l'autorisation de gestion du projet, avec une session de navigateur connectée
-et l'en-tête CSRF ou avec une clé d'API ayant la portée `write` (une clé en lecture seule reçoit `403`). Pour une indexation sans intervention, utilisez une telle clé, la planification d'indexation du projet ou la ligne de commande
+et l'en-tête CSRF ou avec une clé d'API ayant la portée `write` (une clé en lecture seule reçoit `403`). Pour une indexation sans intervention, utilise une telle clé, la planification d'indexation du projet ou la ligne de commande
 ([contextindex index](../cli/index-command.md)).
 
 Un script peut se connecter comme le navigateur (avec un compte local ; impossible avec l'authentification unique) :
@@ -236,7 +236,7 @@ $run.status   # Queued
 ```
 
 La réponse est `202 Accepted` avec l'exécution (`id`, `status` `Queued`, `trigger` `Api`). `{"fullRebuild": true}` reconstruit l'intégralité de
-l'index. Suivez l'exécution avec `GET /api/v1/indexing/status?projectId=shop-docs` (également avec une clé d'API) ou
+l'index. Suis l'exécution avec `GET /api/v1/indexing/status?projectId=shop-docs` (également avec une clé d'API) ou
 `GET /api/v1/manage/runs?projectId=shop-docs`.
 
 L'en-tête `Location` de la réponse pointe vers `GET /api/v1/monitoring/indexing/runs/{runId}` : l'état de l'exécution, ses durées et sa

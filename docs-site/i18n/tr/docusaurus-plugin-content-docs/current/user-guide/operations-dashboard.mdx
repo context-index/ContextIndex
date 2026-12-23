@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 makinenin yük altında olup olmadığını, hata veya açık uyarı bulunup bulunmadığını ve ne kadar alan kullanıldığını gösterir. Her bölüm, ayrıntıların
 bulunduğu sayfaya bağlantı verir.
 
-Kenar çubuğunda **İzleme → İşlemler panosu** yolunu izleyerek açın (adres: `/operations`). Yalnızca yöneticiler görebilir. Tarayıcı sekmesi
+Kenar çubuğunda **İzleme → İşlemler panosu** yolunu izleyerek aç (adres: `/operations`). Yalnızca yöneticiler görebilir. Tarayıcı sekmesi
 görünürken her 30 saniyede bir kendini yeniler; <span class="ci-ui" data-key="Refresh">Yenile</span> verileri hemen okur ve
 <span class="ci-ui" data-key="NavOverview">Genel Bakış</span>, [Genel Bakış](./overview) sayfasına döner.
 
@@ -38,7 +38,7 @@ görünürken her 30 saniyede bir kendini yeniler; <span class="ci-ui" data-key=
 2. <span class="ci-ui" data-key="ResourceUsage">Kaynak kullanımı</span> (<span class="ci-ui" data-key="LastHour">Son saat</span>): yüzde olarak <span class="ci-ui" data-key="HostCpu">Ana bilgisayar CPU</span>,
    <span class="ci-ui" data-key="MonProcessCpuChart">ContextIndex CPU'su</span> ve <span class="ci-ui" data-key="HostMemory">Ana bilgisayar belleği</span>. <span class="ci-ui" data-key="NavSystemMonitor">Sistem izleyicisi</span>,
    [Sistem izleyicisi](./system-monitor) sayfasını açar.
-3. <span class="ci-ui" data-key="IndexingActivity">Dizinleme etkinliği</span> (<span class="ci-ui">Çalışma başına değişen dosyalar · değişiklik içeren son … çalışma · okuyabildiğiniz tüm projeler</span>):
+3. <span class="ci-ui" data-key="IndexingActivity">Dizinleme etkinliği</span> (<span class="ci-ui">Çalışma başına değişen dosyalar · değişiklik içeren son … çalışma · okuyabildiğin tüm projeler</span>):
    dosya değiştiren son 24 çalışmanın her biri için <span class="ci-ui" data-key="FilesChangedShort">Değişen</span> (eklenen, değiştirilen, silinen ve yeniden adlandırılan dosyalar)
    ve <span class="ci-ui" data-key="AccelerationState_failed">Başarısız</span> dosyaları gösteren bir çubuk; devam eden çalışma vurgulanır. <span class="ci-ui" data-key="NavIndexingJobs">Dizinleme İşleri</span>,
    [Dizinleme işleri](./indexing-jobs) sayfasını açar.
@@ -62,7 +62,7 @@ görünürken her 30 saniyede bir kendini yeniler; <span class="ci-ui" data-key=
 Başlığın altındaki satırda <span class="ci-ui">Sürüm … · mod: … · çalışma süresi … · güncellendi …</span> yazısı yer alır: ContextIndex sürümü,
 [dağıtım modu](../administration/deployment-modes) (Yerel veya Merkezi), işlemin ne kadar süredir çalıştığı ve panonun
 ne zaman okunduğu. [İzleme ayarları](../administration/monitoring) sayfasında veri toplama kapatıldığında şu not gösterilir:
-<span class="ci-ui" data-key="MonitoringDisabledTitle">İzleme devre dışı</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Yeni metrik kaydedilmiyor. İzleme ayarlarında toplamayı etkinleştirin.</span>
+<span class="ci-ui" data-key="MonitoringDisabledTitle">İzleme devre dışı</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Yeni metrik kaydedilmiyor. İzleme ayarlarında toplamayı etkinleştir.</span>
 
 ## Kutucuklar {#tiles}
 
@@ -120,20 +120,20 @@ rengini de belirler.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg" data-key="OperationsLoadFailed">İşlemler panosu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol edin. Otomatik yenileme başarısız olursa son pano görünümü korunur ve 30 saniye sonra yeniden denenir. |
-| <span class="ci-ui" data-key="HistoryEmpty">Bu dönemde henüz örnek yok.</span> | Son saatte kaynak örneği yok (izleme yeni başladı veya kapalı). | Bir dakika bekleyin; izlemenin etkin olduğunu kontrol edin. |
+| <span class="ci-msg" data-key="OperationsLoadFailed">İşlemler panosu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol et. Otomatik yenileme başarısız olursa son pano görünümü korunur ve 30 saniye sonra yeniden denenir. |
+| <span class="ci-ui" data-key="HistoryEmpty">Bu dönemde henüz örnek yok.</span> | Son saatte kaynak örneği yok (izleme yeni başladı veya kapalı). | Bir dakika bekle; izlemenin etkin olduğunu kontrol et. |
 | <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> | Son 24 saatte API isteği veya MCP çağrısı yok. | Bir istemci bağlanana kadar bu durum beklenir: bkz. [İstemci bağlama](../mcp/connect-a-client). |
 
 ## Kullanım senaryoları {#use-cases}
 
 - **Sabah kontrolü.** *Dizin durumu* <span class="ci-ui">0 başarısız</span>, *Dizin güncelliği* <span class="ci-ui" data-key="Fresh">Güncel</span>,
   *Açık uyarılar* <span class="ci-ui" data-key="NoneOpen">Açık uyarı yok</span>: yapılacak bir şey yoktur.
-- **Bir proje başarısız oluyor.** *Projeler* kutucuğuna veya *Dizinleme çalışmaları* satırına tıklayın, başarısız çalışmayı açın ve tanılama bilgilerini okuyun (bkz.
+- **Bir proje başarısız oluyor.** *Projeler* kutucuğuna veya *Dizinleme çalışmaları* satırına tıkla, başarısız çalışmayı aç ve tanılama bilgilerini oku (bkz.
   [Dizinleme sorunları](../troubleshooting/indexing-problems)).
 - **Arama yeni belgeleri bulamıyor.** *Embedding birikimi* boş değilse embedding'ler hâlâ hesaplanıyordur; ilerlemeyi [Model performansı](./model-performance)
-  sayfasında izleyin.
-- **Ajanlar ContextIndex'in yavaş olduğunu söylüyor.** *API ve MCP eğilimleri* ile *Kaynak kullanımı* bilgilerini karşılaştırın, ardından [MCP analizi](./mcp-analytics)
-  sayfasını açın.
+  sayfasında izle.
+- **Ajanlar ContextIndex'in yavaş olduğunu söylüyor.** *API ve MCP eğilimleri* ile *Kaynak kullanımı* bilgilerini karşılaştır, ardından [MCP analizi](./mcp-analytics)
+  sayfasını aç.
 - **Alan.** *Veri biriminde boş* ve *Veritabanı ve dizin boyutu*: bkz. [Veri dizini](../administration/data-directory).
 
 ## İlgili sayfalar {#related-pages}

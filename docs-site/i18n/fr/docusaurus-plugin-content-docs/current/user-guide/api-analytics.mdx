@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 à quelle vitesse elles reçoivent une réponse et quels points de terminaison, utilisateurs, clés d'API ou clients OAuth sont concernés. Seules des données agrégées sont conservées : aucune URL
 avec ses paramètres de requête, aucun corps de requête ou de réponse, aucun secret, jeton, adresse IP ou agent utilisateur.
 
-Ouvrez cette page dans la barre latérale sous **Supervision → Analyse de l'API** (adresse `/monitoring/api`). Seuls les administrateurs la voient.
+Ouvre cette page dans la barre latérale sous **Supervision → Analyse de l'API** (adresse `/monitoring/api`). Seuls les administrateurs la voient.
 
 Cette page explique également deux éléments communs à d'autres pages de supervision : le [sélecteur de plage de temps](#the-time-range) et les
 [analyses des requêtes](#the-request-analytics) sous les filtres (également utilisées par [Analyse MCP](./mcp-analytics)).
@@ -72,7 +72,7 @@ un point par minute.
 | 9 | <span class="ci-ui" data-key="EndpointFilter">Point de terminaison (modèle de route)</span> | Texte, par exemple `GET /api/v1/search` | Uniquement ce point de terminaison. Les analyses enregistrent le **modèle** de route avec la méthode (`GET /api/v1/projects/{projectId}`), et non l'URL ; les requêtes qui ne correspondent à aucune route sont indiquées par `(unmatched)`. |
 | 10 | <span class="ci-ui" data-key="ApplyFilters">Appliquer les filtres</span>, <span class="ci-ui" data-key="ClearFilters">Effacer les filtres</span> | | Les listes et la plage de temps s'appliquent immédiatement ; les deux champs de texte s'appliquent avec <span class="ci-ui" data-key="ApplyFilters">Appliquer les filtres</span> ou Entrée. <span class="ci-ui" data-key="ClearFilters">Effacer les filtres</span> rétablit les valeurs par défaut (24 h, API HTTP, par point de terminaison, aucun filtre). |
 
-Seule la plage de temps est conservée dans l'adresse ; les autres filtres retrouvent leurs valeurs par défaut lorsque vous rouvrez la page.
+Seule la plage de temps est conservée dans l'adresse ; les autres filtres retrouvent leurs valeurs par défaut lorsque tu rouvres la page.
 
 ## La plage de temps {#the-time-range}
 
@@ -106,7 +106,7 @@ modèles](./local-ai-models#model-events).
    serveur, comme toutes les heures affichées sur les pages) et jusqu'où remontent les données de cette page.
 
 Après <span class="ci-ui" data-key="RangeApply">Appliquer</span>, le sélecteur affiche la plage choisie sous forme de bouton (<span class="ci-ui">… – …</span>) ;
-cliquez dessus pour rouvrir les champs.
+clique dessus pour rouvrir les champs.
 
 La plage est conservée dans l'adresse : `?range=7d`, ou `?range=custom&from=2026-11-01T08:00:00Z&to=2026-11-08T08:00:00Z` (UTC). Une
 vue peut être ajoutée aux favoris ou partagée et elle est conservée après un rechargement. Une plage inconnue ou invalide dans l'adresse est remplacée par la valeur
@@ -114,11 +114,11 @@ par défaut de la page.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Saisissez une date et une heure.</span> | Un champ est vide ou ne contient pas une date et une heure valides. | Remplissez les deux champs. |
-| <span class="ci-msg" data-key="RangeErrorOrder">La fin doit être postérieure au début.</span> | *Au* n'est pas postérieur à *Du*. | Corrigez l'un des deux. |
-| <span class="ci-msg">La période peut durer au plus … jours.</span> | La plage dépasse la durée de conservation des données. | Choisissez une plage plus courte. |
-| <span class="ci-msg">Ces données sont conservées … jours : choisissez un début plus tardif.</span> | *Du* précède les données les plus anciennes encore conservées. | Choisissez un début plus tardif ou conservez les données plus longtemps dans les [Paramètres de supervision](../administration/monitoring). |
-| <span class="ci-msg" data-key="RangeErrorFuture">Le début ne peut pas être dans le futur.</span> | *Du* est postérieur à l'instant présent. | Choisissez un début plus ancien. |
+| <span class="ci-msg" data-key="RangeErrorDate">Saisis une date et une heure.</span> | Un champ est vide ou ne contient pas une date et une heure valides. | Remplis les deux champs. |
+| <span class="ci-msg" data-key="RangeErrorOrder">La fin doit être postérieure au début.</span> | *Au* n'est pas postérieur à *Du*. | Corrige l'un des deux. |
+| <span class="ci-msg">La période peut durer au plus … jours.</span> | La plage dépasse la durée de conservation des données. | Choisis une plage plus courte. |
+| <span class="ci-msg">Ces données sont conservées … jours : choisis un début plus tardif.</span> | *Du* précède les données les plus anciennes encore conservées. | Choisis un début plus tardif ou conserve les données plus longtemps dans les [Paramètres de supervision](../administration/monitoring). |
+| <span class="ci-msg" data-key="RangeErrorFuture">Le début ne peut pas être dans le futur.</span> | *Du* est postérieur à l'instant présent. | Choisis un début plus ancien. |
 
 ### Résolution {#resolution}
 
@@ -175,7 +175,7 @@ Avertissements au-dessus des chiffres :
 |---|---|
 | <span class="ci-msg">Le taux d'erreur de … dépasse le seuil configuré.</span> | Au moins le nombre minimal de requêtes (20 par défaut) et un taux d'erreur supérieur ou égal au seuil (10 % par défaut) des [Paramètres de supervision](../administration/monitoring). |
 | <span class="ci-msg">La latence P95 de … dépasse le seuil configuré.</span> | Le 95e percentile est supérieur ou égal au seuil de requête lente (3000 ms par défaut). |
-| <span class="ci-msg" data-key="AnalyticsTruncated">Plus d'intervalles correspondent que ce qui peut être analysé ; réduisez la plage de temps ou les filtres pour obtenir des résultats complets.</span> | Un très grand nombre de combinaisons de points de terminaison, d'appelants et de projets dans la plage. Réduisez la plage ou affinez les filtres. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">Plus d'intervalles correspondent que ce qui peut être analysé ; réduis la plage de temps ou les filtres pour obtenir des résultats complets.</span> | Un très grand nombre de combinaisons de points de terminaison, d'appelants et de projets dans la plage. Réduis la plage ou affine les filtres. |
 
 ### Graphiques {#charts}
 
@@ -198,7 +198,7 @@ Avertissements au-dessus des chiffres :
 4. <span class="ci-ui">Les plus lents par …</span> : les huit groupes (de *Regrouper par*) présentant le P95 le plus élevé, en millisecondes
    (<span class="ci-ui" data-key="SlowestGroupsHint">Latence P95 estimée à partir d'histogrammes.</span>).
 
-Survolez un point pour afficher sa valeur. Un graphique sans données indique <span class="ci-ui" data-key="NoRequestsInPeriod">Aucune requête sur cette période.</span>
+Survole un point pour afficher sa valeur. Un graphique sans données indique <span class="ci-ui" data-key="NoRequestsInPeriod">Aucune requête sur cette période.</span>
 
 ### Le tableau {#the-table}
 
@@ -225,18 +225,18 @@ mêmes données agrégées que la page, jamais le contenu des requêtes.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; consultez le journal du serveur et [Diagnostics](../administration/diagnostics). |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">Aucune requête sur cette période.</span> | Aucune requête n'a été effectuée dans la plage, ou les filtres excluent tout. | Choisissez une plage plus longue ou <span class="ci-ui" data-key="ClearFilters">Effacer les filtres</span>. Si rien n'est jamais enregistré, vérifiez que la supervision est activée (`ContextIndex:Monitoring:Enabled` et le commutateur de collecte des [Paramètres de supervision](../administration/monitoring)). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; consulte le journal du serveur et [Diagnostics](../administration/diagnostics). |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Aucune requête sur cette période.</span> | Aucune requête n'a été effectuée dans la plage, ou les filtres excluent tout. | Choisis une plage plus longue ou <span class="ci-ui" data-key="ClearFilters">Effacer les filtres</span>. Si rien n'est jamais enregistré, vérifie que la supervision est activée (`ContextIndex:Monitoring:Enabled` et le commutateur de collecte des [Paramètres de supervision](../administration/monitoring)). |
 
 ## Cas d'utilisation {#use-cases}
 
-- **Une intégration signale des erreurs.** Filtrez sur sa clé d'API et regroupez par <span class="ci-ui" data-key="GroupBy_status">Code de statut</span> : `401` indique une clé incorrecte ou
+- **Une intégration signale des erreurs.** Filtre sur sa clé d'API et regroupe par <span class="ci-ui" data-key="GroupBy_status">Code de statut</span> : `401` indique une clé incorrecte ou
   révoquée, `403` une clé sans accès au projet, `404` un projet ou un document inexistant, `429` la limite de débit.
-- **Une intégration lente.** Regroupez par <span class="ci-ui" data-key="GroupBy_operation">Point de terminaison / outil</span> et examinez *Les plus lents par* : un point de terminaison de recherche avec un
+- **Une intégration lente.** Regroupe par <span class="ci-ui" data-key="GroupBy_operation">Point de terminaison / outil</span> et examine *Les plus lents par* : un point de terminaison de recherche avec un
   P95 élevé indique généralement des pages de résultats volumineuses ou un projet sur une base de données très sollicitée.
-- **Quelles clés sont encore utilisées ?** Regroupez par <span class="ci-ui" data-key="ApiKey">Clé d'API</span> sur <span class="ci-ui" data-key="Range90d">90 jours</span> : une clé
+- **Quelles clés sont encore utilisées ?** Regroupe par <span class="ci-ui" data-key="ApiKey">Clé d'API</span> sur <span class="ci-ui" data-key="Range90d">90 jours</span> : une clé
   sans requêtes peut être révoquée sur [Accès API](./api-access).
-- **Un pic la nuit dernière.** Choisissez *Personnalisé* autour de l'heure concernée et comparez *Requêtes et erreurs* avec la *Tendance de la latence*.
+- **Un pic la nuit dernière.** Choisis *Personnalisé* autour de l'heure concernée et compare *Requêtes et erreurs* avec la *Tendance de la latence*.
 
 ## Pages connexes {#related-pages}
 

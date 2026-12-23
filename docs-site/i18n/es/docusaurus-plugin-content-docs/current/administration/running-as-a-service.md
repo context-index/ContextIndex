@@ -1,6 +1,6 @@
 ---
 title: Ejecución como servicio
-description: "Ejecute el host web de ContextIndex como servicio de Windows, servicio de systemd o demonio de launchd: cómo se comporta el host bajo un gestor de servicios, el directorio de datos de un servicio, la unidad de systemd con sus medidas de seguridad y acceso a la GPU, las actualizaciones y el uso de la CLI junto con un servicio."
+description: "Ejecuta el host web de ContextIndex como servicio de Windows, servicio de systemd o demonio de launchd: cómo se comporta el host bajo un gestor de servicios, el directorio de datos de un servicio, la unidad de systemd con sus medidas de seguridad y acceso a la GPU, las actualizaciones y el uso de la CLI junto con un servicio."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -35,12 +35,12 @@ también lo que necesita launchd (más abajo).
 - **Un reinicio solicitado por la configuración inicial** (después de elegir la base de datos) finaliza el proceso con el código de salida `75`, y el gestor
   de servicios lo vuelve a iniciar: en Windows, mediante las acciones de recuperación con *acciones de error en errores sin bloqueo*
   (`sc.exe failureflag ContextIndex 1`); en systemd, mediante `Restart=on-failure`. `service install` y la unidad de ejemplo configuran ambos mecanismos. Un
-  servicio configurado sin ellos permanece detenido tras ese paso: vuelva a iniciarlo.
+  servicio configurado sin ellos permanece detenido tras ese paso: vuelve a iniciarlo.
 
 ## El token de configuración de un servicio nuevo {#the-setup-token-of-a-new-service}
 
 Una instalación nueva solicita un **token de configuración** de un solo uso en su página de configuración, también si se accede desde un navegador en el mismo equipo
-([Configuración inicial](../getting-started/first-run-setup#the-setup-token)). Un servicio no tiene una consola que pueda consultar, así que lea el token
+([Configuración inicial](../getting-started/first-run-setup#the-setup-token)). Un servicio no tiene una consola que puedas consultar, así que lee el token
 en su registro:
 
 | Gestor de servicios | Dónde está el token |
@@ -50,8 +50,8 @@ en su registro:
 | launchd | `sudo tail -f /Library/Logs/ContextIndex/contextindex.log` (el archivo que indica la lista de propiedades en `StandardOutPath`) |
 | Docker | `docker logs <container>` o `docker compose logs contextindex` |
 
-El token tiene una validez de 30 minutos. Para obtener uno nuevo, seleccione <span class="ci-ui" data-key="SetupTokenRequest">Solicitar un nuevo token</span> en la página de configuración (aparecerá en
-el registro), o genere uno en el servidor **con la cuenta del servicio**, utilizando el directorio de datos del servicio, para que corresponda a la
+El token tiene una validez de 30 minutos. Para obtener uno nuevo, selecciona <span class="ci-ui" data-key="SetupTokenRequest">Solicitar un nuevo token</span> en la página de configuración (aparecerá en
+el registro), o genera uno en el servidor **con la cuenta del servicio**, utilizando el directorio de datos del servicio, para que corresponda a la
 instalación correcta:
 
 ```bash
@@ -60,8 +60,8 @@ sudo -u _contextindex /opt/contextindex/current/cli/contextindex setup-token --n
 docker compose exec contextindex contextindex setup-token --new                                                  # Docker
 ```
 
-En Windows, ejecute `contextindex setup-token --new` con `ContextIndex__DataDirectory` establecido en el directorio de datos del servicio, con una
-cuenta que tenga permiso de lectura sobre él. También puede crear el administrador sin el navegador: `contextindex setup-admin <user>` (muestra los
+En Windows, ejecuta `contextindex setup-token --new` con `ContextIndex__DataDirectory` establecido en el directorio de datos del servicio, con una
+cuenta que tenga permiso de lectura sobre él. También puedes crear el administrador sin el navegador: `contextindex setup-admin <user>` (muestra los
 códigos de recuperación del administrador una sola vez). Más información: [Recuperación de contraseña → El token de configuración](./password-recovery#the-setup-token).
 
 ## Directorio de datos de un servicio {#data-directory-of-a-service}
@@ -75,28 +75,28 @@ vacía**: sin los proyectos, usuarios y ajustes que creó de forma interactiva. 
 - `service install`, el ejemplo de systemd y el ejemplo de launchd siempre establecen explícitamente el directorio de datos (`ContextIndex__DataDirectory`):
   `%ProgramData%\ContextIndex` en Windows, `/var/lib/contextindex` en Linux, `/Library/Application Support/ContextIndex` en macOS
   (`--data <dir>` permite elegir otro).
-- `service install` indica si ese directorio ya contiene una instalación y, si no la contiene pero el directorio de datos predeterminado de su cuenta
-  sí, indica que el servicio **no** utilizará su instalación.
+- `service install` indica si ese directorio ya contiene una instalación y, si no la contiene pero el directorio de datos predeterminado de tu cuenta
+  sí, indica que el servicio **no** utilizará tu instalación.
 - Un servicio que se ejecuta sin un directorio de datos configurado escribe una advertencia en el registro en cada inicio (registro de eventos o journal). Indica el directorio
   que utiliza y si se ha creado allí una instalación nueva y vacía.
 
 ### Instalación existente {#existing-installation}
 
-Para seguir utilizando la instalación que creó de forma interactiva, ejecute el servicio con su propia cuenta y su directorio de datos,
-o mueva la instalación al directorio de datos del servicio.
+Para seguir utilizando la instalación que creaste de forma interactiva, ejecuta el servicio con tu propia cuenta y tu directorio de datos,
+o mueve la instalación al directorio de datos del servicio.
 
-**Su propia cuenta:**
+**Tu propia cuenta:**
 
-- **Windows:** `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` (PowerShell, con privilegios elevados); después, configure su
-  cuenta en la pestaña *Iniciar sesión* del servicio en `services.msc` (esto también concede el derecho *Iniciar sesión como servicio*) e inícielo. No
-  lo inicie antes: solo su cuenta puede leer el anillo de claves de esa carpeta.
+- **Windows:** `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` (PowerShell, con privilegios elevados); después, configura tu
+  cuenta en la pestaña *Iniciar sesión* del servicio en `services.msc` (esto también concede el derecho *Iniciar sesión como servicio*) e inícialo. No
+  lo inicies antes: solo tu cuenta puede leer el anillo de claves de esa carpeta.
 - **Linux:** `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. La unidad mantiene los permisos de
   escritura en esa carpeta a pesar de `ProtectHome=read-only`.
 - **macOS:** `sudo contextindex service install --user <you> --data "/Users/<you>/Library/Application Support/ContextIndex" --web …`;
-  el demonio se ejecuta entonces con su cuenta, incluso sin iniciar sesión. O utilice un agente de launchd, que se ejecuta con su cuenta mientras tiene la
+  el demonio se ejecuta entonces con tu cuenta, incluso sin iniciar sesión. O utiliza un agente de launchd, que se ejecuta con tu cuenta mientras tienes la
   sesión iniciada ([más abajo](#launch-agent)).
 
-**Mover la instalación:** detenga el host interactivo y copie todo el directorio de datos al del servicio. En Linux:
+**Mover la instalación:** detén el host interactivo y copia todo el directorio de datos al del servicio. En Linux:
 
 ```bash
 sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex
@@ -115,14 +115,14 @@ deben volver a iniciar sesión y se deben volver a introducir las contraseñas g
 ### La CLI junto con un servicio {#the-cli-next-to-a-service}
 
 Los comandos de la CLI para una instalación de servicio necesitan su directorio de datos: `contextindex --data <service data directory> …`. En Linux y macOS,
-ejecútelos con el usuario del servicio para que los archivos nuevos le pertenezcan:
+ejecútalos con el usuario del servicio para que los archivos nuevos le pertenezcan:
 
 ```bash
 sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info                                # Linux
 sudo -u _contextindex /opt/contextindex/current/cli/contextindex --data "/Library/Application Support/ContextIndex" info      # macOS
 ```
 
-En Windows, el anillo de claves pertenece a la cuenta del servicio; utilice la interfaz web para cualquier operación que implique secretos almacenados. Consulte
+En Windows, el anillo de claves pertenece a la cuenta del servicio; utiliza la interfaz web para cualquier operación que implique secretos almacenados. Consulta
 la [Referencia de la CLI](../cli/index.md#the-data-directory).
 
 ## Servicio de Windows {#windows-service}
@@ -154,7 +154,7 @@ a `web\appsettings.json`.
   (la cuenta del equipo) o una cuenta de usuario.
 - **Las carpetas de origen locales** que no sean legibles por todos los usuarios necesitan permisos de lectura para la cuenta del servicio:
   `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
-- **Actualización:** extraiga la nueva versión en su propia carpeta y, a continuación,
+- **Actualización:** extrae la nueva versión en su propia carpeta y, a continuación,
 
   ```powershell
   sc.exe stop ContextIndex
@@ -164,7 +164,7 @@ a `web\appsettings.json`.
 
 ## Linux (systemd) {#linux-systemd}
 
-Extraiga cada versión en su propia carpeta y haga que `/opt/contextindex/current` apunte a la versión en uso; después, como root:
+Extrae cada versión en su propia carpeta y haz que `/opt/contextindex/current` apunte a la versión en uso; después, como root:
 
 ```bash
 sudo ln -sfn /opt/contextindex/contextindex-1.2.3-linux-x64 /opt/contextindex/current
@@ -176,13 +176,13 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 ```
 
 `service install` crea el usuario del sistema `contextindex` si no existe (`--user` para indicar otro; `useradd --system`, sin shell de inicio de
-sesión), lo añade al grupo `render` (acceso a la GPU, véase más abajo; `video` en sistemas sin `render`), crea el directorio de datos
+sesión), lo añade al grupo `render` (acceso a la GPU, consulta más abajo; `video` en sistemas sin `render`), crea el directorio de datos
 (`--data`, predeterminado: `/var/lib/contextindex`, modo `0700`), escribe `/etc/systemd/system/contextindex.service` a partir de la unidad de ejemplo con
 las rutas de esta instalación y ejecuta `systemctl daemon-reload` y `systemctl enable --now contextindex.service`. Sin root, escribe
-la unidad en la carpeta actual y muestra estos comandos para ejecutarlos con `sudo`. Indique `--web` con el enlace `current` como se muestra arriba: sin él, la
+la unidad en la carpeta actual y muestra estos comandos para ejecutarlos con `sudo`. Indica `--web` con el enlace `current` como se muestra arriba: sin él, la
 unidad apunta a la carpeta de la versión desde la que se ejecuta la CLI.
 
-**Actualización:** extraiga la nueva versión, cambie el destino del enlace y ejecute `sudo systemctl restart contextindex`.
+**Actualización:** extrae la nueva versión, cambia el destino del enlace y ejecuta `sudo systemctl restart contextindex`.
 
 ### La unidad {#the-unit}
 
@@ -193,7 +193,7 @@ unidad apunta a la carpeta de la versión desde la que se ejecuta la CLI.
 | `Type=notify` | El host comunica que está listo y que se está apagando. |
 | `User=contextindex`, `Group=contextindex` | Un usuario del sistema dedicado, sin shell de inicio de sesión. |
 | `WorkingDirectory=/opt/contextindex/current/web`, `ExecStart=/opt/contextindex/current/web/ContextIndex.Web` | El host web de la versión en uso. |
-| `Environment=ContextIndex__DataDirectory=/var/lib/contextindex` | Siempre explícito (véase [más arriba](#data-directory-of-a-service)). |
+| `Environment=ContextIndex__DataDirectory=/var/lib/contextindex` | Siempre explícito (consulta [más arriba](#data-directory-of-a-service)). |
 | `StateDirectory=contextindex`, `StateDirectoryMode=0700` | systemd crea el directorio de datos para el usuario del servicio. |
 | `CacheDirectory=contextindex`, `Environment=XDG_CACHE_HOME=/var/cache/contextindex` | Cachés de bibliotecas nativas, por ejemplo, la caché de sombreadores de Vulkan del chat de IA. |
 | `Restart=on-failure`, `RestartSec=5` | Reinicia tras un fallo y tras el reinicio solicitado por la configuración inicial. |
@@ -209,11 +209,11 @@ Los demás ajustes se añaden en líneas `Environment=`; los secretos, como una 
 solo root pueda leer (la unidad contiene un `EnvironmentFile=-/etc/contextindex/contextindex.env` comentado). Después de un cambio:
 `sudo systemctl daemon-reload && sudo systemctl restart contextindex`.
 
-- **Las carpetas de origen** deben ser legibles por el usuario del servicio: utilice `/srv/...` con los permisos adecuados, o concédale acceso
+- **Las carpetas de origen** deben ser legibles por el usuario del servicio: utiliza `/srv/...` con los permisos adecuados, o concédele acceso
   (`setfacl -R -m u:contextindex:rX /srv/repos`). Los directorios personales siguen siendo de solo lectura para él y suelen ser privados (modo `0750`).
-- **Puerto y modo:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, … (véase
+- **Puerto y modo:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, … (consulta
   [Modos de implementación](./deployment-modes.mdx)).
-- **PostgreSQL en el mismo equipo:** añada `After=postgresql.service` a la sección `[Unit]`.
+- **PostgreSQL en el mismo equipo:** añade `After=postgresql.service` a la sección `[Unit]`.
 
 ### Acceso a la GPU {#gpu-access}
 
@@ -224,7 +224,7 @@ deliberadamente **no** utiliza `PrivateDevices=`, `ProtectClock=` (las versiones
 - El usuario del servicio debe pertenecer al grupo propietario de los nodos de renderizado: normalmente `render`; en sistemas antiguos, `video` (`ls -l /dev/dri`;
   `sudo usermod -aG render contextindex`, o `SupplementaryGroups=render` en la unidad si el grupo existe). `service install` se encarga de ello.
 - El controlador propietario de NVIDIA utiliza `/dev/nvidia*`, que normalmente es accesible para todos los usuarios.
-- Si aun así restringe los dispositivos (`DevicePolicy=closed`), permita explícitamente el acceso a la GPU:
+- Si aun así restringes los dispositivos (`DevicePolicy=closed`), permite explícitamente el acceso a la GPU:
 
   ```ini
   DeviceAllow=char-drm rw
@@ -235,7 +235,7 @@ deliberadamente **no** utiliza `PrivateDevices=`, `ProtectClock=` (las versiones
 
 ## macOS (launchd) {#macos-launchd}
 
-Extraiga cada versión en su propia carpeta y haga que `/opt/contextindex/current` apunte a la versión en uso; después:
+Extrae cada versión en su propia carpeta y haz que `/opt/contextindex/current` apunte a la versión en uso; después:
 
 ```bash
 sudo ln -sfn /opt/contextindex/contextindex-1.2.3-osx-arm64 /opt/contextindex/current
@@ -250,10 +250,10 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 predeterminado: `/Library/Application Support/ContextIndex`, modo `0700`) y el archivo de registro `/Library/Logs/ContextIndex/contextindex.log`
 (legible solo por el usuario del servicio, en una carpeta que pertenece a root), escribe `/Library/LaunchDaemons/local.contextindex.plist` a partir del
 ejemplo con las rutas de esta instalación y ejecuta `launchctl enable` y `launchctl bootstrap system …`. El demonio se inicia con el equipo,
-sin iniciar sesión. Indique `--web` con el enlace `current` como se muestra arriba: sin él, la lista de propiedades apunta a la carpeta de la versión desde la que
+sin iniciar sesión. Indica `--web` con el enlace `current` como se muestra arriba: sin él, la lista de propiedades apunta a la carpeta de la versión desde la que
 se ejecuta la CLI.
 
-**Actualización:** extraiga la nueva versión, cambie el destino del enlace y ejecute `sudo launchctl kickstart -k system/local.contextindex`.
+**Actualización:** extrae la nueva versión, cambia el destino del enlace y ejecuta `sudo launchctl kickstart -k system/local.contextindex`.
 
 ### La lista de propiedades {#the-property-list}
 
@@ -265,7 +265,7 @@ principales:
 | `Label` `local.contextindex` | El nombre del demonio para `launchctl` (`--name` lo cambia a `local.<name>`). |
 | `ProgramArguments`, `WorkingDirectory` | El host web de la versión en uso (`/opt/contextindex/current/web`). |
 | `UserName`, `GroupName` `_contextindex` | Un usuario oculto del sistema sin shell de inicio de sesión. |
-| `EnvironmentVariables`: `ContextIndex__DataDirectory` | Siempre explícito (véase [más arriba](#data-directory-of-a-service)). |
+| `EnvironmentVariables`: `ContextIndex__DataDirectory` | Siempre explícito (consulta [más arriba](#data-directory-of-a-service)). |
 | `EnvironmentVariables`: `PATH` | El `PATH` propio de launchd no incluye las carpetas de Homebrew; este encuentra Git instalado con Homebrew. |
 | `Umask` `63` (`0077`) | Solo el usuario del servicio puede leer los archivos nuevos. |
 | `RunAtLoad`, `KeepAlive` con `SuccessfulExit` `false` | Se inicia con el equipo y se reinicia tras un fallo o una salida con código distinto de cero (también con el código de salida `75` tras una actualización desde la aplicación), no tras una parada normal. |
@@ -277,13 +277,13 @@ Los ajustes adicionales van en `EnvironmentVariables` (por ejemplo, `ASPNETCORE_
 
 - **Las carpetas de origen** deben ser legibles por el usuario del servicio (por ejemplo, `sudo chmod -R +a "_contextindex allow read,list,search,readattr,file_inherit,directory_inherit" /path/to/repos`).
   macOS también protege Escritorio, Documentos, Descargas, iCloud Drive y los volúmenes externos: un demonio no puede leerlos sin *Acceso total al
-  disco* para `ContextIndex.Web` (*Ajustes del Sistema → Privacidad y seguridad*). Guarde los repositorios que indexa el demonio en otra ubicación, por
+  disco* para `ContextIndex.Web` (*Ajustes del Sistema → Privacidad y seguridad*). Guarda los repositorios que indexa el demonio en otra ubicación, por
   ejemplo, en `/Users/Shared` o `/opt`.
 - **GPU:** el chat de IA utiliza Metal en Apple Silicon; no es necesario pertenecer a ningún grupo.
 
 ### Agente de launchd {#launch-agent}
 
-Para ejecutar ContextIndex con **su** usuario mientras tiene la sesión iniciada (su directorio de datos, sus repositorios, sin un usuario independiente), cree en su
+Para ejecutar ContextIndex con **tu** usuario mientras tienes la sesión iniciada (tu directorio de datos, tus repositorios, sin un usuario independiente), crea en tu
 lugar un agente de launchd: [Iniciar al iniciar sesión (launchd)](../installation/macos.md#4-start-at-login-launchd). `contextindex service` solo gestiona el
 demonio.
 

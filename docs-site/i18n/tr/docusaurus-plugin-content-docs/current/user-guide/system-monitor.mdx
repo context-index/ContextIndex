@@ -14,8 +14,8 @@ sıcaklık verilerini ve bunların yanında ContextIndex'in kendisinin kullandı
 ölçüm alınır) ve beş yıla kadar geçmiş tutar. Her şey, yönetici hakları olmadan işletim sisteminin arayüzlerinden okunur ve
 bu sunucuda kalır.
 
-Kenar çubuğunda **İzleme → Sistem izleyicisi** altından açın (adres `/monitoring/system`) veya üst
-çubuktaki CPU değerine tıklayın. Yalnızca yöneticiler görebilir.
+Kenar çubuğunda **İzleme → Sistem izleyicisi** altından aç (adres `/monitoring/system`) veya üst
+çubuktaki CPU değerine tıkla. Yalnızca yöneticiler görebilir.
 
 Genel bakışta canlı göstergeler, ağ trafiği, sensörler ve eklenti bölümleri yer alır. İşlemci sekmesi ContextIndex sürecini, Bellek sekmesi varsa kapsayıcı sınırlarını gösterir. GPU sekmesinde grafik ve sinir ağı işlemcileri bulunur. Disk sekmesi sürücüleri, birimleri ve veritabanı boyutunu gösterir. Zaman aralığı, duraklatma ve grafik veya tablo görünümü tüm sekmelerde geçerlidir.
 
@@ -37,7 +37,7 @@ Genel bakışta canlı göstergeler, ağ trafiği, sensörler ve eklenti bölüm
 1. [Zaman aralığı](#time-range-and-history): <span class="ci-ui" data-key="RangeLive5m">Canlı (5 dk)</span> (varsayılan) veya kayıtlı bir aralık.
 2. <span class="ci-ui" data-key="MonViewMode">Görünüm</span>: <span class="ci-ui" data-key="MonViewCharts">Grafikler</span> veya <span class="ci-ui" data-key="MonViewTables">Tablolar</span>. *Tablolar*, her
    grafiğin altına değerleri içeren bir tablo ekler (kesin değerleri okumak ve ekran okuyucular için yararlıdır).
-3. <span class="ci-ui" data-key="MonPause">Duraklat</span> / <span class="ci-ui" data-key="AiResume">Devam et</span> (yalnızca canlı görünümde): değerleri okuyabilmeniz için
+3. <span class="ci-ui" data-key="MonPause">Duraklat</span> / <span class="ci-ui" data-key="AiResume">Devam et</span> (yalnızca canlı görünümde): değerleri okuyabilmen için
    canlı güncellemeyi durdurur; bu sırada alınan ölçümler saklanır ve *Sürdür* seçeneği tüm pencereyi yeniden gösterir. Yanındaki <span class="ci-ui" data-key="AiSettings">Ayarlar</span>
    seçeneği [izleme ayarlarını](../administration/monitoring) açar.
 4. Durum satırı: <span class="ci-ui">Örnekleme: …</span> ve ardından <span class="ci-ui">canlı, her … sn'de bir ölçüm (bu sekme
@@ -70,7 +70,7 @@ uyarılar görünür:
 | <span class="ci-ui" data-key="NotifyTemperatureHigh">Yüksek sıcaklık</span> — <span class="ci-msg">En sıcak sensör … bildiriyor (eşik …).</span> | Bir sıcaklık eşiği ayarlanmışsa (varsayılan olarak kapalı) ve bu eşiğe ulaşılmışsa. |
 
 Bu uyarılar, gösterilen ölçümü açıklar. Alarmlar (yöneticilere gönderilen bildirimler) sunucu tarafından ayrı olarak değerlendirilir:
-[Bildirimler](../administration/notifications) sayfasına bakın.
+[Bildirimler](../administration/notifications) sayfasına bak.
 
 ## CPU {#cpu}
 
@@ -103,7 +103,7 @@ Bu uyarılar, gösterilen ölçümü açıklar. Alarmlar (yöneticilere gönderi
    macOS), <span class="ci-ui" data-key="MonSystemUptime">Sistem çalışma süresi</span>, <span class="ci-ui" data-key="AiHfArchitecture">Mimari</span>, <span class="ci-ui" data-key="DiagRptOperatingSystem">İşletim
    sistemi</span> ve <span class="ci-ui" data-key="DiagRptRuntime">Çalışma zamanı</span>.
 
-Çok sayıda mantıksal işlemcisi olan bir bilgisayarda üstlerindeki arama alanı (<span class="ci-ui" data-key="Search">Ara</span> · <span class="ci-ui" data-key="MonCpu">CPU</span>) yalnızca numarası yazdığınızı içeren işlemcileri gösterir.
+Çok sayıda mantıksal işlemcisi olan bir bilgisayarda üstlerindeki arama alanı (<span class="ci-ui" data-key="Search">Ara</span> · <span class="ci-ui" data-key="MonCpu">CPU</span>) yalnızca numarası yazdığını içeren işlemcileri gösterir.
 
 ### CPU değeri nasıl ölçülür {#how-the-cpu-value-is-measured}
 
@@ -328,17 +328,17 @@ hangi örneğin geçmişinin gösterileceğini seçer. Canlı görünüm her zam
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-ui" data-key="MonitoringDisabledTitle">İzleme devre dışı</span> — <span class="ci-msg" data-key="MonitoringDisabledText">Kaynak izleme yapılandırma ile kapatılmış (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Ayarı kaldırın veya `true` değerine ayarlayıp yeniden başlatın. |
-| <span class="ci-msg" data-key="SystemMonitorLoadFailed">Kaynak verileri yüklenemedi.</span> | İlk ölçüm veya ayarlar okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullanın; sunucu günlüğünü kontrol edin. |
-| <span class="ci-msg" data-key="ResourceHistoryLoadFailed">Kaynak geçmişi yüklenemedi.</span> | Kayıtlı geçmiş okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullanın veya başka bir aralık seçin. |
-| <span class="ci-msg" data-key="MonitorRefreshFailed">Son otomatik yenileme başarısız oldu; gösterilen değerler güncel olmayabilir.</span> | Canlı bir güncelleme yönetici rolünü yeniden kontrol edemedi veya bilgileri okuyamadı. | Sayfayı yeniden yükleyin; sunucunun çalıştığını kontrol edin. |
-| <span class="ci-ui" data-key="LiveUsageEmpty">Örnekler bekleniyor…</span> | Canlı pencere hâlâ boş. | Bir saniye bekleyin. |
+| <span class="ci-ui" data-key="MonitoringDisabledTitle">İzleme devre dışı</span> — <span class="ci-msg" data-key="MonitoringDisabledText">Kaynak izleme yapılandırma ile kapatılmış (ContextIndex:Monitoring:Enabled).</span> | `ContextIndex:Monitoring:Enabled=false`. | Ayarı kaldır veya `true` değerine ayarlayıp yeniden başlat. |
+| <span class="ci-msg" data-key="SystemMonitorLoadFailed">Kaynak verileri yüklenemedi.</span> | İlk ölçüm veya ayarlar okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullan; sunucu günlüğünü kontrol et. |
+| <span class="ci-msg" data-key="ResourceHistoryLoadFailed">Kaynak geçmişi yüklenemedi.</span> | Kayıtlı geçmiş okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullan veya başka bir aralık seç. |
+| <span class="ci-msg" data-key="MonitorRefreshFailed">Son otomatik yenileme başarısız oldu; gösterilen değerler güncel olmayabilir.</span> | Canlı bir güncelleme yönetici rolünü yeniden kontrol edemedi veya bilgileri okuyamadı. | Sayfayı yeniden yükle; sunucunun çalıştığını kontrol et. |
+| <span class="ci-ui" data-key="LiveUsageEmpty">Örnekler bekleniyor…</span> | Canlı pencere hâlâ boş. | Bir saniye bekle. |
 | <span class="ci-ui" data-key="MonNaPlatform">Bu işletim sisteminde kullanılamıyor.</span> | Değer bu platformda mevcut değil (örneğin Windows'ta ortalama yük). | Beklenen bir durumdur. |
 | <span class="ci-ui" data-key="MonNaContainer">Bu kapsayıcının içinden görünmüyor.</span> | Kapsayıcı bunu gizliyor. | Beklenen bir durumdur. |
 | <span class="ci-ui" data-key="MonNaNone">İşletim sistemi hiçbir şey bildirmiyor.</span> | Bu türde hiçbir şey yok (takas alanı veya sensör yok). | Beklenen bir durumdur. |
-| <span class="ci-ui" data-key="MonNaDisabled">Yapılandırmada kapatılmış.</span> | `CollectGpu` veya `CollectSensors` ayarı `false` değerinde. | Değerlere ihtiyacınız varsa `true` değerine ayarlayın. |
-| <span class="ci-ui" data-key="MonNaWarmup">İkinci ölçüm bekleniyor (hızlar için iki ölçüm gerekir).</span> | Hızlar için iki ölçüm gerekir. | Bir sonraki ölçümü bekleyin. |
-| <span class="ci-ui" data-key="MonNaError">Okunamadı.</span> | İşletim sistemi arayüzü başarısız oldu. | Sunucu günlüğünü kontrol edin. |
+| <span class="ci-ui" data-key="MonNaDisabled">Yapılandırmada kapatılmış.</span> | `CollectGpu` veya `CollectSensors` ayarı `false` değerinde. | Değerlere ihtiyacın varsa `true` değerine ayarla. |
+| <span class="ci-ui" data-key="MonNaWarmup">İkinci ölçüm bekleniyor (hızlar için iki ölçüm gerekir).</span> | Hızlar için iki ölçüm gerekir. | Bir sonraki ölçümü bekle. |
+| <span class="ci-ui" data-key="MonNaError">Okunamadı.</span> | İşletim sistemi arayüzü başarısız oldu. | Sunucu günlüğünü kontrol et. |
 
 ## Gizlilik {#privacy}
 
@@ -348,14 +348,14 @@ yalnızca yöneticilere gösterilir.
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Nedeni ContextIndex mi?** CPU bölümünde *Tüm bilgisayar* ile *ContextIndex* değerlerini karşılaştırın: *Diğer programlar* daha
+- **Nedeni ContextIndex mi?** CPU bölümünde *Tüm bilgisayar* ile *ContextIndex* değerlerini karşılaştır: *Diğer programlar* daha
   büyük payı oluşturuyorsa makineye başka bir şey yük bindiriyordur.
-- **Dizinleme makineyi yavaşlatıyor.** Bir çalışma etkinken (*Etkin dizinleme çalışmaları* altında listelenir) *ContextIndex* değerini izleyin ve
-  bir dizinleme CPU veya bellek bütçesi belirleyin (`ContextIndex:Monitoring:Budgets`, [yapılandırma
-  başvurusuna](../administration/configuration-reference) bakın).
+- **Dizinleme makineyi yavaşlatıyor.** Bir çalışma etkinken (*Etkin dizinleme çalışmaları* altında listelenir) *ContextIndex* değerini izle ve
+  bir dizinleme CPU veya bellek bütçesi belirle (`ContextIndex:Monitoring:Budgets`, [yapılandırma
+  başvurusuna](../administration/configuration-reference) bak).
 - **Disk doluyor.** *Birimler*, veri dizininin bulunduğu birimi işaretler; [İşlemler panosu](./operations-dashboard) da
   boş alanı gösterir ve eşiğe ulaşıldığında bir alarm oluşturulur.
-- **Geçen haftanın zirvesi.** <span class="ci-ui" data-key="Range7d">7 gün</span> seçeneğini seçin ve imleci zirvenin üzerine getirin: araç ipucu o noktanın en yüksek değerini gösterir.
+- **Geçen haftanın zirvesi.** <span class="ci-ui" data-key="Range7d">7 gün</span> seçeneğini seç ve imleci zirvenin üzerine getir: araç ipucu o noktanın en yüksek değerini gösterir.
 
 ## İlgili sayfalar {#related-pages}
 

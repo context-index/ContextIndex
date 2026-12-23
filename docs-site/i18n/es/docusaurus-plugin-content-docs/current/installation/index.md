@@ -1,6 +1,6 @@
 ---
 title: "Instalación"
-description: "Elija cómo instalar ContextIndex: archivo de versión para cada plataforma, Docker, SQLite o PostgreSQL; qué se instala y dónde."
+description: "Elige cómo instalar ContextIndex: archivo de versión para cada plataforma, Docker, SQLite o PostgreSQL; qué se instala y dónde."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,18 +11,18 @@ ContextIndex se instala con un paquete de instalación nativo (Windows, macOS, D
 iniciando un contenedor. El archivo comprimido no necesita instalador, entrada de registro ni cambios en todo el sistema: el programa es una carpeta, y
 todo lo que guarda está en su **directorio de datos**.
 
-## Elija su instalación {#choose-your-installation}
+## Elige tu instalación {#choose-your-installation}
 
 | Situación | Instalación | Base de datos | Modo |
 |---|---|---|---|
-| Su propio PC con Windows | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Local |
-| Su propia estación de trabajo con Linux | [Linux](./installation/linux) | SQLite | Local |
+| Tu propio PC con Windows | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Local |
+| Tu propia estación de trabajo con Linux | [Linux](./installation/linux) | SQLite | Local |
 | Un Mac con Apple Silicon | [macOS](./installation/macos) | SQLite | Local |
 | Una prueba rápida, o si suele utilizar contenedores | [Docker](./installation/docker) | SQLite | Local |
 | Un servidor para un equipo | [Linux](./installation/linux) con un servicio de systemd, o [Docker](./installation/docker) con el archivo complementario de PostgreSQL | [PostgreSQL con pgvector](./installation/postgresql) | [Central](./administration/deployment-modes) |
 
 Todas las instalaciones ofrecen las mismas funciones. La aceleración por GPU del chat de IA local solo está disponible en los archivos de versión para
-Windows x64 y Linux x64 (consulte [Requisitos del sistema](./getting-started/system-requirements#gpu-optional)); en Windows ARM64 se ejecuta en
+Windows x64 y Linux x64 (consulta [Requisitos del sistema](./getting-started/system-requirements#gpu-optional)); en Windows ARM64 se ejecuta en
 la CPU. Los Mac con Intel solo disponen del [agente cliente](./installation/client-agent), no del servidor
 ([Windows ARM64 y Mac con Intel](./getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
@@ -30,9 +30,9 @@ la CPU. Los Mac con Intel solo disponen del [agente cliente](./installation/clie
 
 | Componente | Ubicación | Se sustituye al actualizar |
 |---|---|---|
-| El programa: `web/` (host web) y `cli/` (herramienta de línea de comandos y servidor MCP local) | La carpeta en la que extraiga el archivo, o la imagen del contenedor | sí: una carpeta nueva por versión |
+| El programa: `web/` (host web) y `cli/` (herramienta de línea de comandos y servidor MCP local) | La carpeta en la que extraigas el archivo, o la imagen del contenedor | sí: una carpeta nueva por versión |
 | Los datos: bases de datos, anillo de claves, modelos, réplicas de Git, plugins, copias de seguridad | El [directorio de datos](./administration/data-directory) | no: se conservan y se actualizan en su ubicación |
-| Bases de datos PostgreSQL (solo con PostgreSQL) | Su servidor PostgreSQL | no: se actualizan con `contextindex migrate --confirm-backup` |
+| Bases de datos PostgreSQL (solo con PostgreSQL) | Tu servidor PostgreSQL | no: se actualizan con `contextindex migrate --confirm-backup` |
 
 El directorio de datos predeterminado:
 
@@ -43,8 +43,8 @@ El directorio de datos predeterminado:
 | Linux | `$XDG_DATA_HOME/contextindex`; en su defecto, `~/.local/share/contextindex` |
 | Docker | `/data` en el contenedor (el volumen `contextindex-data`) |
 
-El valor predeterminado depende de la **cuenta de usuario** que ejecute ContextIndex. Para utilizar otra carpeta, establezca la variable de entorno
-`ContextIndex__DataDirectory` (o `CONTEXTINDEX_DATA`) para el host web **y** para la CLI y el servidor MCP, o pase `--data <folder>`
+El valor predeterminado depende de la **cuenta de usuario** que ejecute ContextIndex. Para utilizar otra carpeta, establece la variable de entorno
+`ContextIndex__DataDirectory` (o `CONTEXTINDEX_DATA`) para el host web **y** para la CLI y el servidor MCP, o pasa `--data <folder>`
 a la CLI.
 
 ## Paquetes de instalación {#installer-packages}
@@ -62,8 +62,8 @@ paquetes junto a los archivos comprimidos:
 
 Todos los paquetes figuran en `SHA256SUMS.txt` ([Verificar una descarga](./installation/verify-download)). Los comandos y lo que hace cada paquete
 están en las páginas de cada plataforma: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
-[Linux](./installation/linux#installer-package). El servicio tiene su **propio directorio de datos**, no el de su cuenta de usuario, y
-al quitar un paquete nunca se borra. Para el uso personal con su propia cuenta, donde ContextIndex conserva su directorio de datos (y, en
+[Linux](./installation/linux#installer-package). El servicio tiene su **propio directorio de datos**, no el de tu cuenta de usuario, y
+al quitar un paquete nunca se borra. Para el uso personal con tu propia cuenta, donde ContextIndex conserva su directorio de datos (y, en
 Windows, la GPU), el archivo comprimido sigue siendo la mejor opción. Las instalaciones con paquete se actualizan con el gestor de paquetes o con un
 instalador más reciente ([Actualización](./installation/upgrading#installer-packages)); el actualizador de la aplicación no las sustituye.
 
@@ -82,7 +82,7 @@ Cada versión incluye estos archivos:
 | `SHA256SUMS.txt` | La suma de comprobación SHA-256 de cada archivo de la versión |
 | `SHA256SUMS.txt.sigstore.json` | La firma sin clave de Sigstore de `SHA256SUMS.txt` |
 | `*.spdx.json` | Listas de materiales de software (SPDX 2.3) |
-| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI como herramienta de .NET: un paquete de referencia más un paquete por plataforma (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Opcional, para equipos con el SDK de .NET 11; consulte [Referencia de la CLI](../cli/index.md#net-tool) |
+| `ContextIndex.Cli.<version>.nupkg`, `ContextIndex.Cli.<rid>.<version>.nupkg` | La CLI como herramienta de .NET: un paquete de referencia más un paquete por plataforma (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`). Opcional, para equipos con el SDK de .NET 11; consulta [Referencia de la CLI](../cli/index.md#net-tool) |
 
 Cada archivo contiene una carpeta:
 
@@ -98,7 +98,7 @@ contextindex-<version>-<platform>/
 ```
 
 Los archivos son **autocontenidos** (incluyen el entorno de ejecución de .NET 11; no es necesario instalar nada más) y **no se distribuyen como un único archivo**: las
-bibliotecas nativas y los plugins se cargan desde la carpeta, por lo que debe mantener todo su contenido junto.
+bibliotecas nativas y los plugins se cargan desde la carpeta, por lo que debes mantener todo su contenido junto.
 
 ### Verificar la descarga {#verify-the-download}
 
@@ -116,22 +116,22 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 
 :::note[Firma de código]
 
-Los binarios de macOS tienen una firma ad hoc y no están notarizados: macOS los bloquea hasta que quite el atributo de cuarentena (consulte
+Los binarios de macOS tienen una firma ad hoc y no están notarizados: macOS los bloquea hasta que quites el atributo de cuarentena (consulta
 [macOS](./installation/macos#gatekeeper-and-quarantine)). Los binarios de Windows no están firmados con Authenticode: Windows SmartScreen puede mostrar una advertencia cuando los
-inicie por primera vez (consulte [Windows](./installation/windows#smartscreen)). Ambas advertencias se explican en
+inicies por primera vez (consulta [Windows](./installation/windows#smartscreen)). Ambas advertencias se explican en
 [Verificar una descarga](./installation/verify-download#windows-smartscreen).
 
 :::
 
 ## Los pasos de cualquier instalación {#the-steps-of-every-installation}
 
-1. Instale el programa (extraiga el archivo o descargue la imagen).
-2. Inicie el host web y abra `http://127.0.0.1:5184`.
-3. Complete la [configuración inicial](./getting-started/first-run-setup): elija la base de datos y cree el administrador.
-4. Opcional: descargue el modelo de embeddings (IA → Modelos y embeddings) para la búsqueda semántica.
-5. Añada proyectos, indéxelos y conecte sus agentes de programación ([Inicio rápido](./getting-started/quick-start)).
-6. Para un uso permanente: ejecute ContextIndex [como servicio](./administration/running-as-a-service) (`contextindex service install` en
-   Windows y Linux) o al iniciar sesión, y planifique las [copias de seguridad](./installation/backup-and-restore).
+1. Instala el programa (extrae el archivo o descarga la imagen).
+2. Inicia el host web y abre `http://127.0.0.1:5184`.
+3. Completa la [configuración inicial](./getting-started/first-run-setup): elige la base de datos y crea el administrador.
+4. Opcional: descarga el modelo de embeddings (IA → Modelos y embeddings) para la búsqueda semántica.
+5. Añade proyectos, indéxalos y conecta tus agentes de programación ([Inicio rápido](./getting-started/quick-start)).
+6. Para un uso permanente: ejecuta ContextIndex [como servicio](./administration/running-as-a-service) (`contextindex service install` en
+   Windows y Linux) o al iniciar sesión, y planifica las [copias de seguridad](./installation/backup-and-restore).
 
 ## Páginas de esta sección {#pages-of-this-section}
 

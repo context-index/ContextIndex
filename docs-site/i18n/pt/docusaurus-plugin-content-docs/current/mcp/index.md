@@ -13,7 +13,7 @@ completos, tabelas de base de dados, relações entre entidades, rastreios de de
 
 As mesmas ferramentas integradas (listadas na [referência das ferramentas](./tools.md)) estão disponíveis através de dois transportes. São **só de leitura**: nenhuma
 ferramenta integrada pode alterar um ficheiro de origem, a documentação, o histórico do Git, o índice ou a configuração do ContextIndex. As ferramentas de plugins
-que alteram dados só são possíveis em `/mcp`, depois de um administrador as ter ativado e com o âmbito `mcp:write`; consulte
+que alteram dados só são possíveis em `/mcp`, depois de um administrador as ter ativado e com o âmbito `mcp:write`; consulta
 [Ferramentas de plugins](./tools.md#plugin-tools).
 
 ## Local ou remoto {#local-or-remote}
@@ -34,8 +34,8 @@ ser utilizados ao mesmo tempo: vários agentes podem executar o seu próprio ser
 
 :::tip[Qual devo utilizar?]
 
-Se o ContextIndex for executado no seu próprio computador, utilize **local (stdio)**: sem chave, sem rede, apenas o comando para configurar. Se
-o ContextIndex for executado num servidor, em Docker ou para uma equipa, utilize **remoto (HTTP)** com uma chave de API, ou OAuth se o seu cliente o suportar.
+Se o ContextIndex for executado no teu próprio computador, utiliza **local (stdio)**: sem chave, sem rede, apenas o comando para configurar. Se
+o ContextIndex for executado num servidor, em Docker ou para uma equipa, utiliza **remoto (HTTP)** com uma chave de API, ou OAuth se o teu cliente o suportar.
 [Ligar um agente de programação](./connect-a-client.md) inclui a configuração pronta a utilizar para cada cliente.
 
 :::
@@ -48,7 +48,7 @@ Quando um cliente se liga (`initialize`), o ContextIndex comunica:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | A versão do produto, a mesma de `contextindex --version` e da interface web (por exemplo, `0.9.0-beta.1`) |
-| `capabilities` | `tools`, `prompts`, `resources` e `logging`: o prompt `cite_sources` e o modelo de recurso das passagens citadas; consulte [Prompt e recursos](./tools.md#prompt-and-resources). |
+| `capabilities` | `tools`, `prompts`, `resources` e `logging`: o prompt `cite_sources` e o modelo de recurso das passagens citadas; consulta [Prompt e recursos](./tools.md#prompt-and-resources). |
 | `instructions` | As instruções do servidor apresentadas abaixo. A maioria dos agentes adiciona-as ao seu prompt de sistema. |
 
 As instruções do servidor, palavra por palavra:
@@ -88,7 +88,7 @@ Os clientes que utilizam `initialize` podem abrir uma sessão HTTP para as pasta
   to it.</span>
 - **Sem argumentos guardados.** A análise de MCP regista o nome da ferramenta, a duração, o resultado da execução e os tamanhos, nunca os argumentos ou os resultados.
 - **O servidor local nunca altera uma base de dados.** `contextindex mcp` recusa iniciar se a base de dados estiver em falta ou for mais antiga do que o
-  programa; consulte [contextindex mcp](../cli/mcp.md).
+  programa; consulta [contextindex mcp](../cli/mcp.md).
 
 ## Certeza e conhecimento local em poucas palavras {#certainty}
 
@@ -98,7 +98,7 @@ Cada entidade e relação num resultado inclui um **grau de certeza**:
 |---|---|---|
 | `verified` | Comprovado por um analisador ou compilador a partir de um artefacto de origem (uma restrição DDL, um símbolo C# resolvido, um manifesto de compilação) | Sim |
 | `documented` | Declarado explicitamente na documentação (tabelas estruturadas, diagramas, front matter, ligações) | Sim |
-| `inferred` | Deduzido por heurísticas (correspondências de nomes, menções no texto, convenções de nomenclatura): apenas uma relação potencial | Não: passe `includeInferred=true` ou `minimumCertainty=inferred` |
+| `inferred` | Deduzido por heurísticas (correspondências de nomes, menções no texto, convenções de nomenclatura): apenas uma relação potencial | Não: passa `includeInferred=true` ou `minimumCertainty=inferred` |
 | `unknown` | Não foi possível determinar o destino (uma referência não resolvida ou ambígua) | Não: comunicado como referências não resolvidas |
 
 As evidências também indicam a origem de um facto: `scope` (uma cópia de trabalho `local` ou uma origem `approved`), a `branch` e o `commit` do Git,

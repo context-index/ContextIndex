@@ -1,6 +1,6 @@
 ---
 title: "contextindex migrate"
-description: "Muestre y aplique migraciones del esquema de la base de datos de gestión y de las bases de datos de proyecto: estado, copia de seguridad previa a la actualización, --confirm-backup para PostgreSQL y todos los mensajes."
+description: "Muestra y aplica migraciones del esquema de la base de datos de gestión y de las bases de datos de proyecto: estado, copia de seguridad previa a la actualización, --confirm-backup para PostgreSQL y todos los mensajes."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -18,7 +18,7 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 | Opción | Efecto |
 |---|---|
 | `status` (o `--status`) | Muestra el estado del esquema; no modifica nada. |
-| `--confirm-backup` | PostgreSQL: usted confirma que se ha realizado una copia de seguridad de la base de datos de gestión y de cada base de datos de proyecto PostgreSQL (`pg_dump -Fc`). Obligatorio para actualizar una base de datos PostgreSQL existente. |
+| `--confirm-backup` | PostgreSQL: tú confirmas que se ha realizado una copia de seguridad de la base de datos de gestión y de cada base de datos de proyecto PostgreSQL (`pg_dump -Fc`). Obligatorio para actualizar una base de datos PostgreSQL existente. |
 | `--skip-backup` | SQLite: actualiza la base de datos de gestión **sin** la copia de seguridad verificada previa a la actualización. No se recomienda. |
 
 ## Qué procesos modifican el esquema {#who-changes-the-schema}
@@ -32,10 +32,10 @@ Solo dos procesos pueden modificar un esquema: la **aplicación web** (según `C
 | Aplicación web, `AutomaticUpgrade=Always` | se crea | se actualiza; PostgreSQL sin copia de seguridad realizada por ContextIndex (se deja constancia en el registro) | se rechaza |
 | Aplicación web, `AutomaticUpgrade=Never` | se rechaza | se rechaza | se rechaza |
 | `contextindex migrate` | se crea | SQLite: se actualiza tras una copia de seguridad verificada (`--skip-backup` para omitirla). PostgreSQL: requiere `--confirm-backup` | se rechaza |
-| Otros comandos de la CLI | se crea | se rechaza: ejecute `contextindex migrate` | se rechaza |
+| Otros comandos de la CLI | se crea | se rechaza: ejecuta `contextindex migrate` | se rechaza |
 | `contextindex mcp` | se rechaza | se rechaza | se rechaza |
 
-Utilice `migrate` cuando la aplicación web no pueda actualizar por sí sola: PostgreSQL con el valor predeterminado `Safe`, instalaciones con
+Utiliza `migrate` cuando la aplicación web no pueda actualizar por sí sola: PostgreSQL con el valor predeterminado `Safe`, instalaciones con
 `AutomaticUpgrade=Never` y despliegues centrales donde la migración se ejecuta una sola vez, como un paso independiente, antes de que se inicien los nuevos hosts web.
 
 ## migrate status {#migrate-status}
@@ -97,22 +97,22 @@ la base de datos de gestión o no se ha podido actualizar.
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | Actualización de PostgreSQL sin `--confirm-backup`. | Realice una copia de seguridad de cada base de datos y, a continuación, ejecute `contextindex migrate --confirm-backup`. |
-| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Una versión anterior se ejecuta con una base de datos migrada. | Utilice la versión más reciente o restaure la copia de seguridad previa a la actualización ([Copia de seguridad y restauración](../installation/backup-and-restore.md)). |
-| <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | La conexión apunta a la base de datos de otra aplicación. | Compruebe `ContextIndex__Database__ConnectionString`. |
-| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | No hay espacio suficiente para la copia de seguridad de SQLite. | Libere espacio o haga que `ContextIndex__Database__Migrations__BackupDirectory` apunte a otro disco. |
-| <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> y <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Una base de datos de proyecto es inaccesible, es de una versión más reciente, está dañada o es PostgreSQL sin `--confirm-backup`. | Solucione la causa (conexión, confirmación de la copia de seguridad) y vuelva a ejecutar `migrate`. Los demás proyectos funcionan. |
+| <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | Actualización de PostgreSQL sin `--confirm-backup`. | Realiza una copia de seguridad de cada base de datos y, a continuación, ejecuta `contextindex migrate --confirm-backup`. |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Una versión anterior se ejecuta con una base de datos migrada. | Utiliza la versión más reciente o restaura la copia de seguridad previa a la actualización ([Copia de seguridad y restauración](../installation/backup-and-restore.md)). |
+| <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | La conexión apunta a la base de datos de otra aplicación. | Comprueba `ContextIndex__Database__ConnectionString`. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | No hay espacio suficiente para la copia de seguridad de SQLite. | Libera espacio o haz que `ContextIndex__Database__Migrations__BackupDirectory` apunte a otro disco. |
+| <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> y <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Una base de datos de proyecto es inaccesible, es de una versión más reciente, está dañada o es PostgreSQL sin `--confirm-backup`. | Soluciona la causa (conexión, confirmación de la copia de seguridad) y vuelve a ejecutar `migrate`. Los demás proyectos funcionan. |
 
 ## Procedimientos habituales {#typical-procedures}
 
-**SQLite, instalación directa.** La aplicación web se actualiza por sí sola al iniciarse. Para hacerlo de antemano, detenga la aplicación web y, a continuación:
+**SQLite, instalación directa.** La aplicación web se actualiza por sí sola al iniciarse. Para hacerlo de antemano, detén la aplicación web y, a continuación:
 
 ```bash
 contextindex migrate status
 contextindex migrate
 ```
 
-**PostgreSQL.** Detenga todos los procesos de ContextIndex, realice una copia de seguridad de la base de datos de gestión y de cada base de datos de proyecto y, a continuación, ejecute
+**PostgreSQL.** Detén todos los procesos de ContextIndex, realiza una copia de seguridad de la base de datos de gestión y de cada base de datos de proyecto y, a continuación, ejecuta
 migrate de la nueva versión:
 
 ```bash
@@ -128,8 +128,8 @@ contextindex migrate --confirm-backup
 docker compose -f compose.release.yaml -f compose.release.postgres.yaml run --rm --entrypoint contextindex contextindex migrate --confirm-backup
 ```
 
-**Despliegues centrales**: ejecute `contextindex migrate --confirm-backup` una sola vez, como un paso independiente (un Job de Kubernetes, un paso de despliegue
-con la nueva imagen), y establezca `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` en los hosts web para que ninguna instancia
+**Despliegues centrales**: ejecuta `contextindex migrate --confirm-backup` una sola vez, como un paso independiente (un Job de Kubernetes, un paso de despliegue
+con la nueva imagen), y establece `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` en los hosts web para que ninguna instancia
 modifique el esquema durante una actualización gradual.
 
 Los procedimientos completos, la reversión y las reglas para las actualizaciones interrumpidas se encuentran en [Actualización](../installation/upgrading.md).

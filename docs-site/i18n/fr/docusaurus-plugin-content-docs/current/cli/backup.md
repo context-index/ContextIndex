@@ -58,16 +58,16 @@ Les notes du manifeste suivent sous forme de lignes `note: …` :
 
 :::danger[Une sauvegarde est aussi sensible que le répertoire de données]
 
-Le trousseau de clés déchiffre les secrets enregistrés. Protégez les sauvegardes autant que le répertoire de données lui-même et conservez-les toujours avec les copies
+Le trousseau de clés déchiffre les secrets enregistrés. Protège les sauvegardes autant que le répertoire de données lui-même et conserve-les toujours avec les copies
 des bases de données : une base de données sans le dossier `keys/` correspondant ne permet pas de déchiffrer `database.json`, les mots de passe des connecteurs ou les clés OAuth. Les sauvegardes ne sont
-jamais supprimées automatiquement ; supprimez vous-même les anciennes (`<data>/backups`, `<data>/projects/backups`).
+jamais supprimées automatiquement ; supprime toi-même les anciennes (`<data>/backups`, `<data>/projects/backups`).
 
 :::
 
 ### Avec PostgreSQL {#with-postgresql}
 
-ContextIndex ne peut pas sauvegarder PostgreSQL lui-même. Utilisez `pg_dump` (ou les sauvegardes et la restauration à un instant donné de votre plateforme) pour la
-base de données de gestion et chaque base de données de projet, puis exécutez `contextindex backup --management-only` pour `keys/` et `database.json` :
+ContextIndex ne peut pas sauvegarder PostgreSQL lui-même. Utilise `pg_dump` (ou les sauvegardes et la restauration à un instant donné de ta plateforme) pour la
+base de données de gestion et chaque base de données de projet, puis exécute `contextindex backup --management-only` pour `keys/` et `database.json` :
 
 ```bash
 pg_dump -Fc -f contextindex.dump contextindex
@@ -78,7 +78,7 @@ contextindex backup --management-only
 
 Vérifie une sauvegarde par rapport à son manifeste : chaque fichier est présent et possède le SHA-256 enregistré, chaque copie SQLite passe le contrôle
 d'intégrité et la copie de la base de données de gestion possède l'historique des migrations enregistré dans le manifeste. Cette commande fonctionne avec la version qui a créé la
-sauvegarde et les versions ultérieures, ce qui vous permet de vérifier une sauvegarde avant de la restaurer.
+sauvegarde et les versions ultérieures, ce qui te permet de vérifier une sauvegarde avant de la restaurer.
 
 ```text
 Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (manual).
@@ -87,7 +87,7 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 | Message | Code de sortie | Cause |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | Aucun dossier indiqué. |
-| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Mauvais dossier (indiquez le dossier de sauvegarde lui-même, et non `backups/`), ou dossier `.partial` incomplet. |
+| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Mauvais dossier (indique le dossier de sauvegarde lui-même, et non `backups/`), ou dossier `.partial` incomplet. |
 | <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Manifeste endommagé. |
 | <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Un fichier a été supprimé. |
 | <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | L'empreinte est différente. |
@@ -97,8 +97,8 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 
 | Message | Solution |
 |---|---|
-| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Libérez de l'espace ou utilisez `--output` pour choisir un autre disque. |
-| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | La copie n'a pas pu être vérifiée ; rien n'a été conservé. Relancez la commande ; vérifiez le disque. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Libère de l'espace ou utilise `--output` pour choisir un autre disque. |
+| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | La copie n'a pas pu être vérifiée ; rien n'a été conservé. Relance la commande ; vérifie le disque. |
 
 ## Exemples {#examples}
 

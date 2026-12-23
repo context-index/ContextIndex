@@ -48,8 +48,8 @@ Kurulumun varsayılan proje depolama alanında (*Yönetim → Veritabanı*) bir 
 |---|---|---|
 | `<id>` | zorunlu | Proje kimliği: harf veya rakamla başlayan, 1–63 küçük harf, rakam, `-` veya `_` karakterinden oluşur. Büyük harfler küçük harfe dönüştürülür (`Shop` değeri `shop` olur). Sonradan değiştirilemez. |
 | `--name <name>` | kimlik | Görünen ad, 1–120 karakter. |
-| `--schedule <mode>` | `Inherit` | `Inherit` (ayarlardaki varsayılan zamanlama), `Manual`, `Interval` veya `Watch`. Büyük/küçük harfe duyarlı değildir; bilinmeyen bir değer, mesaj verilmeden `Inherit` olur. `Interval` kullanıldığında aralık, ayarlardaki varsayılan aralıktır; bunu web uygulamasında değiştirin. |
-| `--folder <spec>` | yok | Bir kaynak klasör; daha fazla klasör için seçeneği tekrarlayın (en fazla 64). Klasörsüz bir proje oluşturulabilir ve web uygulamasında tamamlanabilir. |
+| `--schedule <mode>` | `Inherit` | `Inherit` (ayarlardaki varsayılan zamanlama), `Manual`, `Interval` veya `Watch`. Büyük/küçük harfe duyarlı değildir; bilinmeyen bir değer, mesaj verilmeden `Inherit` olur. `Interval` kullanıldığında aralık, ayarlardaki varsayılan aralıktır; bunu web uygulamasında değiştir. |
+| `--folder <spec>` | yok | Bir kaynak klasör; daha fazla klasör için seçeneği tekrarla (en fazla 64). Klasörsüz bir proje oluşturulabilir ve web uygulamasında tamamlanabilir. |
 
 ### Klasör belirtimi {#the-folder-specification}
 
@@ -59,12 +59,12 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 
 | Bölüm | Varsayılan | Anlamı |
 |---|---|---|
-| `name=path` | zorunlu, ilk sırada | Klasör adı (1–63 küçük harf, rakam, `-` veya `_` karakteri, proje içinde benzersiz; büyük harfler küçük harfe dönüştürülür) ve bu makinenin (veya kapsayıcının) gördüğü **mutlak** yolu. Uzak yansı için yolu boş bırakın: `mirror=`. |
-| `kind=` | dosyalardan belirlenir, aşağıya bakın | `documentation`, `code` veya `mixed`. |
+| `name=path` | zorunlu, ilk sırada | Klasör adı (1–63 küçük harf, rakam, `-` veya `_` karakteri, proje içinde benzersiz; büyük harfler küçük harfe dönüştürülür) ve bu makinenin (veya kapsayıcının) gördüğü **mutlak** yolu. Uzak yansı için yolu boş bırak: `mirror=`. |
+| `kind=` | dosyalardan belirlenir, aşağıya bak | `documentation`, `code` veya `mixed`. |
 | `ref=` | – | Bir dal, etiket veya commit: çalışma ağacı yerine her zaman Git nesnelerindeki bu referansı dizinler (Git modu `Ref`). |
 | `remote=` | – | Uzak depo URL'si (`https://`, `ssh://` veya `git@host:path`, kimlik bilgileri olmadan): ContextIndex, veri dizininde özel bir yansı tutar ve referansı dizinler (Git modu `RemoteMirror`). Öncesinde veya sonrasında `ref=` gerektirir. |
 | `scope=` | `local` | `local` veya `approved`. Ajanlar, `approvedOnly=true` ile onaylanmış kaynakları alır. |
-| `git=` | türetilir, aşağıya bakın | Git modunu açıkça belirtir: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` veya `None` (bir deponun içinde bile normal dosya sistemi). |
+| `git=` | türetilir, aşağıya bak | Git modunu açıkça belirtir: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` veya `None` (bir deponun içinde bile normal dosya sistemi). |
 
 Bölümler `;` ile ayrılır, çevrelerindeki boşluklar kırpılır ve değerler büyük/küçük harfe duyarlı değildir (adlar, yollar, referanslar ve
 URL'ler hariç). `name=path` ilk sırada gelir; **diğer bölümler herhangi bir sırada gelebilir**, her biri en fazla bir kez kullanılabilir. Git modu,
@@ -77,10 +77,10 @@ bölümlerin sırasına göre değil, bölümlere göre belirlenir:
 
 Dolayısıyla `ref=main;remote=<url>` ve `remote=<url>;ref=main` aynı uzak yansıyı belirtir. (Önceki sürümler bölümleri soldan
 sağa uygulardı ve `ref=` ile `remote=` bölümlerinden sonuncusu modu belirlerdi.) Dahil etme ve hariç tutma kalıpları, azami dosya boyutu ve `.gitignore`
-işleme davranışı varsayılan değerlerini korur; bunları web uygulamasında değiştirin.
+işleme davranışı varsayılan değerlerini korur; bunları web uygulamasında değiştir.
 
 Başarılı olduğunda: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> Proje henüz dizinlenmemiştir:
-[`contextindex index <id>`](./index-command.md) komutunu çalıştırın veya web uygulamasındaki zamanlamasının bunu yapmasını bekleyin.
+[`contextindex index <id>`](./index-command.md) komutunu çalıştır veya web uygulamasındaki zamanlamasının bunu yapmasını bekle.
 
 ### Klasör türü {#the-folder-kind}
 

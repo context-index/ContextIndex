@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 para el conjunto de usuarios, por modelo y por usuario. Cada respuesta se cuenta una sola vez, con sus tokens, tiempos, resultado y valoración.
 **No se almacena ningún texto de las preguntas ni de las respuestas** para estos análisis.
 
-Abra la página desde la barra lateral, en **Supervisión → Analítica del chat de IA** (dirección `/monitoring/chat`). Solo los administradores pueden verla. Cada
+Abre la página desde la barra lateral, en **Supervisión → Analítica del chat de IA** (dirección `/monitoring/chat`). Solo los administradores pueden verla. Cada
 usuario ve las mismas cifras de sus propios chats en [Mi uso](./my-usage).
 
 ## La página {#the-page}
@@ -33,7 +33,7 @@ usuario ve las mismas cifras de sus propios chats en [Mi uso](./my-usage).
 
    | Filtro | Valores | Efecto |
    |---|---|---|
-   | <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span> | Opciones predefinidas y <span class="ci-ui" data-key="RangeCustom">Personalizado</span> | Valor predeterminado: <span class="ci-ui" data-key="Range30d">30 días</span>. Consulte [El intervalo de tiempo](./api-analytics#the-time-range). Puede abarcar todo el tiempo durante el que se conservan los datos de uso. |
+   | <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span> | Opciones predefinidas y <span class="ci-ui" data-key="RangeCustom">Personalizado</span> | Valor predeterminado: <span class="ci-ui" data-key="Range30d">30 días</span>. Consulta [El intervalo de tiempo](./api-analytics#the-time-range). Puede abarcar todo el tiempo durante el que se conservan los datos de uso. |
    | <span class="ci-ui" data-key="GroupBy_user">Usuario</span> | <span class="ci-ui" data-key="AllUsers">Todos los usuarios</span> o un usuario | Solo las respuestas de este usuario. |
    | <span class="ci-ui" data-key="AiRtModelColumn">Modelo</span> | <span class="ci-ui" data-key="ChatUsageAllModels">Todos los modelos</span> o un modelo que haya respondido en el intervalo | Solo las respuestas de este modelo, por ejemplo `local:granite-3.3-2b-instruct-q4km`. |
 
@@ -49,7 +49,7 @@ El encabezado incluye <span class="ci-ui" data-key="ExportCsv">Exportar CSV</spa
 
 ## Las cifras {#the-figures}
 
-Estas cifras, gráficos y tablas también aparecen en [Mi uso](./my-usage), donde se limitan a sus propios chats y no incluyen los usuarios.
+Estas cifras, gráficos y tablas también aparecen en [Mi uso](./my-usage), donde se limitan a tus propios chats y no incluyen los usuarios.
 
 <Screenshot
   name="chat-analytics/totals"
@@ -108,25 +108,25 @@ una fila por día, usuario y modelo con las columnas `day`, `user`, `model`, `co
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos o el intervalo no es válido. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; consulte el registro del servidor. |
-| <span class="ci-ui" data-key="ChatUsageEmpty">No hay uso del chat en este periodo</span> | Nadie utilizó el chat en el intervalo o los filtros excluyen todos los datos. | Seleccione un intervalo más largo, <span class="ci-ui" data-key="AllUsers">Todos los usuarios</span> y <span class="ci-ui" data-key="ChatUsageAllModels">Todos los modelos</span>. El chat está desactivado hasta que un administrador lo active en [Modelos de IA locales](./local-ai-models#enable-the-ai-chat). |
-| <span class="ci-ui">Este periodo tiene más de 200 000 respuestas: las cifras abarcan las primeras 200 000. Seleccione un periodo más corto para obtener cifras completas.</span> | Las cifras se calculan a partir de un máximo de 200 000 respuestas por solicitud. | Seleccione un intervalo más corto. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos o el intervalo no es válido. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; consulta el registro del servidor. |
+| <span class="ci-ui" data-key="ChatUsageEmpty">No hay uso del chat en este periodo</span> | Nadie utilizó el chat en el intervalo o los filtros excluyen todos los datos. | Selecciona un intervalo más largo, <span class="ci-ui" data-key="AllUsers">Todos los usuarios</span> y <span class="ci-ui" data-key="ChatUsageAllModels">Todos los modelos</span>. El chat está desactivado hasta que un administrador lo active en [Modelos de IA locales](./local-ai-models#enable-the-ai-chat). |
+| <span class="ci-ui">Este periodo tiene más de 200 000 respuestas: las cifras abarcan las primeras 200 000. Selecciona un periodo más corto para obtener cifras completas.</span> | Las cifras se calculan a partir de un máximo de 200 000 respuestas por solicitud. | Selecciona un intervalo más corto. |
 
 ## Casos de uso {#use-cases}
 
 - **¿Se utiliza el chat?** <span class="ci-ui" data-key="ChatUsageUsers">Usuarios activos</span> y <span class="ci-ui" data-key="ChatUsageQuestions">Preguntas</span> durante
   <span class="ci-ui" data-key="Range90d">90 días</span>.
-- **Un modelo lento.** Compare la <span class="ci-ui" data-key="ChatUsageSpeed">Velocidad</span> de los modelos en *Por modelo*. Una velocidad baja suele indicar que el modelo se ejecuta en
-  la CPU o con solo parte de sus capas en la GPU: consulte [Modelos de IA locales](./local-ai-models) y [Rendimiento de los
+- **Un modelo lento.** Compara la <span class="ci-ui" data-key="ChatUsageSpeed">Velocidad</span> de los modelos en *Por modelo*. Una velocidad baja suele indicar que el modelo se ejecuta en
+  la CPU o con solo parte de sus capas en la GPU: consulta [Modelos de IA locales](./local-ai-models) y [Rendimiento de los
   modelos](./model-performance). Un tiempo de <span class="ci-ui">primer token</span> largo con una velocidad normal indica que los prompts son largos o que
   las preguntas están esperando a que quede una plaza libre.
-- **¿Son útiles las respuestas?** Si un modelo recibe muchas valoraciones de <span class="ci-ui">no útil</span>, pruebe otro modelo predeterminado.
-- **Errores.** Si la línea de errores sube en *Preguntas y errores a lo largo del tiempo*, abra los [eventos del modelo](./local-ai-models#model-events) correspondientes al
+- **¿Son útiles las respuestas?** Si un modelo recibe muchas valoraciones de <span class="ci-ui">no útil</span>, prueba otro modelo predeterminado.
+- **Errores.** Si la línea de errores sube en *Preguntas y errores a lo largo del tiempo*, abre los [eventos del modelo](./local-ai-models#model-events) correspondientes al
   mismo momento.
 
 ## Páginas relacionadas {#related-pages}
 
 - [Chat de IA](./ai-chat).
-- [Mi uso](./my-usage): sus propias cifras.
+- [Mi uso](./my-usage): tus propias cifras.
 - [Modelos de IA locales](./local-ai-models) y [Rendimiento de los modelos](./model-performance).
 - [Configuración](../administration/settings): la retención de datos de uso.

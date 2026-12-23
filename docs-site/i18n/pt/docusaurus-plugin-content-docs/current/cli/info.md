@@ -17,7 +17,7 @@ utiliza efetivamente.
 contextindex info [--json] [--data <data-directory>]
 ```
 
-JSON é o único formato; pode indicar `--json` para o especificar explicitamente (os scripts que o passam continuam a funcionar). Todos os nomes de propriedades estão em
+JSON é o único formato; podes indicar `--json` para o especificar explicitamente (os scripts que o passam continuam a funcionar). Todos os nomes de propriedades estão em
 camelCase.
 
 ```json
@@ -54,7 +54,7 @@ camelCase.
 | `runtime` | O runtime do .NET, por exemplo `.NET 11.0.0`. |
 | `runtimeIdentifier` | O identificador de runtime da compilação: `win-x64`, `linux-x64`, `linux-arm64`, `osx-arm64`, … |
 | `pluginApi` | A versão da API de plugins usada para verificar a compatibilidade dos plugins. |
-| `dataDirectory` | O diretório de dados em utilização (consulte [o diretório de dados](./index.md#the-data-directory)). |
+| `dataDirectory` | O diretório de dados em utilização (consulta [o diretório de dados](./index.md#the-data-directory)). |
 | `database` | `Sqlite` ou `PostgreSql`. |
 | `databaseSource` | A origem da escolha: `configuration` (variáveis de ambiente), `database.json` (guardado pela configuração inicial ou por *Administração → Base de dados*) ou `default` (SQLite no diretório de dados). |
 | `connection` | A cadeia de ligação à base de dados de gestão, com a palavra-passe **ocultada**. |
@@ -64,12 +64,12 @@ camelCase.
 Os campos de `buildTime` a `pluginApi` contêm os dados que `contextindex version` apresenta, pelo que basta `info` para descrever uma instalação num relatório de
 erro. As versões anteriores não os incluíam, escreviam `"Id"` ao lado de `"installed"` e representavam o `+` da versão por uma sequência de escape.
 
-`info` precisa de uma base de dados que possa abrir: se o esquema estiver desatualizado, para com a [mensagem sobre o esquema](./index.md#schema-rules); nesse caso, utilize
+`info` precisa de uma base de dados que possa abrir: se o esquema estiver desatualizado, para com a [mensagem sobre o esquema](./index.md#schema-rules); nesse caso, utiliza
 `contextindex migrate status`.
 
-:::tip[Compare com a aplicação web]
+:::tip[Compara com a aplicação web]
 
-Execute `info` no mesmo ambiente do processo que está a verificar, por exemplo com as variáveis da
+Executa `info` no mesmo ambiente do processo que estás a verificar, por exemplo com as variáveis da
 configuração do cliente MCP, ou dentro do contentor (`docker compose exec contextindex contextindex info`). Se `dataDirectory` ou `connection`
 diferirem dos valores em *Administração → Base de dados* na aplicação web, a CLI ou o servidor MCP está a trabalhar com outros dados.
 

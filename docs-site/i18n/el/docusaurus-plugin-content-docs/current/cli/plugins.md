@@ -1,6 +1,6 @@
 ---
 title: "contextindex plugins"
-description: "Παραθέστε, εγκαταστήστε, ενημερώστε και απεγκαταστήστε πακέτα προσθέτων από τη γραμμή εντολών, με την ίδια επικύρωση, πολιτική υπογραφών και αρχείο ελέγχου όπως στη Διαχείριση → Πρόσθετα."
+description: "Παράθεσε, εγκατάστησε, ενημέρωσε και απεγκατάστησε πακέτα προσθέτων από τη γραμμή εντολών, με την ίδια επικύρωση, πολιτική υπογραφών και αρχείο ελέγχου όπως στη Διαχείριση → Πρόσθετα."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -43,7 +43,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acm
 |---|---|
 | `blocked-by-configuration` | Η φόρτωση προσθέτων είναι απενεργοποιημένη (`ContextIndex:Plugins:Enabled = false`). |
 | `not-approved` | Εγκατεστημένο, σε αναμονή έγκρισης από διαχειριστή. |
-| `changed` | Ένα αρχείο διαφέρει από το εγκεκριμένο: ελέγξτε το και εγκρίνετέ το ξανά. |
+| `changed` | Ένα αρχείο διαφέρει από το εγκεκριμένο: έλεγξέ το και έγκρινέ το ξανά. |
 | `approved` | Εγκεκριμένο, αλλά δεν έχει φορτωθεί ακόμη. |
 | `active` | Έχει φορτωθεί και εκτελείται. |
 | `failed` | Η φόρτωση ή η καταχώριση απέτυχε· η εφαρμογή ιστού εμφανίζει την αιτία. |
@@ -98,7 +98,7 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | Το πρόσθετο χρειάζεται διαφορετικό API προσθέτων ή διαφορετική έκδοση του ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Κατεστραμμένο ή υπερβολικά μεγάλο αρχείο. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | Το πακέτο δεν αντιστοιχεί στο αρχείο δήλωσής του. |
-| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> και οι υπόλοιποι έλεγχοι συγκροτημάτων | Μη έγκυρο πακέτο προσθέτου· επικοινωνήστε με τον εκδότη. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> και οι υπόλοιποι έλεγχοι συγκροτημάτων | Μη έγκυρο πακέτο προσθέτου· επικοινώνησε με τον εκδότη. |
 | <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Ένας ξένος φάκελος με το αναγνωριστικό του προσθέτου εμποδίζει την εγκατάσταση. |
 
 ## plugins uninstall {#plugins-uninstall}
@@ -109,7 +109,7 @@ plugins directory (&lt;path&gt;); remove it so that only one version can be appr
 | Έξοδος | Σημασία |
 |---|---|
 | <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Ολοκληρώθηκε. |
-| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Επανεκκινήστε την εφαρμογή ιστού για να το αποφορτώσετε. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Επανεκκίνησε την εφαρμογή ιστού για να το αποφορτώσεις. |
 
 | Σφάλμα (κωδικός εξόδου `2`) | Αιτία |
 |---|---|
@@ -135,14 +135,14 @@ contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--add
 | Εντολή | Τι κάνει |
 |---|---|
 | `permissions` | Ένα μπλοκ ανά πρόσθετο: η σύνοψή του (`none`, `granted`, `limited`, `pending`, `denied`) και έπειτα μία γραμμή ανά δικαίωμα με την κατάστασή του, το αναγνωριστικό του (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), τα σχήματα και τις θύρες ή τη διεύθυνση του τελικού σημείου, αν έχει αποθηκευτεί τιμή για ένα διαπιστευτήριο (ποτέ την ίδια την τιμή) και τον σκοπό. |
-| `permission-grant` | Εγκρίνει δικαιώματα· ένα τελικό σημείο δικτύου χρειάζεται τη διεύθυνσή του (`--address http://search.internal:8080`· εκτελέστε την ξανά με άλλη διεύθυνση για να το μεταφέρετε). Ένα πρόσθετο του οποίου όλα τα υποχρεωτικά δικαιώματα έχουν πλέον εγκριθεί ενεργοποιείται όταν είναι εγκεκριμένο. |
+| `permission-grant` | Εγκρίνει δικαιώματα· ένα τελικό σημείο δικτύου χρειάζεται τη διεύθυνσή του (`--address http://search.internal:8080`· εκτέλεσέ την ξανά με άλλη διεύθυνση για να το μεταφέρεις). Ένα πρόσθετο του οποίου όλα τα υποχρεωτικά δικαιώματα έχουν πλέον εγκριθεί ενεργοποιείται όταν είναι εγκεκριμένο. |
 | `permission-deny` | Απορρίπτει δικαιώματα (ζητά πρώτα επιβεβαίωση)· ένα απορριφθέν υποχρεωτικό δικαίωμα κρατά το πρόσθετο απενεργοποιημένο. |
 | `credential-set` | Καταχωρίζει ή αντικαθιστά ένα διαπιστευτήριο: η τιμή προέρχεται από μια προτροπή (χωρίς εμφάνιση των χαρακτήρων) ή από το `CONTEXTINDEX_SECRET`, κρυπτογραφείται στον διακομιστή και δεν εκτυπώνεται ποτέ. |
 | `credential-remove` | Αφαιρεί ένα αποθηκευμένο διαπιστευτήριο (ζητά πρώτα επιβεβαίωση). |
 | `approve --grant/--deny/--address` | Αποφασίζει για τα δικαιώματα μαζί με την έγκριση· κάθε δικαίωμα σε εκκρεμότητα χρειάζεται απόφαση. |
 
 Τα σφάλματα εμφανίζονται ως `error: …` με μη μηδενικό κωδικό εξόδου, για παράδειγμα `error: Grant or deny every permission the plugin asks for: …`
-ή `error: Enter the address of network:@search (Search service) to grant it.` Δείτε [Πρόσθετα](../administration/plugins).
+ή `error: Enter the address of network:@search (Search service) to grant it.` Δες [Πρόσθετα](../administration/plugins).
 
 ## Άδειες και θέσεις {#licenses-and-seats}
 

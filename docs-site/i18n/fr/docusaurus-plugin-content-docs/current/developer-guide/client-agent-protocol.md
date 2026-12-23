@@ -53,7 +53,7 @@ les autres.
 Chaque utilisateur dispose de sa propre zone, nommée d'après un HMAC de l'identifiant de l'utilisateur calculé avec un secret du stockage (`v1/owner-key`) : ni le nom
 de l'utilisateur ni son identifiant n'apparaissent sur le disque. Toutes les recherches portent sur la zone de l'appelant : le serveur ne révèle jamais si un autre utilisateur
 détient un contenu donné (pas d'oracle de hachage), de sorte que le même fichier de deux utilisateurs est envoyé et stocké deux fois. Une session, un envoi ou un dossier d'un
-autre utilisateur renvoie `404`. Placez le stockage sur un volume chiffré : il contient le même code source que les index.
+autre utilisateur renvoie `404`. Place le stockage sur un volume chiffré : il contient le même code source que les index.
 
 ## Un seul appareil par dossier {#takeover}
 

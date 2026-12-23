@@ -1,14 +1,14 @@
 ---
 title: "Resolução de problemas"
-description: "Encontre a solução por mensagem, por ecrã ou por sintoma e reúna as informações necessárias antes de pedir ajuda."
+description: "Encontra a solução por mensagem, por ecrã ou por sintoma e reúne as informações necessárias antes de pedir ajuda."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Cada mensagem apresentada pelo ContextIndex tem uma causa e uma solução nesta documentação. Pesquise o texto exato da mensagem na
-caixa de pesquisa no topo da página ou comece pelo sintoma abaixo.
+Cada mensagem apresentada pelo ContextIndex tem uma causa e uma solução nesta documentação. Pesquisa o texto exato da mensagem na
+caixa de pesquisa no topo da página ou começa pelo sintoma abaixo.
 
 ## Por sintoma {#by-symptom}
 
@@ -41,15 +41,15 @@ caixa de pesquisa no topo da página ou comece pelo sintoma abaixo.
 3. **A instalação**: arquivo da versão, Docker ou uma compilação a partir do código-fonte; a plataforma; modo Local ou Central; SQLite ou PostgreSQL.
 4. **O registo** referente ao período em que ocorreu o problema: a consola, `journalctl -u contextindex` ou `docker compose logs contextindex`.
 5. **`contextindex info`**: versão, diretório de dados, base de dados e modelos em JSON (a cadeia de ligação é ocultada).
-6. Para a indexação: o diagnóstico da execução (Monitorização → Tarefas de indexação, selecione a execução). Para a GPU: o motivo e o pormenor técnico
+6. Para a indexação: o diagnóstico da execução (Monitorização → Tarefas de indexação, seleciona a execução). Para a GPU: o motivo e o pormenor técnico
    do painel da GPU.
 
-Os administradores também podem transferir um pacote de diagnóstico em **Administração → Diagnóstico** (consulte
+Os administradores também podem transferir um pacote de diagnóstico em **Administração → Diagnóstico** (consulta
 [Diagnóstico](./administration/diagnostics)).
 
-:::danger[Nunca partilhe segredos]
+:::danger[Nunca partilhes segredos]
 
-Antes de publicar um registo, uma configuração ou uma mensagem, remova palavras-passe, cadeias de ligação com palavras-passe, chaves de API (`cix_…`), tokens,
+Antes de publicares um registo, uma configuração ou uma mensagem, remove palavras-passe, cadeias de ligação com palavras-passe, chaves de API (`cix_…`), tokens,
 o token de configuração e nomes de anfitriões privados. As cópias de segurança e a pasta `keys` contêm segredos: nunca as anexe.
 
 :::

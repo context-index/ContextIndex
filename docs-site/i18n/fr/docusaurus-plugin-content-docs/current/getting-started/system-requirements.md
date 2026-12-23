@@ -54,8 +54,8 @@ est plus rapide et utilise moins de mémoire.
 
 **Les Mac Intel** ne disposent que de l'agent client. ONNX Runtime, qui calcule les embeddings, n'est plus compilé pour les Mac Intel après la version 1.23.2,
 et ContextIndex ne livre pas une ancienne version d'ONNX Runtime privée de mises à jour de sécurité. L'agent n'a pas besoin d'ONNX Runtime : il se contente
-de téléverser des fichiers, et c'est le serveur qui les indexe. Exécutez le serveur sur un autre ordinateur (Windows, Linux, un Mac avec Apple Silicon ou Docker)
-et connectez le Mac Intel avec l'[agent client](../installation/client-agent.md).
+de téléverser des fichiers, et c'est le serveur qui les indexe. Exécute le serveur sur un autre ordinateur (Windows, Linux, un Mac avec Apple Silicon ou Docker)
+et connecte le Mac Intel avec l'[agent client](../installation/client-agent.md).
 
 Les archives de version sont **autonomes** : elles contiennent l'environnement d'exécution .NET 11. Une compilation à partir des sources qui n'est pas autonome nécessite
 l'environnement d'exécution ASP.NET Core 11 sur la machine. La [CLI en tant qu'outil .NET](../cli/index.md#net-tool), facultative, dépend elle aussi du framework : elle
@@ -72,7 +72,7 @@ Sous Linux, quelques bibliothèques système sont utilisées :
 | Git | Indexation tenant compte de Git : branches, commits, modifications non commitées, refs Git et miroirs distants (facultatif, recommandé) | `git` |
 
 Git est également facultatif sous Windows et macOS. Sans lui, les dossiers sont lus comme de simples dossiers : la page affiche
-<span class="ci-ui" data-key="GitNotAvailableHint">Installez Git et rendez-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Installe Git et rends-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span>
 
 ## Processeur {#processor}
 
@@ -102,7 +102,7 @@ Mesures réalisées avec un grand dépôt (dotnet/efcore : 6 386 fichiers, don
 | Calcul des embeddings avec le modèle par défaut (multilingual-e5-small int8) sur le CPU | ≈ 56 fragments/s | 0,8 Go |
 
 Comme point de départ pour un serveur : **2 vCPU et 4 Go de RAM** pour des dizaines de milliers de documents et environ 20 utilisateurs simultanés. Il s'agit d'une
-estimation, pas d'une mesure à cette échelle ; effectuez des mesures avec vos propres sources avant de dimensionner un serveur d'équipe.
+estimation, pas d'une mesure à cette échelle ; effectue des mesures avec tes propres sources avant de dimensionner un serveur d'équipe.
 
 Avec SQLite, les vecteurs d'un projet sont chargés en mémoire lors de la première recherche sémantique : environ un quart de leur taille en flottants (int8),
 par exemple ≈ 90 Mo pour 117 000 vecteurs de 768 dimensions. Ils sont libérés après 15 minutes sans recherche sémantique, ou après une
@@ -152,14 +152,14 @@ Mesures réalisées avec un ordinateur portable de référence (AMD Ryzen AI 9 H
 | Qwen3 4B Q4_K_M | 21 à 23 jetons/s | 116 jetons/s | 3,3 Go |
 | Qwen3 8B Q4_K_M | 12 à 13 jetons/s | 61 à 63 jetons/s | 5,4 Go |
 
-- **Les GPU intégrés** partagent la mémoire système. Ils ne sont utilisés que lorsqu'aucun GPU dédié n'est utilisable, ou lorsque vous les sélectionnez, et uniquement
+- **Les GPU intégrés** partagent la mémoire système. Ils ne sont utilisés que lorsqu'aucun GPU dédié n'est utilisable, ou lorsque tu les sélectionnes, et uniquement
   si un bref autotest montre qu'ils atteignent au moins 90 % de la vitesse du CPU. Certains GPU intégrés sont plus lents que le CPU ou rencontrent des erreurs avec leur
   pilote ; ContextIndex continue alors à utiliser le CPU et en indique la raison.
 - **Les petits GPU** (2 à 4 Go) exécutent une partie d'un modèle lorsqu'au moins la moitié de ses couches tiennent dans la mémoire vidéo libre.
 - La première réponse après l'installation de ContextIndex ou d'un nouveau pilote est plus lente, une seule fois (environ 13 s mesurées), pendant que le pilote compile ses
   shaders.
 
-Lorsque le GPU n'est pas utilisé alors qu'il est installé, consultez [Le GPU n'est pas utilisé](../troubleshooting/gpu-not-used).
+Lorsque le GPU n'est pas utilisé alors qu'il est installé, consulte [Le GPU n'est pas utilisé](../troubleshooting/gpu-not-used).
 
 ## Disque {#disk}
 
@@ -172,7 +172,7 @@ Lorsque le GPU n'est pas utilisé alors qu'il est installé, consultez [Le GPU n
 | Index d'un projet | Dépend des sources et du modèle d'embedding. Mesures : dotnet/efcore avec 5 530 documents et 72 340 fragments (vecteurs à 384 dimensions) = base de données SQLite de **853 Mo** ; un projet avec 16 000 documents et 117 000 fragments (vecteurs à 768 dimensions) = **1,4 Go** |
 | Sauvegardes | Une sauvegarde avant chaque mise à niveau de la base de données et à chaque `contextindex backup` : une copie complète des bases de données SQLite. Les sauvegardes ne sont jamais supprimées automatiquement. |
 
-Tout est stocké dans le [répertoire de données](../administration/data-directory). Assurez-vous que son disque dispose de suffisamment d'espace pour les index, les
+Tout est stocké dans le [répertoire de données](../administration/data-directory). Assure-toi que son disque dispose de suffisamment d'espace pour les index, les
 modèles et au moins une copie supplémentaire des bases de données : une mise à niveau ne s'exécute pas sans sauvegarde vérifiée, et le message indique l'espace
 manquant.
 
@@ -185,7 +185,7 @@ manquant.
 | Adapté à | Une machine ; projets jusqu'à environ 50 000 fragments ou 1 Go par base de données de projet | Serveurs d'équipe, nombreux utilisateurs, très grands projets |
 
 ContextIndex recommande PostgreSQL lorsqu'un projet SQLite dépasse 50 000 fragments ou 1 Go (il l'indique sur la page du projet et
-en avertit les administrateurs une fois). Consultez [SQLite](../installation/sqlite) et [PostgreSQL avec pgvector](../installation/postgresql).
+en avertit les administrateurs une fois). Consulte [SQLite](../installation/sqlite) et [PostgreSQL avec pgvector](../installation/postgresql).
 
 ## Réseau {#network}
 

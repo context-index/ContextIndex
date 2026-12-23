@@ -1,6 +1,6 @@
 ---
 title: Tâches d'indexation
-description: Suivez les tâches d'indexation en cours, lancez-en une, consultez et filtrez la file d'attente et l'historique des exécutions, ouvrez le journal d'une exécution, exportez-le et réessayez les fichiers en échec.
+description: Suis les tâches d'indexation en cours, lances-en une, consulte et filtre la file d'attente et l'historique des exécutions, ouvre le journal d'une exécution, exporte-le et réessaie les fichiers en échec.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -12,7 +12,7 @@ import Screenshot from '@site/src/components/Screenshot';
 **Tâches d'indexation** présente l'activité de l'indexeur : les tâches en cours, l'état de l'index de chaque projet, la file d'attente et
 l'historique de toutes les exécutions, ainsi que les problèmes enregistrés par l'indexeur. Chaque exécution dispose de sa propre page avec ses durées et son journal complet.
 
-Ouvrez cette page dans la barre latérale sous **Supervision → Tâches d'indexation** (adresse `/indexing`). Tous les utilisateurs connectés y ont accès, mais uniquement pour les
+Ouvre cette page dans la barre latérale sous **Supervision → Tâches d'indexation** (adresse `/indexing`). Tous les utilisateurs connectés y ont accès, mais uniquement pour les
 projets qu'ils sont autorisés à lire. Les boutons permettant de lancer ou d'annuler une exécution apparaissent uniquement pour les projets que l'utilisateur est autorisé à gérer (mainteneurs du
 projet et administrateurs).
 
@@ -69,7 +69,7 @@ automatiquement (au plus toutes les 5 secondes), puis une dernière fois lorsqu'
    vecteurs, et <span class="ci-ui">… erreurs</span> en rouge si des fichiers sont en échec.
 4. La progression en pourcentage : les fichiers traités et les embeddings calculés, rapportés au nombre total de fichiers et d'embeddings. La barre en dessous indique la même
    valeur ; sous celle-ci figure le fichier en cours de traitement, sous la forme *dossier source/chemin*.
-5. <span class="ci-ui" data-key="CancelRun">Annuler l'exécution</span> arrête l'exécution (pour les projets que vous êtes autorisé à gérer). Le message suivant apparaît alors : <span class="ci-ui" data-key="RunCancelRequested">Annulation
+5. <span class="ci-ui" data-key="CancelRun">Annuler l'exécution</span> arrête l'exécution (pour les projets que tu es autorisé à gérer). Le message suivant apparaît alors : <span class="ci-ui" data-key="RunCancelRequested">Annulation
    demandée.</span> L'exécution se termine avec le statut <span class="ci-ui" data-key="CloudDownloadStatus_cancelled">Annulé</span> ; les données déjà enregistrées sont conservées, et la prochaine exécution reprend
    à partir de là.
 
@@ -118,7 +118,7 @@ compte les passes d’analyseurs (chaque analyseur une fois par dossier source).
 
 ## Statut du projet {#project-status}
 
-Le tableau <span class="ci-ui" data-key="ProjectStatus">Statut du projet</span> comporte une ligne par projet que vous êtes autorisé à lire :
+Le tableau <span class="ci-ui" data-key="ProjectStatus">Statut du projet</span> comporte une ligne par projet que tu es autorisé à lire :
 
 | Colonne | Contenu |
 |---|---|
@@ -129,15 +129,15 @@ Le tableau <span class="ci-ui" data-key="ProjectStatus">Statut du projet</span> 
 | <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> | Fragments disposant d'un vecteur / tous les fragments. S'il y a moins de vecteurs que de fragments, le calcul des embeddings n'est pas terminé ou le modèle d'embedding a été changé (voir [Modèles et embeddings](./models-and-embeddings)). |
 | <span class="ci-ui" data-key="Unresolved">Non résolu</span> | Les relations dont la cible n'a pas pu être trouvée (par exemple un appel à une bibliothèque qui n'est pas indexée). |
 | <span class="ci-ui" data-key="RecentProblems">Problèmes</span> | Les avertissements et erreurs de la dernière exécution et des 7 derniers jours (au plus 20). Un nombre supérieur à 0 est un lien : il filtre les diagnostics ci-dessous pour ce projet. |
-| | <span class="ci-ui" data-key="IndexNow">Indexer maintenant</span> met en file d'attente une exécution incrémentielle (pour les projets que vous êtes autorisé à gérer). Le message suivant apparaît alors : <span class="ci-ui">Indexation de … mise en file d'attente.</span> |
+| | <span class="ci-ui" data-key="IndexNow">Indexer maintenant</span> met en file d'attente une exécution incrémentielle (pour les projets que tu es autorisé à gérer). Le message suivant apparaît alors : <span class="ci-ui">Indexation de … mise en file d'attente.</span> |
 
 Une reconstruction complète se lance depuis la [page du projet](./projects) (<span class="ci-ui" data-key="FullRebuild">Reconstruction complète</span>, après la question
 <span class="ci-ui" data-key="FullRebuildConfirm">Relire, réanalyser et recalculer les embeddings de chaque fichier de ce projet ? Cela peut prendre un certain temps pour les projets volumineux.</span>).
 
 ## File d'attente et historique des exécutions {#queue-and-run-history}
 
-<span class="ci-ui" data-key="RunHistory">File d'attente et historique des exécutions</span> répertorie les exécutions des projets que vous êtes autorisé à lire, les plus récentes en premier : celles en file d'attente, en cours et
-terminées. <span class="ci-ui" data-key="RunHistoryHint">Cliquez sur une exécution pour afficher ses diagnostics.</span> Sous le tableau : <span class="ci-ui">… sur … exécutions correspondantes
+<span class="ci-ui" data-key="RunHistory">File d'attente et historique des exécutions</span> répertorie les exécutions des projets que tu es autorisé à lire, les plus récentes en premier : celles en file d'attente, en cours et
+terminées. <span class="ci-ui" data-key="RunHistoryHint">Clique sur une exécution pour afficher ses diagnostics.</span> Sous le tableau : <span class="ci-ui">… sur … exécutions correspondantes
 affichées (les plus récentes en premier).</span> La page charge les 100 exécutions correspondantes les plus récentes et les affiche à raison de 10 par page.
 
 ### Filtres {#filters}
@@ -187,7 +187,7 @@ tableaux. L'adresse `/indexing?project=eshop` ouvre la page filtrée sur un proj
 1. <span class="ci-ui" data-key="AiStatus">Statut</span>, et le badge <span class="ci-ui" data-key="FullRebuild">Reconstruction complète</span> pour les reconstructions complètes.
 2. Les compteurs (voir le tableau ci-dessous).
 3. <span class="ci-ui" data-key="RunLog">Journal</span> ouvre la [page de l'exécution](#the-run-page).
-4. <span class="ci-ui" data-key="Diagnostics">Diagnostics</span> affiche uniquement les diagnostics de cette exécution ci-dessous (le bouton reste enfoncé lorsqu'il est sélectionné ; appuyez à nouveau pour tout afficher).
+4. <span class="ci-ui" data-key="Diagnostics">Diagnostics</span> affiche uniquement les diagnostics de cette exécution ci-dessous (le bouton reste enfoncé lorsqu'il est sélectionné ; appuie à nouveau pour tout afficher).
 
 | Colonne | Contenu |
 |---|---|
@@ -248,7 +248,7 @@ Le mode d'indexation d'un projet (manuel, planifié, à chaque modification de f
    minimale</span> : <span class="ci-ui" data-key="SeverityInfo">Info</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Avertissement</span> (par défaut) ou <span class="ci-ui" data-key="Error">Erreur</span>.
 2. Le filtre d'exécution : <span class="ci-ui">Exécution …</span> avec les huit premiers caractères de l'identifiant de l'exécution, défini par
    <span class="ci-ui" data-key="Diagnostics">Diagnostics</span> dans l'historique des exécutions ; × le retire. La sélection d'une exécution abaisse également la gravité minimale à
-   <span class="ci-ui" data-key="SeverityInfo">Info</span>, afin d'afficher tous les diagnostics de l'exécution. Sans exécution : <span class="ci-ui" data-key="SelectRunHint">Sélectionnez une exécution ci-dessus pour
+   <span class="ci-ui" data-key="SeverityInfo">Info</span>, afin d'afficher tous les diagnostics de l'exécution. Sans exécution : <span class="ci-ui" data-key="SelectRunHint">Sélectionne une exécution ci-dessus pour
    n'afficher que ses diagnostics.</span>
 3. Les diagnostics, les plus récents en premier, 25 par page : <span class="ci-ui" data-key="LogsTimeRange">Période</span>, <span class="ci-ui" data-key="Severity">Gravité</span>,
    <span class="ci-ui" data-key="GroupBy_project">Projet</span>, <span class="ci-ui" data-key="Stage">Étape</span> (avec le composant, par exemple un analyseur),
@@ -320,7 +320,7 @@ n'apparaît ni ne disparaît pendant que l'exécution travaille, et la carte gar
 que des fichiers sont encore enregistrés. La page d'indexation et la page du projet affichent les mêmes barres sans les processus et les conservent à la fin
 de l'exécution : la page d'indexation sous <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminées récemment</span>, la page du projet et ses statistiques sous
 <span class="ci-ui" data-key="LastRun">Dernière exécution</span>, même après un redémarrage du serveur. <span class="ci-ui" data-key="RecentlyFinishedRuns">Terminées récemment</span> reste replié jusqu'à ce que
-vous l'ouvriez (la page mémorise votre choix dans ce navigateur) : la section liste la dernière exécution de chaque projet qui n'est pas en cours d'indexation,
+tu l'ouvres (la page mémorise ton choix dans ce navigateur) : la section liste la dernière exécution de chaque projet qui n'est pas en cours d'indexation,
 sous forme d'une ligne compacte (résultat, projet, fin de l'exécution, durée, fichiers, embeddings, erreurs et <span class="ci-ui" data-key="Details">Détails</span> pour la page de
 l'exécution), les cinq plus récentes d'abord et les autres derrière <span class="ci-ui" data-key="NtfLoadMore">Afficher plus</span> ; la flèche au début d'une ligne affiche les barres
 des étapes de cette exécution.
@@ -362,7 +362,7 @@ paramètres et ce qui se passe après un plantage : [Performances de l'indexati
 
 Les filtres de fichier et de texte s'appliquent avec <span class="ci-ui" data-key="ApplyFilters">Appliquer les filtres</span>, les autres immédiatement. Le journal affiche 100 entrées par page ;
 en dessous : <span class="ci-ui">… entrées</span>. Pour les utilisateurs autorisés à lire le projet, mais pas à le gérer, les chemins absolus sont masqués :
-<span class="ci-ui" data-key="LogPathsRedacted">Les chemins du serveur sont masqués, car vous ne pouvez pas gérer ce projet.</span>
+<span class="ci-ui" data-key="LogPathsRedacted">Les chemins du serveur sont masqués, car tu ne peux pas gérer ce projet.</span>
 
 ### Réessayer les fichiers en échec {#retry-failed-files}
 
@@ -376,12 +376,12 @@ des erreurs d'analyse.</span> avec le lien <span class="ci-ui" data-key="OpenQue
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg" data-key="CannotManageProject">Vous ne pouvez pas gérer ce projet.</span> | Indexer maintenant, annuler ou réessayer pour un projet que vous êtes uniquement autorisé à lire. | Demandez à un mainteneur du projet ou à un administrateur. |
+| <span class="ci-msg" data-key="CannotManageProject">Tu ne peux pas gérer ce projet.</span> | Indexer maintenant, annuler ou réessayer pour un projet que tu es uniquement autorisé à lire. | Demande à un mainteneur du projet ou à un administrateur. |
 | <span class="ci-msg" data-key="RunNotCancellable">L'exécution n'est plus en cours ni en file d'attente.</span> | L'exécution s'est terminée avant l'arrivée de la demande d'annulation. | Aucune action nécessaire. |
-| <span class="ci-ui" data-key="RunNotFound">Exécution introuvable</span> — <span class="ci-ui" data-key="RunNotFoundHint">L'exécution n'existe pas (ou plus) ou appartient à un projet que vous ne pouvez pas lire.</span> | Un ancien lien (l'exécution a été supprimée avec son historique) ou un projet auquel vous n'avez pas accès. | <span class="ci-ui" data-key="NavIndexingJobs">Tâches d'indexation</span> permet de revenir à la liste. |
-| <span class="ci-msg" data-key="RunLoadFailed">L'exécution n'a pas pu être chargée.</span> | La base de données n'a pas pu être lue. | Réessayez ; consultez le journal du serveur. |
-| *The project has no enabled source folders.* (avertissement, étape `scan`) | Tous les dossiers du projet sont désactivés ou retirés. | Ajoutez ou activez un dossier sur la page du projet. |
-| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (erreur d'exécution) | Deux dossiers du projet correspondent à des worktrees ou à des branches différents d'un même dépôt. | Conservez-en un seul, ou placez-les dans des projets distincts. |
+| <span class="ci-ui" data-key="RunNotFound">Exécution introuvable</span> — <span class="ci-ui" data-key="RunNotFoundHint">L'exécution n'existe pas (ou plus) ou appartient à un projet que tu ne peux pas lire.</span> | Un ancien lien (l'exécution a été supprimée avec son historique) ou un projet auquel tu n'as pas accès. | <span class="ci-ui" data-key="NavIndexingJobs">Tâches d'indexation</span> permet de revenir à la liste. |
+| <span class="ci-msg" data-key="RunLoadFailed">L'exécution n'a pas pu être chargée.</span> | La base de données n'a pas pu être lue. | Réessaie ; consulte le journal du serveur. |
+| *The project has no enabled source folders.* (avertissement, étape `scan`) | Tous les dossiers du projet sont désactivés ou retirés. | Ajoute ou active un dossier sur la page du projet. |
+| *Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.* (erreur d'exécution) | Deux dossiers du projet correspondent à des worktrees ou à des branches différents d'un même dépôt. | Conserves-en un seul, ou place-les dans des projets distincts. |
 
 Autres causes et solutions : [Problèmes d'indexation](../troubleshooting/indexing-problems).
 
@@ -392,13 +392,13 @@ Les exécutions et leurs diagnostics sont conservés pendant 365 jours par défa
 
 ## Cas d'utilisation {#use-cases}
 
-- **Ma modification est-elle dans l'index ?** Trouvez l'exécution la plus récente du projet dans l'historique ; si son statut est *Réussie* et que sa date de *Mis en file d'attente* est
-  postérieure à votre commit, la modification est indexée.
-- **Pourquoi un fichier est-il absent ?** Saisissez une partie de son chemin dans <span class="ci-ui" data-key="FileContains">Le chemin du fichier contient</span>, appliquez le filtre et ouvrez le journal de l'exécution :
+- **Ma modification est-elle dans l'index ?** Trouve l'exécution la plus récente du projet dans l'historique ; si son statut est *Réussie* et que sa date de *Mis en file d'attente* est
+  postérieure à ton commit, la modification est indexée.
+- **Pourquoi un fichier est-il absent ?** Saisis une partie de son chemin dans <span class="ci-ui" data-key="FileContains">Le chemin du fichier contient</span>, applique le filtre et ouvre le journal de l'exécution :
   l'entrée indique si le fichier a été ignoré (par exemple en tant que code généré) ou si son traitement a échoué.
-- **Une exécution est lente.** Ouvrez la page de l'exécution : les durées des phases indiquent si le temps est consacré à la lecture, à l'analyse ou au calcul des embeddings. Le calcul des embeddings
+- **Une exécution est lente.** Ouvre la page de l'exécution : les durées des phases indiquent si le temps est consacré à la lecture, à l'analyse ou au calcul des embeddings. Le calcul des embeddings
   prédomine après un changement de modèle d'embedding ; un modèle plus rapide ou un GPU peut aider (voir [Modèles et embeddings](./models-and-embeddings)).
-- **Un rapport pour un incident.** Filtrez l'historique sur le statut <span class="ci-ui" data-key="AccelerationState_failed">Échec</span> et exportez le journal d'exécution au format CSV.
+- **Un rapport pour un incident.** Filtre l'historique sur le statut <span class="ci-ui" data-key="AccelerationState_failed">Échec</span> et exporte le journal d'exécution au format CSV.
 
 ## Pages connexes {#related-pages}
 

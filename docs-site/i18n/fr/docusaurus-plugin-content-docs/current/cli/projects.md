@@ -1,6 +1,6 @@
 ---
 title: "contextindex projects"
-description: "Créez, affichez, mettez à jour et supprimez des projets en ligne de commande : spécification des dossiers et détection de leur type, dossiers, liens, planifications, messages de validation et exemples."
+description: "Crée, affiche, mets à jour et supprime des projets en ligne de commande : spécification des dossiers et détection de leur type, dossiers, liens, planifications, messages de validation et exemples."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -48,8 +48,8 @@ Crée un projet dans le stockage de projets par défaut de l'installation (*Admi
 |---|---|---|
 | `<id>` | obligatoire | L'identifiant du projet : 1–63 lettres minuscules, chiffres, `-` ou `_`, commençant par une lettre ou un chiffre. Les majuscules sont converties en minuscules (`Shop` devient `shop`). Il ne peut pas être modifié par la suite. |
 | `--name <name>` | l'identifiant | Le nom d'affichage, de 1 à 120 caractères. |
-| `--schedule <mode>` | `Inherit` | `Inherit` (la planification par défaut des paramètres), `Manual`, `Interval` ou `Watch`. Insensible à la casse ; une valeur inconnue devient `Inherit` sans message. Avec `Interval`, l'intervalle est celui défini par défaut dans les paramètres ; modifiez-le dans l'application web. |
-| `--folder <spec>` | aucun | Un dossier source ; répétez l'option pour ajouter d'autres dossiers (64 au maximum). Vous pouvez créer un projet sans dossiers et le compléter dans l'application web. |
+| `--schedule <mode>` | `Inherit` | `Inherit` (la planification par défaut des paramètres), `Manual`, `Interval` ou `Watch`. Insensible à la casse ; une valeur inconnue devient `Inherit` sans message. Avec `Interval`, l'intervalle est celui défini par défaut dans les paramètres ; modifie-le dans l'application web. |
+| `--folder <spec>` | aucun | Un dossier source ; répète l'option pour ajouter d'autres dossiers (64 au maximum). Tu peux créer un projet sans dossiers et le compléter dans l'application web. |
 
 ### Spécification d'un dossier {#the-folder-specification}
 
@@ -59,7 +59,7 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 
 | Élément | Valeur par défaut | Signification |
 |---|---|---|
-| `name=path` | obligatoire, en premier | Le nom du dossier (1–63 lettres minuscules, chiffres, `-` ou `_`, unique dans le projet ; les majuscules sont converties en minuscules) et son chemin **absolu** tel qu'il est vu par cette machine (ou par le conteneur). Pour un miroir distant, laissez le chemin vide : `mirror=`. |
+| `name=path` | obligatoire, en premier | Le nom du dossier (1–63 lettres minuscules, chiffres, `-` ou `_`, unique dans le projet ; les majuscules sont converties en minuscules) et son chemin **absolu** tel qu'il est vu par cette machine (ou par le conteneur). Pour un miroir distant, laisse le chemin vide : `mirror=`. |
 | `kind=` | d'après les fichiers, voir ci-dessous | `documentation`, `code` ou `mixed`. |
 | `ref=` | – | Une branche, un tag ou un commit : indexe cette référence à partir des objets Git (mode Git `Ref`), jamais l'arbre de travail. |
 | `remote=` | – | L'URL d'un dépôt distant (`https://`, `ssh://` ou `git@host:path`, sans identifiants) : ContextIndex conserve un miroir privé dans le répertoire de données et indexe la référence (mode Git `RemoteMirror`). Nécessite un `ref=` (avant ou après cet élément). |
@@ -77,10 +77,10 @@ de leur ordre :
 
 Ainsi, `ref=main;remote=<url>` et `remote=<url>;ref=main` correspondent au même miroir distant. (Les versions antérieures appliquaient les éléments de gauche à
 droite, et le dernier élément parmi `ref=` et `remote=` déterminait le mode.) Les motifs d'inclusion et d'exclusion, la taille maximale des fichiers et la prise en compte de `.gitignore`
-conservent leurs valeurs par défaut ; modifiez-les dans l'application web.
+conservent leurs valeurs par défaut ; modifie-les dans l'application web.
 
-En cas de réussite : <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> Le projet n'est pas encore indexé : exécutez
-[`contextindex index <id>`](./index-command.md), ou laissez sa planification s'en charger dans l'application web.
+En cas de réussite : <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> Le projet n'est pas encore indexé : exécute
+[`contextindex index <id>`](./index-command.md), ou laisse sa planification s'en charger dans l'application web.
 
 ### Le type de dossier {#the-folder-kind}
 
@@ -96,9 +96,9 @@ masqués, `node_modules`, `bin`, `obj`, `build` et similaires) et choisit :
 | Un miroir distant (`remote=`) | `mixed` |
 
 Elle indique son choix sur la sortie d'erreur standard, par exemple <span class="ci-msg">note: Folder 'src': kind=code (412 code files, 9
-documentation files; add ;kind=... to choose).</span> Un dossier qui ne peut pas être lu sur cette machine (par exemple un chemin du serveur en mode
-distant) nécessite `kind=` : <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
-;kind=documentation or ;kind=mixed.</span>
+documentation files; add ;kind=... to choose).</span> Un dossier qui ne peut pas être lu sur cette machine (par exemple un chemin du serveur en mode
+distant) nécessite `kind=` : <span class="ci-msg">error: Folder 'docs': '/srv/docs' cannot be read here to choose its kind; add ;kind=code,
+;kind=documentation or ;kind=mixed.</span>
 
 ### Messages de validation {#validation-messages}
 
@@ -131,7 +131,7 @@ Autres erreurs :
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Un élément apparaît deux fois. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Un élément est mal orthographié. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Une valeur `kind=` inconnue ; il en va de même pour `scope=` (`local, approved`) et `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
-| Un message de la politique des sources, par exemple <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Le chemin se trouve en dehors des racines sources autorisées (`ContextIndex__AllowedSourceRoots__*`), est un chemin de périphérique, un lien rompu ou le répertoire de données lui-même, ou l'hôte distant n'est pas autorisé (`ContextIndex__Git__AllowedRemoteHosts__*`). Le message indique l'entrée de configuration qui permettrait de l'autoriser. Consultez [Renforcement de la sécurité](../administration/security-hardening.md). |
+| Un message de la politique des sources, par exemple <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | Le chemin se trouve en dehors des racines sources autorisées (`ContextIndex__AllowedSourceRoots__*`), est un chemin de périphérique, un lien rompu ou le répertoire de données lui-même, ou l'hôte distant n'est pas autorisé (`ContextIndex__Git__AllowedRemoteHosts__*`). Le message indique l'entrée de configuration qui permettrait de l'autoriser. Consulte [Renforcement de la sécurité](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 

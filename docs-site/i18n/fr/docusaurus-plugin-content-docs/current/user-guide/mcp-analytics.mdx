@@ -14,7 +14,7 @@ appellent, à quelle fréquence, avec quelle rapidité, quelles erreurs ils renc
 (`/mcp`, HTTP) et des serveurs MCP locaux démarrés avec `contextindex mcp` (stdio) qui utilisent la même base de données. Seules des données agrégées sont
 conservées : noms des outils, résultats d'exécution, durées et tailles, jamais les arguments, les prompts ou les résultats renvoyés.
 
-Ouvrez cette page dans la barre latérale sous **Supervision → Analyse MCP** (adresse `/monitoring/mcp`). Seuls les administrateurs y ont accès. Le
+Ouvre cette page dans la barre latérale sous **Supervision → Analyse MCP** (adresse `/monitoring/mcp`). Seuls les administrateurs y ont accès. Le
 [Tableau de bord d'exploitation](./operations-dashboard) propose un lien vers cette page depuis sa tuile *Appels MCP (1 h)*.
 
 ## La page {#the-page}
@@ -150,7 +150,7 @@ Cinq petits tableaux présentent les mêmes appels, chacun avec <span class="ci-
    Les lignes affichent <span class="ci-ui">Client OAuth …</span>, <span class="ci-ui">Clé d'API …</span> (le nom de la clé) ou
    <span class="ci-ui">Utilisateur …</span>.
 3. <span class="ci-ui" data-key="ByClientLabel">Par libellé du client</span> : <span class="ci-ui" data-key="ByClientLabelHint">Le nom clientInfo que le client MCP déclare lui-même ; il n'est pas vérifié.</span>, avec la mention <span class="ci-ui" data-key="SelfReportedUntrusted">autodéclaré (non fiable)</span>. Dans la capture d'écran, deux clients se sont nommés
-   `coding-agent` et `docs-assistant`. Tout client peut envoyer n'importe quel nom : ne fondez donc jamais une décision sur celui-ci ; son enregistrement peut être
+   `coding-agent` et `docs-assistant`. Tout client peut envoyer n'importe quel nom : ne fonde donc jamais une décision sur celui-ci ; son enregistrement peut être
    désactivé dans les [paramètres de supervision](../administration/monitoring).
 4. <span class="ci-ui" data-key="ByUser">Par utilisateur</span>.
 5. <span class="ci-ui" data-key="ByProject">Par projet</span> : les projets indiqués dans les appels ; <span class="ci-ui" data-key="GroupNone">(aucun)</span> pour les appels portant sur tous les
@@ -160,19 +160,19 @@ Cinq petits tableaux présentent les mêmes appels, chacun avec <span class="ci-
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; consultez le journal du serveur. |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">Aucune requête sur cette période.</span>, <span class="ci-ui" data-key="NoData">Aucune donnée.</span> | Aucun appel d'outil sur la plage de temps ou avec ces filtres. | Choisissez une plage plus longue ou <span class="ci-ui" data-key="ClearFilters">Effacer les filtres</span>. Si les appels d'un client n'apparaissent jamais : vérifiez qu'il se connecte à ce serveur (voir [Connecter un client](../mcp/connect-a-client)) et que la supervision est activée. |
-| De nombreuses requêtes <span class="ci-ui" data-key="RejectedRequests">Rejetées (429, 401/403)</span> | Un client dont la clé ou le jeton est incorrect, expiré ou révoqué, ou un client qui dépasse la limite de débit (`ContextIndex:RateLimiting:ApiRequestsPerMinute` ; par défaut `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 requêtes par minute et par clé d'API, utilisateur ou adresse). | Fournissez au client une clé ([Accès API](./api-access)) ou un jeton valide ; augmentez la limite si les appels sont légitimes. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Les analyses n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; consulte le journal du serveur. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Aucune requête sur cette période.</span>, <span class="ci-ui" data-key="NoData">Aucune donnée.</span> | Aucun appel d'outil sur la plage de temps ou avec ces filtres. | Choisis une plage plus longue ou <span class="ci-ui" data-key="ClearFilters">Effacer les filtres</span>. Si les appels d'un client n'apparaissent jamais : vérifie qu'il se connecte à ce serveur (voir [Connecter un client](../mcp/connect-a-client)) et que la supervision est activée. |
+| De nombreuses requêtes <span class="ci-ui" data-key="RejectedRequests">Rejetées (429, 401/403)</span> | Un client dont la clé ou le jeton est incorrect, expiré ou révoqué, ou un client qui dépasse la limite de débit (`ContextIndex:RateLimiting:ApiRequestsPerMinute` ; par défaut `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 requêtes par minute et par clé d'API, utilisateur ou adresse). | Fournis au client une clé ([Accès API](./api-access)) ou un jeton valide ; augmente la limite si les appels sont légitimes. |
 
 ## Cas d'utilisation {#use-cases}
 
 - **Quels outils les agents utilisent-ils ?** La vue par défaut, sur <span class="ci-ui" data-key="Range7d">7 jours</span> : des appels fréquents à `search_knowledge` avec
   peu d'appels à `get_document` signifient souvent que les résultats de recherche répondent déjà à la question.
-- **Un client gourmand en jetons.** Triez les outils par <span class="ci-ui" data-key="EstimatedTokens">Jetons estimés</span>, puis filtrez sur sa clé d'API : le client peut limiter les résultats volumineux de
+- **Un client gourmand en jetons.** Trie les outils par <span class="ci-ui" data-key="EstimatedTokens">Jetons estimés</span>, puis filtre sur sa clé d'API : le client peut limiter les résultats volumineux de
   `get_document` avec `maxLines`.
 - **Qui utilise encore le serveur local ?** <span class="ci-ui" data-key="GroupBy_transport">Transport</span> <span class="ci-ui" data-key="TransportStdio">stdio (local)</span> et
   <span class="ci-ui" data-key="ActiveStdioSessions">Sessions stdio actives</span>.
-- **Erreurs d'un outil.** Saisissez l'outil dans <span class="ci-ui" data-key="ToolFilter">Outil MCP (nom exact)</span> et regroupez par
+- **Erreurs d'un outil.** Saisis l'outil dans <span class="ci-ui" data-key="ToolFilter">Outil MCP (nom exact)</span> et regroupe par
   <span class="ci-ui" data-key="GroupBy_project">Projet</span>.
 
 ## Pages connexes {#related-pages}

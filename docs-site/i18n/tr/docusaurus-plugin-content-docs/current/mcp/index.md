@@ -34,8 +34,8 @@ aynı anda kullanılabilir: web sunucusu `/mcp` üzerinden hizmet verirken birde
 
 :::tip[Hangisini kullanmalıyım?]
 
-ContextIndex kendi bilgisayarınızda çalışıyorsa **yerel (stdio)** yöntemini kullanın: anahtar ve ağ gerekmez, komut dışında yapılandırılacak bir şey yoktur.
-ContextIndex bir sunucuda, Docker içinde veya bir ekip için çalışıyorsa API anahtarıyla ya da istemciniz destekliyorsa OAuth ile **uzak (HTTP)** yöntemini kullanın.
+ContextIndex kendi bilgisayarında çalışıyorsa **yerel (stdio)** yöntemini kullan: anahtar ve ağ gerekmez, komut dışında yapılandırılacak bir şey yoktur.
+ContextIndex bir sunucuda, Docker içinde veya bir ekip için çalışıyorsa API anahtarıyla ya da istemcin destekliyorsa OAuth ile **uzak (HTTP)** yöntemini kullan.
 [Bir kodlama ajanını bağlama](./connect-a-client.md) sayfasında her istemci için hazır yapılandırma bulunur.
 
 :::
@@ -88,7 +88,7 @@ Her yerleşik araç, `readOnlyHint: true`, `destructiveHint: false`, `idempotent
   to it.</span>
 - **Bağımsız değişkenler saklanmaz.** MCP analizi araç adını, süreyi, sonucu ve boyutları kaydeder; bağımsız değişkenleri veya sonuçları hiçbir zaman kaydetmez.
 - **Yerel sunucu hiçbir zaman bir veritabanını değiştirmez.** Veritabanı yoksa veya programdan daha eskiyse `contextindex mcp` başlamayı reddeder;
-  [contextindex mcp](../cli/mcp.md) sayfasına bakın.
+  [contextindex mcp](../cli/mcp.md) sayfasına bak.
 
 ## Kesinlik ve yerel bilgiye kısa bir bakış {#certainty}
 
@@ -98,7 +98,7 @@ Bir sonuçtaki her varlık ve ilişki bir **kesinlik** değeri taşır:
 |---|---|---|
 | `verified` | Bir kaynak öğesinden (DDL kısıtı, çözümlenmiş C# sembolü, derleme bildirimi) bir ayrıştırıcı veya derleyici tarafından kanıtlanmıştır | Evet |
 | `documented` | Belgelerde açıkça belirtilmiştir (yapılandırılmış tablolar, diyagramlar, ön bilgiler, bağlantılar) | Evet |
-| `inferred` | Sezgisel yöntemlerle türetilmiştir (ad eşleşmeleri, metindeki değinmeler, adlandırma kuralları): yalnızca olası bir ilişkidir | Hayır: `includeInferred=true` veya `minimumCertainty=inferred` geçirin |
+| `inferred` | Sezgisel yöntemlerle türetilmiştir (ad eşleşmeleri, metindeki değinmeler, adlandırma kuralları): yalnızca olası bir ilişkidir | Hayır: `includeInferred=true` veya `minimumCertainty=inferred` geçir |
 | `unknown` | Hedef belirlenememiştir (çözümlenmemiş veya belirsiz bir başvuru) | Hayır: çözümlenmemiş başvurular olarak bildirilir |
 
 Kanıt ayrıca bir bilginin nereden geldiğini belirtir: `scope` (bir `local` çalışma kopyası veya `approved` kaynak), Git dalı için `branch` ve commit için `commit`,

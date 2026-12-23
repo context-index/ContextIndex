@@ -1,6 +1,6 @@
 ---
 title: Pièces jointes
-description: "Fichiers PDF, Word, PowerPoint, Excel et images dans votre documentation : comment ContextIndex les indexe avec des ancres de page, de diapositive et de feuille, les affiche dans les résultats de recherche et les réponses du chat, et vous permet de les prévisualiser et de les télécharger."
+description: "Fichiers PDF, Word, PowerPoint, Excel et images dans ta documentation : comment ContextIndex les indexe avec des ancres de page, de diapositive et de feuille, les affiche dans les résultats de recherche et les réponses du chat, et te permet de les prévisualiser et de les télécharger."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -22,8 +22,8 @@ captures d'écran, et les pages Markdown affichent des images et renvoient vers 
 - une page Markdown ou HTML qui affiche une image (`![Order flow](img/flow.png)`, `<img>`) ou renvoie vers un fichier (`[slides](deck.pptx)`,
   `[handbook](manual.pdf#page=3)`) est reliée à cette pièce jointe dans le graphe de connaissances.
 
-Ainsi, lorsque vous demandez au chat *« montre-moi le diagramme du flux de commande »* ou que vous recherchez une phrase d'un manuel PDF, la réponse
-apporte la pièce jointe avec elle ; vous pouvez l'ouvrir dans le navigateur ou la télécharger.
+Ainsi, lorsque tu demandes au chat *« montre-moi le diagramme du flux de commande »* ou que tu recherches une phrase d'un manuel PDF, la réponse
+apporte la pièce jointe avec elle ; tu peux l'ouvrir dans le navigateur ou la télécharger.
 
 La reconnaissance de texte dans les images et les pages PDF numérisées (OCR) n'en fait pas partie : un
 PDF numérisé est indexé uniquement avec son nom et sa structure de pages (son exécution le signale avec la mention qu'il n'a pas de couche de texte).
@@ -70,8 +70,8 @@ Les pièces jointes sont indexées dans les dossiers de **documentation** et **m
 administrateur active *Aussi dans les dossiers de code* (les dossiers de code contiennent les icônes et les ressources des applications). Un dossier
 doté de sa propre liste d'extensions indexe exactement ces extensions, pièces jointes comprises.
 
-Le texte extrait est le document de la pièce jointe ; ouvrez-le depuis un résultat de recherche pour le lire page par page. Chaque page, diapositive ou
-feuille commence par une ligne telle que `Page 3`, `Slide 4 › Title` ou `Sheet Revenue`, de sorte que vous et les agents IA voyez toujours où se trouve
+Le texte extrait est le document de la pièce jointe ; ouvre-le depuis un résultat de recherche pour le lire page par page. Chaque page, diapositive ou
+feuille commence par une ligne telle que `Page 3`, `Slide 4 › Title` ou `Sheet Revenue`, de sorte que tu vois toujours, comme les agents IA, où se trouve
 un passage.
 
 ## Dans les résultats de recherche et les réponses du chat {#in-search-and-chat}
@@ -86,8 +86,8 @@ un passage.
   <span class="ci-ui" data-key="ChatAnswerAttachments">Pièces jointes des sources</span> rassemble les pièces jointes des sources citées : les pages PDF
   et les diapositives sur lesquelles repose la réponse, et les images que les pages citées affichent.
 
-Les téléchargements et les aperçus utilisent votre propre session et sont vérifiés par projet comme toute source ; vous ne voyez que les pièces jointes
-des projets que vous pouvez lire.
+Les téléchargements et les aperçus utilisent ta propre session et sont vérifiés par projet comme toute source ; tu ne vois que les pièces jointes
+des projets que tu peux lire.
 
 ## La page de document d'une pièce jointe {#document-page}
 
@@ -108,7 +108,7 @@ utilisent.
   ]}
 />
 
-1. L'image elle-même (images uniquement) ; sélectionnez-la pour l'ouvrir dans un nouvel onglet.
+1. L'image elle-même (images uniquement) ; sélectionne-la pour l'ouvrir dans un nouvel onglet.
 2. La carte du fichier : nom, type et taille, <span class="ci-ui" data-key="AttachmentOpen">Ouvrir</span> et
    <span class="ci-ui" data-key="AttachmentDownload">Télécharger</span>.
 3. <span class="ci-ui" data-key="AttachmentReferencedBy">Affiché ou lié dans</span> : chaque page qui affiche l'image ou renvoie au fichier, avec
@@ -120,7 +120,7 @@ Un lien de téléchargement ouvre le fichier sans connexion, par exemple pour le
 
 - il est valable quelques minutes (paramètres : 10 par défaut, de 1 à 60) ;
 - il est lié à l'utilisateur qui l'a émis — il cesse de fonctionner lorsque cet utilisateur ne peut plus lire le projet — et à la version indexée du
-  fichier : si le fichier a été réindexé avec un autre contenu, demandez un nouveau lien ;
+  fichier : si le fichier a été réindexé avec un autre contenu, demande un nouveau lien ;
 - chaque lien émis est audité (`attachment.download-link-issued`), de même que chaque téléchargement (`attachment.downloaded`) ; les aperçus en ligne
   des images et des fichiers PDF ne sont pas audités, comme l'ouverture d'un document.
 

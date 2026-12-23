@@ -11,7 +11,7 @@ ContextIndex ejecuta modelos de embeddings locales en GPU AMD con su **DirectML*
 (`contextindex.amd-acceleration`) añade el proveedor de ejecución **MIGraphX** de AMD.
 
 :::note[Condiciones de plugin gratuito]
-Antes de la descarga, ContextIndex muestra las [condiciones de plugin gratuito](../administration/plugins#free-plugin-terms) y guarda su
+Antes de la descarga, ContextIndex muestra las [condiciones de plugin gratuito](../administration/plugins#free-plugin-terms) y guarda tu
 confirmación con el registro de instalación.
 :::
 
@@ -38,15 +38,15 @@ confirmación con el registro de instalación.
 - **Windows**: el proveedor de AMD certificado por Microsoft, que el **catálogo de Windows ML** ofrece para las GPU Radeon que AMD admite. *Instalar* en
   *Administración → Plugins → Aceleración por GPU* lo descarga a través de Microsoft Store (una acción de administrador, auditada). El mismo
   paquete contiene también el proveedor AMDGPU, más reciente, de AMD; ContextIndex usa MIGraphX.
-- **Linux**: instale **ROCm** y el proveedor MIGraphX de ONNX Runtime compilado para la versión de ONNX Runtime de este ContextIndex (1.32.0), e indique
+- **Linux**: instala **ROCm** y el proveedor MIGraphX de ONNX Runtime compilado para la versión de ONNX Runtime de este ContextIndex (1.32.0), e indica
   su biblioteca en `ContextIndex:Acceleration:ProviderLibraries:MIGraphXExecutionProvider`. ROCm ocupa varios gigabytes y se instala con los paquetes
   propios de AMD; ContextIndex no lo instala. Un proveedor compilado para otra versión de ONNX Runtime no se puede cargar (un solo ONNX Runtime por
   proceso): ContextIndex informa del fallo de registro y sigue usando el procesador.
-- **Docker**: use una imagen con ROCm y pase los dispositivos de la GPU (`/dev/kfd`, `/dev/dri`) al contenedor; indique la biblioteca del proveedor como arriba.
+- **Docker**: usa una imagen con ROCm y pasa los dispositivos de la GPU (`/dev/kfd`, `/dev/dri`) al contenedor; indica la biblioteca del proveedor como arriba.
 
 ## Instalar y elegir {#install}
 
-Instale el plugin desde el catálogo de plugins (indica si es adecuado para este equipo), apruébelo y actívelo en *Puntos de extensión →
+Instala el plugin desde el catálogo de plugins (indica si es adecuado para este equipo), apruébalo y actívalo en *Puntos de extensión →
 Aceleración por hardware*; puede estar activo junto con los plugins de NVIDIA e Intel. *Aceleración por GPU* muestra entonces las GPU Radeon, el
 componente MIGraphX con su estado y el proveedor que usa cada GPU (automático, DirectML integrado o MIGraphX).
 

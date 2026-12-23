@@ -10,10 +10,10 @@ description: Ce qui casse lorsqu'une table, une classe ou une fonctionnalité ch
 import Screenshot from '@site/src/components/Screenshot';
 
 L'**Analyse d'impact** répond à une question : *Si je modifie ceci, qu'est-ce qui casse ?* À partir d'une entité (une table, une classe, une fonctionnalité, un
-point de terminaison, …), elle suit les relations indexées jusqu'à tout ce qui en dépend, dans tous les projets auxquels vous avez accès en lecture, et distingue
+point de terminaison, …), elle suit les relations indexées jusqu'à tout ce qui en dépend, dans tous les projets auxquels tu as accès en lecture, et distingue
 l'impact **confirmé** de l'impact **possible**.
 
-Ouvrez <span class="ci-ui" data-key="NavImpactAnalysis">Analyse d'impact</span> dans la barre latérale (adresse `/impact`), ou utilisez le bouton Impact d'une entité, d'une table ou d'une
+Ouvre <span class="ci-ui" data-key="NavImpactAnalysis">Analyse d'impact</span> dans la barre latérale (adresse `/impact`), ou utilise le bouton Impact d'une entité, d'une table ou d'une
 entité liée d'un résultat de recherche.
 
 <Screenshot
@@ -45,7 +45,7 @@ entité liée d'un résultat de recherche.
    cible), <span class="ci-ui" data-key="DirectionDownstream">En aval (dépend de)</span> ou <span class="ci-ui" data-key="DirectionBoth">Les deux directions</span>. Ce paramètre modifie uniquement le graphe, sans modifier
    le rapport.
 5. Le <span class="ci-ui" data-key="DependencyGraph">Graphe de dépendances</span> (<span class="ci-ui">profondeur ≤ …</span>), avec les vues <span class="ci-ui" data-key="GraphTab">Graphe</span> et <span
-   class="ci-ui" data-key="ListTab">Liste</span>. Zoomez avec − / + et ajustez la vue avec le bouton de cadrage ; faites glisser ou défiler pour déplacer la vue ; cliquez sur un nœud pour le sélectionner. Chaque nœud
+   class="ci-ui" data-key="ListTab">Liste</span>. Zoome avec − / + et ajuste la vue avec le bouton de cadrage ; fais glisser ou défiler pour déplacer la vue ; clique sur un nœud pour le sélectionner. Chaque nœud
    affiche son type, son nom, son projet et ses liens. La légende en dessous nomme les styles de lignes (<span class="ci-ui" data-key="LegendVerified">Arête vérifiée</span>, <span
    class="ci-ui" data-key="LegendDocumented">Documentée uniquement</span>, <span class="ci-ui" data-key="LegendInferred">Déduite</span>). En dessous : <span class="ci-ui">… cycles réduits</span>, <span class="ci-ui">…
    entités</span> et <span class="ci-ui" data-key="GraphTruncatedShort">tronqué</span> lorsque la limite a été atteinte.
@@ -55,7 +55,7 @@ entité liée d'un résultat de recherche.
 
 Chaque analyse correspond à un lien (`/impact?key=table:owners&depth=4&certainty=verified&direction=both`) ; les valeurs égales aux valeurs par défaut sont omises.
 
-Avant de choisir une cible : <span class="ci-ui" data-key="ImpactEmptyTitle">Choisissez une entité cible</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Saisissez la clé ou le nom exact d'une table, d'une classe,
+Avant de choisir une cible : <span class="ci-ui" data-key="ImpactEmptyTitle">Choisis une entité cible</span> — <span class="ci-ui" data-key="ImpactEmptyHint">Saisis la clé ou le nom exact d'une table, d'une classe,
 d'une fonctionnalité ou d'une autre entité pour voir ce qui en dépend.</span>
 
 ## Le rapport {#the-report}
@@ -78,8 +78,8 @@ d'une fonctionnalité ou d'une autre entité pour voir ce qui en dépend.</span>
    possibles</span> et les <span class="ci-ui" data-key="AffectedProjects">Projets concernés</span>. <span class="ci-ui">Inclut … parties</span> énumère les membres qui
    appartiennent à la cible (les colonnes d'une table, par exemple) et qui sont analysés avec elle.
 3. <span class="ci-ui" data-key="ConfirmedImpact">Impact confirmé</span> : <span class="ci-ui" data-key="ConfirmedImpactHint">Chaque relation du chemin de dépendances est vérifiée dans le code ou le schéma.</span>
-4. <span class="ci-ui" data-key="PossibleImpact">Impact possible</span> : <span class="ci-ui" data-key="PossibleImpactHint">Au moins une relation du chemin est seulement documentée ou déduite. Vérifiez les
-   preuves avant de vous y fier.</span>
+4. <span class="ci-ui" data-key="PossibleImpact">Impact possible</span> : <span class="ci-ui" data-key="PossibleImpactHint">Au moins une relation du chemin est seulement documentée ou déduite. Vérifie les
+   preuves avant de t'y fier.</span>
 
 Les deux tableaux comportent les colonnes <span class="ci-ui" data-key="AccelerationComponent">Composant</span> (avec son emplacement, et <span class="ci-ui" data-key="Uncommitted">non commité</span> lorsque le chemin
 passe par des fichiers non commités), <span class="ci-ui" data-key="GxGroupKind">Type</span>, <span class="ci-ui" data-key="GroupBy_project">Projet</span>, <span class="ci-ui" data-key="Distance">Distance</span>
@@ -98,7 +98,7 @@ résolues. L'analyse est peut-être incomplète.</span>, les <span class="ci-ui"
 
 Le code non indexé (un autre dépôt, du SQL dynamique, la réflexion, une configuration lue à l'exécution) est invisible. Si rien n'est trouvé :
 <span class="ci-ui" data-key="NoImpactFound">Aucune entité dépendante n'a été trouvée dans la profondeur sélectionnée.</span> — <span class="ci-ui" data-key="NoImpactFoundHint">Aucune relation indexée ne mène à cette
-entité avec la certitude sélectionnée. Cela ne prouve pas que rien n'en dépend.</span> Essayez une profondeur plus grande ou le niveau *déduite*.
+entité avec la certitude sélectionnée. Cela ne prouve pas que rien n'en dépend.</span> Essaie une profondeur plus grande ou le niveau *déduite*.
 
 :::
 
@@ -106,16 +106,16 @@ entité avec la certitude sélectionnée. Cela ne prouve pas que rien n'en dépe
 
 | Message | Cause | Que faire |
 |---|---|---|
-| Une liste <span class="ci-ui" data-key="AmbiguousEntity">Plusieurs entités correspondent à ce nom.</span> | Le nom correspond à plusieurs entités. | Choisissez-en une ; l'analyse s'exécute avec sa clé. |
-| Une entité introuvable, avec <span class="ci-ui" data-key="ImpactNotFoundHint">Vérifiez l'orthographe ou recherchez des entités similaires dans l'explorateur de connaissances.</span> | Clé ou nom inconnu, ou projet auquel vous n'avez pas accès en lecture. | <span class="ci-ui" data-key="SearchSimilarEntities">Rechercher des entités similaires</span>. |
-| <span class="ci-msg">… comptait … fichiers en échec lors de sa dernière indexation ; les résultats pour ce projet peuvent donc être incomplets.</span> | La dernière exécution d'un projet concerné n'a pas pu lire certains fichiers. | Corrigez les fichiers ([Tâches d'indexation](./indexing-jobs)) et relancez l'indexation. |
+| Une liste <span class="ci-ui" data-key="AmbiguousEntity">Plusieurs entités correspondent à ce nom.</span> | Le nom correspond à plusieurs entités. | Choisis-en une ; l'analyse s'exécute avec sa clé. |
+| Une entité introuvable, avec <span class="ci-ui" data-key="ImpactNotFoundHint">Vérifie l'orthographe ou recherche des entités similaires dans l'explorateur de connaissances.</span> | Clé ou nom inconnu, ou projet auquel tu n'as pas accès en lecture. | <span class="ci-ui" data-key="SearchSimilarEntities">Rechercher des entités similaires</span>. |
+| <span class="ci-msg">… comptait … fichiers en échec lors de sa dernière indexation ; les résultats pour ce projet peuvent donc être incomplets.</span> | La dernière exécution d'un projet concerné n'a pas pu lire certains fichiers. | Corrige les fichiers ([Tâches d'indexation](./indexing-jobs)) et relance l'indexation. |
 
 ## Cas d'utilisation {#use-cases}
 
-- **Avant une modification du schéma.** Ciblez `table:orders`, avec la certitude minimale *vérifiée* : le code qui lit ou écrit dans la table, confirmé par
-  l'analyseur. Puis choisissez *documentée* pour les rapports et les documents qui la décrivent.
-- **Avant de retirer une classe.** Ciblez la clé de la classe, avec une profondeur de 3 et la direction *En amont* : tout ce qui l'appelle ou en hérite, y compris dans les projets liés.
-- **Pour une revue ou une demande de modification.** Cliquez sur *Copier le Mermaid* et collez le diagramme dans le ticket.
+- **Avant une modification du schéma.** Cible `table:orders`, avec la certitude minimale *vérifiée* : le code qui lit ou écrit dans la table, confirmé par
+  l'analyseur. Puis choisis *documentée* pour les rapports et les documents qui la décrivent.
+- **Avant de retirer une classe.** Cible la clé de la classe, avec une profondeur de 3 et la direction *En amont* : tout ce qui l'appelle ou en hérite, y compris dans les projets liés.
+- **Pour une revue ou une demande de modification.** Clique sur *Copier le Mermaid* et colle le diagramme dans le ticket.
 
 ## Pages connexes {#related}
 

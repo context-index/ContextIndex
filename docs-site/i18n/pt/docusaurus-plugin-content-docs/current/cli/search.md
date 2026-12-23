@@ -16,7 +16,7 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 
 | Argumento / opção | Predefinição | Efeito |
 |---|---|---|
-| `<query>` | obrigatório | O texto da pesquisa. Várias palavras formam uma única consulta (`search order status` pesquisa «order status»); coloque-a entre aspas para preservar os caracteres da shell. |
+| `<query>` | obrigatório | O texto da pesquisa. Várias palavras formam uma única consulta (`search order status` pesquisa «order status»); coloca-a entre aspas para preservar os caracteres da shell. |
 | `--project <id>` | todos os projetos | Pesquisa num projeto. A CLI lê todos os projetos (atua como leitor local). |
 | `--mode <mode>` | `hybrid` | `hybrid` (combinação de palavras-chave e embeddings), `keyword` (apenas texto completo) ou `semantic` (apenas embeddings). |
 | `--limit <n>` | `10` | Resultados a apresentar: o tamanho da primeira página, limitado ao intervalo entre 1 e o tamanho máximo de página configurado (*Definições*, predefinição `50`). Se não for um número: `10`. |
@@ -43,7 +43,7 @@ apenas aprovados, apenas com commit) não estão disponíveis aqui.
 
 - A primeira linha: o número **total** de correspondências (não apenas as apresentadas), o modo **utilizado** e o tempo em
   milissegundos. Enquanto estiver selecionado um plugin reordenador de pesquisa, termina com `, reranked by <name>` ou, quando o reordenador não
-  foi usado desta vez, `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Consulte
+  foi usado desta vez, `, fused order (reranker <name>: <reason>)` (`timeout`, `failed`, `refused`, `invalid-output`). Consulta
   [Reordenação](../user-guide/search#reranking).
 - Cada resultado: `[score] project:source/path:start-end  (matched by) title`, seguido de até **seis linhas** do excerto, com um avanço
   de quatro espaços. `source` é o nome da pasta de origem, `start-end` é o intervalo de linhas do excerto. «Correspondência por» é `keyword`,
@@ -78,7 +78,7 @@ contextindex search "order status" --project shop --mode keyword --limit 3
 contextindex search "Kündigung Vertrag" --mode semantic        # multilingual embeddings
 ```
 
-O PowerShell não exige uma sintaxe diferente; coloque a consulta entre aspas da mesma forma.
+O PowerShell não exige uma sintaxe diferente; coloca a consulta entre aspas da mesma forma.
 
 ## Páginas relacionadas {#related-pages}
 

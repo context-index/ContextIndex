@@ -7,7 +7,7 @@ description: "Proyectos, carpetas de origen, ejecuciones de indexación, fragmen
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Esta página explica los términos utilizados en todo ContextIndex y en esta documentación. Lea la primera sección una vez; utilice el
+Esta página explica los términos utilizados en todo ContextIndex y en esta documentación. Lee la primera sección una vez; utiliza el
 [glosario](#glossary) para consultar un término más adelante.
 
 ## Visión general {#the-big-picture}
@@ -31,7 +31,7 @@ Management database: users, roles, permissions, projects, folders, settings, ind
 4. Todo esto se almacena en la **base de datos de conocimiento** propia del proyecto. Los usuarios, la configuración y la lista de proyectos se encuentran en la
    **base de datos de gestión**.
 5. La **búsqueda**, el **grafo de conocimiento**, el **análisis de impacto**, el **chat de IA** y las **herramientas MCP** leen las bases de datos de conocimiento de los
-   proyectos para los que usted tiene permiso de lectura.
+   proyectos para los que tienes permiso de lectura.
 
 ## Proyectos y orígenes {#projects-and-sources}
 
@@ -40,7 +40,7 @@ posteriormente), un nombre, una descripción, una programación de indexación, 
 proyecto.
 
 **Carpeta de origen.** Una carpeta que pertenece a un proyecto, introducida como una **ruta absoluta tal como la ve el servidor** (en un servidor de equipo, una
-ruta del servidor, no de su equipo). Cada carpeta tiene un **nombre de carpeta** (un identificador breve utilizado en las rutas, por ejemplo, `docs`), un
+ruta del servidor, no de tu equipo). Cada carpeta tiene un **nombre de carpeta** (un identificador breve utilizado en las rutas, por ejemplo, `docs`), un
 **tipo** y sus propias reglas de archivos:
 
 | Tipo | Qué se indexa de forma predeterminada |
@@ -52,7 +52,7 @@ ruta del servidor, no de su equipo). Cada carpeta tiene un **nombre de carpeta**
 Los tipos de archivo se pueden cambiar por carpeta (<span class="ci-ui" data-key="IncludeExtensions">Extensiones incluidas</span>, <span class="ci-ui" data-key="ExcludePatterns">Patrones
 de exclusión</span>, <span class="ci-ui" data-key="MaxFileSizeKb">Tamaño máximo de archivo (KB)</span>, <span class="ci-ui" data-key="RespectGitIgnore">Respetar .gitignore</span>) y globalmente en
 Administración → Configuración. Los archivos con secretos (`.env`, claves, certificados, archivos de credenciales) nunca se indexan. De forma predeterminada se indexan
-archivos de hasta 256 MB (los proyectos y las carpetas pueden subirlo a 4 GB); los archivos de más de 16 MB se leen como flujo, consulte [Archivos grandes](../user-guide/large-files.md).
+archivos de hasta 256 MB (los proyectos y las carpetas pueden subirlo a 4 GB); los archivos de más de 16 MB se leen como flujo, consulta [Archivos grandes](../user-guide/large-files.md).
 
 **Modo Git.** Cómo se lee una carpeta que es un repositorio Git:
 
@@ -129,7 +129,7 @@ los encuentra; la búsqueda semántica no los encuentra hasta que se generan sus
 | Modo | Cómo encuentra los resultados |
 |---|---|
 | Palabras clave | Palabras e identificadores en el texto (clasificación BM25). Encuentra nombres exactos. |
-| Semántica | Vectores cercanos al vector de su pregunta. Encuentra texto con el mismo significado expresado con otras palabras o en otro idioma. |
+| Semántica | Vectores cercanos al vector de tu pregunta. Encuentra texto con el mismo significado expresado con otras palabras o en otro idioma. |
 | Híbrida (predeterminado) | Ambos, combinados en una única clasificación (fusión por rango recíproco). |
 
 ## Entidades, relaciones y evidencias {#entities-relationships-and-evidence}
@@ -148,7 +148,7 @@ desencadenador en una tabla, un vínculo de documentación. Cada relación inclu
 | **inferido** | Deducida mediante heurísticas (coincidencias de nombres, menciones en el texto): solo es una relación *posible*. | no, solo si se solicita |
 | **desconocido** | No se ha podido determinar el destino o la naturaleza (referencia sin resolver o ambigua). | como referencias sin resolver |
 
-**Grafo de conocimiento.** Todas las entidades y relaciones de los proyectos para los que usted tiene permiso de lectura, conectadas entre proyectos mediante vínculos entre proyectos.
+**Grafo de conocimiento.** Todas las entidades y relaciones de los proyectos para los que tienes permiso de lectura, conectadas entre proyectos mediante vínculos entre proyectos.
 
 **Análisis de impacto.** Sigue las relaciones desde una entidad, en sentido descendente o ascendente, para mostrar qué puede verse afectado al modificarla,
 agrupado por tipo, con las rutas, los ciclos y una nota sobre el grado de integridad del análisis.
@@ -174,7 +174,7 @@ bases de datos PostgreSQL de los proyectos. Tiene un **usuario de aprovisionamie
 
 **Directorio de datos.** La carpeta con todo lo que ContextIndex almacena localmente: las bases de datos SQLite, `database.json` (qué base de datos de gestión
 se utiliza), el **anillo de claves** (`keys/`, las claves que cifran contraseñas, cookies y claves OAuth), modelos, réplicas de Git, plugins y
-copias de seguridad. Consulte [El directorio de datos](../administration/data-directory).
+copias de seguridad. Consulta [El directorio de datos](../administration/data-directory).
 
 ## Implementación {#deployment}
 
@@ -182,7 +182,7 @@ copias de seguridad. Consulte [El directorio de datos](../administration/data-di
 `localhost`, `127.0.0.1` y `[::1]`, y se puede indexar cualquier carpeta local.
 
 **Modo central.** Un servidor de equipo: HTTPS detrás de un proxy inverso (cookies seguras, HSTS, encabezados reenviados por proxies de confianza); solo
-se pueden indexar las carpetas situadas bajo las raíces de origen configuradas (`ContextIndex:AllowedSourceRoots`). Consulte [Modos de implementación](../administration/deployment-modes).
+se pueden indexar las carpetas situadas bajo las raíces de origen configuradas (`ContextIndex:AllowedSourceRoots`). Consulta [Modos de implementación](../administration/deployment-modes).
 
 **Token de configuración.** Un código de un solo uso que se muestra en la consola y en el registro del servidor mientras no exista ningún usuario, válido durante 30 minutos. Toda
 configuración inicial lo requiere, incluso en el mismo equipo, para que solo alguien con acceso al servidor pueda crear el primer administrador.
@@ -210,10 +210,10 @@ proveedor de identidad.
 
 ## IA {#ai}
 
-**MCP (Model Context Protocol).** La interfaz estándar que utilizan los agentes de programación para llamar a herramientas. ContextIndex ofrece herramientas integradas de solo lectura (consulte la [referencia de herramientas](../mcp/tools.md)),
+**MCP (Model Context Protocol).** La interfaz estándar que utilizan los agentes de programación para llamar a herramientas. ContextIndex ofrece herramientas integradas de solo lectura (consulta la [referencia de herramientas](../mcp/tools.md)),
 localmente mediante **stdio** (`contextindex mcp`, iniciado por el agente) y de forma remota mediante **Streamable HTTP** en `/mcp` (clave de API u OAuth).
 
-**Chat de IA.** Opcional, activado de forma predeterminada; necesita un modelo descargado. Un modelo de lenguaje local responde a las preguntas sobre sus proyectos a partir de la evidencia que
+**Chat de IA.** Opcional, activado de forma predeterminada; necesita un modelo descargado. Un modelo de lenguaje local responde a las preguntas sobre tus proyectos a partir de la evidencia que
 encuentra la búsqueda, con citas validadas.
 
 **Modelo de chat.** Un archivo de modelo de lenguaje en formato GGUF, descargado del catálogo seleccionado (Qwen3, Gemma 3, Phi-4-mini, IBM

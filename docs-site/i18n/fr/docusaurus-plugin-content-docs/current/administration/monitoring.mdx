@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Les **Paramètres de supervision** permettent à un administrateur de régler la supervision intégrée : les données enregistrées, leur
 durée de conservation et les conditions de déclenchement des alertes. Cette page affiche également les limites en vigueur et propose
-le paquet de diagnostic destiné au support. Ouvrez-la dans la barre latérale sous **Administration → Paramètres de supervision**
+le paquet de diagnostic destiné au support. Ouvre-la dans la barre latérale sous **Administration → Paramètres de supervision**
 (adresse `/admin/monitoring`). Seuls les administrateurs y ont accès. Sous-titre : <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Échantillonnage, rétention et seuils d'alerte de la supervision intégrée ; budgets en vigueur ; paquet de diagnostic.</span>
 
 La supervision est locale : les données restent dans la base de données de l'application et rien ne quitte la machine, sauf si un
@@ -40,8 +40,8 @@ Plus bas : <span class="ci-ui" data-key="AlertThresholds">Seuils d'alerte</span
 
 Le bouton <span class="ci-ui" data-key="PluginCredentialSave">Enregistrer</span> de la barre en bas de page enregistre les trois sections ensemble
 (<span class="ci-ui" data-key="MonitoringSettingsSaved">Paramètres de supervision enregistrés.</span>) ; <span class="ci-ui" data-key="DiscardChanges">Ignorer les modifications</span> les recharge.
-Une valeur hors plage est signalée au niveau de son champ par <span class="ci-msg">Saisissez une valeur comprise entre … et ….</span>
-et par la notification <span class="ci-msg" data-key="ValidationFailedMessage">Veuillez corriger les champs mis en évidence.</span> ; rien n'est alors enregistré. La barre d'enregistrement affiche alors aussi <span class="ci-ui" data-key="ValidationProblemsOne">1 problème à corriger</span> (ou
+Une valeur hors plage est signalée au niveau de son champ par <span class="ci-msg">Saisis une valeur comprise entre … et ….</span>
+et par la notification <span class="ci-msg" data-key="ValidationFailedMessage">Corrige les champs mis en évidence.</span> ; rien n'est alors enregistré. La barre d'enregistrement affiche alors aussi <span class="ci-ui" data-key="ValidationProblemsOne">1 problème à corriger</span> (ou
 <span class="ci-ui" data-key="ValidationProblemsMany">… problèmes à corriger</span>), et un récapitulatif sur la page les énumère.
 Chaque enregistrement est consigné dans le journal d'audit (`monitoring-settings.updated`, avec chaque modification sous la forme
 `Name: old → new`). Si les paramètres ne peuvent pas être lus, la page affiche <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">Les paramètres de supervision n'ont pas pu être chargés.</span> avec un bouton permettant de réessayer.
@@ -94,8 +94,8 @@ Sous le champ de chaque niveau, <span class="ci-ui">… pour environ … lignes 
 | <span class="ci-ui" data-key="NotificationRetention">Notifications résolues</span> | 90 jours | 1–3650 |
 | <span class="ci-ui" data-key="QueryTextRetention">Texte des requêtes enregistré</span> | 7 jours | 1–365. S'applique uniquement lorsque l'enregistrement du texte des requêtes est activé ([Paramètres](./settings)). |
 
-Une durée de conservation des agrégats inférieure à celle du niveau sous-jacent est refusée : <span class="ci-msg" data-key="RollupRetentionError">Saisissez au moins la rétention des intervalles d'une minute et au plus 3650 jours.</span>
-ou <span class="ci-msg" data-key="DayRollupRetentionError">Saisissez au moins la conservation des agrégats horaires et au plus 3650 jours.</span> La rétention la plus longue
+Une durée de conservation des agrégats inférieure à celle du niveau sous-jacent est refusée : <span class="ci-msg" data-key="RollupRetentionError">Saisis au moins la rétention des intervalles d'une minute et au plus 3650 jours.</span>
+ou <span class="ci-msg" data-key="DayRollupRetentionError">Saisis au moins la conservation des agrégats horaires et au plus 3650 jours.</span> La rétention la plus longue
 limite également l'ancienneté des données que les pages de supervision peuvent afficher pour une période personnalisée.
 
 L'estimation du stockage répertorie aussi les données conservées selon d'autres paramètres : les événements d'utilisation, le journal
@@ -171,7 +171,7 @@ Telegram ou webhooks selon la configuration de la page [Notifications](./notific
 | <span class="ci-ui" data-key="BudgetSignIn">Tentatives de connexion par fenêtre</span> | 10 par tranche de 5 minutes et par adresse | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 | <span class="ci-ui" data-key="BudgetPluginAdmin">Requêtes d'administration des plugins</span> | 30 par minute et par utilisateur | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
-Modifiez ces valeurs dans la configuration et redémarrez ; consultez la [référence de configuration](./configuration-reference) et les
+Modifie ces valeurs dans la configuration et redémarre ; consulte la [référence de configuration](./configuration-reference) et les
 [Paramètres](./settings).
 
 ## Le paquet de diagnostic {#the-diagnostics-package}
@@ -191,7 +191,7 @@ configuration (par exemple <span class="ci-msg">Plugins are enabled; approvals c
 Chaque téléchargement est consigné sous `diagnostics.exported`. Le même paquet est disponible à l'adresse `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf`.
 Ses libellés sont dans la langue d'interface du cookie de culture défini par le [sélecteur de langue](../user-guide/interface#language)
 (`.AspNetCore.Culture`), ou en anglais en l'absence de ce cookie. Les anciens paramètres `?culture=` et `?ui-culture=` ont été supprimés :
-pour obtenir le paquet dans une autre langue via l'API, envoyez le cookie, par exemple `-b ".AspNetCore.Culture=c=de|uic=de"` avec `curl`.
+pour obtenir le paquet dans une autre langue via l'API, envoie le cookie, par exemple `-b ".AspNetCore.Culture=c=de|uic=de"` avec `curl`.
 
 ## Configuration {#configuration}
 
@@ -203,23 +203,23 @@ Les paramètres de cette page règlent la supervision à l'exécution. La config
 | `ContextIndex:Monitoring:Enabled` | `true` | `false` : aucun échantillonnage, aucune analyse des requêtes, aucune alerte. |
 | `ContextIndex:Monitoring:InstanceName` | le nom de l'ordinateur | Nom de cette instance dans les métriques. |
 | `ContextIndex:Monitoring:MaxSeriesPerMinute` | `5000` | Combinaisons distinctes par minute dans les analyses des requêtes ; les combinaisons supplémentaires sont regroupées dans `(other)`. |
-| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, capteurs et interfaces réseau du moniteur système ; consultez la [référence de configuration](./configuration-reference). |
+| `ContextIndex:Monitoring:SystemMonitor:*` | | GPU, capteurs et interfaces réseau du moniteur système ; consulte la [référence de configuration](./configuration-reference). |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | non défini | Le point de terminaison OTLP pour l'export des métriques, traces et journaux tant qu'aucun point de terminaison n'est enregistré sur la page [Observabilité](./observability#where-the-settings-come-from), qui configure l'export à l'exécution (sans redémarrage). Prometheus reçoit les métriques via OTLP ; il n'existe pas de point de terminaison `/metrics`. |
 
 ## Cas d'utilisation {#use-cases}
 
-- **Un disque de faible capacité.** Réduisez les durées de conservation des agrégats horaires et journaliers et surveillez le total du *Stockage estimé* ; cliquez ensuite sur *Appliquer la rétention maintenant*.
-- **Un serveur dont le GPU est très sollicité.** Activez *Alerte de mémoire GPU* uniquement si les modèles ne doivent pas remplir la mémoire GPU ; réglez *Alerte de température* sur environ
+- **Un disque de faible capacité.** Réduis les durées de conservation des agrégats horaires et journaliers et surveille le total du *Stockage estimé* ; clique ensuite sur *Appliquer la rétention maintenant*.
+- **Un serveur dont le GPU est très sollicité.** Active *Alerte de mémoire GPU* uniquement si les modèles ne doivent pas remplir la mémoire GPU ; règle *Alerte de température* sur environ
   85 °C.
-- **L'indexation ralentit le serveur.** Définissez `IndexingCpuLimitPercent` (par exemple sur 50) et vérifiez les pauses de limitation dans la description
+- **L'indexation ralentit le serveur.** Définis `IndexingCpuLimitPercent` (par exemple sur 50) et vérifie les pauses de limitation dans la description
   des budgets.
-- **Une demande de support.** Téléchargez le rapport HTML et joignez-le ; il ne contient aucun secret ni chemin.
+- **Une demande de support.** Télécharge le rapport HTML et joins-le ; il ne contient aucun secret ni chemin.
 
 ## Pages connexes {#related-pages}
 
-- [Observabilité](./observability) : exportez les métriques, traces et journaux vers Grafana, Prometheus, Loki, Tempo ou un autre
+- [Observabilité](./observability) : exporte les métriques, traces et journaux vers Grafana, Prometheus, Loki, Tempo ou un autre
   backend OpenTelemetry ; le stockage local des journaux.
-- [Journaux](./logs) : recherchez et exportez les journaux stockés.
+- [Journaux](./logs) : recherche et exporte les journaux stockés.
 - [Notifications](./notifications) : les destinations des alertes.
 - [Tableau de bord d'exploitation](../user-guide/operations-dashboard) et [Moniteur système](../user-guide/system-monitor).
 - [Diagnostics](./diagnostics).

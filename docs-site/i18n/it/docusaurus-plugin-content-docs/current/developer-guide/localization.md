@@ -180,11 +180,28 @@ Per gli altri sistemi di scrittura si usano i font di sistema come ripiego. Il t
 - **Tedesco**: forma informale («du», «dein», «dir»; imperativi come «Wähle», «Speichere»; «du» in minuscolo) e ortografia
   svizzera: mai «ß» («Grösse», «schliessen»). «Sie», «Ihr» e «Ihnen» con l'iniziale maiuscola non sono ammessi in nessun punto: una frase che inizia
   con «Sie» nel senso di «essi» deve invece esplicitare il soggetto («Diese Ordner werden …»), così non può essere interpretata come forma di cortesia.
-- **Italiano**: rivolgiti all'utente con il «tu» (imperativi come «Seleziona», «puoi», «tuo»); le etichette e le istruzioni nelle
-  pagine di amministrazione possono usare l'infinito impersonale.
-- **Francese, spagnolo, portoghese, greco e turco** usano il registro formale (vous, usted, la terza persona «Selecione»/«pode»,
-  εσείς, siz). **Arabo**: arabo standard moderno alla seconda persona singolare maschile (pulsanti con nomi verbali: حذف، حفظ).
-  `pt` usa il lessico del portoghese europeo. **Turco**: non aggiungere mai un suffisso di caso a un segnaposto; riformula invece il testo.
+- **Ogni lingua si rivolge all'utente in modo informale**, nella dashboard, nella documentazione di riferimento dell'API e della CLI, nella
+  documentazione, nel sito web, nello store e nelle e-mail: tedesco «du», italiano «tu», francese «tu», spagnolo «tú», portoghese «tu», greco «εσύ»,
+  turco «sen»; l'arabo resta arabo standard moderno alla seconda persona singolare maschile. Le forme approvate sono nella voce `you` del glossario:
+  - **Italiano**: «tu» (imperativi come «Seleziona», «puoi», «tuo»); le etichette e le istruzioni nelle pagine di amministrazione possono usare
+    l'infinito impersonale. Mai «Lei», «Suo» o l'imperativo di cortesia («Selezioni»).
+  - **Spagnolo**: «tú» (imperativi «Elige», «Introduce», «Haz clic», «Consulta»; «puedes», «tu proyecto»; alla forma negativa «No cierres»;
+    «¿Quieres…?», «Asegúrate», «Inténtalo»). Mai «usted», «Elija», «Haga clic», «¿Desea…?», «Asegúrese». «Su» resta dove significa
+    «suo» o «loro».
+  - **Francese**: «tu» («Sélectionne», «tu peux», «ton projet»), mai «vous», «votre» o imperativi in «-ez».
+  - **Portoghese** (europeo): «tu» («Seleciona», «podes», «o teu projeto», «Tens a certeza?»), mai «você», «o seu»
+    nel senso di «tuo» o l'imperativo alla terza persona («Selecione»).
+  - **Greco**: «εσύ» («Επίλεξε», «μπορείς», «το έργο σου»), mai «εσείς», «σας» o «Επιλέξτε».
+  - **Turco**: «sen» («Seç», «seçebilirsin», «projen»), mai «siz», «-iniz» o imperativi in «-in». Non aggiungere mai un
+    suffisso di caso a un segnaposto; riformula invece il testo.
+  - **Arabo**: pulsanti con nomi verbali (حذف، حفظ). `pt` usa il lessico del portoghese europeo.
+
+  Tutte le lingue sono convertite e usano un solo registro in ogni testo, così nessuna pagina mescola i due registri. `FormOfAddressTests`
+  fallisce in presenza di un indicatore formale in qualsiasi testo dell'interfaccia, testo della documentazione di riferimento dell'API e della CLI
+  e pagina della documentazione di ogni lingua dell'elenco `FormOfAddressTests.Converted` (de, it, es, fr, el, pt, tr; una nuova lingua entra
+  nell'elenco con la sua conversione, e `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` la controlla durante la conversione) e conta gli indicatori
+  rimasti per lingua (`Formal_markers_left_per_language`, scritto anche nel file indicato da `CONTEXTINDEX_ADDRESS_REPORT`). Le parole che
+  sono anche forme di terza persona («puede», «su», «pode») non sono indicatori: controllale leggendo la frase.
 - I testi che l'utente invia a un assistente IA (prompt suggeriti per la chat, il prompt pgvector generato) possono rivolgersi all'assistente
   in modo informale.
 - Punteggiatura della lingua: spagnolo `¿…?`, greco `;` come punto interrogativo, arabo `؟ ؛ ،`, francese con spazio non separabile prima di
@@ -233,7 +250,8 @@ L'interfaccia araba deve leggersi come se fosse stata scritta in arabo, non trad
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Usa il testo nel componente tramite `L["Key"]` o `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Non
    scrivere mai testo inglese nel markup: in questo caso `LocalizationTests` fallisce (i nomi dei prodotti e dei protocolli sono in un breve elenco di eccezioni consentite). `TranslationStyleTests`
-   fallisce quando una traduzione mantiene testo in inglese, una lingua mescola forme allocutive, in spagnolo, greco o arabo mancano i rispettivi
+   fallisce quando una traduzione mantiene testo in inglese, una lingua mescola forme allocutive (`FormOfAddressTests`: una lingua convertita
+   usa una forma di cortesia), in spagnolo, greco o arabo mancano i rispettivi
    punti interrogativi (per l'arabo anche la virgola e il punto e virgola) oppure l'arabo usa «شيفرة» invece di «الكود» (vedi
    [Stile dell'arabo](#arabic-style)).
 4. Esegui le verifiche delle risorse:
@@ -283,6 +301,7 @@ La documentazione di riferimento dell'API all'indirizzo `/api/docs` (Scalar) seg
 | Classe di test | Suite | Verifiche |
 |---|---|---|
 | `LanguageTests` | Web (bUnit) | Nove lingue con bandiere, nomi nativi e un file di risorse ciascuna; per ogni lingua, nessuna chiave che l'inglese non ha (una chiave che manca alla lingua è in sospeso), nessun valore vuoto e gli stessi segnaposto; ogni stringa di formato viene visualizzata con argomenti di esempio (nessuna `FormatException`; i testi con forme plurali anche con i conteggi 0, 1, 2, 3, 11, 100 e 1234); ogni testo con forme plurali fornisce esattamente le categorie della propria lingua; ogni messaggio dei servizi è tradotto; il tedesco usa «du» e l'ortografia svizzera; le chiavi mancanti usano l'inglese come ripiego; l'arabo usa cifre latine e calendario gregoriano per la formattazione; il selettore elenca tutte le lingue e mostra quella corrente; `<html>` riporta lingua e direzione; le icone direzionali vengono specchiate; i font coprono greco e arabo |
+| `FormOfAddressTests` | Web (bUnit) | Ogni lingua convertita (`Converted`, più `CONTEXTINDEX_ADDRESS_LANGUAGES`) non usa alcun indicatore formale nei testi dell'interfaccia, nei testi della documentazione di riferimento dell'API e della CLI e nelle pagine della documentazione; gli indicatori di ogni lingua trovano le forme formali e lasciano quelle informali; gli indicatori rimasti per lingua vengono contati |
 | `LocalizationTests` | Web (bUnit) | I messaggi dei servizi hanno risorse con gli stessi segnaposto e vengono mostrati nella cultura dell'interfaccia; il markup dei componenti non contiene testi inglesi inseriti direttamente nel codice |
 | `PageAndResourceTests` | Web (bUnit) | Ogni chiave usata in un componente esiste in inglese (in un'altra lingua una chiave mancante è in sospeso) |
 | `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in tutte e nove le lingue senza chiavi superflue (una mancante è in sospeso), segmenti di codice, segnaposto e righe Markdown corrispondenti; ortografia svizzera in tedesco; interfaccia di Scalar integrata o fornita per ogni lingua |

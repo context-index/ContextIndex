@@ -24,7 +24,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Modificar un webhook del sistema (url null conserva la URL; secretos: null conserva, "" elimina). | Administrador |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Eliminar un webhook del sistema. | Administrador |
 | [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Enviar ahora un mensaje de prueba a un webhook del sistema. | Administrador |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagine con ?before=&lt;nextBeforeId>. | Administrador |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagina con ?before=&lt;nextBeforeId>. | Administrador |
 | [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Volver a poner en cola una entrega con error o suprimida (auditado). | Administrador |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Usuarios con un chat de Telegram conectado. | Administrador |
 | [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Establecer (o eliminar con null) el id de chat de Telegram de un usuario, verificado por el administrador (auditado). | Administrador |
@@ -507,7 +507,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagine con ?before=&lt;nextBeforeId>.
+Registro de entregas, primero lo más reciente (estado, intentos, error saneado; nunca secretos de los mensajes). Pagina con ?before=&lt;nextBeforeId>.
 
 | | |
 |---|---|

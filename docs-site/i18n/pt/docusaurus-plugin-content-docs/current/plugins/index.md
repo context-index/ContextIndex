@@ -38,13 +38,13 @@ estatísticas de utilização.
 
 ## Instalar a partir do catálogo de plugins {#install}
 
-1. Abra [<span class="ci-ui" data-key="PluginStoreTitle">Loja de plugins</span>](../administration/plugin-store.mdx) e procure o plugin pelo nome ou identificador. Verifique se o servidor cumpre os requisitos do pacote.
-2. Selecione <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span>. Antes de descarregar, leia as [condições dos plugins gratuitos](../administration/plugins.mdx#free-plugin-terms), caso sejam apresentadas.
-3. Verifique o editor, as permissões e o pacote e selecione <span class="ci-ui" data-key="PluginApprove">Aprovar</span>. Para um plugin que precisa de uma licença própria, adicione a [licença](../administration/plugins.mdx#licenses).
-4. Em <span class="ci-ui" data-key="PluginFeatures">Funcionalidades</span>, ative as funcionalidades indicadas na página do plugin.
+1. Abre [<span class="ci-ui" data-key="PluginStoreTitle">Loja de plugins</span>](../administration/plugin-store.mdx) e procura o plugin pelo nome ou identificador. Verifica se o servidor cumpre os requisitos do pacote.
+2. Seleciona <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span>. Antes de descarregares, lê as [condições dos plugins gratuitos](../administration/plugins.mdx#free-plugin-terms), caso sejam apresentadas.
+3. Verifica o editor, as permissões e o pacote e seleciona <span class="ci-ui" data-key="PluginApprove">Aprovar</span>. Para um plugin que precisa de uma licença própria, adiciona a [licença](../administration/plugins.mdx#licenses).
+4. Em <span class="ci-ui" data-key="PluginFeatures">Funcionalidades</span>, ativa as funcionalidades indicadas na página do plugin.
 
 O mesmo funciona com um pacote carregado e com a CLI (`contextindex plugins catalog-plugins`,
-`contextindex plugins catalog-install <plugin-id>`); consulte [CLI: plugins](../cli/plugins.md).
+`contextindex plugins catalog-install <plugin-id>`); consulta [CLI: plugins](../cli/plugins.md).
 
 ## Plugins gratuitos e licenças {#pricing}
 
@@ -63,6 +63,6 @@ Quando as estatísticas de utilização anónimas estão ativadas, os plugins do
 
 Após a aprovação, o estado indica se o plugin está pronto, precisa de uma licença ou exige um reinício.
 
-Filtre pelos pacotes instalados ou pelas atualizações disponíveis. Após a instalação, reveja e aprove o pacote no mesmo painel lateral.
+Filtra pelos pacotes instalados ou pelas atualizações disponíveis. Após a instalação, revê e aprova o pacote no mesmo painel lateral.
 
 [Extensões de código](../administration/settings.mdx#analyzer-registry) · [Hardware](../user-guide/local-ai-models.mdx#gpu-acceleration) · [Espaços vetoriais](../user-guide/projects.mdx#vector-spaces)

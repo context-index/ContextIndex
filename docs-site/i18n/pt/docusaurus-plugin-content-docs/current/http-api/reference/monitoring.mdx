@@ -4,7 +4,7 @@ description: Os endpoints de monitorização da HTTP API do ContextIndex com ace
 toc_max_heading_level: 2
 ---
 
-Os dados de monitorização dos projetos que pode ler: notificações na aplicação (alertas de estado de funcionamento) e a sua confirmação, as estatísticas
+Os dados de monitorização dos projetos que podes ler: notificações na aplicação (alertas de estado de funcionamento) e a sua confirmação, as estatísticas
 de indexação, o relatório de qualidade do conhecimento e a utilização da API e do MCP de um projeto, e as execuções de indexação com os respetivos registos. Apenas com sessão
 do navegador. Na interface web: [Tarefas de indexação](../../user-guide/indexing-jobs); a monitorização de toda a instalação encontra-se em
 [Administração da monitorização](./monitoring-administration).
@@ -42,7 +42,7 @@ Notificações na aplicação (alertas de estado) visíveis para o autor do pedi
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `includeResolved` | consulta | booleano | não | `false` | Devolver também as notificações resolvidas. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
 
@@ -220,7 +220,7 @@ Utilização da API HTTP e do MCP de um projeto (intervalo 15m … 1y, ou from/t
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
-| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indique from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
+| `range` | consulta | cadeia de caracteres | não | `24h` | Intervalo de tempo que termina agora (ou indica from e to em alternativa).<br/>Valores comuns:<br/>- `15m`: Últimos 15 minutos<br/>- `1h`: Última hora<br/>- `6h`: Últimas 6 horas<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 dias<br/>- `30d`: Últimos 30 dias<br/>- `90d`: Últimos 90 dias<br/>- `1y`: Último ano |
 | `groupBy` | consulta | cadeia de caracteres | não | `operation` | Dimensão de agrupamento (sem dados por utilizador ou por chave).<br/>Valores comuns:<br/>- `operation`: Endpoint ou ferramenta MCP<br/>- `status`: Código de estado HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |
 | `to` | consulta | cadeia de caracteres (date-time) | não |  | Fim do intervalo de tempo (ISO 8601); predefinição: agora. |
@@ -257,7 +257,7 @@ Execuções de indexação de projetos legíveis com tempos por fase, filtrávei
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `status` | consulta | cadeia de caracteres | não |  | Apenas execuções com este estado.<br/>Valores comuns:<br/>- `Queued`: Em espera<br/>- `Running`: Em curso<br/>- `Succeeded`: Concluída<br/>- `CompletedWithErrors`: Concluída com erros de ficheiro<br/>- `Failed`: Falhou<br/>- `Cancelled`: Cancelada<br/>- `Interrupted`: Interrompida por um reinício |
 | `trigger` | consulta | cadeia de caracteres | não |  | Apenas execuções iniciadas desta forma.<br/>Valores comuns:<br/>- `Manual`: Interface<br/>- `Schedule`: Intervalo<br/>- `Watch`: Monitorização de ficheiros<br/>- `Startup`: Arranque do servidor<br/>- `Api`: API HTTP<br/>- `Cli`: Linha de comandos<br/>- `ConfigurationChange`: Alteração da configuração do projeto<br/>- `StorageMigration`: Alteração da base de dados |
 | `from` | consulta | cadeia de caracteres (date-time) | não |  | Início do intervalo de tempo (ISO 8601, UTC recomendado). |

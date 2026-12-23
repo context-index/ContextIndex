@@ -28,4 +28,4 @@ capturas de ecrã no tema claro (a página Dark Mode também no tema escuro), em
 redistribuídos: são lidos a partir de um clone temporário, e as capturas de ecrã mostram apenas o que o ContextIndex apresenta sobre eles (nomes de
 ficheiros, excertos curtos, números).
 
-Para reproduzir as capturas de ecrã, consulte [Documentação e capturas de ecrã](../developer-guide/documentation).
+Para reproduzir as capturas de ecrã, consulta [Documentação e capturas de ecrã](../developer-guide/documentation).

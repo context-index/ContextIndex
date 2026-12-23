@@ -46,7 +46,7 @@ Pesquisar as entradas de registo armazenadas, mais recentes primeiro (next: o cu
 | `traceId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste rastreio (ID de rastreio W3C): tudo o que um pedido registou. |
 | `requestId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ID de pedido do ASP.NET Core. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste utilizador (ID de utilizador; no registo de segurança, também o nome do ator). |
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
 | `cursor` | consulta | cadeia de caracteres | não |  | Cursor de paginação: entradas mais antigas após a página que o devolveu como next. |
 | `pageSize` | consulta | inteiro (int32) | não | `100` | Entradas por página.<br/>Intervalo: de 1 até 500. |
@@ -92,9 +92,9 @@ Acompanhamento em tempo real: entradas posteriores ao cursor 'after' (mais recen
 | `traceId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste rastreio (ID de rastreio W3C): tudo o que um pedido registou. |
 | `requestId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ID de pedido do ASP.NET Core. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste utilizador (ID de utilizador; no registo de segurança, também o nome do ator). |
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
-| `after` | consulta | cadeia de caracteres | não |  | Cursor da entrada mais recente já mostrada (latest da chamada anterior); omita para o ficheiro mais recente. |
+| `after` | consulta | cadeia de caracteres | não |  | Cursor da entrada mais recente já mostrada (latest da chamada anterior); omite para o ficheiro mais recente. |
 
 **Respostas**
 
@@ -156,7 +156,7 @@ Se é possível escrever numa pasta (local, unidade mapeada ou partilha UNC) e o
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `folder` | consulta | cadeia de caracteres | não |  | Caminho absoluto da pasta (local, unidade mapeada ou partilha UNC); omita para a pasta predefinida. |
+| `folder` | consulta | cadeia de caracteres | não |  | Caminho absoluto da pasta (local, unidade mapeada ou partilha UNC); omite para a pasta predefinida. |
 
 **Respostas**
 
@@ -199,7 +199,7 @@ Transferir as entradas filtradas como JSON Lines (format=jsonl) ou CSV para folh
 | `traceId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste rastreio (ID de rastreio W3C): tudo o que um pedido registou. |
 | `requestId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste ID de pedido do ASP.NET Core. |
 | `userId` | consulta | cadeia de caracteres | não |  | Apenas entradas deste utilizador (ID de utilizador; no registo de segurança, também o nome do ator). |
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `channel` | consulta | cadeia de caracteres | não |  | Apenas entradas de pedidos deste canal.<br/>Valores comuns:<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Trabalho em segundo plano |
 | `format` | consulta | cadeia de caracteres, um dos valores `jsonl`, `csv` | não | `jsonl` | Formato de exportação.<br/>Valores permitidos:<br/>- `jsonl`: JSON Lines (uma entrada por linha)<br/>- `csv`: CSV para folhas de cálculo |
 

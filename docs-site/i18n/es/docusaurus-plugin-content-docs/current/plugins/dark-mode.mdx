@@ -55,12 +55,12 @@ en todos los idiomas, también de derecha a izquierda, y en las páginas de inic
 
 ## Configuración inicial {#setup}
 
-1. Abra la entrada del plugin en el catálogo de plugins (*Administración → Plugins → Tienda*, o **Instalar el modo oscuro** en el cuadro de diálogo
-   del selector de temas) e instálelo. Confirma las condiciones de los plugins gratuitos. O instale su paquete (*Administración → Plugins → Instalados → Subir paquete*) y apruébelo.
-2. Actívelo: con **Activar y usar** en el cuadro de diálogo del selector de temas, o en *Administración → Plugins → Instalados → Subir paquete* (como cualquier aportación a la interfaz).
+1. Abre la entrada del plugin en el catálogo de plugins (*Administración → Plugins → Tienda*, o **Instalar el modo oscuro** en el cuadro de diálogo
+   del selector de temas) e instálalo. Confirma las condiciones de los plugins gratuitos. O instala su paquete (*Administración → Plugins → Instalados → Subir paquete*) y apruébalo.
+2. Actívalo: con **Activar y usar** en el cuadro de diálogo del selector de temas, o en *Administración → Plugins → Instalados → Subir paquete* (como cualquier aportación a la interfaz).
 3. El tema aparece en el selector de temas de la barra superior como **Dark Mode (plugin)** en pocos segundos, sin necesidad de reiniciar. Las páginas que ya están abiertas también lo reciben: el selector de temas vuelve a leer los temas al abrir su menú.
 
-Si después de la instalación el selector de temas sigue mostrando <span class="ci-ui" data-key="ThemeDark">Tema oscuro</span>, su cuadro de diálogo muestra los pasos del plugin (instalado, aprobado, activado) en lugar de pedir que lo instale. Mientras el plugin está aprobado pero no activado, los administradores obtienen <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Activar y usar</span>: pone el tema a disposición de todos en el servidor y lo aplica al administrador que hizo clic; los demás usuarios mantienen su propia elección. El cambio queda auditado (`extension-point.selection-changed`, *via: theme-dialog*) y el cuadro de diálogo ofrece <span class="ci-ui" data-key="DarkModeDialogUndo">Deshacer</span>. Un tema oculto obtiene <span class="ci-ui" data-key="DarkModeDialogShowAgain">Volver a mostrarlo</span>; un tema retenido por su licencia muestra el motivo y la fila del plugin. <span class="ci-ui" data-key="DarkModeDialogWhere">Mostrar dónde se configura</span> abre el ajuste.
+Si después de la instalación el selector de temas sigue mostrando <span class="ci-ui" data-key="ThemeDark">Tema oscuro</span>, su cuadro de diálogo muestra los pasos del plugin (instalado, aprobado, activado) en lugar de pedir que lo instales. Mientras el plugin está aprobado pero no activado, los administradores obtienen <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Activar y usar</span>: pone el tema a disposición de todos en el servidor y lo aplica al administrador que hizo clic; los demás usuarios mantienen su propia elección. El cambio queda auditado (`extension-point.selection-changed`, *via: theme-dialog*) y el cuadro de diálogo ofrece <span class="ci-ui" data-key="DarkModeDialogUndo">Deshacer</span>. Un tema oculto obtiene <span class="ci-ui" data-key="DarkModeDialogShowAgain">Volver a mostrarlo</span>; un tema retenido por su licencia muestra el motivo y la fila del plugin. <span class="ci-ui" data-key="DarkModeDialogWhere">Mostrar dónde se configura</span> abre el ajuste.
 
 <Screenshot
   name="dark-mode/theme-switch"
@@ -101,7 +101,7 @@ Las versiones anteriores tenían un tema oscuro integrado, y el oscuro era el pr
 - El tema claro con sus reglas de contraste, en todas las páginas.
 - **Movimiento reducido**: con *reducir movimiento* en el sistema operativo, las animaciones se detienen o muestran su forma discreta.
 - **Alto contraste**: los temas de contraste de Windows (colores forzados) aplican los colores del sistema en cualquier tema.
-- La legibilidad con un sistema operativo oscuro sin el plugin (véase más arriba).
+- La legibilidad con un sistema operativo oscuro sin el plugin (consulta más arriba).
 
 ## Para administradores {#administrators}
 

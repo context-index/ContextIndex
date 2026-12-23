@@ -23,7 +23,7 @@ por si só equivale a `models list`.
 
 :::note[Apenas modelos de embedding]
 
-Os modelos de chat do Chat de IA (ficheiros GGUF para llama.cpp) não são geridos pela CLI: transfira-os e atribua-os na aplicação web em
+Os modelos de chat do Chat de IA (ficheiros GGUF para llama.cpp) não são geridos pela CLI: transfere-os e atribui-os na aplicação web em
 [Modelos de IA locais](../user-guide/local-ai-models).
 
 :::
@@ -71,21 +71,21 @@ URL) antes de a transferência começar.
 
 ### Espelhos e instalação offline {#mirrors-and-offline-installation}
 
-Por predefinição, os ficheiros provêm do repositório original do modelo no Hugging Face. Para redes empresariais, defina
+Por predefinição, os ficheiros provêm do repositório original do modelo no Hugging Face. Para redes empresariais, define
 `ContextIndex__Models__DownloadBaseUrl` como um espelho compatível com o Hugging Face (mesma estrutura de caminhos,
 `{base}/{organization}/{repository}/resolve/{revision}/{file}`). A verificação SHA-256 aplica-se em ambos os casos.
 
-Sem qualquer acesso à rede, copie os ficheiros do modelo (para o modelo predefinido, `model.onnx` e `tokenizer.json`) para
-`<data>/models/<model>` e execute `contextindex models verify <model>`.
+Sem qualquer acesso à rede, copia os ficheiros do modelo (para o modelo predefinido, `model.onnx` e `tokenizer.json`) para
+`<data>/models/<model>` e executa `contextindex models verify <model>`.
 
 ### Erros {#download-errors}
 
 | Mensagem | Código de saída | Causa e solução |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Não é um identificador do catálogo. `contextindex models list` apresenta os identificadores. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | A transferência (ou o espelho) forneceu bytes diferentes. Nada foi instalado; tente novamente e verifique o espelho. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | A transferência (ou o espelho) forneceu bytes diferentes. Nada foi instalado; tenta novamente e verifica o espelho. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | O servidor enviou mais dados do que o catálogo permite. Nada foi instalado. |
-| `Unhandled exception. System.Net.Http.HttpRequestException: …` | outro | Sem ligação ao servidor de transferências (offline, proxy, firewall, URL do espelho incorreto). Verifique a rede ou use um espelho ou a instalação offline. |
+| `Unhandled exception. System.Net.Http.HttpRequestException: …` | outro | Sem ligação ao servidor de transferências (offline, proxy, firewall, URL do espelho incorreto). Verifica a rede ou usa um espelho ou a instalação offline. |
 
 ## models verify {#models-verify}
 

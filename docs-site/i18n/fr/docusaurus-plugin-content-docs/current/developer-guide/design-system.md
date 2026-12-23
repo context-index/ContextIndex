@@ -73,7 +73,7 @@ Le mouvement réduit (`prefers-reduced-motion`, `ci-rm`) et les couleurs forcée
 | Espacement, rayon, animation | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease` ; `motion-shine` (le reflet du squelette de chargement, adapté au thème) et `motion-glow` (l'intensité de la lueur de l'aura des tâches longues) |
 | Mise en page | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
-Utilisez des tokens, jamais des couleurs littérales, dans les styles des composants.
+Utilise des tokens, jamais des couleurs littérales, dans les styles des composants.
 
 ### Contraste (WCAG 2.2 AA) {#contrast}
 
@@ -84,19 +84,19 @@ graphiques) sur les surfaces qui les portent (3:1) : 122 paires, aucun échec. 
 |---|---|---|
 | Clair | `text-dim` / `line-number` sur `surface-3` : 4.77 | `chart-1` sur `surface` : 3.30 |
 
-Lorsqu'un token change, vérifiez à nouveau les paires. Un thème de plugin est vérifié par son plugin (le plugin Dark Mode vérifie les mêmes
+Lorsqu'un token change, vérifie à nouveau les paires. Un thème de plugin est vérifié par son plugin (le plugin Dark Mode vérifie les mêmes
 paires).
 
 ## Marque {#brand}
 
 Le symbole, les compositions du logo et les icônes se trouvent dans `docs/brand` (son `README.md` constitue le guide de marque : fichiers, couleurs, logotype, zone de protection et
-tailles minimales). Utilisez les fichiers tels quels ; ne les redessinez pas, ne changez pas leurs couleurs ni leurs proportions. Dans l'interface, les couleurs de marque correspondent aux
+tailles minimales). Utilise les fichiers tels quels ; ne les redessine pas, ne change pas leurs couleurs ni leurs proportions. Dans l'interface, les couleurs de marque correspondent aux
 tokens `--ci-brand-*` : le symbole utilise donc la variante claire dans le thème clair et la variante sombre dans un thème de plugin sombre. Le
 logotype est en
 Space Grotesk SemiBold, toujours en caractères latins, y compris sur les pages en arabe.
 
 Les images matricielles servies par l'application web (`favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
-`site.webmanifest` dans `wwwroot`) sont générées à partir de `favicon.svg` et `app-icon.svg` : lorsqu'une source change, générez-les à nouveau à leurs
+`site.webmanifest` dans `wwwroot`) sont générées à partir de `favicon.svg` et `app-icon.svg` : lorsqu'une source change, génère-les à nouveau à leurs
 dimensions exactes en pixels. Le site de documentation utilise des copies des compositions du logo dans `docs-site/static/img/brand`.
 
 ## Composants {#components}
@@ -117,7 +117,7 @@ dimensions exactes en pixels. Le site de documentation utilise des copies des co
 | États | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
 | Données en direct | `PageVisibility` (l'API Page Visibility via `ci.visibility`) et `Poller` (actualisation périodique qui se met en pause lorsque l'onglet est masqué et s'exécute une fois lorsqu'il redevient visible) |
 
-N'ouvrez jamais une boîte de dialogue par-dessus une autre : affichez l'étape suivante à l'intérieur.
+N'ouvre jamais une boîte de dialogue par-dessus une autre : affiche l'étape suivante à l'intérieur.
 
 ### Graphiques {#charts}
 
@@ -227,7 +227,7 @@ Les actions et les informations ne doivent jamais se ressembler :
   à côté des actions qui le modifient (le modèle par défaut affiche un badge « Par défaut », chaque autre modèle un bouton « Définir par défaut »). À côté des
   boutons, les badges utilisent les variantes atténuées ou à contour.
 - **Les pastilles de filtre servent uniquement à filtrer.** `FilterChip` est soit une bascule de filtre (`Pressed`), soit un filtre appliqué avec un bouton de retrait
-  (`OnRemove`) ; une pastille sans l'un ni l'autre lève une exception. Ne donnez pas aux liens ou aux boutons l'apparence de pastilles ou d'étiquettes.
+  (`OnRemove`) ; une pastille sans l'un ni l'autre lève une exception. Ne donne pas aux liens ou aux boutons l'apparence de pastilles ou d'étiquettes.
 - Les libellés d'origine des paragraphes du chat IA (`.ci-origin`) sont des informations et ne peuvent jamais recevoir le focus ; les marqueurs de citation dans le texte (`P1`,
   `W1`) sont les liens.
 
@@ -236,7 +236,7 @@ Les actions et les informations ne doivent jamais se ressembler :
 Chaque problème de validation est signalé à l'endroit où il se trouve, et rien ne repose uniquement sur la couleur :
 
 - **Champ :** `TextField`, `NumberField`, `Select` et `PathInput` acceptent `Error` (ou un `State` d'erreur) : bordure d'erreur, message sous le
-  champ avec une icône, `aria-invalid="true"` et `aria-describedby` pointant vers le message. Attribuez aux champs validés un `Id` stable.
+  champ avec une icône, `aria-invalid="true"` et `aria-describedby` pointant vers le message. Attribue aux champs validés un `Id` stable.
 - **Section :** `Section ErrorCount="n"` affiche la bordure d'erreur et un repère sur le bord de début (à droite en arabe) et ajoute le libellé « n
   problèmes » au titre (voir [Localisation : nombres et pluriels](./localization.md#counts-and-plurals)).
 - **Assistant :** `Stepper Invalid` signale les étapes présentant des problèmes (« ! » et « À vérifier » à la place de la coche).
@@ -322,13 +322,13 @@ avec `sandbox` (aucun script, aucun accès de même origine).
 - **Secrets et chemins.** Les secrets sont affichés une seule fois (lors de la création d'une clé d'API), puis jamais plus ; les chemins du serveur sont affichés uniquement aux administrateurs.
 - **Localisation.** Tout le texte provient des fichiers de ressources ; le test d'exhaustivité échoue si le balisage contient de l'anglais codé en dur (voir
   [Localisation](./localization.md)).
-- **De droite à gauche.** Utilisez uniquement des propriétés logiques ; les icônes directionnelles s'inversent automatiquement ; le code, les chemins, les identifiants et les nombres des tableaux restent
+- **De droite à gauche.** Utilise uniquement des propriétés logiques ; les icônes directionnelles s'inversent automatiquement ; le code, les chemins, les identifiants et les nombres des tableaux restent
   de gauche à droite (voir [Localisation : de droite à gauche](./localization.md#right-to-left-arabic)).
 - **Adaptation aux écrans.** La barre latérale devient un panneau escamotable en dessous de 1024 px ; les pages ne doivent pas défiler horizontalement à 390 px. Les tableaux tiennent dans le conteneur où ils
   se trouvent à partir de 1200 px ([tableaux adaptatifs](#responsive-tables)) ; le défilement à l'intérieur de la région propre au tableau est le dernier recours sur
   téléphone.
 - **Pages sans marges.** Une page dont la racine porte `ci-page-fullbleed` (le chat IA) remplit la zone de contenu sous la barre supérieure sans
-  marge intérieure et défile dans ses propres régions ; attribuez `position: relative` aux conteneurs de défilement pour que les textes visuellement masqués restent à
+  marge intérieure et défile dans ses propres régions ; attribue `position: relative` aux conteneurs de défilement pour que les textes visuellement masqués restent à
   l'intérieur.
 
 ## Tableaux adaptatifs {#responsive-tables}
@@ -337,7 +337,7 @@ Un `DataTable` s'adapte au conteneur dans lequel il se trouve : sa région de d
 des lignes s'adaptent à la largeur du conteneur du tableau, et non à celle de la fenêtre : le même tableau tient dans une section pleine largeur à 1200 px, une carte occupant la moitié de la largeur
 à 1440 px et sur un téléphone. `ResponsiveTableTests` (E2E) vérifie chaque page contenant des tableaux à 1200 et 1440 px.
 
-- **Priorité des colonnes.** Marquez les colonnes moins importantes dans l'en-tête et dans la cellule de la ligne avec `ci-col-{tier}` : la colonne n'est affichée
+- **Priorité des colonnes.** Marque les colonnes moins importantes dans l'en-tête et dans la cellule de la ligne avec `ci-col-{tier}` : la colonne n'est affichée
   que si le conteneur atteint au moins la largeur correspondante : `sm` 480 px, `md` 640 px, `lg` 860 px (un tableau pleine largeur à 1200 px), `xl` 1060 px (un
   tableau pleine largeur à 1440 px), `xxl` 1240 px. Les colonnes non marquées restent toujours affichées.
 - **Valeurs fusionnées.** `ci-merge-{tier}` affiche un élément uniquement lorsque les colonnes `ci-col-{tier}` sont masquées, de sorte que la valeur d'une colonne masquée
@@ -348,7 +348,7 @@ des lignes s'adaptent à la largeur du conteneur du tableau, et non à celle de 
   `LabelsFrom` (le libellé reste le nom accessible et devient l'infobulle ; `Labels="false"` : toujours des icônes), un seul menu *Actions*
   en dessous de `MenuBelow`. Les attributs supplémentaires (`data-testid`) s'appliquent uniquement au bouton dans la ligne.
 - **MinWidth.** `DataTable MinWidth` est la solution de repli pour les téléphones (le tableau défile dans sa région en dessous de cette largeur), et non la largeur sur ordinateur :
-  gardez une valeur faible (320 px) et laissez les priorités adapter le tableau.
+  garde une valeur faible (320 px) et laisse les priorités adapter le tableau.
 
 ## Tests {#tests}
 

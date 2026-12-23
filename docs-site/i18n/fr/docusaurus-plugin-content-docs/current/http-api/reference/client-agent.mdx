@@ -14,14 +14,14 @@ protocole propre de l'agent sous `/api/agent/v1` (inscription, établissement de
 |---|---|---|
 | [`POST /api/v1/account/agent/codes`](#post-account-agent-codes) | Créer un code d'inscription à usage unique pour l'agent client (sessions de navigateur uniquement ; le code n'est renvoyé qu'une fois). | Session |
 | [`DELETE /api/v1/account/agent/codes/{id}`](#delete-account-agent-codes-id) | Retirer un code d'inscription inutilisé avant son expiration. | Session |
-| [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | Vos appareils de l'agent client : nom, plateforme, version de l'agent, dernière activité, mode d'inscription (les appareils révoqués avec includeRevoked=true). | Session |
-| [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | Renommer l'un de vos appareils de l'agent client (journalisé ancien → nouveau). | Session |
-| [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Révoquer l'un de vos appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Session |
-| [`GET /api/v1/account/agent/usage`](#get-account-agent-usage) | Votre utilisation de l'agent client sur les derniers jours (30 par défaut, au maximum la durée de conservation des données d'utilisation) : ordinateurs, dossiers, stockage, synchronisations, envois et temps d'indexation. | Session |
+| [`GET /api/v1/account/agent/devices`](#get-account-agent-devices) | Tes appareils de l'agent client : nom, plateforme, version de l'agent, dernière activité, mode d'inscription (les appareils révoqués avec includeRevoked=true). | Session |
+| [`PATCH /api/v1/account/agent/devices/{id}`](#patch-account-agent-devices-id) | Renommer l'un de tes appareils de l'agent client (journalisé ancien → nouveau). | Session |
+| [`DELETE /api/v1/account/agent/devices/{id}`](#delete-account-agent-devices-id) | Révoquer l'un de tes appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Session |
+| [`GET /api/v1/account/agent/usage`](#get-account-agent-usage) | Ton utilisation de l'agent client sur les derniers jours (30 par défaut, au maximum la durée de conservation des données d'utilisation) : ordinateurs, dossiers, stockage, synchronisations, envois et temps d'indexation. | Session |
 | [`GET /api/v1/account/agent/connect/{userCode}`](#get-account-agent-connect-usercode) | La demande de connexion en attente d'un agent client avec ce code utilisateur : nom de l'appareil, plateforme, version de l'agent et adresse (sessions de navigateur uniquement). | Session |
-| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Approuver la demande de connexion d'un agent client : l'agent devient votre appareil et reçoit son jeton d'appareil une seule fois (sessions de navigateur uniquement). | Session |
+| [`POST /api/v1/account/agent/connect/{userCode}/approve`](#post-account-agent-connect-usercode-approve) | Approuver la demande de connexion d'un agent client : l'agent devient ton appareil et reçoit son jeton d'appareil une seule fois (sessions de navigateur uniquement). | Session |
 | [`POST /api/v1/account/agent/connect/{userCode}/deny`](#post-account-agent-connect-usercode-deny) | Refuser la demande de connexion d'un agent client : l'agent cesse d'attendre et ne reçoit aucun jeton d'appareil (sessions de navigateur uniquement). | Session |
-| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | Les téléchargements de l'agent client pour votre ordinateur : les paquets de ce serveur (avec leur SHA-256), sinon les liens vers la publication. | Session |
+| [`GET /api/v1/account/agent/downloads`](#get-account-agent-downloads) | Les téléchargements de l'agent client pour ton ordinateur : les paquets de ce serveur (avec leur SHA-256), sinon les liens vers la publication. | Session |
 | [`GET /api/v1/account/agent/downloads/{fileName}`](#get-account-agent-downloads-filename) | Télécharger un paquet de l'agent client (ou SHA256SUMS.txt) depuis le miroir de ce serveur ; le paquet est le fichier de la version publiée, jamais modifié. | Session |
 | [`GET /api/v1/admin/client-agents/devices`](#get-admin-client-agents-devices) | Les appareils de l'agent client de tous les utilisateurs (métadonnées uniquement : propriétaire, nom, plateforme, version de l'agent, inscription, dernière activité, révocation). | Administrateur |
 | [`DELETE /api/v1/admin/client-agents/devices/{id}`](#delete-admin-client-agents-devices-id) | Révoquer l'appareil de l'agent client de n'importe quel utilisateur : son jeton d'appareil cesse de fonctionner dès sa prochaine requête. | Administrateur |
@@ -30,7 +30,7 @@ protocole propre de l'agent sous `/api/agent/v1` (inscription, établissement de
 | [`PUT /api/v1/admin/client-agents/policy`](#put-admin-client-agents-policy) | Remplace la stratégie de l'agent client (validée ; les erreurs de champ nomment la propriété à modifier ; auditée ancien → nouveau). | Administrateur |
 | [`GET /api/v1/admin/client-agents/packages`](#get-admin-client-agents-packages) | Les paquets de l'agent client sur ce serveur : version, source (récupérés ou importés), signature du propriétaire vérifiée, fichiers avec SHA-256, progression de la récupération. | Administrateur |
 | [`DELETE /api/v1/admin/client-agents/packages`](#delete-admin-client-agents-packages) | Retirer les paquets de l'agent client de ce serveur : les utilisateurs reçoivent à nouveau les liens vers la publication. | Administrateur |
-| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Récupérer en arrière-plan les paquets de l'agent client de la version de ce serveur depuis sa publication (vérifiés avec SHA256SUMS.txt et, si elle est publiée, avec la signature du propriétaire ; suivez la progression avec GET .../packages). | Administrateur |
+| [`POST /api/v1/admin/client-agents/packages/fetch`](#post-admin-client-agents-packages-fetch) | Récupérer en arrière-plan les paquets de l'agent client de la version de ce serveur depuis sa publication (vérifiés avec SHA256SUMS.txt et, si elle est publiée, avec la signature du propriétaire ; suis la progression avec GET .../packages). | Administrateur |
 | [`POST /api/v1/admin/client-agents/packages/import`](#post-admin-client-agents-packages-import) | Importer des paquets de l'agent client (sites hors ligne) : multipart/form-data avec le SHA256SUMS.txt de la publication, éventuellement SHA256SUMS.txt.sig, et les fichiers contextindex-agent-&lt;version>-&lt;platform>.&lt;type> de la version de ce serveur. Tous les fichiers sont vérifiés avant qu'un seul soit proposé. | Administrateur |
 | [`GET /api/v1/admin/client-agents/areas`](#get-admin-client-agents-areas) | L'espace personnel de chaque utilisateur : projets, dossiers synchronisés, appareils, fichiers, octets, quota, dernière synchronisation, suspension et départ de l'utilisateur (métadonnées uniquement). | Administrateur |
 | [`GET /api/v1/admin/client-agents/areas/{user}`](#get-admin-client-agents-areas-user) | L'espace personnel d'un utilisateur (métadonnées uniquement). | Administrateur |
@@ -66,7 +66,7 @@ purpose interactive (par défaut) est valable pendant les minutes de la stratég
 |---|---|
 | `application/json` | [`CreateEnrollmentCodeRequest`](#schema-createenrollmentcoderequest), accepte null |
 
-Exemple (Un code à saisir ou à coller sur votre ordinateur (valable quelques minutes)) :
+Exemple (Un code à saisir ou à coller sur ton ordinateur (valable quelques minutes)) :
 
 ```json
 {}
@@ -134,7 +134,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/account/agent/devices` {#get-account-agent-devices}
 
-Vos appareils de l'agent client : nom, plateforme, version de l'agent, dernière activité, mode d'inscription (les appareils révoqués avec includeRevoked=true).
+Tes appareils de l'agent client : nom, plateforme, version de l'agent, dernière activité, mode d'inscription (les appareils révoqués avec includeRevoked=true).
 
 | | |
 |---|---|
@@ -168,7 +168,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PATCH /api/v1/account/agent/devices/{id}` {#patch-account-agent-devices-id}
 
-Renommer l'un de vos appareils de l'agent client (journalisé ancien → nouveau).
+Renommer l'un de tes appareils de l'agent client (journalisé ancien → nouveau).
 
 | | |
 |---|---|
@@ -222,7 +222,7 @@ curl -X PATCH \
 
 ## `DELETE /api/v1/account/agent/devices/{id}` {#delete-account-agent-devices-id}
 
-Révoquer l'un de vos appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête.
+Révoquer l'un de tes appareils de l'agent client : son jeton d'appareil cesse de fonctionner dès sa prochaine requête.
 
 | | |
 |---|---|
@@ -260,7 +260,7 @@ curl -X DELETE \
 
 ## `GET /api/v1/account/agent/usage` {#get-account-agent-usage}
 
-Votre utilisation de l'agent client sur les derniers jours (30 par défaut, au maximum la durée de conservation des données d'utilisation) : ordinateurs, dossiers, stockage, synchronisations, envois et temps d'indexation.
+Ton utilisation de l'agent client sur les derniers jours (30 par défaut, au maximum la durée de conservation des données d'utilisation) : ordinateurs, dossiers, stockage, synchronisations, envois et temps d'indexation.
 
 | | |
 |---|---|
@@ -328,9 +328,9 @@ curl -b "$CONTEXTINDEX_COOKIE" \
 
 ## `POST /api/v1/account/agent/connect/{userCode}/approve` {#post-account-agent-connect-usercode-approve}
 
-Approuver la demande de connexion d'un agent client : l'agent devient votre appareil et reçoit son jeton d'appareil une seule fois (sessions de navigateur uniquement).
+Approuver la demande de connexion d'un agent client : l'agent devient ton appareil et reçoit son jeton d'appareil une seule fois (sessions de navigateur uniquement).
 
-Refusé lorsque l'agent client est désactivé ou ne vous est pas autorisé, lorsque vous avez le nombre maximal d'appareils, ou lorsque le code est inconnu, expiré ou déjà traité.
+Refusé lorsque l'agent client est désactivé ou ne t'est pas autorisé, lorsque tu as le nombre maximal d'appareils, ou lorsque le code est inconnu, expiré ou déjà traité.
 
 | | |
 |---|---|
@@ -406,7 +406,7 @@ curl -X POST \
 
 ## `GET /api/v1/account/agent/downloads` {#get-account-agent-downloads}
 
-Les téléchargements de l'agent client pour votre ordinateur : les paquets de ce serveur (avec leur SHA-256), sinon les liens vers la publication.
+Les téléchargements de l'agent client pour ton ordinateur : les paquets de ce serveur (avec leur SHA-256), sinon les liens vers la publication.
 
 | | |
 |---|---|
@@ -749,7 +749,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/admin/client-agents/packages/fetch` {#post-admin-client-agents-packages-fetch}
 
-Récupérer en arrière-plan les paquets de l'agent client de la version de ce serveur depuis sa publication (vérifiés avec SHA256SUMS.txt et, si elle est publiée, avec la signature du propriétaire ; suivez la progression avec GET .../packages).
+Récupérer en arrière-plan les paquets de l'agent client de la version de ce serveur depuis sa publication (vérifiés avec SHA256SUMS.txt et, si elle est publiée, avec la signature du propriétaire ; suis la progression avec GET .../packages).
 
 | | |
 |---|---|

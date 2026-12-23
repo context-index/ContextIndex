@@ -13,7 +13,7 @@ açıklar.
 
 ## Kim neyi görür {#roles}
 
-Gördükleriniz rolünüze bağlıdır. **Okuyucular** okuyabildikleri projelerde arama yapar, gezinir ve sohbet eder; **bakımcılar** ayrıca
+Gördüklerin rolüne bağlıdır. **Okuyucular** okuyabildikleri projelerde arama yapar, gezinir ve sohbet eder; **bakımcılar** ayrıca
 proje ekler, projeleri değiştirir ve dizinlemeyi başlatır; **yöneticiler** panolar, modeller, eklentiler ve
 [yönetim sayfaları](../administration/index.md) dahil her şeyi görür. Bir rolün açamayacağı sayfa veya bölüm gezinmede gösterilmez.
 
@@ -22,7 +22,7 @@ proje ekler, projeleri değiştirir ve dizinlemeyi başlatır; **yöneticiler** 
 | Sayfa | Amacı |
 |---|---|
 | [Arayüz](./interface.mdx) | Kenar çubuğu, üst çubuk, genel arama (Ctrl K), bildirimler, dil, tema ve kullanıcı menüsü. |
-| [Oturum açma ve hesap güvenliği](./signing-in.mdx) | Oturum açma sayfası, unutulan parolalar, kurtarma kodları, iki adımlı doğrulama, oturum açma bağlantıları ve profiliniz. |
+| [Oturum açma ve hesap güvenliği](./signing-in.mdx) | Oturum açma sayfası, unutulan parolalar, kurtarma kodları, iki adımlı doğrulama, oturum açma bağlantıları ve profilin. |
 | [Genel Bakış](./overview.mdx) | Oturum açtıktan sonraki pano. |
 | [Projeler](./projects.mdx) | Proje listesi, Proje ekle sihirbazı ve proje sayfası. |
 | [Büyük dosyalar](./large-files.md) | Yüzlerce megabaytlık dosyalar: sınırlar, akış, JSON Pointer ve atlanan dosyalar. |
@@ -31,16 +31,16 @@ proje ekler, projeleri değiştirir ve dizinlemeyi başlatır; **yöneticiler** 
 | [Bilgi Gezgini](./knowledge-explorer.mdx) | İlişkileri, tanımları ve kullanımlarıyla varlıklar. |
 | [Etki Analizi](./impact-analysis.mdx) | Bir tablo, sınıf veya özellik değişirse neyin bozulacağı. |
 | [Mimari ve graf gezgini](./graph-explorer.mdx) | Mimari harita, dosya grafı, bilgi grafı ve projeler arası harita. |
-| [Yapay zekâ sohbeti](./ai-chat.mdx) | Projeleriniz veya başka herhangi bir şey hakkındaki sorular; yerel bir model alıntılarla yanıtlar. |
-| [ContextIndex'i destekleyin](./support.mdx) | Projeyi desteklemenin yolları. |
+| [Yapay zekâ sohbeti](./ai-chat.mdx) | Projelerin veya başka herhangi bir şey hakkındaki sorular; yerel bir model alıntılarla yanıtlar. |
+| [ContextIndex'i destekle](./support.mdx) | Projeyi desteklemenin yolları. |
 | [Sürüm notları](./release-notes.mdx) | Sürüm sürüm yenilikler. |
 | [Dizinleme işleri](./indexing-jobs.mdx) | Çalışan işler, kuyruk, çalıştırma geçmişi ve bir çalıştırmanın günlüğü. |
 | [Raporlar](./reports.mdx) | Bilgi, dizinleme ve kullanım istatistikleri ile HTML ve PDF raporu. |
 | [Entegrasyonlar ve MCP](./integrations.mdx) | Kodlama ajanlarını bağlama (yerel ve uzak MCP). |
 | [API belgeleri](./api-docs.mdx) | HTTP API'nin etkileşimli başvurusu. |
 | [API Erişimi](./api-access.mdx) | Kişisel API anahtarları. |
-| [Kullanımım](./my-usage.mdx) | Kendi sohbet kullanımınız ve MCP çağrılarınız. |
-| [Bildirimlerim](./my-notifications.mdx) | Hangi olayların size hangi kanaldan ulaşacağı. |
+| [Kullanımım](./my-usage.mdx) | Kendi sohbet kullanımın ve MCP çağrıların. |
+| [Bildirimlerim](./my-notifications.mdx) | Hangi olayların sana hangi kanaldan ulaşacağı. |
 | [Yerel yapay zekâ modelleri](./local-ai-models.mdx) | Yerel sohbet modellerini yükleme, izleme ve ayarlama; bir yüklemeyi iptal etme. |
 | [Modeller ve Embedding'ler](./models-and-embeddings.mdx) | Anlamsal aramanın embedding modelleri, donanımları ve canlı kullanımları. |
 | [Model performansı](./model-performance.mdx) | Her embedding profilinin kapsamı, verimi ve gecikmesi. |

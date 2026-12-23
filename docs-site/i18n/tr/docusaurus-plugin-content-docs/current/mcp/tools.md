@@ -21,7 +21,7 @@ Bir çözümleyici bağlantılı bir proje belirttiğinde `get_entity_relationsh
 |---|---|---|
 | [`search_documentation`](#search_documentation) | Sayfa bağlantılarıyla birlikte ContextIndex dokümantasyonundan bölümler | "Kontrol panelinde nasıl proje eklerim?" |
 | [`search_knowledge`](#search_knowledge) | Kaynak atıflarıyla birlikte belge ve kod bölümleri | "Sipariş durumu nerede değiştiriliyor?" |
-| [`get_document`](#get_document) | Satır aralıklarına göre tek bir belgenin metni | "schema.sql dosyasının 40–80. satırlarını gösterin." |
+| [`get_document`](#get_document) | Satır aralıklarına göre tek bir belgenin metni | "schema.sql dosyasının 40–80. satırlarını göster." |
 | [`get_json_value`](#get_json_value) | Dosyayı okumadan, JSON Pointer ile bir JSON belgesinin tek bir değeri | "evidence.json içinde 12. vakanın sonucu nedir?" |
 | [`get_document_hierarchy`](#get_document_hierarchy) | Numaralandırılmış belge ağacı (1, 1.1, 1.1.2 …) | "1.2 bölümünün altında neler var?" |
 | [`get_table_details`](#get_table_details) | Bir tablonun veya görünümün sütunları, anahtarları, dizinleri, tetikleyicileri ve kullanımları | "Orders tablosunun yapısı nasıl ve bu tabloya kim yazıyor?" |
@@ -29,24 +29,24 @@ Bir çözümleyici bağlantılı bir proje belirttiğinde `get_entity_relationsh
 | [`get_entity_relationships`](#get_entity_relationships) | Bir varlığın tanımları ve doğrudan ilişkileri | "OrderService neyi çağırıyor ve onu ne çağırıyor?" |
 | [`trace_dependencies`](#trace_dependencies) | Çok düzeyli bir bağımlılık grafı | "Ödeme işlemi üç düzey derinliğe kadar nelere bağımlı?" |
 | [`analyze_impact`](#analyze_impact) | Bir değişiklikten etkilenebilecek öğeler, türlerine göre gruplandırılmış olarak | "Orders tablosunu değiştirirsem ne bozulur?" |
-| [`get_impact_diagram`](#get_impact_diagram) | İlişkileri gösteren bir Mermaid akış şeması | "Orders tablosunu nelerin kullandığını çizin." |
+| [`get_impact_diagram`](#get_impact_diagram) | İlişkileri gösteren bir Mermaid akış şeması | "Orders tablosunu nelerin kullandığını çiz." |
 | [`get_project_structure`](#get_project_structure) | Alt projeler, çözümler, bağımlılıklar, giriş noktaları, testler, klasör ağacı | "Çözümde hangi projeler var?" |
 | [`get_project_information`](#get_project_information) | Projeler, kaynak klasörler, Git durumu, bağlantılar, istatistikler | "Hangi projeler dizinlenmiş?" |
 | [`get_indexing_status`](#get_indexing_status) | Dizinin güncel olup olmadığı, süren çalışma aşama ve işçi bazında tahmini kalan süreyle, duraklatılmış ve son çalışmalar, vektör dizininin durumu, sorunlar | "Dizin güncel mi?" |
-| [`get_architecture_map`](#get_architecture_map) | Modüller, hizmetler, denetleyiciler, veri erişimi ve bunlar arasındaki iletişim | "Arka ucun mimarisini gösterin." |
+| [`get_architecture_map`](#get_architecture_map) | Modüller, hizmetler, denetleyiciler, veri erişimi ve bunlar arasındaki iletişim | "Arka ucun mimarisini göster." |
 | [`get_file_dependencies`](#get_file_dependencies) | Bir dosyanın nelere bağımlı olduğu ve nelerin ona bağımlı olduğu | "Orders.cs dosyasını kim kullanıyor?" |
 | [`get_cross_project_map`](#get_cross_project_map) | Projeler arasındaki ilişkiler | "Mobil uygulama ile API nasıl bağlantı kuruyor?" |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Dizinin döndürdüğü token'lar ve bir istemcinin dizin olmadan okuyacağı token'lar, gün ve kanal başına | "Dizin bu ay kaç token tasarruf sağladı?" |
 | [`get_build_state`](#get_build_state) | Bu sunucunun resmî, geliştirme veya değiştirilmiş bir derleme olup olmadığı | "Bu resmî bir derleme mi?" |
 | [`list_ui_contributions`](#list_ui_contributions) | Eklentilerin arayüze eklediği sayfalar, bölümler, kartlar ve ayarlar | "Hangi sayfaları insights eklentisi ekliyor?" |
 | [`list_plugin_data`](#list_plugin_data) | Eklentilerin veri depolarında sakladıkları, eklenti başına veya kayıt kayıt | "Her eklenti ne kadar veri sakladı?" |
-| [`export_plugin_data`](#export_plugin_data) | Bir eklentinin saklanan kayıtları, değerleriyle birlikte | "İnceleme eklentisinin bu proje için sakladıklarını dışa aktarın." |
+| [`export_plugin_data`](#export_plugin_data) | Bir eklentinin saklanan kayıtları, değerleriyle birlikte | "İnceleme eklentisinin bu proje için sakladıklarını dışa aktar." |
 
 ## İstem ve kaynaklar {#prompt-and-resources}
 
 Sunucu, araçların yanı sıra bir **istem** ve atıf yaptığı bölümler için **kaynaklar** sunar. Her ikisi de stdio sunucusunda ve `/mcp`
 üzerinde her zaman açıktır; bunlar için bir ayar yoktur. İstemcilerin bunları nasıl gösterdiği için
-[Kodlama asistanlarında tıklanabilir kaynaklar](./clickable-citations.md) sayfasına bakın.
+[Kodlama asistanlarında tıklanabilir kaynaklar](./clickable-citations.md) sayfasına bak.
 
 - **`cite_sources` istemi** ("Answer with numbered, clickable sources.", bağımsız değişken yok). `prompts/list` bunu listeler ve `prompts/get`,
   ajandan sağlanan tıklanabilir `file:line` Markdown bağlantılarıyla, kanıt sırasına göre numaralandırılmış kaynaklara atıf yapmasını isteyen
@@ -91,7 +91,7 @@ Graf araçları bir `entity` (veya `table`) alır: diğer araçların döndürd�
 Belgeler ve bölümler ada göre çözümlenmez. Bir ad birden fazla varlıkla eşleştiğinde ve hiçbiri açıkça daha güçlü bir tanım olmadığında,
 çağrı adayları belirterek başarısız olur, örneğin:
 <span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
-(en fazla 25 aday). Anahtarlardan biriyle tekrar çağrı yapın veya `projectIds` kapsamını daraltın. Bir varlık anahtarı veya adı 1 ile 512 karakter arasında olmalıdır.
+(en fazla 25 aday). Anahtarlardan biriyle tekrar çağrı yap veya `projectIds` kapsamını daralt. Bir varlık anahtarı veya adı 1 ile 512 karakter arasında olmalıdır.
 
 ### Kesinlik {#certainty}
 
@@ -156,7 +156,7 @@ bilgiye dayanması gereken ajanlar `approvedOnly=true` ve/veya `committedOnly=tr
 | Alan | İçerik |
 |---|---|
 | `view` | `architecture`, `files` veya `cross-project` |
-| `nodes[]` | `id` (görünüm içinde sabittir, örneğin `m:shop/backend`; `expand` içinde gönderin), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (türe göre üyeler), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `nodes[]` | `id` (görünüm içinde sabittir, örneğin `m:shop/backend`; `expand` içinde gönder), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (türe göre üyeler), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
 | `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (kenarda birleştirilen ilişkiler), `aggregated`, `crossProject`, `crossBoundary` (modüller veya projeler arasında), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
 | `focusId` | Odaklanılan dosyanın veya projenin düğümü |
 | `cycles` | Bir döngü oluşturan düğüm kimliklerinin listeleri |
@@ -218,10 +218,10 @@ yöneticilerin sistem ayarlarıdır (bkz. [Ayarlar](../administration/settings.m
 | `documentKinds` | string[] | – | `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml` gibi belge türleri veya bir grup: `documentation` (ayrıca `docs`: Markdown, metin, HTML, SVG, Mermaid), `code` (SQL dışındaki tüm programlama dilleri), `schema` (`sql`), `configuration` (ayrıca `config`). Büyük/küçük harfe duyarsız. Tür klasörden değil dosyadan gelir: kod olarak dizinlenen bir klasördeki Markdown dosyası `markdown` türündedir ve `documentation` grubuna aittir. |
 | `branch` | string | – | Yalnızca bu Git dalından dizinlenen belgeler. |
 | `pathPrefix` | string | – | Yalnızca bu önekle başlayan yollar (`docs/` veya `source/docs/`; ters eğik çizgiler kabul edilir). |
-| `includeLinkedProjects` | boolean | `false` | Seçili projelerden bağlantı verilen projelerde de arama yapın. |
+| `includeLinkedProjects` | boolean | `false` | Seçili projelerden bağlantı verilen projelerde de arama yap. |
 | `approvedOnly` | boolean | `false` | Yalnızca onaylı (merkezi) kaynaklar. |
-| `committedOnly` | boolean | `false` | Commit edilmemiş yerel değişiklikler içeren belgeleri hariç tutun. |
-| `collapseDuplicates` | boolean | `false` | Birden fazla projede bulunan aynı bölümleri tek bir sonuçta birleştirin; diğer konumlar `alsoFoundIn` içinde listelenir. |
+| `committedOnly` | boolean | `false` | Commit edilmemiş yerel değişiklikler içeren belgeleri hariç tut. |
+| `collapseDuplicates` | boolean | `false` | Birden fazla projede bulunan aynı bölümleri tek bir sonuçta birleştir; diğer konumlar `alsoFoundIn` içinde listelenir. |
 
 **Sonuç.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` veya `failed`, `error`),
@@ -272,7 +272,7 @@ the request.</span> uyarısını içerir.
 | `startLine` | integer | `1` | İlk satır (1 tabanlı). |
 | `endLine` | integer | – | Son satır. |
 | `maxLines` | integer | `400` | 1–2000 aralığıyla sınırlandırılır. |
-| `includeOutline` | boolean | `false` | Başlık ana hatlarını ekleyin. |
+| `includeOutline` | boolean | `false` | Başlık ana hatlarını ekle. |
 
 **Sonuç.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
@@ -284,7 +284,7 @@ alınır (`attachment.download-link-issued`). Arama sonuçları (`search_knowled
 HTML pasajının gösterdiği ya da bağlantı verdiği görseller ve dosyalar için `attachments[]` taşır.
 
 Hatalar: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişimin yok.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -308,7 +308,7 @@ Hatalar: <span class="ci-msg">Specify a documentId, or a projectId together with
 geçersiz). Değer dizinden akış olarak okunur: 45 MB'lık bir JSON dosyası asla tek seferde yüklenmez. Salt okunur.
 
 Hatalar: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişimin yok.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -320,7 +320,7 @@ Hatalar: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /
 | `projectId` | string | **zorunlu** | |
 | `documentId` | integer | – | Yalnızca tek bir belge (bu durumda numaralandırılmamış başlıklar da dahil edilir). |
 | `numberingPrefix` | string | – | Yalnızca bu numaralandırmanın alt ağacı, örneğin `1.2`. |
-| `includeUnnumbered` | boolean | `false` | Numaralandırılmamış başlıkları dahil edin. |
+| `includeUnnumbered` | boolean | `false` | Numaralandırılmamış başlıkları dahil et. |
 | `maxDepth` | integer | `6` | 1–20 aralığıyla sınırlandırılır. |
 | `maxNodes` | integer | `300` | 1–5000 aralığıyla sınırlandırılır. |
 
@@ -340,7 +340,7 @@ hierarchy derived from heading numbering and document structure. It is not a cod
 |---|---|---|---|
 | `table` | string | **zorunlu** | Ad veya anahtar: `Orders`, `dbo.Orders`, `table:dbo.orders`. |
 | `projectIds` | string[] | okunabilen tüm projeler | |
-| `includeInferred` | boolean | `false` | Metinde anılma gibi olası kullanımları dahil edin. |
+| `includeInferred` | boolean | `false` | Metinde anılma gibi olası kullanımları dahil et. |
 | `minimumCertainty` | string | – | Bkz. [Kesinlik](#certainty). |
 | `branch`, `approvedOnly`, `committedOnly` | | | Bkz. [Kanıt filtreleri](#common-filters). |
 
@@ -391,7 +391,7 @@ sınıf) tek bir giriştir; `primaryLocation` değeri en güçlü tanımdır ve 
 | `projectIds` | string[] | okunabilen tüm projeler | |
 | `includeInferred` | boolean | `false` | Etkinleştirildiğinde çözümlenmemiş başvurular da listelenir. |
 | `limit` | integer | `50` | Her yön için ilişki sayısı; 1–500 aralığıyla sınırlandırılır. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bak. |
 
 **Sonuç.** `entity` (özet), `definitions[]`, `outgoing[]`, `incoming[]` (ilişkiler), `children[]` (bir tablonun
 sütunları gibi içerilen varlıklar), `truncated` (ilişki sayısı `limit` değerinden fazla) ve `notes[]`.
@@ -409,9 +409,9 @@ sütunları gibi içerilen varlıklar), `truncated` (ilişki sayısı `limit` de
 | `depth` | integer | `3` | 1–8 aralığıyla sınırlandırılır. |
 | `relationKinds` | string[] | tümü | Örneğin `calls`, `reads`, `writes`, `foreign_key`, `references`, `depends_on`. |
 | `includeInferred` | boolean | `false` | |
-| `includeUnresolved` | boolean | `false` | Çözümlenmemiş başvuruları düğüm olarak ekleyin. |
+| `includeUnresolved` | boolean | `false` | Çözümlenmemiş başvuruları düğüm olarak ekle. |
 | `maxNodes` | integer | `100` | 1–1000 aralığıyla sınırlandırılır. |
-| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bak. |
 
 **Sonuç.** `root` (düğüm), `direction`, `depth` (uygulanan değer), `nodes[]`, `edges[]`, `cycles[]` (anahtar listeleri), `unresolvedEdges[]`
 (en fazla 100), `completeness` ve `includedCertainty`. `module:<name>` üzerinde `trace_dependencies` çağrısı, alt projeler arasındaki `depends_on` ilişkilerini izler.
@@ -429,8 +429,8 @@ sütunları gibi içerilen varlıklar), `truncated` (ilişki sayısı `limit` de
 | `depth` | integer | `3` | 1–8 aralığıyla sınırlandırılır. |
 | `includeInferred` | boolean | `false` | |
 | `maxNodes` | integer | `100` | Etkilenen varlıklar; 1–1000 aralığıyla sınırlandırılır. |
-| `includeDiagram` | boolean | `false` | `mermaid` alanında ayrıca bir Mermaid diyagramı döndürün. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
+| `includeDiagram` | boolean | `false` | `mermaid` alanında ayrıca bir Mermaid diyagramı döndür. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bak. |
 
 Bir varlıkta yapılan değişiklik onun parçalarını da değiştirir: analiz, varlıktan **ve** `includedParts` alanında listelenen
 içerdiği parçalardan (bir tablonun sütunları, bir sınıfın üyeleri) başlar.
@@ -448,10 +448,10 @@ source-backed evidence only. Absence of a result does not prove absence of a dep
 | Bağımsız değişken | Tür | Varsayılan | Kurallar |
 |---|---|---|---|
 | `entity` | string | **zorunlu** | Anahtar veya ad. |
-| `direction` | string | `upstream` | `upstream`, `downstream` veya `both` (varsayılan değerin farklı olduğuna dikkat edin). |
+| `direction` | string | `upstream` | `upstream`, `downstream` veya `both` (varsayılan değerin farklı olduğuna dikkat et). |
 | `depth` | integer | `3` | 1–8 aralığıyla sınırlandırılır. |
 | `includeInferred` | boolean | `false` | |
-| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bak. |
 
 **Sonuç.** Mermaid kaynak metni (JSON değil); örneğin:
 
@@ -479,7 +479,7 @@ flowchart LR
 |---|---|---|---|
 | `projectId` | string | okunabilir her proje (en fazla 10) | Kimlik veya ad. |
 | `depth` | integer | `2` | Klasör ağacının derinliği, 0–4; `0` değeri ağacı hariç tutar. |
-| `includePackages` | boolean | `false` | Her alt projenin harici paketlerini sürümleriyle birlikte listeleyin (aksi hâlde yalnızca sayılar döndürülür). |
+| `includePackages` | boolean | `false` | Her alt projenin harici paketlerini sürümleriyle birlikte listele (aksi hâlde yalnızca sayılar döndürülür). |
 | `maxNodes` | integer | `200` | Proje başına alt proje ve klasör düğümü sayısı, 1–1000. |
 
 **Sonuç.** `projects[]` ve `notes[]` (örneğin <span class="ci-msg">Only the first 10 of 12 readable projects are described; pass
@@ -556,7 +556,7 @@ vektörü var), `progress` (süren çalışma: `phase`, `overallPercent`, `etaSe
 | `projectIds` | string[] | okunabilen tüm projeler | |
 | `expand` | string[] | – | Önceki bir sonuçtan, açılacak modüllerin veya grupların düğüm kimlikleri (örneğin `m:shop/backend`). |
 | `maxNodes` | integer | `150` | 1–1000 aralığıyla sınırlandırılır. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bak. |
 
 **Sonuç.** `view: "architecture"` içeren bir [gezgin grafı](#shared-objects). Modül düğümleri `role`, `roleCertainty`
 (`verified`, `documented` veya `inferred`) ve `properties.boundary` (üst düzey klasörler için `folder`) alanlarını taşır.
@@ -573,7 +573,7 @@ vektörü var), `progress` (süren çalışma: `phase`, `overallPercent`, `etaSe
 | `path` | string | **zorunlu** | `source/path`, bir yol veya bir belge anahtarı. |
 | `direction` | string | `both` | `both`, `outgoing` (ayrıca `downstream`) veya `incoming` (ayrıca `upstream`). Aksi hâlde: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction değeri both, outgoing veya incoming olmalıdır.</span> |
 | `maxNodes` | integer | `150` | 1–1000 aralığıyla sınırlandırılır. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bak. |
 
 **Sonuç.** `view: "files"` ve `focusId` (dosyanın düğümü; örneğin
 `f:shop/backend/Orders.cs`) içeren bir [gezgin grafı](#shared-objects). Kaynak klasörler grup düğümleri olarak görünür.
@@ -588,8 +588,8 @@ vektörü var), `progress` (süren çalışma: `phase`, `overallPercent`, `etaSe
 | Bağımsız değişken | Tür | Varsayılan | Kurallar |
 |---|---|---|---|
 | `projectIds` | string[] | okunabilen tüm projeler | |
-| `focusProjectId` | string | – | Bu projenin projeler arası ilişkilerini varlık bazında listeleyin. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bakın. |
+| `focusProjectId` | string | – | Bu projenin projeler arası ilişkilerini varlık bazında listele. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Yukarıya bak. |
 
 **Sonuç.** `view: "cross-project"` içeren bir [gezgin grafı](#shared-objects); proje düğümleri `storage`, `status` ve `counts`
 (`documents`, `entities`, `relations`) alanlarını taşır. Yalnızca bir okunabilir proje olduğunda şu not gösterilir: <span class="ci-msg">Only one project is readable
@@ -612,7 +612,7 @@ or selected: there are no cross-project relations to show.</span>
 `durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
 `totals`), `estimationMethod` ve `estimationVersion`; yöneticiler için ayrıca `overhead` (toplamanın ölçülen maliyeti).
 `returnedTokens` karakter / 4'tür (bir tahmin); yalnızca sohbet yanıtlarını sohbet modeli saymıştır. Değerlerin nasıl hesaplandığı ve
-nelerin saklandığı için [Token analizi](../user-guide/token-analytics) sayfasına bakın. Bu aracın çağrıları kendileri kaydedilmez.
+nelerin saklandığı için [Token analizi](../user-guide/token-analytics) sayfasına bak. Bu aracın çağrıları kendileri kaydedilmez.
 
 ## get_build_state {#get_build_state}
 
@@ -696,7 +696,7 @@ Geçersiz bağımsız değişkenler ve eksik bilgiler, protokol hataları olarak
 | <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction değeri both, outgoing veya incoming olmalıdır.</span> | Geçersiz `direction` değeri (`get_file_dependencies`). |
 | <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">minimumCertainty değeri verified, documented veya inferred olmalıdır.</span> | Geçersiz `minimumCertainty` değeri. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | Belge belirtilmeden yapılan `get_document` çağrısı. |
-| <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span> | Bilinmeyen veya okunamayan belge. |
+| <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişimin yok.</span> | Bilinmeyen veya okunamayan belge. |
 | <span class="ci-msg">Authentication is required.</span> | Kimlik bilgisi hâlâ kabul edilirken çağrıyı yapan kullanıcının hesabı kullanılamaz duruma geldi (örneğin kilitlendi). |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Beklenmeyen bir sunucu hatası; ayrıntılar yalnızca sunucu günlüğündedir. |
 
@@ -718,10 +718,10 @@ Prototipin elle yazılmış stdio sunucusu (sürüm 1 öncesi) için yazılmış
 |---|---|
 | `trace_relations` (`entityId`; doğrudan, belgelenmiş aday ilişkiler) | `get_entity_relationships` (kesinlik düzeyi ve kanıt içeren doğrudan ilişkiler) veya `trace_dependencies` (çok düzeyli) |
 | `get_index_statistics` | `get_project_information` (istatistikler) ve `get_indexing_status` (çalışmalar, bekleyen embedding'ler, sorunlar) |
-| `search_knowledge` üzerinde `allProjects=true` | `projectIds` bağımsız değişkenini kullanmayın: okunabilir her projede arama yapılır |
+| `search_knowledge` üzerinde `allProjects=true` | `projectIds` bağımsız değişkenini kullanma: okunabilir her projede arama yapılır |
 | `search_knowledge` / `find_entities` üzerinde `projectId`; ilişkili projeler otomatik olarak eklenir | `projectIds` (dizi); bağlantılı projeler yalnızca `includeLinkedProjects=true` ile dahil edilir |
 | `analyze_impact` / `get_impact_diagram` üzerinde `includeCandidates` | `includeInferred` |
-| `entityId` (`<project>:table:<name>`) | `entity`: bir anahtar (`table:sales.orders`) veya ad; projeleri `projectIds` ile sınırlandırın |
+| `entityId` (`<project>:table:<name>`) | `entity`: bir anahtar (`table:sales.orders`) veya ad; projeleri `projectIds` ile sınırlandır |
 | `limit` | `pageSize` + `page` (arama, `find_entities`), `maxNodes` (graf araçları), `limit` (`get_entity_relationships`) |
 | `id` / `full` ile `get_document` | `startLine` / `endLine` / `maxLines` ile birlikte `documentId` veya `projectId` + `path` |
 | `isError: false` ile `{ "error": … }` biçiminde hatalar | `isError: true` içeren araç sonuçları olarak hatalar |

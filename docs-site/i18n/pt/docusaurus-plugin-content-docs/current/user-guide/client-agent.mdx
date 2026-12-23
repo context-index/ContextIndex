@@ -1,6 +1,6 @@
 ---
 title: "Agente cliente"
-description: "Ligue o seu computador com o agente cliente: transfira-o, crie um código de registo de utilização única, veja e revogue os seus dispositivos e acompanhe a sincronização das suas pastas com os seus projetos pessoais."
+description: "Liga o teu computador com o agente cliente: transfere-o, cria um código de registo de utilização única, vê e revoga os teus dispositivos e acompanha a sincronização das tuas pastas com os teus projetos pessoais."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,13 +9,13 @@ description: "Ligue o seu computador com o agente cliente: transfira-o, crie um 
 
 import Screenshot from '@site/src/components/Screenshot';
 
-O **agente cliente** é um pequeno programa para o seu computador. Carrega as pastas que escolher para **projetos pessoais** no
-servidor ContextIndex, para que as possa pesquisar e utilizar no chat e com clientes MCP. Os seus projetos pessoais só podem ser vistos
-e pesquisados por si; os administradores veem contagens e armazenamento, nunca nomes, caminhos ou conteúdo.
+O **agente cliente** é um pequeno programa para o teu computador. Carrega as pastas que escolheres para **projetos pessoais** no
+servidor ContextIndex, para que as possas pesquisar e utilizar no chat e com clientes MCP. Os teus projetos pessoais só podem ser vistos
+e pesquisados por ti; os administradores veem contagens e armazenamento, nunca nomes, caminhos ou conteúdo.
 
 O agente cliente só está disponível num servidor de equipa (modo Central) e apenas depois de um administrador o ter ligado
-([Agentes cliente](../administration/client-agents)). Abra-o na barra lateral com <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> (endereço `/account/agent`); a
-entrada só é apresentada enquanto o puder utilizar.
+([Agentes cliente](../administration/client-agents)). Abre-o na barra lateral com <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> (endereço `/account/agent`); a
+entrada só é apresentada enquanto o puderes utilizar.
 
 ## A página {#the-page}
 
@@ -30,31 +30,31 @@ entrada só é apresentada enquanto o puder utilizar.
   ]}
 />
 
-1. [Transferência](#download): o agente cliente para o seu sistema operativo.
+1. [Transferência](#download): o agente cliente para o teu sistema operativo.
 2. [Ligar um computador](#connect-a-computer): um código de registo de utilização única.
-3. [Os meus dispositivos](#my-devices): os computadores ligados à sua conta.
-4. [Pastas sincronizadas](#synced-folders), os seus projetos pessoais e o armazenamento que utiliza.
+3. [Os meus dispositivos](#my-devices): os computadores ligados à tua conta.
+4. [Pastas sincronizadas](#synced-folders), os teus projetos pessoais e o armazenamento que utilizas.
 
-Quando o agente cliente está desligado ou a sua conta não tem autorização, a página indica-o no topo; os seus dispositivos e pastas
+Quando o agente cliente está desligado ou a tua conta não tem autorização, a página indica-o no topo; os teus dispositivos e pastas
 continuam listados, pelo que continua a poder revogar um dispositivo.
 
 ## Transferência {#download}
 
-A página oferece primeiro o arquivo para o sistema operativo do seu navegador; as outras plataformas (Windows x64, macOS em Apple Silicon,
+A página oferece primeiro o arquivo para o sistema operativo do teu navegador; as outras plataformas (Windows x64, macOS em Apple Silicon,
 Linux x64 e ARM64) encontram-se em **Outras plataformas**. Os arquivos são os ficheiros anexados à versão do ContextIndex no GitHub,
-acompanhados de um ficheiro de somas de verificação (`SHA256SUMS.txt`). Descompacte o arquivo e execute `contextindex-agent` num terminal;
+acompanhados de um ficheiro de somas de verificação (`SHA256SUMS.txt`). Descompacta o arquivo e executa `contextindex-agent` num terminal;
 o passo a passo encontra-se em [Instalar o agente cliente](../installation/client-agent).
 
 ### Deste servidor {#download-from-server}
 
-Quando o seu administrador guardou os pacotes do agente no servidor, a página oferece-os **a partir do servidor** em vez do GitHub: o
-instalador para o seu sistema (`.msi` no Windows, `.pkg` no macOS) ou o arquivo, com o respetivo SHA-256 e um botão de cópia, as outras
+Quando o teu administrador guardou os pacotes do agente no servidor, a página oferece-os **a partir do servidor** em vez do GitHub: o
+instalador para o teu sistema (`.msi` no Windows, `.pkg` no macOS) ou o arquivo, com o respetivo SHA-256 e um botão de cópia, as outras
 plataformas (incluindo `.deb` e `.rpm` para Linux) e o `SHA256SUMS.txt` do servidor. Um distintivo indica se o servidor verificou a
 assinatura do proprietário no ficheiro de somas de verificação. As transferências a partir do servidor são auditadas (`agent.package-downloaded`).
 
 **Ficheiro de definições para o instalador.** <span class="ci-ui" data-key="AgentSettingsFileDownload">Transferir contextindex-agent.json</span> guarda um pequeno
-ficheiro com o endereço do servidor. Coloque-o junto ao instalador: o instalador lê-o, pelo que o agente fica pré-configurado. Assinale a
-opção de incluir um código de registo de utilização única apenas se o computador se dever ligar sem si (o código é válido durante alguns
+ficheiro com o endereço do servidor. Coloca-o junto ao instalador: o instalador lê-o, pelo que o agente fica pré-configurado. Assinala a
+opção de incluir um código de registo de utilização única apenas se o computador se dever ligar sem ti (o código é válido durante alguns
 dias e funciona uma única vez).
 
 ## Ligar um computador {#connect-a-computer}
@@ -69,21 +69,21 @@ dias e funciona uma única vez).
   ]}
 />
 
-1. Selecione <span class="ci-ui" data-key="AgentCreateCode">Criar c&#243;digo de registo</span>. O código é apresentado **apenas agora**; copie-o com o botão de cópia.
-2. Execute no seu computador o comando apresentado, por exemplo
+1. Seleciona <span class="ci-ui" data-key="AgentCreateCode">Criar c&#243;digo de registo</span>. O código é apresentado **apenas agora**; copia-o com o botão de cópia.
+2. Executa no teu computador o comando apresentado, por exemplo
    `contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX`.
-3. O código é válido durante os minutos indicados na página (15 por predefinição; a hora é apresentada no seu fuso horário) e funciona
+3. O código é válido durante os minutos indicados na página (15 por predefinição; a hora é apresentada no teu fuso horário) e funciona
    **uma única vez**.
 
-Selecione <span class="ci-ui" data-key="AgentCodeDone">Conclu&#237;do</span> quando o computador estiver ligado, ou <span class="ci-ui" data-key="AgentWithdrawCode">Retirar c&#243;digo</span> se já não precisar do código. O servidor
-guarda apenas um hash do código, pelo que não o pode voltar a apresentar. Pode ligar até ao número de dispositivos que a política
+Seleciona <span class="ci-ui" data-key="AgentCodeDone">Conclu&#237;do</span> quando o computador estiver ligado, ou <span class="ci-ui" data-key="AgentWithdrawCode">Retirar c&#243;digo</span> se já não precisares do código. O servidor
+guarda apenas um hash do código, pelo que não o pode voltar a apresentar. Podes ligar até ao número de dispositivos que a política
 permite (5 por predefinição); a página indica quando atingiu esse limite.
 
 ## Ligar no navegador {#connect-in-the-browser}
 
-Não precisa de um código: execute `contextindex-agent enroll https://contextindex.example.org` no computador. O agente apresenta um código
-curto (`XXXX-XXXX`) e abre a página **Aprovar um computador** (`/account/agent/connect`) no seu navegador; se não o conseguir fazer, abra o
-endereço que apresenta, ou selecione <span class="ci-ui" data-key="AgentConnectEnterCode">Introduzir um código do agente cliente</span> na página do agente cliente.
+Não precisas de um código: executa `contextindex-agent enroll https://contextindex.example.org` no computador. O agente apresenta um código
+curto (`XXXX-XXXX`) e abre a página **Aprovar um computador** (`/account/agent/connect`) no teu navegador; se não o conseguir fazer, abre o
+endereço que apresenta, ou seleciona <span class="ci-ui" data-key="AgentConnectEnterCode">Introduzir um código do agente cliente</span> na página do agente cliente.
 
 <Screenshot
   name="client-agents/account-approve"
@@ -95,32 +95,32 @@ endereço que apresenta, ou selecione <span class="ci-ui" data-key="AgentConnect
   ]}
 />
 
-1. Inicie sessão como habitualmente (início de sessão único, chave de acesso ou verificação em dois passos) e verifique se o código
-   corresponde ao apresentado no seu computador.
+1. Inicia sessão como habitualmente (início de sessão único, chave de acesso ou verificação em dois passos) e verifica se o código
+   corresponde ao apresentado no teu computador.
 2. A página mostra o que o computador comunicou: o nome, a plataforma, a versão do agente e o endereço.
-3. <span class="ci-ui" data-key="AgentApproveApprove">Aprovar</span> liga-o à sua conta após uma confirmação; o agente
+3. <span class="ci-ui" data-key="AgentApproveApprove">Aprovar</span> liga-o à tua conta após uma confirmação; o agente
    recebe o seu token de dispositivo em poucos segundos. <span class="ci-ui" data-key="AgentApproveDeny">Recusar</span> interrompe-o sem token.
 
-Aprove apenas um código que o seu próprio computador apresente. Um pedido expira após os minutos de um código de registo (15 por
+Aprova apenas um código que o teu próprio computador apresente. Um pedido expira após os minutos de um código de registo (15 por
 predefinição) e só pode ser decidido uma vez; a decisão é auditada (`agent.connect-approved`, `agent.connect-denied`).
 
 ## Os meus dispositivos {#my-devices}
 
 Cada computador ligado é listado com o seu nome, a plataforma, a versão do agente e a última atividade. **Mudar o nome** atribui-lhe um
 nome mais claro; **Revogar** desliga-o de imediato: o respetivo agente cliente deixa de sincronizar no pedido seguinte e voltar a
-ligá-lo requer um novo código de registo. <span class="ci-ui" data-key="AgentShowRevoked">Mostrar revogados</span> lista também os dispositivos revogados. Recebe uma notificação sempre
-que um novo dispositivo é ligado à sua conta ([As minhas notificações](./my-notifications)).
+ligá-lo requer um novo código de registo. <span class="ci-ui" data-key="AgentShowRevoked">Mostrar revogados</span> lista também os dispositivos revogados. Recebes uma notificação sempre
+que um novo dispositivo é ligado à tua conta ([As minhas notificações](./my-notifications)).
 
-Quando um administrador suspende a sua área pessoal, ou enquanto a sua conta está desativada, a página indica
-<span class="ci-ui" data-key="AgentAreaSuspendedTitle">A sincronização está suspensa</span>: os seus dispositivos não carregam alterações
-até ser retomada, e os seus projetos pessoais continuam pesquisáveis.
+Quando um administrador suspende a tua área pessoal, ou enquanto a tua conta está desativada, a página indica
+<span class="ci-ui" data-key="AgentAreaSuspendedTitle">A sincronização está suspensa</span>: os teus dispositivos não carregam alterações
+até ser retomada, e os teus projetos pessoais continuam pesquisáveis.
 
 ## Pastas sincronizadas {#synced-folders}
 
 Cada pasta que o agente cliente sincroniza é listada com o seu projeto pessoal, o dispositivo de onde provém, o estado da sincronização
 (ativa, em pausa, quota excedida, sincronização completa necessária ou suspensa), o número de ficheiros, a última sincronização e o
-estado da última execução de indexação. Adicione pastas no seu computador com `contextindex-agent add <folder>`. Os projetos pessoais sem
-pasta sincronizada são listados abaixo da tabela; a barra de armazenamento mostra quanto da sua quota está a utilizar.
+estado da última execução de indexação. Adiciona pastas no teu computador com `contextindex-agent add <folder>`. Os projetos pessoais sem
+pasta sincronizada são listados abaixo da tabela; a barra de armazenamento mostra quanto da tua quota estás a utilizar.
 
 Na linha de comandos: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` e
 `contextindex agents devices revoke <id>` ([Referência da CLI](../cli/reference)).
@@ -136,6 +136,6 @@ Na linha de comandos: `contextindex agents devices list`, `contextindex agents d
   ]}
 />
 
-<span class="ci-ui" data-key="AgentUsageTitle">A sua utilização</span> mostra o que os seus computadores fizeram nos últimos 7, 30 ou 90 dias: sincronizações e
-sincronizações falhadas, ficheiros sincronizados, bytes enviados, execuções de indexação dos seus projetos pessoais e a sua duração.
+<span class="ci-ui" data-key="AgentUsageTitle">A tua utilização</span> mostra o que os teus computadores fizeram nos últimos 7, 30 ou 90 dias: sincronizações e
+sincronizações falhadas, ficheiros sincronizados, bytes enviados, execuções de indexação dos teus projetos pessoais e a sua duração.
 Apenas números. Na linha de comandos: `contextindex agents usage show --days 90`.

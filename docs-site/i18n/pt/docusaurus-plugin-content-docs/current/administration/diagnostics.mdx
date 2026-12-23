@@ -10,7 +10,7 @@ description: "Versão, ambiente, caminhos de armazenamento, estado da base de da
 import Screenshot from '@site/src/components/Screenshot';
 
 **Diagnóstico** responde à pergunta «o que é esta instalação e está em bom estado?» numa só página: versão e ambiente de execução, modo e
-início de sessão configurados, pastas e base de dados, política de pastas de origem e erros de indexação mais recentes. Abra a página na barra lateral em
+início de sessão configurados, pastas e base de dados, política de pastas de origem e erros de indexação mais recentes. Abre a página na barra lateral em
 **Administração → Diagnóstico** (endereço `/admin/diagnostics`). Apenas os administradores a veem. Subtítulo: <span class="ci-ui" data-key="DiagnosticsSubtitle">Versão,
 ambiente, armazenamento e erros recentes.</span>
 
@@ -51,21 +51,21 @@ que abre `/health` num novo separador.
 | <span class="ci-ui" data-key="PublicBaseUrl">URL base público</span> | `ContextIndex:PublicBaseUrl` ou `–`. |
 | <span class="ci-ui" data-key="RemoteMcpTitle">MCP remoto (Streamable HTTP)</span> | Ativado ou Desativado, com <span class="ci-ui">… pedidos/minuto</span>. |
 | <span class="ci-ui" data-key="ExternalSignIn">Início de sessão externo (OIDC)</span> | Desativado, ou Ativado com o texto do botão e a autoridade ([Início de sessão único](./single-sign-on)). |
-| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Se o carregamento de plugins está ativado (`ContextIndex:Plugins:Enabled`; consulte [Plugins](./plugins)). |
+| <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Se o carregamento de plugins está ativado (`ContextIndex:Plugins:Enabled`; consulta [Plugins](./plugins)). |
 
 ## Armazenamento e ferramentas {#storage-and-tools}
 
 | Informação | Apresenta | Quando está incorreto |
 |---|---|---|
-| <span class="ci-ui" data-key="DataDirectory">Diretório de dados</span> | A pasta com a base de dados, as chaves e os modelos ([O diretório de dados](./data-directory)). | Defina `ContextIndex:DataDirectory` ou `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui" data-key="DataDirectory">Diretório de dados</span> | A pasta com a base de dados, as chaves e os modelos ([O diretório de dados](./data-directory)). | Define `ContextIndex:DataDirectory` ou `CONTEXTINDEX_DATA`. |
 | <span class="ci-ui" data-key="AiEndpointModels">Modelos</span> | Os modelos de embedding (`<data>/models`). | |
 | <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | A pasta de plugins (`<data>/plugins`, salvo se estiver configurada outra). | |
 | <span class="ci-ui" data-key="GitMirrorsDirectory">Espelhos Git</span> | Clones de repositórios remotos (`<data>/git-mirrors`). | |
 | <span class="ci-ui" data-key="DatabaseProvider">Fornecedor de base de dados</span> | `Sqlite` ou `PostgreSql` e onde está configurado: `configuration`, `database.json` (escolhido em [Base de dados](./database)) ou `default`. | |
 | <span class="ci-ui" data-key="ConnectionString">Cadeia de ligação</span> | A cadeia de ligação da base de dados de gestão com a palavra-passe substituída. | |
-| <span class="ci-ui" data-key="DatabaseHealth">Estado da base de dados</span> | <span class="ci-ui" data-key="DatabaseHealthy">Em bom estado</span> com o tempo de uma consulta de teste, ou <span class="ci-ui" data-key="Unhealthy">Em mau estado</span> com o erro. | Consulte [Ligação ao PostgreSQL](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui" data-key="Available">Disponível</span> ou <span class="ci-ui" data-key="AccelerationState_unavailable">Não disponível</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Instale o Git e torne-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span> | Instale o Git; reinicie o ContextIndex. |
-| <span class="ci-ui" data-key="RunningIndexRuns">Execuções de indexação em curso</span> | Execuções em curso neste momento. | Consulte [Tarefas de indexação](../user-guide/indexing-jobs). |
+| <span class="ci-ui" data-key="DatabaseHealth">Estado da base de dados</span> | <span class="ci-ui" data-key="DatabaseHealthy">Em bom estado</span> com o tempo de uma consulta de teste, ou <span class="ci-ui" data-key="Unhealthy">Em mau estado</span> com o erro. | Consulta [Ligação ao PostgreSQL](../troubleshooting/postgresql-connection). |
+| Git | <span class="ci-ui" data-key="Available">Disponível</span> ou <span class="ci-ui" data-key="AccelerationState_unavailable">Não disponível</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Instala o Git e torna-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span> | Instala o Git; reinicia o ContextIndex. |
+| <span class="ci-ui" data-key="RunningIndexRuns">Execuções de indexação em curso</span> | Execuções em curso neste momento. | Consulta [Tarefas de indexação](../user-guide/indexing-jobs). |
 
 ## Política de pastas de origem {#source-folder-policy}
 
@@ -77,26 +77,26 @@ Quando todas as pastas registadas cumprem a política: <span class="ci-ui" data-
 
 Caso contrário, um aviso apresenta a lista: <span class="ci-ui">… pastas registadas violam a política de origens e não são indexadas</span> —
 <span class="ci-ui" data-key="SourcePolicyViolationsHint">Estas pastas foram registadas antes de a política atual se aplicar (por exemplo, antes da atualização para a versão 1.0) ou a
-configuração foi alterada. Todas as execuções de indexação as ignoram e indicam um erro. Adicione as raízes abaixo à configuração e reinicie o
-servidor, ou mova ou remova as pastas.</span> A tabela apresenta <span class="ci-ui" data-key="GroupBy_project">Projeto</span>, <span class="ci-ui" data-key="FolderName">Nome da
+configuração foi alterada. Todas as execuções de indexação as ignoram e indicam um erro. Adiciona as raízes abaixo à configuração e reinicia o
+servidor, ou move ou remove as pastas.</span> A tabela apresenta <span class="ci-ui" data-key="GroupBy_project">Projeto</span>, <span class="ci-ui" data-key="FolderName">Nome da
 pasta</span>, <span class="ci-ui" data-key="GxFact_path">Caminho</span>, <span class="ci-ui" data-key="SourcePolicyReason">Motivo e correção</span> e <span class="ci-ui" data-key="SourcePolicyLastReported">Última indicação pela
 indexação</span> (<span class="ci-ui" data-key="SourcePolicyNotReported">ainda sem execução</span> antes da próxima execução).
 
 Abaixo da tabela, <span class="ci-ui" data-key="SourcePolicyFixTitle">Configuração que permite as pastas</span> fornece as listas completas em formato `appsettings.json` e como
 <span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Variáveis de ambiente</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">Listas completas, incluindo as raízes já configuradas
-(as matrizes de configuração são combinadas por índice). Utilize uma das formas e, em seguida, reinicie o servidor.</span>). Uma localização que a configuração não pode
-permitir apresenta <span class="ci-ui" data-key="SourcePolicyNotFixable">A configuração não pode permitir esta localização: altere o caminho da
-pasta ou remova a pasta.</span>
+(as matrizes de configuração são combinadas por índice). Utiliza uma das formas e, em seguida, reinicia o servidor.</span>). Uma localização que a configuração não pode
+permitir apresenta <span class="ci-ui" data-key="SourcePolicyNotFixable">A configuração não pode permitir esta localização: altera o caminho da
+pasta ou remove a pasta.</span>
 
 | Motivo (excerto) | Correção |
 |---|---|
-| <span class="ci-msg">A pasta não está dentro de uma raiz de origem permitida deste servidor. …</span> | Adicione uma raiz a `ContextIndex:AllowedSourceRoots` ou mova a pasta. |
-| <span class="ci-msg">As implementações centrais só indexam pastas sob ContextIndex:AllowedSourceRoots e não há raízes configuradas. …</span> | Configure pelo menos uma raiz. |
-| <span class="ci-msg">Sem raízes de origem configuradas, só são aceites pastas em unidades fixas locais; esta pasta está numa unidade de rede, ótica ou desconhecida. …</span> | Adicione a pasta (ou a respetiva partilha) como raiz. |
-| <span class="ci-msg">Os caminhos de rede (UNC) só são aceites sob uma raiz UNC explicitamente permitida. …</span> | Adicione a partilha como raiz UNC. |
-| <span class="ci-msg">A pasta é uma ligação simbólica ou junção que aponta para …, que está fora das raízes de origem permitidas (…). …</span> | Registe uma pasta dentro de uma raiz ou permita o destino da ligação. |
-| <span class="ci-msg">A pasta sobrepõe-se ao diretório de dados do ContextIndex (…), que contém as chaves, a base de dados e os espelhos Git. …</span> | Escolha uma pasta fora do diretório de dados. |
-| <span class="ci-msg">O anfitrião remoto … não está na lista de anfitriões remotos permitidos deste servidor (…). …</span> | Adicione o anfitrião a `ContextIndex:Git:AllowedRemoteHosts`. |
+| <span class="ci-msg">A pasta não está dentro de uma raiz de origem permitida deste servidor. …</span> | Adiciona uma raiz a `ContextIndex:AllowedSourceRoots` ou move a pasta. |
+| <span class="ci-msg">As implementações centrais só indexam pastas sob ContextIndex:AllowedSourceRoots e não há raízes configuradas. …</span> | Configura pelo menos uma raiz. |
+| <span class="ci-msg">Sem raízes de origem configuradas, só são aceites pastas em unidades fixas locais; esta pasta está numa unidade de rede, ótica ou desconhecida. …</span> | Adiciona a pasta (ou a respetiva partilha) como raiz. |
+| <span class="ci-msg">Os caminhos de rede (UNC) só são aceites sob uma raiz UNC explicitamente permitida. …</span> | Adiciona a partilha como raiz UNC. |
+| <span class="ci-msg">A pasta é uma ligação simbólica ou junção que aponta para …, que está fora das raízes de origem permitidas (…). …</span> | Regista uma pasta dentro de uma raiz ou permite o destino da ligação. |
+| <span class="ci-msg">A pasta sobrepõe-se ao diretório de dados do ContextIndex (…), que contém as chaves, a base de dados e os espelhos Git. …</span> | Escolhe uma pasta fora do diretório de dados. |
+| <span class="ci-msg">O anfitrião remoto … não está na lista de anfitriões remotos permitidos deste servidor (…). …</span> | Adiciona o anfitrião a `ContextIndex:Git:AllowedRemoteHosts`. |
 
 ## Erros de indexação recentes {#recent-indexing-errors}
 
@@ -113,11 +113,11 @@ Destina-se a balanceadores de carga, verificações de estado do Docker e sistem
 
 ## Casos de utilização {#use-cases}
 
-- **Um pedido de suporte.** Anote a versão, o sistema operativo e o fornecedor de base de dados, ou transfira o
+- **Um pedido de suporte.** Anota a versão, o sistema operativo e o fornecedor de base de dados, ou transfere o
   [pacote de diagnóstico](./monitoring#the-diagnostics-package), que contém todas estas informações sem segredos.
-- **Após uma atualização.** Verifique a versão, o estado da base de dados e a política de pastas de origem: as pastas registadas antes da versão 1.0 podem
+- **Após uma atualização.** Verifica a versão, o estado da base de dados e a política de pastas de origem: as pastas registadas antes da versão 1.0 podem
   violá-la.
-- **«As refs Git não são indexadas.»** Veja a linha Git: <span class="ci-ui" data-key="AccelerationState_unavailable">Não disponível</span> significa que o Git não está no PATH do servidor.
+- **«As refs Git não são indexadas.»** Vê a linha Git: <span class="ci-ui" data-key="AccelerationState_unavailable">Não disponível</span> significa que o Git não está no PATH do servidor.
 
 ## Páginas relacionadas {#related-pages}
 

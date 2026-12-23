@@ -1,6 +1,6 @@
 ---
 title: "İstemci aracını kullanıma sunma (Windows)"
-description: "İstemci aracının Windows Installer paketini Intune veya Grup İlkesi ile dağıtın: MSI özellikleri, kullanıcı başına veya makine başına kurulum, kayıt kodları, kilitli ayarlar ve yönetim şablonu."
+description: "İstemci aracının Windows Installer paketini Intune veya Grup İlkesi ile dağıt: MSI özellikleri, kullanıcı başına veya makine başına kurulum, kayıt kodları, kilitli ayarlar ve yönetim şablonu."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -13,9 +13,9 @@ sunucu adresini ayarlar, isteğe bağlı olarak bilgisayarı kaydeder ve aracı 
 istemci aracına izin vermesi gerekir ([İstemci araçları](../administration/client-agents)); istemci aracı varsayılan olarak kapalıdır.
 
 Paket, aracın kendisi gibi **kod imzalı değildir**. Intune'a veya bir yazılım paylaşımına yüklemeden önce paketi sürümün imzalı
-`SHA256SUMS.txt` dosyasıyla kontrol edin ([İndirilen bir dosyayı doğrulama](./verify-download)). Intune veya Grup İlkesi üzerinden
-yapılan dağıtımlarda SmartScreen görünmez; AppLocker veya Windows Defender Application Control kullanıyorsanız araca yolu veya karması
-üzerinden izin verin.
+`SHA256SUMS.txt` dosyasıyla kontrol et ([İndirilen bir dosyayı doğrulama](./verify-download)). Intune veya Grup İlkesi üzerinden
+yapılan dağıtımlarda SmartScreen görünmez; AppLocker veya Windows Defender Application Control kullanıyorsan araca yolu veya karması
+üzerinden izin ver.
 
 ## Paketin yaptıkları {#what-it-does}
 
@@ -64,22 +64,22 @@ msiexec /i contextindex-agent-<version>-win-x64.msi /qn ALLUSERS=1 SERVER_URL=ht
 msiexec /x contextindex-agent-<version>-win-x64.msi /qn
 ```
 
-`0` çıkış kodu başarı, `3010` bekleyen bir yeniden başlatmayla başarı, diğer her değer hata anlamına gelir (günlüğe bakın).
+`0` çıkış kodu başarı, `3010` bekleyen bir yeniden başlatmayla başarı, diğer her değer hata anlamına gelir (günlüğe bak).
 
 ## Yükleyiciler için kayıt kodları {#codes}
 
 Bir kod her zaman **tek bir kullanıcıya** aittir ve **yalnızca bir kez** çalışır. Bir yükleyici kodu dakikalar yerine günlerce
 geçerlidir (varsayılan 7, *yükleyici kodu geçerliliği* ilkesi); böylece uygulamanın atanmasıyla kullanıcının bir sonraki oturum açışı
-arasındaki süreyi atlatır. Kodu sunucuda adı belirtilen bir kullanıcı için oluşturun:
+arasındaki süreyi atlatır. Kodu sunucuda adı belirtilen bir kullanıcı için oluştur:
 
 ```bash
 contextindex agents codes create --user jane --purpose installer
 ```
 
-Bu nedenle tek bir kod çok sayıda bilgisayarı kaydedemez. Geniş çaplı bir dağıtım için paketi yalnızca `SERVER_URL` ile dağıtın (veya
-adresi aşağıda açıklandığı gibi kilitleyin): bu durumda her kullanıcı panodan aldığı bir kodla bir kez kaydolur
+Bu nedenle tek bir kod çok sayıda bilgisayarı kaydedemez. Geniş çaplı bir dağıtım için paketi yalnızca `SERVER_URL` ile dağıt (veya
+adresi aşağıda açıklandığı gibi kilitle): bu durumda her kullanıcı panodan aldığı bir kodla bir kez kaydolur
 (<span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span>, ardından `contextindex-agent enroll --code …`) ve zaten arka
-planda çalışan araç kaydı bir dakika içinde algılar. `ENROLL_CODE` özelliğini hedefli kurulumlar için kullanın; örneğin yardım masası
+planda çalışan araç kaydı bir dakika içinde algılar. `ENROLL_CODE` özelliğini hedefli kurulumlar için kullan; örneğin yardım masası
 tek bir kullanıcının bilgisayarını hazırlarken.
 
 ## Ayarları kilitleme {#locked-settings}
@@ -91,7 +91,7 @@ Aracın ayarlarını tüm bilgisayar için, kullanıcıların değiştiremeyece�
   proxy, ek kök sertifika, ek dışlama kalıpları ve eşitleme aralıkları. Şablon, metinleri ContextIndex'in dokuz dilinde olacak şekilde
   kaynak depoda bulunur (`contrib/policies/<language>/ContextIndexAgent.adml`).
 - **Paketin yanındaki `contextindex-agent.json`** (makine başına kurulumlar): `.msi` dosyasının yanına `agent.json` ile aynı adları
-  kullanan bir ayar dosyası koyun; yükleyici bunu `%ProgramData%\ContextIndex Agent\agent.json` konumuna aktarır.
+  kullanan bir ayar dosyası koy; yükleyici bunu `%ProgramData%\ContextIndex Agent\agent.json` konumuna aktarır.
   `"locked": true` ile bu makine yapılandırması, kullanıcıların ayarladığı her şeye üstün gelir:
 
   ```json
@@ -111,7 +111,7 @@ geçerli ayarı ve kaynağını gösterir (`policy`, `option`, `environment`, `u
 
 **İş kolu uygulaması** (doğrudan yüklenen `.msi`): Intune çift amaçlı paketi tanır ve *Uygulama yükleme bağlamı* değerini sorar:
 *Cihaz* sistem bağlamında makine başına, *Kullanıcı* atanan her kullanıcı için kullanıcı başına kurar. Özellikleri *Komut satırı
-bağımsız değişkenleri* alanına girin, örneğin `SERVER_URL=https://contextindex.example.org`. `ENROLL_CODE` cihaz bağlamında etkisizdir;
+bağımsız değişkenleri* alanına gir, örneğin `SERVER_URL=https://contextindex.example.org`. `ENROLL_CODE` cihaz bağlamında etkisizdir;
 kullanıcılar kendileri kaydolur.
 
 **Win32 uygulaması** (Microsoft Win32 Content Prep Tool ile paketlenmiş `.msi`), daha fazla denetim için:
@@ -125,19 +125,19 @@ kullanıcılar kendileri kaydolur.
 | Gereksinimler | *İşletim sistemi mimarisi*: x64 uygulaması için x64, ARM64 uygulaması için ARM64 (paket başına bir Win32 uygulaması) |
 | Algılama kuralı | MSI ürün kodu veya `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` dosyası |
 
-Ayarları bu yolla kilitliyorsanız, paketlemeden önce `contextindex-agent.json` dosyasını `.msi` ile aynı klasöre koyun. Yönetim
+Ayarları bu yolla kilitliyorsan, paketlemeden önce `contextindex-agent.json` dosyasını `.msi` ile aynı klasöre koy. Yönetim
 şablonunu kullanmak için `ContextIndexAgent.admx` dosyasını `en-US` `.adml` dosyasıyla birlikte *Cihazlar → Yapılandırma → ADMX'i içeri
-aktar* altında içeri aktarın, ardından içeri aktarılan şablondan bir profil oluşturun.
+aktar* altında içeri aktar, ardından içeri aktarılan şablondan bir profil oluştur.
 
 ## Grup İlkesi {#group-policy}
 
-- **Yazılım yükleme** (Bilgisayar Yapılandırması → İlkeler → Yazılım Ayarları): paketi bilgisayarlara atayın; paket bir sonraki
+- **Yazılım yükleme** (Bilgisayar Yapılandırması → İlkeler → Yazılım Ayarları): paketi bilgisayarlara ata; paket bir sonraki
   başlatmada makine başına kurulur. Grup İlkesi komut satırında özellik geçiremez: ayarları paylaşımda paketin yanındaki bir
-  `contextindex-agent.json` dosyasına koyun veya `SERVER_URL` değerini ayarlayan bir dönüşüm (`.mst`, örneğin Orca ile) oluşturup
-  *Değişiklikler* sekmesinde ekleyin.
+  `contextindex-agent.json` dosyasına koy veya `SERVER_URL` değerini ayarlayan bir dönüşüm (`.mst`, örneğin Orca ile) oluşturup
+  *Değişiklikler* sekmesinde ekle.
 - **Yönetim şablonu**: `ContextIndexAgent.admx` dosyasını merkezi deponun `PolicyDefinitions` klasörüne (veya
   `%SystemRoot%\PolicyDefinitions` klasörüne), her dil klasörünü de `.adml` dosyasıyla birlikte `PolicyDefinitions\<language>` konumuna
-  kopyalayın. İlkeler Bilgisayar Yapılandırması → Yönetim Şablonları → ContextIndex → İstemci aracı altında görünür.
+  kopyala. İlkeler Bilgisayar Yapılandırması → Yönetim Şablonları → ContextIndex → İstemci aracı altında görünür.
 
 ## Bir bilgisayarı kontrol etme {#check}
 
@@ -155,7 +155,7 @@ bir yükleyici tarafından kaydedilenler de dahil olmak üzere tüm cihazları l
 
 - Windows'un kendisi tarafından yapılan bir kaldırma işleminin (Intune veya Grup İlkesi'nin makine başına bir kurulumu kaldırması)
   kullanıcısı yoktur: program ve arka planda başlatma herkes için kaldırılır, ancak kullanıcıların cihazlarının oturumu kapatılamaz.
-  Cihazları yönetim sayfasında iptal edin veya ilkedeki etkinsizlik süresinin (varsayılan 90 gün) onları iptal etmesini bekleyin.
+  Cihazları yönetim sayfasında iptal et veya ilkedeki etkinsizlik süresinin (varsayılan 90 gün) onları iptal etmesini bekle.
 - Makine başına bir yükseltme, kullanıcıların çalışan araçlarını durdurur; araçlar bir sonraki oturum açışta yeniden başlar (kullanıcı
   başına bir yükseltme aracı hemen yeniden başlatır).
 - x64 Windows için bir paket ve ARM üzerinde Windows için bir paket vardır (ARM64, öykünme olmadan). macOS ve Linux bilgisayarlar arşivleri ve

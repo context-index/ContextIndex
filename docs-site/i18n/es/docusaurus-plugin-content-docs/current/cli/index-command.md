@@ -38,19 +38,19 @@ Para cada proyecto:
    El estado es `Succeeded`, `CompletedWithErrors`, `Failed` o `Cancelled`; a continuación aparece el resumen de la ejecución o su error.
 
 Las ejecuciones **incrementales** (la opción predeterminada) utilizan hashes del contenido e identificadores de blobs de Git: se omiten los archivos sin cambios, se reconocen los archivos
-renombrados y eliminados, y nunca se vuelven a generar embeddings del texto que no ha cambiado. Por tanto, una segunda ejecución sin cambios solo informa de archivos `unchanged`. Utilice
-`--full` después de cambiar la configuración relacionada con los analizadores o cuando desee reconstruir un proyecto desde cero.
+renombrados y eliminados, y nunca se vuelven a generar embeddings del texto que no ha cambiado. Por tanto, una segunda ejecución sin cambios solo informa de archivos `unchanged`. Utiliza
+`--full` después de cambiar la configuración relacionada con los analizadores o cuando quieras reconstruir un proyecto desde cero.
 
 **Embeddings:** la ejecución genera embeddings de los fragmentos nuevos con el modelo de embeddings del proyecto cuando ese modelo está instalado en el directorio de datos.
-De lo contrario, los fragmentos quedan pendientes (`… chunks embedded, N pending`) y la búsqueda por palabras clave ya funciona; instale el modelo con
-[`contextindex models download`](./models.md) y vuelva a indexar.
+De lo contrario, los fragmentos quedan pendientes (`… chunks embedded, N pending`) y la búsqueda por palabras clave ya funciona; instala el modelo con
+[`contextindex models download`](./models.md) y vuelve a indexar.
 
-La programación de un proyecto (*Manual*, *Intervalo*, *Supervisión*) no influye aquí: la CLI indexa cuando usted la invoca.
+La programación de un proyecto (*Manual*, *Intervalo*, *Supervisión*) no influye aquí: la CLI indexa cuando la invocas.
 
 ## Cancelación {#cancelling}
 
 **Ctrl+C** cancela el proyecto actual de forma ordenada: la ejecución se registra como `Cancelled` y la siguiente ejecución continúa de forma incremental. Los
-proyectos restantes de la misma invocación se siguen iniciando; vuelva a pulsar Ctrl+C para cada uno o detenga el proceso.
+proyectos restantes de la misma invocación se siguen iniciando; vuelve a pulsar Ctrl+C para cada uno o detén el proceso.
 
 ## Códigos de salida {#exit-codes}
 
@@ -64,13 +64,13 @@ proyectos restantes de la misma invocación se siguen iniciando; vuelva a pulsar
 
 | Salida | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | La aplicación web (o una segunda CLI) está indexando este proyecto en este momento. | Espere y vuelva a ejecutar el comando, o supervise la ejecución en la aplicación web. |
+| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | La aplicación web (o una segunda CLI) está indexando este proyecto en este momento. | Espera y vuelve a ejecutar el comando, o supervisa la ejecución en la aplicación web. |
 | <span class="ci-msg">nope: Failed — Project 'nope' no longer exists.</span> (con una entrada de registro `fail:`) | El identificador del proyecto es incorrecto. | `contextindex projects list` muestra los identificadores. |
-| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Las carpetas del proyecto combinan worktrees o ramas de un mismo repositorio, lo que la directiva del servidor prohíbe. | Cambie las carpetas en la aplicación web (*Proyectos → Editar*). |
-| Un diagnóstico <span class="ci-msg">The project has no enabled source folders.</span> en la ejecución | Todas las carpetas del proyecto están deshabilitadas. | Habilite una carpeta en la aplicación web. |
+| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Las carpetas del proyecto combinan worktrees o ramas de un mismo repositorio, lo que la directiva del servidor prohíbe. | Cambia las carpetas en la aplicación web (*Proyectos → Editar*). |
+| Un diagnóstico <span class="ci-msg">The project has no enabled source folders.</span> en la ejecución | Todas las carpetas del proyecto están deshabilitadas. | Habilita una carpeta en la aplicación web. |
 
 Los detalles de una ejecución (diagnósticos por archivo, tiempos) se encuentran en la aplicación web, dentro del proyecto, y en [Trabajos de indexación](../user-guide/indexing-jobs.mdx).
-Para ejecuciones lentas o con errores, consulte [Problemas de indexación](../troubleshooting/indexing-problems.md).
+Para ejecuciones lentas o con errores, consulta [Problemas de indexación](../troubleshooting/indexing-problems.md).
 
 ## Ejemplos {#examples}
 
@@ -95,14 +95,14 @@ if ($LASTEXITCODE -ne 0) { Write-Error "indexing failed" }
 
 :::tip[Primeras ejecuciones de gran tamaño]
 
-La primera ejecución de un repositorio grande está limitada por la CPU. Ejecutarla con la CLI mantiene la capacidad de respuesta de la aplicación web y proporciona un registro sencillo; añada
+La primera ejecución de un repositorio grande está limitada por la CPU. Ejecutarla con la CLI mantiene la capacidad de respuesta de la aplicación web y proporciona un registro sencillo; añade
 `Logging__LogLevel__ContextIndex=Information` para ver el tiempo de cada fase. Es preferible utilizar una compilación Release a una sesión de depuración.
 
 :::
 
 ## Páginas relacionadas {#related-pages}
 
-- [contextindex projects](./projects.md): cree los proyectos que se van a indexar.
+- [contextindex projects](./projects.md): crea los proyectos que se van a indexar.
 - [contextindex models](./models.md): el modelo de embeddings para la búsqueda semántica.
 - [Trabajos de indexación](../user-guide/indexing-jobs.mdx) y [Proyectos](../user-guide/projects.mdx) en la guía del usuario.
 - [Referencia de la CLI](./index.md): configuración, directorio de datos, códigos de salida.

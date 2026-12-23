@@ -1,6 +1,6 @@
 ---
 title: "contextindex models"
-description: "Lisans kabulü, yansılar ve çevrimdışı kurulum dahil olmak üzere yerel embedding modellerini komut satırından listeleyin, indirin, doğrulayın ve silin."
+description: "Lisans kabulü, yansılar ve çevrimdışı kurulum dahil olmak üzere yerel embedding modellerini komut satırından listele, indir, doğrula ve sil."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -24,7 +24,7 @@ contextindex models delete [model]
 :::note[Yalnızca embedding modelleri]
 
 Yapay zekâ sohbetinin sohbet modelleri (llama.cpp için GGUF dosyaları) CLI ile yönetilmez: bunları web uygulamasındaki
-[Yerel yapay zekâ modelleri](../user-guide/local-ai-models) sayfasından indirin ve atayın.
+[Yerel yapay zekâ modelleri](../user-guide/local-ai-models) sayfasından indir ve ata.
 
 :::
 
@@ -72,20 +72,20 @@ lisans ve URL'si ile birlikte) yazılır.
 ### Yansılar ve çevrimdışı kurulum {#mirrors-and-offline-installation}
 
 Varsayılan olarak dosyalar, modelin Hugging Face üzerindeki asıl deposundan alınır. Kurumsal ağlarda
-`ContextIndex__Models__DownloadBaseUrl` ayarını, Hugging Face ile uyumlu bir yansıyı gösterecek şekilde yapılandırın (aynı yol düzeni:
+`ContextIndex__Models__DownloadBaseUrl` ayarını, Hugging Face ile uyumlu bir yansıyı gösterecek şekilde yapılandır (aynı yol düzeni:
 `{base}/{organization}/{repository}/resolve/{revision}/{file}`). SHA-256 denetimi her iki durumda da uygulanır.
 
 Ağ erişimi yoksa model dosyalarını (varsayılan model için `model.onnx` ve `tokenizer.json` dosyalarını)
-`<data>/models/<model>` dizinine kopyalayın ve `contextindex models verify <model>` komutunu çalıştırın.
+`<data>/models/<model>` dizinine kopyala ve `contextindex models verify <model>` komutunu çalıştır.
 
 ### Hatalar {#download-errors}
 
 | Mesaj | Çıkış kodu | Neden ve çözüm |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Bir katalog kimliği değil. `contextindex models list` komutu katalog kimliklerini gösterir. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | İndirme (veya yansı) farklı baytlar sağladı. Hiçbir şey kurulmadı; yeniden deneyin, yansıyı denetleyin. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | İndirme (veya yansı) farklı baytlar sağladı. Hiçbir şey kurulmadı; yeniden dene, yansıyı denetle. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Sunucu, kataloğun izin verdiğinden daha fazla veri gönderdi. Hiçbir şey kurulmadı. |
-| `Unhandled exception. System.Net.Http.HttpRequestException: …` | diğer | İndirme sunucusuna bağlantı yok (çevrimdışı, proxy, güvenlik duvarı, yanlış yansı URL'si). Ağı denetleyin veya bir yansı ya da çevrimdışı kurulum kullanın. |
+| `Unhandled exception. System.Net.Http.HttpRequestException: …` | diğer | İndirme sunucusuna bağlantı yok (çevrimdışı, proxy, güvenlik duvarı, yanlış yansı URL'si). Ağı denetle veya bir yansı ya da çevrimdışı kurulum kullan. |
 
 ## models verify {#models-verify}
 

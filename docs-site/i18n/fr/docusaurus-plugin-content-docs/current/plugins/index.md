@@ -16,11 +16,11 @@ Le chargement, l’approbation, les licences des plugins et leur raccordement au
 lui-même, décrit sous Administration : [Plugins](../administration/plugins.mdx), [Données des plugins](../administration/plugin-data.mdx) et
 [Pages, cartes et thèmes des plugins](../administration/plugin-ui.mdx).
 
-Pour connaître la prochaine étape pour une extension installée, exécutez `contextindex plugins status <plugin-id>`.
+Pour connaître la prochaine étape pour une extension installée, exécute `contextindex plugins status <plugin-id>`.
 
-Ouvrez le nom d’un plugin pour consulter sa présentation, ses autorisations, sa licence, ses données et ses détails techniques.
+Ouvre le nom d’un plugin pour consulter sa présentation, ses autorisations, sa licence, ses données et ses détails techniques.
 
-Recherchez par nom, éditeur ou contribution. Utilisez les filtres pour repérer les plugins à traiter, puis ouvrez l’action suivante dans la ligne. Le bouton de téléversement permet d’installer un paquet.
+Recherche par nom, éditeur ou contribution. Utilise les filtres pour repérer les plugins à traiter, puis ouvre l’action suivante dans la ligne. Le bouton de téléversement permet d’installer un paquet.
 
 ## Les plugins {#the-plugins}
 
@@ -38,18 +38,18 @@ statistiques d’utilisation.
 
 ## Installer depuis le catalogue de plugins {#install}
 
-1. Ouvrez [<span class="ci-ui" data-key="PluginStoreTitle">Boutique de plugins</span>](../administration/plugin-store.mdx) et recherchez le plugin par nom ou identifiant. Vérifiez que le serveur répond aux exigences du paquet.
-2. Sélectionnez <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span>. Avant le téléchargement, lisez les [conditions des plugins gratuits](../administration/plugins.mdx#free-plugin-terms) si elles s’affichent.
-3. Vérifiez l’éditeur, les autorisations et le paquet, puis sélectionnez <span class="ci-ui" data-key="PluginApprove">Approuver</span>. Pour un plugin qui a besoin de sa propre licence, ajoutez la [licence](../administration/plugins.mdx#licenses).
-4. Dans <span class="ci-ui" data-key="PluginFeatures">Fonctionnalités</span>, activez les fonctions indiquées sur la page du plugin.
+1. Ouvre [<span class="ci-ui" data-key="PluginStoreTitle">Boutique de plugins</span>](../administration/plugin-store.mdx) et recherche le plugin par nom ou identifiant. Vérifie que le serveur répond aux exigences du paquet.
+2. Sélectionne <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span>. Avant le téléchargement, lis les [conditions des plugins gratuits](../administration/plugins.mdx#free-plugin-terms) si elles s’affichent.
+3. Vérifie l’éditeur, les autorisations et le paquet, puis sélectionne <span class="ci-ui" data-key="PluginApprove">Approuver</span>. Pour un plugin qui a besoin de sa propre licence, ajoute la [licence](../administration/plugins.mdx#licenses).
+4. Dans <span class="ci-ui" data-key="PluginFeatures">Fonctionnalités</span>, active les fonctions indiquées sur la page du plugin.
 
 La même chose fonctionne avec un paquet envoyé et avec la CLI (`contextindex plugins catalog-plugins`,
 `contextindex plugins catalog-install <plugin-id>`) ; voir [CLI : plugins](../cli/plugins.md).
 
 ## Plugins gratuits et licences {#pricing}
 
-- Les **plugins gratuits** (les packs d’accélération et Dark Mode) ne coûtent rien. Avant l’installation, vous confirmez leurs
-  [conditions de plugin gratuit](../administration/plugins.mdx#free-plugin-terms) ; votre confirmation est enregistrée avec l’installation.
+- Les **plugins gratuits** (les packs d’accélération et Dark Mode) ne coûtent rien. Avant l’installation, tu confirmes leurs
+  [conditions de plugin gratuit](../administration/plugins.mdx#free-plugin-terms) ; ta confirmation est enregistrée avec l’installation.
   Ils reçoivent automatiquement une [licence gratuite pour cet ordinateur](../administration/plugins.mdx#free-licence), usage commercial
   compris ; sans elle, ils restent inactifs.
 - Les **autres plugins** demandent leur propre licence ; certains proposent une licence **Personal** gratuite pour un usage non commercial.
@@ -63,6 +63,6 @@ Lorsque les statistiques d’utilisation anonymes sont activées, les plugins de
 
 Après l’approbation, le statut indique si l’extension est prête, nécessite une licence ou attend un redémarrage.
 
-Filtrez les paquets installés ou les mises à jour disponibles. Après l’installation, vérifiez et approuvez le paquet dans le même volet.
+Filtre les paquets installés ou les mises à jour disponibles. Après l’installation, vérifie et approuve le paquet dans le même volet.
 
 [Extensions de code](../administration/settings.mdx#analyzer-registry) · [Matériel](../user-guide/local-ai-models.mdx#gpu-acceleration) · [Espaces vectoriels](../user-guide/projects.mdx#vector-spaces)
