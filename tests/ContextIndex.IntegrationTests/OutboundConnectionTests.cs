@@ -91,7 +91,7 @@ public sealed class OutboundConnectionTests
         // Windows) still holds the deleted file; it is empty and removed by the next download.
         Assert.False(Directory.Exists(Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(model.Id))));
         // The engine's lock files stay; they are empty.
-        Assert.Empty(Directory.EnumerateFiles(modelsDirectory, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".lock", StringComparison.Ordinal)));
+        Assert.DoesNotContain(Directory.EnumerateFiles(modelsDirectory, "*", SearchOption.AllDirectories), f => !f.EndsWith(".lock", StringComparison.Ordinal));
     }
 
     [Theory]
