@@ -1,6 +1,6 @@
 ---
 title: "Eklenti sayfaları, kartları ve temaları"
-description: "Eklentilerin ContextIndex'e sayfaları, bölümleri, kartları, üst çubuk öğelerini, ayarları ve temaları nereye eklediği, bir eklenti başarısız olduğunda ne gördüğünüz ve yöneticilerin tek tek katkıları arayüzde, API ile ve CLI ile herkes için nasıl gizlediği."
+description: "Eklentilerin ContextIndex'e sayfaları, bölümleri, kartları, üst çubuk öğelerini, ayarları ve temaları nereye eklediği, bir eklenti başarısız olduğunda ne gördüğün ve yöneticilerin tek tek katkıları arayüzde, API ile ve CLI ile herkes için nasıl gizlediği."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -25,10 +25,10 @@ lisanslı olduğu sürece gösterilir. Bu sayfadaki ekran görüntüleri, belgel
 | **Kart** | **Genel Bakış** sayfasında temel değerlerin altında veya **İşlemler panosunda** (yöneticiler). |
 | **Bölüm** | **Genel Bakış**, **İşlemler panosu**, bir **projenin sayfası** veya **Sistem izleyicisi** sayfasının sonunda. |
 | **Üst çubuk öğesi** | Üst çubukta bildirim zilinden önce; tıklandığında eklentinin sayfasını açar. |
-| **Ayarlar** | Kendi ayarlarınız **Profil** sayfasında; kurulumun ayarları **Yönetim → Ayarlar** altında (yöneticiler). |
+| **Ayarlar** | Kendi ayarların **Profil** sayfasında; kurulumun ayarları **Yönetim → Ayarlar** altında (yöneticiler). |
 | **Tema** | Üst çubuğun tema değiştiricisinde, açık temanın yanında. |
 
-Bazı katkılar yalnızca yöneticiler içindir; bir proje bölümü yalnızca okuyabildiğiniz projelerin sayfalarında görünür. Her katkı eklentisini belirtir
+Bazı katkılar yalnızca yöneticiler içindir; bir proje bölümü yalnızca okuyabildiğin projelerin sayfalarında görünür. Her katkı eklentisini belirtir
 (*… eklentisinden*).
 
 <Screenshot
@@ -67,14 +67,14 @@ ContextIndex'in kendisine aittir (başlık, eklentinin adı ve açıklaması); i
   ]}
 />
 
-1. <span class="ci-ui" data-key="NavPluginPages">Eklenti sayfaları</span>: açabildiğiniz her eklenti sayfası için bir giriş.
+1. <span class="ci-ui" data-key="NavPluginPages">Eklenti sayfaları</span>: açabildiğin her eklenti sayfası için bir giriş.
 2. Eklentinin adı ve <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">eklentisinden</span> ifadesiyle başlık alanı.
 3. Temel değerler.
 4. Bir tablo.
 5. Düğmeler eklentinin bir eylemini çalıştırır; eylem denetim günlüğüne kaydedilir (`ui-contribution.action`).
 6. Eklentinin üst çubuktaki öğesi.
 
-Adres açamadığınız bir sayfayı gösteriyorsa (eklentisi etkin veya lisanslı değil, bir yönetici sayfayı gizledi ya da sayfa yalnızca yöneticiler içindir),
+Adres açamadığın bir sayfayı gösteriyorsa (eklentisi etkin veya lisanslı değil, bir yönetici sayfayı gizledi ya da sayfa yalnızca yöneticiler içindir),
 sayfa bir hata göstermek yerine <span class="ci-ui" data-key="PluginPageUnavailable">Bu eklenti sayfası kullanılamıyor</span>
 der.
 
@@ -97,9 +97,9 @@ Eklenti API’sinin 1.8 sürümünden itibaren bir eklenti, kullanılabilirliği
 
 ### Bir düğmeden dosyalar {#downloads}
 
-Bir düğme sizin için bir dosya oluşturabilir, örneğin bir CSV, PDF veya JSON dışa aktarımı. İndirme hemen başlar; içeriğin altında
-<span class="ci-ui" data-key="PluginDownloadReady">Dosyanız hazır.</span> dosyayı boyutuyla birlikte adlandırır ve ikinci bir deneme için bağlantıyı
-beş dakika boyunca saklar. Bağlantı yalnızca sizin için çalışır, dosya her zaman indirilir (asla sayfada açılmaz) ve her indirme denetim günlüğüne
+Bir düğme senin için bir dosya oluşturabilir, örneğin bir CSV, PDF veya JSON dışa aktarımı. İndirme hemen başlar; içeriğin altında
+<span class="ci-ui" data-key="PluginDownloadReady">Dosyan hazır.</span> dosyayı boyutuyla birlikte adlandırır ve ikinci bir deneme için bağlantıyı
+beş dakika boyunca saklar. Bağlantı yalnızca senin için çalışır, dosya her zaman indirilir (asla sayfada açılmaz) ve her indirme denetim günlüğüne
 eklenti, dosya adı, boyutu ve SHA-256 özetiyle birlikte kaydedilir (`ui-contribution.file-downloaded`). ContextIndex yalnızca en fazla 10 MB
 boyutunda CSV, JSON, PDF, metin ve Excel dosyaları sunar.
 
@@ -111,7 +111,7 @@ Bir eklentinin ayar bölümü, eklentinin alanlarını ContextIndex'in denetimle
 verilen aralıklarıyla, örneğin 1.000 ile 10.000.000 <span class="ci-ui" data-key="PluginSettingNumberRange" data-quote="partial">arası</span>)
 ve metinler (en fazla uzunluklarıyla). **Kaydet** her değeri sunucuda denetler, yalnızca eklentinin izin verdiğini kabul eder (sunduğu bir seçenek,
 aralığında ve adımlarında bir sayı, uzunluğu ve biçimi içinde bir metin), aksi hâlde nedeni alanın yanında gösterir; değişiklik
-denetim günlüğüne kaydedilir (`ui-contribution.settings-changed`, eski → yeni). Profil sayfasındaki değerleriniz yalnızca size aittir; **Yönetim → Ayarlar**
+denetim günlüğüne kaydedilir (`ui-contribution.settings-changed`, eski → yeni). Profil sayfasındaki değerlerin yalnızca sana aittir; **Yönetim → Ayarlar**
 altındaki değerler tüm kurulum için geçerlidir. Saklanan değerler, eklenti kapalıyken korunur.
 
 <Screenshot name="plugin-ui/settings" alt="Profil sayfasında iki seçenek, birimiyle bir sayı, bir metin ve Kaydet düğmesiyle bir eklentinin ayar bölümü" marks={[{n: 1, region: 'fields'}, {n: 2, region: 'number'}, {n: 3, region: 'text'}, {n: 4, region: 'save'}]} />
@@ -121,7 +121,7 @@ altındaki değerler tüm kurulum için geçerlidir. Saklanan değerler, eklenti
 ContextIndex'in kendine ait tek bir teması vardır: açık tema. Üst çubuğun tema değiştiricisi
 <span class="ci-ui" data-key="ThemeLight">Açık tema</span> seçeneğini ve *(eklenti)* ile işaretlenmiş her eklenti temasını listeler; koyu tema
 [Dark Mode](../plugins/dark-mode.mdx) eklentisidir. Bir eklenti teması açık temanın renklerini değiştirir; ContextIndex stil sayfasını kendisi yazar ve
-yalnızca renkleri kabul eder. Seçiminiz bu tarayıcıda saklanır. Eklenti kaldırıldığında, gizlendiğinde veya artık lisanslı olmadığında açık tema
+yalnızca renkleri kabul eder. Seçimin bu tarayıcıda saklanır. Eklenti kaldırıldığında, gizlendiğinde veya artık lisanslı olmadığında açık tema
 uygulanır; seçim saklı kalır ve eklentiyle birlikte geri gelir. Açık tema her zaman kalır.
 
 <Screenshot name="plugin-ui/theme-switch" alt="Açık tema ve bir eklenti temasıyla tema değiştirici" />
@@ -141,7 +141,7 @@ olan bir eklentinin üst çubuk öğesi yalnızca atlanır.
 
 ## Katkıları gizleme {#hiding}
 
-Özellikler sekmesinde eklentiyi değiştirdiği özelliğin altında bulun. Gerekirse listeyi genişletin. Eklentiyi açık tutarken her öğeyi herkes için gizleyebilir veya gösterebilirsiniz. Her değişiklik `ui-contribution.visibility-changed` olarak kaydedilir.
+Özellikler sekmesinde eklentiyi değiştirdiği özelliğin altında bul. Gerekirse listeyi genişlet. Eklentiyi açık tutarken her öğeyi herkes için gizleyebilir veya gösterebilirsin. Her değişiklik `ui-contribution.visibility-changed` olarak kaydedilir.
 
 <Screenshot name="plugin-ui/admin-list" pending marks={[{n: 1, region: "item"}, {n: 2, region: "status"}, {n: 3, region: "toggle"}]} alt="Görünürlük" />
 

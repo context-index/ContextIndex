@@ -4,8 +4,8 @@ description: Los endpoints de Informes de la API HTTP de ContextIndex con acceso
 toc_max_heading_level: 2
 ---
 
-Las estadísticas de sus proyectos y el informe de resumen en HTML o PDF, como en la página [Informes](../../user-guide/reports). Solo mediante
-sesión del navegador; los informes abarcan los proyectos para los que tiene permiso de lectura.
+Las estadísticas de tus proyectos y el informe de resumen en HTML o PDF, como en la página [Informes](../../user-guide/reports). Solo mediante
+sesión del navegador; los informes abarcan los proyectos para los que tienes permiso de lectura.
 
 Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](../reference).
 
@@ -31,7 +31,7 @@ Estadísticas de índice y de uso de los proyectos del autor de la llamada.
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `days` | consulta | entero (int32) | no | `30` | Número de días hacia atrás desde ahora.<br/>Intervalo: de 1 hasta 3660. |
 
 **Respuestas**
@@ -66,7 +66,7 @@ Informe de resumen en HTML.
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `days` | consulta | entero (int32) | no | `30` | Número de días hacia atrás desde ahora.<br/>Intervalo: de 1 hasta 3660. |
 
 **Respuestas**
@@ -101,7 +101,7 @@ Informe de resumen en PDF.
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `days` | consulta | entero (int32) | no | `30` | Número de días hacia atrás desde ahora.<br/>Intervalo: de 1 hasta 3660. |
 
 **Respuestas**

@@ -1,6 +1,6 @@
 ---
 title: Οι ειδοποιήσεις μου
-description: Επιλέξτε ποια συμβάντα λαμβάνετε σε κάθε κανάλι (εντός εφαρμογής, email, Telegram, προσωπικό webhook), συνδέστε το Telegram, στείλτε δοκιμαστικά μηνύματα και ορίστε τις ώρες ησυχίας και τη γλώσσα των μηνυμάτων.
+description: Επίλεξε ποια συμβάντα λαμβάνεις σε κάθε κανάλι (εντός εφαρμογής, email, Telegram, προσωπικό webhook), σύνδεσε το Telegram, στείλε δοκιμαστικά μηνύματα και όρισε τις ώρες ησυχίας και τη γλώσσα των μηνυμάτων.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -13,16 +13,16 @@ import Screenshot from '@site/src/components/Screenshot';
 email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχειριστές ρυθμίζουν τα κανάλια και τις προεπιλογές στη σελίδα
 [Ειδοποιήσεις](../administration/notifications)· εδώ κάθε χρήστης τα προσαρμόζει για τον εαυτό του.
 
-Ανοίξτε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Παρακολούθηση → Οι ειδοποιήσεις μου** (διεύθυνση `/account/notifications`). Κάθε συνδεδεμένος χρήστης μπορεί να τη δει.
+Άνοιξε τη σελίδα από την πλαϊνή στήλη, στην ενότητα **Παρακολούθηση → Οι ειδοποιήσεις μου** (διεύθυνση `/account/notifications`). Κάθε συνδεδεμένος χρήστης μπορεί να τη δει.
 Οι διαχειριστές βλέπουν επίσης το κουμπί <span class="ci-ui" data-key="NavNotifications">Ειδοποιήσεις</span> στην κεφαλίδα, το οποίο ανοίγει τη σελίδα διαχείρισης.
 
-Η σελίδα αναφέρει <span class="ci-ui" data-key="NtfMySubtitle">Επιλέξτε ποια συμβάντα σάς φτάνουν και πού. Βλέπετε μόνο τους τύπους συμβάντων που επιτρέπεται να λαμβάνετε.</span>
+Η σελίδα αναφέρει <span class="ci-ui" data-key="NtfMySubtitle">Επίλεξε ποια συμβάντα σε φτάνουν και πού. Βλέπεις μόνο τους τύπους συμβάντων που επιτρέπεται να λαμβάνεις.</span>
 
 ## Η σελίδα {#the-page}
 
 <Screenshot
   name="my-notifications/page"
-  alt="Οι ειδοποιήσεις μου: πού λαμβάνετε ειδοποιήσεις, ο πίνακας συνδρομών και οι ώρες ησυχίας"
+  alt="Οι ειδοποιήσεις μου: πού λαμβάνεις ειδοποιήσεις, ο πίνακας συνδρομών και οι ώρες ησυχίας"
   marks={[
     {n: 1, region: 'targets'},
     {n: 2, region: 'subscriptions'},
@@ -30,11 +30,11 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
   ]}
 />
 
-1. [Πού λαμβάνετε ειδοποιήσεις](#where-you-receive-notifications): οι προορισμοί σας ανά κανάλι, με κουμπιά δοκιμής.
-2. [Συνδρομές](#subscriptions): ποιους τύπους συμβάντων λαμβάνετε σε κάθε κανάλι.
-3. [Ώρες ησυχίας](#quiet-hours), η ζώνη ώρας σας και η γλώσσα των μηνυμάτων.
+1. [Πού λαμβάνεις ειδοποιήσεις](#where-you-receive-notifications): οι προορισμοί σου ανά κανάλι, με κουμπιά δοκιμής.
+2. [Συνδρομές](#subscriptions): ποιους τύπους συμβάντων λαμβάνεις σε κάθε κανάλι.
+3. [Ώρες ησυχίας](#quiet-hours), η ζώνη ώρας σου και η γλώσσα των μηνυμάτων.
 
-## Πού λαμβάνετε ειδοποιήσεις {#where-you-receive-notifications}
+## Πού λαμβάνεις ειδοποιήσεις {#where-you-receive-notifications}
 
 <Screenshot
   name="my-notifications/targets"
@@ -46,17 +46,17 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
   ]}
 />
 
-<span class="ci-ui" data-key="NtfTargetsHint">Τα δοκιμαστικά μηνύματα αποστέλλονται μόνο στους δικούς σας προορισμούς.</span>
+<span class="ci-ui" data-key="NtfTargetsHint">Τα δοκιμαστικά μηνύματα αποστέλλονται μόνο στους δικούς σου προορισμούς.</span>
 
-1. <span class="ci-ui" data-key="Email">Email</span>: η διεύθυνση του προφίλ σας (<span class="ci-ui" data-key="NtfEmailFromProfile">Η διεύθυνση του προφίλ σας.</span>) και
-   <span class="ci-ui" data-key="NtfSendTest">Αποστολή δοκιμής</span>. Αν ένας διαχειριστής δεν έχει ρυθμίσει το email: <span class="ci-ui" data-key="NtfChannelOff">Δεν έχει ρυθμιστεί από διαχειριστή</span>. Χωρίς διεύθυνση στο προφίλ σας: <span class="ci-ui" data-key="NtfNoEmail">Το προφίλ σας δεν έχει διεύθυνση email. Ζητήστε από έναν
+1. <span class="ci-ui" data-key="Email">Email</span>: η διεύθυνση του προφίλ σου (<span class="ci-ui" data-key="NtfEmailFromProfile">Η διεύθυνση του προφίλ σου.</span>) και
+   <span class="ci-ui" data-key="NtfSendTest">Αποστολή δοκιμής</span>. Αν ένας διαχειριστής δεν έχει ρυθμίσει το email: <span class="ci-ui" data-key="NtfChannelOff">Δεν έχει ρυθμιστεί από διαχειριστή</span>. Χωρίς διεύθυνση στο προφίλ σου: <span class="ci-ui" data-key="NtfNoEmail">Το προφίλ σου δεν έχει διεύθυνση email. Ζήτησε από έναν
    διαχειριστή να προσθέσει μία.</span>
-2. <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>: δείτε [Σύνδεση Telegram](#connect-telegram). <span class="ci-ui" data-key="NtfLockChannel">Μη διαθέσιμο για εσάς</span>
+2. <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>: δες [Σύνδεση Telegram](#connect-telegram). <span class="ci-ui" data-key="NtfLockChannel">Μη διαθέσιμο για εσένα</span>
    όταν ένας διαχειριστής περιορίζει το κανάλι στους διαχειριστές· <span class="ci-ui" data-key="NtfChannelOff">Δεν έχει ρυθμιστεί από διαχειριστή</span> όταν δεν
    έχει ρυθμιστεί bot.
-3. <span class="ci-ui" data-key="NtfChannel_inapp">Εντός εφαρμογής</span>: <span class="ci-ui" data-key="NtfInAppHint">Τα προσωπικά μηνύματα εμφανίζονται στο καμπανάκι ειδοποιήσεων· οι ειδοποιήσεις που βλέπετε ήδη εκεί δεν επαναλαμβάνονται.</span> Πάντα διαθέσιμο.
+3. <span class="ci-ui" data-key="NtfChannel_inapp">Εντός εφαρμογής</span>: <span class="ci-ui" data-key="NtfInAppHint">Τα προσωπικά μηνύματα εμφανίζονται στο καμπανάκι ειδοποιήσεων· οι ειδοποιήσεις που βλέπεις ήδη εκεί δεν επαναλαμβάνονται.</span> Πάντα διαθέσιμο.
 
-Μια τέταρτη κάρτα, <span class="ci-ui" data-key="NtfPersonalWebhook">Προσωπικό webhook</span>, εμφανίζεται όταν ένας διαχειριστής επιτρέπει τα προσωπικά webhooks (δείτε
+Μια τέταρτη κάρτα, <span class="ci-ui" data-key="NtfPersonalWebhook">Προσωπικό webhook</span>, εμφανίζεται όταν ένας διαχειριστής επιτρέπει τα προσωπικά webhooks (δες
 [παρακάτω](#personal-webhook)).
 
 Μετά την <span class="ci-ui" data-key="NtfSendTest">Αποστολή δοκιμής</span>: <span class="ci-msg" data-key="NtfTestSent">Το δοκιμαστικό μήνυμα στάλθηκε.</span> ή <span class="ci-msg">Δεν ήταν δυνατή η αποστολή του δοκιμαστικού
@@ -64,44 +64,44 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
 
 ### Σύνδεση Telegram {#connect-telegram}
 
-1. Η <span class="ci-ui" data-key="NtfTelegramConnect">Σύνδεση Telegram</span> (<span class="ci-ui" data-key="NtfTelegramConnectHint">Συνδέστε τη συνομιλία σας στο Telegram με έναν κωδικό μίας χρήσης.</span>) δημιουργεί έναν
+1. Η <span class="ci-ui" data-key="NtfTelegramConnect">Σύνδεση Telegram</span> (<span class="ci-ui" data-key="NtfTelegramConnectHint">Σύνδεσε τη συνομιλία σου στο Telegram με έναν κωδικό μίας χρήσης.</span>) δημιουργεί έναν
    κωδικό. Ισχύει για 15 λεπτά (<span class="ci-ui">Ο κωδικός ισχύει έως ….</span>).
-2. <span class="ci-ui" data-key="NtfTelegramStep1">Ανοίξτε το bot</span> (ο σύνδεσμος αναφέρει το όνομα του bot) και, στη συνέχεια, <span class="ci-ui" data-key="NtfTelegramStep2">Στείλτε του αυτό το μήνυμα:</span>
+2. <span class="ci-ui" data-key="NtfTelegramStep1">Άνοιξε το bot</span> (ο σύνδεσμος αναφέρει το όνομα του bot) και, στη συνέχεια, <span class="ci-ui" data-key="NtfTelegramStep2">Στείλε του αυτό το μήνυμα:</span>
    `/start <code>`. Η <span class="ci-ui" data-key="NtfOpenTelegram">Άνοιγμα Telegram</span> ανοίγει το bot με το μήνυμα έτοιμο.
-3. <span class="ci-ui" data-key="NtfTelegramStep3">Επιστρέψτε και επιλέξτε Έλεγχος.</span> — Ο <span class="ci-ui" data-key="NtfTelegramCheck">Έλεγχος</span> αναζητά τον κωδικό στα πρόσφατα
+3. <span class="ci-ui" data-key="NtfTelegramStep3">Επίστρεψε και επίλεξε Έλεγχος.</span> — Ο <span class="ci-ui" data-key="NtfTelegramCheck">Έλεγχος</span> αναζητά τον κωδικό στα πρόσφατα
    μηνύματα του bot. Στη συνέχεια εμφανίζεται <span class="ci-ui" data-key="NtfTelegramConnectedToast">Το Telegram συνδέθηκε.</span> και η κάρτα δείχνει <span class="ci-ui" data-key="NtfTelegramConnected">Συνδεδεμένο</span> με το αναγνωριστικό
    της συνομιλίας, <span class="ci-ui" data-key="NtfSendTest">Αποστολή δοκιμής</span> και <span class="ci-ui" data-key="NtfDisconnect">Αποσύνδεση</span> (<span class="ci-ui" data-key="NtfTelegramDisconnected">Το Telegram
    αποσυνδέθηκε.</span>).
 
 | Μήνυμα | Λύση |
 |---|---|
-| <span class="ci-msg" data-key="Svc_NtfTelegramCodeNotFound">Ο κωδικός δεν βρέθηκε ακόμη στα πρόσφατα μηνύματα του bot. Στείλτε τον στο bot και ελέγξτε ξανά.</span> | Στείλτε ακριβώς `/start <code>` στο bot που αναφέρεται στην κάρτα και, στη συνέχεια, επιλέξτε Έλεγχος. Μετά από 15 λεπτά δημιουργήστε νέο κωδικό. |
-| <span class="ci-msg" data-key="Svc_NtfTelegramNotConnected">Το Telegram δεν έχει συνδεθεί ακόμη.</span> | Δοκιμή πριν από τη σύνδεση: συνδεθείτε πρώτα. |
+| <span class="ci-msg" data-key="Svc_NtfTelegramCodeNotFound">Ο κωδικός δεν βρέθηκε ακόμη στα πρόσφατα μηνύματα του bot. Στείλε τον στο bot και έλεγξε ξανά.</span> | Στείλε ακριβώς `/start <code>` στο bot που αναφέρεται στην κάρτα και, στη συνέχεια, επίλεξε Έλεγχος. Μετά από 15 λεπτά δημιούργησε νέο κωδικό. |
+| <span class="ci-msg" data-key="Svc_NtfTelegramNotConnected">Το Telegram δεν έχει συνδεθεί ακόμη.</span> | Δοκιμή πριν από τη σύνδεση: συνδέσου πρώτα. |
 
 ### Προσωπικό webhook {#personal-webhook}
 
-Όταν επιτρέπονται τα προσωπικά webhooks, η κάρτα <span class="ci-ui" data-key="NtfPersonalWebhook">Προσωπικό webhook</span> σας επιτρέπει να στέλνετε τις ειδοποιήσεις σας σε μια δική σας
+Όταν επιτρέπονται τα προσωπικά webhooks, η κάρτα <span class="ci-ui" data-key="NtfPersonalWebhook">Προσωπικό webhook</span> σου επιτρέπει να στέλνεις τις ειδοποιήσεις σου σε μια δική σου
 υπηρεσία (ένα κανάλι συνομιλίας, έναν αυτοματισμό):
 
 | Πεδίο | Σημασία |
 |---|---|
 | <span class="ci-ui" data-key="DiagRptName">Όνομα</span> | Έως 100 χαρακτήρες. |
-| <span class="ci-ui" data-key="NtfWebhookUrl">URL του webhook</span> | Μια απόλυτη διεύθυνση `https`. Μετά την αποθήκευση εμφανίζεται συντομευμένη· αφήστε το πεδίο κενό για να τη διατηρήσετε (<span class="ci-ui">Αποθηκευμένο (…) – αφήστε το κενό για να διατηρηθεί</span>). |
+| <span class="ci-ui" data-key="NtfWebhookUrl">URL του webhook</span> | Μια απόλυτη διεύθυνση `https`. Μετά την αποθήκευση εμφανίζεται συντομευμένη· άφησε το πεδίο κενό για να τη διατηρήσεις (<span class="ci-ui">Αποθηκευμένο (…) – άφησέ το κενό για να διατηρηθεί</span>). |
 | <span class="ci-ui" data-key="NtfWebhookFormat">Μορφή</span> | <span class="ci-ui" data-key="NtfFormat_generic">Γενικό JSON</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Συμβατό με Slack</span> ή <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
-| <span class="ci-ui" data-key="NtfSigningKey">Κλειδί υπογραφής (HMAC-SHA256)</span> | Προαιρετικό. <span class="ci-ui" data-key="NtfSigningKeyHint">Προσθέτει X-ContextIndex-Signature: sha256=… επί του "timestamp.body" και X-ContextIndex-Timestamp.</span> Ένα αποθηκευμένο κλειδί δεν εμφανίζεται ξανά (<span class="ci-ui" data-key="NtfSecretStored">Αποθηκευμένο – αφήστε το κενό για να διατηρηθεί</span>). |
+| <span class="ci-ui" data-key="NtfSigningKey">Κλειδί υπογραφής (HMAC-SHA256)</span> | Προαιρετικό. <span class="ci-ui" data-key="NtfSigningKeyHint">Προσθέτει X-ContextIndex-Signature: sha256=… επί του "timestamp.body" και X-ContextIndex-Timestamp.</span> Ένα αποθηκευμένο κλειδί δεν εμφανίζεται ξανά (<span class="ci-ui" data-key="NtfSecretStored">Αποθηκευμένο – άφησέ το κενό για να διατηρηθεί</span>). |
 
 Η <span class="ci-ui" data-key="PluginCredentialSave">Αποθήκευση</span> επιβεβαιώνει <span class="ci-ui" data-key="NtfWebhookSaved">Το webhook αποθηκεύτηκε.</span> Ένα αποθηκευμένο webhook διαθέτει
 <span class="ci-ui" data-key="NtfSendTest">Αποστολή δοκιμής</span>, <span class="ci-ui" data-key="Edit">Επεξεργασία</span> και <span class="ci-ui" data-key="Delete">Διαγραφή</span>, η οποία ρωτά
-<span class="ci-ui">Αφαίρεση του webhook …;</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">Δεν θα αποστέλλονται πλέον μηνύματα σε αυτό. Οι καταχωρίσεις του αρχείου παραδόσεων διατηρούνται.</span> Ενώ επεξεργάζεστε ένα αποθηκευμένο webhook, το <span class="ci-ui" data-key="Cancel">Ακύρωση</span> κλείνει την επεξεργασία χωρίς αποθήκευση.
+<span class="ci-ui">Αφαίρεση του webhook …;</span> — <span class="ci-ui" data-key="NtfDeleteWebhookText">Δεν θα αποστέλλονται πλέον μηνύματα σε αυτό. Οι καταχωρίσεις του αρχείου παραδόσεων διατηρούνται.</span> Ενώ επεξεργάζεσαι ένα αποθηκευμένο webhook, το <span class="ci-ui" data-key="Cancel">Ακύρωση</span> κλείνει την επεξεργασία χωρίς αποθήκευση.
 
 | Μήνυμα | Αιτία και λύση |
 |---|---|
-| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Εισαγάγετε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</span> | Εισαγάγετε την πλήρη διεύθυνση, για παράδειγμα `https://hooks.example.com/…`. |
-| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποιήστε https ή ζητήστε από έναν διαχειριστή να επιτρέψει το http.</span> | Χρησιμοποιήστε `https`. |
-| <span class="ci-msg">Δεν ήταν δυνατή η επίλυση του host ….</span> | Ελέγξτε το όνομα host. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Εισάγαγε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</span> | Εισάγαγε την πλήρη διεύθυνση, για παράδειγμα `https://hooks.example.com/…`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποίησε https ή ζήτησε από έναν διαχειριστή να επιτρέψει το http.</span> | Χρησιμοποίησε `https`. |
+| <span class="ci-msg">Δεν ήταν δυνατή η επίλυση του host ….</span> | Έλεγξε το όνομα host. |
 | <span class="ci-msg">Ο host … αντιστοιχεί σε εσωτερική διεύθυνση και οι εσωτερικοί προορισμοί webhook δεν επιτρέπονται.</span> | Οι εσωτερικοί προορισμοί αποκλείονται, εκτός αν τους επιτρέψει ένας διαχειριστής. |
-| <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">Τα προσωπικά webhooks δεν επιτρέπονται από διαχειριστή.</span> | Απευθυνθείτε σε έναν διαχειριστή. |
-| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Τα μυστικά περιορίζονται σε 512 χαρακτήρες.</span> | Χρησιμοποιήστε μικρότερο κλειδί υπογραφής. |
+| <span class="ci-msg" data-key="Svc_NtfPersonalWebhooksDisabled">Τα προσωπικά webhooks δεν επιτρέπονται από διαχειριστή.</span> | Απευθύνσου σε έναν διαχειριστή. |
+| <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Τα μυστικά περιορίζονται σε 512 χαρακτήρες.</span> | Χρησιμοποίησε μικρότερο κλειδί υπογραφής. |
 
 ## Συνδρομές {#subscriptions}
 
@@ -116,12 +116,12 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
   ]}
 />
 
-<span class="ci-ui" data-key="NtfSubscriptionsHint">Ενεργοποιήστε ή απενεργοποιήστε τύπους συμβάντων ανά κανάλι. Οι προεπιλογές ορίζονται από τον διαχειριστή σας.</span>
+<span class="ci-ui" data-key="NtfSubscriptionsHint">Ενεργοποίησε ή απενεργοποίησε τύπους συμβάντων ανά κανάλι. Οι προεπιλογές ορίζονται από τον διαχειριστή σου.</span>
 
-1. Η <span class="ci-ui" data-key="NtfResetDefaults">Επαναφορά προεπιλογών</span> ζητά επιβεβαίωση: <span class="ci-ui" data-key="NtfResetConfirm">Όλες οι επιλογές σας αφαιρούνται και ισχύουν ξανά οι προεπιλογές του διαχειριστή.</span>
+1. Η <span class="ci-ui" data-key="NtfResetDefaults">Επαναφορά προεπιλογών</span> ζητά επιβεβαίωση: <span class="ci-ui" data-key="NtfResetConfirm">Όλες οι επιλογές σου αφαιρούνται και ισχύουν ξανά οι προεπιλογές του διαχειριστή.</span>
 2. Μία στήλη ανά κανάλι: <span class="ci-ui" data-key="NtfChannel_inapp">Εντός εφαρμογής</span>, <span class="ci-ui" data-key="Email">Email</span>, <span class="ci-ui" data-key="NtfChannel_telegram">Telegram</span>,
    <span class="ci-ui" data-key="NtfChannel_webhook">Webhook</span>. Κάτω από το όνομα: <span class="ci-ui">από …</span> όταν το κανάλι αποστέλλει μόνο από ένα επίπεδο
-   σοβαρότητας και πάνω (για παράδειγμα *από Προειδοποίηση*), <span class="ci-ui" data-key="NtfNoTarget">χωρίς προορισμό ακόμη</span> όταν δεν έχετε προορισμό εκεί ή <span class="ci-ui" data-key="NtfChannelOff">Δεν
+   σοβαρότητας και πάνω (για παράδειγμα *από Προειδοποίηση*), <span class="ci-ui" data-key="NtfNoTarget">χωρίς προορισμό ακόμη</span> όταν δεν έχεις προορισμό εκεί ή <span class="ci-ui" data-key="NtfChannelOff">Δεν
    έχει ρυθμιστεί από διαχειριστή</span>.
 3. Οι ομάδες: <span class="ci-ui" data-key="AuditChannelSystem">Σύστημα</span>, <span class="ci-ui" data-key="DiagRptResources">Πόροι</span>, <span class="ci-ui" data-key="NtfGroup_usage">Χρήση</span>,
    <span class="ci-ui" data-key="NtfGroup_ai">Μοντέλα AI</span>, <span class="ci-ui" data-key="NavUpdates">Ενημερώσεις</span> και <span class="ci-ui" data-key="NtfGroup_security">Ασφάλεια</span>.
@@ -132,8 +132,8 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
 | Κελί | Σημασία |
 |---|---|
 | <span class="ci-ui" data-key="NtfLockMandatory">Υποχρεωτικό</span> (απενεργοποιημένο πλαίσιο ελέγχου) | Ένας διαχειριστής όρισε τον τύπο ως υποχρεωτικό σε αυτό το κανάλι. |
-| `–` (<span class="ci-ui" data-key="NtfLockChannel">Μη διαθέσιμο για εσάς</span>) | Το κανάλι προορίζεται αποκλειστικά για διαχειριστές. |
-| Απενεργοποιημένο πλαίσιο ελέγχου, <span class="ci-ui" data-key="NtfLockPluginUnavailable">Μη διαθέσιμο αυτή τη στιγμή</span> | Ο τύπος προέρχεται από ένα πρόσθετο που δεν είναι χρησιμοποιήσιμο αυτή τη στιγμή (δείτε παρακάτω). Η επιλογή σας διατηρείται. |
+| `–` (<span class="ci-ui" data-key="NtfLockChannel">Μη διαθέσιμο για εσένα</span>) | Το κανάλι προορίζεται αποκλειστικά για διαχειριστές. |
+| Απενεργοποιημένο πλαίσιο ελέγχου, <span class="ci-ui" data-key="NtfLockPluginUnavailable">Μη διαθέσιμο αυτή τη στιγμή</span> | Ο τύπος προέρχεται από ένα πρόσθετο που δεν είναι χρησιμοποιήσιμο αυτή τη στιγμή (δες παρακάτω). Η επιλογή σου διατηρείται. |
 
 Η <span class="ci-ui" data-key="PluginCredentialSave">Αποθήκευση</span> αποθηκεύει τις αλλαγές (η ένδειξη <span class="ci-ui">… μη αποθηκευμένες αλλαγές</span> τις μετρά μέχρι τότε) και επιβεβαιώνει
 <span class="ci-ui" data-key="NtfSaved">Οι ρυθμίσεις ειδοποιήσεων αποθηκεύτηκαν.</span>
@@ -160,20 +160,20 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
 | | <span class="ci-ui" data-key="NtfType_agent_quota_exceeded">Προσωπικός χώρος γεμάτος</span> (ο κάτοχος του χώρου και οι διαχειριστές) | Εντός εφαρμογής, Email |
 | <span class="ci-ui" data-key="NtfGroup_ai">Μοντέλα AI</span> | <span class="ci-ui" data-key="NotifyEmbeddingUnavailable">Το μοντέλο ενσωματώσεων δεν είναι διαθέσιμο</span>, <span class="ci-ui" data-key="NtfType_ai_model_load_failed">Αποτυχία φόρτωσης μοντέλου AI</span>, <span class="ci-ui" data-key="NtfType_ai_model_download_finished">Η λήψη του μοντέλου ολοκληρώθηκε</span>, <span class="ci-ui" data-key="NtfType_ai_model_download_failed">Η λήψη του μοντέλου απέτυχε</span> | Εντός εφαρμογής |
 | | <span class="ci-ui" data-key="NtfType_ai_model_out_of_memory">Ανεπαρκής μνήμη για μοντέλο AI</span> | Εντός εφαρμογής, Email |
-| | <span class="ci-ui" data-key="NtfType_ai_model_loaded">Το μοντέλο AI φορτώθηκε</span>, <span class="ci-ui" data-key="NtfType_ai_model_unloaded">Το μοντέλο AI αποφορτώθηκε</span>, <span class="ci-ui" data-key="NtfType_ai_model_energy_save_unload">Το μοντέλο AI αποφορτώθηκε για εξοικονόμηση ενέργειας</span> | κανένα (εγγραφείτε για να τα λαμβάνετε) |
+| | <span class="ci-ui" data-key="NtfType_ai_model_loaded">Το μοντέλο AI φορτώθηκε</span>, <span class="ci-ui" data-key="NtfType_ai_model_unloaded">Το μοντέλο AI αποφορτώθηκε</span>, <span class="ci-ui" data-key="NtfType_ai_model_energy_save_unload">Το μοντέλο AI αποφορτώθηκε για εξοικονόμηση ενέργειας</span> | κανένα (εγγράψου για να τα λαμβάνεις) |
 | <span class="ci-ui" data-key="NavUpdates">Ενημερώσεις</span> | <span class="ci-ui" data-key="NtfType_update_available">Διαθέσιμη νέα έκδοση</span> | Εντός εφαρμογής, Email |
 | <span class="ci-ui" data-key="NtfGroup_security">Ασφάλεια</span> | <span class="ci-ui" data-key="NtfType_security_lockout">Κλείδωμα σύνδεσης</span> | Εντός εφαρμογής, Email |
 | | <span class="ci-ui" data-key="NtfType_agent_device_enrolled">Νέα συσκευή πράκτορα πελάτη</span> (ο κάτοχος της συσκευής) | Εντός εφαρμογής |
 | | <span class="ci-ui" data-key="NtfType_agent_token_reuse">Επαναχρησιμοποίηση διακριτικού πράκτορα πελάτη</span> (διαχειριστές) | Εντός εφαρμογής, Email |
 | | <span class="ci-ui" data-key="NtfType_security_api_key_created">Δημιουργήθηκε νέο κλειδί API</span>, <span class="ci-ui" data-key="NtfType_security_admin_change">Διοικητική αλλαγή</span> | Εντός εφαρμογής |
 
-Ο διαχειριστής μπορεί να αλλάξει τις προεπιλογές και τους αποδέκτες κάθε τύπου· η σελίδα σας εμφανίζει πάντα την τρέχουσα κατάσταση.
+Ο διαχειριστής μπορεί να αλλάξει τις προεπιλογές και τους αποδέκτες κάθε τύπου· η σελίδα σου εμφανίζει πάντα την τρέχουσα κατάσταση.
 
 #### Τύποι ειδοποιήσεων από πρόσθετα {#plugin-types}
 
 Τα πρόσθετα μπορούν να προσθέσουν δικούς τους τύπους, για παράδειγμα μια εβδομαδιαία σύνοψη της εξοικονόμησης tokens. Παρατίθενται στην ομάδα που επιλέγει το
 πρόσθετο (συνήθως <span class="ci-ui" data-key="NtfGroup_plugins">Πρόσθετα</span>) με το όνομα και την περιγραφή του προσθέτου και τη γραμμή
-<span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Από το πρόσθετο</span>, και εγγράφεστε σε αυτούς όπως σε οποιονδήποτε
+<span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Από το πρόσθετο</span>, και εγγράφεσαι σε αυτούς όπως σε οποιονδήποτε
 άλλο τύπο.
 
 <Screenshot
@@ -184,7 +184,7 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
 Όσο το πρόσθετο δεν είναι χρησιμοποιήσιμο (η άδειά του έληξε ή αφαιρέθηκε, ένας διαχειριστής το απενεργοποίησε ή το αφαίρεσε), οι
 τύποι του παραμένουν στη λίστα με την αιτία, για παράδειγμα *Μη διαθέσιμο: η άδεια του … δεν το επιτρέπει αυτή τη στιγμή. …* Δεν αποστέλλεται
 τίποτα από αυτούς και τα πλαίσια ελέγχου δεν μπορούν να αλλάξουν. Οι
-επιλογές σας διατηρούνται και ισχύουν ξανά μόλις το πρόσθετο γίνει ξανά χρησιμοποιήσιμο.
+επιλογές σου διατηρούνται και ισχύουν ξανά μόλις το πρόσθετο γίνει ξανά χρησιμοποιήσιμο.
 
 ## Ώρες ησυχίας {#quiet-hours}
 
@@ -217,26 +217,26 @@ email, στο Telegram ή μέσω προσωπικού webhook. Οι διαχε
 
 | Μήνυμα | Λύση |
 |---|---|
-| <span class="ci-msg" data-key="Svc_NtfQuietHoursInvalid">Οι ώρες ησυχίας χρειάζονται έναρξη και λήξη μεταξύ 00:00 και 23:59.</span> | Εισαγάγετε και τις δύο ώρες. |
-| <span class="ci-msg">Άγνωστη ζώνη ώρας '…'.</span> | Επιλέξτε μια ζώνη ώρας από τη λίστα. |
-| <span class="ci-msg">Άγνωστη γλώσσα '…'.</span> | Επιλέξτε μια γλώσσα από τη λίστα. |
+| <span class="ci-msg" data-key="Svc_NtfQuietHoursInvalid">Οι ώρες ησυχίας χρειάζονται έναρξη και λήξη μεταξύ 00:00 και 23:59.</span> | Εισάγαγε και τις δύο ώρες. |
+| <span class="ci-msg">Άγνωστη ζώνη ώρας '…'.</span> | Επίλεξε μια ζώνη ώρας από τη λίστα. |
+| <span class="ci-msg">Άγνωστη γλώσσα '…'.</span> | Επίλεξε μια γλώσσα από τη λίστα. |
 
 ## Άλλα μηνύματα {#other-messages}
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-ui" data-key="NtfLoadFailed">Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων ειδοποιήσεων.</span> | Δεν ήταν δυνατή η ανάγνωση της βάσης δεδομένων. | Δοκιμάστε ξανά· ελέγξτε το αρχείο καταγραφής του διακομιστή. |
-| <span class="ci-msg">Το κανάλι … δεν έχει ρυθμιστεί από διαχειριστή.</span> | Δοκιμή ή συνδρομή σε κανάλι χωρίς ρύθμιση παραμέτρων. | Ζητήστε από έναν διαχειριστή να το ρυθμίσει. |
-| <span class="ci-msg">Το κανάλι '…' δεν είναι διαθέσιμο για εσάς.</span> | Το κανάλι προορίζεται αποκλειστικά για διαχειριστές. | Χρησιμοποιήστε άλλο κανάλι. |
-| <span class="ci-msg">Δεν μπορείτε να λαμβάνετε ειδοποιήσεις τύπου '…'.</span> | Ο τύπος προορίζεται μόνο για διαχειριστές. | Ζητήστε από έναν διαχειριστή να επιτρέψει την πρόσβαση σε αυτόν. |
-| <span class="ci-msg">Οι ειδοποιήσεις τύπου '…' έχουν οριστεί ως υποχρεωτικές σε αυτό το κανάλι από διαχειριστή.</span> | Προσπαθήσατε να απενεργοποιήσετε ένα υποχρεωτικό κελί. | Δεν απαιτείται καμία ενέργεια· παραμένει ενεργοποιημένο. |
-| <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Το προφίλ σας δεν έχει διεύθυνση email· ζητήστε από έναν διαχειριστή να προσθέσει μία.</span> | Δοκιμαστικό email χωρίς διεύθυνση. | Ζητήστε από έναν διαχειριστή. |
-| <span class="ci-msg" data-key="Svc_NtfSignInRequired">Συνδεθείτε με τον λογαριασμό χρήστη σας για να διαχειριστείτε τις ειδοποιήσεις σας.</span> | Αίτημα χωρίς χρήστη (για παράδειγμα με κλειδί που δεν ανήκει σε κανέναν χρήστη). | Συνδεθείτε. |
+| <span class="ci-ui" data-key="NtfLoadFailed">Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων ειδοποιήσεων.</span> | Δεν ήταν δυνατή η ανάγνωση της βάσης δεδομένων. | Δοκίμασε ξανά· έλεγξε το αρχείο καταγραφής του διακομιστή. |
+| <span class="ci-msg">Το κανάλι … δεν έχει ρυθμιστεί από διαχειριστή.</span> | Δοκιμή ή συνδρομή σε κανάλι χωρίς ρύθμιση παραμέτρων. | Ζήτησε από έναν διαχειριστή να το ρυθμίσει. |
+| <span class="ci-msg">Το κανάλι '…' δεν είναι διαθέσιμο για εσένα.</span> | Το κανάλι προορίζεται αποκλειστικά για διαχειριστές. | Χρησιμοποίησε άλλο κανάλι. |
+| <span class="ci-msg">Δεν μπορείς να λαμβάνεις ειδοποιήσεις τύπου '…'.</span> | Ο τύπος προορίζεται μόνο για διαχειριστές. | Ζήτησε από έναν διαχειριστή να επιτρέψει την πρόσβαση σε αυτόν. |
+| <span class="ci-msg">Οι ειδοποιήσεις τύπου '…' έχουν οριστεί ως υποχρεωτικές σε αυτό το κανάλι από διαχειριστή.</span> | Προσπάθησες να απενεργοποιήσεις ένα υποχρεωτικό κελί. | Δεν απαιτείται καμία ενέργεια· παραμένει ενεργοποιημένο. |
+| <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Το προφίλ σου δεν έχει διεύθυνση email· ζήτησε από έναν διαχειριστή να προσθέσει μία.</span> | Δοκιμαστικό email χωρίς διεύθυνση. | Ζήτησε από έναν διαχειριστή. |
+| <span class="ci-msg" data-key="Svc_NtfSignInRequired">Συνδέσου με τον λογαριασμό χρήστη σου για να διαχειριστείς τις ειδοποιήσεις σου.</span> | Αίτημα χωρίς χρήστη (για παράδειγμα με κλειδί που δεν ανήκει σε κανέναν χρήστη). | Συνδέσου. |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Μόνο ό,τι αφορά τα έργα μου.** Διατηρήστε ενεργοποιημένη την επιλογή *Η ευρετηρίαση απέτυχε* για το email και απενεργοποιήστε τους άλλους τύπους.
-- **Σε ετοιμότητα.** Χρησιμοποιήστε τη *Σύνδεση Telegram* και εγγραφείτε εκεί στις ειδοποιήσεις *Η βάση δεδομένων δεν είναι προσβάσιμη* και *Χαμηλός ελεύθερος χώρος στον δίσκο*· οι ώρες ησυχίας εξακολουθούν να επιτρέπουν την άμεση αποστολή κρίσιμων
+- **Μόνο ό,τι αφορά τα έργα μου.** Διατήρησε ενεργοποιημένη την επιλογή *Η ευρετηρίαση απέτυχε* για το email και απενεργοποίησε τους άλλους τύπους.
+- **Σε ετοιμότητα.** Χρησιμοποίησε τη *Σύνδεση Telegram* και εγγράψου εκεί στις ειδοποιήσεις *Η βάση δεδομένων δεν είναι προσβάσιμη* και *Χαμηλός ελεύθερος χώρος στον δίσκο*· οι ώρες ησυχίας εξακολουθούν να επιτρέπουν την άμεση αποστολή κρίσιμων
   συμβάντων.
 - **Κανάλι ομάδας.** Ένα προσωπικό webhook σε μορφή *Microsoft Teams (Workflows)* ή *Συμβατό με Slack* δημοσιεύει στο κανάλι.
 

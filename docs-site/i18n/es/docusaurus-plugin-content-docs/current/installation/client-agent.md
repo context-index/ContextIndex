@@ -1,6 +1,6 @@
 ---
 title: "Agente cliente"
-description: "Instale el agente cliente en Windows, macOS o Linux, conéctelo con un código de registro de un solo uso, añada carpetas, manténgalas sincronizadas y resuelva los problemas habituales."
+description: "Instala el agente cliente en Windows, macOS o Linux, conéctalo con un código de registro de un solo uso, añade carpetas, mantenlas sincronizadas y resuelve los problemas habituales."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -14,17 +14,17 @@ muestra el panel se describe en [Agente cliente](../user-guide/client-agent), y 
 
 Antes de empezar:
 
-- El servidor se ejecuta en modo **Central** y un administrador ha **activado el agente cliente** y le permite usarlo
+- El servidor se ejecuta en modo **Central** y un administrador ha **activado el agente cliente** y te permite usarlo
   ([Agentes cliente](../administration/client-agents)). Está desactivado de forma predeterminada. Cuando está activado, <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> aparece en la
   barra lateral del panel (dirección `/account/agent`).
-- El servidor es accesible por **HTTPS** desde su ordenador. HTTP sin cifrar solo se acepta para un servidor en el mismo ordenador
+- El servidor es accesible por **HTTPS** desde tu ordenador. HTTP sin cifrar solo se acepta para un servidor en el mismo ordenador
   (dirección de loopback), para pruebas.
 
 ## Descarga {#download}
 
 Cada versión de ContextIndex publicada en [GitHub](https://github.com/context-index/ContextIndex/releases) incluye un archivo comprimido
-del agente por plataforma. La página del panel enlaza a los archivos comprimidos de la versión de su servidor y ofrece primero el habitual
-para su sistema operativo (`win-x64`, `osx-arm64`, `linux-x64`); en Windows en ARM o en un Mac con Intel, elija el suyo de la lista. El agente
+del agente por plataforma. La página del panel enlaza a los archivos comprimidos de la versión de tu servidor y ofrece primero el habitual
+para tu sistema operativo (`win-x64`, `osx-arm64`, `linux-x64`); en Windows en ARM o en un Mac con Intel, elige el tuyo de la lista. El agente
 dispone de todas las funciones en las seis plataformas. En un Mac con Intel, el agente es el único componente de ContextIndex: el servidor se
 ejecuta en otro equipo ([Requisitos del sistema](../getting-started/system-requirements#windows-arm64-and-intel-macs)).
 
@@ -45,31 +45,31 @@ ordenador, lo ejecutan en segundo plano y reciben una configuración del equipo 
 
 Cada archivo comprimido contiene un único ejecutable autocontenido (`contextindex-agent`, en Windows `contextindex-agent.exe`; no requiere
 instalar .NET), un breve `README.md`, los archivos de licencia y `VERSION`. El `SHA256SUMS.txt` de la versión enumera la suma de
-comprobación de cada archivo comprimido; compruébela antes de ejecutar el agente ([Verificar una descarga](./verify-download)):
+comprobación de cada archivo comprimido; compruébala antes de ejecutar el agente ([Verificar una descarga](./verify-download)):
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing        # Linux; macOS: shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 ```
 
 ```powershell
-Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # compárela con su línea en SHA256SUMS.txt
+Get-FileHash .\contextindex-agent-<version>-win-x64.zip -Algorithm SHA256   # compárala con su línea en SHA256SUMS.txt
 ```
 
-### Desde su servidor {#download-from-server}
+### Desde tu servidor {#download-from-server}
 
-Cuando su administrador ha guardado el agente en el servidor, la página del panel ofrece sus instaladores (`.msi`, `.pkg`, `.deb`, `.rpm`)
+Cuando tu administrador ha guardado el agente en el servidor, la página del panel ofrece sus instaladores (`.msi`, `.pkg`, `.deb`, `.rpm`)
 y archivos comprimidos desde el servidor, con el mismo `SHA256SUMS.txt`. Junto a ellos, **Archivo de configuración para el instalador** descarga
-`contextindex-agent.json` con la dirección del servidor (y, si lo solicita, un código de registro de un solo uso); colóquelo junto al instalador
+`contextindex-agent.json` con la dirección del servidor (y, si lo solicitas, un código de registro de un solo uso); colócalo junto al instalador
 antes de ejecutarlo.
 
 ## Instalación {#install}
 
 El agente se ejecuta para el usuario del sistema operativo que ha iniciado sesión; no necesita derechos de administrador.
 
-**Windows, con el instalador**: ejecute `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). Instala el agente para su usuario (sin derechos
-de administrador) en `%LOCALAPPDATA%\Programs\ContextIndex Agent`, lo añade a su `PATH` y lo inicia en segundo plano en cada inicio
-de sesión ([Ejecutar en segundo plano](#background)). El paquete no tiene firma de código: si SmartScreen pregunta, compruebe la suma
-de comprobación y, después, elija **Más información → Ejecutar de todas formas**. Administradores que lo instalan en muchos
+**Windows, con el instalador**: ejecuta `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). Instala el agente para tu usuario (sin derechos
+de administrador) en `%LOCALAPPDATA%\Programs\ContextIndex Agent`, lo añade a tu `PATH` y lo inicia en segundo plano en cada inicio
+de sesión ([Ejecutar en segundo plano](#background)). El paquete no tiene firma de código: si SmartScreen pregunta, comprueba la suma
+de comprobación y, después, elige **Más información → Ejecutar de todas formas**. Administradores que lo instalan en muchos
 ordenadores: [Implantar el agente cliente](./client-agent-rollout).
 
 **Windows, desde el archivo comprimido** (PowerShell):
@@ -81,7 +81,7 @@ $dir = "$env:LOCALAPPDATA\Programs\contextindex-agent-<version>-win-x64"
 [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$dir", "User")
 ```
 
-Después, abra un terminal nuevo. `Unblock-File` quita la marca de «descargado de Internet», de modo que
+Después, abre un terminal nuevo. `Unblock-File` quita la marca de «descargado de Internet», de modo que
 [SmartScreen](./verify-download#windows-smartscreen) no pregunta en el primer inicio.
 
 **macOS** (en un Mac con Intel, `osx-x64` en lugar de `osx-arm64`):
@@ -93,7 +93,7 @@ xattr -d com.apple.quarantine ~/.local/bin/contextindex-agent 2>/dev/null || tru
 ```
 
 El ejecutable tiene una firma ad hoc, pero no cuenta con la certificación notarial; el comando `xattr` quita la marca de cuarentena que
-establece una descarga desde el navegador ([macOS Gatekeeper](./verify-download#macos-gatekeeper)). Añada `~/.local/bin` a su `PATH` si
+establece una descarga desde el navegador ([macOS Gatekeeper](./verify-download#macos-gatekeeper)). Añade `~/.local/bin` a tu `PATH` si
 todavía no figura en él.
 
 **Linux**:
@@ -103,14 +103,14 @@ tar -xzf contextindex-agent-<version>-linux-x64.tar.gz
 install -D -m 0755 contextindex-agent-<version>-linux-x64/contextindex-agent ~/.local/bin/contextindex-agent
 ```
 
-Compruebe la instalación con `contextindex-agent --version`.
+Comprueba la instalación con `contextindex-agent --version`.
 
 ### Como herramienta de .NET {#net-tool}
 
 Donde esté instalado el SDK de .NET 11 (equipos de desarrollo), el agente también se puede instalar como herramienta de .NET, igual que la
-[CLI](../cli/index.md#net-tool). Cada versión incluye `ContextIndex.Agent.<version>.nupkg` (el paquete que debe indicar) y un paquete por
+[CLI](../cli/index.md#net-tool). Cada versión incluye `ContextIndex.Agent.<version>.nupkg` (el paquete que debes indicar) y un paquete por
 plataforma, `ContextIndex.Agent.<rid>.<version>.nupkg`, para `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` y `osx-arm64`.
-Descargue el primero y el de su plataforma en una misma carpeta, compruébelos con `SHA256SUMS.txt` y, a continuación, ejecute:
+Descarga el primero y el de tu plataforma en una misma carpeta, compruébalos con `SHA256SUMS.txt` y, a continuación, ejecuta:
 
 ```bash
 dotnet tool install -g ContextIndex.Agent --source ./downloads --version <version>
@@ -123,9 +123,9 @@ configuración son los mismos que con el archivo comprimido.
 
 ## Conectar el ordenador {#enroll}
 
-1. En el panel, abra <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> y seleccione <span class="ci-ui" data-key="AgentCreateCode">Crear código de registro</span>. El código se muestra
+1. En el panel, abre <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> y selecciona <span class="ci-ui" data-key="AgentCreateCode">Crear código de registro</span>. El código se muestra
    una sola vez, funciona una sola vez y caduca al cabo de unos minutos (15 de forma predeterminada).
-2. Ejecute el comando que muestra la página, con la dirección de su servidor:
+2. Ejecuta el comando que muestra la página, con la dirección de tu servidor:
 
    ```bash
    contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX
@@ -134,19 +134,19 @@ configuración son los mismos que con el archivo comprimido.
    `--name` establece el nombre del dispositivo que se muestra en el panel (predeterminado: el nombre del ordenador). Sin `--code`, el
    agente pide el código, de modo que no queda en el historial del shell.
 
-El agente guarda su **token de dispositivo** en el almacén protegido de su usuario del sistema operativo (DPAPI en Windows; en macOS y
-Linux, un archivo que solo usted puede leer) y nunca guarda el código. Recibe una notificación en el panel cuando se conecta un
-dispositivo a su cuenta; sus dispositivos aparecen en <span class="ci-ui" data-key="AgentDevicesTitle">Mis dispositivos</span>, donde puede cambiarles el nombre o revocarlos.
+El agente guarda su **token de dispositivo** en el almacén protegido de tu usuario del sistema operativo (DPAPI en Windows; en macOS y
+Linux, un archivo que solo tú puedes leer) y nunca guarda el código. Recibes una notificación en el panel cuando se conecta un
+dispositivo a tu cuenta; tus dispositivos aparecen en <span class="ci-ui" data-key="AgentDevicesTitle">Mis dispositivos</span>, donde puedes cambiarles el nombre o revocarlos.
 
 ### Conectar en el navegador {#enroll-browser}
 
-Sin código, el agente se conecta a través de su navegador:
+Sin código, el agente se conecta a través de tu navegador:
 
 ```bash
 contextindex-agent enroll https://contextindex.example.org
 ```
 
-Muestra un código corto y abre la página del panel **Aprobar un ordenador**; inicie sesión, compruebe el código y apruébelo. Después, el agente
+Muestra un código corto y abre la página del panel **Aprobar un ordenador**; inicia sesión, comprueba el código y apruébalo. Después, el agente
 recibe su token de dispositivo y continúa. `--browser` lo solicita de forma explícita (por ejemplo, en un script con la entrada redirigida),
 `--no-open` solo imprime la dirección y el código (para un shell remoto).
 
@@ -155,7 +155,7 @@ recibe su token de dispositivo y continúa. `--browser` lo solicita de forma exp
 ```bash
 contextindex-agent add ~/src/my-app                      # un nuevo proyecto personal con el nombre de la carpeta
 contextindex-agent add ~/notes --project "Team notes"    # un nuevo proyecto personal con este nombre
-contextindex-agent add ~/src/api --project u-abcd2345ef  # otra carpeta de uno de sus proyectos personales
+contextindex-agent add ~/src/api --project u-abcd2345ef  # otra carpeta de uno de tus proyectos personales
 ```
 
 Solo llegan al servidor el nombre de la carpeta, un identificador aleatorio y el remoto de Git sin credenciales, nunca la ruta local. El
@@ -172,20 +172,20 @@ contextindex-agent run      # sigue en ejecución: vigila las carpetas, sincroni
 La primera sincronización sube todos los archivos seleccionados; las siguientes solo envían lo que se ha modificado, renombrado o
 eliminado. El contenido que el servidor ya tiene nunca se sube dos veces, y una subida interrumpida se reanuda. Tras una sincronización,
 el servidor indexa la carpeta en su propio carril para proyectos personales (de forma predeterminada, aproximadamente un minuto después
-de la última sincronización); después la encontrará en la búsqueda, en el chat de IA y a través de MCP.
+de la última sincronización); después la encontrarás en la búsqueda, en el chat de IA y a través de MCP.
 
 **Sincronización con Git.** Cuando una carpeta es una copia de trabajo de Git de un repositorio que también es un proyecto de la empresa
-en el servidor (indexado a partir de la copia de ese repositorio que tiene el servidor) y usted puede leer ese proyecto, el agente indica
-los commits en los que se basa su copia de trabajo y el servidor toma de su propia copia todos los archivos que usted no ha modificado, en
-lugar de pedirlos. Solo se sube lo que difiere (sus cambios, los archivos nuevos), lo que ahorra la mayor parte de la primera subida de un
-repositorio grande. Para ello solo salen de su ordenador los identificadores de los commits. No se toma nada de un proyecto que usted no
-puede leer ni para un archivo que ese proyecto no indexa.
+en el servidor (indexado a partir de la copia de ese repositorio que tiene el servidor) y puedes leer ese proyecto, el agente indica
+los commits en los que se basa tu copia de trabajo y el servidor toma de su propia copia todos los archivos que no has modificado, en
+lugar de pedirlos. Solo se sube lo que difiere (tus cambios, los archivos nuevos), lo que ahorra la mayor parte de la primera subida de un
+repositorio grande. Para ello solo salen de tu ordenador los identificadores de los commits. No se toma nada de un proyecto que no
+puedes leer ni para un archivo que ese proyecto no indexa.
 
-`contextindex-agent status` muestra el servidor, su cuenta, el dispositivo, cada carpeta con sus cambios pendientes, los archivos
-omitidos y el estado del índice, y su almacenamiento. `contextindex-agent pause` y `resume` detienen y reanudan la sincronización de una
+`contextindex-agent status` muestra el servidor, tu cuenta, el dispositivo, cada carpeta con sus cambios pendientes, los archivos
+omitidos y el estado del índice, y tu almacenamiento. `contextindex-agent pause` y `resume` detienen y reanudan la sincronización de una
 carpeta.
 
-**Sin conexión** (sin red, con la VPN desconectada, con el servidor caído u ocupado), `run` sigue vigilando sus carpetas: registra en su
+**Sin conexión** (sin red, con la VPN desconectada, con el servidor caído u ocupado), `run` sigue vigilando tus carpetas: registra en su
 ordenador los archivos modificados (solo rutas y hashes, nunca contenido), y `status` los muestra como cambios en cola, junto con el
 momento desde el que el servidor no responde. Una carpeta en este estado está *en espera*, no en error. Cuando la red cambia (por
 ejemplo, al conectarse la VPN), el agente vuelve a intentarlo de inmediato; si no, lo reintenta tras pausas cada vez más largas de hasta
@@ -194,8 +194,8 @@ más estricto configurados entretanto se aplican también a los cambios en cola.
 
 Lo que el agente nunca sube y, en su lugar, notifica:
 
-- **Archivos que parecen contener secretos** (claves, tokens, contraseñas en archivos de configuración). Saque el secreto de la carpeta
-  o excluya el archivo; nada de él sale del ordenador.
+- **Archivos que parecen contener secretos** (claves, tokens, contraseñas en archivos de configuración). Saca el secreto de la carpeta
+  o excluye el archivo; nada de él sale del ordenador.
 - **Marcadores de posición de la nube** (en Windows, archivos de OneDrive y Dropbox que solo están en línea), para que una sincronización
   no los descargue.
 - **Archivos bloqueados** (abiertos en exclusiva por otro programa); se recogen en la siguiente sincronización.
@@ -204,8 +204,8 @@ Lo que el agente nunca sube y, en su lugar, notifica:
 
 ## Ejecutar en segundo plano {#background}
 
-`run` solo sigue funcionando mientras su terminal está abierto. Para sincronizar sin un terminal, deje que el agente se inicie en
-segundo plano en cada inicio de sesión de su usuario del sistema operativo:
+`run` solo sigue funcionando mientras tu terminal está abierto. Para sincronizar sin un terminal, deja que el agente se inicie en
+segundo plano en cada inicio de sesión de tu usuario del sistema operativo:
 
 ```bash
 contextindex-agent autostart install --start   # registra el inicio en segundo plano e inicia el agente ahora
@@ -222,8 +222,8 @@ contextindex-agent autostart uninstall         # detiene el agente y quita el in
 El agente en segundo plano ejecuta `contextindex-agent run --background`: solo escribe en su archivo de registro, se ejecuta con
 prioridad baja y nunca termina por sí solo. Mientras el ordenador no está registrado, espera el registro; si el servidor ha rechazado el
 dispositivo, espera un registro nuevo. Por cada usuario del sistema operativo solo se ejecuta un agente, de modo que un `run` en un
-terminal termina de inmediato mientras se ejecuta el agente en segundo plano. Instale el inicio en segundo plano desde la ubicación
-definitiva del ejecutable: es ese archivo el que se inicia. En Linux, la unidad de usuario se ejecuta mientras usted tiene la sesión
+terminal termina de inmediato mientras se ejecuta el agente en segundo plano. Instala el inicio en segundo plano desde la ubicación
+definitiva del ejecutable: es ese archivo el que se inicia. En Linux, la unidad de usuario se ejecuta mientras tienes la sesión
 iniciada; `loginctl enable-linger` la mantiene en ejecución sin una sesión.
 
 Los administradores pueden configurarlo para todos los usuarios del ordenador con `--all-users` (símbolo del sistema con privilegios
@@ -243,14 +243,14 @@ contextindex-agent tray   # muestra el icono ahora
 ```
 
 - `run --background` inicia el icono cuando hay escritorio. Los servidores y las sesiones SSH funcionan como antes, sin icono.
-- Para desactivarlo, ponga la variable de entorno `CONTEXTINDEX_AGENT_TRAY` en `0`.
+- Para desactivarlo, pon la variable de entorno `CONTEXTINDEX_AGENT_TRAY` en `0`.
 - El icono es un proceso propio: lee y escribe el estado del agente como los comandos, y un fallo del escritorio nunca detiene la
   sincronización.
 
-## Configurar sus herramientas de IA {#ai-tools}
+## Configurar tus herramientas de IA {#ai-tools}
 
-El agente puede añadir el servidor MCP de ContextIndex de su empresa a las herramientas de IA de su ordenador, para que busquen en
-el conocimiento del servidor con su cuenta. No cambia nada hasta que ejecute `tools setup`:
+El agente puede añadir el servidor MCP de ContextIndex de tu empresa a las herramientas de IA de tu ordenador, para que busquen en
+el conocimiento del servidor con tu cuenta. No cambia nada hasta que ejecutes `tools setup`:
 
 ```bash
 contextindex-agent tools list                    # las herramientas encontradas y si tienen la entrada
@@ -267,25 +267,25 @@ contextindex-agent tools remove all              # vuelve a quitar la entrada
 
 Solo se añade, cambia o quita la entrada llamada `contextindex`; los demás servidores y ajustes se conservan, y el archivo anterior
 se guarda a su lado como `<file>.contextindex-backup-<time>`. Un archivo que no sea JSON puro (incluidos los comentarios) no se
-toca; en ese caso añada el servidor a mano ([Conectar un agente de programación](../mcp/connect-a-client)). Un servidor llamado `contextindex` que
-apunta a otro sitio se deja como está, salvo que añada `--replace`.
+toca; en ese caso añade el servidor a mano ([Conectar un agente de programación](../mcp/connect-a-client)). Un servidor llamado `contextindex` que
+apunta a otro sitio se deja como está, salvo que añadas `--replace`.
 
 Las herramientas no reciben el token de dispositivo del agente, que solo sirve para sincronizar. Inician sesión por su cuenta. Sin
 `--auth` el agente pregunta al servidor: OAuth cuando las aplicaciones pueden registrarse solas (o con `--client-id`); si no, una
 clave de API.
 
 - **OAuth** (`--auth oauth`): la entrada solo contiene la dirección. La herramienta abre el navegador cuando se conecta por primera
-  vez (en Claude Code: `/mcp`) y usted permite el acceso de lectura. El servidor debe permitir que las aplicaciones se registren
-  solas (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), o un administrador registra un cliente y usted indica su ID con `--client-id`.
-- **Clave de API** (`--auth api-key`): no se escribe ninguna clave en el archivo. Cree una clave con el acceso <span class="ci-ui" data-key="ApiKeyAccessRead">Solo lectura</span> en
+  vez (en Claude Code: `/mcp`) y tú permites el acceso de lectura. El servidor debe permitir que las aplicaciones se registren
+  solas (`ContextIndex:RemoteMcp:AllowDynamicClientRegistration`), o un administrador registra un cliente y tú indicas su ID con `--client-id`.
+- **Clave de API** (`--auth api-key`): no se escribe ninguna clave en el archivo. Crea una clave con el acceso <span class="ci-ui" data-key="ApiKeyAccessRead">Solo lectura</span> en
   <span class="ci-ui" data-key="NavDevelopers">Desarrolladores</span> → <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span>. VS Code la pide una vez y la guarda en su almacén de secretos. Claude Code y Cursor
-  la leen de la variable de entorno `CONTEXTINDEX_API_KEY` de su usuario: defínala y reinicie la herramienta.
+  la leen de la variable de entorno `CONTEXTINDEX_API_KEY` de tu usuario: defínela y reinicia la herramienta.
 
 Los administradores que registran un cliente para las tres herramientas en [<span class="ci-ui" data-key="OAuthClients">Clientes OAuth</span>](../administration/oauth-clients)
 introducen estos URI de redirección: `http://localhost/callback`, `http://127.0.0.1/`, `https://vscode.dev/redirect`
 y `http://localhost:8787/callback`.
 
-`logout` no toca estos archivos; use `tools remove`.
+`logout` no toca estos archivos; usa `tools remove`.
 
 ## Quitar una carpeta o el ordenador {#remove}
 
@@ -303,7 +303,7 @@ Revocar el dispositivo en el panel tiene el mismo efecto que `logout` en el serv
 
 `contextindex-agent configure` muestra la configuración efectiva y la procedencia de cada ajuste. El agente usa el proxy del sistema (en
 Windows, la configuración de WinHTTP y PAC; en los demás sistemas, `HTTPS_PROXY` y `NO_PROXY`) con las credenciales del usuario que ha
-iniciado sesión. Para un proxy que inspecciona TLS, o un servidor con un certificado de una entidad de certificación privada, añada ese
+iniciado sesión. Para un proxy que inspecciona TLS, o un servidor con un certificado de una entidad de certificación privada, añade ese
 certificado raíz:
 
 ```bash
@@ -311,8 +311,8 @@ contextindex-agent configure --proxy http://proxy.example.org:8080
 contextindex-agent configure --extra-root-certificate /path/to/company-root-ca.pem
 ```
 
-La configuración procede, de mayor a menor prioridad, de: la directiva de Windows de su organización (directiva de grupo o Intune) y
-una configuración del equipo bloqueada, las opciones de la línea de comandos, las variables de entorno `CONTEXTINDEX_AGENT_*`, su
+La configuración procede, de mayor a menor prioridad, de: la directiva de Windows de tu organización (directiva de grupo o Intune) y
+una configuración del equipo bloqueada, las opciones de la línea de comandos, las variables de entorno `CONTEXTINDEX_AGENT_*`, tu
 configuración de usuario, la configuración del equipo y los valores del instalador de Windows. Dónde están los archivos:
 
 | | Windows | macOS | Linux |
@@ -326,14 +326,14 @@ El estado contiene rutas, tamaños, fechas y hashes de los archivos sincronizado
 
 ## Actualizar y desinstalar {#update}
 
-Para actualizar, instale el paquete más reciente del instalador de Windows, o sustituya el ejecutable por el de un archivo comprimido
-más reciente (si el agente en segundo plano está en ejecución, ejecute antes `contextindex-agent autostart uninstall` y, después,
+Para actualizar, instala el paquete más reciente del instalador de Windows, o sustituye el ejecutable por el de un archivo comprimido
+más reciente (si el agente en segundo plano está en ejecución, ejecuta antes `contextindex-agent autostart uninstall` y, después,
 `autostart install --start`); el registro y las carpetas se conservan. Cuando el servidor necesita un agente más reciente, el agente lo
 indica y deja de sincronizar hasta que se actualice.
 
 Para desinstalar el paquete del instalador de Windows, desinstale **ContextIndex Agent** en **Configuración → Aplicaciones**: quita el
-inicio en segundo plano, cierra la sesión de este dispositivo y quita el programa. En los demás casos, ejecute
-`contextindex-agent autostart uninstall` y `contextindex-agent logout` y, después, elimine el ejecutable y las carpetas de la tabla
+inicio en segundo plano, cierra la sesión de este dispositivo y quita el programa. En los demás casos, ejecuta
+`contextindex-agent autostart uninstall` y `contextindex-agent logout` y, después, elimina el ejecutable y las carpetas de la tabla
 anterior.
 
 ## Solución de problemas {#troubleshooting}
@@ -344,20 +344,20 @@ dispositivo.
 
 | Mensaje o síntoma | Qué hacer |
 |---|---|
-| *El agente solo se conecta por HTTPS* | Use la dirección `https://` del servidor. HTTP sin cifrar solo funciona para un servidor en el mismo ordenador. |
-| *El código de registro no es válido, ha caducado o ya se ha usado* | Cree un código nuevo en el panel; un código funciona una sola vez y solo para su cuenta. |
-| *ya tiene 5 dispositivos conectados* | Revoque un dispositivo que ya no use en <span class="ci-ui" data-key="AgentDevicesTitle">Mis dispositivos</span> y vuelva a registrarse. |
-| *El agente cliente está desactivado* o código de salida `4` de inmediato | El administrador ha desactivado el agente cliente o no permite su cuenta. Consulte a su administrador. |
-| Código de salida `4` más tarde, en `run` o `sync` | El dispositivo se revocó (en el panel, por un administrador o porque se detectó un token copiado), o su cuenta se desactivó. Vuelva a registrarse con un código nuevo. |
-| Código de salida `3`, *no se pudo contactar* | Compruebe la dirección, la red y la configuración del proxy (más arriba). `run` conserva sus cambios y reintenta por sí solo. |
-| Errores de TLS o de certificado | Un proxy inspecciona TLS o el servidor usa una entidad de certificación privada: añada su certificado raíz con `configure --extra-root-certificate`. |
-| *cuota superada* en `status` | Su almacenamiento en el servidor está lleno. Quite las carpetas que ya no necesite con `--delete-server-copy` o solicite una cuota mayor. |
-| Un archivo no aparece en la búsqueda | Ejecute `contextindex-agent status`: enumera los archivos omitidos con el motivo (secreto, marcador de posición, bloqueado, demasiado grande, excluido) y el estado de la última ejecución de indexación. |
-| macOS: *Apple no ha podido verificar «contextindex-agent»* | Quite la marca de cuarentena (consulte [Instalación](#install)). Las carpetas de Documentos, Escritorio o Descargas pueden requerir su permiso para el terminal en **Ajustes del Sistema → Privacidad y seguridad**. |
-| *El agente ya se está ejecutando para este usuario del sistema operativo* | El agente en segundo plano (o un `run` en otro terminal) está en ejecución; `contextindex-agent autostart status` lo muestra. Deténgalo con `autostart uninstall` antes de ejecutar `run` en un terminal. |
+| *El agente solo se conecta por HTTPS* | Usa la dirección `https://` del servidor. HTTP sin cifrar solo funciona para un servidor en el mismo ordenador. |
+| *El código de registro no es válido, ha caducado o ya se ha usado* | Crea un código nuevo en el panel; un código funciona una sola vez y solo para tu cuenta. |
+| *ya tiene 5 dispositivos conectados* | Revoca un dispositivo que ya no uses en <span class="ci-ui" data-key="AgentDevicesTitle">Mis dispositivos</span> y vuelve a registrarte. |
+| *El agente cliente está desactivado* o código de salida `4` de inmediato | El administrador ha desactivado el agente cliente o no permite tu cuenta. Consulta a tu administrador. |
+| Código de salida `4` más tarde, en `run` o `sync` | El dispositivo se revocó (en el panel, por un administrador o porque se detectó un token copiado), o tu cuenta se desactivó. Vuelve a registrarte con un código nuevo. |
+| Código de salida `3`, *no se pudo contactar* | Comprueba la dirección, la red y la configuración del proxy (más arriba). `run` conserva tus cambios y reintenta por sí solo. |
+| Errores de TLS o de certificado | Un proxy inspecciona TLS o el servidor usa una entidad de certificación privada: añade su certificado raíz con `configure --extra-root-certificate`. |
+| *cuota superada* en `status` | Tu almacenamiento en el servidor está lleno. Quita las carpetas que ya no necesites con `--delete-server-copy` o solicita una cuota mayor. |
+| Un archivo no aparece en la búsqueda | Ejecuta `contextindex-agent status`: enumera los archivos omitidos con el motivo (secreto, marcador de posición, bloqueado, demasiado grande, excluido) y el estado de la última ejecución de indexación. |
+| macOS: *Apple no ha podido verificar «contextindex-agent»* | Quita la marca de cuarentena (consulta [Instalación](#install)). Las carpetas de Documentos, Escritorio o Descargas pueden requerir tu permiso para el terminal en **Ajustes del Sistema → Privacidad y seguridad**. |
+| *El agente ya se está ejecutando para este usuario del sistema operativo* | El agente en segundo plano (o un `run` en otro terminal) está en ejecución; `contextindex-agent autostart status` lo muestra. Detenlo con `autostart uninstall` antes de ejecutar `run` en un terminal. |
 | El agente en segundo plano no sincroniza | `contextindex-agent autostart status` muestra si está instalado y en ejecución; su archivo de registro (más abajo) indica por qué espera (ordenador no registrado, dispositivo rechazado, servidor inaccesible). |
-| Linux: `autostart install` falla con *Failed to connect to bus* | No hay una sesión de usuario de systemd (por ejemplo, por SSH sin una sesión de inicio): inicie sesión en el escritorio, o ejecute `loginctl enable-linger` y vuelva a intentarlo. |
-| Linux: `run` solo detecta cambios cada pocos minutos | Se ha alcanzado el límite de vigilancia de archivos (`fs.inotify.max_user_watches`) y el agente recurre a nuevos exámenes completos; aumente el límite o ejecute `sync` después de los cambios. |
+| Linux: `autostart install` falla con *Failed to connect to bus* | No hay una sesión de usuario de systemd (por ejemplo, por SSH sin una sesión de inicio): inicia sesión en el escritorio, o ejecuta `loginctl enable-linger` y vuelve a intentarlo. |
+| Linux: `run` solo detecta cambios cada pocos minutos | Se ha alcanzado el límite de vigilancia de archivos (`fs.inotify.max_user_watches`) y el agente recurre a nuevos exámenes completos; aumenta el límite o ejecuta `sync` después de los cambios. |
 
 El agente escribe un archivo de registro por día (`agent-YYYYMMDD.log`, que se conserva durante 7 días; carpeta en la tabla anterior).
 Nunca contiene contenido de archivos ni el token de dispositivo.

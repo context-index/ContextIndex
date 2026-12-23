@@ -67,7 +67,7 @@ El límite del procesador es el campo <span class="ci-ui" data-key="ResLimCpu">L
 
 Los límites de dispositivo se guardan con la identidad estable del dispositivo (su dirección PCI; si no, su UUID; si no, su nombre), nunca con el LUID
 del adaptador de Windows, que cambia en cada reinicio. Un dispositivo que ahora no está presente (una GPU externa desconectada) conserva su límite y se
-muestra como <span class="ci-ui" data-key="ResLimDeviceMissing">No presente</span>; vacíe el campo para quitar el límite.
+muestra como <span class="ci-ui" data-key="ResLimDeviceMissing">No presente</span>; vacía el campo para quitar el límite.
 
 ### Usar la NPU {#npu}
 
@@ -116,8 +116,8 @@ Prevalece el límite más específico:
 | <span class="ci-ui" data-key="ResLimChatGpu">Límite de GPU del chat</span> / <span class="ci-ui" data-key="ResLimChatCpu">Límite de CPU del chat</span> | vacío | 10–100 % | Respuestas de los modelos de chat locales (un límite más bajo hace que las respuestas aparezcan más despacio); sus hilos de generación. |
 | La configuración personalizada de un modelo | ninguna | 10–100 % por dispositivo | Solo ese modelo. |
 | Los límites de un proyecto | vacío | 10–100 % | Las indexaciones de ese proyecto. |
-| <span class="ci-ui" data-key="ResLimNpu">Usar la NPU</span> | desactivada | activada / desactivada | Véase [más arriba](#npu). |
-| <span class="ci-ui" data-key="ResLimBackgroundPriority">Ejecutar el trabajo en segundo plano con prioridad baja</span> | activada | activada / desactivada | Véase [más arriba](#meaning). |
+| <span class="ci-ui" data-key="ResLimNpu">Usar la NPU</span> | desactivada | activada / desactivada | Consulta [más arriba](#npu). |
+| <span class="ci-ui" data-key="ResLimBackgroundPriority">Ejecutar el trabajo en segundo plano con prioridad baja</span> | activada | activada / desactivada | Consulta [más arriba](#meaning). |
 
 En el cuadro de diálogo de un modelo, un campo de dispositivo vacío muestra el valor que hereda (<span class="ci-ui" data-key="ResLimModelInheritedValue">General: …</span>). Al guardar se confirma con <span class="ci-ui" data-key="ResLimModelSaved">Límites de hardware guardados.</span> Cuando un cuadro de diálogo de NPU ofrece un plugin, <span class="ci-ui" data-key="NpuPluginOpen">Abrir en la tienda de plugins</span> muestra ese plugin en la tienda de plugins (*Administración → Plugins*).
 
@@ -126,7 +126,7 @@ En el cuadro de diálogo de un modelo, un campo de dispositivo vacío muestra el
 Cualquier límite por encima del 80 % recomendado está permitido, pero se muestra en rojo: <span class="ci-ui" data-key="ResLimWarningTitle">Por encima del 80 % recomendado</span>,
 con los límites afectados y lo que pueden causar (<span class="ci-ui" data-key="ResLimWarningText">Mientras ContextIndex trabaja con estos límites, otras aplicaciones, el
 escritorio y esta página pueden volverse lentos o entrecortados.</span>). La configuración de un modelo y la de un proyecto muestran la misma
-advertencia. La CLI imprime una línea `warning:` y la API HTTP enumera los límites en `warnings` (véase [más abajo](#api)).
+advertencia. La CLI imprime una línea `warning:` y la API HTTP enumera los límites en `warnings` (consulta [más abajo](#api)).
 
 ## Lo que cuesta {#cost}
 

@@ -9,10 +9,10 @@ description: "Email, Telegram και webhooks για ειδοποιήσεις κ
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Ρυθμίστε την παράδοση στα κανάλια. Οι **Κανόνες** ορίζουν τους παραλήπτες και τα προεπιλεγμένα κανάλια ανά τύπο συμβάντος. Το **Ιστορικό παράδοσης** δείχνει τις προσπάθειες αποστολής. Αναζητήστε στα **Πρότυπα** τα μηνύματα ενσωματωμένων συμβάντων και πρόσθετων.
+Ρύθμισε την παράδοση στα κανάλια. Οι **Κανόνες** ορίζουν τους παραλήπτες και τα προεπιλεγμένα κανάλια ανά τύπο συμβάντος. Το **Ιστορικό παράδοσης** δείχνει τις προσπάθειες αποστολής. Αναζήτησε στα **Πρότυπα** τα μηνύματα ενσωματωμένων συμβάντων και πρόσθετων.
 
 Οι **Ειδοποιήσεις** καθορίζουν πώς το ContextIndex ενημερώνει τους χρήστες για ειδοποιήσεις και συμβάντα: μέσω email (SMTP), Telegram, webhooks (Microsoft Teams,
-Slack, Mattermost, Discord, οποιοσδήποτε δέκτης JSON) και ως προσωπικές καταχωρίσεις στο καμπανάκι ειδοποιήσεων. Ανοίξτε τη σελίδα από την πλαϊνή στήλη στην ενότητα
+Slack, Mattermost, Discord, οποιοσδήποτε δέκτης JSON) και ως προσωπικές καταχωρίσεις στο καμπανάκι ειδοποιήσεων. Άνοιξε τη σελίδα από την πλαϊνή στήλη στην ενότητα
 **Διαχείριση → Ειδοποιήσεις** (διεύθυνση `/admin/notifications`). Εμφανίζεται μόνο στους διαχειριστές. Υπότιτλος: <span class="ci-ui" data-key="NtfAdminSubtitle">Email, Telegram και webhooks για ειδοποιήσεις κινδύνου και συμβάντα: κανάλια, ποιος λαμβάνει τι και το αρχείο παραδόσεων.</span>
 
 <Screenshot
@@ -27,7 +27,7 @@ Slack, Mattermost, Discord, οποιοσδήποτε δέκτης JSON) και �
   ]}
 />
 
-1. <span class="ci-ui" data-key="NavMyNotifications">Οι ειδοποιήσεις μου</span>: οι δικές σας συνδρομές και οι προορισμοί σας ([Οι ειδοποιήσεις μου](../user-guide/my-notifications)).
+1. <span class="ci-ui" data-key="NavMyNotifications">Οι ειδοποιήσεις μου</span>: οι δικές σου συνδρομές και οι προορισμοί σου ([Οι ειδοποιήσεις μου](../user-guide/my-notifications)).
 2. <span class="ci-ui">… σε αναμονή</span> (παραδόσεις που αναμένουν αποστολή) και <span class="ci-ui">… απέτυχαν σε 24 ώρες</span> (με κόκκινο χρώμα όταν ο αριθμός δεν είναι 0).
 3. Οι καρτέλες <span class="ci-ui" data-key="NtfTabChannels">Κανάλια</span>, <span class="ci-ui" data-key="NtfTabRules">Κανόνες</span>, <span class="ci-ui" data-key="NtfTabHistory">Ιστορικό παράδοσης</span> και
    <span class="ci-ui" data-key="NtfTabTemplates">Πρότυπα</span>.
@@ -48,8 +48,8 @@ Slack, Mattermost, Discord, οποιοσδήποτε δέκτης JSON) και �
 
 Η καρτέλα **Κανάλια** περιέχει τις ρυθμίσεις καναλιών. Μια αλλαγή εμφανίζει στο κάτω μέρος τη γραμμή αποθήκευσης (<span class="ci-ui" data-key="UnsavedChanges">Μη αποθηκευμένες αλλαγές</span>,
 <span class="ci-ui" data-key="DiscardChanges">Απόρριψη αλλαγών</span>, <span class="ci-ui" data-key="Save">Αποθήκευση</span>)· η αποθήκευση τις αποθηκεύει όλες
-(<span class="ci-ui" data-key="NtfSaved">Οι ρυθμίσεις ειδοποιήσεων αποθηκεύτηκαν.</span>). Αν φύγετε από τη σελίδα με μη αποθηκευμένες αλλαγές, ερωτάστε πρώτα. Τα μυστικά (κωδικός πρόσβασης SMTP, token bot, URL και κλειδιά webhook) αποθηκεύονται
-κρυπτογραφημένα και είναι διαθέσιμα **μόνο για εγγραφή**: η σελίδα εμφανίζει μόνο <span class="ci-ui" data-key="NtfSecretStored">Αποθηκευμένο – αφήστε το κενό για να διατηρηθεί</span>. Όταν μια τιμή δεν είναι έγκυρη, η γραμμή αποθήκευσης δείχνει <span class="ci-ui" data-key="ValidationProblemsOne">1 πρόβλημα χρειάζεται διόρθωση</span> ή <span class="ci-ui" data-key="ValidationProblemsMany">… προβλήματα χρειάζονται διόρθωση</span>· ένα κλικ μεταβαίνει στο πεδίο.
+(<span class="ci-ui" data-key="NtfSaved">Οι ρυθμίσεις ειδοποιήσεων αποθηκεύτηκαν.</span>). Αν φύγεις από τη σελίδα με μη αποθηκευμένες αλλαγές, ερωτάσαι πρώτα. Τα μυστικά (κωδικός πρόσβασης SMTP, token bot, URL και κλειδιά webhook) αποθηκεύονται
+κρυπτογραφημένα και είναι διαθέσιμα **μόνο για εγγραφή**: η σελίδα εμφανίζει μόνο <span class="ci-ui" data-key="NtfSecretStored">Αποθηκευμένο – άφησέ το κενό για να διατηρηθεί</span>. Όταν μια τιμή δεν είναι έγκυρη, η γραμμή αποθήκευσης δείχνει <span class="ci-ui" data-key="ValidationProblemsOne">1 πρόβλημα χρειάζεται διόρθωση</span> ή <span class="ci-ui" data-key="ValidationProblemsMany">… προβλήματα χρειάζονται διόρθωση</span>· ένα κλικ μεταβαίνει στο πεδίο.
 
 ### Γενικά {#general}
 
@@ -62,7 +62,7 @@ Slack, Mattermost, Discord, οποιοσδήποτε δέκτης JSON) και �
 
 ### Email (SMTP) {#e-mail-smtp}
 
-<span class="ci-ui" data-key="NtfEmailHint">Τα μηνύματα αποστέλλονται μέσω του διακομιστή SMTP σας με ένα τμήμα HTML και ένα τμήμα απλού κειμένου, στη γλώσσα κάθε παραλήπτη.</span>
+<span class="ci-ui" data-key="NtfEmailHint">Τα μηνύματα αποστέλλονται μέσω του διακομιστή SMTP σου με ένα τμήμα HTML και ένα τμήμα απλού κειμένου, στη γλώσσα κάθε παραλήπτη.</span>
 Όλα χρησιμοποιούν μία [διάταξη email](#e-mail-layout). Το ίδιο κανάλι αποστέλλει επίσης τα email ασφαλείας του ContextIndex: συνδέσμους επαναφοράς κωδικού πρόσβασης,
 κωδικούς σύνδεσης και συνδέσμους σύνδεσης ([παρακάτω](#password-reset-by-e-mail)).
 
@@ -88,28 +88,28 @@ Slack, Mattermost, Discord, οποιοσδήποτε δέκτης JSON) και �
 | 1 | <span class="ci-ui" data-key="NtfEmailEnabled">Αποστολή email</span> | απενεργοποιημένο | Απαιτούνται διακομιστής και αποστολέας: <span class="ci-msg" data-key="Svc_NtfSmtpHostRequired">Απαιτείται διακομιστής SMTP όταν το email είναι ενεργοποιημένο.</span>, <span class="ci-msg" data-key="Svc_NtfSenderRequired">Απαιτείται διεύθυνση αποστολέα όταν το email είναι ενεργοποιημένο.</span> |
 | 2 | <span class="ci-ui" data-key="NtfSmtpHost">Διακομιστής SMTP</span> | | Όνομα host ή διεύθυνση, έως 255 χαρακτήρες, χωρίς κενά (<span class="ci-msg" data-key="Svc_NtfSmtpHostInvalid">Το όνομα του διακομιστή SMTP δεν είναι έγκυρο.</span>). |
 | 3 | <span class="ci-ui" data-key="NtfSmtpPort">Θύρα</span> | 587 | 1–65535 (<span class="ci-msg" data-key="Svc_ConnectorPortRange">Η θύρα πρέπει να είναι μεταξύ 1 και 65535.</span>). |
-| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Ασφάλεια σύνδεσης</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (υποχρεωτικό)</span> | Επίσης <span class="ci-ui" data-key="NtfSmtpTls">TLS (σιωπηρό, SMTPS)</span> και <span class="ci-ui" data-key="NtfSmtpNone">Καμία (χωρίς κρυπτογράφηση)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: συνήθως θύρα 587. TLS (σιωπηρό): συνήθως θύρα 465.</span> Με την επιλογή Καμία: <span class="ci-ui" data-key="NtfSmtpNoneWarning">Χωρίς κρυπτογράφηση, ο κωδικός πρόσβασης και τα μηνύματα μεταδίδονται ως απλό κείμενο. Χρησιμοποιήστε αυτή την επιλογή μόνο για αναμεταδότη (relay) στο ίδιο μηχάνημα ή σε αξιόπιστο δίκτυο.</span> |
+| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Ασφάλεια σύνδεσης</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (υποχρεωτικό)</span> | Επίσης <span class="ci-ui" data-key="NtfSmtpTls">TLS (σιωπηρό, SMTPS)</span> και <span class="ci-ui" data-key="NtfSmtpNone">Καμία (χωρίς κρυπτογράφηση)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: συνήθως θύρα 587. TLS (σιωπηρό): συνήθως θύρα 465.</span> Με την επιλογή Καμία: <span class="ci-ui" data-key="NtfSmtpNoneWarning">Χωρίς κρυπτογράφηση, ο κωδικός πρόσβασης και τα μηνύματα μεταδίδονται ως απλό κείμενο. Χρησιμοποίησε αυτή την επιλογή μόνο για αναμεταδότη (relay) στο ίδιο μηχάνημα ή σε αξιόπιστο δίκτυο.</span> |
 | 5 | <span class="ci-ui" data-key="NtfSmtpUser">Όνομα χρήστη</span> | | Προαιρετικό (έως 256 χαρακτήρες)· κενό για διακομιστή αναμετάδοσης χωρίς έλεγχο ταυτότητας. |
 | 6 | <span class="ci-ui" data-key="NtfSmtpPassword">Κωδικός πρόσβασης</span> | | <span class="ci-ui" data-key="NtfSecretWriteOnly">Αποθηκεύεται κρυπτογραφημένο. Δεν εμφανίζεται ποτέ ξανά και δεν επιστρέφεται από το API.</span> Η επιλογή <span class="ci-ui" data-key="NtfRemoveSecret">Αφαίρεση του αποθηκευμένου μυστικού</span> το διαγράφει. Έως 512 χαρακτήρες. |
-| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Διεύθυνση αποστολέα</span> | | Για παράδειγμα `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Εισαγάγετε μια έγκυρη διεύθυνση email.</span>). |
+| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Διεύθυνση αποστολέα</span> | | Για παράδειγμα `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Εισάγαγε μια έγκυρη διεύθυνση email.</span>). |
 | 8 | <span class="ci-ui" data-key="NtfSmtpFromName">Όνομα αποστολέα</span> | `ContextIndex` | Έως 100 χαρακτήρες. |
-| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Παραλήπτης δοκιμής</span> και <span class="ci-ui" data-key="NtfSendTestEmail">Αποστολή δοκιμαστικού email</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">Η δική σας διεύθυνση email</span> | Αποστέλλει δοκιμαστικό μήνυμα με τις **αποθηκευμένες** ρυθμίσεις. |
+| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Παραλήπτης δοκιμής</span> και <span class="ci-ui" data-key="NtfSendTestEmail">Αποστολή δοκιμαστικού email</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">Η δική σου διεύθυνση email</span> | Αποστέλλει δοκιμαστικό μήνυμα με τις **αποθηκευμένες** ρυθμίσεις. |
 | 10 | Το αποτέλεσμα | | <span class="ci-ui" data-key="NtfTestSent">Το δοκιμαστικό μήνυμα στάλθηκε.</span> ή <span class="ci-msg">Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: …</span> |
 
 Τα email αποστέλλονται στη διεύθυνση του προφίλ κάθε παραλήπτη ([Χρήστες & πρόσβαση](./users-and-access)). Ένας παραλήπτης χωρίς διεύθυνση δεν λαμβάνει
-email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Το προφίλ σας δεν έχει διεύθυνση email· ζητήστε από έναν διαχειριστή να προσθέσει μία.</span> Για τη δοκιμή
+email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">Το προφίλ σου δεν έχει διεύθυνση email· ζήτησε από έναν διαχειριστή να προσθέσει μία.</span> Για τη δοκιμή
 απαιτείται επίσης να είναι ενεργοποιημένο το email και να έχουν αποθηκευτεί οι ρυθμίσεις: <span class="ci-msg">Το κανάλι email δεν έχει ρυθμιστεί από διαχειριστή.</span>
 
 **Η δοκιμή έχει σημασία.** Το ContextIndex διατηρεί το αποτέλεσμα του τελευταίου δοκιμαστικού μηνύματος μαζί με τις ρυθμίσεις με τις οποίες στάλθηκε (διακομιστής,
 θύρα, ασφάλεια, χρήστης και αποστολέας). Οι λειτουργίες που εξαρτώνται από τη σωστή λειτουργία του email (επαναφορά κωδικού πρόσβασης μέσω email, κωδικοί μέσω email, σύνδεσμοι σύνδεσης)
 διατίθενται μόνο εφόσον η τελευταία δοκιμή **πέτυχε με τις τρέχουσες ρυθμίσεις**: μετά την αλλαγή οποιασδήποτε από αυτές ή την αποθήκευση νέου κωδικού πρόσβασης SMTP,
-στείλτε νέα δοκιμή. Κάθε δοκιμή καταγράφεται στο αρχείο ελέγχου ως `notifications.email-tested` μαζί με το αποτέλεσμά της. Το προαιρετικό βήμα email της
+στείλε νέα δοκιμή. Κάθε δοκιμή καταγράφεται στο αρχείο ελέγχου ως `notifications.email-tested` μαζί με το αποτέλεσμά της. Το προαιρετικό βήμα email της
 [αρχικής ρύθμισης](../getting-started/first-run-setup#step-3--e-mail-optional) αποθηκεύει τις ίδιες ρυθμίσεις και αποστέλλει την ίδια δοκιμή.
 
 #### Επαναφορά κωδικού πρόσβασης μέσω email {#password-reset-by-e-mail}
 
 Ο διακόπτης <span class="ci-ui" data-key="NtfEmailPasswordReset">Επαναφορά κωδικού πρόσβασης μέσω email</span> (ενεργοποιημένος από προεπιλογή) δίπλα στο <span class="ci-ui" data-key="NtfEmailEnabled">Αποστολή email</span>:
-<span class="ci-ui" data-key="NtfEmailPasswordResetHint">Το «Ξεχάσατε τον κωδικό πρόσβασης;» στη σελίδα σύνδεσης στέλνει σύνδεσμο στους τοπικούς λογαριασμούς με διεύθυνση email. Προσφέρεται μόνο μετά από επιτυχές δοκιμαστικό μήνυμα με τις τρέχουσες ρυθμίσεις.</span> Η σελίδα σύνδεσης εμφανίζει την επιλογή <span class="ci-ui" data-key="ForgotPassword">Ξεχάσατε τον κωδικό πρόσβασης;</span> μόνο εφόσον
+<span class="ci-ui" data-key="NtfEmailPasswordResetHint">Το «Ξέχασες τον κωδικό πρόσβασης;» στη σελίδα σύνδεσης στέλνει σύνδεσμο στους τοπικούς λογαριασμούς με διεύθυνση email. Προσφέρεται μόνο μετά από επιτυχές δοκιμαστικό μήνυμα με τις τρέχουσες ρυθμίσεις.</span> Η σελίδα σύνδεσης εμφανίζει την επιλογή <span class="ci-ui" data-key="ForgotPassword">Ξέχασες τον κωδικό πρόσβασης;</span> μόνο εφόσον
 
 1. το κανάλι email είναι ενεργοποιημένο, με διακομιστή και αποστολέα·
 2. αυτός ο διακόπτης είναι ενεργοποιημένος·
@@ -124,10 +124,10 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
 
 | Σφάλμα δοκιμής (απόσπασμα) | Αιτία | Λύση |
 |---|---|---|
-| `The SMTP server is not reachable: …` | Λανθασμένο όνομα host ή θύρα, τείχος προστασίας ή ο διακομιστής είναι εκτός λειτουργίας. Το στιγμιότυπο οθόνης το δείχνει για ένα όνομα host που δεν επιλύεται. | Ελέγξτε το όνομα host και τη θύρα· δοκιμάστε τη σύνδεση από τον διακομιστή. Η παράδοση επαναλαμβάνεται. |
-| Σφάλμα ελέγχου ταυτότητας | Λανθασμένο όνομα χρήστη ή κωδικός πρόσβασης ή ο διακομιστής απαιτεί άλλη μέθοδο. | Διορθώστε τα διαπιστευτήρια. |
+| `The SMTP server is not reachable: …` | Λανθασμένο όνομα host ή θύρα, τείχος προστασίας ή ο διακομιστής είναι εκτός λειτουργίας. Το στιγμιότυπο οθόνης το δείχνει για ένα όνομα host που δεν επιλύεται. | Έλεγξε το όνομα host και τη θύρα· δοκίμασε τη σύνδεση από τον διακομιστή. Η παράδοση επαναλαμβάνεται. |
+| Σφάλμα ελέγχου ταυτότητας | Λανθασμένο όνομα χρήστη ή κωδικός πρόσβασης ή ο διακομιστής απαιτεί άλλη μέθοδο. | Διόρθωσε τα διαπιστευτήρια. |
 | Σφάλμα TLS | Η λειτουργία ασφάλειας δεν αντιστοιχεί στη θύρα ή το πιστοποιητικό δεν είναι έμπιστο. | 587 με STARTTLS, 465 με TLS. |
-| `5.7.x` και άλλες απαντήσεις SMTP | Ο διακομιστής απορρίπτει τον αποστολέα ή τον παραλήπτη (δεν επιτρέπεται η αναμετάδοση, ο αποστολέας δεν έχει επαληθευτεί). | Επιτρέψτε το ContextIndex ως αποστολέα στον διακομιστή αλληλογραφίας. |
+| `5.7.x` και άλλες απαντήσεις SMTP | Ο διακομιστής απορρίπτει τον αποστολέα ή τον παραλήπτη (δεν επιτρέπεται η αναμετάδοση, ο αποστολέας δεν έχει επαληθευτεί). | Επίτρεψε το ContextIndex ως αποστολέα στον διακομιστή αλληλογραφίας. |
 
 ### Διάταξη email {#e-mail-layout}
 
@@ -161,9 +161,9 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
   ένα απόσπασμα που ο ίδιος ο κώδικας του προτύπου δημιούργησε από κωδικοποιημένες τιμές· ένα άγνωστο σύμβολο υποκατάστασης αποτελεί σφάλμα. Σύνδεσμοι εισάγονται μόνο για
   διευθύνσεις `http` και `https`.
 
-:::tip[Δείτε τα email χωρίς διακομιστή αλληλογραφίας]
+:::tip[Δες τα email χωρίς διακομιστή αλληλογραφίας]
 
-[Ηλεκτρονικό ταχυδρομείο κατά την ανάπτυξη](../developer-guide/visual-studio#development-mail-server-maildev). Επιλέξτε `capture` για τοπικά εισερχόμενα, `saved` για τον αποθηκευμένο διακομιστή SMTP ή `off` για απενεργοποίηση της αποστολής.
+[Ηλεκτρονικό ταχυδρομείο κατά την ανάπτυξη](../developer-guide/visual-studio#development-mail-server-maildev). Επίλεξε `capture` για τοπικά εισερχόμενα, `saved` για τον αποθηκευμένο διακομιστή SMTP ή `off` για απενεργοποίηση της αποστολής.
 
 <Screenshot name="notifications/mail-capture" alt="Ηλεκτρονικό ταχυδρομείο κατά την ανάπτυξη — MailDev" />
 
@@ -189,12 +189,12 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
    Η <span class="ci-ui" data-key="NtfTelegramEnabled">Αποστολή μηνυμάτων Telegram</span> απαιτεί token (<span class="ci-msg" data-key="Svc_NtfTelegramTokenRequired">Απαιτείται token του bot όταν το Telegram είναι
    ενεργοποιημένο.</span>).
 2. <span class="ci-ui" data-key="NtfTestChatId">Αναγνωριστικό συνομιλίας δοκιμής</span> και <span class="ci-ui" data-key="NtfSendTestTelegram">Έλεγχος bot και αποστολή δοκιμής</span>: ελέγχει το token και εμφανίζει
-   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> με το όνομα του bot. Χωρίς αναγνωριστικό συνομιλίας χρησιμοποιεί τη συνδεδεμένη συνομιλία σας· αν δεν υπάρχει:
-   <span class="ci-ui">Το bot … λειτουργεί. Συνδέστε μια συνομιλία για να λάβετε δοκιμαστικό μήνυμα.</span>
+   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> με το όνομα του bot. Χωρίς αναγνωριστικό συνομιλίας χρησιμοποιεί τη συνδεδεμένη συνομιλία σου· αν δεν υπάρχει:
+   <span class="ci-ui">Το bot … λειτουργεί. Σύνδεσε μια συνομιλία για να λάβεις δοκιμαστικό μήνυμα.</span>
 3. <span class="ci-ui" data-key="NtfTelegramRecipients">Συνδεδεμένες συνομιλίες</span>: οι χρήστες και τα αναγνωριστικά συνομιλίας τους, <span class="ci-ui" data-key="NtfVerifiedByCode">συνδέθηκε με κωδικό μίας χρήσης</span> ή
    <span class="ci-ui">καταχωρίστηκε από …</span>. Αν δεν υπάρχει καμία ακόμη: <span class="ci-ui" data-key="NtfTelegramNoRecipients">Κανένας χρήστης δεν έχει συνδέσει ακόμη συνομιλία Telegram.</span>
 4. <span class="ci-ui" data-key="GroupBy_user">Χρήστης</span>, <span class="ci-ui" data-key="NtfTelegramChatId">Αναγνωριστικό συνομιλίας</span> και <span class="ci-ui" data-key="NtfSetChatId">Ορισμός αναγνωριστικού συνομιλίας</span>:
-   <span class="ci-ui" data-key="NtfTelegramUserHint">Εισαγάγετε αναγνωριστικό συνομιλίας για χρήστη που δεν μπορεί να στείλει ο ίδιος τον κωδικό. Αφήστε το αναγνωριστικό συνομιλίας κενό για να καταργηθεί η σύνδεση.</span> Το αναγνωριστικό συνομιλίας είναι αριθμός (οι ομάδες και τα κανάλια αρχίζουν με `-`) ή το `@name` ενός δημόσιου καναλιού
+   <span class="ci-ui" data-key="NtfTelegramUserHint">Εισάγαγε αναγνωριστικό συνομιλίας για χρήστη που δεν μπορεί να στείλει ο ίδιος τον κωδικό. Άφησε το αναγνωριστικό συνομιλίας κενό για να καταργηθεί η σύνδεση.</span> Το αναγνωριστικό συνομιλίας είναι αριθμός (οι ομάδες και τα κανάλια αρχίζουν με `-`) ή το `@name` ενός δημόσιου καναλιού
    (<span class="ci-msg" data-key="Svc_NtfTelegramChatIdInvalid">Ένα αναγνωριστικό συνομιλίας Telegram είναι αριθμός (οι ομάδες και τα κανάλια αρχίζουν με -) ή το @όνομα ενός δημόσιου καναλιού.</span>).
 
 Οι χρήστες συνδέουν τη δική τους συνομιλία στη σελίδα [Οι ειδοποιήσεις μου](../user-guide/my-notifications) με κωδικό μίας χρήσης. Ένας αυτοφιλοξενούμενος διακομιστής Telegram Bot API
@@ -218,7 +218,7 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
 
    | Ρύθμιση | Προεπιλογή | Αποτέλεσμα |
    |---|---|---|
-   | <span class="ci-ui" data-key="NtfAllowInternal">Να επιτρέπονται εσωτερικοί προορισμοί webhook</span> | ανενεργό | <span class="ci-ui" data-key="NtfAllowInternalHint">Επιτρέπει διευθύνσεις loopback, ιδιωτικές και link-local (Teams ή Mattermost σε τοπική εγκατάσταση).</span> Όταν είναι ενεργό, η σελίδα προειδοποιεί: <span class="ci-ui" data-key="NtfAllowInternalWarning">Οι προορισμοί webhook μπορούν πλέον να είναι εσωτερικές υπηρεσίες του δικτύου σας. Μόνο οι διαχειριστές μπορούν να προσθέτουν webhooks συστήματος· τα προσωπικά webhooks ακολουθούν τον ίδιο κανόνα.</span> Τα προσωπικά webhooks των χρηστών δεν έχουν ποτέ πρόσβαση σε εσωτερικές διευθύνσεις. |
+   | <span class="ci-ui" data-key="NtfAllowInternal">Να επιτρέπονται εσωτερικοί προορισμοί webhook</span> | ανενεργό | <span class="ci-ui" data-key="NtfAllowInternalHint">Επιτρέπει διευθύνσεις loopback, ιδιωτικές και link-local (Teams ή Mattermost σε τοπική εγκατάσταση).</span> Όταν είναι ενεργό, η σελίδα προειδοποιεί: <span class="ci-ui" data-key="NtfAllowInternalWarning">Οι προορισμοί webhook μπορούν πλέον να είναι εσωτερικές υπηρεσίες του δικτύου σου. Μόνο οι διαχειριστές μπορούν να προσθέτουν webhooks συστήματος· τα προσωπικά webhooks ακολουθούν τον ίδιο κανόνα.</span> Τα προσωπικά webhooks των χρηστών δεν έχουν ποτέ πρόσβαση σε εσωτερικές διευθύνσεις. |
    | <span class="ci-ui" data-key="NtfAllowHttp">Να επιτρέπεται http</span> | ανενεργό | <span class="ci-ui" data-key="NtfAllowHttpHint">Διαφορετικά γίνονται δεκτές μόνο διευθύνσεις URL https.</span> |
    | <span class="ci-ui" data-key="NtfAllowPersonal">Να επιτρέπονται προσωπικά webhooks</span> | ανενεργό | <span class="ci-ui" data-key="NtfAllowPersonalHint">Οι χρήστες μπορούν να προσθέσουν ένα δικό τους webhook ως προορισμό ειδοποιήσεων.</span> |
    | <span class="ci-ui" data-key="NtfWebhookTimeout">Χρονικό όριο</span> | 10 s | 2–60 s ανά αίτημα. |
@@ -254,8 +254,8 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="DiagRptName">Όνομα</span> | Υποχρεωτικό, έως 100 χαρακτήρες (<span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Απαιτείται όνομα 1-100 χαρακτήρων.</span>). |
 | 2 | <span class="ci-ui" data-key="NtfWebhookFormat">Μορφή</span> | <span class="ci-ui" data-key="NtfFormat_generic">Γενικό JSON</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Συμβατό με Slack</span> (και Mattermost) ή <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
-| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">URL του webhook</span> | Υποχρεωτικό για νέο webhook. <span class="ci-ui" data-key="NtfWebhookUrlHint">Αποθηκεύεται κρυπτογραφημένο (τα URL των webhooks συχνά περιέχουν token). Ελέγχεται με βάση τους κανόνες για εσωτερικούς προορισμούς κατά την αποθήκευση και πριν από κάθε αίτημα.</span> Κατά την επεξεργασία: <span class="ci-ui">Αποθηκευμένο (…) – αφήστε το κενό για να διατηρηθεί</span>. |
-| 4 | Υπόδειξη για το Teams | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: στο κανάλι, δημιουργήστε μια ροή εργασιών από το πρότυπο "Post to a channel when a webhook request is received" και επικολλήστε εδώ το URL της. Οι καταργημένοι connectors του Office 365 δεν υποστηρίζονται.</span> |
+| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">URL του webhook</span> | Υποχρεωτικό για νέο webhook. <span class="ci-ui" data-key="NtfWebhookUrlHint">Αποθηκεύεται κρυπτογραφημένο (τα URL των webhooks συχνά περιέχουν token). Ελέγχεται με βάση τους κανόνες για εσωτερικούς προορισμούς κατά την αποθήκευση και πριν από κάθε αίτημα.</span> Κατά την επεξεργασία: <span class="ci-ui">Αποθηκευμένο (…) – άφησέ το κενό για να διατηρηθεί</span>. |
+| 4 | Υπόδειξη για το Teams | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: στο κανάλι, δημιούργησε μια ροή εργασιών από το πρότυπο "Post to a channel when a webhook request is received" και επικόλλησε εδώ το URL της. Οι καταργημένοι connectors του Office 365 δεν υποστηρίζονται.</span> |
 | 5 | <span class="ci-ui" data-key="NtfSecretHeaderName">Όνομα μυστικής κεφαλίδας</span> και <span class="ci-ui" data-key="NtfSecretHeaderValue">Τιμή μυστικής κεφαλίδας</span> | Μια πρόσθετη κεφαλίδα, για παράδειγμα `X-Webhook-Token`, για παραλήπτες που ελέγχουν ένα κοινό μυστικό. |
 | 6 | <span class="ci-ui" data-key="NtfSigningKey">Κλειδί υπογραφής (HMAC-SHA256)</span> | <span class="ci-ui" data-key="NtfSigningKeyHint">Προσθέτει X-ContextIndex-Signature: sha256=… επί του "timestamp.body" και X-ContextIndex-Timestamp.</span> |
 | 7 | <span class="ci-ui" data-key="MinimumSeverity">Ελάχιστη σοβαρότητα</span> | <span class="ci-ui" data-key="SeverityInfo">Πληροφορία</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Προειδοποίηση</span> (προεπιλογή) ή <span class="ci-ui" data-key="LogLevel_Critical">Κρίσιμο</span>. |
@@ -267,11 +267,11 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Εισαγάγετε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</span> | Δεν είναι URL ή περιέχει `user:password@`. | Επικολλήστε την πλήρη διεύθυνση URL. |
-| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποιήστε https ή ζητήστε από έναν διαχειριστή να επιτρέψει το http.</span> | Διεύθυνση URL `http://` ενώ η ρύθμιση *Να επιτρέπεται http* είναι ανενεργή. | Χρησιμοποιήστε https ή επιτρέψτε το http. |
-| <span class="ci-msg">Δεν ήταν δυνατή η επίλυση του host ….</span> | Το όνομα host δεν επιλύεται (ελέγχεται κατά την αποθήκευση, εντός 10 δευτερολέπτων). | Ελέγξτε το όνομα host και το DNS του διακομιστή. |
-| <span class="ci-msg">Ο host … αντιστοιχεί σε εσωτερική διεύθυνση και οι εσωτερικοί προορισμοί webhook δεν επιτρέπονται.</span> | <span class="ci-ui" data-key="NtfWebhookTarget">Προορισμός</span> loopback, ιδιωτικός ή link-local. | Ενεργοποιήστε τη ρύθμιση *Να επιτρέπονται εσωτερικοί προορισμοί webhook* για τα webhooks συστήματος. |
-| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">Το όνομα της κεφαλίδας μπορεί να περιέχει μόνο γράμματα, ψηφία και '-' και δεν πρέπει να είναι τυπική κεφαλίδα.</span> | | Χρησιμοποιήστε ένα προσαρμοσμένο όνομα, όπως `X-Webhook-Token`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Εισάγαγε απόλυτη διεύθυνση URL https χωρίς όνομα χρήστη ή κωδικό πρόσβασης.</span> | Δεν είναι URL ή περιέχει `user:password@`. | Επικόλλησε την πλήρη διεύθυνση URL. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Δεν επιτρέπονται διευθύνσεις URL webhook με απλό http· χρησιμοποίησε https ή ζήτησε από έναν διαχειριστή να επιτρέψει το http.</span> | Διεύθυνση URL `http://` ενώ η ρύθμιση *Να επιτρέπεται http* είναι ανενεργή. | Χρησιμοποίησε https ή επίτρεψε το http. |
+| <span class="ci-msg">Δεν ήταν δυνατή η επίλυση του host ….</span> | Το όνομα host δεν επιλύεται (ελέγχεται κατά την αποθήκευση, εντός 10 δευτερολέπτων). | Έλεγξε το όνομα host και το DNS του διακομιστή. |
+| <span class="ci-msg">Ο host … αντιστοιχεί σε εσωτερική διεύθυνση και οι εσωτερικοί προορισμοί webhook δεν επιτρέπονται.</span> | <span class="ci-ui" data-key="NtfWebhookTarget">Προορισμός</span> loopback, ιδιωτικός ή link-local. | Ενεργοποίησε τη ρύθμιση *Να επιτρέπονται εσωτερικοί προορισμοί webhook* για τα webhooks συστήματος. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">Το όνομα της κεφαλίδας μπορεί να περιέχει μόνο γράμματα, ψηφία και '-' και δεν πρέπει να είναι τυπική κεφαλίδα.</span> | | Χρησιμοποίησε ένα προσαρμοσμένο όνομα, όπως `X-Webhook-Token`. |
 | <span class="ci-msg" data-key="Svc_NtfHeaderValueInvalid">Η τιμή της κεφαλίδας δεν πρέπει να περιέχει αλλαγές γραμμής ή χαρακτήρες ελέγχου.</span> | | |
 | <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Τα μυστικά περιορίζονται σε 512 χαρακτήρες.</span> | | |
 
@@ -298,7 +298,7 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
 ## Κανόνες {#event-types}
 
 Η καρτέλα **Κανόνες** ορίζει ποιοι μπορούν να λαμβάνουν τι και σε ποια κανάλια από προεπιλογή· το πεδίο <span class="ci-ui" data-key="Search">Αναζήτηση</span> φιλτράρει τους τύπους συμβάντων. Έχει
-δική της γραμμή αποθήκευσης, ξεχωριστή από τις ρυθμίσεις καναλιών. Η <span class="ci-ui" data-key="NtfResetDefaults">Επαναφορά προεπιλογών</span> επαναφέρει τις προεπιλογές του καταλόγου (αποθηκεύστε στη συνέχεια).
+δική της γραμμή αποθήκευσης, ξεχωριστή από τις ρυθμίσεις καναλιών. Η <span class="ci-ui" data-key="NtfResetDefaults">Επαναφορά προεπιλογών</span> επαναφέρει τις προεπιλογές του καταλόγου (αποθήκευσε στη συνέχεια).
 
 <Screenshot
   name="notifications/channel-rules"
@@ -374,7 +374,7 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
 
 ### Τύποι ειδοποιήσεων από πρόσθετα {#plugin-types}
 
-Τα πρόσθετα μπορούν να φέρουν δικούς τους τύπους ειδοποιήσεων (σημείο επέκτασης `notification-types`, δείτε
+Τα πρόσθετα μπορούν να φέρουν δικούς τους τύπους ειδοποιήσεων (σημείο επέκτασης `notification-types`, δες
 [Πρόσθετα](./plugins)), για παράδειγμα μια εβδομαδιαία σύνοψη της εξοικονόμησης tokens.
 Εμφανίζονται στον πίνακα στην ομάδα που ορίζει το πρόσθετο (συνήθως <span class="ci-ui" data-key="NtfGroup_plugins">Πρόσθετα</span>) με το
 όνομα και την περιγραφή του προσθέτου, τη γραμμή <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Από το πρόσθετο</span> και
@@ -454,13 +454,13 @@ email· η δοκιμή τότε εμφανίζει <span class="ci-msg" data-ke
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Ειδοποιήσεις στο κανάλι λειτουργιών.** Προσθέστε ένα webhook Teams (Workflows) ή Slack με ελάχιστη σοβαρότητα *Προειδοποίηση* και τις ομάδες
+- **Ειδοποιήσεις στο κανάλι λειτουργιών.** Πρόσθεσε ένα webhook Teams (Workflows) ή Slack με ελάχιστη σοβαρότητα *Προειδοποίηση* και τις ομάδες
   *Σύστημα* και *Πόροι*.
-- **Κρίσιμα συμβάντα στο τηλέφωνο.** Ρυθμίστε το Telegram· η ελάχιστη σοβαρότητα του Telegram είναι *Προειδοποίηση* από προεπιλογή.
+- **Κρίσιμα συμβάντα στο τηλέφωνο.** Ρύθμισε το Telegram· η ελάχιστη σοβαρότητα του Telegram είναι *Προειδοποίηση* από προεπιλογή.
 - **Αποτυχίες ευρετηρίασης στην ομάδα του έργου.** Ο τύπος *Η ευρετηρίαση απέτυχε* είναι διαθέσιμος στους αναγνώστες του έργου και αποστέλλεται μέσω Email από προεπιλογή:
-  δώστε στην ομάδα πρόσβαση ανάγνωσης και μια διεύθυνση Email.
-- **Έλεγχος μέσω Email.** Ενεργοποιήστε το Email για τη *Διοικητική αλλαγή* στους τύπους συμβάντων, όπως στο στιγμιότυπο οθόνης.
-- **Υπερβολικά πολλά Email.** Αυξήστε το χρονικό παράθυρο αποφυγής διπλοτύπων ή μειώστε την τιμή *Μηνύματα ανά παραλήπτη και ώρα*.
+  δώσε στην ομάδα πρόσβαση ανάγνωσης και μια διεύθυνση Email.
+- **Έλεγχος μέσω Email.** Ενεργοποίησε το Email για τη *Διοικητική αλλαγή* στους τύπους συμβάντων, όπως στο στιγμιότυπο οθόνης.
+- **Υπερβολικά πολλά Email.** Αύξησε το χρονικό παράθυρο αποφυγής διπλοτύπων ή μείωσε την τιμή *Μηνύματα ανά παραλήπτη και ώρα*.
 
 ## Σχετικές σελίδες {#related-pages}
 

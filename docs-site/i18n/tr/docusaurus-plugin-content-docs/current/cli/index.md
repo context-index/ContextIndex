@@ -37,13 +37,13 @@ Komutların biçimi `contextindex <noun> <verb> [arguments] [options]` şeklinde
 | `projects …` | Projeleri oluşturma, gösterme, güncelleme, etkinleştirme, devre dışı bırakma ve kaldırma; klasörler, dosya kuralları, bağlantılar, Git, yapı, embedding modeli, veritabanı | ikisi de / uzak | [contextindex projects](./projects.md) |
 | `api-keys …` | API anahtarlarını oluşturma (kullanıcı, kapsamlar, geçerlilik süresi), listeleme ve iptal etme | ikisi de | [Uzak mod](./remote-mode.md#api-keys) |
 | `users …`, `permissions …`, `sign-in …`, `oauth-clients …` | Kullanıcılar, proje izinleri, oturum açma politikası, OAuth istemcileri; `setup-admin`, `reset-password`, `unlock`, `reset-sign-in-methods` | ikisi de / uzak | [Kullanıcılar](./users.md) |
-| `account …`, `alerts …` | Kendi bildirimleriniz, diliniz ve kullanımınız; bildirim zili | uzak | [komut başvurusu](./reference.mdx#account) |
+| `account …`, `alerts …` | Kendi bildirimlerin, dilin ve kullanımın; bildirim zili | uzak | [komut başvurusu](./reference.mdx#account) |
 | `models …`, `embedding …` | Embedding modelleri (katalog ve Hugging Face), profiller, donanım (cihazlar, sabitleme, boşta bellekten kaldırma, yükleme ve bellekten kaldırma), DirectML | ikisi de / uzak | [contextindex models](./models.md) |
 | `chat …` | Konuşmalar ve sohbet modelleri (indirme, yükleme, çıkarma, cihazlar, ayarlar, gizli değerler) | uzak | [komut başvurusu](./reference.mdx#chat) |
 | `monitoring …`, `logs …`, `observability …`, `audit …` | İzleme, günlük deposu, telemetri dışa aktarımı, denetim günlüğü | uzak (audit: ikisi de) | [komut başvurusu](./reference.mdx#monitoring) |
 | `settings …`, `notifications …`, `updates …`, `usage-statistics …`, `database …`, `connectors …`, `storage …`, `source-policy …`, `support` | Sistem yönetimi | ikisi de / uzak | [komut başvurusu](./reference.mdx#settings) |
 | `plugins …` | Eklenti paketleri, onaylar, lisanslar, yayıncı anahtarları | ikisi de / uzak | [contextindex plugins](./plugins.md) |
-| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Token analizi, tanılama, uzantı noktaları ve hızlandırma, üst çubuk, eklenti sayfaları ve eylemleri, ContextIndex Cloud | başvuruya bakın | [komut başvurusu](./reference.mdx#token-analytics) |
+| `token-analytics …`, `diagnostics`, `extensions …`, `top-bar …`, `ui-contributions …`, `cloud …` | Token analizi, tanılama, uzantı noktaları ve hızlandırma, üst çubuk, eklenti sayfaları ve eylemleri, ContextIndex Cloud | başvuruya bak | [komut başvurusu](./reference.mdx#token-analytics) |
 | `setup-token`, `migrate`, `backup`, `info`, `version`, `service …` | Kurulum, şema geçişleri, yedekler, kurulum ayrıntıları, hizmet | yerel | [contextindex migrate](./migrate.md), [backup](./backup.md), [info](./info.md), [service](./service.md) |
 | `help`, `--help`, `-h` | Kullanım metnini yazdırır | – | [aşağıda](#usage-text) |
 
@@ -55,7 +55,7 @@ Komutların biçimi `contextindex <noun> <verb> [arguments] [options]` şeklinde
 | .NET aracı (`win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64`) | Sürümün `dotnet tool install` ile yüklenen `ContextIndex.Cli*.nupkg` paketleri ([aşağıda](#net-tool)). Çerçeveye bağımlıdır: .NET 11 SDK gerektirir. | `contextindex` (genel kurulumdan sonra `PATH` üzerinde bulunur) |
 | Docker görüntüsü | `/app/cli` içinde bulunur; kapsayıcının `PATH` ortam değişkeninde bir `contextindex` sarmalayıcısı vardır | `docker compose exec contextindex contextindex <command>` |
 | Kaynaktan | `src/ContextIndex.Cli` projesi (derleme adı `contextindex`) | `dotnet run --project src/ContextIndex.Cli -- <command>` |
-| Kendi derlemeniz | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (çerçeveye bağımlıdır: ASP.NET Core 11 çalışma zamanı gerektirir) | `<dir>/contextindex` |
+| Kendi derlemen | `dotnet publish src/ContextIndex.Cli -c Release -o <dir>` (çerçeveye bağımlıdır: ASP.NET Core 11 çalışma zamanı gerektirir) | `<dir>/contextindex` |
 
 ### .NET aracı olarak {#net-tool}
 
@@ -63,10 +63,10 @@ Komutların biçimi `contextindex <noun> <verb> [arguments] [options]` şeklinde
 yüklenebilir. Arşivlerdeki `cli/` ile aynı programdır, ancak çerçeveye bağımlıdır: SDK'nın .NET 11 ve ASP.NET Core 11 çalışma
 zamanlarında çalışır ve `dotnet tool update` komutu programı yenisiyle değiştirir.
 
-Her sürüm altı paket içerir: `ContextIndex.Cli.<version>.nupkg` (yüklerken adını belirttiğiniz paket) ve `win-x64`, `win-arm64`,
+Her sürüm altı paket içerir: `ContextIndex.Cli.<version>.nupkg` (yüklerken adını belirttiğin paket) ve `win-x64`, `win-arm64`,
 `linux-x64`, `linux-arm64` ve `osx-arm64` için yalnızca ilgili platformun yerel kitaplıklarını (ONNX Runtime, SQLite) içeren birer
 `ContextIndex.Cli.<rid>.<version>.nupkg` paketi. `dotnet tool install` komutu doğru paketi seçer; bu nedenle altısının tamamını (veya en azından
-ilk paketi ve platformunuza ait paketi) tek bir klasöre indirin ve doğrulayın (`sha256sum -c SHA256SUMS.txt --ignore-missing` ve `SHA256SUMS.txt` dosyasının imzası,
+ilk paketi ve platformuna ait paketi) tek bir klasöre indir ve doğrula (`sha256sum -c SHA256SUMS.txt --ignore-missing` ve `SHA256SUMS.txt` dosyasının imzası,
 [İndirilen bir dosyayı doğrulama](../installation/verify-download.md#net-tool)).
 
 | Görev | Komut |
@@ -76,21 +76,21 @@ ilk paketi ve platformunuza ait paketi) tek bir klasöre indirin ve doğrulayın
 | Denetleme | `contextindex --version` |
 | Kaldırma | `dotnet tool uninstall -g ContextIndex.Cli` |
 
-**`--source <folder>`** seçeneğini kullanın: yalnızca indirilen paketlerden yükleme yapar, çevrimdışı çalışır ve başka bir paket
+**`--source <folder>`** seçeneğini kullan: yalnızca indirilen paketlerden yükleme yapar, çevrimdışı çalışır ve başka bir paket
 kaynağından aynı adlı bir paketi alamaz. `--add-source <folder>` seçeneği de çalışır, ancak nuget.org gibi yapılandırılmış paket
-kaynaklarını da sorgular; paketler bu kaynaklarda yayımlanmaz. `-g` yerine `--tool-path <dir>` seçeneğini kullanmak, seçtiğiniz bir klasöre yükleme yapar.
+kaynaklarını da sorgular; paketler bu kaynaklarda yayımlanmaz. `-g` yerine `--tool-path <dir>` seçeneğini kullanmak, seçtiğin bir klasöre yükleme yapar.
 
 Araç, web barındırıcısı ve arşiv CLI'sı ile aynı veri dizinini kullanır (`--data`, `ContextIndex__DataDirectory` veya platformun
-varsayılanı). Aracı ve web barındırıcısını **aynı sürümde** tutun: olağan komutlar ve stdio MCP sunucusu mevcut bir veritabanı şemasını
+varsayılanı). Aracı ve web barındırıcısını **aynı sürümde** tut: olağan komutlar ve stdio MCP sunucusu mevcut bir veritabanı şemasını
 hiçbir zaman yükseltmez ve daha yeni bir şemayı reddeder ([Şema kuralları](#schema-rules), [Yükseltme](../installation/upgrading.md)). Diğer
-platformlar (örneğin `osx-x64` veya Alpine/musl) için araç paketi yoktur; arşivleri kullanın veya kaynaktan derleyin.
+platformlar (örneğin `osx-x64` veya Alpine/musl) için araç paketi yoktur; arşivleri kullan veya kaynaktan derle.
 
-:::tip[PATH ortam değişkenine ekleyin]
+:::tip[PATH ortam değişkenine ekle]
 
 Kodlama ajanları `contextindex mcp` komutunu kendileri başlatır. Düz `contextindex` komutunun her kabukta çalışması için ajanlara
-yürütülebilir dosyanın tam yolunu verin veya kurulumun `cli` klasörünü `PATH` ortam değişkenine ekleyin.
+yürütülebilir dosyanın tam yolunu ver veya kurulumun `cli` klasörünü `PATH` ortam değişkenine ekle.
 [CLI'yi kurma](./install.md) sayfası bunun Windows, Linux, macOS ve Docker'da nasıl yapılacağını ve komut *not recognized* hatası
-verdiğinde ne yapmanız gerektiğini gösterir.
+verdiğinde ne yapman gerektiğini gösterir.
 
 :::
 
@@ -129,9 +129,9 @@ contextindex <command> [arguments] [options]
   girdi) `--yes` gerekir; arayüzdeki yazılı onaylar (bir proje kimliği, `DELETE`, `CHANGE ALL`, bir eklenti kimliği) istemde yazılır
   veya `--yes` ile verilir.
 
-:::warning[Yolları ve sorguları tırnak içine alın]
+:::warning[Yolları ve sorguları tırnak içine al]
 
-Boşluk, noktalı virgül veya kabuk karakterleri içeren değerleri tırnak içine alın; örneğin `--folder "docs=C:\My docs;kind=documentation"`.
+Boşluk, noktalı virgül veya kabuk karakterleri içeren değerleri tırnak içine al; örneğin `--folder "docs=C:\My docs;kind=documentation"`.
 PowerShell ve bash ortamlarında, tırnak içine alınmamış `;` karakteri komutu sonlandırır.
 
 :::
@@ -211,8 +211,8 @@ CLI için en önemli olanlar:
    `$XDG_DATA_HOME/contextindex`, bu yoksa `~/.local/share/contextindex`.
 
 Varsayılan, komutu çalıştıran **kullanıcıya** bağlıdır. Web uygulaması başka bir hesap altında hizmet olarak veya yapılandırmasında
-belirtilmiş bir veri diziniyle çalışıyorsa, CLI için de aynı dizini `--data` veya `ContextIndex__DataDirectory` ile belirtin. Klasörün
-içeriği için [Veri dizini](../administration/data-directory.md) sayfasına bakın.
+belirtilmiş bir veri diziniyle çalışıyorsa, CLI için de aynı dizini `--data` veya `ContextIndex__DataDirectory` ile belirt. Klasörün
+içeriği için [Veri dizini](../administration/data-directory.md) sayfasına bak.
 
 ### Veritabanı {#the-database}
 
@@ -228,9 +228,9 @@ CLI, web uygulamasıyla aynı veritabanını kullanır; veritabanı şu sırayla
 :::warning[Aynı hesap, aynı anahtarlar]
 
 CLI, `database.json` dosyasının şifresini kurulumun anahtar halkasıyla çözer. Windows'ta anahtarlar, onları oluşturan **kullanıcı
-hesabı** için DPAPI ile korunur (bir sertifika yapılandırılmadığı sürece): CLI aracını web uygulamasının hizmet hesabıyla çalıştırın;
+hesabı** için DPAPI ile korunur (bir sertifika yapılandırılmadığı sürece): CLI aracını web uygulamasının hizmet hesabıyla çalıştır;
 aksi takdirde anahtar halkası okunamaz. Linux ve macOS'ta, web uygulaması için kullanılanla aynı `ContextIndex__DataProtection__CertificatePath`
-değerini yapılandırın.
+değerini yapılandır.
 
 :::
 
@@ -283,7 +283,7 @@ Betikler başarı için `0` koduna güvenebilir, `3` kodunda yeniden deneyebilir
   oturum açma politikası, bildirim kanalları, izleme) başka bir işlemden değiştirilemez: bu komutlar yalnızca uzak modda çalışır ve
   `--server` olmadan bunu belirtir.
 - **Şema değişiklikleri** bir kilitle sıraya alınır (SQLite: `<database file>.schema.lock`; PostgreSQL: danışma kilidi).
-- **PostgreSQL** ile her CLI işleminin kendi bağlantı havuzları vardır. Sunucunun `max_connections` ayarında bunlar için yer bırakın.
+- **PostgreSQL** ile her CLI işleminin kendi bağlantı havuzları vardır. Sunucunun `max_connections` ayarında bunlar için yer bırak.
 - Yerel moddaki her değişiklik denetim günlüğüne `cli` kanalında, işlemi yapan olarak `cli:<operating-system user>` ile yazılır; uzak
   modda işlemi yapan API anahtarının sahibidir ve kanal `api` olur.
 

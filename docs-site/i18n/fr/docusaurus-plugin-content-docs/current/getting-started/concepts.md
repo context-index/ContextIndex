@@ -7,7 +7,7 @@ description: "Projets, dossiers sources, exécutions d'indexation, fragments, em
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Cette page explique les termes utilisés dans ContextIndex et dans cette documentation. Lisez la première section une fois ; utilisez le
+Cette page explique les termes utilisés dans ContextIndex et dans cette documentation. Lis la première section une fois ; utilise le
 [glossaire](#glossary) pour retrouver un terme par la suite.
 
 ## Vue d'ensemble {#the-big-picture}
@@ -31,7 +31,7 @@ Management database: users, roles, permissions, projects, folders, settings, ind
 4. L'ensemble est stocké dans la **base de connaissances** propre au projet. Les utilisateurs, les paramètres et la liste des projets se trouvent dans la
    **base de données de gestion**.
 5. La **recherche**, le **graphe de connaissances**, l'**analyse d'impact**, le **chat IA** et les **outils MCP** lisent les bases de connaissances des
-   projets que vous êtes autorisé à consulter.
+   projets que tu es autorisé à consulter.
 
 ## Projets et sources {#projects-and-sources}
 
@@ -40,7 +40,7 @@ par la suite), un nom, une description, une planification d'indexation, un profi
 projet.
 
 **Dossier source.** Un dossier appartenant à un projet, saisi sous la forme d'un **chemin absolu tel que le voit le serveur** (sur un serveur d'équipe, un
-chemin sur le serveur, pas sur votre ordinateur). Chaque dossier possède un **nom de dossier** (un identifiant court utilisé dans les chemins, par exemple `docs`), un
+chemin sur le serveur, pas sur ton ordinateur). Chaque dossier possède un **nom de dossier** (un identifiant court utilisé dans les chemins, par exemple `docs`), un
 **type** et ses propres règles de fichiers :
 
 | Type | Contenu indexé par défaut |
@@ -128,7 +128,7 @@ les trouve ; la recherche sémantique ne les trouve pas tant que leurs embeddin
 | Mode | Comment les résultats sont trouvés |
 |---|---|
 | Par mots-clés | Mots et identifiants dans le texte (classement BM25). Trouve les noms exacts. |
-| Sémantique | Vecteurs proches du vecteur de votre question. Trouve des textes de même sens formulés autrement ou dans une autre langue. |
+| Sémantique | Vecteurs proches du vecteur de ta question. Trouve des textes de même sens formulés autrement ou dans une autre langue. |
 | Hybride (par défaut) | Les deux, fusionnés en un seul classement (fusion par rangs réciproques). |
 
 ## Entités, relations et preuves {#entities-relationships-and-evidence}
@@ -147,7 +147,7 @@ déclencheur sur une table, un lien de documentation. Chaque relation est accomp
 | **déduite** | Déduite par des heuristiques (correspondances de noms, mentions dans le texte) : une relation seulement *possible*. | non, uniquement sur demande |
 | **inconnue** | La cible ou la nature n'a pas pu être déterminée (référence non résolue ou ambiguë). | sous forme de références non résolues |
 
-**Graphe de connaissances.** L'ensemble des entités et des relations des projets que vous êtes autorisé à consulter, reliées entre projets par les liens entre projets.
+**Graphe de connaissances.** L'ensemble des entités et des relations des projets que tu es autorisé à consulter, reliées entre projets par les liens entre projets.
 
 **Analyse d'impact.** Suit les relations à partir d'une entité, en aval ou en amont, pour montrer ce qui peut être affecté par sa modification,
 avec un regroupement par type, les chemins, les cycles et une note sur l'exhaustivité.
@@ -173,7 +173,7 @@ bases de données PostgreSQL des projets. Elle comporte un **utilisateur de prov
 
 **Répertoire de données.** Le dossier contenant tout ce que ContextIndex stocke localement : les bases de données SQLite, `database.json` (qui indique la base de données de gestion
 utilisée), le **trousseau de clés** (`keys/`, les clés qui chiffrent les mots de passe, les cookies et les clés OAuth), les modèles, les miroirs Git, les plugins et les
-sauvegardes. Consultez [Le répertoire de données](../administration/data-directory).
+sauvegardes. Consulte [Le répertoire de données](../administration/data-directory).
 
 ## Déploiement {#deployment}
 
@@ -181,7 +181,7 @@ sauvegardes. Consultez [Le répertoire de données](../administration/data-direc
 `localhost`, `127.0.0.1` et `[::1]`, et tout dossier local peut être indexé.
 
 **Mode Central.** Un serveur d'équipe : HTTPS derrière un proxy inverse (cookies sécurisés, HSTS, en-têtes transmis par des proxys de confiance), seuls les
-dossiers situés sous les racines sources configurées (`ContextIndex:AllowedSourceRoots`) peuvent être indexés. Consultez [Modes de déploiement](../administration/deployment-modes).
+dossiers situés sous les racines sources configurées (`ContextIndex:AllowedSourceRoots`) peuvent être indexés. Consulte [Modes de déploiement](../administration/deployment-modes).
 
 **Jeton de configuration.** Un code à usage unique affiché dans la console et le journal du serveur tant qu'aucun utilisateur n'existe, valable pendant 30 minutes. Toute configuration
 au premier démarrage le nécessite, même sur la même machine, afin que seule une personne ayant accès au serveur puisse créer le premier administrateur.
@@ -212,7 +212,7 @@ fournisseur d'identité.
 **MCP (Model Context Protocol).** L'interface standard que les agents de programmation utilisent pour appeler des outils. ContextIndex propose des outils intégrés en lecture seule (voir la [référence des outils](../mcp/tools.md)),
 localement via **stdio** (`contextindex mcp`, démarré par l'agent) et à distance via **Streamable HTTP** sur `/mcp` (clé d'API ou OAuth).
 
-**Chat IA.** Facultatif, activé par défaut ; il nécessite un modèle téléchargé. Un modèle de langage local répond aux questions sur vos projets à partir des preuves trouvées par la
+**Chat IA.** Facultatif, activé par défaut ; il nécessite un modèle téléchargé. Un modèle de langage local répond aux questions sur tes projets à partir des preuves trouvées par la
 recherche, avec des citations validées.
 
 **Modèle de chat.** Un fichier de modèle de langage au format GGUF, téléchargé depuis le catalogue de modèles sélectionnés (Qwen3, Gemma 3, Phi-4-mini, IBM

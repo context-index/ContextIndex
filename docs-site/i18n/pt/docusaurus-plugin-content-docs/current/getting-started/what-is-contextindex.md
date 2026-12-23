@@ -1,6 +1,6 @@
 ---
 title: "O que é o ContextIndex?"
-description: "Um motor de conhecimento que dá prioridade ao funcionamento offline, indexa o seu código e documentação e responde aos seus agentes de programação com evidências sustentadas nas fontes."
+description: "Um motor de conhecimento que dá prioridade ao funcionamento offline, indexa o teu código e documentação e responde aos teus agentes de programação com evidências sustentadas nas fontes."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -10,7 +10,7 @@ description: "Um motor de conhecimento que dá prioridade ao funcionamento offli
 import ThemedImage from '@theme/ThemedImage';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
-O ContextIndex é um **motor de conhecimento e contexto para projetos de software**. Lê o seu código-fonte, documentação e configuração
+O ContextIndex é um **motor de conhecimento e contexto para projetos de software**. Lê o teu código-fonte, documentação e configuração
 a partir de pastas e repositórios Git, constrói um índice pesquisável e um grafo de conhecimento a partir desses conteúdos e responde a perguntas sobre eles:
 na interface web, através de uma HTTP API, na linha de comandos e através do **Model Context Protocol (MCP)**, a interface que os agentes
 de programação, como o Claude Code, o VS Code ou o Cursor, utilizam para chamar ferramentas.
@@ -19,7 +19,7 @@ Em vez de ler milhares de ficheiros, um agente pode perguntar *«Que aplicaçõe
 alterar a tabela Orders?»* e obter uma resposta agrupada com caminhos de dependência, um grau de certeza para cada relação e o ficheiro e
 a linha exatos de onde provém.
 
-Tudo é executado na sua própria máquina ou no seu próprio servidor. Não é necessário qualquer serviço na nuvem nem qualquer conta. A rede só é utilizada quando
+Tudo é executado na tua própria máquina ou no teu próprio servidor. Não é necessário qualquer serviço na nuvem nem qualquer conta. A rede só é utilizada quando
 transfere um modelo, utiliza a pesquisa web opcional do Chat de IA ou envia as estatísticas de utilização anónimas, e para a verificação de atualizações
 (ativada por predefinição, um pedido por dia ao GitHub sem dados da instalação; os administradores podem desativá-la).
 
@@ -41,21 +41,21 @@ com um tema claro; o tema escuro é o plugin [Dark Mode](../plugins/dark-mode.md
 
 ## O que não faz {#what-it-does-not-do}
 
-- **Nunca altera as suas origens.** As pastas e os repositórios são apenas lidos. O ContextIndex escreve apenas nas suas próprias bases de dados e no seu
+- **Nunca altera as tuas origens.** As pastas e os repositórios são apenas lidos. O ContextIndex escreve apenas nas suas próprias bases de dados e no seu
   [diretório de dados](../administration/data-directory).
 - **Não faz suposições sem o indicar.** Uma relação encontrada por um analisador ou compilador é *verificada*; uma relação declarada na documentação é
-  *documentada*; uma suposição baseada em nomes é *inferida* e só é apresentada quando a solicita. As referências que não podem ser resolvidas são
+  *documentada*; uma suposição baseada em nomes é *inferida* e só é apresentada quando a solicitas. As referências que não podem ser resolvidas são
   assinaladas como não resolvidas.
 - **Não indexa segredos.** Os ficheiros `.env`, as chaves privadas, os certificados, os ficheiros de credenciais e outros ficheiros semelhantes nunca são indexados,
   independentemente das definições da pasta.
-- **Não precisa da nuvem.** Os modelos de embedding e os modelos de chat são executados localmente. Cada ligação de saída é iniciada por si ou pode
+- **Não precisa da nuvem.** Os modelos de embedding e os modelos de chat são executados localmente. Cada ligação de saída é iniciada por ti ou pode
   ser desativada: transferências de modelos, procura de atualizações (ativada por predefinição; os administradores desativam-na em **Administração → Atualizações**), pesquisa web do Chat de IA e
   estatísticas de utilização anónimas (uma opção da configuração inicial, posteriormente em **Administração → Estatísticas de utilização**).
 
 ## Como as partes se articulam {#how-the-parts-fit-together}
 
 <ThemedImage
-  alt="Como funciona o ContextIndex: o seu código, a documentação e os esquemas de bases de dados são analisados, convertidos em embeddings e indexados num grafo de conhecimento no seu computador; o utilizador e os agentes de programação com IA (através do MCP e da HTTP API) obtêm respostas com as fontes citadas ao ficheiro e à linha."
+  alt="Como funciona o ContextIndex: o teu código, a documentação e os esquemas de bases de dados são analisados, convertidos em embeddings e indexados num grafo de conhecimento no teu computador; o utilizador e os agentes de programação com IA (através do MCP e da HTTP API) obtêm respostas com as fontes citadas ao ficheiro e à linha."
   sources={{
     light: useBaseUrl('/img/diagrams/how-it-works-light.svg'),
     dark: useBaseUrl('/img/diagrams/how-it-works-dark.svg'),
@@ -76,12 +76,12 @@ Ambos utilizam o mesmo diretório de dados e as mesmas bases de dados. Os termos
 
 | Perfil | Configuração típica |
 |---|---|
-| Um programador na sua própria máquina | O arquivo da versão, SQLite, modo Local. O seu agente de programação inicia `contextindex mcp`. |
+| Um programador na tua própria máquina | O arquivo da versão, SQLite, modo Local. O teu agente de programação inicia `contextindex mcp`. |
 | Uma equipa | Um servidor central em modo Central protegido por HTTPS, PostgreSQL com pgvector, início de sessão empresarial, MCP remoto com chaves de API. |
-| Quem está a avaliar | O arquivo da versão ou Docker Compose com SQLite e um ou dois dos seus repositórios. |
+| Quem está a avaliar | O arquivo da versão ou Docker Compose com SQLite e um ou dois dos teus repositórios. |
 
 ## Próximos passos {#next-steps}
 
-- [Requisitos do sistema](./system-requirements): o que a sua máquina precisa de ter.
+- [Requisitos do sistema](./system-requirements): o que a tua máquina precisa de ter.
 - [Início rápido](./quick-start): da transferência à primeira pesquisa e ao primeiro agente de programação ligado.
 - [Instalação](../installation/): cada plataforma em detalhe.

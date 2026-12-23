@@ -35,9 +35,9 @@ Elles sont signalées dans le CHANGELOG (dans l'application : <span class="ci-u
 
 ContextIndex n'envoie aucun en-tête de dépréciation ou de fin de disponibilité. Pour préserver la compatibilité :
 
-- lisez les notes de version avant une mise à niveau et vérifiez la version avec `/api/v1/health` ;
-- générez les clients à partir du document `/openapi/v1.json` de la version que vous exécutez (il est généré à partir du code de cette version) ;
-- ignorez les propriétés de réponse que votre client ne connaît pas : de nouvelles propriétés peuvent apparaître dans les versions MINOR, et les propriétés dont la valeur est
+- lis les notes de version avant une mise à niveau et vérifie la version avec `/api/v1/health` ;
+- génère les clients à partir du document `/openapi/v1.json` de la version que tu exécutes (il est généré à partir du code de cette version) ;
+- ignore les propriétés de réponse que ton client ne connaît pas : de nouvelles propriétés peuvent apparaître dans les versions MINOR, et les propriétés dont la valeur est
   `null` sont omises des réponses.
 
 ## Limites de débit {#rate-limits}
@@ -56,7 +56,7 @@ Les limites de débit protègent le serveur contre les scripts incontrôlés et 
   sans clé sont comptabilisées par utilisateur ; les requêtes anonymes, par adresse du client. En mode Central derrière un proxy inverse, l'adresse du client est
   extraite de `X-Forwarded-For` uniquement pour les proxys de confiance (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`).
 - **Une minute entière en une seule fois.** Par défaut, un appelant peut envoyer les 240 requêtes d'une minute sans attendre. Les versions précédentes fixaient la capacité du seau
-  à la moitié de la limite par minute : un appelant était donc rejeté après 120 requêtes ; définissez explicitement `ApiBurst` si vous souhaitez que les courtes rafales soient
+  à la moitié de la limite par minute : un appelant était donc rejeté après 120 requêtes ; définis explicitement `ApiBurst` si tu souhaites que les courtes rafales soient
   inférieures à la limite par minute.
 - **Les requêtes en file d'attente patientent.** Lorsque le seau est vide, jusqu'à `ApiQueueLimit` requêtes du même appelant patientent (les plus anciennes d'abord) jusqu'au
   prochain réapprovisionnement, ce qui peut prendre jusqu'à une minute. Les clients dont les délais d'expiration sont courts les perçoivent comme des expirations de délai, et non comme des réponses `429`.
@@ -69,8 +69,8 @@ Les limites de débit protègent le serveur contre les scripts incontrôlés et 
 
 :::tip[De nombreuses requêtes provenant d'un seul script]
 
-Attribuez à chaque script ou tâche CI sa propre clé d'API : il dispose ainsi de son propre quota, et l'analyse indique lequel l'a utilisé. Lisez `Retry-After` et patientez
-pendant la durée indiquée ; ne réessayez pas immédiatement. Lorsqu'une seule tâche a réellement besoin d'un quota plus élevé, augmentez `ApiRequestsPerMinute` ; `ApiBurst` suit cette valeur sauf si vous le définissez explicitement.
+Attribue à chaque script ou tâche CI sa propre clé d'API : il dispose ainsi de son propre quota, et l'analyse indique lequel l'a utilisé. Lis `Retry-After` et patiente
+pendant la durée indiquée ; ne réessaie pas immédiatement. Lorsqu'une seule tâche a réellement besoin d'un quota plus élevé, augmente `ApiRequestsPerMinute` ; `ApiBurst` suit cette valeur sauf si tu le définis explicitement.
 
 :::
 
@@ -130,7 +130,7 @@ Les requêtes plus volumineuses reçoivent une réponse `413`, voir [Erreurs](./
 ## Opérations de longue durée et délais d'expiration {#long-running-operations}
 
 L'API ne définit aucun délai d'expiration propre aux requêtes. Les opérations de longue durée ne maintiennent pas la requête ouverte : elles démarrent une tâche en arrière-plan et renvoient
-`202 Accepted` avec la tâche, dont vous interrogez ensuite l'état périodiquement.
+`202 Accepted` avec la tâche, dont tu interroges ensuite l'état périodiquement.
 
 | Opération | Démarrage | Suivi |
 |---|---|---|

@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 değerlendirildiğini tüm kullanıcılar için toplu olarak, model başına ve kullanıcı başına gösterir. Her yanıt; token'ları, süreleri, sonucu ve değerlendirmesiyle bir kez sayılır.
 Bunun için **hiçbir soru veya yanıt metni** saklanmaz.
 
-Kenar çubuğunda **İzleme → Yapay zekâ sohbet analizi** altında açın (adres `/monitoring/chat`). Yalnızca yöneticiler görebilir. Her
+Kenar çubuğunda **İzleme → Yapay zekâ sohbet analizi** altında aç (adres `/monitoring/chat`). Yalnızca yöneticiler görebilir. Her
 kullanıcı, kendi sohbetleri için aynı göstergeleri [Kullanımım](./my-usage) sayfasında görür.
 
 ## Sayfa {#the-page}
@@ -49,7 +49,7 @@ kullanıcı, kendi sohbetleri için aynı göstergeleri [Kullanımım](./my-usag
 
 ## Göstergeler {#the-figures}
 
-Bu göstergeler, grafikler ve tablolar [Kullanımım](./my-usage) sayfasında da yer alır; orada kendi sohbetlerinizle sınırlıdır ve kullanıcı bilgileri bulunmaz.
+Bu göstergeler, grafikler ve tablolar [Kullanımım](./my-usage) sayfasında da yer alır; orada kendi sohbetlerinle sınırlıdır ve kullanıcı bilgileri bulunmaz.
 
 <Screenshot
   name="chat-analytics/totals"
@@ -108,25 +108,25 @@ her gün, kullanıcı ve model için bir satır bulunur; sütunlar `day`, `user`
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı veya aralık geçersiz. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü kontrol edin. |
-| <span class="ci-ui" data-key="ChatUsageEmpty">Bu dönemde sohbet kullanımı yok</span> | Aralıkta kimse sohbeti kullanmadı veya filtreler tüm verileri dışarıda bırakıyor. | Daha uzun bir aralık, <span class="ci-ui" data-key="AllUsers">Tüm kullanıcılar</span> ve <span class="ci-ui" data-key="ChatUsageAllModels">Tüm modeller</span> seçin. Bir yönetici [Yerel yapay zekâ modelleri](./local-ai-models#enable-the-ai-chat) sayfasında etkinleştirene kadar sohbet kapalıdır. |
-| <span class="ci-ui">Bu dönemde 200.000 yanıttan fazlası var: rakamlar ilk 200.000 yanıtı kapsar. Eksiksiz rakamlar için daha kısa bir dönem seçin.</span> | Göstergeler, istek başına en fazla 200.000 yanıttan hesaplanır. | Daha kısa bir aralık seçin. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı veya aralık geçersiz. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü kontrol et. |
+| <span class="ci-ui" data-key="ChatUsageEmpty">Bu dönemde sohbet kullanımı yok</span> | Aralıkta kimse sohbeti kullanmadı veya filtreler tüm verileri dışarıda bırakıyor. | Daha uzun bir aralık, <span class="ci-ui" data-key="AllUsers">Tüm kullanıcılar</span> ve <span class="ci-ui" data-key="ChatUsageAllModels">Tüm modeller</span> seç. Bir yönetici [Yerel yapay zekâ modelleri](./local-ai-models#enable-the-ai-chat) sayfasında etkinleştirene kadar sohbet kapalıdır. |
+| <span class="ci-ui">Bu dönemde 200.000 yanıttan fazlası var: rakamlar ilk 200.000 yanıtı kapsar. Eksiksiz rakamlar için daha kısa bir dönem seç.</span> | Göstergeler, istek başına en fazla 200.000 yanıttan hesaplanır. | Daha kısa bir aralık seç. |
 
 ## Kullanım senaryoları {#use-cases}
 
 - **Sohbet kullanılıyor mu?** <span class="ci-ui" data-key="Range90d">90 gün</span> boyunca <span class="ci-ui" data-key="ChatUsageUsers">Etkin kullanıcılar</span> ve
   <span class="ci-ui" data-key="ChatUsageQuestions">Sorular</span>.
-- **Yavaş bir model.** *Modele göre* tablosunda modellerin <span class="ci-ui" data-key="ChatUsageSpeed">Hız</span> değerlerini karşılaştırın. Düşük hız genellikle modelin
+- **Yavaş bir model.** *Modele göre* tablosunda modellerin <span class="ci-ui" data-key="ChatUsageSpeed">Hız</span> değerlerini karşılaştır. Düşük hız genellikle modelin
   CPU üzerinde çalıştığını veya katmanlarının yalnızca bir kısmının GPU üzerinde olduğunu gösterir: bkz. [Yerel yapay zekâ modelleri](./local-ai-models) ve [Model
   performansı](./model-performance). Normal hızla birlikte uzun bir <span class="ci-ui">ilk token</span> süresi, uzun istemlere veya
   boş bir işlem yuvası bekleyen sorulara işaret eder.
-- **Yanıtlar yararlı mı?** Bir model için çok sayıda <span class="ci-ui" data-key="ChatFeedbackDown">Yararlı değil</span> değerlendirmesi varsa başka bir varsayılan model deneyin.
+- **Yanıtlar yararlı mı?** Bir model için çok sayıda <span class="ci-ui" data-key="ChatFeedbackDown">Yararlı değil</span> değerlendirmesi varsa başka bir varsayılan model dene.
 - **Hatalar.** *Zaman içinde sorular ve hatalar* grafiğinde yükselen bir çizgi varsa aynı zamana ait [model olaylarını](./local-ai-models#model-events)
-  açın.
+  aç.
 
 ## İlgili sayfalar {#related-pages}
 
 - [Yapay zekâ sohbeti](./ai-chat).
-- [Kullanımım](./my-usage): kendi göstergeleriniz.
+- [Kullanımım](./my-usage): kendi göstergelerin.
 - [Yerel yapay zekâ modelleri](./local-ai-models) ve [Model performansı](./model-performance).
 - [Ayarlar](../administration/settings): kullanım verisi saklama süresi.

@@ -4,7 +4,7 @@ description: Los endpoints de Indexación de la API HTTP de ContextIndex, con ac
 toc_max_heading_level: 2
 ---
 
-Las ejecuciones de indexación recientes y los diagnósticos de indexación de los proyectos que puede gestionar, y la cancelación de una ejecución. La vista detallada de una ejecución
+Las ejecuciones de indexación recientes y los diagnósticos de indexación de los proyectos que puedes gestionar, y la cancelación de una ejecución. La vista detallada de una ejecución
 con sus tiempos y su registro se encuentra en el grupo [Supervisión](./monitoring); en la interfaz web:
 [Trabajos de indexación](../../user-guide/indexing-jobs).
 
@@ -35,7 +35,7 @@ Ejecuciones de indexación recientes de los proyectos que el autor de la llamada
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**
@@ -189,7 +189,7 @@ Diagnóstico de indexación (por archivo y etapa) de los proyectos que el autor 
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `runId` | consulta | cadena (uuid) | no |  | Id de la ejecución de indexación. |
 | `severity` | consulta | cadena | no |  | Gravedad mínima de los diagnósticos que se devuelven.<br/>Valores habituales:<br/>- `info`: Todos los diagnósticos.<br/>- `warning`: Advertencias y errores.<br/>- `error`: Solo errores. |
 | `offset` | consulta | entero (int32) | no | `0` | Número de elementos que se omiten (paginación).<br/>Intervalo: de 0 hasta el límite del servidor. |

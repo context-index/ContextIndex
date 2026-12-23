@@ -1,6 +1,6 @@
 ---
 title: "OAuth istemcileri"
-description: "Kullanıcıların OAuth ile oturum açmasını ve salt okunur erişim (veya mcp:write kapsamıyla, veri değiştiren eklenti MCP araçları) elde etmesini sağlayabilecek MCP istemcilerini, CLI ajanlarını ve IDE uzantılarını kaydedin: tüm alanlar, yönlendirme URI'si kuralları, dinamik kayıt, onay sayfası ve mesajlar."
+description: "Kullanıcıların OAuth ile oturum açmasını ve salt okunur erişim (veya mcp:write kapsamıyla, veri değiştiren eklenti MCP araçları) elde etmesini sağlayabilecek MCP istemcilerini, CLI ajanlarını ve IDE uzantılarını kaydet: tüm alanlar, yönlendirme URI'si kuralları, dinamik kayıt, onay sayfası ve mesajlar."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -15,7 +15,7 @@ bir token ile işlem yapabilecek uygulamaları (MCP istemcileri, CLI ajanları, 
 bunun için kendi OAuth 2.1 yetkilendirme sunucusu vardır: istemci tarayıcıyı açar, kullanıcı oturum açıp erişime izin verir ve istemci
 MCP uç noktası ile okuma API'si için bir token alır.
 
-Kenar çubuğunda **Geliştiriciler → OAuth istemcileri** altında açın (adres: `/admin/oauth-clients`). Yalnızca yöneticiler görebilir;
+Kenar çubuğunda **Geliştiriciler → OAuth istemcileri** altında aç (adres: `/admin/oauth-clients`). Yalnızca yöneticiler görebilir;
 [Entegrasyonlar ve MCP](../user-guide/integrations#your-credentials) sayfasında yöneticiler için bu sayfanın bağlantısı bulunur.
 
 <Screenshot
@@ -96,7 +96,7 @@ Kullanıcıdan her zaman onay istenir. Bir istemcinin oluşturulması, değişti
 1. <span class="ci-ui" data-key="OAuthMcpUrl">MCP uç noktası</span>: `<base URL>/mcp`. Çoğu istemci için bu yeterlidir: geri kalanını kendileri bulur.
 2. <span class="ci-ui" data-key="OAuthDiscovery">Yetkilendirme sunucusu meta verileri</span>: elle yapılandırılan istemciler için
    `<base URL>/.well-known/oauth-authorization-server`.
-3. **Dinamik istemci kaydı** durumu: <span class="ci-ui" data-key="OAuthDcrDisabled">Dinamik istemci kaydı devre dışı; istemcileri burada kaydedin.</span>
+3. **Dinamik istemci kaydı** durumu: <span class="ci-ui" data-key="OAuthDcrDisabled">Dinamik istemci kaydı devre dışı; istemcileri burada kaydet.</span>
    (varsayılan) veya yapılandırma izin verdiğinde <span class="ci-ui" data-key="OAuthDcrEnabled">Dinamik istemci kaydı etkin (yalnızca geri döngü/HTTPS yönlendirme URI'leri).</span>
    (uyarı olarak).
 
@@ -110,7 +110,7 @@ adresinde kendini kaydedebilir (RFC 7591). Bu istemciler:
 - yalnızca HTTPS veya geri döngü HTTP yönlendirme URI'leri kullanabilir (özel kullanım şemaları kullanılamaz) ve yalnızca gizli bilgisi olmayan genel istemciler kabul edilir;
 - listede <span class="ci-ui" data-key="OAuthDynamicClient">dinamik</span> rozetiyle görünür (kayıt yeniden kapatıldığında listede kalırlar); denetim günlüğü
   `oauth.client-registered` olayını gerçekleştiren olarak `anonymous` ile kaydeder;
-- her zaman bir uyarıyla birlikte onay sayfasını gösterir (aşağıya bakın) ve izin verilmiş olarak hiçbir zaman hatırlanmaz.
+- her zaman bir uyarıyla birlikte onay sayfasını gösterir (aşağıya bak) ve izin verilmiş olarak hiçbir zaman hatırlanmaz.
 
 Kapalı tutmak daha güvenlidir: sunucuya erişebilen herkes bir istemci kaydedip kullanıcıyı buna izin vermesi için kandırmaya çalışabilir.
 
@@ -157,13 +157,13 @@ Bir istemci oturum açma işlemini başlattığında, kullanıcı ContextIndex't
 
 İşaretlerin üstünde: istemcinin görünen adı ve kullanıcı adıyla birlikte <span class="ci-ui">…, ContextIndex'e … olarak erişim istiyor.</span>
 
-1. <span class="ci-ui">İstemci kimliği …; … adresine geri yönlendirileceksiniz.</span>: istemci kimliği ve yönlendirme URI'sinin kökeni. Bu,
-   başlattığınız uygulama değilse reddedin.
-2. Her biri anlamıyla birlikte kapsamlar: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">projelerinizin bilgisinde arama yapma ve okuma</span>, `openid`
-   <span class="ci-ui" data-key="OAuthScopeOpenId">kimliğinizi doğrulama</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">kullanıcı adınız</span>, `offline_access`
+1. <span class="ci-ui">İstemci kimliği …; … adresine geri yönlendirileceksin.</span>: istemci kimliği ve yönlendirme URI'sinin kökeni. Bu,
+   başlattığın uygulama değilse reddet.
+2. Her biri anlamıyla birlikte kapsamlar: `contextindex.read` <span class="ci-ui" data-key="OAuthScopeRead">projelerinin bilgisinde arama yapma ve okuma</span>, `openid`
+   <span class="ci-ui" data-key="OAuthScopeOpenId">kimliğini doğrulama</span>, `profile` <span class="ci-ui" data-key="OAuthScopeProfile">kullanıcı adın</span>, `offline_access`
    <span class="ci-ui" data-key="OAuthScopeOffline">iptal edilene kadar bağlı kalma (yenileme token'ları)</span>. `contextindex.read` kapsamı her zaman isteğin bir parçasıdır.
-3. <span class="ci-ui" data-key="OAuthConsentReadOnly">Erişim salt okunurdur: uygulama erişebildiğiniz projelerde arama yapabilir ve bunları okuyabilir, ancak hiçbir zaman
-   veri değiştiremez veya ContextIndex'i yönetemez. Erişim, parolanızı değiştirdiğinizde veya bir yönetici uygulamayı kaldırdığında sona erer.</span>
+3. <span class="ci-ui" data-key="OAuthConsentReadOnly">Erişim salt okunurdur: uygulama erişebildiğin projelerde arama yapabilir ve bunları okuyabilir, ancak hiçbir zaman
+   veri değiştiremez veya ContextIndex'i yönetemez. Erişim, parolanı değiştirdiğinde veya bir yönetici uygulamayı kaldırdığında sona erer.</span>
 4. <span class="ci-ui" data-key="OAuthConsentDeny">Reddet</span> veya <span class="ci-ui" data-key="OAuthConsentApprove">Salt okunur erişime izin ver</span>.
 
 Kendini kaydeden bir istemci için ek bir uyarı gösterilir:
@@ -174,8 +174,7 @@ Kendini kaydeden bir istemci için ek bir uyarı gösterilir:
   marks={[{n: 1, region: 'warning'}]}
 />
 
-1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Bu uygulama kendini kaydetti ve bir yönetici tarafından incelenmedi. Yalnızca bu oturum açma işlemini kendiniz
-   başlattıysanız devam edin.</span>
+1. <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Bu uygulama kendini kaydetti ve bir yönetici tarafından incelenmedi. Yalnızca bu oturum açma işlemini kendin başlattıysan devam et.</span>
 
 Bir yöneticinin kaydettiği istemciler için ContextIndex kararı hatırlar: daha sonra aynı kapsamlarla oturum açıldığında yeniden sormaz.
 Bilinmeyen bir istemci veya kayıtlı olmayan bir yönlendirme URI'si için <span class="ci-msg" data-key="OAuthConsentInvalid">Bu yetkilendirme isteği geçersiz veya uygulama
@@ -196,33 +195,33 @@ ve istemci silindiğinde çalışmayı durdururlar. Sertifikalar yapılandırıl
 
 ## Sayfa kullanılamadığında {#when-not-available}
 
-| Gördüğünüz durum | Neden | Çözüm |
+| Gördüğün durum | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth devre dışı</span>: <span class="ci-ui" data-key="OAuthDisabledHint">OAuth yetkilendirme sunucusu devre dışı (ContextIndex:OAuth:Enabled=false).</span> | Yapılandırma, OAuth sunucusunu kapatmıştır. Bu durumda MCP istemcileri yalnızca API anahtarlarını kullanır. | `ContextIndex:OAuth:Enabled` ayarını `true` olarak belirleyin ve yeniden başlatın. |
-| İstemciler merkezi bir sunucuda `/connect/…` adresinden hata alır: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Genel bir temel URL olmadan Merkezi mod. | `ContextIndex:PublicBaseUrl` ayarını belirleyin (örneğin `https://contextindex.example.org`) ve yeniden başlatın. |
-| Başka bir makineden şifrelenmemiş HTTP üzerinden oturum açma başarısız olur. | OAuth uç noktaları, aynı makineden gelen bağlantılar (geri döngü) dışında HTTPS gerektirir. | HTTPS kullanın veya TLS sonlandıran bir proxy arkasında `ContextIndex:AllowInsecureHttp` ayarını belirleyin. |
+| <span class="ci-ui" data-key="OAuthDisabledTitle">OAuth devre dışı</span>: <span class="ci-ui" data-key="OAuthDisabledHint">OAuth yetkilendirme sunucusu devre dışı (ContextIndex:OAuth:Enabled=false).</span> | Yapılandırma, OAuth sunucusunu kapatmıştır. Bu durumda MCP istemcileri yalnızca API anahtarlarını kullanır. | `ContextIndex:OAuth:Enabled` ayarını `true` olarak belirle ve yeniden başlat. |
+| İstemciler merkezi bir sunucuda `/connect/…` adresinden hata alır: <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Genel bir temel URL olmadan Merkezi mod. | `ContextIndex:PublicBaseUrl` ayarını belirle (örneğin `https://contextindex.example.org`) ve yeniden başlat. |
+| Başka bir makineden şifrelenmemiş HTTP üzerinden oturum açma başarısız olur. | OAuth uç noktaları, aynı makineden gelen bağlantılar (geri döngü) dışında HTTPS gerektirir. | HTTPS kullan veya TLS sonlandıran bir proxy arkasında `ContextIndex:AllowInsecureHttp` ayarını belirle. |
 
 ## Mesajlar ve çözümler {#messages-and-solutions}
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">A display name of 1-100 characters is required.</span> | Ad boş veya çok uzun. | Daha kısa bir ad girin. |
-| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Başka bir karakter içeriyor veya çok kısa. | Kimliği düzeltin veya boş bırakın. |
-| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | Kimlik zaten kullanılıyor. | Başka bir kimlik seçin veya mevcut istemciyi düzenleyin. |
-| <span class="ci-msg">At least one redirect URI is required.</span> | Alan boş. | İstemcinin belgelerinde belirtilen yönlendirme URI'sini girin. |
-| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | 10'dan fazla satır var. | Kullanılmayan URI'leri kaldırın. |
-| <span class="ci-msg">'…' is not an absolute URI.</span> | Göreli bir yol veya yazım hatası var. | URI'nin tamamını şema ve ana bilgisayarla birlikte yazın. |
-| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | URI'de `#…` veya `user@` var. | Bunları kaldırın. |
-| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | Başka bir ana bilgisayara şifrelenmemiş HTTP bağlantısı veya desteklenmeyen bir şema kullanılıyor. | HTTPS veya bir geri döngü adresi kullanın. |
-| <span class="ci-msg">OAuth client not found.</span> | İstemci bu sırada silinmiş. | Sayfayı yeniden yükleyin. |
+| <span class="ci-msg">A display name of 1-100 characters is required.</span> | Ad boş veya çok uzun. | Daha kısa bir ad gir. |
+| <span class="ci-msg">The client ID must be 3-100 characters (letters, digits, '.', '_', ':', '-').</span> | Başka bir karakter içeriyor veya çok kısa. | Kimliği düzelt veya boş bırak. |
+| <span class="ci-msg">An OAuth client with ID '…' already exists.</span> | Kimlik zaten kullanılıyor. | Başka bir kimlik seç veya mevcut istemciyi düzenle. |
+| <span class="ci-msg">At least one redirect URI is required.</span> | Alan boş. | İstemcinin belgelerinde belirtilen yönlendirme URI'sini gir. |
+| <span class="ci-msg">At most 10 redirect URIs are allowed.</span> | 10'dan fazla satır var. | Kullanılmayan URI'leri kaldır. |
+| <span class="ci-msg">'…' is not an absolute URI.</span> | Göreli bir yol veya yazım hatası var. | URI'nin tamamını şema ve ana bilgisayarla birlikte yaz. |
+| <span class="ci-msg">'…' must not contain a fragment or user info.</span> | URI'de `#…` veya `user@` var. | Bunları kaldır. |
+| <span class="ci-msg">'…' is not allowed: use https, http://127.0.0.1, http://[::1] or http://localhost, or a reverse-domain private-use scheme.</span> | Başka bir ana bilgisayara şifrelenmemiş HTTP bağlantısı veya desteklenmeyen bir şema kullanılıyor. | HTTPS veya bir geri döngü adresi kullan. |
+| <span class="ci-msg">OAuth client not found.</span> | İstemci bu sırada silinmiş. | Sayfayı yeniden yükle. |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Tüm ekip için VS Code.** *VS Code (MCP)* istemcisini `vscode-mcp` istemci kimliği ve geri döngü yönlendirme URI'si ile kaydedin; her geliştirici
+- **Tüm ekip için VS Code.** *VS Code (MCP)* istemcisini `vscode-mcp` istemci kimliği ve geri döngü yönlendirme URI'si ile kaydet; her geliştirici
   kendi hesabıyla oturum açar, kimsenin anahtarla uğraşması gerekmez.
-- **Bir istemci kendi istemci kimliğini istiyor.** İstemci kimliği girmeden kaydedin, oluşturulan `mcp-…` kimliğini listeden kopyalayıp
-  istemciye girin.
-- **Bir dizüstü bilgisayar kayboldu.** İstemciyi silin (tüm token'ları geçersiz olur) veya kullanıcıdan parolasını değiştirmesini isteyin (o kullanıcının token'ları geçersiz olur).
+- **Bir istemci kendi istemci kimliğini istiyor.** İstemci kimliği girmeden kaydet, oluşturulan `mcp-…` kimliğini listeden kopyalayıp
+  istemciye gir.
+- **Bir dizüstü bilgisayar kayboldu.** İstemciyi sil (tüm token'ları geçersiz olur) veya kullanıcıdan parolasını değiştirmesini iste (o kullanıcının token'ları geçersiz olur).
 
 ## İlgili sayfalar {#related-pages}
 

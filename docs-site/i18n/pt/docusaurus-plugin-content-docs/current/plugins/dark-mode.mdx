@@ -31,9 +31,9 @@ que funciona em todas as páginas, em todos os idiomas, também da direita para 
 |---|---|
 | **Preço** | Gratuito ([condições dos plugins gratuitos](../administration/plugins#free-plugin-terms)). |
 | **Compatibilidade** | Todos os sistemas operativos e navegadores, todos os idiomas (também da direita para a esquerda) e as páginas de início de sessão; segue a preferência escura do sistema operativo até um utilizador escolher um tema. |
-| **Manifesto do pacote** | ContextIndex ≥ 0.9.0 · API 1.6. O manifesto não impõe restrições ao sistema operativo, à arquitetura ou ao hardware. Instale o pacote correspondente à [versão do servidor](../administration/plugins.mdx#version-lockstep). |
+| **Manifesto do pacote** | ContextIndex ≥ 0.9.0 · API 1.6. O manifesto não impõe restrições ao sistema operativo, à arquitetura ou ao hardware. Instala o pacote correspondente à [versão do servidor](../administration/plugins.mdx#version-lockstep). |
 | **Instalação** | A partir do [catálogo de plugins](../administration/plugins#plugin-catalog): <span class="ci-ui" data-key="PluginCatalogInstall">Instalar</span>, confirmar as condições dos plugins gratuitos, aprovar o plugin. Detalhes: [Configuração](#setup). |
-| **Definições** | Consulte [Configuração](#setup), [Para administradores](#administrators). |
+| **Definições** | Consulta [Configuração](#setup), [Para administradores](#administrators). |
 | **Licença** | CISAL 1.1 · [Condições de utilização](../administration/plugins.mdx#free-plugin-terms) |
 | **Medições** | Cada texto e cada controlo verificados segundo a WCAG 2.2 AA, como no tema claro. [Relatório de desempenho](https://performance.contextindex.ch/pt/). |
 | **Limitações** | [Sem o plugin](#without-plugin) |
@@ -55,10 +55,10 @@ que funciona em todas as páginas, em todos os idiomas, também da direita para 
 
 ## Configuração {#setup}
 
-1. Abra a entrada do plugin no catálogo de plugins (*Administração → Plugins → Loja*, ou **Instalar o modo escuro** na caixa de diálogo do
-   seletor de temas) e instale-o. Confirma os termos dos plugins gratuitos.
-   Ou instale o respetivo pacote (*Administração → Plugins → Instalados → Carregar pacote*) e aprove-o.
-2. Ative-o: com **Ativar e usar** na caixa de diálogo do seletor de temas, ou em *Administração → Plugins → Instalados → Carregar pacote* (como qualquer contribuição para a interface).
+1. Abre a entrada do plugin no catálogo de plugins (*Administração → Plugins → Loja*, ou **Instalar o modo escuro** na caixa de diálogo do
+   seletor de temas) e instala-o. Confirma os termos dos plugins gratuitos.
+   Ou instala o respetivo pacote (*Administração → Plugins → Instalados → Carregar pacote*) e aprova-o.
+2. Ativa-o: com **Ativar e usar** na caixa de diálogo do seletor de temas, ou em *Administração → Plugins → Instalados → Carregar pacote* (como qualquer contribuição para a interface).
 3. O tema aparece no seletor de temas da barra superior como **Dark Mode (plugin)** em poucos segundos, sem necessidade de reiniciar. As páginas já abertas também o recebem: o seletor de temas volta a ler os temas quando o respetivo menu é aberto.
 
 Se, após a instalação, o seletor de temas continuar a mostrar <span class="ci-ui" data-key="ThemeDark">Tema escuro</span>, a caixa de diálogo mostra os passos do plugin (instalado, aprovado, ativado) em vez de pedir que o instale. Enquanto o plugin estiver aprovado mas não ativado, os administradores obtêm <span class="ci-ui" data-key="DarkModeDialogSwitchOn">Ativar e usar</span>: torna o tema disponível para todos no servidor e aplica-o ao administrador que clicou; os outros utilizadores mantêm a sua própria escolha. A alteração fica auditada (`extension-point.selection-changed`, *via: theme-dialog*) e a caixa de diálogo oferece <span class="ci-ui" data-key="DarkModeDialogUndo">Anular</span>. Um tema oculto obtém <span class="ci-ui" data-key="DarkModeDialogShowAgain">Voltar a mostrá-lo</span>; um tema retido pela licença mostra o motivo e a linha do plugin. <span class="ci-ui" data-key="DarkModeDialogWhere">Mostrar onde se define</span> abre a definição.

@@ -11,10 +11,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **API belgeleri**, ContextIndex HTTP API'nin etkileşimli başvuru kaynağıdır: her uç noktayı parametreleriyle, istek ve yanıt
 örnekleriyle ve hata yanıtlarıyla birlikte sunar; ayrıca sayfadan bu sunucuya gerçek istekler gönderen bir istemci içerir. Sunucunun kendi
-OpenAPI belgesinden oluşturulduğu için her zaman tam olarak çalıştırdığınız sürümü açıklar. Başvuru kaynağını çalışan bir sunucu olmadan okumak için bu
-belgelerdeki, aynı OpenAPI belgesinden oluşturulan [API başvurusunu](../http-api/reference) kullanın.
+OpenAPI belgesinden oluşturulduğu için her zaman tam olarak çalıştırdığın sürümü açıklar. Başvuru kaynağını çalışan bir sunucu olmadan okumak için bu
+belgelerdeki, aynı OpenAPI belgesinden oluşturulan [API başvurusunu](../http-api/reference) kullan.
 
-Kenar çubuğunda **Geliştiriciler → API belgeleri** altından açın (adres: `/api/docs`); yeni bir sekmede açılır.
+Kenar çubuğunda **Geliştiriciler → API belgeleri** altından aç (adres: `/api/docs`); yeni bir sekmede açılır.
 [Entegrasyonlar ve MCP](./integrations) sayfasında da bir bağlantısı bulunur (*HTTP API* panelindeki <span class="ci-ui" data-key="NavApiDocs">API belgeleri</span>). Oturum açmış
 her kullanıcı bu sayfayı açabilir.
 
@@ -38,8 +38,8 @@ Başvuru kaynağının üst kısmındaki tanıtım, OpenAPI belgesinin bir parç
 - **Kimlik doğrulama**, aşağıdaki üç yöntemi içeren bir tablo olarak sunulur.
 - **401 mi, 403 mü?** 401: geçerli kimlik bilgileri yoktur (oturum açılmamış, oturumun süresi dolmuş, anahtar bilinmiyor, iptal edilmiş veya süresi dolmuş). 403: kimlik bilgileri geçerlidir ancak
   yeterli değildir (uç nokta bir tarayıcı oturumu veya gerekli kapsama sahip bir anahtar, başka bir rol, proje üzerinde izin veya `X-Requested-With: ContextIndex`
-  üst bilgisini gerektirir). Okuyamadığınız projeler için de 404 döndürülür: bu projelerin varlığı açıklanmaz.
-- **Hatalar**: her hata, `title`, `status`, `detail` ve yöneticiye iletebileceğiniz bir `traceId` içeren RFC 7807 biçiminde bir sorun yanıtıdır (`application/problem+json`);
+  üst bilgisini gerektirir). Okuyamadığın projeler için de 404 döndürülür: bu projelerin varlığı açıklanmaz.
+- **Hatalar**: her hata, `title`, `status`, `detail` ve yöneticiye iletebileceğin bir `traceId` içeren RFC 7807 biçiminde bir sorun yanıtıdır (`application/problem+json`);
   400, geçersiz her alanı `errors` içinde belirtir; 409, çakışan durumu bildirir; 429, `Retry-After` ile hız sınırını bildirir.
   Ayrıntılar: [Hatalar](../http-api/errors).
 
@@ -49,42 +49,42 @@ Her uç nokta, sayfanın istek istemcisiyle denenebilir. İsteğin taşıdığı
 
 | Yöntem | Sayfada yapılması gereken | Yapabilecekleri |
 |---|---|---|
-| Tarayıcı oturumu | Hiçbir şey. Oturum açmış durumdasınız; tarayıcı, sayfanın her isteğiyle oturum çerezinizi (`ContextIndex.Auth`, HttpOnly) gönderir. Token alanını boş bırakın. | Rollerinizin ve proje izinlerinizin izin verdiği her şey. Parolanızı, kurtarma kodlarınızı ve oturum açma yöntemlerinizi değiştirmenin tek yoludur. |
-| API anahtarı | Kimlik doğrulama panelinde **Bearer** seçeneğini seçin (önceden seçilidir) ve anahtarı (`cix_…`) yapıştırın. `X-Api-Key` de kullanılabilir. | Anahtarın [kapsamlarına](../http-api/authentication#key-scopes) bağlıdır: `read` (varsayılan) anahtarın okuma izni olan projelerin bilgi ve graf gezgini uç noktalarına erişir; `write` ve `admin` proje yönetimi ile sistem yönetimini ekler, ancak sahibinin yapabildiğinden fazlasını asla yapamaz. |
+| Tarayıcı oturumu | Hiçbir şey. Oturum açmış durumdasın; tarayıcı, sayfanın her isteğiyle oturum çerezini (`ContextIndex.Auth`, HttpOnly) gönderir. Token alanını boş bırak. | Rollerinin ve proje izinlerinin izin verdiği her şey. Parolanı, kurtarma kodlarını ve oturum açma yöntemlerini değiştirmenin tek yoludur. |
+| API anahtarı | Kimlik doğrulama panelinde **Bearer** seçeneğini seç (önceden seçilidir) ve anahtarı (`cix_…`) yapıştır. `X-Api-Key` de kullanılabilir. | Anahtarın [kapsamlarına](../http-api/authentication#key-scopes) bağlıdır: `read` (varsayılan) anahtarın okuma izni olan projelerin bilgi ve graf gezgini uç noktalarına erişir; `write` ve `admin` proje yönetimi ile sistem yönetimini ekler, ancak sahibinin yapabildiğinden fazlasını asla yapamaz. |
 | OAuth erişim token'ı | Bir MCP istemcisine verilen token ile aynı `Authorization: Bearer` üst bilgisi. | `read` kapsamlı bir anahtar gibi salt okunur. |
 
 - Tarayıcı oturumunu kullanan, durumu değiştiren istekler (`POST`, `PUT`, `PATCH`, `DELETE`) ayrıca
   `X-Requested-With: ContextIndex` üst bilgisini göndermelidir. Sayfa, bu işlemler için üst bilgiyi önceden doldurur; bu üst bilgi siteler arası isteklere karşı koruma sağlar.
-- **Hiçbir şey saklanmaz**: yapıştırdığınız anahtar sayfa tarafından kaydedilmez ve sayfayı kapattığınızda silinir.
+- **Hiçbir şey saklanmaz**: yapıştırdığın anahtar sayfa tarafından kaydedilmez ve sayfayı kapattığında silinir.
 - İstekler yalnızca bu sunucuya gider. Sayfa, sunucu dışından hiçbir şey yüklemez: telemetri ve web yazı tipleri yoktur; Scalar'ın yapay zekâ
   ajanı ve MCP entegrasyonu kapalıdır.
 
 :::warning[Deneme istekleri gerçektir]
 
-Sayfadan gönderilen bir istek, kurulumunuzda sizin izinlerinizle çalışır. Yönetici oturumuyla bir yönetim
+Sayfadan gönderilen bir istek, kurulumunda senin izinlerinle çalışır. Yönetici oturumuyla bir yönetim
 uç noktası ayarları, kullanıcıları veya projeleri gerçekten değiştirir ve bu değişiklik denetim günlüğüne yazılır.
 
 :::
 
 ## Dil {#language}
 
-Başvuru kaynağı, ContextIndex'te seçtiğiniz arayüz dilini kullanır (dil menüsünden seçilir, dil çerezinde saklanır):
+Başvuru kaynağı, ContextIndex'te seçtiğin arayüz dilini kullanır (dil menüsünden seçilir, dil çerezinde saklanır):
 
 - **Sayfanın kendi metinleri** (düğmeler, istek istemcisinin etiketleri): Scalar İngilizce, Almanca, Fransızca, İspanyolca, Portekizce ve
   Arapça çevirileri içerir; İtalyanca, Türkçe ve Yunanca çevirileri ContextIndex sağlar. Daha yeni bir Scalar sürümüne ait, henüz çevrilmemiş
   metinler İngilizce görünür.
 - **İçerik** (tanıtım, alan adları, uç noktaların, parametrelerin ve şemaların özetleri ve açıklamaları, örnek adları, hata
-  açıklamaları): sayfa, dilinize çevrilmiş OpenAPI belgesini `/openapi/v1.json?lang=<code>` adresinden yükler.
+  açıklamaları): sayfa, diline çevrilmiş OpenAPI belgesini `/openapi/v1.json?lang=<code>` adresinden yükler.
 - **Arapça** sağdan sola gösterilir.
-- **Hiçbir zaman çevrilmeyenler**: yollar, işlem kimlikleri, parametre adları, şema adları, enum değerleri ve JSON örnekleri; böylece okuduğunuz
-  ile gönderdiğiniz aynı olur.
+- **Hiçbir zaman çevrilmeyenler**: yollar, işlem kimlikleri, parametre adları, şema adları, enum değerleri ve JSON örnekleri; böylece okuduğun
+  ile gönderdiğin aynı olur.
 
 `lang` parametresi **olmadan** (veya `lang=en` ile) alınan belge her zaman İngilizcedir; bu da kod oluşturucular için belgenin sabit kalmasını sağlar.
 
 ## OpenAPI belgesi {#the-openapi-document}
 
 `/openapi/v1.json`, API'nin OpenAPI belgesidir (başlık: *ContextIndex API*, sürüm: `v1`). İstemciler oluşturmak veya
-API'yi Postman gibi araçlara aktarmak için kullanın. [Entegrasyonlar ve MCP](./integrations) sayfasındaki <span class="ci-ui">OpenAPI (JSON)</span> bu belgeyi açar.
+API'yi Postman gibi araçlara aktarmak için kullan. [Entegrasyonlar ve MCP](./integrations) sayfasındaki <span class="ci-ui">OpenAPI (JSON)</span> bu belgeyi açar.
 
 | Adres | Kimler açabilir |
 |---|---|
@@ -96,11 +96,11 @@ API'yi Postman gibi araçlara aktarmak için kullanın. [Entegrasyonlar ve MCP](
 
 | Sorun | Neden | Çözüm |
 |---|---|---|
-| `/api/docs` adresi oturum açma sayfasını açıyor. | Oturum açmamışsınız veya oturumun süresi dolmuş. | Oturum açın; ardından sayfa açılır. |
-| Sayfadan gönderilen bir istek 401 döndürüyor. | Token alanında yanlış, iptal edilmiş veya süresi dolmuş bir anahtar var. | Anahtarı düzeltin veya oturumunuzu kullanmak için alanı boşaltın. |
-| API anahtarıyla gönderilen bir istek 403 döndürüyor. | Anahtarda uç noktanın gerektirdiği kapsam yok, sahibinin izni yok veya uç nokta bir tarayıcı oturumu gerektiriyor. | Gerekli kapsama sahip bir anahtar kullanın ya da token alanını boşaltıp isteği oturumunuzla gönderin. |
-| Oturumla gönderilen bir `POST` isteği 403 döndürüyor. | `X-Requested-With: ContextIndex` üst bilgisi istekten kaldırılmış. | Üst bilgiyi gönderin (önceden doldurulur). |
-| Arayüz İngilizce olmadığı hâlde başvuru kaynağı İngilizce. | Bu tarayıcıda dil çerezi ayarlanmamış (örneğin gizli pencerede açılan yeni bir sekmede). | ContextIndex'te dili bir kez seçin, ardından başvuru kaynağını yeniden açın. |
+| `/api/docs` adresi oturum açma sayfasını açıyor. | Oturum açmamışsın veya oturumun süresi dolmuş. | Oturum aç; ardından sayfa açılır. |
+| Sayfadan gönderilen bir istek 401 döndürüyor. | Token alanında yanlış, iptal edilmiş veya süresi dolmuş bir anahtar var. | Anahtarı düzelt veya oturumunu kullanmak için alanı boşalt. |
+| API anahtarıyla gönderilen bir istek 403 döndürüyor. | Anahtarda uç noktanın gerektirdiği kapsam yok, sahibinin izni yok veya uç nokta bir tarayıcı oturumu gerektiriyor. | Gerekli kapsama sahip bir anahtar kullan ya da token alanını boşaltıp isteği oturumunla gönder. |
+| Oturumla gönderilen bir `POST` isteği 403 döndürüyor. | `X-Requested-With: ContextIndex` üst bilgisi istekten kaldırılmış. | Üst bilgiyi gönder (önceden doldurulur). |
+| Arayüz İngilizce olmadığı hâlde başvuru kaynağı İngilizce. | Bu tarayıcıda dil çerezi ayarlanmamış (örneğin gizli pencerede açılan yeni bir sekmede). | ContextIndex'te dili bir kez seç, ardından başvuru kaynağını yeniden aç. |
 
 ## İlgili sayfalar {#related-pages}
 

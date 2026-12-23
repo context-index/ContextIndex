@@ -54,7 +54,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`projects storage show`](#projects-storage-show) | Local ou distant | La base de données du projet : fournisseur, état de santé, taille, migration. |
 | [`projects storage check`](#projects-storage-check) | Local ou distant | Vérifier la connexion à la base de données du projet. |
 | [`projects storage plan`](#projects-storage-plan) | Local ou distant | Planifier le déplacement du projet vers une autre base de données (vérifie la cible ; ne modifie rien). |
-| [`projects storage change`](#projects-storage-change) | Local ou distant | Déplacer le projet vers une autre base de données (copie ou réindexation) ; vous saisissez l'identifiant du projet pour confirmer. |
+| [`projects storage change`](#projects-storage-change) | Local ou distant | Déplacer le projet vers une autre base de données (copie ou réindexation) ; tu saisis l'identifiant du projet pour confirmer. |
 | [`projects storage revert`](#projects-storage-revert) | Local ou distant | Rebasculer le projet vers sa base de données précédente. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Local ou distant | Supprimer la copie du projet dans la base de données partagée. |
 | [`indexing status`](#indexing-status) | Distant | État de l'indexation des projets avec la progression en direct des exécutions en cours. |
@@ -67,7 +67,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`runs retry-failed`](#runs-retry-failed) | Distant | Mettre en file d'attente une exécution qui relit les fichiers en échec lors d'une exécution. |
 | [`runs log`](#runs-log) | Distant | Le journal d'une exécution (niveau, étape, fichier, texte), les entrées les plus anciennes en premier. |
 | [`runs log-export`](#runs-log-export) | Distant | Exporter le journal d'une exécution au format JSON ou CSV. |
-| [`runs diagnostics`](#runs-diagnostics) | Distant | Diagnostics d'indexation (par fichier et par étape) des projets que vous pouvez gérer. |
+| [`runs diagnostics`](#runs-diagnostics) | Distant | Diagnostics d'indexation (par fichier et par étape) des projets que tu peux gérer. |
 | [`documents show`](#documents-show) | Distant | Lire un document indexé par son identifiant (plages de lignes pour les documents longs). |
 | [`documents get`](#documents-get) | Distant | Lire un document indexé par projet et chemin. |
 | [`documents json`](#documents-json) | Distant | Une valeur d'un document JSON indexé par JSON Pointer (p. ex. /cases/12/result), sans lire tout le fichier. |
@@ -85,26 +85,26 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`graph mermaid`](#graph-mermaid) | Distant | Un diagramme Mermaid des relations d'une entité. |
 | [`graph explore`](#graph-explore) | Distant | Une vue de l'explorateur de graphes : fichiers, architecture, connaissances ou inter-projets. |
 | [`graph explore-mermaid`](#graph-explore-mermaid) | Distant | Une vue de l'explorateur de graphes sous forme de diagramme Mermaid. |
-| [`reports statistics`](#reports-statistics) | Distant | Statistiques d'index et d'utilisation de vos projets (la page Rapports). |
+| [`reports statistics`](#reports-statistics) | Distant | Statistiques d'index et d'utilisation de tes projets (la page Rapports). |
 | [`reports summary`](#reports-summary) | Distant | Télécharger le rapport de synthèse au format HTML ou PDF. |
-| [`api-keys list`](#api-keys-list) | Local ou distant | Répertorier les clés d'API (local : toutes les clés ; distant : les vôtres, --all celles de tous les utilisateurs pour les administrateurs). |
+| [`api-keys list`](#api-keys-list) | Local ou distant | Répertorier les clés d'API (local : toutes les clés ; distant : les tiennes, --all celles de tous les utilisateurs pour les administrateurs). |
 | [`api-keys create`](#api-keys-create) | Local ou distant | Créer une clé d'API et afficher son secret une seule fois. |
 | [`api-keys revoke`](#api-keys-revoke) | Local ou distant | Révoquer immédiatement une clé d'API. |
-| [`account notifications show`](#account-notifications-show) | Distant | Vos abonnements aux notifications, vos canaux et vos paramètres. |
+| [`account notifications show`](#account-notifications-show) | Distant | Tes abonnements aux notifications, tes canaux et tes paramètres. |
 | [`account notifications preferences`](#account-notifications-preferences) | Distant | S'abonner à des types de notification ou s'en désabonner par canal (type:channel). |
-| [`account notifications reset`](#account-notifications-reset) | Distant | Rétablir vos abonnements par défaut. |
-| [`account notifications settings`](#account-notifications-settings) | Distant | Modifier vos heures de silence, votre fuseau horaire et la langue de vos notifications (--set ou --file). |
-| [`account notifications telegram-code`](#account-notifications-telegram-code) | Distant | Créer un code qui connecte votre conversation Telegram (envoyez-le au bot). |
-| [`account notifications telegram-verify`](#account-notifications-telegram-verify) | Distant | Vérifier que le bot a reçu votre code et connecter la conversation. |
-| [`account notifications telegram-disconnect`](#account-notifications-telegram-disconnect) | Distant | Déconnecter votre conversation Telegram. |
-| [`account notifications webhook`](#account-notifications-webhook) | Distant | Créer ou modifier votre webhook personnel (--file webhook.json ou options). |
-| [`account notifications webhook-remove`](#account-notifications-webhook-remove) | Distant | Supprimer votre webhook personnel. |
-| [`account notifications test`](#account-notifications-test) | Distant | Vous envoyer une notification de test (email, telegram, webhook ou inapp). |
-| [`account language`](#account-language) | Distant | Définir la langue de l'interface et de vos notifications (en, de, fr, es, it, pt, tr, el, ar). |
-| [`account usage`](#account-usage) | Distant | Votre utilisation du chat (la page Mon utilisation). |
-| [`account usage-export`](#account-usage-export) | Distant | Exporter votre utilisation du chat au format CSV. |
-| [`account mcp-usage`](#account-mcp-usage) | Distant | Votre propre utilisation de MCP : outils, clients, erreurs et latence (la page Mon utilisation). |
-| [`alerts list`](#alerts-list) | Distant | Les notifications de la cloche (alertes de vos projets et du système). |
+| [`account notifications reset`](#account-notifications-reset) | Distant | Rétablir tes abonnements par défaut. |
+| [`account notifications settings`](#account-notifications-settings) | Distant | Modifier tes heures de silence, ton fuseau horaire et la langue de tes notifications (--set ou --file). |
+| [`account notifications telegram-code`](#account-notifications-telegram-code) | Distant | Créer un code qui connecte ta conversation Telegram (envoie-le au bot). |
+| [`account notifications telegram-verify`](#account-notifications-telegram-verify) | Distant | Vérifier que le bot a reçu ton code et connecter la conversation. |
+| [`account notifications telegram-disconnect`](#account-notifications-telegram-disconnect) | Distant | Déconnecter ta conversation Telegram. |
+| [`account notifications webhook`](#account-notifications-webhook) | Distant | Créer ou modifier ton webhook personnel (--file webhook.json ou options). |
+| [`account notifications webhook-remove`](#account-notifications-webhook-remove) | Distant | Supprimer ton webhook personnel. |
+| [`account notifications test`](#account-notifications-test) | Distant | T'envoyer une notification de test (email, telegram, webhook ou inapp). |
+| [`account language`](#account-language) | Distant | Définir la langue de l'interface et de tes notifications (en, de, fr, es, it, pt, tr, el, ar). |
+| [`account usage`](#account-usage) | Distant | Ton utilisation du chat (la page Mon utilisation). |
+| [`account usage-export`](#account-usage-export) | Distant | Exporter ton utilisation du chat au format CSV. |
+| [`account mcp-usage`](#account-mcp-usage) | Distant | Ta propre utilisation de MCP : outils, clients, erreurs et latence (la page Mon utilisation). |
+| [`alerts list`](#alerts-list) | Distant | Les notifications de la cloche (alertes de tes projets et du système). |
 | [`alerts ack`](#alerts-ack) | Distant | Acquitter une notification. |
 | [`users list`](#users-list) | Local ou distant | Répertorier les utilisateurs avec leurs rôles, leur état et leurs codes de récupération. |
 | [`users show`](#users-show) | Local ou distant | Un utilisateur (identifiant ou nom d'utilisateur) avec le nombre de ses méthodes de connexion. |
@@ -134,7 +134,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`oauth-clients delete`](#oauth-clients-delete) | Distant | Supprimer un client OAuth (ses jetons cessent de fonctionner). |
 | [`agents codes create`](#agents-codes-create) | Local | Créer un code d'inscription à usage unique pour l'agent client d'un utilisateur (sur le serveur ; affiche le code une seule fois). |
 | [`agents codes revoke`](#agents-codes-revoke) | Distant | Retirer un code d'inscription inutilisé avant son expiration. |
-| [`agents devices list`](#agents-devices-list) | Distant | Lister les appareils de l'agent client (les vôtres ; avec --all ceux de tous les utilisateurs, pour les administrateurs). |
+| [`agents devices list`](#agents-devices-list) | Distant | Lister les appareils de l'agent client (les tiens ; avec --all ceux de tous les utilisateurs, pour les administrateurs). |
 | [`agents devices rename`](#agents-devices-rename) | Distant | Renommer un appareil de l'agent client. |
 | [`agents devices revoke`](#agents-devices-revoke) | Distant | Révoquer un appareil de l'agent client : son jeton cesse aussitôt de fonctionner (administrateurs : l'appareil de n'importe quel utilisateur). |
 | [`agents policy show`](#agents-policy-show) | Distant | Afficher la stratégie de l'agent client (administrateurs). |
@@ -149,7 +149,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`agents areas resume`](#agents-areas-resume) | Distant | Réactiver un espace personnel suspendu (administrateurs). |
 | [`agents areas delete`](#agents-areas-delete) | Distant | Supprimer immédiatement l'espace personnel d'un utilisateur : ses projets personnels, ses dossiers synchronisés et le contenu envoyé (administrateurs). |
 | [`agents areas quota`](#agents-areas-quota) | Distant | Définir un quota de stockage propre à un utilisateur au lieu de celui de la stratégie (administrateurs). |
-| [`agents usage show`](#agents-usage-show) | Distant | Afficher l'utilisation de l'agent client des derniers jours (la vôtre ; avec --all par utilisateur et par équipe pour les administrateurs). |
+| [`agents usage show`](#agents-usage-show) | Distant | Afficher l'utilisation de l'agent client des derniers jours (la tienne ; avec --all par utilisateur et par équipe pour les administrateurs). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Distant | Diagnostics d'un appareil de l'agent client (administrateurs) : dernier contact, jeton, version, dossiers, sessions, problèmes. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Distant | Diagnostics de l'espace personnel et des appareils d'un utilisateur (administrateurs) : stratégie, quota, départ de l'utilisateur, sessions, problèmes. |
 | [`models list`](#models-list) | Local ou distant | Modèles d'embedding (catalogue intégré et Hugging Face) et leur état d'installation. |
@@ -197,12 +197,12 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`embedding device-pool devices`](#embedding-device-pool-devices) | Distant | Définir les appareils que les pools d'appareils pour les embeddings peuvent utiliser (all : tous les appareils adaptés ; sinon des identifiants d'appareils comme cpu,gpu:pci:...). |
 | [`chat status`](#chat-status) | Distant | Disponibilité du chat et ses modèles. |
 | [`chat model-states`](#chat-model-states) | Distant | Les modèles de chat avec leur état (chargé, en cours de chargement, file d'attente). |
-| [`chat list`](#chat-list) | Distant | Vos conversations. |
+| [`chat list`](#chat-list) | Distant | Tes conversations. |
 | [`chat show`](#chat-show) | Distant | Une conversation avec ses messages. |
 | [`chat create`](#chat-create) | Distant | Créer une conversation. |
 | [`chat update`](#chat-update) | Distant | Renommer une conversation ou modifier son modèle, ses projets et ses modes. |
 | [`chat delete`](#chat-delete) | Distant | Supprimer une conversation. |
-| [`chat delete-all`](#chat-delete-all) | Distant | Supprimer toutes vos conversations. |
+| [`chat delete-all`](#chat-delete-all) | Distant | Supprimer toutes tes conversations. |
 | [`chat ask`](#chat-ask) | Distant | Poser une question et afficher la réponse au fil de sa génération (--regenerate répond de nouveau à la dernière question). |
 | [`chat attachments list`](#chat-attachments-list) | Distant | Les images et les fichiers d'une conversation, en attente et envoyés (jamais leur contenu). |
 | [`chat attachments add`](#chat-attachments-add) | Distant | Joindre une image ou un fichier à la question suivante (nécessite le plugin pour son type). |
@@ -211,7 +211,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`chat feedback`](#chat-feedback) | Distant | Évaluer une réponse. |
 | [`chat consent`](#chat-consent) | Distant | Répondre à une demande d'accès à un projet du chat (--allow ou --decline). |
 | [`chat memory-proposal`](#chat-memory-proposal) | Distant | Accepter ou rejeter une entrée de mémoire proposée. |
-| [`chat memory show`](#chat-memory-show) | Distant | La mémoire d'une conversation (--conversation) ou votre propre mémoire. |
+| [`chat memory show`](#chat-memory-show) | Distant | La mémoire d'une conversation (--conversation) ou ta propre mémoire. |
 | [`chat memory set`](#chat-memory-set) | Distant | Modifier ou effacer une mémoire (--text, --file, --clear ; --enabled). |
 | [`chat memory export`](#chat-memory-export) | Distant | Exporter une mémoire au format Markdown. |
 | [`chat models list`](#chat-models-list) | Distant | Administration des modèles de chat : catalogue, modèles installés, téléchargements, état de santé, paramètres, GPU. |
@@ -244,7 +244,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`token-analytics summary`](#token-analytics-summary) | Distant | L'analyse des jetons d'une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal. |
 | [`token-analytics export`](#token-analytics-export) | Distant | Exporter les enregistrements bruts ou les totaux journaliers d'une période en CSV ou en JSON (audité). |
 | [`token-analytics delete`](#token-analytics-delete) | Distant | Supprimer les enregistrements bruts et les totaux journaliers d'une période (--from et --to), ou tout (--all). |
-| [`account token-usage`](#account-token-usage) | Distant | Votre propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés (la page Mon utilisation). |
+| [`account token-usage`](#account-token-usage) | Distant | Ta propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés (la page Mon utilisation). |
 | [`monitoring dashboard`](#monitoring-dashboard) | Distant | Le tableau de bord d'exploitation : projets, état de santé de l'index, activité API/MCP, ressources, stockage, alertes ouvertes. |
 | [`monitoring resources`](#monitoring-resources) | Distant | CPU, mémoire, disques, GPU, réseau et processus actuels (le moniteur système). |
 | [`monitoring gpus`](#monitoring-gpus) | Distant | Tous les GPU et NPU du serveur (tout fabricant) : type, fabricant, pilote, utilisation, mémoire, température et utilisation moyenne sur une fenêtre. |
@@ -349,15 +349,15 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`storage defaults`](#storage-defaults) | Local ou distant | La base de données par défaut des nouveaux projets. |
 | [`storage set-default`](#storage-set-default) | Local ou distant | Définir la base de données par défaut des nouveaux projets (sqlite, postgresql ou shared). |
 | [`storage databases`](#storage-databases) | Local ou distant | Bases de données de projet (actives, retirées, en échec). |
-| [`storage database-delete`](#storage-database-delete) | Local ou distant | Supprimer une base de données de projet retirée ou en échec (vous saisissez l'identifiant du projet). |
+| [`storage database-delete`](#storage-database-delete) | Local ou distant | Supprimer une base de données de projet retirée ou en échec (tu saisis l'identifiant du projet). |
 | [`storage orphans`](#storage-orphans) | Local ou distant | Bases de données de projet orphelines (lignes sans projet, fichiers et bases PostgreSQL sans ligne) et suppressions inachevées. |
-| [`storage orphans-remove`](#storage-orphans-remove) | Local ou distant | Supprimer des bases de projet orphelines (clés issues de 'storage orphans', ou --all ; vous saisissez REMOVE). |
+| [`storage orphans-remove`](#storage-orphans-remove) | Local ou distant | Supprimer des bases de projet orphelines (clés issues de 'storage orphans', ou --all ; tu saisis REMOVE). |
 | [`storage jobs`](#storage-jobs) | Local ou distant | Tâches de changement de base de données. |
 | [`storage job`](#storage-job) | Local ou distant | Une tâche de changement de base de données avec sa progression. |
 | [`storage connections`](#storage-connections) | Local ou distant | Pools de connexions aux bases de données et budgets. |
 | [`source-policy show`](#source-policy-show) | Distant | La politique des dossiers sources (racines autorisées, hôtes distants) et les dossiers qui l'enfreignent. |
 | [`source-policy check`](#source-policy-check) | Distant | Vérifier un chemin de dossier (ou --remote url) par rapport à la politique des sources sans enregistrer. |
-| [`source-policy folders`](#source-policy-folders) | Distant | Liste les dossiers que vous pouvez choisir comme dossiers sources (sans chemin : les dossiers de départ). |
+| [`source-policy folders`](#source-policy-folders) | Distant | Liste les dossiers que tu peux choisir comme dossiers sources (sans chemin : les dossiers de départ). |
 | [`support`](#support) | Local | Les liens d'assistance de cette installation (page Aide et assistance). |
 | [`plugins licenses`](#plugins-licenses) | Local ou distant | Licences de plugin installées avec leur état (valide, expire bientôt, période de grâce, poste non activé, matériel modifié, …). |
 | [`plugins license`](#plugins-license) | Local ou distant | Une licence : état, client, durée, postes, correspondance de compte et liaison matérielle. |
@@ -375,7 +375,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`plugins data-show`](#plugins-data-show) | Local ou distant | Les données d'un plugin par projet et par collection (avec sa rétention), et son quota. |
 | [`plugins data-entries`](#plugins-data-entries) | Local ou distant | Les entrées du magasin de données d'un plugin (métadonnées uniquement, jamais les valeurs), par pages. |
 | [`plugins data-export`](#plugins-data-export) | Local ou distant | Exporter les données d'un plugin (toutes, ou celles d'un projet) en JSON Lines, y compris après la fin de sa licence. |
-| [`plugins data-delete`](#plugins-data-delete) | Local ou distant | Supprimer les données d'un plugin : toutes, ou celles d'un projet avec --project. Irréversible ; exportez-les d'abord. |
+| [`plugins data-delete`](#plugins-data-delete) | Local ou distant | Supprimer les données d'un plugin : toutes, ou celles d'un projet avec --project. Irréversible ; exporte-les d'abord. |
 | [`plugins data-quota`](#plugins-data-quota) | Local ou distant | Définir le quota du magasin de données d'un plugin, ou revenir aux valeurs par défaut avec --default. |
 | [`plugins permissions`](#plugins-permissions) | Local ou distant | Autorisations déclarées des plugins (hôtes et points de terminaison réseau, identifiants, capacités sensibles) avec les décisions. |
 | [`plugins permission-grant`](#plugins-permission-grant) | Local ou distant | Accorder des autorisations déclarées (plusieurs ids séparés par des virgules ; all : toutes les autorisations déclarées). |
@@ -398,7 +398,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`extensions acceleration`](#extensions-acceleration) | Distant | Les GPU, chaque pack d'accélération sélectionné, ce que chacun peut utiliser sur chaque GPU, le fournisseur choisi pour chaque GPU et les installations. |
 | [`extensions acceleration-device`](#extensions-acceleration-device) | Distant | Choisir le fournisseur d'exécution d'un GPU : auto, built-in, ou le fournisseur d'un pack (&lt;plugin id>/&lt;extension id>#&lt;provider>). |
 | [`extensions acceleration-install`](#extensions-acceleration-install) | Distant | Installer un composant qu'un pack d'accélération indique (un runtime téléchargé auprès du fabricant, un fournisseur Windows ML) ; s'exécute en arrière-plan. |
-| [`extensions acceleration-suggestions`](#extensions-acceleration-suggestions) | Distant | Les packs d'accélération suggérés pour les GPU et NPU de cette machine, avec votre état de masquage. |
+| [`extensions acceleration-suggestions`](#extensions-acceleration-suggestions) | Distant | Les packs d'accélération suggérés pour les GPU et NPU de cette machine, avec ton état de masquage. |
 | [`extensions acceleration-suggestion-dismiss`](#extensions-acceleration-suggestion-dismiss) | Distant | Masque la suggestion d'un pack d'accélération pour un appareil : pendant une semaine ou définitivement. |
 | [`extensions acceleration-suggestions-reset`](#extensions-acceleration-suggestions-reset) | Distant | Affiche de nouveau chaque suggestion de pack d'accélération masquée. |
 | [`extensions branding`](#extensions-branding) | Distant | L'image de marque utilisée et ce que la validation a écarté. |
@@ -407,19 +407,19 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`plugins catalog-set`](#plugins-catalog-set) | Distant | Activer (avec son adresse https) ou désactiver le catalogue signé de plugins. |
 | [`plugins catalog-refresh`](#plugins-catalog-refresh) | Distant | Récupérer le catalogue et vérifier sa signature avec les clés d'éditeurs de confiance (rien n'est installé). |
 | [`plugins catalog-plugins`](#plugins-catalog-plugins) | Distant | Les plugins du catalogue avec leur verdict pour cet ordinateur (compatible ou non, et pourquoi) et s'ils peuvent être installés. |
-| [`plugins catalog-install`](#plugins-catalog-install) | Distant | Télécharger un plugin du catalogue vérifié, contrôler son SHA-256 et l'installer (approuvez-le ensuite). |
-| [`plugins favorites`](#plugins-favorites) | Distant | Vos plugins favoris de la boutique de plugins et s'ils sont synchronisés avec le compte ContextIndex Cloud lié. |
-| [`plugins favorite-add`](#plugins-favorite-add) | Distant | Marquer un plugin de la boutique comme l'un de vos favoris. |
-| [`plugins favorite-remove`](#plugins-favorite-remove) | Distant | Retirer un plugin de vos favoris de la boutique. |
+| [`plugins catalog-install`](#plugins-catalog-install) | Distant | Télécharger un plugin du catalogue vérifié, contrôler son SHA-256 et l'installer (approuve-le ensuite). |
+| [`plugins favorites`](#plugins-favorites) | Distant | Tes plugins favoris de la boutique de plugins et s'ils sont synchronisés avec le compte ContextIndex Cloud lié. |
+| [`plugins favorite-add`](#plugins-favorite-add) | Distant | Marquer un plugin de la boutique comme l'un de tes favoris. |
+| [`plugins favorite-remove`](#plugins-favorite-remove) | Distant | Retirer un plugin de tes favoris de la boutique. |
 | [`plugins host-version`](#plugins-host-version) | Distant | Plugins officiels et cette version de ContextIndex : testés, non testés ou non compatibles, et la version proposée par la boutique. |
 | [`plugins host-version-acknowledge`](#plugins-host-version-acknowledge) | Distant | Confirmer que les plugins officiels installés qui n'ont pas été testés avec cette version de ContextIndex continuent de fonctionner. |
-| [`plugins host-version-update`](#plugins-host-version-update) | Distant | Télécharger depuis la boutique cloud les versions des plugins publiées avec ce ContextIndex et les installer (approuvez-les ensuite). |
+| [`plugins host-version-update`](#plugins-host-version-update) | Distant | Télécharger depuis la boutique cloud les versions des plugins publiées avec ce ContextIndex et les installer (approuve-les ensuite). |
 | [`projects features`](#projects-features) | Distant | La carte des fonctionnalités d'un projet du plugin feature-map. |
 | [`projects feature-search`](#projects-feature-search) | Distant | Rechercher les fonctionnalités d'un projet (plugin feature-map). |
-| [`top-bar figures`](#top-bar-figures) | Distant | Les valeurs que les plugins ajoutent à la barre supérieure pour vous (par exemple l'utilisation de chaque GPU). |
-| [`top-bar settings`](#top-bar-settings) | Distant | Vos paramètres d'une contribution à la barre supérieure : ses champs, ses options et les valeurs actuelles. |
-| [`top-bar set`](#top-bar-set) | Distant | Modifier vos paramètres d'une contribution à la barre supérieure (uniquement les valeurs que son formulaire propose). |
-| [`ui-contributions list`](#ui-contributions-list) | Distant | Les contributions des plugins à l'interface que vous voyez actuellement (pages, sections, cartes, éléments de la barre supérieure, paramètres, thèmes). |
+| [`top-bar figures`](#top-bar-figures) | Distant | Les valeurs que les plugins ajoutent à la barre supérieure pour toi (par exemple l'utilisation de chaque GPU). |
+| [`top-bar settings`](#top-bar-settings) | Distant | Tes paramètres d'une contribution à la barre supérieure : ses champs, ses options et les valeurs actuelles. |
+| [`top-bar set`](#top-bar-set) | Distant | Modifier tes paramètres d'une contribution à la barre supérieure (uniquement les valeurs que son formulaire propose). |
+| [`ui-contributions list`](#ui-contributions-list) | Distant | Les contributions des plugins à l'interface que tu vois actuellement (pages, sections, cartes, éléments de la barre supérieure, paramètres, thèmes). |
 | [`ui-contributions all`](#ui-contributions-all) | Distant | Toutes les contributions à l'interface des plugins sélectionnés, y compris celles masquées et non disponibles (administrateurs). |
 | [`ui-contributions show`](#ui-contributions-show) | Distant | Le contenu d'une page, d'une section, d'une carte ou d'un élément de la barre supérieure. |
 | [`ui-contributions action`](#ui-contributions-action) | Distant | Appuyer sur un bouton du contenu d'une contribution. |
@@ -439,7 +439,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`cloud free-license`](#cloud-free-license) | Distant | Demander la licence Personal gratuite d'un plugin (usage non commercial uniquement) et activer son poste en ligne. |
 | [`cloud free-plugin-license`](#cloud-free-plugin-license) | Distant | Demander maintenant la licence gratuite d'un plugin gratuit installé (usage commercial inclus, sans confirmation) et activer son poste en ligne. |
 | [`cloud free-license-declaration`](#cloud-free-license-declaration) | Distant | La déclaration pour les licences gratuites de cette installation (qui utilise ContextIndex) et si elle doit être refaite. |
-| [`cloud free-license-declare`](#cloud-free-license-declare) | Distant | Faites ou modifiez la déclaration pour les licences gratuites : qui utilise ContextIndex (enregistrée avec les licences gratuites ; elle ne change rien à ce qu'elles permettent). |
+| [`cloud free-license-declare`](#cloud-free-license-declare) | Distant | Fais ou modifie la déclaration pour les licences gratuites : qui utilise ContextIndex (enregistrée avec les licences gratuites ; elle ne change rien à ce qu'elles permettent). |
 | [`cloud artifacts`](#cloud-artifacts) | Distant | Les téléchargements d'un plugin : son paquet pour cette version de ContextIndex, les lots d'index, les modèles et d'autres fichiers. |
 | [`cloud downloads`](#cloud-downloads) | Distant | Les téléchargements du serveur avec leur progression. |
 | [`cloud download`](#cloud-download) | Distant | Démarrer un téléchargement ; le serveur télécharge et vérifie les parties en arrière-plan. |
@@ -782,7 +782,7 @@ contextindex projects add <id> [--name <text>] [--description <text>] [--schedul
 | `--sqlite-fallback` | Utiliser SQLite lorsque PostgreSQL ne peut pas provisionner la base de données (confirmé et audité). |
 | `--embedding-profile <id>` | Le profil d'embedding ("default" suit la valeur par défaut du système). |
 | `--embedding-model <id>` | Un modèle d'embedding installé du catalogue (son profil prédéfini est créé si nécessaire). |
-| `--index` | Mettre en file d'attente (distant) ou exécuter (local : utilisez 'contextindex index') la première exécution d'indexation. |
+| `--index` | Mettre en file d'attente (distant) ou exécuter (local : utilise 'contextindex index') la première exécution d'indexation. |
 
 ### `contextindex projects update` {#projects-update}
 
@@ -857,7 +857,7 @@ contextindex projects remove <id> [--no-wait] [--timeout <minutes>]
 
 | Option | Description |
 |---|---|
-| `--no-wait` | Distant : rendre la main dès que le serveur a lancé la suppression (vérifiez-la avec 'projects deletion'). |
+| `--no-wait` | Distant : rendre la main dès que le serveur a lancé la suppression (vérifie-la avec 'projects deletion'). |
 | `--timeout <minutes>` | Distant : durée d'attente de la suppression (30 par défaut) ; elle se poursuit ensuite sur le serveur. |
 
 ### `contextindex projects deletion` {#projects-deletion}
@@ -939,7 +939,7 @@ contextindex projects folders update <id> <folder> [--path <path>] [--kind <kind
 
 Fichiers que la dernière exécution (ou --run) a ignorés ou indexés avec une limite, et taille de fichier maximale de chaque dossier.
 
-Motifs : size (plus grand que la limite : augmentez-la avec 'projects file-size-limit'), binary, generated, encoding, analyzer (structure enregistrée en partie) et embedding (les fragments au-delà de la limite d'embedding par fichier restent trouvables uniquement par mots-clés). À distance avec --run : GET /api/v1/monitoring/indexing/runs/\{runId\}/file-limits.
+Motifs : size (plus grand que la limite : augmente-la avec 'projects file-size-limit'), binary, generated, encoding, analyzer (structure enregistrée en partie) et embedding (les fragments au-delà de la limite d'embedding par fichier restent trouvables uniquement par mots-clés). À distance avec --run : GET /api/v1/monitoring/indexing/runs/\{runId\}/file-limits.
 
 ```text
 contextindex projects file-limits <id> [--run <run-id>]
@@ -959,7 +959,7 @@ contextindex projects file-limits <id> [--run <run-id>]
 
 Définir la taille de fichier maximale du projet ou d'un dossier (--folder).
 
-Tailles : 512KB, 256MB, 2GB ou un nombre de Ko, de 1 Ko à 4 Go ; inherit : un dossier utilise la limite du projet, le projet la valeur par défaut du serveur (256 Mo sauf modification). Au-delà de 50 Mo, un avertissement s'affiche : la durée d'indexation, l'espace disque et le coût des embeddings augmentent avec la taille. La modification met en file d'attente une exécution (serveur) qui indexe les fichiers que l'ancienne limite ignorait ; en local, lancez 'contextindex index &lt;id>'.
+Tailles : 512KB, 256MB, 2GB ou un nombre de Ko, de 1 Ko à 4 Go ; inherit : un dossier utilise la limite du projet, le projet la valeur par défaut du serveur (256 Mo sauf modification). Au-delà de 50 Mo, un avertissement s'affiche : la durée d'indexation, l'espace disque et le coût des embeddings augmentent avec la taille. La modification met en file d'attente une exécution (serveur) qui indexe les fichiers que l'ancienne limite ignorait ; en local, lance 'contextindex index &lt;id>'.
 
 ```text
 contextindex projects file-size-limit <id> <size|inherit> [--folder <name>]
@@ -1190,7 +1190,7 @@ contextindex projects storage plan <id> [--target <provider>] [--method <method>
 
 ### `contextindex projects storage change` {#projects-storage-change}
 
-Déplacer le projet vers une autre base de données (copie ou réindexation) ; vous saisissez l'identifiant du projet pour confirmer.
+Déplacer le projet vers une autre base de données (copie ou réindexation) ; tu saisis l'identifiant du projet pour confirmer.
 
 En local (sur le serveur), cela fonctionne sans clé d'API ; avec --server, il faut une clé admin et ContextIndex:Api:AllowInfrastructureWithApiKeys.
 
@@ -1463,7 +1463,7 @@ contextindex runs log-export <run> [--format <format>] [--output <file>]
 
 ### `contextindex runs diagnostics` {#runs-diagnostics}
 
-Diagnostics d'indexation (par fichier et par étape) des projets que vous pouvez gérer.
+Diagnostics d'indexation (par fichier et par étape) des projets que tu peux gérer.
 
 ```text
 contextindex runs diagnostics [--project <id>] [--run <id>] [--severity <severity>] [--offset <n>] [--limit <n>]
@@ -1855,7 +1855,7 @@ contextindex graph explore-mermaid <view> [--project <id>] [--expand <node>] [--
 
 ### `contextindex reports statistics` {#reports-statistics}
 
-Statistiques d'index et d'utilisation de vos projets (la page Rapports).
+Statistiques d'index et d'utilisation de tes projets (la page Rapports).
 
 ```text
 contextindex reports statistics [--project <id>] [--days <n>]
@@ -1897,7 +1897,7 @@ contextindex reports summary [--format <format>] [--project <id>] [--days <n>] [
 
 ### `contextindex api-keys list` {#api-keys-list}
 
-Répertorier les clés d'API (local : toutes les clés ; distant : les vôtres, --all celles de tous les utilisateurs pour les administrateurs).
+Répertorier les clés d'API (local : toutes les clés ; distant : les tiennes, --all celles de tous les utilisateurs pour les administrateurs).
 
 ```text
 contextindex api-keys list [--all] [--user <user>] [--inactive]
@@ -1919,7 +1919,7 @@ contextindex api-keys list [--all] [--user <user>] [--inactive]
 
 Créer une clé d'API et afficher son secret une seule fois.
 
-Portées : read (toujours) lit les connaissances ; write ajoute les actions non administratives du propriétaire via l'API HTTP (gestion des projets, indexation, chat, ses propres notifications) ; admin ajoute l'administration (le propriétaire doit être administrateur ; pas de liste de projets). Les portées étendues ne s'appliquent jamais à MCP et ne dépassent jamais ce que le propriétaire peut faire. Le mode local constitue la limite de confiance du répertoire de données (comme reset-password) : indiquez l'utilisateur, les portées et l'expiration. Le secret est affiché une seule fois (sur la sortie standard ; --json l'inclut dans le JSON).
+Portées : read (toujours) lit les connaissances ; write ajoute les actions non administratives du propriétaire via l'API HTTP (gestion des projets, indexation, chat, ses propres notifications) ; admin ajoute l'administration (le propriétaire doit être administrateur ; pas de liste de projets). Les portées étendues ne s'appliquent jamais à MCP et ne dépassent jamais ce que le propriétaire peut faire. Le mode local constitue la limite de confiance du répertoire de données (comme reset-password) : indique l'utilisateur, les portées et l'expiration. Le secret est affiché une seule fois (sur la sortie standard ; --json l'inclut dans le JSON).
 
 ```text
 contextindex api-keys create [--name <text>] [--user <user>] [--scope <scope>] [--expires-in-days <n>] [--no-expiry] [--project <id>]
@@ -1934,7 +1934,7 @@ contextindex api-keys create [--name <text>] [--user <user>] [--scope <scope>] [
 | Option | Description |
 |---|---|
 | `--name <text>` | Le nom de la clé (1-100 caractères). |
-| `--user <user>` | Le propriétaire (identifiant ou nom d'utilisateur). Obligatoire en mode local ; distant : vous-même par défaut (autres utilisateurs : administrateurs). |
+| `--user <user>` | Le propriétaire (identifiant ou nom d'utilisateur). Obligatoire en mode local ; distant : toi-même par défaut (autres utilisateurs : administrateurs). |
 | `--scope <scope>` | read, write, admin ou mcp:write (répétable ou séparé par des virgules). Obligatoire en mode local. (répétable) |
 | `--expires-in-days <n>` | 1-3650 jours. Le mode local nécessite cette option ou --no-expiry. |
 | `--no-expiry` | La clé n'expire jamais. |
@@ -1958,7 +1958,7 @@ contextindex api-keys revoke <id|prefix>
 
 ### `contextindex account notifications show` {#account-notifications-show}
 
-Vos abonnements aux notifications, vos canaux et vos paramètres.
+Tes abonnements aux notifications, tes canaux et tes paramètres.
 
 ```text
 contextindex account notifications show
@@ -1991,7 +1991,7 @@ contextindex account notifications preferences [--subscribe <type:channel>] [--u
 
 ### `contextindex account notifications reset` {#account-notifications-reset}
 
-Rétablir vos abonnements par défaut.
+Rétablir tes abonnements par défaut.
 
 ```text
 contextindex account notifications reset
@@ -2005,7 +2005,7 @@ contextindex account notifications reset
 
 ### `contextindex account notifications settings` {#account-notifications-settings}
 
-Modifier vos heures de silence, votre fuseau horaire et la langue de vos notifications (--set ou --file).
+Modifier tes heures de silence, ton fuseau horaire et la langue de tes notifications (--set ou --file).
 
 ```text
 contextindex account notifications settings [--set <name=value>] [--file <settings.json>]
@@ -2024,7 +2024,7 @@ contextindex account notifications settings [--set <name=value>] [--file <settin
 
 ### `contextindex account notifications telegram-code` {#account-notifications-telegram-code}
 
-Créer un code qui connecte votre conversation Telegram (envoyez-le au bot).
+Créer un code qui connecte ta conversation Telegram (envoie-le au bot).
 
 ```text
 contextindex account notifications telegram-code
@@ -2038,7 +2038,7 @@ contextindex account notifications telegram-code
 
 ### `contextindex account notifications telegram-verify` {#account-notifications-telegram-verify}
 
-Vérifier que le bot a reçu votre code et connecter la conversation.
+Vérifier que le bot a reçu ton code et connecter la conversation.
 
 ```text
 contextindex account notifications telegram-verify
@@ -2052,7 +2052,7 @@ contextindex account notifications telegram-verify
 
 ### `contextindex account notifications telegram-disconnect` {#account-notifications-telegram-disconnect}
 
-Déconnecter votre conversation Telegram.
+Déconnecter ta conversation Telegram.
 
 ```text
 contextindex account notifications telegram-disconnect
@@ -2066,7 +2066,7 @@ contextindex account notifications telegram-disconnect
 
 ### `contextindex account notifications webhook` {#account-notifications-webhook}
 
-Créer ou modifier votre webhook personnel (--file webhook.json ou options).
+Créer ou modifier ton webhook personnel (--file webhook.json ou options).
 
 ```text
 contextindex account notifications webhook [--file <webhook.json>] [--name <text>] [--url <url>] [--format <format>] [--event <type>] [--min-severity <severity>] [--language <code>] [--enabled <true|false>]
@@ -2091,7 +2091,7 @@ contextindex account notifications webhook [--file <webhook.json>] [--name <text
 
 ### `contextindex account notifications webhook-remove` {#account-notifications-webhook-remove}
 
-Supprimer votre webhook personnel.
+Supprimer ton webhook personnel.
 
 ```text
 contextindex account notifications webhook-remove
@@ -2105,7 +2105,7 @@ contextindex account notifications webhook-remove
 
 ### `contextindex account notifications test` {#account-notifications-test}
 
-Vous envoyer une notification de test (email, telegram, webhook ou inapp).
+T'envoyer une notification de test (email, telegram, webhook ou inapp).
 
 ```text
 contextindex account notifications test [channel]
@@ -2119,7 +2119,7 @@ contextindex account notifications test [channel]
 
 ### `contextindex account language` {#account-language}
 
-Définir la langue de l'interface et de vos notifications (en, de, fr, es, it, pt, tr, el, ar).
+Définir la langue de l'interface et de tes notifications (en, de, fr, es, it, pt, tr, el, ar).
 
 ```text
 contextindex account language <code>
@@ -2133,7 +2133,7 @@ contextindex account language <code>
 
 ### `contextindex account usage` {#account-usage}
 
-Votre utilisation du chat (la page Mon utilisation).
+Ton utilisation du chat (la page Mon utilisation).
 
 ```text
 contextindex account usage [--from <time>] [--to <time>]
@@ -2152,7 +2152,7 @@ contextindex account usage [--from <time>] [--to <time>]
 
 ### `contextindex account usage-export` {#account-usage-export}
 
-Exporter votre utilisation du chat au format CSV.
+Exporter ton utilisation du chat au format CSV.
 
 ```text
 contextindex account usage-export [--from <time>] [--to <time>] [--output <file>]
@@ -2172,7 +2172,7 @@ contextindex account usage-export [--from <time>] [--to <time>] [--output <file>
 
 ### `contextindex account mcp-usage` {#account-mcp-usage}
 
-Votre propre utilisation de MCP : outils, clients, erreurs et latence (la page Mon utilisation).
+Ta propre utilisation de MCP : outils, clients, erreurs et latence (la page Mon utilisation).
 
 ```text
 contextindex account mcp-usage [--range <range>] [--from <time>] [--to <time>]
@@ -2192,7 +2192,7 @@ contextindex account mcp-usage [--range <range>] [--from <time>] [--to <time>]
 
 ### `contextindex account token-usage` {#account-token-usage}
 
-Votre propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés (la page Mon utilisation).
+Ta propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés (la page Mon utilisation).
 
 ```text
 contextindex account token-usage [--range <range>] [--from <day>] [--to <day>] [--project <id>]
@@ -2215,7 +2215,7 @@ contextindex account token-usage [--range <range>] [--from <day>] [--to <day>] [
 
 ### `contextindex alerts list` {#alerts-list}
 
-Les notifications de la cloche (alertes de vos projets et du système).
+Les notifications de la cloche (alertes de tes projets et du système).
 
 ```text
 contextindex alerts list [--resolved] [--project <id>] [--limit <n>]
@@ -2706,7 +2706,7 @@ contextindex agents codes revoke <id>
 
 ### `contextindex agents devices list` {#agents-devices-list}
 
-Lister les appareils de l'agent client (les vôtres ; avec --all ceux de tous les utilisateurs, pour les administrateurs).
+Lister les appareils de l'agent client (les tiens ; avec --all ceux de tous les utilisateurs, pour les administrateurs).
 
 ```text
 contextindex agents devices list [--all] [--user <user>] [--revoked]
@@ -2821,7 +2821,7 @@ contextindex agents packages list
 
 Récupérer les paquets de l'agent client de la version du serveur depuis sa publication (administrateurs).
 
-Chaque paquet est vérifié avec le SHA256SUMS.txt de la publication et, si la publication la fournit, avec la signature du propriétaire SHA256SUMS.txt.sig. Le serveur a besoin d'un accès HTTPS à l'hôte de la publication ; sinon, utilisez agents packages import.
+Chaque paquet est vérifié avec le SHA256SUMS.txt de la publication et, si la publication la fournit, avec la signature du propriétaire SHA256SUMS.txt.sig. Le serveur a besoin d'un accès HTTPS à l'hôte de la publication ; sinon, utilise agents packages import.
 
 ```text
 contextindex agents packages fetch [--no-wait]
@@ -2835,13 +2835,13 @@ contextindex agents packages fetch [--no-wait]
 
 | Option | Description |
 |---|---|
-| `--no-wait` | Lancer la récupération et rendre la main ; suivez-la avec agents packages list. |
+| `--no-wait` | Lancer la récupération et rendre la main ; suis-la avec agents packages list. |
 
 ### `contextindex agents packages import` {#agents-packages-import}
 
 Importer des paquets de l'agent client dans ce serveur (sites hors ligne ; administrateurs).
 
-Indiquez le SHA256SUMS.txt de la publication, SHA256SUMS.txt.sig s'il est publié, et les paquets contextindex-agent de la version du serveur (ou un dossier qui les contient). Tous les fichiers sont vérifiés avant qu'un seul soit proposé.
+Indique le SHA256SUMS.txt de la publication, SHA256SUMS.txt.sig s'il est publié, et les paquets contextindex-agent de la version du serveur (ou un dossier qui les contient). Tous les fichiers sont vérifiés avant qu'un seul soit proposé.
 
 ```text
 contextindex agents packages import <file...>
@@ -2958,7 +2958,7 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 
 ### `contextindex agents usage show` {#agents-usage-show}
 
-Afficher l'utilisation de l'agent client des derniers jours (la vôtre ; avec --all par utilisateur et par équipe pour les administrateurs).
+Afficher l'utilisation de l'agent client des derniers jours (la tienne ; avec --all par utilisateur et par équipe pour les administrateurs).
 
 Uniquement des chiffres : ordinateurs, dossiers, stockage, synchronisations, envois et temps d'indexation ; jamais de noms de dossiers ni de contenu. Une équipe est un groupe du fournisseur d'identité ; un utilisateur de plusieurs groupes compte dans chacun.
 
@@ -3732,7 +3732,7 @@ contextindex chat model-states
 
 ### `contextindex chat list` {#chat-list}
 
-Vos conversations.
+Tes conversations.
 
 ```text
 contextindex chat list
@@ -3824,7 +3824,7 @@ contextindex chat delete <conversation>
 
 ### `contextindex chat delete-all` {#chat-delete-all}
 
-Supprimer toutes vos conversations.
+Supprimer toutes tes conversations.
 
 ```text
 contextindex chat delete-all
@@ -3962,7 +3962,7 @@ contextindex chat memory-proposal <conversation> <message> <accept|dismiss>
 
 ### `contextindex chat memory show` {#chat-memory-show}
 
-La mémoire d'une conversation (--conversation) ou votre propre mémoire.
+La mémoire d'une conversation (--conversation) ou ta propre mémoire.
 
 ```text
 contextindex chat memory show [--conversation <id>]
@@ -3976,7 +3976,7 @@ contextindex chat memory show [--conversation <id>]
 
 | Option | Description |
 |---|---|
-| `--conversation <id>` | La mémoire de cette conversation (par défaut : votre propre mémoire). |
+| `--conversation <id>` | La mémoire de cette conversation (par défaut : ta propre mémoire). |
 
 ### `contextindex chat memory set` {#chat-memory-set}
 
@@ -3994,7 +3994,7 @@ contextindex chat memory set [--conversation <id>] [--text <text>] [--file <file
 
 | Option | Description |
 |---|---|
-| `--conversation <id>` | La mémoire de cette conversation (par défaut : votre propre mémoire). |
+| `--conversation <id>` | La mémoire de cette conversation (par défaut : ta propre mémoire). |
 | `--text <text>` | La nouvelle mémoire. |
 | `--file <file>` | La nouvelle mémoire à partir d'un fichier. |
 | `--clear` | Effacer la mémoire. |
@@ -4016,7 +4016,7 @@ contextindex chat memory export [--conversation <id>] [--output <file>]
 
 | Option | Description |
 |---|---|
-| `--conversation <id>` | La mémoire de cette conversation (par défaut : votre propre mémoire). |
+| `--conversation <id>` | La mémoire de cette conversation (par défaut : ta propre mémoire). |
 | `--output <file>` | Où enregistrer le fichier (un fichier ou un dossier ; par défaut : le nom de fichier du serveur dans le dossier actuel). |
 
 ### `contextindex chat models list` {#chat-models-list}
@@ -4592,7 +4592,7 @@ contextindex monitoring gpus [--window <n>]
 
 Les limites de ressources CPU et GPU par fonction et par appareil, avec l'utilisation mesurée, la part de ContextIndex, le temps d'attente dû à la limite et les avertissements au-dessus de 80 %.
 
-Modifiez les limites avec 'settings set --set gpuLimitPercent=70' (limites du système et des fonctions, gpuDeviceLimits) et 'projects update &lt;id> --gpu-limit 60'.
+Modifie les limites avec 'settings set --set gpuLimitPercent=70' (limites du système et des fonctions, gpuDeviceLimits) et 'projects update &lt;id> --gpu-limit 60'.
 
 ```text
 contextindex monitoring limits
@@ -6020,7 +6020,7 @@ contextindex plugins list
 
 Installer ou mettre à jour un paquet de plugin (validé et dont la signature est vérifiée comme pour un téléversement ; il ne s'exécute qu'après approbation).
 
-Avant que ContextIndex demande une licence gratuite, il doit savoir qui l'utilise : un particulier (à des fins privées ou pour un projet) ou une entreprise ou organisation. La question est posée une fois par version des conditions de licence ; la réponse est seulement enregistrée avec les licences gratuites et ne change rien à ce qu'elles permettent. Sans terminal, passez --use ; sinon la commande s'arrête (code de sortie 2) et aucune licence n'est demandée.
+Avant que ContextIndex demande une licence gratuite, il doit savoir qui l'utilise : un particulier (à des fins privées ou pour un projet) ou une entreprise ou organisation. La question est posée une fois par version des conditions de licence ; la réponse est seulement enregistrée avec les licences gratuites et ne change rien à ce qu'elles permettent. Sans terminal, passe --use ; sinon la commande s'arrête (code de sortie 2) et aucune licence n'est demandée.
 
 ```text
 contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6034,7 +6034,7 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 | Option | Description |
 |---|---|
-| `--accept-free-terms` | Accepter les conditions de plugin gratuit (nécessaire pour un plugin gratuit soumis à ces conditions) : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que vous utilisez le plugin. |
+| `--accept-free-terms` | Accepter les conditions de plugin gratuit (nécessaire pour un plugin gratuit soumis à ces conditions) : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que tu utilises le plugin. |
 | `--use <person-private\|person-project\|organisation>` | Qui utilise ContextIndex (la déclaration pour les licences gratuites, requise une fois par version des conditions de licence avant qu'une licence gratuite soit demandée) : un particulier à des fins privées, un particulier pour un projet (travail, client ou activité commerciale), ou une entreprise ou organisation. Sans elle, l'outil pose la question dans le terminal. |
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
@@ -6069,7 +6069,7 @@ contextindex plugins approve <plugin-id> [--reviewed] [--note <text>] [--grant <
 
 | Option | Description |
 |---|---|
-| `--reviewed` | Confirmez avoir examiné le paquet signé par ContextIndex. |
+| `--reviewed` | Confirme avoir examiné le paquet signé par ContextIndex. |
 | `--note <text>` | Une note enregistrée avec l'approbation. |
 | `--grant <ids>` | Accorder ces autorisations déclarées avec l’approbation (séparées par des virgules, ou all ; API de plugins 1.6). |
 | `--deny <ids>` | Refuser ces autorisations déclarées (séparées par des virgules ; une autorisation requise refusée garde le plugin désactivé). |
@@ -6309,7 +6309,7 @@ contextindex plugins seat-deactivate <plugin-id> [--out <file>] [--certificate <
 | `--certificate <id>` | Un certificat de poste précis (par exemple un certificat lié à l'ancien matériel). |
 | `--reason <text>` | Pourquoi le poste est libéré (500 caractères au plus). |
 | `--online` | Signaler la libération au service de licences (par défaut lorsque la licence en indique un). |
-| `--no-online` | Ne pas signaler la libération en ligne (envoyez vous-même le reçu). |
+| `--no-online` | Ne pas signaler la libération en ligne (envoie toi-même le reçu). |
 
 ### `contextindex plugins seat-receipt` {#plugins-seat-receipt}
 
@@ -6404,7 +6404,7 @@ contextindex plugins data-export <plugin-id> [--project <id>] [--output <file>]
 
 ### `contextindex plugins data-delete` {#plugins-data-delete}
 
-Supprimer les données d'un plugin : toutes, ou celles d'un projet avec --project. Irréversible ; exportez-les d'abord.
+Supprimer les données d'un plugin : toutes, ou celles d'un projet avec --project. Irréversible ; exporte-les d'abord.
 
 ```text
 contextindex plugins data-delete <plugin-id> [--project <id>]
@@ -6460,7 +6460,7 @@ contextindex plugins permissions [plugin-id]
 
 Accorder des autorisations déclarées (plusieurs ids séparés par des virgules ; all : toutes les autorisations déclarées).
 
-Ids d’autorisation : network:&lt;host>, network:@&lt;endpoint>, credential:&lt;name>, capability:&lt;name> (contextindex plugins permissions &lt;plugin-id>). Un point de terminaison réseau (network:@&lt;name>) est accordé pour l’adresse indiquée avec --address ; relancez la commande avec une autre --address pour la modifier. Un plugin dont toutes les autorisations requises sont accordées est activé lorsqu’il est approuvé.
+Ids d’autorisation : network:&lt;host>, network:@&lt;endpoint>, credential:&lt;name>, capability:&lt;name> (contextindex plugins permissions &lt;plugin-id>). Un point de terminaison réseau (network:@&lt;name>) est accordé pour l’adresse indiquée avec --address ; relance la commande avec une autre --address pour la modifier. Un plugin dont toutes les autorisations requises sont accordées est activé lorsqu’il est approuvé.
 
 ```text
 contextindex plugins permission-grant <plugin-id> <permission-id|all> [--address <url>]
@@ -6584,9 +6584,9 @@ contextindex plugins catalog-plugins
 
 ### `contextindex plugins catalog-install` {#plugins-catalog-install}
 
-Télécharger un plugin du catalogue vérifié, contrôler son SHA-256 et l'installer (approuvez-le ensuite).
+Télécharger un plugin du catalogue vérifié, contrôler son SHA-256 et l'installer (approuve-le ensuite).
 
-Un plugin gratuit avec des conditions de plugin gratuit n'est installé qu'avec --accept-free-terms. Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que vous utilisez le plugin.
+Un plugin gratuit avec des conditions de plugin gratuit n'est installé qu'avec --accept-free-terms. Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que tu utilises le plugin.
 
 ```text
 contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6600,12 +6600,12 @@ contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <p
 
 | Option | Description |
 |---|---|
-| `--accept-free-terms` | Accepter les conditions de plugin gratuit : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que vous utilisez le plugin. |
+| `--accept-free-terms` | Accepter les conditions de plugin gratuit : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que tu utilises le plugin. |
 | `--use <person-private\|person-project\|organisation>` | Qui utilise ContextIndex (la déclaration pour les licences gratuites, requise une fois par version des conditions de licence avant qu'une licence gratuite soit demandée) : un particulier à des fins privées, un particulier pour un projet (travail, client ou activité commerciale), ou une entreprise ou organisation. Sans elle, l'outil pose la question dans le terminal. |
 
 ### `contextindex plugins favorites` {#plugins-favorites}
 
-Vos plugins favoris de la boutique de plugins et s'ils sont synchronisés avec le compte ContextIndex Cloud lié.
+Tes plugins favoris de la boutique de plugins et s'ils sont synchronisés avec le compte ContextIndex Cloud lié.
 
 ```text
 contextindex plugins favorites
@@ -6619,7 +6619,7 @@ contextindex plugins favorites
 
 ### `contextindex plugins favorite-add` {#plugins-favorite-add}
 
-Marquer un plugin de la boutique comme l'un de vos favoris.
+Marquer un plugin de la boutique comme l'un de tes favoris.
 
 ```text
 contextindex plugins favorite-add <plugin-id>
@@ -6633,7 +6633,7 @@ contextindex plugins favorite-add <plugin-id>
 
 ### `contextindex plugins favorite-remove` {#plugins-favorite-remove}
 
-Retirer un plugin de vos favoris de la boutique.
+Retirer un plugin de tes favoris de la boutique.
 
 ```text
 contextindex plugins favorite-remove <plugin-id>
@@ -6649,7 +6649,7 @@ contextindex plugins favorite-remove <plugin-id>
 
 Plugins officiels et cette version de ContextIndex : testés, non testés ou non compatibles, et la version proposée par la boutique.
 
-Chaque plugin indique son état (compatibility.state : tested, untested ou incompatible avec code et message). Les plugins non testés continuent de fonctionner ; téléchargez les versions proposées avec 'contextindex plugins host-version-update --consent', ou confirmez qu'ils continuent de fonctionner avec 'contextindex plugins host-version-acknowledge'.
+Chaque plugin indique son état (compatibility.state : tested, untested ou incompatible avec code et message). Les plugins non testés continuent de fonctionner ; télécharge les versions proposées avec 'contextindex plugins host-version-update --consent', ou confirme qu'ils continuent de fonctionner avec 'contextindex plugins host-version-acknowledge'.
 
 ```text
 contextindex plugins host-version
@@ -6683,9 +6683,9 @@ contextindex plugins host-version-acknowledge [--plugin <id>]
 
 ### `contextindex plugins host-version-update` {#plugins-host-version-update}
 
-Télécharger depuis la boutique cloud les versions des plugins publiées avec ce ContextIndex et les installer (approuvez-les ensuite).
+Télécharger depuis la boutique cloud les versions des plugins publiées avec ce ContextIndex et les installer (approuve-les ensuite).
 
-Les paquets sont vérifiés par rapport au catalogue cloud signé de cette version et installés comme des téléversements ; les versions en cours restent actives jusqu'à ce que vous approuviez les nouvelles.
+Les paquets sont vérifiés par rapport au catalogue cloud signé de cette version et installés comme des téléversements ; les versions en cours restent actives jusqu'à ce que tu approuves les nouvelles.
 
 ```text
 contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6701,7 +6701,7 @@ contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-f
 |---|---|
 | `--consent` | J'accepte de télécharger les paquets de plugins correspondants depuis ContextIndex Cloud. |
 | `--plugin <id>` | Uniquement ce plugin (répétable ; par défaut : chaque plugin non testé avec cette version pour lequel la boutique propose une version). (répétable) |
-| `--accept-free-terms` | Accepter les conditions de plugin gratuit : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que vous utilisez le plugin. |
+| `--accept-free-terms` | Accepter les conditions de plugin gratuit : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que tu utilises le plugin. |
 | `--use <person-private\|person-project\|organisation>` | Qui utilise ContextIndex (la déclaration pour les licences gratuites, requise une fois par version des conditions de licence avant qu'une licence gratuite soit demandée) : un particulier à des fins privées, un particulier pour un projet (travail, client ou activité commerciale), ou une entreprise ou organisation. Sans elle, l'outil pose la question dans le terminal. |
 
 ## `database` {#database}
@@ -6930,7 +6930,7 @@ contextindex storage databases [--project <id>]
 
 ### `contextindex storage database-delete` {#storage-database-delete}
 
-Supprimer une base de données de projet retirée ou en échec (vous saisissez l'identifiant du projet).
+Supprimer une base de données de projet retirée ou en échec (tu saisis l'identifiant du projet).
 
 En local (sur le serveur), cela fonctionne sans clé d'API ; avec --server, il faut une clé admin et ContextIndex:Api:AllowInfrastructureWithApiKeys.
 
@@ -6948,7 +6948,7 @@ contextindex storage database-delete <id> <project>
 
 Bases de données de projet orphelines (lignes sans projet, fichiers et bases PostgreSQL sans ligne) et suppressions inachevées.
 
-Seuls les noms générés par cette installation sont listés (le hachage du nom inclut l'identifiant d'installation) ; les autres fichiers et bases ne sont jamais listés ni touchés. Supprimez-les avec 'contextindex storage orphans-remove'. Le mode local travaille sur le répertoire de données (même pendant que le serveur tourne) ; le mode distant exige ContextIndex:Api:AllowInfrastructureWithApiKeys pour la suppression.
+Seuls les noms générés par cette installation sont listés (le hachage du nom inclut l'identifiant d'installation) ; les autres fichiers et bases ne sont jamais listés ni touchés. Supprime-les avec 'contextindex storage orphans-remove'. Le mode local travaille sur le répertoire de données (même pendant que le serveur tourne) ; le mode distant exige ContextIndex:Api:AllowInfrastructureWithApiKeys pour la suppression.
 
 ```text
 contextindex storage orphans
@@ -6962,7 +6962,7 @@ contextindex storage orphans
 
 ### `contextindex storage orphans-remove` {#storage-orphans-remove}
 
-Supprimer des bases de projet orphelines (clés issues de 'storage orphans', ou --all ; vous saisissez REMOVE).
+Supprimer des bases de projet orphelines (clés issues de 'storage orphans', ou --all ; tu saisis REMOVE).
 
 Chaque suppression est journalisée (project.storage.orphan-removed). Chaque clé est revérifiée ; un nom dont l'appartenance à cette installation ne peut être prouvée est refusé.
 
@@ -7068,7 +7068,7 @@ contextindex source-policy check <path> [--remote <url>]
 
 ### `contextindex source-policy folders` {#source-policy-folders}
 
-Liste les dossiers que vous pouvez choisir comme dossiers sources (sans chemin : les dossiers de départ).
+Liste les dossiers que tu peux choisir comme dossiers sources (sans chemin : les dossiers de départ).
 
 ```text
 contextindex source-policy folders [<path>]
@@ -7342,11 +7342,11 @@ contextindex extensions acceleration-install <key> <component> [--accept-license
 
 | Option | Description |
 |---|---|
-| `--accept-licenses` | Accepter les licences du fabricant indiquées par le composant (requis s'il en indique ; lisez-les d'abord). |
+| `--accept-licenses` | Accepter les licences du fabricant indiquées par le composant (requis s'il en indique ; lis-les d'abord). |
 
 ### `contextindex extensions acceleration-suggestions` {#extensions-acceleration-suggestions}
 
-Les packs d'accélération suggérés pour les GPU et NPU de cette machine, avec votre état de masquage.
+Les packs d'accélération suggérés pour les GPU et NPU de cette machine, avec ton état de masquage.
 
 Une suggestion apparaît tant que le pack qui prend en charge un GPU ou un NPU n'est pas installé ou pas actif. La clé est ce que prend acceleration-suggestion-dismiss.
 
@@ -7364,7 +7364,7 @@ contextindex extensions acceleration-suggestions
 
 Masque la suggestion d'un pack d'accélération pour un appareil : pendant une semaine ou définitivement.
 
-Clés : contextindex extensions acceleration-suggestions. Les masquages sont les vôtres ; acceleration-suggestions-reset les ramène.
+Clés : contextindex extensions acceleration-suggestions. Les masquages sont les tiens ; acceleration-suggestions-reset les ramène.
 
 ```text
 contextindex extensions acceleration-suggestion-dismiss <key> [--for-good]
@@ -7433,7 +7433,7 @@ contextindex extensions savings [--from <yyyy-MM-dd>] [--to <yyyy-MM-dd>] [--pro
 
 ### `contextindex top-bar figures` {#top-bar-figures}
 
-Les valeurs que les plugins ajoutent à la barre supérieure pour vous (par exemple l'utilisation de chaque GPU).
+Les valeurs que les plugins ajoutent à la barre supérieure pour toi (par exemple l'utilisation de chaque GPU).
 
 ```text
 contextindex top-bar figures
@@ -7447,7 +7447,7 @@ contextindex top-bar figures
 
 ### `contextindex top-bar settings` {#top-bar-settings}
 
-Vos paramètres d'une contribution à la barre supérieure : ses champs, ses options et les valeurs actuelles.
+Tes paramètres d'une contribution à la barre supérieure : ses champs, ses options et les valeurs actuelles.
 
 La clé est &lt;plugin id>/&lt;extension id> (contextindex top-bar figures).
 
@@ -7463,7 +7463,7 @@ contextindex top-bar settings <key>
 
 ### `contextindex top-bar set` {#top-bar-set}
 
-Modifier vos paramètres d'une contribution à la barre supérieure (uniquement les valeurs que son formulaire propose).
+Modifier tes paramètres d'une contribution à la barre supérieure (uniquement les valeurs que son formulaire propose).
 
 Les champs omis conservent leur valeur ; une liste de valeurs vide (--field devices=) efface un choix multiple.
 
@@ -7485,7 +7485,7 @@ contextindex top-bar set <key> [--field <name=value[,value...]>]
 
 ### `contextindex ui-contributions list` {#ui-contributions-list}
 
-Les contributions des plugins à l'interface que vous voyez actuellement (pages, sections, cartes, éléments de la barre supérieure, paramètres, thèmes).
+Les contributions des plugins à l'interface que tu vois actuellement (pages, sections, cartes, éléments de la barre supérieure, paramètres, thèmes).
 
 ```text
 contextindex ui-contributions list
@@ -7535,7 +7535,7 @@ contextindex ui-contributions show <key> [--project <id>]
 
 Appuyer sur un bouton du contenu d'une contribution.
 
-Uniquement les boutons que le contenu propose maintenant (contextindex ui-contributions show &lt;key>). Un bouton qui génère un fichier répond avec download.url : enregistrez le fichier avec contextindex ui-contributions download &lt;url> dans les 5 minutes.
+Uniquement les boutons que le contenu propose maintenant (contextindex ui-contributions show &lt;key>). Un bouton qui génère un fichier répond avec download.url : enregistre le fichier avec contextindex ui-contributions download &lt;url> dans les 5 minutes.
 
 ```text
 contextindex ui-contributions action <key> <action> [--project <id>]
@@ -7657,7 +7657,7 @@ contextindex cloud show [--refresh]
 
 Lier le serveur à un compte ContextIndex Cloud : affiche le code à approuver dans le navigateur (flux d'appareil).
 
-Ouvrez l'adresse affichée, connectez-vous à ContextIndex Cloud avec le code reçu par e-mail, vérifiez le code et le nom du serveur, puis approuvez. Sans --wait, exécutez 'contextindex cloud link-poll' après l'approbation.
+Ouvre l'adresse affichée, connecte-toi à ContextIndex Cloud avec le code reçu par e-mail, vérifie le code et le nom du serveur, puis approuve. Sans --wait, exécute 'contextindex cloud link-poll' après l'approbation.
 
 ```text
 contextindex cloud link [--wait]
@@ -7717,7 +7717,7 @@ contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on
 
 | Option | Description |
 |---|---|
-| `--license-email <e-mail>` | L'e-mail d'un compte actif ; omettez-le pour utiliser celui de l'administrateur qui agit. |
+| `--license-email <e-mail>` | L'e-mail d'un compte actif ; omets-le pour utiliser celui de l'administrateur qui agit. |
 | `--catalog-auto-check <on\|off>` | Vérifier le catalogue signé à l'ouverture de la boutique et une fois par jour (on, par défaut) ou uniquement sur demande (off) ; l'e-mail de licence est conservé sauf si --license-email est indiqué. |
 
 ### `contextindex cloud store` {#cloud-store}
@@ -7781,7 +7781,7 @@ contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version 
 | Option | Description |
 |---|---|
 | `--non-commercial` | J'utilise le plugin à des fins non commerciales uniquement (cette licence ne couvre pas l'usage commercial). |
-| `--terms-version <version>` | La version des conditions de licence que vous avez lues (contextindex cloud terms). |
+| `--terms-version <version>` | La version des conditions de licence que tu as lues (contextindex cloud terms). |
 | `--email <e-mail>` | Facultatif : l'e-mail auquel appartient la licence (non nécessaire). |
 | `--use <person-private\|person-project\|organisation>` | Qui utilise ContextIndex (la déclaration pour les licences gratuites, requise une fois par version des conditions de licence avant qu'une licence gratuite soit demandée) : un particulier à des fins privées, un particulier pour un projet (travail, client ou activité commerciale), ou une entreprise ou organisation. Sans elle, l'outil pose la question dans le terminal. |
 
@@ -7821,7 +7821,7 @@ contextindex cloud free-license-declaration
 
 ### `contextindex cloud free-license-declare` {#cloud-free-license-declare}
 
-Faites ou modifiez la déclaration pour les licences gratuites : qui utilise ContextIndex (enregistrée avec les licences gratuites ; elle ne change rien à ce qu'elles permettent).
+Fais ou modifie la déclaration pour les licences gratuites : qui utilise ContextIndex (enregistrée avec les licences gratuites ; elle ne change rien à ce qu'elles permettent).
 
 ContextIndex demande la déclaration une fois par installation, avant la première licence gratuite, et de nouveau quand les conditions de licence changent. Elle est envoyée avec chaque demande de licence gratuite, renouvellements compris.
 
@@ -7838,7 +7838,7 @@ contextindex cloud free-license-declare [--use <person-private|person-project|or
 | Option | Description |
 |---|---|
 | `--use <person-private\|person-project\|organisation>` | Un particulier à des fins privées, un particulier pour un projet (travail, client ou activité commerciale), ou une entreprise ou organisation. |
-| `--terms-version <version>` | La version des conditions de licence que vous avez lues (contextindex cloud terms) ; par défaut, la version actuelle. |
+| `--terms-version <version>` | La version des conditions de licence que tu as lues (contextindex cloud terms) ; par défaut, la version actuelle. |
 
 ### `contextindex cloud artifacts` {#cloud-artifacts}
 
@@ -7910,7 +7910,7 @@ contextindex cloud download-cancel <id>
 
 Installer un paquet de plugin téléchargé (mêmes vérifications que pour un téléversement).
 
-Avant que ContextIndex demande une licence gratuite, il doit savoir qui l'utilise : un particulier (à des fins privées ou pour un projet) ou une entreprise ou organisation. La question est posée une fois par version des conditions de licence ; la réponse est seulement enregistrée avec les licences gratuites et ne change rien à ce qu'elles permettent. Sans terminal, passez --use ; sinon la commande s'arrête (code de sortie 2) et aucune licence n'est demandée.
+Avant que ContextIndex demande une licence gratuite, il doit savoir qui l'utilise : un particulier (à des fins privées ou pour un projet) ou une entreprise ou organisation. La question est posée une fois par version des conditions de licence ; la réponse est seulement enregistrée avec les licences gratuites et ne change rien à ce qu'elles permettent. Sans terminal, passe --use ; sinon la commande s'arrête (code de sortie 2) et aucune licence n'est demandée.
 
 ```text
 contextindex cloud download-install <id> [--use <person-private|person-project|organisation>]
@@ -7930,7 +7930,7 @@ contextindex cloud download-install <id> [--use <person-private|person-project|o
 
 Télécharger depuis la boutique cloud le paquet du plugin pour exactement cette version de ContextIndex et l'installer (l'approuver ensuite).
 
-Nécessite un compte lié. Un plugin qui n'est pas compatible avec ce ContextIndex est refusé avec la raison qu'affiche la boutique (« Ce plugin n'est pas compatible : votre version de ContextIndex est X, le plugin requiert la version Y » et ce qu'il faut faire).
+Nécessite un compte lié. Un plugin qui n'est pas compatible avec ce ContextIndex est refusé avec la raison qu'affiche la boutique (« Ce plugin n'est pas compatible : ta version de ContextIndex est X, le plugin requiert la version Y » et ce qu'il faut faire).
 
 ```text
 contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -7944,7 +7944,7 @@ contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-priv
 
 | Option | Description |
 |---|---|
-| `--accept-free-terms` | Accepter les conditions de plugin gratuit : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que vous utilisez le plugin. |
+| `--accept-free-terms` | Accepter les conditions de plugin gratuit : Ce plugin est gratuit. Il nécessite une licence gratuite pour cet ordinateur, que ContextIndex demande et renouvelle automatiquement tant que tu utilises le plugin. |
 | `--use <person-private\|person-project\|organisation>` | Qui utilise ContextIndex (la déclaration pour les licences gratuites, requise une fois par version des conditions de licence avant qu'une licence gratuite soit demandée) : un particulier à des fins privées, un particulier pour un projet (travail, client ou activité commerciale), ou une entreprise ou organisation. Sans elle, l'outil pose la question dans le terminal. |
 
 ### `contextindex cloud licenses-sync` {#cloud-licenses-sync}
@@ -7965,7 +7965,7 @@ contextindex cloud licenses-sync
 
 Les postes de la licence cloud installée d'un plugin (libres, occupés, cette installation) pour le sélecteur de poste.
 
-Activez un poste choisi avec 'contextindex plugins seat-activate-online &lt;plugin-id> --seat &lt;n>'. Chaque appareil peut être déplacé gratuitement deux fois par an.
+Active un poste choisi avec 'contextindex plugins seat-activate-online &lt;plugin-id> --seat &lt;n>'. Chaque appareil peut être déplacé gratuitement deux fois par an.
 
 ```text
 contextindex cloud seats <plugin-id>

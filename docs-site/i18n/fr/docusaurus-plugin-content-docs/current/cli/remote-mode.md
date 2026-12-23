@@ -7,7 +7,7 @@ description: "Exécuter contextindex sur l'API HTTP d'un serveur en cours d'exé
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-En **mode distant**, une commande appelle l'API HTTP d'un serveur ContextIndex en cours d'exécution au lieu de travailler elle-même sur le répertoire de données. Utilisez-le
+En **mode distant**, une commande appelle l'API HTTP d'un serveur ContextIndex en cours d'exécution au lieu de travailler elle-même sur le répertoire de données. Utilise-le
 depuis une autre machine, depuis des pipelines de CI et des scripts, et pour tout ce qu'un serveur en cours d'exécution conserve en mémoire : les appareils des modèles
 chargés, le runtime du chat, les exécutions d'indexation, le stockage des journaux, la politique de connexion, les canaux de notification et la supervision.
 
@@ -21,7 +21,7 @@ contextindex runs show 3f2c... --watch
 
 ## Choix du mode {#choosing-the-mode}
 
-| Ce que vous fournissez | Mode |
+| Ce que tu fournis | Mode |
 |---|---|
 | Rien | **Local** : le répertoire de données (`--data`, `ContextIndex__DataDirectory` ou la valeur par défaut) et sa base de données. |
 | `--server <url>` ou `CONTEXTINDEX_SERVER` | **Distant** pour chaque commande qui dispose d'un mode distant. Les commandes uniquement locales (`migrate`, `backup`, `setup-admin`, `setup-token`, `service`, `mcp`, `info`, `version`, `support`) ignorent `CONTEXTINDEX_SERVER` et refusent `--server`. |
@@ -34,8 +34,8 @@ commande : [référence des commandes](./reference.mdx).
 ## La clé d'API {#the-api-key}
 
 La clé provient de **`CONTEXTINDEX_API_KEY`** ou d'un fichier indiqué avec **`--api-key-file <file>`** (le fichier contient uniquement la clé). Il n'existe
-volontairement aucune option contenant la clé elle-même : elle se retrouverait dans l'historique du shell et dans la liste des processus. Faites en sorte que le fichier ne soit lisible que
-par vous (`chmod 600`). La CLI l'envoie sous la forme `Authorization: Bearer cix_…` ; les requêtes avec une clé ne nécessitent pas d'en-tête CSRF.
+volontairement aucune option contenant la clé elle-même : elle se retrouverait dans l'historique du shell et dans la liste des processus. Fais en sorte que le fichier ne soit lisible que
+par toi (`chmod 600`). La CLI l'envoie sous la forme `Authorization: Bearer cix_…` ; les requêtes avec une clé ne nécessitent pas d'en-tête CSRF.
 
 La clé détermine ce que les commandes distantes peuvent faire, jamais plus que ce que son propriétaire peut faire dans l'interface web :
 
@@ -53,7 +53,7 @@ Les portées sont expliquées sur la page [Authentification](../http-api/authent
 
 | Où | Comment |
 |---|---|
-| Interface web | *Accès API* (le menu de votre compte) : nom, projets, expiration et **Accès** : lecture seule, lecture et écriture, ou administration. |
+| Interface web | *Accès API* (le menu de ton compte) : nom, projets, expiration et **Accès** : lecture seule, lecture et écriture, ou administration. |
 | Sur le serveur (mode local) | `contextindex api-keys create --name ci --user alice --scope write --expires-in-days 90`. Le mode local peut émettre une clé pour n'importe quel utilisateur existant, de même que `reset-password` peut réinitialiser n'importe quel mot de passe : toute personne qui peut exécuter la CLI sur le répertoire de données bénéficie déjà d'une confiance totale. Le mode local exige donc les trois : `--user`, `--scope` et `--expires-in-days` (ou `--no-expiry`). |
 | Distant | `contextindex api-keys create --name ci --scope write` crée une clé pour le propriétaire de la clé utilisée ; avec la portée `admin`, également pour d'autres utilisateurs (`--user`), jamais avec plus de portées que la clé appelante. |
 

@@ -365,7 +365,7 @@ Las herramientas, sus parámetros y resultados: [Referencia de herramientas](../
 `ContextIndex.Api` asigna las rutas de la API versionada bajo `/api/v1` como API mínimas (`ApiEndpoints.cs` y un archivo por área), valida
 los parámetros, responde a los errores con detalles del problema (`ApiProblems.cs`) y se describe mediante un documento OpenAPI (`/openapi/v1.json`, con la
 referencia localizada en `/api/docs`). El host web se encarga de la autenticación (cookie de sesión, clave de API, token bearer OAuth) y de la regla CSRF
-(`src/ContextIndex.Web/Security`). Consulte [API HTTP](../http-api/index.md).
+(`src/ContextIndex.Web/Security`). Consulta [API HTTP](../http-api/index.md).
 
 ## El host de plugins {#the-plugin-host}
 
@@ -403,7 +403,7 @@ El entorno de ejecución de modelos de IA utiliza `IAiModelNotifications` (regis
 
 - Los métodos que tienen en cuenta las instancias introducen el identificador de instancia del modelo en `NotificationEvent.Data` (`model`, `instance`). El núcleo tiene una instancia por
   modelo (`0`); las réplicas de un plugin de ubicación añaden «(instancia N)» al texto y se deduplican por instancia.
-- Pase identificadores de modelo o nombres para mostrar, nombres de dispositivo y motivos breves sin rutas de archivo, prompts ni secretos; los textos se recortan a una línea de
+- Pasa identificadores de modelo o nombres para mostrar, nombres de dispositivo y motivos breves sin rutas de archivo, prompts ni secretos; los textos se recortan a una línea de
   120 caracteres. La clave de deduplicación es tipo + modelo, por lo que un modelo que falla repetidamente se notifica una vez por intervalo.
 - El entorno de ejecución envía sus notificaciones en segundo plano: una notificación lenta o que falla nunca retrasa ni hace fallar una carga, una descarga de memoria o una
   respuesta. Los modelos de endpoint (Ollama, compatibles con OpenAI) no ocupan memoria en el servidor y no generan notificaciones.

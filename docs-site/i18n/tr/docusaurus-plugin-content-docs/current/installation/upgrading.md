@@ -9,12 +9,12 @@ description: "ContextIndex'i yeni bir sürüme yükseltme: uygulamadan veya manu
 
 Bir yükseltme **programı** değiştirir ve **verileri** korur. Yeni sürüm, gerektiğinde veritabanlarının şemasını yükseltir,
 ancak bunu hiçbir zaman yedek olmadan yapmaz: SQLite veritabanları otomatik olarak yedeklenir ve doğrulanır; PostgreSQL veritabanlarını
-önce sizin yedeklemeniz gerekir. Sürüm düşürme hiçbir zaman denenmez: eski bir sürüm, daha yeni bir sürümün yükselttiği veritabanını reddeder.
+önce senin yedeklemen gerekir. Sürüm düşürme hiçbir zaman denenmez: eski bir sürüm, daha yeni bir sürümün yükselttiği veritabanını reddeder.
 
 ## Her yükseltmeden önce {#before-every-upgrade}
 
-1. Elle uygulanması gereken adımlar için **sürüm notlarını okuyun** (arşivdeki `CHANGELOG.md` veya arayüzün gezinme menüsündeki **Sürüm notları**).
-2. **Nelerin değişeceğini görün:** **yeni** sürümün CLI aracıyla,
+1. Elle uygulanması gereken adımlar için **sürüm notlarını oku** (arşivdeki `CHANGELOG.md` veya arayüzün gezinme menüsündeki **Sürüm notları**).
+2. **Nelerin değişeceğini gör:** **yeni** sürümün CLI aracıyla,
 
    ```bash
    contextindex migrate status
@@ -30,7 +30,7 @@ ancak bunu hiçbir zaman yedek olmadan yapmaz: SQLite veritabanları otomatik ol
    Durum, `up to date`, `upgrade required`, `new (not initialized)` veya `NEWER than this version` değerlerinden biridir (son durumda çıkış kodu
    2 olur: veritabanı daha yeni bir sürüme aittir). Yönetim veritabanı güncelse komut, bilgi şeması sürümü eski olan proje
    veritabanlarını da listeler.
-3. **Yedekleyin**: SQLite için `contextindex backup`; PostgreSQL için `pg_dump`. Bkz. [Yedekleme ve geri yükleme](./backup-and-restore).
+3. **Yedekle**: SQLite için `contextindex backup`; PostgreSQL için `pg_dump`. Bkz. [Yedekleme ve geri yükleme](./backup-and-restore).
 
 ## Geçiş politikası {#the-migration-policy}
 
@@ -40,8 +40,8 @@ sunucusu, eski şemalı bir veritabanında çalışmayı reddeder.
 | Süreç | Yeni, boş veritabanı | Mevcut veritabanı, eski şema | Daha yeni bir sürümün veritabanı |
 |---|---|---|---|
 | Web barındırıcısı, `AutomaticUpgrade=Safe` (varsayılan) | oluşturulur | SQLite: doğrulanmış bir yedekten sonra yükseltilir. PostgreSQL: yönergelerle birlikte **reddedilir** | reddedilir |
-| Web barındırıcısı, `AutomaticUpgrade=Always` | oluşturulur | yükseltilir; PostgreSQL için ContextIndex tarafından yedek alınmaz (sizin sorumluluğunuzdadır, günlüğe kaydedilir) | reddedilir |
-| Web barındırıcısı, `AutomaticUpgrade=Never` | reddedilir (`migrate` komutunu çalıştırın) | reddedilir (`migrate` komutunu çalıştırın) | reddedilir |
+| Web barındırıcısı, `AutomaticUpgrade=Always` | oluşturulur | yükseltilir; PostgreSQL için ContextIndex tarafından yedek alınmaz (senin sorumluluğundadır, günlüğe kaydedilir) | reddedilir |
+| Web barındırıcısı, `AutomaticUpgrade=Never` | reddedilir (`migrate` komutunu çalıştır) | reddedilir (`migrate` komutunu çalıştır) | reddedilir |
 | `contextindex migrate` | oluşturulur | SQLite: doğrulanmış bir yedekten sonra yükseltilir (yedeklemeyi atlamak için `--skip-backup`). PostgreSQL: `--confirm-backup` gerektirir | reddedilir |
 | Diğer CLI komutları (`index`, `search`, `projects`, `setup-admin`, `models`, `info`, …) | oluşturulur | **reddedilir** | reddedilir |
 | Yerel MCP sunucusu (`contextindex mcp`) | **reddedilir** | **reddedilir** | reddedilir |
@@ -110,8 +110,8 @@ Bilgi şemasının sürüm 2'si yalnızca **PostgreSQL** proje veritabanlarını
 PostgreSQL yönetim veritabanının paylaşılan bilgi tablolarını) değiştirir: buradaki anahtar kelime araması artık tam olarak SQLite gibi metni token'lara ayırır ve sonuçları sıralar (FTS5 token'ları ve BM25); bkz.
 [PostgreSQL'de anahtar kelime araması](../administration/database#keyword-search-on-postgresql).
 
-- **PostgreSQL** için her zamanki onaylı yükseltme gerekir: [aşağıda](#postgresql-direct-installation-or-server) açıklandığı gibi yedekleyin, ardından `contextindex migrate --confirm-backup` komutunu çalıştırın (veya
-  `AutomaticUpgrade=Always` ayarını kullanın). O zamana kadar web barındırıcısı eski
+- **PostgreSQL** için her zamanki onaylı yükseltme gerekir: [aşağıda](#postgresql-direct-installation-or-server) açıklandığı gibi yedekle, ardından `contextindex migrate --confirm-backup` komutunu çalıştır (veya
+  `AutomaticUpgrade=Always` ayarını kullan). O zamana kadar web barındırıcısı eski
   veritabanlarını reddeder ve önceki sürüm çalışmaya devam eder.
 - Bu adım yalnızca **iki sütun ekler**; bu nedenle hızlıdır ve uzun süreli kilit almaz. Ardından sunucu, mevcut parçaları arka planda,
   işlem başına 1.000 parça olacak şekilde doldurur ve yeni dizini eşzamanlı olarak oluşturur. Arama tüm bu süreç boyunca çalışır: anahtar kelime araması,
@@ -137,7 +137,7 @@ istemcileri çalışmaya devam eder.
   yerel işlevler) kaybolur ve kalıpların kaçırdığı metotlar görünür. Varsayılanların 5. revizyonu, kaydedilmiş
   kod uzantılarına `.hs` ve `.jl` uzantılarını bir kez ekler (bir yöneticinin bu sürümle kaydettiği liste tekrar değiştirilmez); böylece bir kod klasörünün bir sonraki çalışması,
   Haskell ve Julia dosyalarını da dizinler. Dokuz yeni dilbilgisi nedeniyle sürüm arşivlerinin sıkıştırılmış boyutu platform başına yaklaşık 4 ila 5 MB artar.
-- **Önceki analizi korumak için** web barındırıcısı ve CLI için `CONTEXTINDEX_TREE_SITTER=0` ayarını yapın (bu durumda bir sonraki çalışma bu
+- **Önceki analizi korumak için** web barındırıcısı ve CLI için `CONTEXTINDEX_TREE_SITTER=0` ayarını yap (bu durumda bir sonraki çalışma bu
   dosyaları yapısal olarak bir kez daha analiz eder). *Yönetim → Eklentiler → Desteklenen diller* geçerli düzeyi gösterir
   ([Eklentiler](../administration/plugins#supported-languages)).
 
@@ -150,11 +150,11 @@ Aşağıdaki manuel prosedürle aynı kuralları otomatik olarak izler:
 
 | Manuel adım | Uygulama içi kurulum |
 |---|---|
-| İndirmeyi doğrulayın | `SHA256SUMS.txt` dosyasına ve GitHub'ın özetine karşı SHA-256, ardından her iki yeni programın bu makinede deneme amaçlı başlatılması. |
-| Eski sürümün yanına kurun, asla üzerine değil | Kurulumun yanında `<folder>.update-<version>` klasörüne çıkarılır (Linux/macOS bağlantı yapısı: `contextindex-<version>-<rid>` ve `current` bağlantısı). |
-| Yedek alın | Yeni sürüm, yükseltmeden önce SQLite'ı yedekler (doğrulanmış); PostgreSQL için sizin `pg_dump` yedeğiniz ve <span class="ci-ui" data-key="UpdInstConfirmBackup">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span> onayı gerekir. |
-| Durdurun, hizmeti yeni klasöre yönlendirin, başlatın | Tek bir yeniden başlatma: klasörler hiçbir ContextIndex işlemi çalışmazken değiştirilir (Windows: işlem sona erdikten sonra bir PowerShell yardımcısı); yeni sürümü hizmet yöneticisi (çıkış kodu 75) veya ContextIndex başlatır. |
-| Eski klasörü geri dönüş yolu olarak saklayın | `<folder>.previous-<version>` olarak saklanır; yeni sürüm başlamazsa, yükselttiği SQLite veritabanı dahil **otomatik geri alma**. |
+| İndirmeyi doğrula | `SHA256SUMS.txt` dosyasına ve GitHub'ın özetine karşı SHA-256, ardından her iki yeni programın bu makinede deneme amaçlı başlatılması. |
+| Eski sürümün yanına kur, asla üzerine değil | Kurulumun yanında `<folder>.update-<version>` klasörüne çıkarılır (Linux/macOS bağlantı yapısı: `contextindex-<version>-<rid>` ve `current` bağlantısı). |
+| Yedek al | Yeni sürüm, yükseltmeden önce SQLite'ı yedekler (doğrulanmış); PostgreSQL için senin `pg_dump` yedeğin ve <span class="ci-ui" data-key="UpdInstConfirmBackup">Tüm PostgreSQL veritabanlarını yedekledim (pg_dump)</span> onayı gerekir. |
+| Durdur, hizmeti yeni klasöre yönlendir, başlat | Tek bir yeniden başlatma: klasörler hiçbir ContextIndex işlemi çalışmazken değiştirilir (Windows: işlem sona erdikten sonra bir PowerShell yardımcısı); yeni sürümü hizmet yöneticisi (çıkış kodu 75) veya ContextIndex başlatır. |
+| Eski klasörü geri dönüş yolu olarak sakla | `<folder>.previous-<version>` olarak saklanır; yeni sürüm başlamazsa, yükselttiği SQLite veritabanı dahil **otomatik geri alma**. |
 
 Neye ihtiyaç duyduğu ve hiçbir zaman kendiliğinden ne yapmadığı: sunucunun hesabı kurulumun yanında klasör oluşturup yeniden
 adlandırabilmeli ve hizmet yöneticisi işlemi yeniden başlatmalıdır. Varsayılan sıkılaştırılmış systemd birimi `/opt` dizinini salt okunur tutar ve
@@ -162,19 +162,19 @@ adlandırabilmeli ve hizmet yöneticisi işlemi yeniden başlatmalıdır. Varsay
 çalıştırabileceği komutları ya da aşağıdaki manuel komutları gösterir. ContextIndex izinleri veya hizmetleri hiçbir zaman kendisi değiştirmez.
 Ayrıntılar, tüm durumlar ve mesajlar: [Güncellemeler: Güncelleme kurma](../administration/updates#installing-an-update).
 
-Kapsayıcılar hiçbir zaman uygulamadan güncellenmez: aşağıdaki [Docker](#docker) bölümüne bakın.
+Kapsayıcılar hiçbir zaman uygulamadan güncellenmez: aşağıdaki [Docker](#docker) bölümüne bak.
 
 ## Kurulum paketleri (MSI, pkg, deb, rpm) {#installer-packages}
 
 Bir kurulum paketiyle yapılan kurulumun program dosyaları paket yöneticisine aittir. Uygulama içi güncelleyici bunların yerini almaz:
 **Yönetim → Güncellemeler** bunun yerine komutu gösterir ([Güncellemeler](../administration/updates)).
 
-**1. Yedekleyin.** Paket hizmetin veri dizinini hiçbir zaman değiştirmez, ancak geri dönüş yolunuz yedektir
+**1. Yedekle.** Paket hizmetin veri dizinini hiçbir zaman değiştirmez, ancak geri dönüş yolun yedektir
 ([Yedekleme ve geri yükleme](./backup-and-restore)).
 
-**2. İndirin:** yeni sürümün paketini indirin ve denetleyin ([İndirmeyi doğrulama](./verify-download)).
+**2. İndir:** yeni sürümün paketini indir ve denetle ([İndirmeyi doğrulama](./verify-download)).
 
-**3. Kurun:** ilk kurulumdaki komutun aynısıyla:
+**3. Kur:** ilk kurulumdaki komutun aynısıyla:
 
 ```powershell
 # Windows (elevated PowerShell)
@@ -190,30 +190,30 @@ sudo apt install ./contextindex-0.9.0-beta.4-linux-x64.deb
 sudo dnf install ./contextindex-0.9.0-beta.4-linux-x64.rpm
 ```
 
-Kurulum programı programı değiştirir ve hizmeti yeniden başlatır (durdurduğunuz bir hizmet Debian, Ubuntu ve RPM sistemlerinde durmuş kalır). Debian ve RPM sistemlerinde
+Kurulum programı programı değiştirir ve hizmeti yeniden başlatır (durdurduğun bir hizmet Debian, Ubuntu ve RPM sistemlerinde durmuş kalır). Debian ve RPM sistemlerinde
 paket sürümünde `0.9.0-beta.4` gibi bir ön sürüm `0.9.0~beta.4` olarak yazılır; Windows paketi bunu `0.9.201` olarak eşler.
 
-**4. Denetleyin.** Yeni web sunucusu başlarken veritabanlarını yükseltir ([geçiş ilkesi](#the-migration-policy)); `contextindex migrate status`
+**4. Denetle.** Yeni web sunucusu başlarken veritabanlarını yükseltir ([geçiş ilkesi](#the-migration-policy)); `contextindex migrate status`
 durumu önceden gösterir.
 
 Daha eski bir paket sürüm düşürmedir: MSI bunu reddeder ve eski bir sürüm, daha yeni bir sürümün yükselttiği bir veritabanını reddeder
-(önce yedeği geri yükleyin, bkz. [Geri alma](#rollback)).
+(önce yedeği geri yükle, bkz. [Geri alma](#rollback)).
 
 ## SQLite ile doğrudan kurulum {#direct-installation-with-sqlite}
 
 Bu, varsayılan yerel kurulumdur (Windows, Linux, macOS).
 
-1. ContextIndex'i **durdurun**: web barındırıcısını ve aynı veri dizinini kullanan tüm `contextindex` komutlarını veya MCP sunucularını (kodlama ajanınızın oturumunu kapatın).
-2. **Yedekleyin** (önerilir; web barındırıcısı da kendi yükseltme öncesi yedeğini oluşturur): `contextindex backup`.
-3. **Yeni sürümü eski sürümün yanına kurun**: arşivi yeni bir klasöre çıkarın. Hiçbir zaman çalışan
-   kurulumun üzerine çıkarmayın.
-4. **Her şeyi yeni klasöre yönlendirin**: zamanlanmış görevi, Windows hizmetini (`sc.exe config ContextIndex binPath= …`, bkz.
+1. ContextIndex'i **durdur**: web barındırıcısını ve aynı veri dizinini kullanan tüm `contextindex` komutlarını veya MCP sunucularını (kodlama ajanının oturumunu kapat).
+2. **Yedekle** (önerilir; web barındırıcısı da kendi yükseltme öncesi yedeğini oluşturur): `contextindex backup`.
+3. **Yeni sürümü eski sürümün yanına kur**: arşivi yeni bir klasöre çıkar. Hiçbir zaman çalışan
+   kurulumun üzerine çıkarma.
+4. **Her şeyi yeni klasöre yönlendir**: zamanlanmış görevi, Windows hizmetini (`sc.exe config ContextIndex binPath= …`, bkz.
    [Hizmet olarak çalıştırma](../administration/running-as-a-service.md#windows-service)), systemd biriminin `current` bağlantısını veya başlatma aracısını; CLI aracının `PATH` girdisini veya sembolik
-   bağlantısını; MCP istemci yapılandırmanızdaki komutu. CLI aracını [.NET aracı](../cli/index.md#net-tool) olarak kullanıyorsanız yeni sürümün paketlerinden (kendi klasörlerine indirilmiş olarak)
-   aynı sürüme güncelleyin:
+   bağlantısını; MCP istemci yapılandırmandaki komutu. CLI aracını [.NET aracı](../cli/index.md#net-tool) olarak kullanıyorsan yeni sürümün paketlerinden (kendi klasörlerine indirilmiş olarak)
+   aynı sürüme güncelle:
    `dotnet tool update -g ContextIndex.Cli --version <new version> --source <folder>`. Araç ve web barındırıcısı aynı sürümde olmalıdır:
    daha eski veya daha yeni bir CLI veritabanını reddeder.
-5. **Yeni web barındırıcısını başlatın.** Veritabanlarını yedekler, doğrular ve yükseltir; bunu günlüğe kaydeder:
+5. **Yeni web barındırıcısını başlat.** Veritabanlarını yedekler, doğrular ve yükseltir; bunu günlüğe kaydeder:
 
    ```text
    info: ContextIndex.Infrastructure.Persistence.SchemaMigrator[0]
@@ -222,8 +222,8 @@ Bu, varsayılan yerel kurulumdur (Windows, Linux, macOS).
          Applying <n> database migration(s): <migration>, …
    ```
 
-   Ya da önce yeni CLI ile `contextindex migrate` komutunu çalıştırın, ardından başlatın.
-6. Emin olana kadar eski klasörü saklayın; bu, geri dönme yolunuzdur (bkz. [Geri alma](#rollback)).
+   Ya da önce yeni CLI ile `contextindex migrate` komutunu çalıştır, ardından başlat.
+6. Emin olana kadar eski klasörü sakla; bu, geri dönme yolundur (bkz. [Geri alma](#rollback)).
 
 Linux'ta [sunucu kurulumu](./linux#3-install-as-a-server-systemd-system-service) düzeniyle:
 
@@ -239,10 +239,10 @@ sudo journalctl -u contextindex -f
 ## PostgreSQL: doğrudan kurulum veya sunucu {#postgresql-direct-installation-or-server}
 
 ContextIndex, PostgreSQL'i yedekleyemez. Bu nedenle web barındırıcısı, varsayılan olarak bir PostgreSQL veritabanını yükselt**mez**; başlatılmayı reddeder
-ve ne yapmanız gerektiğini belirtir; bu sırada önceki sürüm, değişmemiş veritabanıyla çalışmaya devam eder.
+ve ne yapman gerektiğini belirtir; bu sırada önceki sürüm, değişmemiş veritabanıyla çalışmaya devam eder.
 
-1. Veritabanını kullanan **tüm ContextIndex süreçlerini durdurun**.
-2. Yönetim veritabanını ve her proje veritabanını **yedekleyin**. Adları Yönetim → Veritabanı bağlantıları
+1. Veritabanını kullanan **tüm ContextIndex süreçlerini durdur**.
+2. Yönetim veritabanını ve her proje veritabanını **yedekle**. Adları Yönetim → Veritabanı bağlantıları
    → Proje veritabanları altında listelenir; ya da:
 
    ```bash
@@ -251,32 +251,32 @@ ve ne yapmanız gerektiğini belirtir; bu sırada önceki sürüm, değişmemiş
    pg_dump -U contextindex -Fc -f ci_orders_3f2a9c1b07.dump ci_orders_3f2a9c1b07     # once per project database
    ```
 
-   Anahtar halkasını ve `database.json` dosyasını da yedekleyin: `contextindex backup --management-only` komutu ikisini de kopyalar ve PostgreSQL verilerinin
+   Anahtar halkasını ve `database.json` dosyasını da yedekle: `contextindex backup --management-only` komutu ikisini de kopyalar ve PostgreSQL verilerinin
    dahil edilmediğini belirtir.
-3. Yeni sürümün CLI aracıyla **yükseltin**:
+3. Yeni sürümün CLI aracıyla **yükselt**:
 
    ```bash
    contextindex migrate --confirm-backup
    ```
 
-4. Yeni web barındırıcısını **başlatın**.
+4. Yeni web barındırıcısını **başlat**.
 
 Belirli bir zamana geri yükleme özelliği olan yönetilen veritabanlarında 3. adım yerine `ContextIndex__Database__Migrations__AutomaticUpgrade=Always` ayarlanabilir.
 
 ### Birden fazla örnek veya orkestratör {#several-instances-or-orchestrators}
 
-- Geçişi, yeni web barındırıcıları devreye alınmadan önce ayrı bir adım olarak **bir kez** çalıştırın (örneğin bir Kubernetes işi veya
-  yeni görüntüyle `contextindex migrate --confirm-backup` komutunu çalıştıran bir dağıtım adımı) ve web barındırıcılarında `AutomaticUpgrade=Never` ayarını yapın.
+- Geçişi, yeni web barındırıcıları devreye alınmadan önce ayrı bir adım olarak **bir kez** çalıştır (örneğin bir Kubernetes işi veya
+  yeni görüntüyle `contextindex migrate --confirm-backup` komutunu çalıştıran bir dağıtım adımı) ve web barındırıcılarında `AutomaticUpgrade=Never` ayarını yap.
 - Aşamalı güncelleme sırasında eski ve yeni örnekler veritabanını kısa süreliğine paylaşır. Geçişi geriye dönük uyumlu olmayan bir sürüm,
-  bunu sürüm notlarında belirtir; bu durumda geçişten önce tüm eski örnekleri durdurun.
-- **Bir görüntüyü geri almak veritabanını geri almaz.** Yedeği geri yükleyin, ardından eski sürümü başlatın.
+  bunu sürüm notlarında belirtir; bu durumda geçişten önce tüm eski örnekleri durdur.
+- **Bir görüntüyü geri almak veritabanını geri almaz.** Yedeği geri yükle, ardından eski sürümü başlat.
 
 ## Docker {#docker}
 
-Görüntü, sürümün kendisidir: yeni etiketi çekip kapsayıcıyı yeniden oluşturarak yükseltin (birimler korunur). ContextIndex bir kapsayıcının
+Görüntü, sürümün kendisidir: yeni etiketi çekip kapsayıcıyı yeniden oluşturarak yükselt (birimler korunur). ContextIndex bir kapsayıcının
 içindeki dosyaları hiçbir zaman değiştirmez: bu dosyalar kapsayıcı yeniden oluşturulduğunda kaybolur ve eski görüntü fark edilmeden yeniden
-çalışır. **Güncellemeler** sayfası bu komutları sürümünüz için bir kopyalama düğmesiyle gösterir. Bir yükseltmeden sonra kapsayıcıyı asla
-**daha eski** bir etiketle yeniden oluşturmayın: eski sürüm yükseltilmiş veritabanını reddeder; önce yükseltmeden önce alınan yedeği geri yükleyin
+çalışır. **Güncellemeler** sayfası bu komutları sürümün için bir kopyalama düğmesiyle gösterir. Bir yükseltmeden sonra kapsayıcıyı asla
+**daha eski** bir etiketle yeniden oluşturma: eski sürüm yükseltilmiş veritabanını reddeder; önce yükseltmeden önce alınan yedeği geri yükle
 ([Geri alma](#rollback)).
 
 ### SQLite (`compose.release.yaml`) {#sqlite-composereleaseyaml}
@@ -303,7 +303,7 @@ docker compose $F run --rm --entrypoint contextindex contextindex migrate --conf
 docker compose $F up -d
 ```
 
-Dökümleri Docker birimlerinin dışında saklayın.
+Dökümleri Docker birimlerinin dışında sakla.
 
 ### Compose olmadan Docker {#docker-run}
 
@@ -352,14 +352,14 @@ done
 
 Ardından:
 
-1. `.env` dosyasında şu ayarları yapın: `CONTEXTINDEX_DB_USER=contextindex_app`, `CONTEXTINDEX_DB_PASSWORD=<new application password>` ve
+1. `.env` dosyasında şu ayarları yap: `CONTEXTINDEX_DB_USER=contextindex_app`, `CONTEXTINDEX_DB_PASSWORD=<new application password>` ve
    `CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<the previous CONTEXTINDEX_DB_PASSWORD>` (süper kullanıcı `contextindex` parolasını korur;
    değişken yalnızca bir birim başlatılırken okunur).
-2. Yeniden başlatın: `docker compose $F up -d`.
-3. Kaydedilmiş PostgreSQL bağlantısını düzenleyin (**Yönetim → Veritabanı bağlantıları**): <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span>
-   olarak yeni parolayla `contextindex_app` girin, ardından <span class="ci-ui" data-key="RetestConnection">Kaydedilen bağlantıyı yeniden test et</span> seçeneğini kullanın. Tüm denetimler başarılı olur ve
+2. Yeniden başlat: `docker compose $F up -d`.
+3. Kaydedilmiş PostgreSQL bağlantısını düzenle (**Yönetim → Veritabanı bağlantıları**): <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span>
+   olarak yeni parolayla `contextindex_app` gir, ardından <span class="ci-ui" data-key="RetestConnection">Kaydedilen bağlantıyı yeniden test et</span> seçeneğini kullan. Tüm denetimler başarılı olur ve
    süper kullanıcı notu kaybolur.
-4. ContextIndex şimdiye kadar süper kullanıcının parolasını bildiği için isteğe bağlı olarak bu parolayı değiştirin (`ALTER ROLE contextindex PASSWORD '…'`).
+4. ContextIndex şimdiye kadar süper kullanıcının parolasını bildiği için isteğe bağlı olarak bu parolayı değiştir (`ALTER ROLE contextindex PASSWORD '…'`).
 
 `docker/postgres/transfer-ownership.sql` betiği, veritabanının, tablolarının, görünümlerinin, dizilerinin, işlevlerinin, türlerinin ve şemalarının sahipliğini aktarır (pgvector gibi
 uzantıların nesneleri hariç) ve güvenle tekrar çalıştırılabilir.
@@ -370,7 +370,7 @@ Geri alma, yükseltmeden önceki durumu geri yükler; yükseltmeden sonra yapıl
 veritabanını reddeder (<span class="ci-msg">The management database was upgraded by a newer ContextIndex version: …</span>); bu nedenle önce yedek
 geri yüklenir.
 
-**SQLite (doğrudan veya Docker):** tüm süreçleri durdurun, ardından yedek klasöründen geri yükleyin
+**SQLite (doğrudan veya Docker):** tüm süreçleri durdur, ardından yedek klasöründen geri yükle
 (`<data>/backups/<timestamp>-pre-upgrade-<version>`):
 
 ```bash
@@ -383,38 +383,38 @@ cp <backup-folder>/database.json <data>/             # if present
 ```
 
 Daha sonra yükseltilen proje veritabanlarının kendi kopyaları `<data>/projects/backups/<name>.v<version>.<timestamp>.db` konumunda bulunur. Ardından
-eski sürümü başlatın (Docker: `CONTEXTINDEX_VERSION` değerini eski sürüme ayarlayın ve `docker compose up -d` komutunu çalıştırın).
+eski sürümü başlat (Docker: `CONTEXTINDEX_VERSION` değerini eski sürüme ayarla ve `docker compose up -d` komutunu çalıştır).
 
-**PostgreSQL:** tüm süreçleri durdurun, dökümleri geri yükleyin (`pg_restore --clean --if-exists -d contextindex contextindex.dump`; her
-proje veritabanı için de aynı şekilde), gerekirse `keys/` dizinini ve `database.json` dosyasını geri yükleyin, ardından eski sürümü başlatın.
+**PostgreSQL:** tüm süreçleri durdur, dökümleri geri yükle (`pg_restore --clean --if-exists -d contextindex contextindex.dump`; her
+proje veritabanı için de aynı şekilde), gerekirse `keys/` dizinini ve `database.json` dosyasını geri yükle, ardından eski sürümü başlat.
 
 ## Kesintiye uğrayan yükseltmeler {#interrupted-upgrades}
 
 | Kesinti | Durum | Yapılması gereken |
 |---|---|---|
-| Yedekleme sırasında | Yedek klasöründe bir `<name>.partial` klasörü vardır; veritabanına dokunulmamıştır | Yeniden başlatın; `.partial` klasörünü silin. |
-| Yedeklemeden sonra, geçiş sırasında | Her geçiş bir işlemdir: veritabanı son tamamlanan geçiştedir | Yeniden başlatın; eski geçiş kilidi otomatik olarak kaldırılır ve yeni bir yedek oluşturulur. |
-| Bir proje veritabanı yükseltilirken | İşlem geri alınmıştır: önceki sürüm sağlamdır | Yeniden başlatın. |
-| Süreç, şema kilidini tutarken sonlandırıldı | İşletim sistemi veya sunucu kilidi serbest bırakır | Yeniden başlatın. |
+| Yedekleme sırasında | Yedek klasöründe bir `<name>.partial` klasörü vardır; veritabanına dokunulmamıştır | Yeniden başlat; `.partial` klasörünü sil. |
+| Yedeklemeden sonra, geçiş sırasında | Her geçiş bir işlemdir: veritabanı son tamamlanan geçiştedir | Yeniden başlat; eski geçiş kilidi otomatik olarak kaldırılır ve yeni bir yedek oluşturulur. |
+| Bir proje veritabanı yükseltilirken | İşlem geri alınmıştır: önceki sürüm sağlamdır | Yeniden başlat. |
+| Süreç, şema kilidini tutarken sonlandırıldı | İşletim sistemi veya sunucu kilidi serbest bırakır | Yeniden başlat. |
 
 ## Mesajlar {#messages}
 
 | Mesaj | Gösteren | Çözüm |
 |---|---|---|
 | <span class="ci-msg">The PostgreSQL management database needs an upgrade to this ContextIndex version (…; pending migrations: …). ContextIndex cannot back up PostgreSQL itself: back up the database (pg_dump -Fc), then run 'contextindex migrate --confirm-backup' (Docker: docker compose run --rm --entrypoint contextindex contextindex migrate --confirm-backup), or set ContextIndex:Database:Migrations:AutomaticUpgrade=Always if backups are guaranteed otherwise. The previous version keeps working with the unchanged database.</span> | Başlatılırken web barındırıcısı | [PostgreSQL prosedürü](#postgresql-direct-installation-or-server) |
-| <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | Yedekleyin, ardından `--confirm-backup` seçeneğini ekleyin. |
-| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | Diğer CLI komutları | `contextindex migrate` komutunu çalıştırın veya web barındırıcısını bir kez başlatın. |
-| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Yerel MCP sunucusu | Genellikle: eski sürümün web barındırıcısı çalışırken ajan hâlâ **yeni** CLI aracını başlatıyordur veya bunun tersi geçerlidir. Yeni web barındırıcısını bir kez başlatın. |
-| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Yerel MCP sunucusu | MCP sunucusu, web barındırıcısından farklı bir veri dizini kullanıyordur (MCP yapılandırmasında `ContextIndex__DataDirectory` ayarını yapın) veya ContextIndex hiç başlatılmamıştır. |
-| <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | `AutomaticUpgrade=Never` ayarına sahip web barındırıcısı | `contextindex migrate` komutunu çalıştırın. |
-| <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Eski bir sürümün tüm süreçleri | Daha yeni sürümü kullanın veya [geri alın](#rollback). |
-| <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Tüm süreçler | Bağlantı, başka bir uygulamanın veritabanına yönlendirilmiştir. Boş bir veritabanı kullanın. |
-| `error: project '…' (…): …` ve `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Adı belirtilen proje veritabanlarında işlem başarısız olmuştur (erişilemiyor, daha yeni, geçersiz): her birinin mesajına bakın. |
+| <span class="ci-msg">Pending migrations: …. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | `contextindex migrate` | Yedekle, ardından `--confirm-backup` seçeneğini ekle. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). Ordinary commands never upgrade an existing database: run 'contextindex migrate' (or start the web host) first.</span> | Diğer CLI komutları | `contextindex migrate` komutunu çalıştır veya web barındırıcısını bir kez başlat. |
+| <span class="ci-msg">The database schema is older than this ContextIndex version (…; pending migrations: …). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | Yerel MCP sunucusu | Genellikle: eski sürümün web barındırıcısı çalışırken ajan hâlâ **yeni** CLI aracını başlatıyordur veya bunun tersi geçerlidir. Yeni web barındırıcısını bir kez başlat. |
+| <span class="ci-msg">ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Yerel MCP sunucusu | MCP sunucusu, web barındırıcısından farklı bir veri dizini kullanıyordur (MCP yapılandırmasında `ContextIndex__DataDirectory` ayarını yap) veya ContextIndex hiç başlatılmamıştır. |
+| <span class="ci-msg">The database schema needs an upgrade (pending migrations: …), and automatic migrations are disabled (ContextIndex:Database:Migrations:AutomaticUpgrade=Never). Run 'contextindex migrate' first.</span> | `AutomaticUpgrade=Never` ayarına sahip web barındırıcısı | `contextindex migrate` komutunu çalıştır. |
+| <span class="ci-msg">The management database was upgraded by a newer ContextIndex version: it contains migrations this version (…) does not know (…). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Eski bir sürümün tüm süreçleri | Daha yeni sürümü kullan veya [geri al](#rollback). |
+| <span class="ci-msg">The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Tüm süreçler | Bağlantı, başka bir uygulamanın veritabanına yönlendirilmiştir. Boş bir veritabanı kullan. |
+| `error: project '…' (…): …` ve `… project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.` | `contextindex migrate` | Adı belirtilen proje veritabanlarında işlem başarısız olmuştur (erişilemiyor, daha yeni, geçersiz): her birinin mesajına bak. |
 
 ## Çalışma zamanı değişikliğinin sürüm notları {#release-notes-of-the-runtime-change}
 
 ContextIndex **.NET 11** üzerinde çalışır (önceden .NET 10 üzerinde çalışıyordu). Sürüm arşivleri çalışma zamanını içerir; bu nedenle
-makinenizde hiçbir şey değişmez. Kapsayıcı görüntüsü Ubuntu 24.04'ten Ubuntu 26.04'e (`mcr.microsoft.com/dotnet/aspnet:11.0`) geçmiştir ve hâlâ
+makinende hiçbir şey değişmez. Kapsayıcı görüntüsü Ubuntu 24.04'ten Ubuntu 26.04'e (`mcr.microsoft.com/dotnet/aspnet:11.0`) geçmiştir ve hâlâ
 1654 UID değeriyle, 8080 portunda, `/data` konumunu kullanarak çalışır; birimlerde ve `.env` dosyalarında değişiklik gerekmez. Kaynaktan derlemeler için .NET 11 SDK gerekir.
 
 ## İlgili sayfalar {#related-pages}

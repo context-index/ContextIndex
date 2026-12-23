@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Denetim günlüğü**, kim gerçekleştirirse gerçekleştirsin (kullanıcılar, yöneticiler, sistem ve sistemin
 zamanlayıcısı) ve hangi yoldan gelirse gelsin (web arayüzü, HTTP API, MCP, komut satırı), **durumu değiştiren her eylemi**
-ve güvenlik açısından önemli okuma işlemlerini, yani verilerin dışa aktarılmasını ve indirilmesini kaydeder. Yan çubukta **Yönetim → Güvenlik ve Denetim** altında açın (adres: `/admin/audit`). Yalnızca yöneticiler görebilir.
+ve güvenlik açısından önemli okuma işlemlerini, yani verilerin dışa aktarılmasını ve indirilmesini kaydeder. Yan çubukta **Yönetim → Güvenlik ve Denetim** altında aç (adres: `/admin/audit`). Yalnızca yöneticiler görebilir.
 Sayfanın başlığı <span class="ci-ui" data-key="Audit">Denetim günlüğü</span>, alt başlığı ise <span class="ci-ui" data-key="AuditSubtitle">Her değişiklik ve her dışa aktarma: kim, ne zaman, nasıl, neyin değiştiği
 (eski → yeni) ve sonuç.</span>
 
@@ -78,7 +78,7 @@ Tablonun altında: filtrelerle eşleşen kayıtların sayısı (<span class="ci-
 />
 
 1. <span class="ci-ui" data-key="Action">Eylem</span>: eylem kimliğinin bir bölümü; örneğin `login`, `project.` veya `apikey.` (en fazla 100 karakter).
-   Alan, siz yazdıkça bilinen tüm eylemleri açıklamalarıyla birlikte önerir.
+   Alan, sen yazdıkça bilinen tüm eylemleri açıklamalarıyla birlikte önerir.
 2. <span class="ci-ui" data-key="Actor">Gerçekleştiren</span>: gerçekleştirenin adının bir bölümü.
 3. <span class="ci-ui" data-key="FailuresOnly">Yalnızca hatalar</span>: yalnızca sonucu Başarısız olan kayıtlar.
 4. <span class="ci-ui" data-key="ApplyFilters">Filtreleri uygula</span>: filtreleri uygular (Enter ile de uygulanabilir) ve ilk sayfaya döner.
@@ -144,19 +144,19 @@ yeni, boş bir yönetim veritabanının oluşturulması (ardından gelen kurulum
 
 ## İnceleme {#investigate}
 
-- **"Oturum açamıyorum."** `login` alanına ve gerçekleştirenin kullanıcı adına göre filtreleyin. `unknown or disabled user` içeren `login.failed`,
+- **"Oturum açamıyorum."** `login` alanına ve gerçekleştirenin kullanıcı adına göre filtrele. `unknown or disabled user` içeren `login.failed`,
   adın yanlış veya hesabın devre dışı olduğunu belirtir; `login.locked-out`, 5 yanlış parola girildiğini belirtir (hesap 15 dakika kilitlenir);
   `login.second-factor-failed`, ikinci adıma işaret eder. Tek oturum açma hataları
   [Tek oturum açma](./single-sign-on#messages-and-solutions) sayfasında, diğer durumlar [Oturum açma sorunları](../troubleshooting/sign-in-problems) sayfasında açıklanır.
-- **"Bu kullanıcıya kim erişim verdi?"** `permission` alanına göre filtreleyin ve kullanıcıyı *Hedef* sütununda arayın.
+- **"Bu kullanıcıya kim erişim verdi?"** `permission` alanına göre filtrele ve kullanıcıyı *Hedef* sütununda ara.
 - **"Bu ayarı kim değiştirdi?"** `settings.updated` eylemine (veya `observability` ya da
-  `notifications` gibi sayfanın alanına) göre filtreleyin; *Ayrıntılar* eski ve yeni değeri gösterir.
-- **"Bu API anahtarı nereden geliyor?"** `apikey.created` eylemine göre filtreleyin; gerçekleştiren, anahtarın sahibidir.
-- **"Bu ajan ne yaptı?"** <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> veya <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> kanalına göre filtreleyin; gerçekleştirenin
+  `notifications` gibi sayfanın alanına) göre filtrele; *Ayrıntılar* eski ve yeni değeri gösterir.
+- **"Bu API anahtarı nereden geliyor?"** `apikey.created` eylemine göre filtrele; gerçekleştiren, anahtarın sahibidir.
+- **"Bu ajan ne yaptı?"** <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> veya <span class="ci-ui" data-key="AuditChannelApi">HTTP API</span> kanalına göre filtrele; gerçekleştirenin
   kimlik bilgisi (`apikey:…`, `oauth:…`), anahtarın veya istemcinin adını belirtir.
-- **Dışarıdan yoklama girişimleri.** *Yalnızca hatalar* seçeneğini açın: tek bir IP adresinden gelen çok sayıda `login.failed`, `setup.token-rejected` veya `oauth.token-rejected` kaydı,
+- **Dışarıdan yoklama girişimleri.** *Yalnızca hatalar* seçeneğini aç: tek bir IP adresinden gelen çok sayıda `login.failed`, `setup.token-rejected` veya `oauth.token-rejected` kaydı,
   tahmin girişimlerine işaret eder. Oturum açma hız sınırları (varsayılan olarak istemci adresi başına 5 dakikada 10 deneme) ve hesap kilitleme,
-  bunları durdurur; [Güvenliği sıkılaştırma](./security-hardening) sayfasına bakın. Bir isteğin bağlamını görmek için [Günlükler](./logs) sayfasında isteğin zamanını arayın.
+  bunları durdurur; [Güvenliği sıkılaştırma](./security-hardening) sayfasına bak. Bir isteğin bağlamını görmek için [Günlükler](./logs) sayfasında isteğin zamanını ara.
 
 ## Denetlenen eylemler {#audited-actions}
 

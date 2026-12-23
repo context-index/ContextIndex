@@ -1,6 +1,6 @@
 ---
 title: "Günlükler"
-description: "Saklanan uygulama ve güvenlik günlüklerinde arama yapın, günlükleri canlı izleyin, dışa aktarın, e-postayla gönderin ve silin; güvenlik günlüğünün bütünlüğünü doğrulayın ve bir olayı inceleyin."
+description: "Saklanan uygulama ve güvenlik günlüklerinde arama yap, günlükleri canlı izle, dışa aktar, e-postayla gönder ve sil; güvenlik günlüğünün bütünlüğünü doğrula ve bir olayı incele."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -10,8 +10,8 @@ description: "Saklanan uygulama ve güvenlik günlüklerinde arama yapın, günl
 import Screenshot from '@site/src/components/Screenshot';
 
 **Günlükler**, bir olayın gerçekleştikten sonra sunucunun kendisinde ve başka araçlara gerek kalmadan incelenebilmesi için ContextIndex'in
-diskte tuttuğu günlüğü gösterir. Kenar çubuğunda **Yönetim → Günlükler** altından açın (adres: `/admin/logs`). Yalnızca yöneticiler görebilir.
-Alt başlık: <span class="ci-ui" data-key="LogsSubtitle">Saklanan günlüklerde arama yapın, onları canlı izleyin ve dışa aktarın. Güvenlik günlüğü oturum açmaları, izin değişikliklerini ve diğer
+diskte tuttuğu günlüğü gösterir. Kenar çubuğunda **Yönetim → Günlükler** altından aç (adres: `/admin/logs`). Yalnızca yöneticiler görebilir.
+Alt başlık: <span class="ci-ui" data-key="LogsSubtitle">Saklanan günlüklerde arama yap, onları canlı izle ve dışa aktar. Güvenlik günlüğü oturum açmaları, izin değişikliklerini ve diğer
 denetim olaylarını içerir.</span>
 
 Günlük deposu varsayılan olarak açıktır; klasörü, düzeyi, döndürme ayarları ve sınırları [Gözlemlenebilirlik](./observability#local-log-store) sayfasında belirlenir.
@@ -38,7 +38,7 @@ Buradaki ayarlar ne olursa olsun günlük konsola, Windows Olay Günlüğü'ne (
 3. Filtreler ([aşağıda](#filters)).
 4. <span class="ci-ui" data-key="LogsEntries">Kayıtlar</span>, en yenisi önce gösterilir: <span class="ci-ui" data-key="LogsTimeRange">Zaman</span> (sunucunun saat dilimi), <span class="ci-ui" data-key="Level">Düzey</span>,
    <span class="ci-ui" data-key="LogsCategory">Kategori</span> (son iki bölümü) ve <span class="ci-ui" data-key="LogsMessage">Mesaj</span> (denetim kayıtları için: eylem, gerçekleştiren ve
-   mesaj). Kaydı açmak için bir mesaja tıklayın ([aşağıda](#an-entry)).
+   mesaj). Kaydı açmak için bir mesaja tıkla ([aşağıda](#an-entry)).
 5. <span class="ci-ui">… kayıt gösteriliyor</span> ve daha fazla kayıt varsa <span class="ci-ui" data-key="LogsLoadOlder">Daha eski kayıtları yükle</span>.
 
 ## İki günlük {#the-two-logs}
@@ -81,8 +81,8 @@ referans olmaya devam eder; her denetim olayı, güvenlik günlüğünde bir kay
 
 <span class="ci-ui" data-key="ObsGroup_search">Arama</span> sırasında bir günlüğün tamamı hiçbir zaman belleğe yüklenmez: dosyalar en yenisi önce okunur, zaman aralığı dışındaki günlere ait dosyalar atlanır ve
 kayıtlar akış hâlinde işlenir. Tarama bütçesine (yaklaşık üç milyon satır veya sekiz saniye) ulaşıldığında arama durur; bu durumda sayım alanında
-<span class="ci-ui" data-key="LogsTruncated">arama erken durdu; devam etmek için daha eski kayıtları yükleyin</span> yazar. Eşleşme yoksa: <span class="ci-ui" data-key="LogsNoEntries">Kayıt
-yok</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Filtreleri veya zaman aralığını değiştirin.</span> Dosyalar okunamadığında:
+<span class="ci-ui" data-key="LogsTruncated">arama erken durdu; devam etmek için daha eski kayıtları yükle</span> yazar. Eşleşme yoksa: <span class="ci-ui" data-key="LogsNoEntries">Kayıt
+yok</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Filtreleri veya zaman aralığını değiştir.</span> Dosyalar okunamadığında:
 <span class="ci-msg" data-key="LogsLoadFailed">Günlükler okunamadı.</span> mesajı ve yeniden deneme düğmesi gösterilir.
 
 ## Bir kayıt {#an-entry}
@@ -143,9 +143,9 @@ dosya yolları ve kullanıcı kimlikleri içerebilirler.</span>
 
 | Mesaj | Çözüm |
 |---|---|
-| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | [Bildirimler](./notifications) sayfasında e-posta kanalını ayarlayın. |
-| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Filtreleri daraltın veya *Dışa aktar* seçeneğini kullanıp dosyayı başka bir yolla paylaşın. |
-| <span class="ci-msg">The e-mail address is invalid.</span> | Adresi düzeltin. |
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | [Bildirimler](./notifications) sayfasında e-posta kanalını ayarla. |
+| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Filtreleri daralt veya *Dışa aktar* seçeneğini kullanıp dosyayı başka bir yolla paylaş. |
+| <span class="ci-msg">The e-mail address is invalid.</span> | Adresi düzelt. |
 
 ## Silme {#delete}
 
@@ -165,7 +165,7 @@ yüklenemez. Silme işlemi denetim günlüğüne kaydedilir.</span>
 
 1. <span class="ci-ui" data-key="LogsDeleteRange">Ne silinsin</span>: <span class="ci-ui" data-key="LogsDeleteOlder">Belirli bir günden önceki dosyalar</span> veya <span class="ci-ui" data-key="LogsDeleteAll">Tümü</span>.
 2. <span class="ci-ui" data-key="LogsDeleteBefore">Şu tarihten önceki günlerin dosyalarını sil</span>: saklanacak ilk gün (önerilen: 30 gün öncesi).
-3. <span class="ci-ui">Onaylamak için DELETE yazın</span>: `DELETE` tam olarak yazılana kadar düğme devre dışı kalır.
+3. <span class="ci-ui">Onaylamak için DELETE yaz</span>: `DELETE` tam olarak yazılana kadar düğme devre dışı kalır.
 4. <span class="ci-ui" data-key="Delete">Sil</span> ikinci kez sorar (<span class="ci-ui">… tarihinden önceki günlerin tüm günlük dosyaları gerçekten silinsin mi?</span>
    veya <span class="ci-ui" data-key="LogsDeleteSecondAll">Bu günlüğün tüm dosyaları gerçekten silinsin mi?</span>), ardından <span class="ci-msg">… kayıt içeren … dosya
    silindi.</span> mesajını gösterir.
@@ -196,7 +196,7 @@ seçeneğini etkinleştirmedikçe hiçbir şey otomatik olarak silinmez; bu işl
    değiştirilmiş: … kayıt eşleşmiyor (…).</span>
 
 Kopma, ContextIndex dışında bir satırın düzenlendiği, kaldırıldığı veya sırasının değiştirildiği (ya da bir dosyanın hasar gördüğü) anlamına gelir. Başka bir işlem yapmadan önce dosyaların
-bir kopyasını saklayın (*ZIP olarak dosyalar*) ve kopmanın çevresindeki kayıtları [denetim günlüğüyle](./security-and-audit) karşılaştırın.
+bir kopyasını sakla (*ZIP olarak dosyalar*) ve kopmanın çevresindeki kayıtları [denetim günlüğüyle](./security-and-audit) karşılaştır.
 
 ## Diskteki günlük deposu {#the-log-store-on-disk}
 
@@ -211,18 +211,18 @@ bir kopyasını saklayın (*ZIP olarak dosyalar*) ve kopmanın çevresindeki kay
 | Sınırlar | Varsayılan olarak boyut sınırı olmadan **sonsuza kadar** saklanır: yalnızca döndürme ve sıkıştırma uygulanır. Saklama süresi, boyut sınırı ve sınıra ulaşıldığında yapılacak işlem, [Gözlemlenebilirlik](./observability#local-log-store) sayfasında her günlük için ayrı ayarlanır; sınıra ulaşıldığında varsayılan davranış saklamayı durdurmak ve uyarı vermektir. |
 | Sorunlar | Klasöre yazılamıyorsa bir uyarıyla varsayılan klasöre dönülür (her dakika yeniden denenir); depo dolduğunda veya disk alanı azaldığında bildirim zilinde uyarılar gösterilir. |
 
-Günlüklerin saklanması gerekiyorsa günlük klasörünü yedeklerinize dahil edin; klasör [Veri dizini](./data-directory) sayfasında listelenir.
+Günlüklerin saklanması gerekiyorsa günlük klasörünü yedeklerine dahil et; klasör [Veri dizini](./data-directory) sayfasında listelenir.
 
 ## Bir olayı inceleme {#investigating-an-incident}
 
-1. **Günlükler** sayfasını açın, olayın zaman aralığını ve düzey olarak <span class="ci-ui" data-key="HfEmbLevelWarning">Uyarı</span> seçeneğini seçin.
-2. Bir hatayı açın: özel durum, isteğin iz kimliği, kullanıcı ve proje gösterilir. <span class="ci-ui" data-key="LogsRelated">İlgili kayıtları
+1. **Günlükler** sayfasını aç, olayın zaman aralığını ve düzey olarak <span class="ci-ui" data-key="HfEmbLevelWarning">Uyarı</span> seçeneğini seç.
+2. Bir hatayı aç: özel durum, isteğin iz kimliği, kullanıcı ve proje gösterilir. <span class="ci-ui" data-key="LogsRelated">İlgili kayıtları
    göster</span>, bu isteğin hatadan önce günlüğe kaydettiklerini listeler.
-3. **Güvenlik günlüğü** içinde kullanıcıya veya metne (`login.failed`) göre filtreleyerek oturum açmaları, kilitlemeleri ve yönetim değişikliklerini görün;
+3. **Güvenlik günlüğü** içinde kullanıcıya veya metne (`login.failed`) göre filtreleyerek oturum açmaları, kilitlemeleri ve yönetim değişikliklerini gör;
    <span class="ci-ui" data-key="LogsVerifyChain">Bütünlüğü doğrula</span>, günlüğün değiştirilmediğini doğrular.
-4. Kayıtları dışa aktarın (elektronik tablo için CSV, araçlar için JSON Lines) veya incelemeyi yapan kişiye e-postayla gönderin.
+4. Kayıtları dışa aktar (elektronik tablo için CSV, araçlar için JSON Lines) veya incelemeyi yapan kişiye e-postayla gönder.
 5. İzler dışa aktarılmışsa ([Gözlemlenebilirlik](./observability)), her adımın zamanlamasını görmek için aynı iz kimliğini Tempo veya Grafana Cloud içinde
-   arayın.
+   ara.
 
 ## Yerel günlük deposu veya Grafana Loki {#local-log-store-or-grafana-loki}
 
@@ -252,7 +252,7 @@ Her dışa aktarma, indirme, e-posta ve silme işlemi; kullanıcı, kanal ve fil
 | `logs.security-deleted` | Silinen güvenlik günlüğü dosyaları: aralık, dosyalar, kayıtlar ve silinen son kaydın hash değeri. |
 
 Silme işlemleri, diğer yönetim değişiklikleri gibi yöneticilere de bildirilir. HTTP API, `/api/v1/admin/logs` altında bulunur (arama, `newer`,
-`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): [API başvurusuna](../http-api/reference/logs) bakın.
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): [API başvurusuna](../http-api/reference/logs) bak.
 
 ## İlgili sayfalar {#related-pages}
 

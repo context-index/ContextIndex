@@ -1,6 +1,6 @@
 ---
 title: "Docker ve Docker Compose"
-description: "ContextIndex'i bir kapsayıcıda çalıştırın: görüntü, SQLite ve pgvector destekli PostgreSQL için Compose dosyaları, tüm .env değişkenleri, özel PostgreSQL rolü, portlar, birimler, kaynaklar, modeller, yedekler ve sorunlar."
+description: "ContextIndex'i bir kapsayıcıda çalıştır: görüntü, SQLite ve pgvector destekli PostgreSQL için Compose dosyaları, tüm .env değişkenleri, özel PostgreSQL rolü, portlar, birimler, kaynaklar, modeller, yedekler ve sorunlar."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,15 +11,15 @@ description: "ContextIndex'i bir kapsayıcıda çalıştırın: görüntü, SQLi
 
 Tek bir başlatma dosyası, hiçbir dosyayı düzenlemeden her şeyi çalıştırır:
 
-| Bölüm | Elde ettiğiniz |
+| Bölüm | Elde ettiğin |
 |---|---|
 | ContextIndex | Sürümün yayımlanmış görüntüsü, sağlamlaştırılmış (salt okunur kök dosya sistemi, capability yok), yalnızca **http://127.0.0.1:5184** adresinde. |
 | pgvector ile PostgreSQL | Kendi kapsayıcısı, `.env` içinde rastgele parolalarla; her yeni proje kendi veritabanını alır. |
-| Klasörleriniz | İlk başlatmada bir klasör seçme penceresi (Windows) veya bir soru (Linux, macOS): *Projeleriniz hangi klasörde?* Klasör **salt okunur** olarak bağlanır; başka bir klasör eklemek için başlatma dosyasını yeniden çalıştırın. |
+| Klasörlerin | İlk başlatmada bir klasör seçme penceresi (Windows) veya bir soru (Linux, macOS): *Projelerin hangi klasörde?* Klasör **salt okunur** olarak bağlanır; başka bir klasör eklemek için başlatma dosyasını yeniden çalıştır. |
 | GPU | Docker'da çalışan bir NVIDIA kartıyla, aynı verilerle `<version>-gpu-nvidia` görüntüsü; aksi halde CPU. |
 
 Sürümün `contextindex-<version>-docker.zip` arşivindeki `start-contextindex.ps1` (Windows) veya `start-contextindex.sh` (Linux, macOS)
-dosyasını çalıştırın: bkz. [En kolay yol](#start-file).
+dosyasını çalıştır: bkz. [En kolay yol](#start-file).
 
 Kapsayıcı görüntüsü web sunucusunu (arayüz, API, uzak MCP, arka planda dizinleme) çalıştırır ve CLI içerir. Depoda beş
 Compose dosyası bulunur:
@@ -33,14 +33,14 @@ Compose dosyası bulunur:
 | `compose.postgres.yaml` | `compose.yaml` için ek yapılandırma: pgvector destekli PostgreSQL. |
 
 PostgreSQL ek yapılandırmaları, depodaki `docker/postgres/initdb/10-contextindex.sh` başlatma betiğini bağlar: `docker/`
-klasörünü Compose dosyalarının yanında tutun.
+klasörünü Compose dosyalarının yanında tut.
 Sürümün `contextindex-<version>-docker.zip` arşivi bu dosyaları [başlatma dosyalarıyla](#start-file) birlikte doğru konumda
 içerir; deponun ilgili sürüm etiketindeki bir klonu da kullanılabilir.
 
 ## En kolay yol: tek bir başlatma dosyası (PostgreSQL) {#start-file}
 
 Docker gerekir: Windows ve macOS'te Docker Desktop, Linux'ta Compose eklentisi 2.17 veya daha yeni olan Docker Engine.
-Sürümden `contextindex-<version>-docker.zip` dosyasını indirin, arşivi açın ve açılan klasörde başlatma dosyasını çalıştırın.
+Sürümden `contextindex-<version>-docker.zip` dosyasını indir, arşivi aç ve açılan klasörde başlatma dosyasını çalıştır.
 
 Windows (PowerShell):
 
@@ -56,10 +56,10 @@ sh start-contextindex.sh
 
 Başlatma dosyası:
 
-1. indirilen sürümü ve rastgele veritabanı parolalarını içeren, yalnızca kullanıcınızın okuyabileceği `.env` dosyasını yazar; parolaları hiçbir zaman ekrana yazdırmaz;
-2. projelerinizin hangi klasörde olduğunu sorar: Windows'ta bir klasör seçme penceresi açılır (*Projeleriniz hangi klasörde?*; İptal
-   adımı atlar), Linux ve macOS'ta yolu yazarsınız (boş bırakmak atlar). Klasörü `/sources/<ad>` altına **salt okunur** olarak bağlar. Bir
-   sürücünün tamamını, işletim sistemi klasörlerini ve başlatma klasörünü (`.env` ile) içeren bir klasörü reddeder; kullanıcı klasörünüzün
+1. indirilen sürümü ve rastgele veritabanı parolalarını içeren, yalnızca kullanıcının okuyabileceği `.env` dosyasını yazar; parolaları hiçbir zaman ekrana yazdırmaz;
+2. projelerinin hangi klasörde olduğunu sorar: Windows'ta bir klasör seçme penceresi açılır (*Projelerin hangi klasörde?*; İptal
+   adımı atlar), Linux ve macOS'ta yolu yazarsın (boş bırakmak atlar). Klasörü `/sources/<ad>` altına **salt okunur** olarak bağlar. Bir
+   sürücünün tamamını, işletim sistemi klasörlerini ve başlatma klasörünü (`.env` ile) içeren bir klasörü reddeder; kullanıcı klasörünün
    tamamını paylaşmadan önce sorar;
 3. Docker'da bir NVIDIA kartı çalışıyorsa GPU'yu kullanır (kısa bir test kapsayıcısı karar verir): `compose.release.gpu.yaml` ve aynı veri
    birimleriyle `<version>-gpu-nvidia` görüntüsü; aksi halde veya bu başlatma başarısız olursa CPU. `CONTEXTINDEX_GPU=off` CPU'da kalır;
@@ -67,30 +67,30 @@ Başlatma dosyası:
 5. ContextIndex yanıt verene kadar bekler, **http://127.0.0.1:5184** adresini açar ve
    [kurulum token'ı](../getting-started/first-run-setup#the-setup-token) ile durdurma komutlarını gösterir.
 
-Dosyayı istediğiniz zaman yeniden çalıştırabilirsiniz: `.env` ve verileriniz korunur. `.env` içindeki parolalar veritabanınızı açar:
+Dosyayı istediğin zaman yeniden çalıştırabilirsin: `.env` ve verilerin korunur. `.env` içindeki parolalar veritabanını açar:
 bu dosya yoksa başlatma dosyası yeni parola oluşturmak yerine durur. 5184 numaralı bağlantı noktası kullanılıyorsa `.env` içinde
-`CONTEXTINDEX_PORT` değerini ayarlayıp yeniden çalıştırın. Yükseltmek için `.env` dosyasını yeni indirmenin klasörüne kopyalayın
-ve [Yükseltme](./upgrading#docker) bölümünü izleyin.
+`CONTEXTINDEX_PORT` değerini ayarlayıp yeniden çalıştır. Yükseltmek için `.env` dosyasını yeni indirmenin klasörüne kopyala
+ve [Yükseltme](./upgrading#docker) bölümünü izle.
 
-PostgreSQL, ContextIndex'in yönetim veritabanını ve başlatma dosyasıyla yapılan bir kurulumda projelerinizin veritabanlarını
+PostgreSQL, ContextIndex'in yönetim veritabanını ve başlatma dosyasıyla yapılan bir kurulumda projelerinin veritabanlarını
 tutar: her yeni proje, ek bir adım gerekmeden kendi veritabanını alır. İlk başlatmada paketle gelen sunucu **Yönetim → Veritabanı
 bağlantıları** altında kaydedilir (veritabanlarını `contextindex` rolü oluşturur; veritabanı oluşturamayan `contextindex_runtime`
-rolü bunlarda okur ve yazar) ve yeni projeler için varsayılan olur. İstediğiniz zaman oradan değiştirebilirsiniz: sonraki bir
-başlatma seçiminizin üzerine yazmaz ve mevcut projeler olduğu yerde kalır. `.env` dosyasını kendiniz yazdığınız bir klasörde
-hiçbir şey değişmez; [PostgreSQL'de proje veritabanları](#project-databases-on-postgresql) bölümüne bakın.
+rolü bunlarda okur ve yazar) ve yeni projeler için varsayılan olur. İstediğin zaman oradan değiştirebilirsin: sonraki bir
+başlatma seçiminin üzerine yazmaz ve mevcut projeler olduğu yerde kalır. `.env` dosyasını kendin yazdığın bir klasörde
+hiçbir şey değişmez; [PostgreSQL'de proje veritabanları](#project-databases-on-postgresql) bölümüne bak.
 
-**Klasörleriniz.** Sonraki her başlatma başka bir klasör eklemek isteyip istemediğinizi sorar (Enter: hayır); yeni bir klasörle
+**Klasörlerin.** Sonraki her başlatma başka bir klasör eklemek isteyip istemediğini sorar (Enter: hayır); yeni bir klasörle
 ContextIndex kapsayıcısı yeniden oluşturulur, veri birimleri korunur. Konsol olmadan (zamanlanmış bir görev, `-NonInteractive`) hiçbir şey
 sormaz; `CONTEXTINDEX_ADD_FOLDER=<yol>` bir betikten klasör ekler. Klasörler `host-folders.txt` dosyasında satır başına bir tane listelenir
-(birini kaldırmak için satırı silip başlatma dosyasını yeniden çalıştırın); başlatma dosyası `compose.host-folders.yaml` dosyasını buradan yazar.
+(birini kaldırmak için satırı silip başlatma dosyasını yeniden çalıştır); başlatma dosyası `compose.host-folders.yaml` dosyasını buradan yazar.
 
-ContextIndex'te her klasör alanının yanındaki <span class="ci-ui" data-key="FolderBrowse">Gözat</span> (proje eklerken, bir projenin kaynaklarında) <span class="ci-ui" data-key="FolderBrowseTitle">Klasör seçin</span> penceresini açar: paylaştığınız
-klasörler, bilgisayarınızdaki yollarıyla (`C:\Users\me\source\shop`), yalnızca klasör adları. Yapıştırdığınız bir bilgisayar yolu,
-kapsayıcıdaki yoluna (`/sources/source/shop`) çevrilir. Paylaşmadığınız bir klasör için şu ileti görünür: <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</span> Docker'a bağlanan Windows
+ContextIndex'te her klasör alanının yanındaki <span class="ci-ui" data-key="FolderBrowse">Gözat</span> (proje eklerken, bir projenin kaynaklarında) <span class="ci-ui" data-key="FolderBrowseTitle">Klasör seç</span> penceresini açar: paylaştığın
+klasörler, bilgisayarındaki yollarıyla (`C:\Users\me\source\shop`), yalnızca klasör adları. Yapıştırdığın bir bilgisayar yolu,
+kapsayıcıdaki yoluna (`/sources/source/shop`) çevrilir. Paylaşmadığın bir klasör için şu ileti görünür: <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarında Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekle veya klasörü Compose dosyana bağla; ardından yeniden seç.</span> Docker'a bağlanan Windows
 klasörleri dosya değişikliklerini bildirmez; bu nedenle *İzleme* modundaki projeler bunları her dakika denetler.
 
 :::warning
-`contextindex backup`, PostgreSQL'de saklanan projeleri içermez: bunları `pg_dump` ile yedekleyin ([Yedekleme ve geri yükleme](./backup-and-restore#docker)).
+`contextindex backup`, PostgreSQL'de saklanan projeleri içermez: bunları `pg_dump` ile yedekle ([Yedekleme ve geri yükleme](./backup-and-restore#docker)).
 :::
 
 :::info[Windows'ta Docker'da daha az işlemci veya ekran kartı yok]
@@ -98,12 +98,12 @@ klasörleri dosya değişikliklerini bildirmez; bu nedenle *İzleme* modundaki p
 Docker'daki ContextIndex, bilgisayarın değil, Docker'ın Linux sanal makinesinin işlemcilerini, belleğini ve ekran kartını görür.
 Bilgisayardakinden daha az işlemci gösteriyor veya hiç ekran kartı göstermiyorsa sınır büyük olasılıkla Docker'dan kaynaklanır:
 - **İşlemciler ve bellek** (WSL 2 ile Docker Desktop, varsayılan): bunları `%UserProfile%\.wslconfig` dosyasında, `[wsl2]` bölümünde,
-  `processors=` ve `memory=` anahtarlarıyla ayarlayın; ardından `wsl --shutdown` komutunu çalıştırıp Docker Desktop'ı yeniden başlatın.
+  `processors=` ve `memory=` anahtarlarıyla ayarla; ardından `wsl --shutdown` komutunu çalıştırıp Docker Desktop'ı yeniden başlat.
   Bu dosya olmadan WSL 2 tüm mantıksal işlemcileri ve belleğin yarısını alır. Hyper-V arka ucuyla: Docker Desktop,
   **Settings → Resources → Advanced**.
 - **Ekran kartı:** başlatma dosyası, Docker'da çalıştığında bir NVIDIA kartını kendisi kullanır (güncel bir NVIDIA sürücüsü, WSL 2 ile
   Docker Desktop). Docker Desktop kapsayıcılara yalnızca NVIDIA kartlarını aktarır; AMD veya Intel ekran kartıyla kapsayıcı CPU'da kalır.
-- **Ya da ContextIndex'i doğrudan Windows'ta çalıştırın**; orada her işlemciyi ve ekran kartını görür: oturum açılışında başlatılan arşiv
+- **Ya da ContextIndex'i doğrudan Windows'ta çalıştır**; orada her işlemciyi ve ekran kartını görür: oturum açılışında başlatılan arşiv
   ([zamanlanmış görev](./windows#5-start-automatically-at-sign-in)) yapay zekâ sohbeti için GPU'yu korur; MSI bir Windows hizmeti kurar ve bu
   hizmet yapay zekâ sohbetini çoğu zaman CPU'da çalıştırır ([Windows hizmeti olarak çalıştırma](./windows#run-as-a-windows-service)).
 
@@ -111,13 +111,13 @@ Bilgisayardakinden daha az işlemci gösteriyor veya hiç ekran kartı göstermi
 
 ## Hızlı başlangıç {#quick-start}
 
-ContextIndex'i denemek için tek bir `docker run` yeterlidir. Güncel sürümün görüntüsünü indirin (`linux/amd64` ve `linux/arm64`):
+ContextIndex'i denemek için tek bir `docker run` yeterlidir. Güncel sürümün görüntüsünü indir (`linux/amd64` ve `linux/arm64`):
 
 ```bash
 docker pull ghcr.io/context-index/contextindex:0.9.0-beta.4
 ```
 
-Görüntüyü, veriler için adlandırılmış bir birim ve `/sources` altına salt okunur olarak bağlanan klasörlerinizden biriyle başlatın:
+Görüntüyü, veriler için adlandırılmış bir birim ve `/sources` altına salt okunur olarak bağlanan klasörlerinden biriyle başlat:
 
 ```bash
 docker run -d --name contextindex --restart unless-stopped \
@@ -127,17 +127,17 @@ docker run -d --name contextindex --restart unless-stopped \
   ghcr.io/context-index/contextindex:0.9.0-beta.4
 ```
 
-PowerShell'de satırları `\` yerine ters tırnak (`` ` ``) ile bitirin ve ana makinedeki klasörü `C:\src\shop` biçiminde verin.
+PowerShell'de satırları `\` yerine ters tırnak (`` ` ``) ile bitir ve ana makinedeki klasörü `C:\src\shop` biçiminde ver.
 
-Tek kullanımlık kurulum token'ını günlükten okuyun, **http://127.0.0.1:5184** adresini açın ve token'ı ilk çalıştırma kurulumunda girin:
+Tek kullanımlık kurulum token'ını günlükten oku, **http://127.0.0.1:5184** adresini aç ve token'ı ilk çalıştırma kurulumunda gir:
 
 ```bash
 docker logs contextindex     # ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)
 ```
 
-Token 30 dakika geçerlidir; `docker exec contextindex contextindex setup-token --new` yeni bir token oluşturur ([Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bakın). ContextIndex'te klasörü kapsayıcı yoluyla (`/sources/shop`) kaydedin. Kapsayıcı yanıt vermeye başladığında `docker ps` onu `healthy` olarak gösterir.
+Token 30 dakika geçerlidir; `docker exec contextindex contextindex setup-token --new` yeni bir token oluşturur ([Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bak). ContextIndex'te klasörü kapsayıcı yoluyla (`/sources/shop`) kaydet. Kapsayıcı yanıt vermeye başladığında `docker ps` onu `healthy` olarak gösterir.
 
-Günlük kullanım için [`compose.release.yaml`](#sqlite-composereleaseyaml) dosyasını kullanın: sürümü `.env` içinde sabitler, modelleri ayrı bir birimde saklar ve kapsayıcının güvenliğini sıkılaştırır (salt okunur kök dosya sistemi, Linux yetenekleri yok). Compose kendi birimlerini oluşturduğu için yeni bir kurulumla başlar; ikisi de 5184 portunu kullandığından önce hızlı başlangıç kapsayıcısını kaldırın (`docker rm -f contextindex`).
+Günlük kullanım için [`compose.release.yaml`](#sqlite-composereleaseyaml) dosyasını kullan: sürümü `.env` içinde sabitler, modelleri ayrı bir birimde saklar ve kapsayıcının güvenliğini sıkılaştırır (salt okunur kök dosya sistemi, Linux yetenekleri yok). Compose kendi birimlerini oluşturduğu için yeni bir kurulumla başlar; ikisi de 5184 portunu kullandığından önce hızlı başlangıç kapsayıcısını kaldır (`docker rm -f contextindex`).
 
 ## Görüntü {#the-image}
 
@@ -155,16 +155,16 @@ Günlük kullanım için [`compose.release.yaml`](#sqlite-composereleaseyaml) do
 | Sağlık kontrolü | Her 30 saniyede bir `curl -fsS http://localhost:8080/api/v1/health` (Compose dosyaları `/health` adresini denetler) |
 | CLI | Aynı veri dizinini kullanan `contextindex` (`/usr/local/bin/contextindex`) |
 
-Varsayılan kapsayıcıda embedding ve yerel sohbet CPU üzerinde çalışır. Fiziksel AMD veya Intel GPU için `gpu-vulkan` profilini seçin. NVIDIA için NVIDIA Container Toolkit ve Vulkan ICD ile `gpu-nvidia` profilini kullanın.
+Varsayılan kapsayıcıda embedding ve yerel sohbet CPU üzerinde çalışır. Fiziksel AMD veya Intel GPU için `gpu-vulkan` profilini seç. NVIDIA için NVIDIA Container Toolkit ve Vulkan ICD ile `gpu-nvidia` profilini kullan.
 
-NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
+NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekle. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seç.
 
 [Başlatma dosyası](#start-file) ile bunların hiçbiri gerekmez: Docker'da çalışan bir NVIDIA kartını algılar ve
 `compose.release.gpu.yaml` dosyasını ekler (`<version>-gpu-nvidia` görüntüsü, tüm GPU'lar, Vulkan sürücüsü). `compose.release.yaml`
 dosyasının veri ve model birimlerini korur; böylece CPU ile GPU arasında geçiş her şeyi korur (`compose.gpu.yaml` kaynak koddan derler ve
 kendi birimlerine sahiptir).
 
-Yayımlanmış bir görüntüyü kullanmadan önce doğrulayın (isteğe bağlı):
+Yayımlanmış bir görüntüyü kullanmadan önce doğrula (isteğe bağlı):
 
 ```bash
 gh attestation verify oci://ghcr.io/context-index/contextindex:<version> --repo context-index/ContextIndex
@@ -177,7 +177,7 @@ cosign verify ghcr.io/context-index/contextindex@sha256:<digest> \
 
 ### 1. `.env` dosyası {#1-the-env-file}
 
-Compose dosyalarının yanında `.env` dosyasını oluşturun. Bu dosyayı hiçbir zaman depoya işlemeyin.
+Compose dosyalarının yanında `.env` dosyasını oluştur. Bu dosyayı hiçbir zaman depoya işleme.
 
 ```bash title=".env"
 CONTEXTINDEX_IMAGE=ghcr.io/context-index/contextindex
@@ -185,9 +185,9 @@ CONTEXTINDEX_VERSION=<version>
 # CONTEXTINDEX_PORT=5184
 ```
 
-### 2. Kaynaklarınızı bağlayın {#2-mount-your-sources}
+### 2. Kaynaklarını bağla {#2-mount-your-sources}
 
-`contextindex` hizmetinin `volumes` bölümünü düzenleyin ve dizinlemek istediğiniz her klasörü `/sources` altında **salt okunur** olarak bağlayın:
+`contextindex` hizmetinin `volumes` bölümünü düzenle ve dizinlemek istediğin her klasörü `/sources` altında **salt okunur** olarak bağla:
 
 ```yaml
     volumes:
@@ -197,29 +197,29 @@ CONTEXTINDEX_VERSION=<version>
       - /home/me/docs:/sources/docs:ro
 ```
 
-Ardından ContextIndex'te ana makinenin yolları yerine **kapsayıcı yollarını** (`/sources/shop`) kaydedin.
+Ardından ContextIndex'te ana makinenin yolları yerine **kapsayıcı yollarını** (`/sources/shop`) kaydet.
 
-### 3. Başlatın {#3-start}
+### 3. Başlat {#3-start}
 
 ```bash
 docker compose -f compose.release.yaml up -d
 docker compose -f compose.release.yaml logs contextindex        # the one-time setup token
 ```
 
-**http://127.0.0.1:5184** adresini açın. İstekler kapsayıcıya Docker'ın port eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
+**http://127.0.0.1:5184** adresini aç. İstekler kapsayıcıya Docker'ın port eşlemesi üzerinden ulaştığı için hiçbir zaman yerel sayılmaz:
 ilk çalıştırma kurulumu, her ilk çalıştırma kurulumunda olduğu gibi kurulum token'ını ister. Token'ı çerçeveli başlık alanından veya
-`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)` günlük satırından kopyalayın. Token 30 dakika geçerlidir;
-yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullanın veya
-`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` komutunu çalıştırın (önceki token artık çalışmaz).
-[Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bakın.
+`ContextIndex has no users yet. First-run setup token: XXXXX-XXXXX-XXXXX-XXXXX (valid until …)` günlük satırından kopyala. Token 30 dakika geçerlidir;
+yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullan veya
+`docker compose -f compose.release.yaml exec contextindex contextindex setup-token --new` komutunu çalıştır (önceki token artık çalışmaz).
+[Kurulum token'ı](../getting-started/first-run-setup#the-setup-token) bölümüne bak.
 
-Veya tarayıcı kullanmadan kapsayıcıda yönetici oluşturun:
+Veya tarayıcı kullanmadan kapsayıcıda yönetici oluştur:
 
 ```bash
 docker compose -f compose.release.yaml exec contextindex contextindex setup-admin admin
 ```
 
-### 4. Embedding modelini indirin {#4-download-the-embedding-model}
+### 4. Embedding modelini indir {#4-download-the-embedding-model}
 
 Arayüzden (Yapay zekâ → Modeller ve Embedding'ler) veya şu komutla:
 
@@ -240,12 +240,12 @@ Modeller kendilerine ait `contextindex-models` biriminde saklanır; böylece ver
 | `restart: unless-stopped`, `stop_grace_period: 30s` | | Çökme veya yeniden başlatma sonrasında yeniden başlar; düzgün kapanma için 30 saniye tanır. |
 | Sağlık kontrolü | `/health`, 30 saniye aralık, 60 saniye başlangıç süresi | |
 
-:::danger[Portlar: yanlışlıkla tüm arayüzlerde yayımlamayın]
+:::danger[Portlar: yanlışlıkla tüm arayüzlerde yayımlama]
 
 Kapsayıcının içindeki sunucu, kapsayıcının tüm arayüzlerini dinler (port yayımlamak için gereklidir). **Ana makinenin**
 neleri erişime açacağını port eşlemesi belirler: `docker run -p 8080:8080 …` komutu ContextIndex'i ana makinenin **tüm**
 arayüzlerinde yayımlar ve Docker'ın kendi güvenlik duvarı kuralları, `ufw` gibi ana makine güvenlik duvarlarını atlar. Compose dosyalarında
-olduğu gibi her zaman geri döngü adresine bağlayın (`-p 127.0.0.1:5184:8080`) ve ekip kullanımı için önüne HTTPS kullanan bir ters proxy yerleştirin.
+olduğu gibi her zaman geri döngü adresine bağla (`-p 127.0.0.1:5184:8080`) ve ekip kullanımı için önüne HTTPS kullanan bir ters proxy yerleştir.
 
 :::
 
@@ -263,7 +263,7 @@ CONTEXTINDEX_DB_PASSWORD=<random password of the application role>
 CONTEXTINDEX_DB_SUPERUSER_PASSWORD=<a different random password of the superuser postgres>
 ```
 
-Parolaları örneğin `openssl rand -hex 24` komutuyla oluşturun. İkisi de gereklidir: bunlar olmadan Compose başlatmayı reddeder
+Parolaları örneğin `openssl rand -hex 24` komutuyla oluştur. İkisi de gereklidir: bunlar olmadan Compose başlatmayı reddeder
 (`Set CONTEXTINDEX_DB_PASSWORD in .env`, `Set CONTEXTINDEX_DB_SUPERUSER_PASSWORD in .env`).
 
 | Değişken | Varsayılan | Anlamı |
@@ -274,10 +274,10 @@ Parolaları örneğin `openssl rand -hex 24` komutuyla oluşturun. İkisi de ger
 | `CONTEXTINDEX_DB_PASSWORD` | – (gerekli) | ContextIndex'in bağlantı kurarken kullandığı **uygulama rolünün** parolası |
 | `CONTEXTINDEX_DB_SUPERUSER_PASSWORD` | – (gerekli) | Yalnızca yönetim (`psql`, `pg_dump`) için kullanılan `postgres` süper kullanıcısının parolası; ContextIndex bunu hiçbir zaman kullanmaz |
 | `CONTEXTINDEX_DB_USER` | `contextindex` | Uygulama rolünün adı |
-| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, parola yok ([başlatma dosyası](#start-file) bir parola üretir) | CREATEDB yetkisi olmayan, isteğe bağlı bir çalışma zamanı rolü; parola ayarlandığında oluşturulur (aşağıya bakın) |
+| `CONTEXTINDEX_DB_RUNTIME_USER`, `CONTEXTINDEX_DB_RUNTIME_PASSWORD` | `contextindex_runtime`, parola yok ([başlatma dosyası](#start-file) bir parola üretir) | CREATEDB yetkisi olmayan, isteğe bağlı bir çalışma zamanı rolü; parola ayarlandığında oluşturulur (aşağıya bak) |
 | `CONTEXTINDEX_PROJECTS_ON_POSTGRES` | `false` ([başlatma dosyası](#start-file) `true` yazar) | `true`: ilk başlatmada paketle gelen sunucu yeni projelerin varsayılan veritabanı olur |
 
-### Başlatın {#start}
+### Başlat {#start}
 
 ```bash
 F="-f compose.release.yaml -f compose.release.postgres.yaml"
@@ -287,7 +287,7 @@ docker compose $F logs contextindex          # the setup token
 
 ContextIndex, PostgreSQL sağlıklı duruma gelene kadar bekler. İlk çalıştırma kurulumu, veritabanı adımını salt okunur olarak gösterir:
 <span class="ci-msg">Veritabanı yapılandırmayla belirlenmiştir (appsettings veya ortam değişkenleri): PostgreSQL + pgvector.</span>
-([İlk çalıştırma kurulumu](../getting-started/first-run-setup#when-the-database-is-set-by-configuration) bölümüne bakın).
+([İlk çalıştırma kurulumu](../getting-started/first-run-setup#when-the-database-is-set-by-configuration) bölümüne bak).
 
 ### Başlatma betiğinin oluşturdukları {#what-the-init-script-creates}
 
@@ -308,7 +308,7 @@ birimde bir daha çalışmaz.
 
 Önceki Compose dosyalarıyla oluşturulmuş birimlerde uygulama rolü yoktur: bu birimlerde ContextIndex, `contextindex` süper kullanıcısı olarak bağlanır.
 Çalışmaya devam ederler. Bunları ayrı bir uygulama rolüne geçirmek için
-[Yükseltme → Docker'da PostgreSQL: özel bir uygulama rolüne geçiş](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role) bölümündeki adımları izleyin.
+[Yükseltme → Docker'da PostgreSQL: özel bir uygulama rolüne geçiş](./upgrading#postgresql-in-docker-switch-to-a-dedicated-application-role) bölümündeki adımları izle.
 
 :::
 
@@ -325,15 +325,15 @@ kaydedene kadar yeni projeler için `/data` içinde SQLite veritabanları oluşt
 | <span class="ci-ui" data-key="Port">Port</span> | `5432` |
 | <span class="ci-ui" data-key="ProvisioningUser">Hazırlık kullanıcısı</span> | `contextindex` (uygulama rolü) |
 | <span class="ci-ui" data-key="Password">Parola</span> | `CONTEXTINDEX_DB_PASSWORD` |
-| <span class="ci-ui" data-key="RuntimeUser">Çalışma zamanı kullanıcısı (önerilir)</span> | Oluşturduysanız `contextindex_runtime`, aksi hâlde boş |
+| <span class="ci-ui" data-key="RuntimeUser">Çalışma zamanı kullanıcısı (önerilir)</span> | Oluşturduysan `contextindex_runtime`, aksi hâlde boş |
 | <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | <span class="ci-ui" data-key="TlsDisable">Devre dışı (şifresiz)</span>: trafik Compose ağı içinde kalır |
 | <span class="ci-ui" data-key="MaintenanceDatabase">Bakım veritabanı</span> | `postgres` |
 
-<span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> seçeneğini seçin: her kontrolde <span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> yazmalıdır (TLS devre dışıyken TLS kontrolünde
-<span class="ci-ui" data-key="CheckUnknown">Bilinmiyor – test edilmedi</span> yazar). Ardından aynı sayfada yeni projeler için varsayılan olarak PostgreSQL'i seçin.
-[pgvector ile PostgreSQL](./postgresql) ve [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection) bölümlerine bakın.
+<span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> seçeneğini seç: her kontrolde <span class="ci-ui" data-key="CheckVerified">Doğrulandı</span> yazmalıdır (TLS devre dışıyken TLS kontrolünde
+<span class="ci-ui" data-key="CheckUnknown">Bilinmiyor – test edilmedi</span> yazar). Ardından aynı sayfada yeni projeler için varsayılan olarak PostgreSQL'i seç.
+[pgvector ile PostgreSQL](./postgresql) ve [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection) bölümlerine bak.
 
-PostgreSQL portu ana makinede yayımlanmaz. Sunucuyu kapsayıcı üzerinden yönetin:
+PostgreSQL portu ana makinede yayımlanmaz. Sunucuyu kapsayıcı üzerinden yönet:
 
 ```bash
 docker compose $F exec postgres psql -U postgres -d contextindex
@@ -348,18 +348,18 @@ docker compose logs contextindex                                          # the 
 ```
 
 `compose.yaml` dosyası, `docker/Dockerfile` dosyasını derleyerek `contextindex:local` görüntüsünü oluşturur ve `127.0.0.1:5184` adresinde yayımlar.
-Güvenlik sıkılaştırma seçenekleri ve ayrı bir model birimi yoktur; geliştirme ve testler için kullanın.
+Güvenlik sıkılaştırma seçenekleri ve ayrı bir model birimi yoktur; geliştirme ve testler için kullan.
 
 ## Kaynaklar ve Git {#sources-and-git}
 
-- Kaynakları **salt okunur** olarak (`:ro`) bağlayın ve kapsayıcı yollarını (`/sources/...`) kaydedin.
+- Kaynakları **salt okunur** olarak (`:ro`) bağla ve kapsayıcı yollarını (`/sources/...`) kaydet.
 - Git, dosyaları kapsayıcı kullanıcısından (UID 1654) farklı bir kullanıcıya ait olan depoları "dubious ownership" mesajıyla reddeder.
   Bu durumda çalışma ağacı klasörü düz dosyalar olarak okunur (dal, commit veya commit edilmemiş değişiklik işareti olmadan). Kapsayıcıyı
-  sahibinin UID değeriyle çalıştırın (hizmette `user: "1000:1000"`) veya **yalnızca güvenilir depolar için** hizmetin
-  `environment` bölümüne `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ekleyin. Görüntü bu ayarı belirlemez.
+  sahibinin UID değeriyle çalıştır (hizmette `user: "1000:1000"`) veya **yalnızca güvenilir depolar için** hizmetin
+  `environment` bölümüne `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES: "true"` ekle. Görüntü bu ayarı belirlemez.
 - İzleme modu, ana makineden dosya sistemi olaylarına ihtiyaç duyar. Docker Desktop'a bağlanan bir Windows sürücüsündeki klasörler bu
   olayları iletmez; bu nedenle [başlatma dosyasının](#start-file) Windows'ta bağladığı klasörler *İzleme* modunda her dakika denetlenir.
-  Windows'ta kendiniz bağladığınız klasörler için ve macOS'ta değişiklikler algılanmıyorsa *Aralık* modunu kullanın.
+  Windows'ta kendin bağladığın klasörler için ve macOS'ta değişiklikler algılanmıyorsa *Aralık* modunu kullan.
 
 ## Yapılandırma {#configuration}
 
@@ -372,12 +372,12 @@ Yapılandırma anahtarları, ayırıcı olarak `__` kullanan, `contextindex` hiz
 ```
 
 Kapsayıcıdaki CLI (`docker compose exec contextindex contextindex …`) aynı değişkenleri görür. Yerel modda
-`localhost` ve `127.0.0.1` dışındaki ana bilgisayar adları için `AllowedHosts` ayarını belirleyin. Bir ekip sunucusu, ters proxy arkasında Merkezi modda çalışır:
-[Dağıtım modları](../administration/deployment-modes) bölümüne bakın.
+`localhost` ve `127.0.0.1` dışındaki ana bilgisayar adları için `AllowedHosts` ayarını belirle. Bir ekip sunucusu, ters proxy arkasında Merkezi modda çalışır:
+[Dağıtım modları](../administration/deployment-modes) bölümüne bak.
 
 ### Eklenti kataloğu {#plugin-catalog}
 
-Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun adresi yalnızca yapılandırmadan gelir: `ContextIndex__Plugins__Catalog__Url` (https) değerini ayarlayın. Yöneticiler orada adresi arayüzden, API'den veya CLI'dan ayarlayamaz ya da değiştiremez (`409`, sorun kodu `plugin-catalog-locked`); `ContextIndex__Plugins__Catalog__Enabled` de belirlemediği sürece kataloğu açıp kapatmak serbesttir. Geliştirme için yerel http adresleri kapsayıcıda hiçbir zaman kabul edilmez. Bkz. [Eklentiler](../administration/plugins#plugin-catalog-by-configuration).
+Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun adresi yalnızca yapılandırmadan gelir: `ContextIndex__Plugins__Catalog__Url` (https) değerini ayarla. Yöneticiler orada adresi arayüzden, API'den veya CLI'dan ayarlayamaz ya da değiştiremez (`409`, sorun kodu `plugin-catalog-locked`); `ContextIndex__Plugins__Catalog__Enabled` de belirlemediği sürece kataloğu açıp kapatmak serbesttir. Geliştirme için yerel http adresleri kapsayıcıda hiçbir zaman kabul edilmez. Bkz. [Eklentiler](../administration/plugins#plugin-catalog-by-configuration).
 
 ```yaml
     environment:
@@ -387,30 +387,30 @@ Resmî imajda (`DOTNET_RUNNING_IN_CONTAINER=true`) imzalı eklenti kataloğunun 
 
 ## Sürüm yükseltmeleri, yedekler ve güncellemeler {#upgrades-backups-and-updates}
 
-- **Sürüm yükseltme:** `CONTEXTINDEX_VERSION` değerini yeni sürüme ayarlayın, `pull` ve `up -d` komutlarını çalıştırın. SQLite başlangıçta yedeklenir ve sürümü yükseltilir;
-  PostgreSQL için önce `pg_dump` ve `contextindex migrate --confirm-backup` gerekir. [Yükseltme](./upgrading#docker) bölümüne bakın.
+- **Sürüm yükseltme:** `CONTEXTINDEX_VERSION` değerini yeni sürüme ayarla, `pull` ve `up -d` komutlarını çalıştır. SQLite başlangıçta yedeklenir ve sürümü yükseltilir;
+  PostgreSQL için önce `pg_dump` ve `contextindex migrate --confirm-backup` gerekir. [Yükseltme](./upgrading#docker) bölümüne bak.
 - **Yedekleme:** `docker compose -f compose.release.yaml exec contextindex contextindex backup` komutu, doğrulanmış bir yedeği
-  `/data/backups` dizinine yazar; `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups` komutuyla dışarı kopyalayın.
-  [Yedekleme ve geri yükleme](./backup-and-restore#docker) bölümüne bakın.
+  `/data/backups` dizinine yazar; `docker compose -f compose.release.yaml cp contextindex:/data/backups ./backups` komutuyla dışarı kopyala.
+  [Yedekleme ve geri yükleme](./backup-and-restore#docker) bölümüne bak.
 - **Yönetim → Güncellemeler** yeni sürümleri gösterir ancak kapsayıcı içinde bunları indiremez (kapsayıcıyı algılar); güncellemeyi
-  her zaman yukarıdaki komutlarla siz yaparsınız. ContextIndex'in Docker soketine erişimi yoktur.
+  her zaman yukarıdaki komutlarla sen yaparsın. ContextIndex'in Docker soketine erişimi yoktur.
 
 ## Sorun giderme {#troubleshooting}
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
-| `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` veya `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | `.env` dosyasında değişken eksik. | Değişkeni ekleyin; dosya Compose dosyalarının yanında olmalıdır (veya `--env-file` kullanın). |
-| <span class="ci-msg" data-key="SetupTokenInvalid">Kurulum token'ı geçersiz.</span> | Token daha yenisiyle değiştirilmiş veya yanlış girilmiş. | En yeni token'ı günlükten kopyalayın veya yeni bir token oluşturun: `docker compose $F exec contextindex contextindex setup-token --new`. |
-| <span class="ci-msg" data-key="SetupTokenExpired">Kurulum token'ının süresi doldu. Yenisini isteyip girin.</span> | Token 30 dakikadan eski. | Kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullanın ve token'ı günlükten kopyalayın. |
-| Kurulumdaki bağlantı testi, ana bilgisayar olarak `localhost` veya `127.0.0.1` girildiğinde başarısız oluyor | Kapsayıcının içinde `localhost`, PostgreSQL değil, ContextIndex kapsayıcısının kendisidir. | PostgreSQL aynı Compose projesindeyse hizmet adını, `postgres`, girin. PostgreSQL ana makinedeyse `host.docker.internal` girin; Linux'ta ayrıca `contextindex` hizmetine `extra_hosts: ["host.docker.internal:host-gateway"]` ekleyin (`docker run`: `--add-host=host.docker.internal:host-gateway`). ContextIndex doğrudan makineye kuruluysa (msi, pkg, deb, rpm, arşiv): `localhost` doğrudur. [İlk çalıştırma kurulumu → Hangi ana bilgisayar?](../getting-started/first-run-setup#which-host-docker-and-localhost) bölümüne bakın. |
-| `postgres` günlüğünde `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` | İki parola aynı. | İki farklı parola seçin, birimi kaldırın (`docker volume rm <project>_contextindex-postgres`, yalnızca yeni ve boşsa) ve yeniden başlatın. |
-| ContextIndex sürekli `postgres` hizmetini bekliyor | Başlatma betiği başarısız olduğu için sağlık kontrolü hiçbir zaman başarılı olmuyor. | `docker compose $F logs postgres` komutunu çalıştırın; değişkenleri düzeltin; başarısız bir başlatma işlemi eksik bir birim bırakır, bu birimi kaldırın. |
-| `CONTEXTINDEX_DB_PASSWORD` değerini değiştirmek ContextIndex'in erişimini engelliyor | Rolün parolası, ilk başlatmada bir kez ayarlanmış. | PostgreSQL'de de değiştirin: `ALTER ROLE contextindex PASSWORD '…'` (`postgres` olarak), ardından yeniden başlatın. |
-| Bağlanan bir klasör dizinlenmiyor | Klasör bağlanmamış, kapsayıcı yolu yanlış veya UID 1654 için okuma izni yok. | `volumes` bölümünü kontrol edin, `/sources/...` yolunu kaydedin, izinleri kontrol edin. |
-| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarınızda Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekleyin veya klasörü Compose dosyanıza bağlayın; ardından yeniden seçin.</span> | Bilgisayarınızdaki klasör kapsayıcıya bağlanmamış. | [Başlatma dosyasını](#start-file) yeniden çalıştırıp klasörü (veya üstündeki bir klasörü) ekleyin ya da Compose dosyanıza bağlayın. |
-| `Not added: … holds this folder with the database passwords (.env)` veya `… is a whole drive` | Başlatma dosyası bir sürücüyü, işletim sistemi klasörünü ve başlatma klasörünü içeren bir klasörü reddeder. | Projelerinizi içeren klasörü seçin. |
-| Bir deponun Git bilgileri eksik | Git'in sahiplik kontrolü. | [Kaynaklar ve Git](#sources-and-git) bölümüne bakın. |
-| *400 Bad Request* | Yerel modda başka bir ana bilgisayar adıyla açılmış. | `http://127.0.0.1:5184` adresini kullanın veya `AllowedHosts` ayarını belirleyin. |
+| `Set CONTEXTINDEX_IMAGE in .env (e.g. ghcr.io/<owner>/contextindex)` veya `Set CONTEXTINDEX_VERSION in .env to an explicit release version` | `.env` dosyasında değişken eksik. | Değişkeni ekle; dosya Compose dosyalarının yanında olmalıdır (veya `--env-file` kullan). |
+| <span class="ci-msg" data-key="SetupTokenInvalid">Kurulum token'ı geçersiz.</span> | Token daha yenisiyle değiştirilmiş veya yanlış girilmiş. | En yeni token'ı günlükten kopyala veya yeni bir token oluştur: `docker compose $F exec contextindex contextindex setup-token --new`. |
+| <span class="ci-msg" data-key="SetupTokenExpired">Kurulum token'ının süresi doldu. Yenisini isteyip gir.</span> | Token 30 dakikadan eski. | Kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini kullan ve token'ı günlükten kopyala. |
+| Kurulumdaki bağlantı testi, ana bilgisayar olarak `localhost` veya `127.0.0.1` girildiğinde başarısız oluyor | Kapsayıcının içinde `localhost`, PostgreSQL değil, ContextIndex kapsayıcısının kendisidir. | PostgreSQL aynı Compose projesindeyse hizmet adını, `postgres`, gir. PostgreSQL ana makinedeyse `host.docker.internal` gir; Linux'ta ayrıca `contextindex` hizmetine `extra_hosts: ["host.docker.internal:host-gateway"]` ekle (`docker run`: `--add-host=host.docker.internal:host-gateway`). ContextIndex doğrudan makineye kuruluysa (msi, pkg, deb, rpm, arşiv): `localhost` doğrudur. [İlk çalıştırma kurulumu → Hangi ana bilgisayar?](../getting-started/first-run-setup#which-host-docker-and-localhost) bölümüne bak. |
+| `postgres` günlüğünde `contextindex init: CONTEXTINDEX_DB_PASSWORD must differ from the superuser password` | İki parola aynı. | İki farklı parola seç, birimi kaldır (`docker volume rm <project>_contextindex-postgres`, yalnızca yeni ve boşsa) ve yeniden başlat. |
+| ContextIndex sürekli `postgres` hizmetini bekliyor | Başlatma betiği başarısız olduğu için sağlık kontrolü hiçbir zaman başarılı olmuyor. | `docker compose $F logs postgres` komutunu çalıştır; değişkenleri düzelt; başarısız bir başlatma işlemi eksik bir birim bırakır, bu birimi kaldır. |
+| `CONTEXTINDEX_DB_PASSWORD` değerini değiştirmek ContextIndex'in erişimini engelliyor | Rolün parolası, ilk başlatmada bir kez ayarlanmış. | PostgreSQL'de de değiştir: `ALTER ROLE contextindex PASSWORD '…'` (`postgres` olarak), ardından yeniden başlat. |
+| Bağlanan bir klasör dizinlenmiyor | Klasör bağlanmamış, kapsayıcı yolu yanlış veya UID 1654 için okuma izni yok. | `volumes` bölümünü kontrol et, `/sources/...` yolunu kaydet, izinleri kontrol et. |
+| <span class="ci-msg" data-key="SourcePathHostFolderNotShared">D:\docs, bilgisayarında Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekle veya klasörü Compose dosyana bağla; ardından yeniden seç.</span> | Bilgisayarındaki klasör kapsayıcıya bağlanmamış. | [Başlatma dosyasını](#start-file) yeniden çalıştırıp klasörü (veya üstündeki bir klasörü) ekle ya da Compose dosyana bağla. |
+| `Not added: … holds this folder with the database passwords (.env)` veya `… is a whole drive` | Başlatma dosyası bir sürücüyü, işletim sistemi klasörünü ve başlatma klasörünü içeren bir klasörü reddeder. | Projelerini içeren klasörü seç. |
+| Bir deponun Git bilgileri eksik | Git'in sahiplik kontrolü. | [Kaynaklar ve Git](#sources-and-git) bölümüne bak. |
+| *400 Bad Request* | Yerel modda başka bir ana bilgisayar adıyla açılmış. | `http://127.0.0.1:5184` adresini kullan veya `AllowedHosts` ayarını belirle. |
 
 Daha fazlası: [Sorun giderme](../troubleshooting/).
 

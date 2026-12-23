@@ -1,6 +1,6 @@
 ---
 title: "Τοπική και κεντρική λειτουργία"
-description: "Μια προσωπική εγκατάσταση σε έναν υπολογιστή ή ένας κοινόχρηστος διακομιστής ομάδας: τι αλλάζει η λειτουργία ανάπτυξης, πώς να τη ρυθμίσετε και πώς να εκτελέσετε την κεντρική λειτουργία πίσω από έναν αντίστροφο διακομιστή μεσολάβησης."
+description: "Μια προσωπική εγκατάσταση σε έναν υπολογιστή ή ένας κοινόχρηστος διακομιστής ομάδας: τι αλλάζει η λειτουργία ανάπτυξης, πώς να τη ρυθμίσεις και πώς να εκτελέσεις την κεντρική λειτουργία πίσω από έναν αντίστροφο διακομιστή μεσολάβησης."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -74,7 +74,7 @@ import Screenshot from '@site/src/components/Screenshot';
 | Κεφαλίδες αντίστροφου διακομιστή μεσολάβησης | Αγνοούνται. | `X-Forwarded-For`, `X-Forwarded-Proto` και `X-Forwarded-Host` από έμπιστους διακομιστές μεσολάβησης (βλ. παρακάτω). |
 | Φάκελοι πηγών | Χωρίς `AllowedSourceRoots`: οποιοσδήποτε φάκελος σε τοπική σταθερή μονάδα δίσκου του υπολογιστή (όχι ο κατάλογος δεδομένων). | Μόνο φάκελοι κάτω από το `AllowedSourceRoots`. Χωρίς ρίζες, δεν μπορεί να ευρετηριαστεί κανένας τοπικός φάκελος. |
 | Ανάμειξη Git worktree σε ένα έργο («Αυτόματα») | Να επιτρέπεται με προειδοποίηση. | Αποκλεισμός. Βλ. [Ρυθμίσεις](./settings). |
-| Οδηγός δημιουργίας έργου | <span class="ci-ui" data-key="LocalPathsTitle">Τοπική λειτουργία: φάκελοι σε αυτόν τον υπολογιστή</span> | <span class="ci-ui" data-key="CentralPathsTitle">Κεντρική λειτουργία: διαδρομές στον διακομιστή</span> (<span class="ci-ui" data-key="CentralPathsText">Οι διαδρομές είναι φάκελοι στον διακομιστή του ContextIndex, όχι στον υπολογιστή σας. Μπορούν να προστεθούν μόνο φάκελοι μέσα στο AllowedSourceRoots.</span>) |
+| Οδηγός δημιουργίας έργου | <span class="ci-ui" data-key="LocalPathsTitle">Τοπική λειτουργία: φάκελοι σε αυτόν τον υπολογιστή</span> | <span class="ci-ui" data-key="CentralPathsTitle">Κεντρική λειτουργία: διαδρομές στον διακομιστή</span> (<span class="ci-ui" data-key="CentralPathsText">Οι διαδρομές είναι φάκελοι στον διακομιστή του ContextIndex, όχι στον υπολογιστή σου. Μπορούν να προστεθούν μόνο φάκελοι μέσα στο AllowedSourceRoots.</span>) |
 | Όρια ρυθμού αιτημάτων API και MCP | <span class="ci-ui">Τοπική λειτουργία: ο διακομιστής δέχεται συνδέσεις μόνο στη διεύθυνση loopback· τα όρια ρυθμού αιτημάτων προστατεύουν από ανεξέλεγκτους τοπικούς πελάτες.</span> | <span class="ci-ui">Κεντρική λειτουργία: τα όρια API και MCP εφαρμόζονται ανά κλειδί API, έπειτα ανά χρήστη και έπειτα ανά διεύθυνση πελάτη.</span> |
 | Διακομιστής OAuth για απομακρυσμένους πελάτες MCP | Λειτουργεί μέσω loopback. | Χρειάζεται το `ContextIndex:PublicBaseUrl` (ή μια ρητή λίστα `AllowedHosts`), βλ. παρακάτω. |
 
@@ -121,7 +121,7 @@ recommended for concurrent users and indexing.</span> Το SQLite επιτρέπ
 Η συνήθης διάταξη περιλαμβάνει έναν αντίστροφο διακομιστή μεσολάβησης (nginx, Caddy, Traefik, IIS, έναν εξισορροπητή φορτίου στο cloud) που τερματίζει το HTTPS και προωθεί τα αιτήματα στο ContextIndex
 μέσω HTTP σε μια εσωτερική διεύθυνση.
 
-| Κλειδί | Τι να ορίσετε |
+| Κλειδί | Τι να ορίσεις |
 |---|---|
 | `ContextIndex:DeploymentMode` | `Central` |
 | `ContextIndex:PublicBaseUrl` | Η διεύθυνση που πληκτρολογούν οι χρήστες, για παράδειγμα `https://contextindex.example.org`. Χρησιμοποιείται για τα μεταδεδομένα OAuth των απομακρυσμένων πελατών MCP και ως προεπιλεγμένη διεύθυνση για συνδέσμους στις ειδοποιήσεις. |
@@ -140,8 +140,8 @@ recommended for concurrent users and indexing.</span> Το SQLite επιτρέπ
 
 | Μήνυμα (αρχείο καταγραφής διακομιστή) | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Η κεντρική λειτουργία δέχεται συνδέσεις μέσω `http://` σε διεύθυνση δικτύου χωρίς `AllowInsecureHttp`. | Παρέχετε HTTPS ή τοποθετήστε έναν διακομιστή μεσολάβησης TLS μπροστά από τον διακομιστή και ορίστε `AllowInsecureHttp=true`. |
-| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Κεντρική λειτουργία με ενεργοποιημένο τον διακομιστή OAuth, αλλά χωρίς `PublicBaseUrl` και χωρίς ρητή λίστα `AllowedHosts`. Τα αιτήματα προς τα τελικά σημεία OAuth απορρίπτονται. | Ορίστε το `ContextIndex:PublicBaseUrl`. |
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Η κεντρική λειτουργία δέχεται συνδέσεις μέσω `http://` σε διεύθυνση δικτύου χωρίς `AllowInsecureHttp`. | Παρέχε HTTPS ή τοποθέτησε έναν διακομιστή μεσολάβησης TLS μπροστά από τον διακομιστή και όρισε `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Κεντρική λειτουργία με ενεργοποιημένο τον διακομιστή OAuth, αλλά χωρίς `PublicBaseUrl` και χωρίς ρητή λίστα `AllowedHosts`. Τα αιτήματα προς τα τελικά σημεία OAuth απορρίπτονται. | Όρισε το `ContextIndex:PublicBaseUrl`. |
 
 Το [πακέτο διαγνωστικών](./monitoring#the-diagnostics-package) παραθέτει επίσης ευρήματα διαμόρφωσης, για παράδειγμα
 <span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
@@ -150,14 +150,14 @@ recommended for concurrent users and indexing.</span> Το SQLite επιτρέπ
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Φορητός υπολογιστής προγραμματιστή.** Διατηρήστε την προεπιλογή. Δεν χρειάζεται καμία ρύθμιση· ο διακομιστής είναι προσβάσιμος μόνο από αυτόν τον υπολογιστή και η Συνομιλία AI,
+- **Φορητός υπολογιστής προγραμματιστή.** Διατήρησε την προεπιλογή. Δεν χρειάζεται καμία ρύθμιση· ο διακομιστής είναι προσβάσιμος μόνο από αυτόν τον υπολογιστή και η Συνομιλία AI,
   η αναζήτηση και οι πελάτες MCP στον ίδιο υπολογιστή λειτουργούν αμέσως.
 - **Μια μικρή ομάδα σε έναν διακομιστή.** Κεντρική λειτουργία, PostgreSQL, αντίστροφος διακομιστής μεσολάβησης με HTTPS, `PublicBaseUrl` και
-  `AllowedSourceRoots` ορισμένο στον φάκελο όπου έχουν εξαχθεί τα αποθετήρια. Προσθέστε τους χρήστες στη σελίδα
-  [Χρήστες & πρόσβαση](./users-and-access) ή συνδέστε τον εταιρικό πάροχο ταυτότητας με [ενιαία σύνδεση](./single-sign-on).
+  `AllowedSourceRoots` ορισμένο στον φάκελο όπου έχουν εξαχθεί τα αποθετήρια. Πρόσθεσε τους χρήστες στη σελίδα
+  [Χρήστες & πρόσβαση](./users-and-access) ή σύνδεσε τον εταιρικό πάροχο ταυτότητας με [ενιαία σύνδεση](./single-sign-on).
 - **Docker.** Η εικόνα του κοντέινερ εκτελείται στην τοπική λειτουργία και δέχεται συνδέσεις στη θύρα 8080 του κοντέινερ (`ASPNETCORE_URLS=http://+:8080`).
   Ο πρώτος διαχειριστής χρειάζεται το token ρύθμισης από το αρχείο καταγραφής του κοντέινερ (`docker compose logs contextindex`), όπως σε κάθε
-  ρύθμιση πρώτης εκτέλεσης. Για μια ομάδα, ορίστε `ContextIndex__DeploymentMode=Central`. Βλ. [Docker](../installation/docker).
+  ρύθμιση πρώτης εκτέλεσης. Για μια ομάδα, όρισε `ContextIndex__DeploymentMode=Central`. Βλ. [Docker](../installation/docker).
 
 ## Σχετικές σελίδες {#related-pages}
 

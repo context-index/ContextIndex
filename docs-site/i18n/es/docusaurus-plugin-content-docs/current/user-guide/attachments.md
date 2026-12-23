@@ -1,6 +1,6 @@
 ---
 title: Adjuntos
-description: "Archivos PDF, Word, PowerPoint, Excel e imágenes en su documentación: cómo los indexa ContextIndex con anclas de página, diapositiva y hoja, cómo los muestra en los resultados de búsqueda y en las respuestas del chat, y cómo permite verlos y descargarlos."
+description: "Archivos PDF, Word, PowerPoint, Excel e imágenes en tu documentación: cómo los indexa ContextIndex con anclas de página, diapositiva y hoja, cómo los muestra en los resultados de búsqueda y en las respuestas del chat, y cómo permite verlos y descargarlos."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -21,8 +21,8 @@ y las páginas Markdown muestran imágenes y enlazan archivos. ContextIndex tamb
 - una página Markdown o HTML que muestra una imagen (`![Order flow](img/flow.png)`, `<img>`) o enlaza un archivo (`[slides](deck.pptx)`,
   `[handbook](manual.pdf#page=3)`) queda vinculada a ese adjunto en el grafo de conocimiento.
 
-Así, cuando pide al chat *«muéstrame el diagrama del flujo de pedidos»* o busca una frase de un manual en PDF, la respuesta trae consigo el
-adjunto: puede abrirlo en el navegador o descargarlo.
+Así, cuando pides al chat *«muéstrame el diagrama del flujo de pedidos»* o buscas una frase de un manual en PDF, la respuesta trae consigo el
+adjunto: puedes abrirlo en el navegador o descargarlo.
 
 El reconocimiento de texto en imágenes y en páginas de PDF escaneadas (OCR) no forma parte de esto: un PDF
 escaneado se indexa solo con su nombre y su estructura de páginas (su ejecución lo indica con la nota de que no tiene capa de texto).
@@ -67,8 +67,8 @@ Los adjuntos se indexan en las carpetas de **documentación** y **mixtas**. Las 
 active *También en carpetas de código* (las carpetas de código contienen los iconos y recursos de las aplicaciones). Una carpeta con su propia
 lista de extensiones indexa exactamente esas extensiones, adjuntos incluidos.
 
-El texto extraído es el documento del adjunto: ábralo desde un resultado de búsqueda para leerlo página a página. Cada página, diapositiva u
-hoja empieza con una línea como `Page 3`, `Slide 4 › Title` o `Sheet Revenue`, de modo que usted y los agentes de IA siempre ven dónde está un
+El texto extraído es el documento del adjunto: ábrelo desde un resultado de búsqueda para leerlo página a página. Cada página, diapositiva u
+hoja empieza con una línea como `Page 3`, `Slide 4 › Title` o `Sheet Revenue`, de modo que tú y los agentes de IA siempre veis dónde está un
 pasaje.
 
 ## En los resultados de búsqueda y las respuestas del chat {#in-search-and-chat}
@@ -83,8 +83,8 @@ pasaje.
   <span class="ci-ui" data-key="ChatAnswerAttachments">Adjuntos de las fuentes</span> reúne los adjuntos de las fuentes citadas: las páginas de
   PDF y las diapositivas en las que se basa la respuesta, y las imágenes que muestran las páginas citadas.
 
-Las descargas y las vistas previas usan su propia sesión y se comprueban por proyecto como cualquier fuente: solo ve los adjuntos de los
-proyectos que puede leer.
+Las descargas y las vistas previas usan tu propia sesión y se comprueban por proyecto como cualquier fuente: solo ves los adjuntos de los
+proyectos que puedes leer.
 
 ## La página de documento de un adjunto {#document-page}
 
@@ -104,7 +104,7 @@ con el texto alternativo o el texto de enlace que usan.
   ]}
 />
 
-1. La propia imagen (solo en las imágenes); selecciónela para abrirla en una pestaña nueva.
+1. La propia imagen (solo en las imágenes); selecciónala para abrirla en una pestaña nueva.
 2. La tarjeta del archivo: nombre, tipo y tamaño, <span class="ci-ui" data-key="AttachmentOpen">Abrir</span> y
    <span class="ci-ui" data-key="AttachmentDownload">Descargar</span>.
 3. <span class="ci-ui" data-key="AttachmentReferencedBy">Se muestra o enlaza en</span>: cada página que muestra la imagen o enlaza el
@@ -116,7 +116,7 @@ Un enlace de descarga abre el archivo sin iniciar sesión, por ejemplo para pasa
 
 - es válido durante unos minutos (configuración: 10 de forma predeterminada, de 1 a 60);
 - está vinculado al usuario que lo emitió —deja de funcionar cuando ese usuario ya no puede leer el proyecto— y a la versión indexada del
-  archivo: después de que el archivo se haya vuelto a indexar con otro contenido, solicite un enlace nuevo;
+  archivo: después de que el archivo se haya vuelto a indexar con otro contenido, solicita un enlace nuevo;
 - cada enlace emitido se audita (`attachment.download-link-issued`), al igual que cada descarga (`attachment.downloaded`); las vistas previas en
   el navegador de imágenes y archivos PDF no se auditan, igual que abrir un documento.
 

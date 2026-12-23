@@ -1,6 +1,6 @@
 ---
 title: Ekler
-description: "Dokümantasyonunuzdaki PDF, Word, PowerPoint, Excel dosyaları ve görseller: ContextIndex'in bunları sayfa, slayt ve çalışma sayfası çapalarıyla nasıl dizinlediği, arama sonuçlarında ve sohbet yanıtlarında nasıl gösterdiği ve önizleme ile indirmeyi nasıl sağladığı."
+description: "Dokümantasyonundaki PDF, Word, PowerPoint, Excel dosyaları ve görseller: ContextIndex'in bunları sayfa, slayt ve çalışma sayfası çapalarıyla nasıl dizinlediği, arama sonuçlarında ve sohbet yanıtlarında nasıl gösterdiği ve önizleme ile indirmeyi nasıl sağladığı."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -22,8 +22,8 @@ vardır; Markdown sayfaları görseller gösterir ve dosyalara bağlantı verir.
 - bir görsel gösteren (`![Order flow](img/flow.png)`, `<img>`) veya bir dosyaya bağlantı veren (`[slides](deck.pptx)`,
   `[handbook](manual.pdf#page=3)`) bir Markdown veya HTML sayfası, bilgi grafında o eke bağlanır.
 
-Böylece sohbete *"sipariş akışı diyagramını göster"* diye sorduğunuzda veya bir PDF el kitabındaki bir cümleyi aradığınızda yanıt eki de
-getirir: eki tarayıcıda açabilir veya indirebilirsiniz.
+Böylece sohbete *"sipariş akışı diyagramını göster"* diye sorduğunda veya bir PDF el kitabındaki bir cümleyi aradığında yanıt eki de
+getirir: eki tarayıcıda açabilir veya indirebilirsin.
 
 Görsellerde ve taranmış PDF sayfalarında metin tanıma (OCR) bunun bir parçası değildir:
 taranmış bir PDF yalnızca adı ve sayfa yapısıyla dizinlenir (çalışma, metin katmanı olmadığı notuyla birlikte onu listeler).
@@ -68,9 +68,9 @@ Ekler **dokümantasyon** ve **karma** klasörlerde dizinlenir. Bir yönetici *Ko
 bunları dizinlemez (kod klasörleri uygulamaların simgelerini ve varlıklarını içerir). Kendi uzantı listesi olan bir klasör, ekler dahil
 tam olarak bu uzantıları dizinler.
 
-Çıkarılan metin ekin belgesidir: sayfa sayfa okumak için onu bir arama sonucundan açın. Her sayfa, slayt veya çalışma sayfası `Page 3`,
-`Slide 4 › Title` veya `Sheet Revenue` gibi bir satırla başlar; böylece siz ve yapay zekâ ajanları bir pasajın nerede olduğunu her zaman
-görürsünüz.
+Çıkarılan metin ekin belgesidir: sayfa sayfa okumak için onu bir arama sonucundan aç. Her sayfa, slayt veya çalışma sayfası `Page 3`,
+`Slide 4 › Title` veya `Sheet Revenue` gibi bir satırla başlar; böylece sen de yapay zekâ ajanları da bir pasajın nerede olduğunu her zaman
+görür.
 
 ## Arama sonuçlarında ve sohbet yanıtlarında {#in-search-and-chat}
 
@@ -84,12 +84,12 @@ görürsünüz.
   <span class="ci-ui" data-key="ChatAnswerAttachments">Kaynakların ekleri</span>, alıntılanan kaynakların eklerini toplar: yanıtın dayandığı PDF
   sayfaları ve slaytlar ile alıntılanan sayfaların gösterdiği görseller.
 
-İndirmeler ve önizlemeler kendi oturumunuzu kullanır ve her kaynak gibi proje bazında denetlenir: yalnızca okuyabildiğiniz projelerin
-eklerini görürsünüz.
+İndirmeler ve önizlemeler kendi oturumunu kullanır ve her kaynak gibi proje bazında denetlenir: yalnızca okuyabildiğin projelerin
+eklerini görürsün.
 
 ## Bir ekin belge sayfası {#document-page}
 
-Bir eki açtığınızda metninin üstünde <span class="ci-ui" data-key="AttachmentSection">Ek</span> bölümü görünür: görseller için görselin
+Bir eki açtığında metninin üstünde <span class="ci-ui" data-key="AttachmentSection">Ek</span> bölümü görünür: görseller için görselin
 kendisi, açma ve indirme düğmeleriyle dosyanın kartı ve <span class="ci-ui" data-key="AttachmentIssueLink">İndirme bağlantısı oluştur</span>.
 Yan panel, onu gösteren veya ona bağlantı veren sayfaları (<span class="ci-ui" data-key="AttachmentReferencedBy">Gösterildiği veya bağlantı verildiği yerler</span>)
 kullandıkları alternatif metin veya bağlantı metniyle listeler.
@@ -105,7 +105,7 @@ kullandıkları alternatif metin veya bağlantı metniyle listeler.
   ]}
 />
 
-1. Görselin kendisi (yalnızca görsellerde); yeni bir sekmede açmak için seçin.
+1. Görselin kendisi (yalnızca görsellerde); yeni bir sekmede açmak için seç.
 2. Dosyanın kartı: ad, tür ve boyut, <span class="ci-ui" data-key="AttachmentOpen">Aç</span> ve
    <span class="ci-ui" data-key="AttachmentDownload">İndir</span>.
 3. <span class="ci-ui" data-key="AttachmentReferencedBy">Gösterildiği veya bağlantı verildiği yerler</span>: görseli gösteren veya dosyaya
@@ -118,7 +118,7 @@ için:
 
 - birkaç dakika geçerlidir (ayarlar: varsayılan 10, 1 ile 60 arası);
 - onu oluşturan kullanıcıya bağlıdır (bu kullanıcı projeyi artık okuyamadığında çalışmayı durdurur) ve dosyanın dizinlenmiş sürümüne
-  bağlıdır: dosya başka içerikle yeniden dizinlendikten sonra yeni bir bağlantı isteyin;
+  bağlıdır: dosya başka içerikle yeniden dizinlendikten sonra yeni bir bağlantı iste;
 - oluşturulan her bağlantı denetim kaydına alınır (`attachment.download-link-issued`), her indirme de öyle (`attachment.downloaded`);
   görsellerin ve PDF dosyalarının tarayıcıdaki önizlemeleri, bir belgeyi açmak gibi, denetim kaydına alınmaz.
 

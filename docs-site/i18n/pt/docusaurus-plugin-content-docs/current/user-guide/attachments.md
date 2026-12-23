@@ -22,7 +22,7 @@ páginas Markdown mostram imagens e ligam ficheiros. O ContextIndex também inde
   `[handbook](manual.pdf#page=3)`) fica ligada a esse anexo no grafo de conhecimento.
 
 Assim, quando pede ao chat *«mostra-me o diagrama do fluxo de encomendas»* ou pesquisa uma frase de um manual em PDF, a resposta traz o anexo
-consigo: pode abri-lo no navegador ou transferi-lo.
+consigo: podes abri-lo no navegador ou transferi-lo.
 
 O reconhecimento de texto em imagens e em páginas PDF digitalizadas (OCR) não faz parte disto: um PDF digitalizado é
 indexado apenas com o nome e a estrutura de páginas (a respetiva execução indica-o com a nota de que não tem camada de texto).
@@ -68,7 +68,7 @@ Os anexos são indexados nas pastas de **documentação** e **mistas**. As pasta
 *Também em pastas de código* (as pastas de código contêm os ícones e os recursos das aplicações). Uma pasta com a sua própria lista de extensões
 indexa exatamente essas extensões, incluindo os anexos.
 
-O texto extraído é o documento do anexo: abra-o a partir de um resultado da pesquisa para o ler página a página. Cada página, diapositivo ou
+O texto extraído é o documento do anexo: abre-o a partir de um resultado da pesquisa para o ler página a página. Cada página, diapositivo ou
 folha começa com uma linha como `Page 3`, `Slide 4 › Title` ou `Sheet Revenue`, para que o utilizador e os agentes de IA vejam sempre onde está
 uma passagem.
 
@@ -84,8 +84,8 @@ uma passagem.
   <span class="ci-ui" data-key="ChatAnswerAttachments">Anexos das fontes</span> reúne os anexos das fontes citadas: as páginas PDF e os
   diapositivos em que a resposta se baseia, e as imagens que as páginas citadas mostram.
 
-As transferências e as pré-visualizações utilizam a sua própria sessão e são verificadas por projeto como qualquer fonte: só vê anexos de
-projetos que pode ler.
+As transferências e as pré-visualizações utilizam a sua própria sessão e são verificadas por projeto como qualquer fonte: só vês anexos de
+projetos que podes ler.
 
 ## A página de documento de um anexo {#document-page}
 
@@ -105,7 +105,7 @@ o texto alternativo ou o texto de ligação que utilizam.
   ]}
 />
 
-1. A própria imagem (apenas para imagens); selecione-a para a abrir num novo separador.
+1. A própria imagem (apenas para imagens); seleciona-a para a abrir num novo separador.
 2. O cartão do ficheiro: nome, tipo e tamanho, <span class="ci-ui" data-key="AttachmentOpen">Abrir</span> e
    <span class="ci-ui" data-key="AttachmentDownload">Transferir</span>.
 3. <span class="ci-ui" data-key="AttachmentReferencedBy">Mostrado ou ligado em</span>: todas as páginas que mostram a imagem ou ligam o
@@ -117,7 +117,7 @@ Uma ligação de transferência abre o ficheiro sem iniciar sessão, por exemplo
 
 - é válida durante alguns minutos (definições: 10 por predefinição, de 1 a 60);
 - está associada ao utilizador que a emitiu — deixa de funcionar quando esse utilizador já não pode ler o projeto — e à versão indexada do
-  ficheiro: depois de o ficheiro ser novamente indexado com outro conteúdo, peça uma nova ligação;
+  ficheiro: depois de o ficheiro ser novamente indexado com outro conteúdo, pede uma nova ligação;
 - cada ligação emitida é auditada (`attachment.download-link-issued`), tal como cada transferência (`attachment.downloaded`); as
   pré-visualizações no navegador de imagens e ficheiros PDF não são auditadas, tal como abrir um documento.
 

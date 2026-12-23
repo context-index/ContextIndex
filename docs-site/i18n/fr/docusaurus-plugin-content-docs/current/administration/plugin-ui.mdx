@@ -1,6 +1,6 @@
 ---
 title: "Pages, cartes et thèmes des plugins"
-description: "Où les plugins ajoutent à ContextIndex des pages, des sections, des cartes, des éléments de la barre supérieure, des paramètres et des thèmes, ce que vous voyez lorsqu'un plugin échoue, et comment les administrateurs masquent des contributions individuelles pour tout le monde, dans l'interface, avec l'API et avec la CLI."
+description: "Où les plugins ajoutent à ContextIndex des pages, des sections, des cartes, des éléments de la barre supérieure, des paramètres et des thèmes, ce que tu vois lorsqu'un plugin échoue, et comment les administrateurs masquent des contributions individuelles pour tout le monde, dans l'interface, avec l'API et avec la CLI."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -26,10 +26,10 @@ l'application, dans chaque thème, dans les langues qui s'écrivent de droite à
 | **Carte** | Sur la **Vue d'ensemble** sous les indicateurs clés, ou sur le **Tableau de bord d'exploitation** (administrateurs). |
 | **Section** | À la fin de la **Vue d'ensemble**, du **Tableau de bord d'exploitation**, de la **page d'un projet** ou du **Moniteur système**. |
 | **Élément de la barre supérieure** | Dans la barre supérieure, avant la cloche de notification ; un clic ouvre la page du plugin. |
-| **Paramètres** | Les vôtres sur la page **Profil** ; ceux de l'installation sous **Administration → Paramètres** (administrateurs). |
+| **Paramètres** | Les tiens sur la page **Profil** ; ceux de l'installation sous **Administration → Paramètres** (administrateurs). |
 | **Thème** | Dans le sélecteur de thème de la barre supérieure, à côté du thème clair. |
 
-Certaines contributions sont réservées aux administrateurs ; une section de projet n'apparaît que sur les pages des projets que vous pouvez lire.
+Certaines contributions sont réservées aux administrateurs ; une section de projet n'apparaît que sur les pages des projets que tu peux lire.
 Chaque contribution indique son plugin (*Du plugin …*).
 
 <Screenshot
@@ -68,14 +68,14 @@ appartient à ContextIndex (le titre, le nom du plugin et sa description) ; le 
   ]}
 />
 
-1. <span class="ci-ui" data-key="NavPluginPages">Pages des plugins</span> : une entrée par page de plugin que vous pouvez ouvrir.
+1. <span class="ci-ui" data-key="NavPluginPages">Pages des plugins</span> : une entrée par page de plugin que tu peux ouvrir.
 2. L'en-tête avec <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Du plugin</span> et le nom du plugin.
 3. Des indicateurs clés.
 4. Un tableau.
 5. Les boutons exécutent une action du plugin ; elle est consignée dans le journal d'audit (`ui-contribution.action`).
 6. L'élément du plugin dans la barre supérieure.
 
-Lorsque l'adresse désigne une page que vous ne pouvez pas ouvrir (son plugin n'est pas actif ou n'a pas de licence, un administrateur l'a masquée,
+Lorsque l'adresse désigne une page que tu ne peux pas ouvrir (son plugin n'est pas actif ou n'a pas de licence, un administrateur l'a masquée,
 ou elle est réservée aux administrateurs), la page affiche <span class="ci-ui" data-key="PluginPageUnavailable">Cette page de plugin n'est pas disponible</span>
 au lieu d'une erreur.
 
@@ -99,9 +99,9 @@ avec les composants de ContextIndex.
 
 ### Fichiers générés par un bouton {#downloads}
 
-Un bouton peut générer un fichier pour vous, par exemple un export CSV, PDF ou JSON. Le téléchargement démarre aussitôt ; sous le contenu,
-<span class="ci-ui" data-key="PluginDownloadReady">Votre fichier est prêt.</span> indique le nom du fichier avec sa taille et conserve le lien pendant cinq minutes
-pour une nouvelle tentative. Le lien ne fonctionne que pour vous, le fichier est toujours téléchargé (jamais ouvert dans la page) et chaque téléchargement est
+Un bouton peut générer un fichier pour toi, par exemple un export CSV, PDF ou JSON. Le téléchargement démarre aussitôt ; sous le contenu,
+<span class="ci-ui" data-key="PluginDownloadReady">Ton fichier est prêt.</span> indique le nom du fichier avec sa taille et conserve le lien pendant cinq minutes
+pour une nouvelle tentative. Le lien ne fonctionne que pour toi, le fichier est toujours téléchargé (jamais ouvert dans la page) et chaque téléchargement est
 consigné dans le journal d'audit avec le plugin, le nom du fichier, sa taille et son SHA-256 (`ui-contribution.file-downloaded`). ContextIndex ne propose que des
 fichiers CSV, JSON, PDF, texte et Excel d'au plus 10 Mo.
 
@@ -113,8 +113,8 @@ La section de paramètres d'un plugin présente les champs du plugin avec les co
 unité et la plage autorisée, par exemple <span class="ci-ui" data-key="PluginSettingNumberRange" data-quote="partial">De</span> 1 000 à 10 000 000)
 et des textes (avec leur longueur maximale). **Enregistrer** vérifie chaque valeur sur le serveur, n'accepte que ce que le plugin autorise (une option qu'il
 propose, un nombre dans sa plage et ses pas, un texte dans sa longueur et son format) et affiche sinon la raison au niveau du champ ; l'enregistrement est
-consigné dans le journal d'audit (`ui-contribution.settings-changed`, ancien → nouveau). Vos valeurs sur la page Profil
-n'appartiennent qu'à vous ; les valeurs sous **Administration → Paramètres** s'appliquent à toute l'installation. Les valeurs enregistrées sont
+consigné dans le journal d'audit (`ui-contribution.settings-changed`, ancien → nouveau). Tes valeurs sur la page Profil
+n'appartiennent qu'à toi ; les valeurs sous **Administration → Paramètres** s'appliquent à toute l'installation. Les valeurs enregistrées sont
 conservées tant que le plugin est désactivé.
 
 <Screenshot name="plugin-ui/settings" alt="La section de paramètres d'un plugin sur la page Profil avec deux choix, un nombre avec son unité, un texte et Enregistrer" marks={[{n: 1, region: 'fields'}, {n: 2, region: 'number'}, {n: 3, region: 'text'}, {n: 4, region: 'save'}]} />
@@ -124,7 +124,7 @@ conservées tant que le plugin est désactivé.
 ContextIndex possède un seul thème qui lui est propre, le thème clair. Le sélecteur de thème de la barre supérieure liste
 <span class="ci-ui" data-key="ThemeLight">Thème clair</span> et chaque thème de plugin, signalé par *(plugin)* ; le thème sombre est le plugin
 [Dark Mode](../plugins/dark-mode.mdx). Un thème de plugin remplace les couleurs du thème clair ; ContextIndex écrit lui-même sa feuille de style et
-n'accepte que des couleurs. Votre choix est enregistré dans ce navigateur. Lorsque le plugin est supprimé, masqué ou n'a plus de licence, le thème
+n'accepte que des couleurs. Ton choix est enregistré dans ce navigateur. Lorsque le plugin est supprimé, masqué ou n'a plus de licence, le thème
 clair s'applique ; le choix reste enregistré et revient avec le plugin. Le thème clair reste toujours disponible.
 
 <Screenshot name="plugin-ui/theme-switch" alt="Le sélecteur de thème avec le thème clair et un thème de plugin" />
@@ -144,7 +144,7 @@ par heure par contribution et par raison). L'élément de la barre supérieure d
 
 ## Masquer des contributions {#hiding}
 
-Dans l’onglet Fonctionnalités, cherchez le plugin sous la fonctionnalité concernée. Dépliez la liste si nécessaire. Vous pouvez masquer ou afficher chaque élément pour tout le monde en laissant le plugin activé. Chaque modification est enregistrée sous `ui-contribution.visibility-changed`.
+Dans l’onglet Fonctionnalités, cherche le plugin sous la fonctionnalité concernée. Déplie la liste si nécessaire. Tu peux masquer ou afficher chaque élément pour tout le monde en laissant le plugin activé. Chaque modification est enregistrée sous `ui-contribution.visibility-changed`.
 
 <Screenshot name="plugin-ui/admin-list" pending marks={[{n: 1, region: "item"}, {n: 2, region: "status"}, {n: 3, region: "toggle"}]} alt="Visibilité" />
 

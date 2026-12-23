@@ -38,13 +38,13 @@ başlatıldığında konsol davranışını korur; launchd'nin gerektirdiği de 
 - **İlk çalıştırma kurulumunun istediği yeniden başlatma** (veritabanını seçtikten sonra), işlemi `75` çıkış koduyla sonlandırır ve hizmet
   yöneticisi işlemi yeniden başlatır: Windows'ta *çökme dışındaki hatalarda hata eylemleri* etkinleştirilmiş kurtarma eylemleri
   (`sc.exe failureflag ContextIndex 1`), systemd altında ise `Restart=on-failure` aracılığıyla. `service install` ve örnek birim bu
-  ayarları yapar. Bunlar olmadan kurulan bir hizmet bu adımdan sonra durmuş durumda kalır: yeniden başlatın.
+  ayarları yapar. Bunlar olmadan kurulan bir hizmet bu adımdan sonra durmuş durumda kalır: yeniden başlat.
 
 ## Yeni hizmetin kurulum token'ı {#the-setup-token-of-a-new-service}
 
 Yeni bir kurulum, aynı makinedeki bir tarayıcıda da kurulum sayfasında tek kullanımlık bir **kurulum token'ı** ister
-([İlk çalıştırma kurulumu](../getting-started/first-run-setup#the-setup-token)). Hizmetin bakabileceğiniz bir konsolu yoktur; bu nedenle
-token'ı günlüğünden okuyun:
+([İlk çalıştırma kurulumu](../getting-started/first-run-setup#the-setup-token)). Hizmetin bakabileceğin bir konsolu yoktur; bu nedenle
+token'ı günlüğünden oku:
 
 | Hizmet yöneticisi | Token'ın bulunduğu yer |
 |---|---|
@@ -53,9 +53,9 @@ token'ı günlüğünden okuyun:
 | launchd | `sudo tail -f /Library/Logs/ContextIndex/contextindex.log` (özellik listesinin `StandardOutPath` içinde belirttiği dosya) |
 | Docker | `docker logs <container>` veya `docker compose logs contextindex` |
 
-Token 30 dakika geçerlidir. Yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini seçin
+Token 30 dakika geçerlidir. Yeni bir token için kurulum sayfasında <span class="ci-ui" data-key="SetupTokenRequest">Yeni token iste</span> seçeneğini seç
 (token günlükte görünür) veya doğru kuruluma ulaşması için sunucuda **hizmet hesabı olarak**, hizmetin veri dizinini kullanarak
-yeni bir token oluşturun:
+yeni bir token oluştur:
 
 ```bash
 sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex   # Linux
@@ -64,7 +64,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 ```
 
 Windows'ta, `ContextIndex__DataDirectory` değerini hizmetin veri dizini olarak ayarlayıp bu dizini okuyabilen bir hesapla
-`contextindex setup-token --new` komutunu çalıştırın. Ya da yöneticiyi tarayıcı olmadan oluşturun: `contextindex setup-admin <user>`
+`contextindex setup-token --new` komutunu çalıştır. Ya da yöneticiyi tarayıcı olmadan oluştur: `contextindex setup-admin <user>`
 (yöneticinin kurtarma kodlarını bir kez yazdırır). Ayrıntılar: [Parola kurtarma → Kurulum token'ı](./password-recovery#the-setup-token).
 
 ## Hizmetin veri dizini {#data-directory-of-a-service}
@@ -74,34 +74,34 @@ Yapılandırma yapılmadığında [veri dizini](./data-directory.md), işlemin �
 Hizmet başka bir hesap olarak çalışır (Windows: *LocalService*; Linux: `contextindex` sistem kullanıcısı; macOS: `_contextindex` sistem
 kullanıcısı); bu nedenle varsayılan dizini
 farklı bir klasör (`C:\Windows\ServiceProfiles\LocalService\AppData\Local\ContextIndex`, sistem kullanıcısının ev dizini) olur ve
-**yeni, boş bir kurulum** içerir: etkileşimli olarak oluşturduğunuz projeleri, kullanıcıları ve ayarları içermez. Bu nedenle:
+**yeni, boş bir kurulum** içerir: etkileşimli olarak oluşturduğun projeleri, kullanıcıları ve ayarları içermez. Bu nedenle:
 
 - `service install`, systemd örneği ve launchd örneği veri dizinini her zaman açıkça ayarlar (`ContextIndex__DataDirectory`):
   Windows'ta `%ProgramData%\ContextIndex`, Linux'ta `/var/lib/contextindex`, macOS'ta `/Library/Application Support/ContextIndex`
   (`--data <dir>` ile başka bir dizin seçilir).
-- `service install`, bu dizinin zaten bir kurulum içerip içermediğini belirtir. Bu dizin bir kurulum içermiyorsa ancak hesabınızın
-  varsayılan veri dizini içeriyorsa hizmetin sizin kurulumunuzu **kullanmayacağını** bildirir.
+- `service install`, bu dizinin zaten bir kurulum içerip içermediğini belirtir. Bu dizin bir kurulum içermiyorsa ancak hesabının
+  varsayılan veri dizini içeriyorsa hizmetin senin kurulumunu **kullanmayacağını** bildirir.
 - Yapılandırılmış bir veri dizini olmadan çalışan hizmet, her başlatmada bir uyarı kaydeder (Olay Günlüğü veya journal). Kullandığı
   dizini belirtir ve orada yeni, boş bir kurulum oluşturulup oluşturulmadığını bildirir.
 
 ### Mevcut kurulum {#existing-installation}
 
-Etkileşimli olarak oluşturduğunuz kurulumu sunmaya devam etmek için hizmeti kendi hesabınız altında kendi veri dizininizle çalıştırın
-veya kurulumu hizmetin veri dizinine taşıyın.
+Etkileşimli olarak oluşturduğun kurulumu sunmaya devam etmek için hizmeti kendi hesabın altında kendi veri dizininle çalıştır
+veya kurulumu hizmetin veri dizinine taşı.
 
-**Kendi hesabınız:**
+**Kendi hesabın:**
 
-- **Windows:** `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` komutunu çalıştırın (PowerShell,
-  yönetici yetkileriyle), ardından `services.msc` içindeki hizmetin *Oturum Aç* sekmesinde hesabınızı ayarlayın (bu işlem
-  *Hizmet olarak oturum aç* hakkını da verir) ve hizmeti başlatın. Daha önce başlatmayın: bu klasörün anahtar halkasını yalnızca
-  sizin hesabınız okuyabilir.
+- **Windows:** `contextindex service install --data "$env:LOCALAPPDATA\ContextIndex" --no-start` komutunu çalıştır (PowerShell,
+  yönetici yetkileriyle), ardından `services.msc` içindeki hizmetin *Oturum Aç* sekmesinde hesabını ayarla (bu işlem
+  *Hizmet olarak oturum aç* hakkını da verir) ve hizmeti başlat. Daha önce başlatma: bu klasörün anahtar halkasını yalnızca
+  senin hesabın okuyabilir.
 - **Linux:** `sudo contextindex service install --user <you> --data /home/<you>/.local/share/contextindex --web …`. Birim,
   `ProtectHome=read-only` ayarına rağmen bu klasörü yazılabilir tutar.
 - **macOS:** `sudo contextindex service install --user <you> --data "/Users/<you>/Library/Application Support/ContextIndex" --web …`;
-  arka plan hizmeti bu durumda oturum açılmadan da sizin hesabınızla çalışır. Ya da oturumunuz açıkken sizin hesabınızla çalışan bir launch
-  aracısı kullanın ([aşağıda](#launch-agent)).
+  arka plan hizmeti bu durumda oturum açılmadan da senin hesabınla çalışır. Ya da oturumun açıkken senin hesabınla çalışan bir launch
+  aracısı kullan ([aşağıda](#launch-agent)).
 
-**Taşıma:** etkileşimli barındırıcıyı durdurun ve veri dizininin tamamını hizmetin veri dizinine kopyalayın. Linux:
+**Taşıma:** etkileşimli barındırıcıyı durdur ve veri dizininin tamamını hizmetin veri dizinine kopyala. Linux:
 
 ```bash
 sudo cp -a ~/.local/share/contextindex/. /var/lib/contextindex/ && sudo chown -R contextindex: /var/lib/contextindex
@@ -120,14 +120,14 @@ sertifikası (`ContextIndex__DataProtection__CertificatePath`) kullanıldığın
 ### Hizmetle birlikte CLI kullanımı {#the-cli-next-to-a-service}
 
 Bir hizmet kurulumuna yönelik CLI komutları, hizmetin veri dizinini gerektirir: `contextindex --data <service data directory> …`.
-Linux'ta ve macOS'ta yeni dosyaların hizmet kullanıcısına ait olması için komutları bu kullanıcı olarak çalıştırın:
+Linux'ta ve macOS'ta yeni dosyaların hizmet kullanıcısına ait olması için komutları bu kullanıcı olarak çalıştır:
 
 ```bash
 sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info                                # Linux
 sudo -u _contextindex /opt/contextindex/current/cli/contextindex --data "/Library/Application Support/ContextIndex" info      # macOS
 ```
 
-Windows'ta anahtar halkası hizmet hesabına aittir; kayıtlı gizli bilgilerle ilgili tüm işlemler için web arayüzünü kullanın.
+Windows'ta anahtar halkası hizmet hesabına aittir; kayıtlı gizli bilgilerle ilgili tüm işlemler için web arayüzünü kullan.
 Bkz. [CLI başvurusu](../cli/index.md#the-data-directory).
 
 ## Windows hizmeti {#windows-service}
@@ -160,7 +160,7 @@ Diğer ayarlar aynı `Environment` değerine (her satırda bir `NAME=value`, ör
   (bilgisayar hesabı) veya bir kullanıcı hesabı gerekir.
 - Tüm kullanıcılar tarafından okunamayan **yerel kaynak klasörler** için hizmet hesabına okuma erişimi verilmelidir:
   `icacls C:\repos /grant "NT AUTHORITY\LocalService:(OI)(CI)RX"`.
-- **Güncelleme:** yeni sürümü kendi klasörüne çıkarın, ardından
+- **Güncelleme:** yeni sürümü kendi klasörüne çıkar, ardından
 
   ```powershell
   sc.exe stop ContextIndex
@@ -170,7 +170,7 @@ Diğer ayarlar aynı `Environment` değerine (her satırda bir `NAME=value`, ör
 
 ## Linux (systemd) {#linux-systemd}
 
-Her sürümü kendi klasörüne çıkarın ve `/opt/contextindex/current` bağlantısının kullanılan sürümü göstermesini sağlayın, ardından root olarak:
+Her sürümü kendi klasörüne çıkar ve `/opt/contextindex/current` bağlantısının kullanılan sürümü göstermesini sağla, ardından root olarak:
 
 ```bash
 sudo ln -sfn /opt/contextindex/contextindex-1.2.3-linux-x64 /opt/contextindex/current
@@ -182,13 +182,13 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 ```
 
 `service install`, mevcut değilse `contextindex` sistem kullanıcısını oluşturur (başka bir kullanıcı için `--user`; `useradd --system`,
-oturum açma kabuğu yoktur), kullanıcıyı `render` grubuna ekler (GPU erişimi, aşağıya bakın; `render` olmayan sistemlerde `video`),
+oturum açma kabuğu yoktur), kullanıcıyı `render` grubuna ekler (GPU erişimi, aşağıya bak; `render` olmayan sistemlerde `video`),
 veri dizinini oluşturur (`--data`, varsayılan `/var/lib/contextindex`, mod `0700`), örnek birimden bu kurulumun yollarıyla
 `/etc/systemd/system/contextindex.service` dosyasını yazar ve `systemctl daemon-reload` ile `systemctl enable --now contextindex.service`
 komutlarını çalıştırır. root yetkileri olmadan birimi geçerli klasöre yazar ve bu komutları `sudo` ile çalıştırılmak üzere yazdırır.
-Yukarıdaki gibi `--web` seçeneğine `current` bağlantısını verin: bu seçenek olmadan birim, CLI'nin çalıştığı sürüme özgü klasörü gösterir.
+Yukarıdaki gibi `--web` seçeneğine `current` bağlantısını ver: bu seçenek olmadan birim, CLI'nin çalıştığı sürüme özgü klasörü gösterir.
 
-**Güncelleme:** yeni sürümü çıkarın, bağlantıyı değiştirin, `sudo systemctl restart contextindex` komutunu çalıştırın.
+**Güncelleme:** yeni sürümü çıkar, bağlantıyı değiştir, `sudo systemctl restart contextindex` komutunu çalıştır.
 
 ### Birim {#the-unit}
 
@@ -199,7 +199,7 @@ Yukarıdaki gibi `--web` seçeneğine `current` bağlantısını verin: bu seçe
 | `Type=notify` | Barındırıcı hazır olduğunu ve kapandığını bildirir. |
 | `User=contextindex`, `Group=contextindex` | Oturum açma kabuğu olmayan, hizmete ayrılmış bir sistem kullanıcısı. |
 | `WorkingDirectory=/opt/contextindex/current/web`, `ExecStart=/opt/contextindex/current/web/ContextIndex.Web` | Kullanılan sürümün web barındırıcısı. |
-| `Environment=ContextIndex__DataDirectory=/var/lib/contextindex` | Her zaman açıkça belirtilir ([yukarıya](#data-directory-of-a-service) bakın). |
+| `Environment=ContextIndex__DataDirectory=/var/lib/contextindex` | Her zaman açıkça belirtilir ([yukarıya](#data-directory-of-a-service) bak). |
 | `StateDirectory=contextindex`, `StateDirectoryMode=0700` | systemd, hizmet kullanıcısı için veri dizinini oluşturur. |
 | `CacheDirectory=contextindex`, `Environment=XDG_CACHE_HOME=/var/cache/contextindex` | Yerel kitaplıkların önbellekleri; örneğin yapay zekâ sohbetinin Vulkan gölgelendirici önbelleği. |
 | `Restart=on-failure`, `RestartSec=5` | Çökmeden sonra ve ilk çalıştırma kurulumunun istediği yeniden başlatmada yeniden başlatır. |
@@ -215,11 +215,11 @@ Diğer ayarlar `Environment=` satırlarına yazılır; PostgreSQL bağlantı diz
 okuyabileceği bir `EnvironmentFile=` dosyasında yer almalıdır (birimde yorum satırı olarak `EnvironmentFile=-/etc/contextindex/contextindex.env`
 bulunur). Değişiklikten sonra: `sudo systemctl daemon-reload && sudo systemctl restart contextindex`.
 
-- **Kaynak klasörler** hizmet kullanıcısı tarafından okunabilmelidir: uygun izinlerle `/srv/...` kullanın veya kullanıcıya erişim verin
+- **Kaynak klasörler** hizmet kullanıcısı tarafından okunabilmelidir: uygun izinlerle `/srv/...` kullan veya kullanıcıya erişim ver
   (`setfacl -R -m u:contextindex:rX /srv/repos`). Ev dizinleri bu kullanıcı için salt okunur kalır ve genellikle özeldir (mod `0750`).
 - **Port ve mod:** `Environment=ASPNETCORE_URLS=http://127.0.0.1:5200`, `Environment=ContextIndex__DeploymentMode=Central`, …
   (bkz. [Dağıtım modları](./deployment-modes.mdx)).
-- **Aynı makinedeki PostgreSQL:** `[Unit]` bölümüne `After=postgresql.service` ekleyin.
+- **Aynı makinedeki PostgreSQL:** `[Unit]` bölümüne `After=postgresql.service` ekle.
 
 ### GPU erişimi {#gpu-access}
 
@@ -231,7 +231,7 @@ izin listesiyle uygular) veya `DevicePolicy=` ayarlarını ve `MemoryDenyWriteEx
 - Hizmet kullanıcısı, render düğümlerinin sahibi olan gruba üye olmalıdır: genellikle `render`, eski sistemlerde `video` (`ls -l /dev/dri`;
   `sudo usermod -aG render contextindex` veya grup varsa birimde `SupplementaryGroups=render`). `service install` bunu yapar.
 - NVIDIA'nın tescilli sürücüsü, normalde tüm kullanıcıların erişebildiği `/dev/nvidia*` cihazlarını kullanır.
-- Yine de cihazları kısıtlarsanız (`DevicePolicy=closed`), GPU'ya açıkça izin verin:
+- Yine de cihazları kısıtlarsan (`DevicePolicy=closed`), GPU'ya açıkça izin ver:
 
   ```ini
   DeviceAllow=char-drm rw
@@ -242,7 +242,7 @@ izin listesiyle uygular) veya `DevicePolicy=` ayarlarını ve `MemoryDenyWriteEx
 
 ## macOS (launchd) {#macos-launchd}
 
-Her sürümü kendi klasörüne çıkarın ve `/opt/contextindex/current` bağlantısının kullanılan sürümü göstermesini sağlayın, ardından:
+Her sürümü kendi klasörüne çıkar ve `/opt/contextindex/current` bağlantısının kullanılan sürümü göstermesini sağla, ardından:
 
 ```bash
 sudo ln -sfn /opt/contextindex/contextindex-1.2.3-osx-arm64 /opt/contextindex/current
@@ -258,9 +258,9 @@ kullanıcısını `dscl` ile oluşturur (başka bir kullanıcı için `--user`; 
 dosyasını oluşturur (yalnızca hizmet kullanıcısı tarafından okunabilir, root'a ait bir klasörde), örnekten bu kurulumun yollarıyla
 `/Library/LaunchDaemons/local.contextindex.plist` dosyasını yazar ve `launchctl enable` ile `launchctl bootstrap system …` komutlarını
 çalıştırır. Arka plan hizmeti, oturum açılmadan bilgisayarla birlikte başlar. Yukarıdaki gibi `--web` seçeneğine `current` bağlantısını
-verin: bu seçenek olmadan özellik listesi, CLI'nin çalıştığı sürüme özgü klasörü gösterir.
+ver: bu seçenek olmadan özellik listesi, CLI'nin çalıştığı sürüme özgü klasörü gösterir.
 
-**Güncelleme:** yeni sürümü çıkarın, bağlantıyı değiştirin, `sudo launchctl kickstart -k system/local.contextindex` komutunu çalıştırın.
+**Güncelleme:** yeni sürümü çıkar, bağlantıyı değiştir, `sudo launchctl kickstart -k system/local.contextindex` komutunu çalıştır.
 
 ### Özellik listesi {#the-property-list}
 
@@ -272,7 +272,7 @@ Başlıca anahtarları:
 | `Label` `local.contextindex` | `launchctl` için arka plan hizmetinin adı (`--name` bunu `local.<name>` olarak değiştirir). |
 | `ProgramArguments`, `WorkingDirectory` | Kullanılan sürümün web barındırıcısı (`/opt/contextindex/current/web`). |
 | `UserName`, `GroupName` `_contextindex` | Oturum açma kabuğu olmayan gizli bir sistem kullanıcısı. |
-| `EnvironmentVariables`: `ContextIndex__DataDirectory` | Her zaman açıkça belirtilir ([yukarıya](#data-directory-of-a-service) bakın). |
+| `EnvironmentVariables`: `ContextIndex__DataDirectory` | Her zaman açıkça belirtilir ([yukarıya](#data-directory-of-a-service) bak). |
 | `EnvironmentVariables`: `PATH` | launchd'nin kendi `PATH` değeri Homebrew klasörlerini içermez; bu değer, Homebrew ile kurulan Git'i bulur. |
 | `Umask` `63` (`0077`) | Yeni dosyalar yalnızca hizmet kullanıcısı tarafından okunabilir. |
 | `RunAtLoad`, `SuccessfulExit` `false` ile `KeepAlive` | Bilgisayarla birlikte başlar ve çökmeden veya sıfırdan farklı bir çıkış kodundan sonra (uygulama içi güncellemeden sonraki `75` çıkış kodu dahil) yeniden başlatır; normal bir durdurmadan sonra başlatmaz. |
@@ -285,13 +285,13 @@ Diğer ayarlar `EnvironmentVariables` içine yazılır (örneğin `ASPNETCORE_UR
 - **Kaynak klasörler** hizmet kullanıcısı tarafından okunabilmelidir (örneğin `sudo chmod -R +a "_contextindex allow read,list,search,readattr,file_inherit,directory_inherit" /path/to/repos`).
   macOS ayrıca Masaüstü, Belgeler, İndirilenler, iCloud Drive ve harici birimleri korur: arka plan hizmeti, `ContextIndex.Web` için *Tam Disk
   Erişimi* olmadan bunları okuyamaz (*Sistem Ayarları → Gizlilik ve Güvenlik*). Arka plan hizmetinin dizinlediği depoları başka bir yerde,
-  örneğin `/Users/Shared` veya `/opt` altında tutun.
+  örneğin `/Users/Shared` veya `/opt` altında tut.
 - **GPU:** yapay zekâ sohbeti Apple Silicon'da Metal kullanır; herhangi bir grup üyeliği gerekmez.
 
 ### Launch aracısı {#launch-agent}
 
-ContextIndex'i oturumunuz açıkken **sizin** kullanıcınız olarak çalıştırmak için (sizin veri dizininiz, sizin depolarınız, ayrı bir kullanıcı
-olmadan) bunun yerine bir launch aracısı yazın: [Oturum açıldığında başlatın (launchd)](../installation/macos.md#4-start-at-login-launchd).
+ContextIndex'i oturumun açıkken **senin** kullanıcın olarak çalıştırmak için (senin veri dizinin, senin depoların, ayrı bir kullanıcı
+olmadan) bunun yerine bir launch aracısı yaz: [Oturum açıldığında başlat (launchd)](../installation/macos.md#4-start-at-login-launchd).
 `contextindex service` yalnızca arka plan hizmetini yönetir.
 
 ## İlgili sayfalar {#related-pages}

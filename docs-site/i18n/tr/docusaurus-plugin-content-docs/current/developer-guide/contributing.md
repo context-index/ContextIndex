@@ -16,7 +16,7 @@ dosyalar arasında farklılık olması durumunda dosyalar esas alınır.
 ## Lisans ve katkıda bulunan sözleşmesi {#license-and-contributor-agreement}
 
 ContextIndex Core, **ContextIndex Source Available License (CISAL) 1.1** kapsamında dağıtılır. Kaynak kodu erişilebilirdir; lisansı
-OSI onaylı **değildir**. Katkıda bulunmadan önce `LICENSE.md` dosyasını okuyun.
+OSI onaylı **değildir**. Katkıda bulunmadan önce `LICENSE.md` dosyasını oku.
 
 :::warning[Sözleşme kabul edilmeden hiçbir katkı dahil edilmez]
 
@@ -30,13 +30,13 @@ iş akışı etkinleştirilene kadar dışarıdan sağlanan katkılar dahil edil
 
 Göndermeden önce:
 
-- Kodunuz veya belgeleriniz üzerindeki hakların bir işverene, sözleşmeli müşteriye, şirkete, ortak yazara ya da başka bir üçüncü tarafa ait
-  olup olmadığını veya bunların denetiminde bulunup bulunmadığını doğrulayın; böyle bir durum varsa yetkilerini alın veya yetkili bir temsilci aracılığıyla sözleşmeyi kabul etmelerini isteyin.
-- Ortak yazarlar ve içe aktardığınız ya da cherry-pick ile aldığınız commit'lerin yazarları dahil olmak üzere, çekme isteğinde telif hakkıyla
-  korunan materyali bulunan her katkıda bulunanı belirtin. Çekme isteğini açan kişinin kabulü herkesi otomatik olarak kapsamaz.
-- Üçüncü taraf materyallerini ve lisanslarını, ayrıca kaynağı belirsiz materyalleri (harici araçlarla oluşturulan kod dahil) açıklayın.
-- Yetkiniz olmadan gizli materyaller, ticari sırlar, parolalar, token'lar, diğer gizli bilgiler veya hukuka aykırı biçimde açıklanmış kişisel
-  bilgiler asla göndermeyin.
+- Kodun veya belgelerin üzerindeki hakların bir işverene, sözleşmeli müşteriye, şirkete, ortak yazara ya da başka bir üçüncü tarafa ait
+  olup olmadığını veya bunların denetiminde bulunup bulunmadığını doğrula; böyle bir durum varsa yetkilerini al veya yetkili bir temsilci aracılığıyla sözleşmeyi kabul etmelerini iste.
+- Ortak yazarlar ve içe aktardığın ya da cherry-pick ile aldığın commit'lerin yazarları dahil olmak üzere, çekme isteğinde telif hakkıyla
+  korunan materyali bulunan her katkıda bulunanı belirt. Çekme isteğini açan kişinin kabulü herkesi otomatik olarak kapsamaz.
+- Üçüncü taraf materyallerini ve lisanslarını, ayrıca kaynağı belirsiz materyalleri (harici araçlarla oluşturulan kod dahil) açıkla.
+- Yetkin olmadan gizli materyaller, ticari sırlar, parolalar, token'lar, diğer gizli bilgiler veya hukuka aykırı biçimde açıklanmış kişisel
+  bilgiler asla gönderme.
 
 ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul eder.
 
@@ -53,9 +53,9 @@ ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul e
 
    Hiçbir şey eklenemez, çıkarılamaz veya değiştirilemez; tek bir sözcük de tek bir karakter de. Cümlenin çevresindeki boşluklar ve boş
    satırlar önemli değildir. `I do not agree with Section 5: I have read …` gibi bir yorum kabul sayılmaz: hiçbir kayıt saklanmaz ve
-   denetim kırmızı kalır. Düzenlenmiş bir yorum geçerli değildir; yeni bir yorum gönderin.
+   denetim kırmızı kalır. Düzenlenmiş bir yorum geçerli değildir; yeni bir yorum gönder.
 
-3. Bakım sorumluları kabul kaydını özel bir depoda saklar. Kayıt, katkıda bulunan kişinin GitHub kullanıcı adını ve kimliğini, çekme isteğini, yorum kimliğini ve kabul zamanını içerir. Denetimi yeniden çalıştırmak için çekme isteğine `recheck` yorumu yazın.
+3. Bakım sorumluları kabul kaydını özel bir depoda saklar. Kayıt, katkıda bulunan kişinin GitHub kullanıcı adını ve kimliğini, çekme isteğini, yorum kimliğini ve kabul zamanını içerir. Denetimi yeniden çalıştırmak için çekme isteğine `recheck` yorumu yaz.
 4. Tüm yazarlar kabul ettiğinde bot bunu onaylar. Bakım sorumluları, birleştirmeden önce ortak yazarları ve işveren haklarını yine de elle
    doğrular (CCA Bölüm 9); denetim bunları göremez. Çekme isteği, birleştirmeden sonra kilitlenir.
 
@@ -75,7 +75,7 @@ yalnızca güncel sürümün cümlesini kabul eder: 1.0'ı kabul etmiş bir yaza
 - **Hiç kimse doğrudan `main` dalına gönderim yapmaz**: bakım sorumluları, otomasyon ve Dependabot dahil. Her değişiklik bir dalda
   yapılır ve `main` dalına bir çekme isteği açılır. Katkıda bulunanlar çatallanmış bir depoda çalışır; bakım sorumluları dallarını bu
   depoya `maintainer/…` altında gönderir; dal kural kümesinin onların oluşturmasına izin verdiği tek ön ek budur
-  ([tek seferlik kurulum](#one-time-setup)). Dependabot `dependabot/…` kullanır. Kapsamlı değişiklikler için önce bir sorun kaydı açın.
+  ([tek seferlik kurulum](#one-time-setup)). Dependabot `dependabot/…` kullanır. Kapsamlı değişiklikler için önce bir sorun kaydı aç.
 - **İncelemeden önce tam doğrulama çalıştırılır**; bu işlem, güncel `main` dalıyla birleştirilmiş dal üzerinde yapılır: uyarısız bir Release derlemesi ve
   dört test paketi (birim, PostgreSQL dahil entegrasyon, bUnit, uçtan uca; [Testler](./testing.md)). GitHub Actions bu doğrulamayı her
   çekme isteği için Linux x64, Linux ARM ve Windows üzerinde çalıştırır (`main` dalına gönderimlerde, sürüm kapısında ve elle başlatılan
@@ -89,25 +89,25 @@ yalnızca güncel sürümün cümlesini kabul eder: 1.0'ı kabul etmiş bir yaza
   ya da cherry-pick yoluyla dahil etmez. Yeni commit'ler veya yazarlar denetimin yenilenmesini gerektirebilir.
 - **Bağımlılık güncellemeleri** (Dependabot), ekosistem başına haftalık olarak gruplandırılır (`.github/dependabot.yml`), diğer tüm değişiklikler gibi doğrulanır ve
   kararlı bir sürüme yalnızca bir beta üzerinden ulaşır. Ana sürüm güncellemeleri ayrı çekme istekleri olarak gelir ve açık bir karar gerektirir; action
-  güncellemeleri sabitlenmiş commit SHA değerlerini, temel görüntü güncellemeleri ise sabitlenmiş özet değerlerini değiştirir; bu nedenle farklarını inceleyin.
+  güncellemeleri sabitlenmiş commit SHA değerlerini, temel görüntü güncellemeleri ise sabitlenmiş özet değerlerini değiştirir; bu nedenle farklarını incele.
 - Commit mesajları İngilizcedir ve değişikliği açıklar.
 
 ### Kurulum {#setup}
 
-1. .NET 11 SDK'sını (`global.json` dosyası 11.0.100 sürümüne sabitler ve sonraki 11.0 özellik bantlarını kabul eder) ve Git'i kurun. İsteğe bağlı: pgvector ile
+1. .NET 11 SDK'sını (`global.json` dosyası 11.0.100 sürümüne sabitler ve sonraki 11.0 özellik bantlarını kabul eder) ve Git'i kur. İsteğe bağlı: pgvector ile
    PostgreSQL, Docker. Ayrıntılar: [Visual Studio'dan çalıştırma](./visual-studio#prerequisites).
 2. `dotnet tool restore && dotnet build ContextIndex.sln` (uyarılar hata olarak değerlendirilir).
-3. Testleri çalıştırın ([Testler](./testing.md#running-the-tests)).
+3. Testleri çalıştır ([Testler](./testing.md#running-the-tests)).
 
 ### Kod yönergeleri {#code-guidelines}
 
-- Modülleri birbirinden bağımsız tutun: Core'un bağımlılığı yoktur, modüller Core portlarına bağımlıdır, altyapı bunları uygular
+- Modülleri birbirinden bağımsız tut: Core'un bağımlılığı yoktur, modüller Core portlarına bağımlıdır, altyapı bunları uygular
   ([Mimari](./architecture.md#project-dependencies)).
-- Dizinlenen kaynaklara asla yazmayın; çıkarımsal ilişkileri asla doğrulanmış olarak sunmayın; MCP araçlarını salt okunur ve token açısından verimli tutun.
-- Analizci değişiklikleri: mevcut belgelerin yeniden analiz edilmesi için analizcinin `Version` değerini artırın, varlık anahtarlarını sabit tutun ve
-  kesin satır numaraları ve kesinlik bilgisi içeren testler ekleyin ([Analizciler ve diller](./analyzers.md)).
+- Dizinlenen kaynaklara asla yazma; çıkarımsal ilişkileri asla doğrulanmış olarak sunma; MCP araçlarını salt okunur ve token açısından verimli tut.
+- Analizci değişiklikleri: mevcut belgelerin yeniden analiz edilmesi için analizcinin `Version` değerini artır, varlık anahtarlarını sabit tut ve
+  kesin satır numaraları ve kesinlik bilgisi içeren testler ekle ([Analizciler ve diller](./analyzers.md)).
 - Veritabanı değişiklikleri: her iki sağlayıcı için geçişler ve kayıtlı geçmiş ([Veritabanı geçişleri](./database-migrations.md)).
-- Lisans başlığı: her yeni dosya lisans başlığıyla başlar. Sürüm denetimindeki pre-commit kancasını bir kez etkinleştirin (`git config core.hooksPath scripts/git-hooks`); her commit başlığı hazırlanan dosyalara ekler; elle: `python3 tools/release/licence_headers.py --fix <paths>`. Başlık yoksa lisans denetimi (`LicenceHeaderTests` ve CI) başarısız olur.
+- Lisans başlığı: her yeni dosya lisans başlığıyla başlar. Sürüm denetimindeki pre-commit kancasını bir kez etkinleştir (`git config core.hooksPath scripts/git-hooks`); her commit başlığı hazırlanan dosyalara ekler; elle: `python3 tools/release/licence_headers.py --fix <paths>`. Başlık yoksa lisans denetimi (`LicenceHeaderTests` ve CI) başarısız olur.
 - Kullanıcı arayüzü metinleri: `SharedResource.resx` dosyasında ve sekiz çevirinin tamamında ([Yerelleştirme](./localization.md)); kullanıcı arayüzü bileşenleri
   [tasarım sistemine](./design-system.md) uyar.
 - Her paket sürümü `Directory.Packages.props` dosyasındadır (merkezî paket yönetimi); yeni bağımlılıklar için uyumlu bir lisans ve
@@ -166,7 +166,7 @@ bunların tümünün birbiriyle tutarlı olduğunu denetler.
 | İlk kararlı ana sürüm | `v1.0.0`, `v1.0.0-rc.N` sürümünden kararlı sürüme yükseltilir | `1.0.0` | ön sürümlerinden önce `1.0.0` |
 
 - Yayımlanan sürümü etiket belirler; önek yalnızca geliştirme derlemelerini adlandırır. Öneki bir sonraki etiketin `MAJOR.MINOR.PATCH` değeriyle
-  aynı tutun ve o sürüm yayımlandığında artırın.
+  aynı tut ve o sürüm yayımlandığında artır.
 - Ön sürümler yalnızca `X.Y.Z-PRE` görüntü etiketini alır; `X.Y` ve `latest` etiketleri yalnızca kararlı bir sürümle birlikte güncellenir.
 - Ana sürüm `0` olduğu sürece ürün herkese açık bir betadır: MINOR sürümlerinde uyumsuz değişiklikler hâlâ mümkündür ve bunlar
   değişiklik günlüğünde belirtilir. `0.9.x` → `1.0.0` geçişi, güncelleme denetimi açısından bir ana sürüm yükseltmesidir. Eklenti API sürümünün (`1`) kendi kuralları vardır
@@ -229,7 +229,7 @@ Bir çalışma, Actions sekmesindeki **Run workflow** ile (betalar ve yükseltme
 
 ### Belge sürümünü oluşturma {#documentation-version}
 
-Belgeler her alt sürüm için bir kez bulunur (0.9.0-beta.2, 0.9.0 ve 0.9.1 için `0.9`) ve `main` dalı için *Sonraki sürüm* olarak bulunur ([Sürümler](./documentation.md#versions)). Bir yayımın sürümünü **sürüm notlarını ekleyen çekme isteğinde** oluşturun veya güncelleyin: [Beta yayımlama](#publishing-a-beta) ve [Betayı kararlı sürüme yükseltme](#promoting-a-beta-to-stable) bölümlerinin ilk adımında ve [Sürüm dalından acil düzeltmeler](#hotfixes) bölümündeki düzeltmede. Böylece işlem hattının derlediği commit kendi belgelerini taşır. Komutu yayımlanacak commit üzerinde çalıştırın (acil düzeltmede `main` üzerinde değil, kendi `release/X.Y` dalında):
+Belgeler her alt sürüm için bir kez bulunur (0.9.0-beta.2, 0.9.0 ve 0.9.1 için `0.9`) ve `main` dalı için *Sonraki sürüm* olarak bulunur ([Sürümler](./documentation.md#versions)). Bir yayımın sürümünü **sürüm notlarını ekleyen çekme isteğinde** oluştur veya güncelle: [Beta yayımlama](#publishing-a-beta) ve [Betayı kararlı sürüme yükseltme](#promoting-a-beta-to-stable) bölümlerinin ilk adımında ve [Sürüm dalından acil düzeltmeler](#hotfixes) bölümündeki düzeltmede. Böylece işlem hattının derlediği commit kendi belgelerini taşır. Komutu yayımlanacak commit üzerinde çalıştır (acil düzeltmede `main` üzerinde değil, kendi `release/X.Y` dalında):
 
 ```bash
 cd docs-site
@@ -243,9 +243,9 @@ npm run docs-version -- check
 ### Beta yayımlama {#publishing-a-beta}
 
 1. **Sürüm notları.** `main` dalına yönelik bir çekme isteğinde, `CHANGELOG.md` dosyasındaki `## [Unreleased]` girdilerini
-   `## [0.9.0-beta.2] - YYYY-MM-DD` bölümüne taşıyın; `### Highlights` ilk sırada olsun. Geçişleri ve elle uygulanacak yükseltme adımlarını belirtin. Çekme isteğini birleştirin.
-2. **İşlem hattını başlatın**: *Actions → Release pipeline → Run workflow* yolunu izleyin; *Use workflow from* için `main` (veya acil düzeltme için `release/X.Y`),
-   *action* için `prerelease`, *version* için `0.9.0-beta.2` seçin; *commit* alanını boş bırakın (dalın son commit'i) veya o dalın daha eski bir commit'ini girin; *Dry run* işaretli olmasın. Çalışma, "Prerelease 0.9.0-beta.2" olarak listelenir.
+   `## [0.9.0-beta.2] - YYYY-MM-DD` bölümüne taşı; `### Highlights` ilk sırada olsun. Geçişleri ve elle uygulanacak yükseltme adımlarını belirt. Çekme isteğini birleştir.
+2. **İşlem hattını başlat**: *Actions → Release pipeline → Run workflow* yolunu izle; *Use workflow from* için `main` (veya acil düzeltme için `release/X.Y`),
+   *action* için `prerelease`, *version* için `0.9.0-beta.2` seç; *commit* alanını boş bırak (dalın son commit'i) veya o dalın daha eski bir commit'ini gir; *Dry run* işaretli olmasın. Çalışma, "Prerelease 0.9.0-beta.2" olarak listelenir.
 3. **Test aşaması kendiliğinden çalışır**: plan; o commit üzerinde CI sürecinin tamamı; dört platformun tümü için sunucunun ve istemci aracının kendi kendine yeterli arşivleri (her biri
    sürümü bildirmelidir);; CLI'ın .NET araç paketleri (*Test · CLI .NET tool packages* işi: paketlenir, `scripts/release/check-cli-tool-packages.py` ile denetlenir, yalnızca bu paketlerden kurulur ve çalıştırılır); SPDX SBOM'ları; kapsayıcı görüntüsü (derlenir, sürümü ve root olmayan kullanıcıyla çalışması denetlenir,
    Trivy ile taranır; düzeltilebilir High veya Critical bulgular başarısızlığa neden olur). Ardından her varlık için `SHA256SUMS.txt` yazılır, tam sürümü
@@ -253,8 +253,8 @@ npm run docs-version -- check
    imza hemen doğrulanır ([Sağlama toplamları ve imzalar](#checksums-and-signatures)). Dosyalar, sağlama toplamı dosyası ve imzası
    çalışma çıktıları olarak karşıya yüklenir; daha sonra tam olarak bu dosyalar yayımlanır. Çalışmadan başka hiçbir şey dışarı çıkmaz (imza,
    Sigstore'un herkese açık şeffaflık günlüğüne kaydedilir).
-4. Çalışmanın özetini (sürüm planını ve yayımlanacak sürüm notlarını), işleri, Trivy tablosunu ve çıktıları **inceleyin**.
-5. **Onaylayın**: *Review deployments* → **prerelease** seçeneğini işaretleyin → **Approve and deploy**. *Reject* çalışmayı sonlandırır; hiçbir şey yayımlanmaz.
+4. Çalışmanın özetini (sürüm planını ve yayımlanacak sürüm notlarını), işleri, Trivy tablosunu ve çıktıları **incele**.
+5. **Onayla**: *Review deployments* → **prerelease** seçeneğini işaretle → **Approve and deploy**. *Reject* çalışmayı sonlandırır; hiçbir şey yayımlanmaz.
 6. **Ön sürüm aşaması**, varlıkları test aşamasının imzalı `SHA256SUMS.txt` dosyasına göre yeniden denetler ve dosyanın imzasını doğrular,
    her varlığın derleme kökenini tasdik eder, test edilen commit üzerinde açıklamalı etiketi oluşturur (veya gönderilmiş bir etiketi yeniden kullanır), test aşamasının derleme önbelleğinden
    çok mimarili `ghcr.io/<owner>/contextindex:0.9.0-beta.2` görüntüsünü gönderir (asla `latest` veya `0.9` kullanmaz), görüntünün
@@ -266,22 +266,22 @@ npm run docs-version -- check
 
 ### Betayı kararlı sürüme yükseltme {#promoting-a-beta-to-stable}
 
-1. **Kararlı sürüm notları (zorunlu).** Dala yönelik bir çekme isteğinde, önce öne çıkanlar olmak üzere `## [0.9.0] - YYYY-MM-DD` bölümünü ekleyin; bu bölüm
+1. **Kararlı sürüm notları (zorunlu).** Dala yönelik bir çekme isteğinde, önce öne çıkanlar olmak üzere `## [0.9.0] - YYYY-MM-DD` bölümünü ekle; bu bölüm
    betaları özetleyebilir. Bu bölüm olmadan plan başarısız olur.
-2. **Yükseltmeyi başlatın**: `main` (veya betanın `release/X.Y` dalı) üzerinden *Run workflow* seçeneğini kullanın; *action* için `promote`, *version* için
-   `v0.9.0-beta.2` (beta etiketi) girin.
+2. **Yükseltmeyi başlat**: `main` (veya betanın `release/X.Y` dalı) üzerinden *Run workflow* seçeneğini kullan; *action* için `promote`, *version* için
+   `v0.9.0-beta.2` (beta etiketi) gir.
 3. **Test aşaması betayı doğrular, ardından yeniden derleyip test eder.** Beta mevcuttur ve yayımlanmış bir ön sürümdür, commit'i dal üzerindedir,
    `v0.9.0` henüz mevcut değildir (veya başarısız bir çalışmadan sonra aynı commit'i gösterir), `## [0.9.0]` bölümü mevcuttur, betanın varlıkları
    eksiksizdir ve Sigstore imzası bu işlem hattına ait olan `SHA256SUMS.txt` dosyasıyla eşleşir, her varlığın
    bu depoya ait geçerli bir derleme kökeni tasdiki vardır ve betanın sürümünde kaydedilen görüntü özet değeri bu işlem hattı tarafından imzalanmıştır ve
    onun da tasdiki vardır. Ardından betanın commit'i `0.9.0` olarak yeniden derlenir ve yeni bir imzalı
    `SHA256SUMS.txt` dosyası dahil, tıpkı bir beta gibi test edilir.
-4. **release** ortamına dağıtımı **onaylayın**.
+4. **release** ortamına dağıtımı **onayla**.
 5. **Sürüm aşaması**, **aynı commit** üzerinde `v0.9.0` etiketini oluşturur, tam olarak bu çalışmada derlenen dosyaları yayımlar (bu çalışmanın test aşamasına ait
    `SHA256SUMS.txt` ve imzasıyla birlikte, yeniden denetlenerek), görüntüyü `0.9.0` olarak gönderir (en yeni `0.9.x` olduğunda ayrıca `0.9`,
    en yeni kararlı sürüm olduğunda ayrıca `latest` olarak), denetler, tasdikini oluşturur, imzalar ve doğrular; ardından kararlı sürümü yayımlar (önce taslak olarak,
    ekli varlıklar denetlenerek). Yalnızca en yeni kararlı sürüm olduğunda deponun *Latest release* sürümü olur.
-6. **Sonrasında** `ContextIndexVersionPrefix` değerini planlanan bir sonraki sürüme yükseltin (bir çekme isteği ile).
+6. **Sonrasında** `ContextIndexVersionPrefix` değerini planlanan bir sonraki sürüme yükselt (bir çekme isteği ile).
 
 Yükseltilmiş bir sürümdeki her program kararlı sürüm numarasını bildirir (`--version`, arayüz, `/api/v1/health`, MCP `serverInfo.version`,
 görüntü etiketi, `contextindex-0.9.0-<rid>.*` arşiv adları). Uygulama içindeki sürüm notları, o commit'in `CHANGELOG.md` dosyasından alınır;
@@ -289,12 +289,12 @@ GitHub sürümü yeni `## [0.9.0]` bölümünü gösterir ve commit'i derlenen b
 
 ### Sürüm dalından acil düzeltmeler {#hotfixes}
 
-1. Kararlı `v0.9.0` etiketinden bir defaya mahsus `release/0.9` dalını oluşturun (dal adları `release/X.Y` biçimindedir; işlem hattı bu daldan yalnızca `X.Y.*`
+1. Kararlı `v0.9.0` etiketinden bir defaya mahsus `release/0.9` dalını oluştur (dal adları `release/X.Y` biçimindedir; işlem hattı bu daldan yalnızca `X.Y.*`
    sürümlerini kabul eder).
-2. `release/0.9` dalına yönelik bir çekme isteği ile düzeltmeyi yapın; `ContextIndexVersionPrefix` değerini `0.9.1` olarak ayarlayın ve `## [0.9.1-beta.1] - YYYY-MM-DD` bölümünü ekleyin.
-   Düzeltmeyi ikinci bir çekme isteği ile `main` dalına taşıyın.
-3. Beta: `release/0.9` üzerinden *Run workflow* seçeneğini `prerelease`, `0.9.1-beta.1` değerleriyle kullanın; onaylayın.
-4. Kararlı sürüm: `release/0.9` üzerinden *Run workflow* seçeneğini `promote`, `v0.9.1-beta.1` değerleriyle kullanın; onaylayın. `0.9` etiketi `0.9.1` sürümüne taşınır; `latest` ise yalnızca `0.9.1`
+2. `release/0.9` dalına yönelik bir çekme isteği ile düzeltmeyi yap; `ContextIndexVersionPrefix` değerini `0.9.1` olarak ayarla ve `## [0.9.1-beta.1] - YYYY-MM-DD` bölümünü ekle.
+   Düzeltmeyi ikinci bir çekme isteği ile `main` dalına taşı.
+3. Beta: `release/0.9` üzerinden *Run workflow* seçeneğini `prerelease`, `0.9.1-beta.1` değerleriyle kullan; onayla.
+4. Kararlı sürüm: `release/0.9` üzerinden *Run workflow* seçeneğini `promote`, `v0.9.1-beta.1` değerleriyle kullan; onayla. `0.9` etiketi `0.9.1` sürümüne taşınır; `latest` ise yalnızca `0.9.1`
    tüm kararlı sürümler arasında en yenisi olduğunda taşınır.
 
 İşlem hattı, acil düzeltmeler için de her zaman beta gerektirir. Bir `release/X.Y` dalı, oluşturulduğu sıradaki iş akışını ve sürüm
@@ -349,7 +349,7 @@ python3 scripts/ci/check-workflows.py
 docker buildx build -f docker/Dockerfile --platform linux/amd64 --build-arg CONTEXTINDEX_RELEASE_VERSION=1.2.3-local.1 -t contextindex:local .
 ```
 
-Bir test sürümünü derlemek, bu sürümü paylaşılan `bin` ve `obj` klasörlerine yazar; ardından normal bir `dotnet build` çalıştırın.
+Bir test sürümünü derlemek, bu sürümü paylaşılan `bin` ve `obj` klasörlerine yazar; ardından normal bir `dotnet build` çalıştır.
 
 ### Sürüm notları {#release-notes}
 
@@ -357,14 +357,14 @@ Bir test sürümünü derlemek, bu sürümü paylaşılan `bin` ve `obj` klasör
 (devam eden çalışmalar için `## [Unreleased]`) ve geliştiriciler ile yöneticiler için yazılmış `-` liste öğelerinden oluşan `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` ve
 `### Security` bölümleri bulunur. Boş olmayan bir `### Security` bölümü, güncelleme denetiminde
 sürümü güvenlik sürümü olarak işaretler: yöneticilerin güncelleme bildirimi bir uyarıya dönüşür
-([Güncellemeler](../administration/updates#security-releases)). Uyarının anlamını koruması için bu bölümü yalnızca gerçek güvenlik düzeltmeleri için kullanın.
+([Güncellemeler](../administration/updates#security-releases)). Uyarının anlamını koruması için bu bölümü yalnızca gerçek güvenlik düzeltmeleri için kullan.
 
 Her sürümün, doğrudan sürüm başlığının altında bir **`### Highlights`** bölümü olabilir (işlem hattı başka bir yerde olmasını reddeder):
 
 - ContextIndex kullanan kişiler için sade bir dille yazılmış 3 ila 10 madde: artık neler yapabildikleri, nelerin iyileştiği. Sınıf adları, ayar
   anahtarları, uç noktalar veya geçişler bulunmamalıdır; her madde bir veya iki cümle olmalıdır.
-- Yalnızca kullanıcıların görebildiği değişiklikler. Yalnızca satır içi Markdown (kalın, italik, kod, http(s) bağlantıları); HTML veya görsel kullanmayın.
-- Çalışırken `[Unreleased]` bölümünün öne çıkanlarına ekleme yapmaya devam edin; sürüm hazırlandığında bunlar sürümle birlikte taşınır.
+- Yalnızca kullanıcıların görebildiği değişiklikler. Yalnızca satır içi Markdown (kalın, italik, kod, http(s) bağlantıları); HTML veya görsel kullanma.
+- Çalışırken `[Unreleased]` bölümünün öne çıkanlarına ekleme yapmaya devam et; sürüm hazırlandığında bunlar sürümle birlikte taşınır.
 
 Notlar, GitHub sürümünde (`changelog-notes.sh` ve görüntü etiketini, özet değerini ve
 doğrulama komutlarını ekleyen `release-body.sh`), uygulamada (*Sürüm notları*, `/release-notes`, çevrimdışı çalışması için `ContextIndex.Web` içine gömülü `CHANGELOG.md` dosyasından;
@@ -372,7 +372,7 @@ doğrulama komutlarını ekleyen `release-body.sh`), uygulamada (*Sürüm notlar
 (`ContextIndex.Core.Versioning.ChangelogParser`) toleranslıdır; `ChangelogParserTests`, deponun `CHANGELOG.md` dosyasının uyarı olmadan
 ayrıştırıldığını ve `[0.9.0-beta.1]` bölümünün 3 ila 10 öne çıkan maddeyle başladığını denetler.
 
-İlk beta için `0.9.0-beta.1` sürüm notlarını gözden geçirin. Ön sürüm iş akışını `main` dalındaki incelenmiş commit üzerinde **Dry run** seçeneğiyle çalıştırın. Tüm kontroller başarılı olunca aynı commit için yayımlamayı etkinleştirerek akışı yeniden çalıştırın ve korumalı aşamayı onaylayın. İş akışı `v0.9.0-beta.1` etiketini oluşturur. İndirilen dosyaların sağlama toplamlarını, imzayı ve kaynak kaydını doğrulayın. Arşivden çıkarılan web sunucusunu başlatın ve yayımlanan imajı özet değeriyle çalıştırın. Yönetici tanılama ekranında her ikisinin de durumu `official` olarak göründükten sonra üretimde `REQUIRE_BUILD_ATTESTATION=true` ayarını etkinleştirin.
+İlk beta için `0.9.0-beta.1` sürüm notlarını gözden geçir. Ön sürüm iş akışını `main` dalındaki incelenmiş commit üzerinde **Dry run** seçeneğiyle çalıştır. Tüm kontroller başarılı olunca aynı commit için yayımlamayı etkinleştirerek akışı yeniden çalıştır ve korumalı aşamayı onayla. İş akışı `v0.9.0-beta.1` etiketini oluşturur. İndirilen dosyaların sağlama toplamlarını, imzayı ve kaynak kaydını doğrula. Arşivden çıkarılan web sunucusunu başlat ve yayımlanan imajı özet değeriyle çalıştır. Yönetici tanılama ekranında her ikisinin de durumu `official` olarak göründükten sonra üretimde `REQUIRE_BUILD_ATTESTATION=true` ayarını etkinleştir.
 
 ### Sürüm çıktıları {#release-artifacts}
 
@@ -513,7 +513,7 @@ sonlandırdı; önizlemeden çıktığında yeniden test edilmeye değer, Linux'
 - **Çatallanmış depolardan gelen çekme istekleri hiçbir zaman yayımlama aşamasına ulaşmaz.** `release.yml` dosyasında `pull_request`
   tetikleyicisi yoktur; `ci.yml`, çekme isteklerini salt okunur bir token ile ve gizli bilgiler olmadan çalıştırır.
   `scripts/ci/check-workflows.py` (CI) bunu zorunlu kılar ve aşağıdaki tek istisna dışında sabitlenmemiş eylemleri, eksik üst düzey
-  `permissions` tanımlarını, `release.yml` içindeki korumalı işlerin dışındaki yazma izinlerini, kendi barındırdığınız çalıştırıcıları
+  `permissions` tanımlarını, `release.yml` içindeki korumalı işlerin dışındaki yazma izinlerini, kendi barındırdığın çalıştırıcıları
   ve `pull_request_target` / `workflow_run` tetikleyicilerini reddeder.
 - **Katkıda bulunan sözleşmesi denetimi, `pull_request_target` kullanan tek iş akışıdır.** `cla.yml`, çatallanmış depolardan gelen çekme
   isteklerine yorum yazmak ve bir durum ayarlamak için buna ihtiyaç duyar; salt okunur `pull_request` token'ı bunları yapamaz.
@@ -563,38 +563,38 @@ her çalışması deneme çalışması olarak kalır.
    `Integration tests (windows-latest, part 2 of 3)`, `Integration tests (windows-latest, part 3 of 3)`,
    `Dependencies, release scripts, plugin SDK package`, `Docker image + Compose (SQLite and PostgreSQL)`, `Aspire AppHost (PostgreSQL
    profile)` ve `cca` ([CCA denetimi](#the-cca-check)); her biri GitHub Actions kaynaklı olmalıdır; *Block force pushes*.
-   `Build & test (macos-latest)` denetimini zorunlu tutmayın (macOS yalnızca `main` dalına gönderimlerde, sürüm kapısında ve elle
+   `Build & test (macos-latest)` denetimini zorunlu tutma (macOS yalnızca `main` dalına gönderimlerde, sürüm kapısında ve elle
    başlatılan çalıştırmalarda çalışır, çekme isteklerinde hiçbir zaman çalışmaz; bu yüzden zorunlu bir macOS denetimi her çekme isteğini
-   engellerdi) ve `CodeQL (C#)` denetimini de zorunlu tutmayın (yalnızca `main` dalını hedefleyen çekme isteklerinde çalışır).
+   engellerdi) ve `CodeQL (C#)` denetimini de zorunlu tutma (yalnızca `main` dalını hedefleyen çekme isteklerinde çalışır).
    Boş bir muafiyet listesi, kuralların depo sahibi dahil herkes için geçerli olduğu anlamına gelir. Tek bakım sorumlusu engellenirse
-   depo sahibini *For pull requests only* seçeneğiyle ekleyin, asla *Always* seçeneğini kullanmayın.
-2. `v*` için **etiket kural kümesi** `release-tags`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; *Restrict creations* seçeneğini işaretlemeyin (işlem hattı etiketleri `GITHUB_TOKEN` ile oluşturur). Muafiyet: yalnızca hiç
+   depo sahibini *For pull requests only* seçeneğiyle ekle, asla *Always* seçeneğini kullanma.
+2. `v*` için **etiket kural kümesi** `release-tags`: *Restrict updates*, *Restrict deletions*, *Block force pushes*; *Restrict creations* seçeneğini işaretleme (işlem hattı etiketleri `GITHUB_TOKEN` ile oluşturur). Muafiyet: yalnızca hiç
    yayımlanmamış hatalı bir etiketi silmek için depo sahibi, *Always*.
 3. **Actions ayarları**: *Workflow permissions* için **Read repository contents and packages permissions**; *Allow GitHub Actions to create and approve pull requests* işaretlenmemiş; dış katılımcıların çatallanmış depolardan gelen çekme isteği iş akışları için
-   en katı onay seçeneği; yalnızca GitHub tarafından barındırılan çalıştırıcılar. Kendi barındırdığınız bir çalıştırıcı, işler arasında
+   en katı onay seçeneği; yalnızca GitHub tarafından barındırılan çalıştırıcılar. Kendi barındırdığın bir çalıştırıcı, işler arasında
    durumu korur; bu nedenle tek bir kötü amaçlı çekme isteği, daha sonraki bir sürüm işi için geride bir şey bırakabilir;
    GitHub tarafından barındırılan çalıştırıcılar her işten sonra atılır.
    GitHub, bir Actions olay ilkesi izin vermedikçe herkese açık depolarda `pull_request_target` olayını engeller: iş akışı yolu
    `.github/workflows/cla.yml` ve izin verilen olaylar `issue_comment` ile `pull_request_target` olacak şekilde
-   *Allow pull_request_target for the CCA check only* depo ilkesini ekleyin (REST: `POST /repos/{owner}/{repo}/actions/policies`).
+   *Allow pull_request_target for the CCA check only* depo ilkesini ekle (REST: `POST /repos/{owner}/{repo}/actions/policies`).
    Başka hiçbir iş akışı `pull_request_target` kullanamaz (`scripts/ci/check-workflows.py`) ve ilke olmadan CCA denetimi hiç başlamaz.
 4. **Kod güvenliği**: Dependabot uyarıları ve güvenlik güncellemeleri, gönderim korumasıyla gizli bilgi taraması, kod taraması; ardından
-   `CODE_SCANNING_ENABLED` depo değişkenini `true` olarak ayarlayın.
+   `CODE_SCANNING_ENABLED` depo değişkenini `true` olarak ayarla.
 5. **Ortamlar** `test` (inceleyen yok), `prerelease` ve `release` (gerekli inceleyenler: depo sahibi, daha sonra bakım sorumluları;
    tek bakım sorumlusu varken *Prevent self-review* kapalı; yöneticiler kuralları **atlayamaz**), her biri `main` ve
-   `release/*` dallarıyla ve `v*` etiketiyle sınırlı. Bunları 7. adımdan **önce** oluşturun: bir iş akışı mevcut olmayan bir ortama
+   `release/*` dallarıyla ve `v*` etiketiyle sınırlı. Bunları 7. adımdan **önce** oluştur: bir iş akışı mevcut olmayan bir ortama
    başvurduğunda GitHub bildirimde bulunmadan korumasız bir ortam oluşturur.
 6. **Deneme çalışması**: *Run workflow*, `prerelease`, sonraki beta sürümü, *Dry run* işaretli; test aşaması yeşil olmalıdır.
-7. **Yayımlamayı etkinleştirin**: `RELEASE_PUBLISHING_ENABLED` depo değişkenini `true` olarak ayarlayın.
+7. **Yayımlamayı etkinleştir**: `RELEASE_PUBLISHING_ENABLED` depo değişkenini `true` olarak ayarla.
 8. **İlk beta** ([Beta yayımlama](#publishing-a-beta)): `v0.9.0-beta.1`.
-9. İlk betadan sonra **GHCR**: `ghcr.io/<owner>/contextindex` paketini herkese açık hâle getirin, depoya bağlayın ve
-   *Manage Actions access* altında depoya *Write* izni verin.
+9. İlk betadan sonra **GHCR**: `ghcr.io/<owner>/contextindex` paketini herkese açık hâle getir, depoya bağla ve
+   *Manage Actions access* altında depoya *Write* izni ver.
 10. İsteğe bağlı: **Immutable releases** (değiştirilemez sürümler; *Settings → General → Releases*, sunulduğu yerlerde).
 11. **CCA denetimi**: `cla.yml` için `PERSONAL_ACCESS_TOKEN` gizli bilgisi ([yukarıda](#the-cca-check)).
 
 ## Güvenlik açıklarını bildirme {#reporting-vulnerabilities}
 
-Herkese açık bir sorun kaydı açmak yerine güvenlik açıklarını bakım sorumlularına özel olarak bildirin (deponun güvenlik politikasına bakın).
+Herkese açık bir sorun kaydı açmak yerine güvenlik açıklarını bakım sorumlularına özel olarak bildir (deponun güvenlik politikasına bak).
 
 ## İlgili sayfalar {#related-pages}
 

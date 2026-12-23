@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 les exécutions d'indexation ont calculé les embeddings, à quelle vitesse les recherches sémantiques ont répondu, si chaque modèle est disponible et combien de mémoire et d'espace disque ils occupent.
 Cette page est en lecture seule ; les modèles et les profils se modifient dans [Modèles et embeddings](./models-and-embeddings).
 
-Ouvrez-la dans la barre latérale sous **IA → Performances des modèles** (adresse `/monitoring/models`). Seuls les administrateurs y ont accès. La page
+Ouvre-la dans la barre latérale sous **IA → Performances des modèles** (adresse `/monitoring/models`). Seuls les administrateurs y ont accès. La page
 affiche <span class="ci-ui" data-key="ModelPerformanceSubtitle">Profils d'embedding : couverture, besoins de réindexation, débit d'indexation, latence des requêtes et mémoire
 (lecture seule).</span>
 
@@ -80,17 +80,17 @@ Un projet est comptabilisé pour le profil qu'il a sélectionné, ou pour le pro
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-ui" data-key="Unavailable">Indisponible</span> avec un message du fournisseur | Les fichiers ONNX sont manquants ou endommagés, ou le serveur ne répond pas. | Pour un modèle du catalogue, utilisez <span class="ci-ui" data-key="AiVerify">Vérifier</span> ou téléchargez-le à nouveau dans Modèles et embeddings ; pour un serveur, vérifiez qu'il fonctionne à l'adresse du point de terminaison du profil. |
-| *The availability check timed out.* | Le fournisseur n'a pas répondu à temps. | Vérifiez le serveur et le réseau. |
-| *The availability check failed.* | Le fournisseur a renvoyé une erreur (consultez le journal du serveur). | Vérifiez les paramètres du profil avec <span class="ci-ui" data-key="NtfTest">Tester</span> dans Modèles et embeddings. |
-| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">Les performances des modèles n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | Réessayez ; consultez le journal du serveur. |
-| <span class="ci-ui" data-key="NoEmbeddingProfiles">Aucun profil d'embedding.</span> | Il n'existe aucun profil. | Créez-en un dans Modèles et embeddings. |
+| <span class="ci-ui" data-key="Unavailable">Indisponible</span> avec un message du fournisseur | Les fichiers ONNX sont manquants ou endommagés, ou le serveur ne répond pas. | Pour un modèle du catalogue, utilise <span class="ci-ui" data-key="AiVerify">Vérifier</span> ou télécharge-le à nouveau dans Modèles et embeddings ; pour un serveur, vérifie qu'il fonctionne à l'adresse du point de terminaison du profil. |
+| *The availability check timed out.* | Le fournisseur n'a pas répondu à temps. | Vérifie le serveur et le réseau. |
+| *The availability check failed.* | Le fournisseur a renvoyé une erreur (consulte le journal du serveur). | Vérifie les paramètres du profil avec <span class="ci-ui" data-key="NtfTest">Tester</span> dans Modèles et embeddings. |
+| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">Les performances des modèles n'ont pas pu être chargées.</span> | La base de données n'a pas pu être lue. | Réessaie ; consulte le journal du serveur. |
+| <span class="ci-ui" data-key="NoEmbeddingProfiles">Aucun profil d'embedding.</span> | Il n'existe aucun profil. | Crées-en un dans Modèles et embeddings. |
 
 ## Cas d'utilisation {#use-cases}
 
-- **Après un changement de modèle.** Suivez la *Couverture des embeddings* du nouveau profil jusqu'à ce que le badge *en attente* disparaisse ; jusque-là, la recherche sémantique
+- **Après un changement de modèle.** Suis la *Couverture des embeddings* du nouveau profil jusqu'à ce que le badge *en attente* disparaisse ; jusque-là, la recherche sémantique
   de ces projets est incomplète.
-- **Un modèle plus volumineux en vaut-il la peine ?** Comparez les *Embeddings/s* (temps d'indexation) et la *Latence des requêtes* de deux profils utilisés par des
+- **Un modèle plus volumineux en vaut-il la peine ?** Compare les *Embeddings/s* (temps d'indexation) et la *Latence des requêtes* de deux profils utilisés par des
   projets différents.
 - **Espace disque.** *Vecteurs de modèles inutilisés* indique ce que la prochaine maintenance libérera après un changement ; revenir au modèle précédent avant cette maintenance ne nécessite aucun
   nouveau calcul des embeddings.

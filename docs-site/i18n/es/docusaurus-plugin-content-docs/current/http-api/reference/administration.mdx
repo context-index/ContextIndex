@@ -82,7 +82,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](#delete-admin-plugins-packages-pluginid) | Eliminar un plugin instalado: revocar sus aprobaciones, desactivarlo sin reiniciar y eliminar la carpeta de su paquete. | Administrador |
 | [`GET /api/v1/admin/plugins/host-version`](#get-admin-plugins-host-version) | Plugins oficiales y esta versión de ContextIndex: si cada plugin instalado está probado, sin probar o no es compatible con esta versión, y la versión que ofrece la tienda en la nube. | Administrador |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](#post-admin-plugins-host-version-acknowledge) | Confirmar que los plugins oficiales instalados que no se han probado con esta versión de ContextIndex siguen en ejecución. | Administrador |
-| [`POST /api/v1/admin/plugins/host-version/update`](#post-admin-plugins-host-version-update) | Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébelas después). | Administrador |
+| [`POST /api/v1/admin/plugins/host-version/update`](#post-admin-plugins-host-version-update) | Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébalas después). | Administrador |
 | [`GET /api/v1/admin/plugins/licenses/{pluginId}`](#get-admin-plugins-licenses-pluginid) | El archivo de licencia instalado para un plugin y el estado de licencia que notificó el plugin. | Administrador |
 | [`PUT /api/v1/admin/plugins/licenses/{pluginId}`](#put-admin-plugins-licenses-pluginid) | Instalar (o sustituir) el archivo de licencia de un plugin; el plugin vuelve a comprobar su licencia de inmediato. | Administrador |
 | [`DELETE /api/v1/admin/plugins/licenses/{pluginId}`](#delete-admin-plugins-licenses-pluginid) | Eliminar el archivo de licencia de un plugin (los datos del plugin se conservan). | Administrador |
@@ -122,9 +122,9 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`POST /api/v1/admin/plugins/catalog/refresh`](#post-admin-plugins-catalog-refresh) | Descargar el catálogo y su firma y verificarlos con las claves de editores de confianza (no se instala nada). | Administrador |
 | [`GET /api/v1/admin/plugins/catalog/plugins`](#get-admin-plugins-catalog-plugins) | Los plugins del catálogo con su veredicto para este equipo (compatible o no, y por qué), la versión instalada y si cada uno puede instalarse aquí. | Administrador |
 | [`POST /api/v1/admin/plugins/catalog/plugins/{pluginId}/install`](#post-admin-plugins-catalog-plugins-pluginid-install) | Descarga un plugin del catálogo verificado, comprueba su SHA-256 y lo instala (sigue necesitando una aprobación para ejecutarse). | Administrador |
-| [`GET /api/v1/admin/plugins/store/favorites`](#get-admin-plugins-store-favorites) | Sus plugins favoritos de la tienda de plugins y si se sincronizan con la cuenta de ContextIndex Cloud vinculada. | Administrador |
-| [`PUT /api/v1/admin/plugins/store/favorites/{pluginId}`](#put-admin-plugins-store-favorites-pluginid) | Marcar un plugin de la tienda como uno de sus favoritos. | Administrador |
-| [`DELETE /api/v1/admin/plugins/store/favorites/{pluginId}`](#delete-admin-plugins-store-favorites-pluginid) | Quitar un plugin de sus favoritos de la tienda. | Administrador |
+| [`GET /api/v1/admin/plugins/store/favorites`](#get-admin-plugins-store-favorites) | Tus plugins favoritos de la tienda de plugins y si se sincronizan con la cuenta de ContextIndex Cloud vinculada. | Administrador |
+| [`PUT /api/v1/admin/plugins/store/favorites/{pluginId}`](#put-admin-plugins-store-favorites-pluginid) | Marcar un plugin de la tienda como uno de tus favoritos. | Administrador |
+| [`DELETE /api/v1/admin/plugins/store/favorites/{pluginId}`](#delete-admin-plugins-store-favorites-pluginid) | Quitar un plugin de tus favoritos de la tienda. | Administrador |
 | [`GET /api/v1/admin/cloud`](#get-admin-cloud) | La conexión con ContextIndex Cloud: los interruptores de publicación, la vinculación con una cuenta, el correo electrónico de la licencia y las licencias gratuitas. | Administrador |
 | [`POST /api/v1/admin/cloud/link`](#post-admin-cloud-link) | Iniciar la vinculación de esta instalación con una cuenta de ContextIndex Cloud (flujo de dispositivo): devuelve el código que hay que aprobar en el navegador. | Administrador |
 | [`DELETE /api/v1/admin/cloud/link`](#delete-admin-cloud-link) | Desvincular esta instalación de la cuenta de ContextIndex Cloud (o cancelar una vinculación en curso); las licencias instaladas se conservan. | Administrador |
@@ -136,8 +136,8 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`POST /api/v1/admin/cloud/store/{pluginId}/free-license`](#post-admin-cloud-store-pluginid-free-license) | Solicitar la licencia Personal gratuita de un plugin (solo para uso no comercial; sin necesidad de cuenta) y activar su puesto en línea. | Administrador |
 | [`POST /api/v1/admin/cloud/free-plugin-licenses/{pluginId}`](#post-admin-cloud-free-plugin-licenses-pluginid) | Solicita ahora la licencia gratuita de un plugin gratuito instalado (uso comercial incluido, sin confirmación) y activa su puesto en línea. | Administrador |
 | [`GET /api/v1/admin/cloud/free-license-declaration`](#get-admin-cloud-free-license-declaration) | La declaración para las licencias gratuitas de esta instalación: quién usa ContextIndex (un particular con fines privados o para un proyecto, o una empresa u organización). | Administrador |
-| [`PUT /api/v1/admin/cloud/free-license-declaration`](#put-admin-cloud-free-license-declaration) | Haga o cambie la declaración para las licencias gratuitas: use = person-private, person-project u organisation, para las condiciones de licencia mostradas (termsVersion; de forma predeterminada, la versión actual). | Administrador |
-| [`POST /api/v1/admin/cloud/store/{pluginId}/install`](#post-admin-cloud-store-pluginid-install) | Descargar de la tienda de la nube el paquete del plugin para exactamente esta versión de ContextIndex e instalarlo (apruébelo después). | Administrador |
+| [`PUT /api/v1/admin/cloud/free-license-declaration`](#put-admin-cloud-free-license-declaration) | Haz o cambia la declaración para las licencias gratuitas: use = person-private, person-project u organisation, para las condiciones de licencia mostradas (termsVersion; de forma predeterminada, la versión actual). | Administrador |
+| [`POST /api/v1/admin/cloud/store/{pluginId}/install`](#post-admin-cloud-store-pluginid-install) | Descargar de la tienda de la nube el paquete del plugin para exactamente esta versión de ContextIndex e instalarlo (apruébalo después). | Administrador |
 | [`GET /api/v1/admin/cloud/artifacts`](#get-admin-cloud-artifacts) | Las descargas de un plugin: su paquete para exactamente esta versión de ContextIndex, paquetes de índice, modelos y otros archivos. | Administrador |
 | [`GET /api/v1/admin/cloud/downloads`](#get-admin-cloud-downloads) | Las descargas de este servidor con su progreso (en curso, interrumpida, completada, fallida). | Administrador |
 | [`POST /api/v1/admin/cloud/downloads`](#post-admin-cloud-downloads) | Iniciar una descarga: las partes se descargan en segundo plano y se verifican. | Administrador |
@@ -147,7 +147,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/admin/cloud/licenses/{pluginId}/seats`](#get-admin-cloud-licenses-pluginid-seats) | Los puestos de la licencia de la nube instalada de un plugin (libres, ocupados, esta instalación): el selector de puestos en la activación. | Administrador |
 | [`GET /api/v1/admin/plugins/data`](#get-admin-plugins-data) | El almacén de datos de cada plugin que almacena datos, tiene una cuota o está activo: entradas, tamaño, proyectos, cuota y si puede escribir. | Administrador |
 | [`GET /api/v1/admin/plugins/data/{pluginId}`](#get-admin-plugins-data-pluginid) | Los datos de un plugin: uso por proyecto (projectId null: las entradas de todo el plugin) y por colección con su retención, y la cuota. | Administrador |
-| [`DELETE /api/v1/admin/plugins/data/{pluginId}`](#delete-admin-plugins-data-pluginid) | Eliminar los datos de un plugin: todos, o los de un proyecto con projectId. No se puede deshacer; expórtelos primero. | Administrador |
+| [`DELETE /api/v1/admin/plugins/data/{pluginId}`](#delete-admin-plugins-data-pluginid) | Eliminar los datos de un plugin: todos, o los de un proyecto con projectId. No se puede deshacer; expórtalos primero. | Administrador |
 | [`GET /api/v1/admin/plugins/data/{pluginId}/entries`](#get-admin-plugins-data-pluginid-entries) | Las entradas del almacén de datos de un plugin (solo metadatos: clave, tipo, tamaño, SHA-256, versión, ETag, etiquetas, fechas; nunca los valores), por páginas. | Administrador |
 | [`GET /api/v1/admin/plugins/data/{pluginId}/export`](#get-admin-plugins-data-pluginid-export) | Exportar los datos de un plugin (todos, o los de un proyecto con projectId) como JSON Lines, también después de que termine su licencia (auditado). | Administrador |
 | [`PUT /api/v1/admin/plugins/data/{pluginId}/quota`](#put-admin-plugins-data-pluginid-quota) | Definir la cuota del almacén de datos de un plugin (maxMegabytes 1-1048576, maxEntries 1-100000000); ambos null: volver a los valores predeterminados. | Administrador |
@@ -1279,7 +1279,7 @@ curl -X POST \
 
 Descarga el redistribuible de DirectML (Microsoft.AI.DirectML) donde el DirectML del propio Windows es demasiado antiguo para los embeddings en GPU (Windows 10); devuelve su licencia.
 
-Solo cuando directMl.canInstall del resumen es true. El paquete procede del feed de NuGet configurado (ContextIndex:Embeddings:DirectMlFeed, nuget.org por defecto) y debe coincidir con el SHA-512 del catálogo del feed (en nuget.org también con el hash que espera ContextIndex); espera en el directorio de datos hasta que se instale o se quite. Muestre licenseText y envíe licenseSha256 al endpoint de instalación para aceptar la licencia.
+Solo cuando directMl.canInstall del resumen es true. El paquete procede del feed de NuGet configurado (ContextIndex:Embeddings:DirectMlFeed, nuget.org por defecto) y debe coincidir con el SHA-512 del catálogo del feed (en nuget.org también con el hash que espera ContextIndex); espera en el directorio de datos hasta que se instale o se quite. Muestra licenseText y envía licenseSha256 al endpoint de instalación para aceptar la licencia.
 
 | | |
 |---|---|
@@ -1739,7 +1739,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Opciones de modelo de embeddings y el modelo de embeddings de cada proyecto (perfil, marca de predeterminado, dimensiones, fragmentos con embedding/totales/pendientes, última indexación).
 
-search filtra por nombre o id del proyecto, perfil, proveedor o modelo. choices enumera el predeterminado (proyectos sin perfil propio), cada perfil y cada modelo del catálogo sin perfil (installed=false: descárguelo primero).
+search filtra por nombre o id del proyecto, perfil, proveedor o modelo. choices enumera el predeterminado (proyectos sin perfil propio), cada perfil y cada modelo del catálogo sin perfil (installed=false: descárgalo primero).
 
 | | |
 |---|---|
@@ -2044,7 +2044,7 @@ Concesiones de permisos del proyecto (usuarios, roles, grupos).
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 
 **Respuestas**
 
@@ -2132,7 +2132,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Lista las carpetas que un administrador puede elegir como carpetas de origen, un nivel cada vez (solo nombres de carpetas, nunca archivos).
 
-Sin path: las carpetas de inicio (las carpetas montadas desde el host de Docker; si no, las raíces de origen permitidas; si no, las unidades locales). Con path (una ruta del servidor o la ruta del host de una carpeta montada): sus subcarpetas. displayPath es la ruta del host en Docker; registre path. selectable: la política de fuentes acepta la carpeta. Nunca se listan enlaces que salgan de la carpeta de inicio, rutas de red ni ubicaciones protegidas. Las claves de API de solo lectura se rechazan.
+Sin path: las carpetas de inicio (las carpetas montadas desde el host de Docker; si no, las raíces de origen permitidas; si no, las unidades locales). Con path (una ruta del servidor o la ruta del host de una carpeta montada): sus subcarpetas. displayPath es la ruta del host en Docker; registra path. selectable: la política de fuentes acepta la carpeta. Nunca se listan enlaces que salgan de la carpeta de inicio, rutas de red ni ubicaciones protegidas. Las claves de API de solo lectura se rechazan.
 
 | | |
 |---|---|
@@ -3200,7 +3200,7 @@ curl -X POST \
 
 ## `POST /api/v1/admin/plugins/host-version/update` {#post-admin-plugins-host-version-update}
 
-Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébelas después).
+Descargar de la tienda en la nube las versiones de los plugins publicadas con este ContextIndex e instalarlas (requiere consentimiento; apruébalas después).
 
 consent debe ser true (el administrador aceptó las descargas). pluginIds limita la actualización (predeterminado: todos los plugins no probados con esta versión para los que la tienda ofrece una versión). Cada paquete se descarga mediante una sesión de descarga de la cuenta de ContextIndex Cloud vinculada, se comprueba con el catálogo firmado (tamaños y SHA-256) y se instala como una carga; la versión en ejecución sigue activa hasta que se aprueba la nueva. Cada plugin se informa por separado (updated, unchanged o failed con el motivo).
 
@@ -3476,7 +3476,7 @@ curl -X POST \
 
 Exportar una solicitud de activación de puesto (.ciseatreq) firmada con la clave de la instalación, para el editor.
 
-Solo activación sin conexión (ajuste del servidor ContextIndex:Plugins:Licensing:AllowOfflineActivation y una licencia emitida para uso sin conexión, de acuerdo con el editor): envíe el archivo al editor y luego importe el certificado de puesto (.ciseat) que reciba. Sustitución de puesto: adjunte el recibo de desactivación en Base64 del puesto liberado (replacesReceipt).
+Solo activación sin conexión (ajuste del servidor ContextIndex:Plugins:Licensing:AllowOfflineActivation y una licencia emitida para uso sin conexión, de acuerdo con el editor): envía el archivo al editor y luego importa el certificado de puesto (.ciseat) que recibas. Sustitución de puesto: adjunta el recibo de desactivación en Base64 del puesto liberado (replacesReceipt).
 
 | | |
 |---|---|
@@ -3653,7 +3653,7 @@ curl -X POST \
 
 Importar un certificado de puesto (.ciseat) del editor; el plugin vuelve a comprobar su licencia de inmediato.
 
-Solo activación sin conexión (véase la solicitud de activación). Se rechaza cuando el certificado es para otra instalación, supera los puestos de la licencia, está revocado o su firma no se verifica con una clave de editor de confianza. Un certificado más reciente sustituye al anterior de la misma instalación (o servidor).
+Solo activación sin conexión (consulta la solicitud de activación). Se rechaza cuando el certificado es para otra instalación, supera los puestos de la licencia, está revocado o su firma no se verifica con una clave de editor de confianza. Un certificado más reciente sustituye al anterior de la misma instalación (o servidor).
 
 | | |
 |---|---|
@@ -4393,7 +4393,7 @@ Las métricas de las ejecuciones de indexación terminadas (esquema estable, las
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `since` | consulta | cadena (date-time) | no |  | Solo las ejecuciones que terminaron en o después de este momento (ISO 8601). |
 | `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
@@ -4733,7 +4733,7 @@ Los datos de ahorro medidos por día, canal y operación (opcionalmente por usua
 |---|---|---|---|---|---|
 | `from` | consulta | cadena | no |  | Primer día UTC (yyyy-MM-dd); por defecto hace 30 días. |
 | `to` | consulta | cadena | no |  | Último día UTC (yyyy-MM-dd); por defecto hoy. Como máximo 400 días después de from. |
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `perUser` | consulta | booleano | no | `false` | Un dato por usuario en lugar de totales (los ids de usuario permanecen en esta instalación). |
 
 **Respuestas**
@@ -4968,7 +4968,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/plugins/store/favorites` {#get-admin-plugins-store-favorites}
 
-Sus plugins favoritos de la tienda de plugins y si se sincronizan con la cuenta de ContextIndex Cloud vinculada.
+Tus plugins favoritos de la tienda de plugins y si se sincronizan con la cuenta de ContextIndex Cloud vinculada.
 
 | | |
 |---|---|
@@ -4996,7 +4996,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/plugins/store/favorites/{pluginId}` {#put-admin-plugins-store-favorites-pluginid}
 
-Marcar un plugin de la tienda como uno de sus favoritos.
+Marcar un plugin de la tienda como uno de tus favoritos.
 
 | | |
 |---|---|
@@ -5034,7 +5034,7 @@ curl -X PUT \
 
 ## `DELETE /api/v1/admin/plugins/store/favorites/{pluginId}` {#delete-admin-plugins-store-favorites-pluginid}
 
-Quitar un plugin de sus favoritos de la tienda.
+Quitar un plugin de tus favoritos de la tienda.
 
 | | |
 |---|---|
@@ -5436,7 +5436,7 @@ curl -X POST \
 
 Solicita ahora la licencia gratuita de un plugin gratuito instalado (uso comercial incluido, sin confirmación) y activa su puesto en línea.
 
-ContextIndex solicita esta licencia automáticamente cuando se instala un plugin gratuito y la renueva mientras el servidor esté en línea. Un plugin gratuito sin una licencia válida se carga, pero permanece inactivo; una vez activada, la licencia también funciona sin conexión hasta que caduca más los días de gracia. Envíe la declaración para las licencias gratuitas en el cuerpo opcional \{use, termsVersion\} o hágala antes (PUT free-license-declaration); sin ella, y sin una guardada para las condiciones de licencia actuales, la solicitud se rechaza (400, use) y no se envía nada a ContextIndex Cloud.
+ContextIndex solicita esta licencia automáticamente cuando se instala un plugin gratuito y la renueva mientras el servidor esté en línea. Un plugin gratuito sin una licencia válida se carga, pero permanece inactivo; una vez activada, la licencia también funciona sin conexión hasta que caduca más los días de gracia. Envía la declaración para las licencias gratuitas en el cuerpo opcional \{use, termsVersion\} o hazla antes (PUT free-license-declaration); sin ella, y sin una guardada para las condiciones de licencia actuales, la solicitud se rechaza (400, use) y no se envía nada a ContextIndex Cloud.
 
 | | |
 |---|---|
@@ -5523,7 +5523,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `PUT /api/v1/admin/cloud/free-license-declaration` {#put-admin-cloud-free-license-declaration}
 
-Haga o cambie la declaración para las licencias gratuitas: use = person-private, person-project u organisation, para las condiciones de licencia mostradas (termsVersion; de forma predeterminada, la versión actual).
+Haz o cambia la declaración para las licencias gratuitas: use = person-private, person-project u organisation, para las condiciones de licencia mostradas (termsVersion; de forma predeterminada, la versión actual).
 
 Se envía a ContextIndex Cloud con cada solicitud de licencia gratuita, renovaciones incluidas; las licencias gratuitas de esta instalación se vuelven a solicitar con ella en la siguiente pasada de mantenimiento mientras el servidor esté en línea. Solo se registra: los plugins gratuitos siguen siendo gratuitos para cualquier uso.
 
@@ -5580,9 +5580,9 @@ curl -X PUT \
 
 ## `POST /api/v1/admin/cloud/store/{pluginId}/install` {#post-admin-cloud-store-pluginid-install}
 
-Descargar de la tienda de la nube el paquete del plugin para exactamente esta versión de ContextIndex e instalarlo (apruébelo después).
+Descargar de la tienda de la nube el paquete del plugin para exactamente esta versión de ContextIndex e instalarlo (apruébalo después).
 
-Necesita una cuenta vinculada (sesión de descarga, permiso downloads). Las partes se comprueban con el catálogo firmado de esta versión (tamaños y SHA-256) y se instalan como una carga. Un plugin que no es compatible se rechaza con su motivo ("Este plugin no es compatible: su versión de ContextIndex es X y el plugin requiere la versión Y ..."). Un plugin gratuito con condiciones de plugin gratuito necesita acceptFreeTerms con la versión de las condiciones, salvo que ya se hayan aceptado antes para él las condiciones vigentes.
+Necesita una cuenta vinculada (sesión de descarga, permiso downloads). Las partes se comprueban con el catálogo firmado de esta versión (tamaños y SHA-256) y se instalan como una carga. Un plugin que no es compatible se rechaza con su motivo ("Este plugin no es compatible: tu versión de ContextIndex es X y el plugin requiere la versión Y ..."). Un plugin gratuito con condiciones de plugin gratuito necesita acceptFreeTerms con la versión de las condiciones, salvo que ya se hayan aceptado antes para él las condiciones vigentes.
 
 | | |
 |---|---|
@@ -5652,7 +5652,7 @@ kind: plugin-package, index-bundle, model u other (opcional).
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `pluginId` | consulta | cadena | sí |  | Id del plugin (id en el manifiesto del plugin y en la tienda de la nube). |
-| `kind` | consulta | cadena, uno de los valores `plugin-package`, `index-bundle`, `model`, `other` | no |  | Solo descargas de este tipo; omítalo para todos los tipos.<br/>Valores permitidos:<br/>- `plugin-package`: El paquete del plugin para exactamente esta versión de ContextIndex<br/>- `index-bundle`: Paquetes de índice preparados<br/>- `model`: Archivos de modelos<br/>- `other`: Otros archivos |
+| `kind` | consulta | cadena, uno de los valores `plugin-package`, `index-bundle`, `model`, `other` | no |  | Solo descargas de este tipo; omítelo para todos los tipos.<br/>Valores permitidos:<br/>- `plugin-package`: El paquete del plugin para exactamente esta versión de ContextIndex<br/>- `index-bundle`: Paquetes de índice preparados<br/>- `model`: Archivos de modelos<br/>- `other`: Otros archivos |
 
 **Respuestas**
 
@@ -5879,7 +5879,7 @@ curl -X POST \
 
 Los puestos de la licencia de la nube instalada de un plugin (libres, ocupados, esta instalación): el selector de puestos en la activación.
 
-Active un puesto elegido con POST /api/v1/admin/plugins/licenses/\{pluginId\}/seats/activate-online y su número de puesto.
+Activa un puesto elegido con POST /api/v1/admin/plugins/licenses/\{pluginId\}/seats/activate-online y su número de puesto.
 
 | | |
 |---|---|
@@ -5980,7 +5980,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `DELETE /api/v1/admin/plugins/data/{pluginId}` {#delete-admin-plugins-data-pluginid}
 
-Eliminar los datos de un plugin: todos, o los de un proyecto con projectId. No se puede deshacer; expórtelos primero.
+Eliminar los datos de un plugin: todos, o los de un proyecto con projectId. No se puede deshacer; expórtalos primero.
 
 Funciona diga lo que diga la licencia del plugin y esté o no instalado el plugin. Devuelve el número de entradas y bytes eliminados.
 
@@ -5996,7 +5996,7 @@ Funciona diga lo que diga la licencia del plugin y esté o no instalado el plugi
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `pluginId` | ruta | cadena | sí |  | Id del plugin (id en el manifiesto del plugin). |
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**
@@ -6024,7 +6024,7 @@ curl -X DELETE \
 
 Las entradas del almacén de datos de un plugin (solo metadatos: clave, tipo, tamaño, SHA-256, versión, ETag, etiquetas, fechas; nunca los valores), por páginas.
 
-Filtros: projectId (un proyecto), pluginWide=true (solo las entradas de todo el plugin), collection (colección), prefix (inicio de la clave), tag (etiqueta). limit 1-500 (predeterminado 100); pase next como after para la página siguiente. Las entradas caducadas no se listan.
+Filtros: projectId (un proyecto), pluginWide=true (solo las entradas de todo el plugin), collection (colección), prefix (inicio de la clave), tag (etiqueta). limit 1-500 (predeterminado 100); pasa next como after para la página siguiente. Las entradas caducadas no se listan.
 
 | | |
 |---|---|
@@ -6037,13 +6037,13 @@ Filtros: projectId (un proyecto), pluginWide=true (solo las entradas de todo el 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `pluginId` | ruta | cadena | sí |  | Id del plugin (id en el manifiesto del plugin). |
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `pluginWide` | consulta | booleano | no | `false` | Solo las entradas de todo el plugin (no las de un proyecto). |
 | `collection` | consulta | cadena | no |  | Solo entradas de esta colección. |
 | `prefix` | consulta | cadena | no |  | Solo entradas cuya clave empieza por este texto. |
 | `tag` | consulta | cadena | no |  | Solo entradas con esta etiqueta. |
 | `limit` | consulta | entero (int32) | no | `100` | Entradas por página (como máximo 500).<br/>Intervalo: de 1 hasta 500. |
-| `after` | consulta | cadena | no |  | Cursor de paginación: next de la página anterior; omítalo para la primera página. |
+| `after` | consulta | cadena | no |  | Cursor de paginación: next de la página anterior; omítelo para la primera página. |
 
 **Respuestas**
 
@@ -6081,7 +6081,7 @@ La primera línea es la cabecera (formato contextindex.plugin-data, versión 1, 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `pluginId` | ruta | cadena | sí |  | Id del plugin (id en el manifiesto del plugin). |
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 
 **Respuestas**
 
@@ -6967,7 +6967,7 @@ curl -X DELETE \
 
 La analítica de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal.
 
-range es 7d, 30d (predeterminado), 90d, 365d o all; o indique from y to (yyyy-MM-dd, días UTC, ambos incluidos). Filtros: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (id de la clave de API, id del cliente OAuth o nombre del cliente MCP), channel (ui, api, mcp, chat). Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.
+range es 7d, 30d (predeterminado), 90d, 365d o all; o indica from y to (yyyy-MM-dd, días UTC, ambos incluidos). Filtros: projectId, userId, clientKind (api-key, oauth, mcp-client, ui, chat, session, local, anonymous), clientId (id de la clave de API, id del cliente OAuth o nombre del cliente MCP), channel (ui, api, mcp, chat). Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.
 
 | | |
 |---|---|
@@ -6979,7 +6979,7 @@ range es 7d, 30d (predeterminado), 90d, 365d o all; o indique from y to (yyyy-MM
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `range` | consulta | cadena, uno de los valores `7d`, `30d`, `90d`, `365d`, `all` | no | `30d` | Periodo que termina hoy (días UTC), o indique from y to en su lugar.<br/>Valores permitidos:<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año<br/>- `all`: Desde el día más antiguo con datos |
+| `range` | consulta | cadena, uno de los valores `7d`, `30d`, `90d`, `365d`, `all` | no | `30d` | Periodo que termina hoy (días UTC), o indica from y to en su lugar.<br/>Valores permitidos:<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año<br/>- `all`: Desde el día más antiguo con datos |
 | `from` | consulta | cadena | no |  | Primer día UTC (yyyy-MM-dd, incluido), junto con to. |
 | `to` | consulta | cadena | no |  | Último día UTC (yyyy-MM-dd, incluido), junto con from. |
 | `projectId` | consulta | cadena | no |  | Solo las llamadas sobre este único proyecto. |
@@ -7024,7 +7024,7 @@ Como máximo 100000 filas. Mismo periodo y filtros que el resumen. Auditado (tok
 |---|---|---|---|---|---|
 | `kind` | consulta | cadena, uno de los valores `records`, `daily` | no | `records` | Qué exportar.<br/>Valores permitidos:<br/>- `records`: Los registros sin procesar (una fila por llamada; se conservan durante la retención de los registros sin procesar)<br/>- `daily`: Los totales diarios (se conservan hasta que se eliminan) |
 | `format` | consulta | cadena, uno de los valores `csv`, `json` | no | `csv` | Formato de exportación.<br/>Valores permitidos:<br/>- `csv`: CSV con fila de encabezado<br/>- `json`: JSON |
-| `range` | consulta | cadena, uno de los valores `7d`, `30d`, `90d`, `365d`, `all` | no | `30d` | Periodo que termina hoy (días UTC), o indique from y to en su lugar.<br/>Valores permitidos:<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año<br/>- `all`: Desde el día más antiguo con datos |
+| `range` | consulta | cadena, uno de los valores `7d`, `30d`, `90d`, `365d`, `all` | no | `30d` | Periodo que termina hoy (días UTC), o indica from y to en su lugar.<br/>Valores permitidos:<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año<br/>- `all`: Desde el día más antiguo con datos |
 | `from` | consulta | cadena | no |  | Primer día UTC (yyyy-MM-dd, incluido), junto con to. |
 | `to` | consulta | cadena | no |  | Último día UTC (yyyy-MM-dd, incluido), junto con from. |
 | `projectId` | consulta | cadena | no |  | Solo las llamadas sobre este único proyecto. |
@@ -10442,7 +10442,7 @@ administrador al concederlo (un servidor que el plugin no puede conocer de antem
 
 | Propiedad | Tipo | Obligatorio | Descripción |
 |---|---|---|---|
-| `host` | cadena, admite null | no | Un nombre de host exacto (`api.github.com`), un comodín para sus subdominios (`*.atlassian.net`: coincide con `acme.atlassian.net`<br/>y con nombres más profundos, no con el propio `atlassian.net`), una dirección IPv4 o una dirección IPv6 entre corchetes. En minúsculas. Establezca esto o<br/>string? PluginNetworkPermission.Endpoint. |
+| `host` | cadena, admite null | no | Un nombre de host exacto (`api.github.com`), un comodín para sus subdominios (`*.atlassian.net`: coincide con `acme.atlassian.net`<br/>y con nombres más profundos, no con el propio `atlassian.net`), una dirección IPv4 o una dirección IPv6 entre corchetes. En minúsculas. Establece esto o<br/>string? PluginNetworkPermission.Endpoint. |
 | `endpoint` | cadena, admite null | no | En lugar de string? PluginNetworkPermission.Host: el nombre estable de un endpoint que configura el administrador (`qdrant`; letras minúsculas y dígitos<br/>separados por '.' o '-'). El administrador introduce su dirección (`http://qdrant.internal:6333`) al concederlo y puede cambiarla<br/>más tarde; el plugin la lee con Uri? IPluginPermissions.GetEndpoint(string name) y el cliente HTTP del host llega exactamente a ese esquema, host<br/>y puerto. Id del permiso: `network:@&lt;name&gt;`. |
 | `displayName` | cadena, admite null | no | La etiqueta de un string? PluginNetworkPermission.Endpoint que se muestra al administrador (`Qdrant server`). |
 | `exampleAddress` | cadena, admite null | no | Una dirección de ejemplo de un string? PluginNetworkPermission.Endpoint que se muestra como indicación (`http://localhost:6333`). |

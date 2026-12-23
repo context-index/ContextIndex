@@ -42,7 +42,7 @@ Ce que l'audit a vérifié et trouvé fonctionnel :
   changement de page, le focus passe au titre de la nouvelle page ou reste sur l'entrée de menu utilisée. <kbd>Esc</kbd> ferme les
   boîtes de dialogue, les panneaux latéraux, les menus et la recherche globale, et le focus revient au contrôle qui les a ouverts. Tant
   que le menu d'une fenêtre étroite est ouvert, la page derrière lui est inaccessible. Après l'enregistrement ou l'abandon des
-  réglages, le focus revient là où vous étiez. Les touches sont décrites sous [Clavier](../user-guide/interface#keyboard).
+  réglages, le focus revient là où tu étais. Les touches sont décrites sous [Clavier](../user-guide/interface#keyboard).
 - **Structure :** chaque page a un titre principal, des repères pour la navigation, la barre supérieure et le contenu principal, ainsi
   que la langue et le sens d'écriture de la langue d'interface choisie (`lang`, et `dir="rtl"` en arabe).
 - **Noms et états :** les boutons qui n'affichent qu'une icône ont un nom accessible, les champs de formulaire ont des libellés, et les
@@ -61,12 +61,12 @@ Ce que l'audit a vérifié et trouvé fonctionnel :
   - *2.4.11 Focus non masqué :* la barre supérieure fixe et la barre d'enregistrement fixe ne recouvrent jamais le contrôle qui a le
     focus ; la page garde de la place pour les deux quand elle défile jusqu'à lui.
   - *2.5.7 Mouvements de glissement :* rien n'exige de faire glisser. Le canevas du graphe peut aussi être déplacé sans glisser :
-    cliquez sur un nœud et utilisez les boutons de zoom, qui amènent le nœud sélectionné au centre ; <span class="ci-ui" data-key="FitToView">Ajuster à la vue</span> affiche le graphe entier.
+    clique sur un nœud et utilise les boutons de zoom, qui amènent le nœud sélectionné au centre ; <span class="ci-ui" data-key="FitToView">Ajuster à la vue</span> affiche le graphe entier.
   - *2.5.8 Taille de la cible :* les boutons et les champs ont au moins 32 pixels de haut ; les liens plus petits et le (i) d'une
     explication font au moins 24 pixels ou gardent cette distance avec leurs voisins.
   - *3.2.6 Aide cohérente :* l'aide et la documentation sont toujours au même endroit, dans la barre supérieure et le menu utilisateur.
-  - *3.3.7 Saisie redondante :* la configuration initiale et les étapes de création d'un projet conservent ce que vous avez saisi quand
-    vous revenez en arrière ; seul le nouveau mot de passe est demandé deux fois, pour le confirmer.
+  - *3.3.7 Saisie redondante :* la configuration initiale et les étapes de création d'un projet conservent ce que tu as saisi quand
+    tu reviens en arrière ; seul le nouveau mot de passe est demandé deux fois, pour le confirmer.
   - *3.3.8 Authentification accessible :* la connexion n'exige ni énigme ni test de mémoire. Les gestionnaires de mots de passe peuvent
     remplir le nom d'utilisateur, le mot de passe et le code à usage unique, le collage est autorisé, et les clés d'accès et les liens de
     connexion par e-mail ne demandent aucun mot de passe.
@@ -107,21 +107,21 @@ aucun test manuel fait par une personne.
 
 Les constats se trouvent dans le document d'audit du dépôt (`docs/ACCESSIBILITY-AUDIT.md`).
 
-## Vérifier l'accessibilité vous-même {#check-yourself}
+## Vérifier l'accessibilité toi-même {#check-yourself}
 
 Les **WCAG** (Web Content Accessibility Guidelines du W3C) sont la norme internationale qui rend les logiciels web utilisables par les
 personnes malvoyantes, les personnes qui n'utilisent que le clavier, les personnes daltoniennes et les utilisateurs de lecteurs d'écran.
 La norme suisse eCH-0059 s'appuie sur elles. La plupart des obstacles se trouvent sans outil particulier :
 
-1. **Clavier seul :** mettez la souris de côté. <kbd>Tab</kbd> et <kbd>Maj</kbd>+<kbd>Tab</kbd> passent d'un contrôle à l'autre,
+1. **Clavier seul :** mets la souris de côté. <kbd>Tab</kbd> et <kbd>Maj</kbd>+<kbd>Tab</kbd> passent d'un contrôle à l'autre,
    <kbd>Entrée</kbd> ouvre ou active, <kbd>Échap</kbd> ferme les boîtes de dialogue et les menus. Un cadre de focus visible doit toujours
-   montrer où vous êtes, et vous ne devez jamais rester bloqué.
-2. **Lecteur d'écran :** sous Windows, lancez le Narrateur avec <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Entrée</kbd> ; sous macOS, VoiceOver
+   montrer où tu es, et tu ne dois jamais rester bloqué.
+2. **Lecteur d'écran :** sous Windows, lance le Narrateur avec <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Entrée</kbd> ; sous macOS, VoiceOver
    avec <kbd>Cmd</kbd>+<kbd>F5</kbd> ; sous Linux, Orca. Chaque bouton, champ et message doit être lu avec un nom qui a du sens.
-3. **Zoom et fenêtres étroites :** zoomez à 200 % (<kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> et <kbd>+</kbd>) ou rendez la fenêtre très étroite
+3. **Zoom et fenêtres étroites :** zoome à 200 % (<kbd>Ctrl</kbd> ou <kbd>Cmd</kbd> et <kbd>+</kbd>) ou rends la fenêtre très étroite
    (320 pixels). Rien ne doit disparaître, être coupé ou se chevaucher.
-4. **Analyse automatique :** installez l'extension de navigateur gratuite *axe DevTools*, ouvrez son onglet dans les outils de
-   développement du navigateur et choisissez *Scan all of my page*. Elle trouve les noms manquants, le contraste insuffisant et l'ARIA
+4. **Analyse automatique :** installe l'extension de navigateur gratuite *axe DevTools*, ouvre son onglet dans les outils de
+   développement du navigateur et choisis *Scan all of my page*. Elle trouve les noms manquants, le contraste insuffisant et l'ARIA
    invalide.
 
 **Pour les développeurs :** l'audit automatique s'exécute avec les tests de bout en bout :
@@ -136,13 +136,13 @@ pour l'instant, sont listées dans `tests/ContextIndex.E2ETests/Accessibility/ax
 l'élément, la raison et la correction prévue ; la modification qui en corrige une supprime son entrée, la liste ne peut donc que
 raccourcir.
 
-Si vous trouvez un obstacle, signalez-le comme décrit sous [Retours et contact](#feedback).
+Si tu trouves un obstacle, signale-le comme décrit sous [Retours et contact](#feedback).
 
 ## Retours et contact {#feedback}
 
-Si quelque chose dans ContextIndex vous est difficile ou impossible à utiliser, dites-le-nous. Ouvrez une issue dans le
-[dépôt ContextIndex](https://github.com/context-index/ContextIndex/issues) et ajoutez le libellé `accessibility`. Décrivez la page, ce
-que vous vouliez faire, ce qui s'est passé, ainsi que votre navigateur et votre technologie d'assistance (par exemple *Firefox avec
+Si quelque chose dans ContextIndex t'est difficile ou impossible à utiliser, dis-le-nous. Ouvre une issue dans le
+[dépôt ContextIndex](https://github.com/context-index/ContextIndex/issues) et ajoute le libellé `accessibility`. Décris la page, ce
+que tu voulais faire, ce qui s'est passé, ainsi que ton navigateur et ta technologie d'assistance (par exemple *Firefox avec
 NVDA*). Un obstacle qui empêche une tâche est corrigé comme tout autre bogue qui empêche une tâche.
 
 ## Pages associées {#related}

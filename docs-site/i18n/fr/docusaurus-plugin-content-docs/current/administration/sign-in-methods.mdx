@@ -10,7 +10,7 @@ description: "Comptes devant utiliser un second facteur, méthodes autorisées, 
 import Screenshot from '@site/src/components/Screenshot';
 
 **Méthodes de connexion** détermine comment les comptes locaux se connectent au-delà de leur mot de passe : vérification en deux étapes avec une application d'authentification, une
-clé d'accès ou un code par e-mail ou SMS, et connexion sans mot de passe avec une clé d'accès ou un lien par e-mail. Ouvrez cette page dans la barre latérale sous
+clé d'accès ou un code par e-mail ou SMS, et connexion sans mot de passe avec une clé d'accès ou un lien par e-mail. Ouvre cette page dans la barre latérale sous
 **Administration → Méthodes de connexion** (adresse `/admin/sign-in`). Seuls les administrateurs la voient. La page indique
 <span class="ci-ui" data-key="SignInPolicySubtitle">Vérification en deux étapes, clés d'accès et liens de connexion pour les comptes locaux.</span>
 
@@ -18,7 +18,7 @@ Ce que les utilisateurs voient et font (seconde étape, ajout de méthodes dans 
 
 :::info[Comptes locaux uniquement]
 
-<span class="ci-ui" data-key="SignInPolicyScope">S'applique uniquement aux comptes locaux. Les comptes du fournisseur d'identité se connectent chez celui-ci ; les clés d'API et les jetons OAuth des clients MCP ne sont pas concernés.</span> Pour les comptes utilisant l'authentification unique, configurez l'authentification multifacteur auprès du fournisseur d'identité.
+<span class="ci-ui" data-key="SignInPolicyScope">S'applique uniquement aux comptes locaux. Les comptes du fournisseur d'identité se connectent chez celui-ci ; les clés d'API et les jetons OAuth des clients MCP ne sont pas concernés.</span> Pour les comptes utilisant l'authentification unique, configure l'authentification multifacteur auprès du fournisseur d'identité.
 
 :::
 
@@ -71,7 +71,7 @@ comme seul facteur ni retirer le dernier facteur autre que le SMS
 
 <span class="ci-ui" data-key="SignInPolicyRememberDays">Mémoriser les appareils (jours)</span> : <span class="ci-ui" data-key="SignInPolicyRememberDaysHint">0 désactive « Mémoriser cet appareil ». 90 jours au maximum.</span> Valeur par défaut :
 0. Avec une valeur définie, la seconde étape propose <span class="ci-ui">Mémoriser cet appareil pendant … jours</span> : le navigateur omet alors la seconde
-étape pendant cette durée. L'appareil mémorisé est de nouveau ignoré lorsque vous réduisez la valeur ou désactivez cette option, après toute réinitialisation du mot de passe, après une
+étape pendant cette durée. L'appareil mémorisé est de nouveau ignoré lorsque tu réduis la valeur ou désactives cette option, après toute réinitialisation du mot de passe, après une
 réinitialisation des méthodes de l'utilisateur par un administrateur, lorsque l'utilisateur oublie ses appareils mémorisés ou retire un second facteur.
 
 ## Méthodes autorisées {#allowed-methods}
@@ -90,8 +90,8 @@ La désactivation d'un type de méthode empêche immédiatement son utilisation�
 
 | Message | Cause |
 |---|---|
-| <span class="ci-msg" data-key="Svc_SignInSmsNotAlone">Le SMS ne peut pas être le seul second facteur autorisé : autorisez aussi les applications d'authentification, les clés d'accès ou les codes par e-mail.</span> | Seul le SMS est autorisé. |
-| <span class="ci-msg" data-key="Svc_SignInRequirementNeedsMethod">Autorisez au moins un second facteur pour pouvoir en exiger un.</span> | Un second facteur est requis, mais aucun type n'est autorisé. |
+| <span class="ci-msg" data-key="Svc_SignInSmsNotAlone">Le SMS ne peut pas être le seul second facteur autorisé : autorise aussi les applications d'authentification, les clés d'accès ou les codes par e-mail.</span> | Seul le SMS est autorisé. |
+| <span class="ci-msg" data-key="Svc_SignInRequirementNeedsMethod">Autorise au moins un second facteur pour pouvoir en exiger un.</span> | Un second facteur est requis, mais aucun type n'est autorisé. |
 
 ### Fonctionnement des méthodes {#how-the-methods-work}
 
@@ -127,12 +127,12 @@ répète l'avertissement : <span class="ci-ui" data-key="SmsWeakestFactor">Le S
 1. <span class="ci-ui" data-key="AiProvider">Fournisseur</span> : <span class="ci-ui" data-key="SmsProviderNone">Aucun (SMS désactivé)</span>, Twilio ou <span class="ci-ui" data-key="SmsProviderHttp">Passerelle HTTP</span>.
 2. Twilio : <span class="ci-ui" data-key="SmsTwilioAccountSid">SID du compte</span> (commence par `AC`).
 3. <span class="ci-ui" data-key="SmsTwilioFrom">Expéditeur</span> : <span class="ci-ui" data-key="SmsTwilioFromHint">Un numéro de téléphone Twilio (+…) ou un SID de service de messagerie (MG…).</span>
-4. <span class="ci-ui" data-key="SmsTwilioToken">Jeton d'authentification</span> : <span class="ci-ui" data-key="SmsSecretStored">Stocké chiffré. Laissez vide pour le conserver.</span> (ou <span
+4. <span class="ci-ui" data-key="SmsTwilioToken">Jeton d'authentification</span> : <span class="ci-ui" data-key="SmsSecretStored">Stocké chiffré. Laisse vide pour le conserver.</span> (ou <span
    class="ci-ui" data-key="SmsSecretMissing">Pas encore stocké.</span>).
 5. <span class="ci-ui" data-key="SmsTestTo">Numéro de test</span> et <span class="ci-ui" data-key="SmsTest">Envoyer un SMS de test</span>.
 6. Le dernier test : <span class="ci-ui">Dernier test … : envoyé.</span> ou <span class="ci-ui">Dernier test … : échec (…)</span>
 
-Pour tout autre fournisseur, choisissez <span class="ci-ui" data-key="SmsProviderHttp">Passerelle HTTP</span> :
+Pour tout autre fournisseur, choisis <span class="ci-ui" data-key="SmsProviderHttp">Passerelle HTTP</span> :
 
 | Champ | Signification |
 |---|---|
@@ -143,32 +143,32 @@ Pour tout autre fournisseur, choisissez <span class="ci-ui" data-key="SmsProvide
 | <span class="ci-ui" data-key="SmsHttpAuthValue">Valeur de l'en-tête</span> | Stockée chiffrée, jamais réaffichée. |
 | <span class="ci-ui" data-key="SmsHttpBody">Corps de la requête (facultatif)</span> | Un modèle avec les mêmes espaces réservés. L'URL ou le corps doit contenir les deux. |
 
-<span class="ci-ui" data-key="SmsTestRequired">Enregistrez d'abord les paramètres ; chaque modification nécessite un nouveau SMS de test avant que les codes par SMS soient proposés.</span> Un paramètre
+<span class="ci-ui" data-key="SmsTestRequired">Enregistre d'abord les paramètres ; chaque modification nécessite un nouveau SMS de test avant que les codes par SMS soient proposés.</span> Un paramètre
 ou un secret modifié est considéré comme non testé. Le jeton d'authentification Twilio et la valeur de l'en-tête sont chiffrés avec les clés Data Protection de l'installation et
 ne sont jamais affichés, renvoyés ni consignés dans le journal d'audit.
 
 | Message | Cause |
 |---|---|
-| <span class="ci-msg" data-key="Svc_SmsTwilioAccountInvalid">Saisissez le SID du compte Twilio (il commence par AC).</span> | SID du compte manquant ou incorrect. |
-| <span class="ci-msg" data-key="Svc_SmsTwilioFromInvalid">Saisissez l'expéditeur sous forme de numéro de téléphone au format international ou de SID de service de messagerie (MG…).</span> | Expéditeur incorrect. |
-| <span class="ci-msg" data-key="Svc_SmsHttpUrlInvalid">Saisissez une URL https absolue sans nom d'utilisateur ni mot de passe (http uniquement pour cette machine).</span> | URL de passerelle incorrecte. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioAccountInvalid">Saisis le SID du compte Twilio (il commence par AC).</span> | SID du compte manquant ou incorrect. |
+| <span class="ci-msg" data-key="Svc_SmsTwilioFromInvalid">Saisis l'expéditeur sous forme de numéro de téléphone au format international ou de SID de service de messagerie (MG…).</span> | Expéditeur incorrect. |
+| <span class="ci-msg" data-key="Svc_SmsHttpUrlInvalid">Saisis une URL https absolue sans nom d'utilisateur ni mot de passe (http uniquement pour cette machine).</span> | URL de passerelle incorrecte. |
 | <span class="ci-msg" data-key="Svc_SmsHttpNeedsPlaceholders">L'URL ou le corps doit contenir les deux espaces réservés : le numéro de téléphone et le texte.</span> | Un espace réservé est manquant. |
-| <span class="ci-msg">Le SMS de test n'a pas pu être envoyé : …</span> | Réponse du fournisseur ; vérifiez les identifiants et l'expéditeur. |
+| <span class="ci-msg">Le SMS de test n'a pas pu être envoyé : …</span> | Réponse du fournisseur ; vérifie les identifiants et l'expéditeur. |
 
 ## Clés d'accès derrière un proxy inverse {#passkeys-behind-a-reverse-proxy}
 
 Les clés d'accès sont liées à un **identifiant de partie de confiance** : le nom d'hôte du serveur (ou l'un de ses domaines parents). Les navigateurs les utilisent uniquement dans un contexte
 sécurisé avec un nom d'hôte : HTTPS, ou `http://localhost` sur la machine elle-même. L'adresse locale par défaut `http://127.0.0.1:5184` est une adresse IP ;
-ouvrez donc `http://localhost:5184` sur cette machine.
+ouvre donc `http://localhost:5184` sur cette machine.
 
 Sur un serveur d'équipe derrière un proxy qui termine TLS :
 
-1. Définissez `ContextIndex:PublicBaseUrl` (par exemple `https://contextindex.example.com`) : son hôte devient l'identifiant de partie de confiance et son origine devient la seule
-   origine autorisée. Ou définissez explicitement `ContextIndex:Passkeys:ServerDomain` et `ContextIndex:Passkeys:Origins` ; pour plusieurs
-   noms d'hôte d'une même installation, indiquez chaque origine et utilisez leur domaine parent commun comme domaine du serveur. N'utilisez jamais d'adresse IP.
-2. Configurez le proxy pour qu'il transmette `Host` (ou `X-Forwarded-Host`) et `X-Forwarded-Proto`, et ajoutez-le à `ContextIndex:TrustedProxies` ou
+1. Définis `ContextIndex:PublicBaseUrl` (par exemple `https://contextindex.example.com`) : son hôte devient l'identifiant de partie de confiance et son origine devient la seule
+   origine autorisée. Ou définis explicitement `ContextIndex:Passkeys:ServerDomain` et `ContextIndex:Passkeys:Origins` ; pour plusieurs
+   noms d'hôte d'une même installation, indique chaque origine et utilise leur domaine parent commun comme domaine du serveur. N'utilise jamais d'adresse IP.
+2. Configure le proxy pour qu'il transmette `Host` (ou `X-Forwarded-Host`) et `X-Forwarded-Proto`, et ajoute-le à `ContextIndex:TrustedProxies` ou
    `TrustedNetworks`, afin que ContextIndex considère la requête comme HTTPS.
-3. Choisissez l'identifiant de partie de confiance **avant** que les utilisateurs enregistrent des clés d'accès. Le modifier ultérieurement rend toutes les clés d'accès enregistrées inutilisables.
+3. Choisis l'identifiant de partie de confiance **avant** que les utilisateurs enregistrent des clés d'accès. Le modifier ultérieurement rend toutes les clés d'accès enregistrées inutilisables.
 
 Ces paramètres figurent dans la [référence de configuration](./configuration-reference).
 

@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 L'**Explorateur d'architecture et de graphes** représente les connaissances de ContextIndex sous forme de graphes interactifs : comment les parties d'une application communiquent entre
 elles, quels fichiers en importent d'autres, le voisinage d'une entité et les relations entre projets. Chaque ligne est étayée par des preuves dans les
-sources. Ouvrez <span class="ci-ui" data-key="NavGraphExplorer">Explorateur d'architecture et de graphes</span> dans la barre latérale (adresse `/graph`).
+sources. Ouvre <span class="ci-ui" data-key="NavGraphExplorer">Explorateur d'architecture et de graphes</span> dans la barre latérale (adresse `/graph`).
 
 <Screenshot
   name="graph/landing"
@@ -24,7 +24,7 @@ sources. Ouvrez <span class="ci-ui" data-key="NavGraphExplorer">Explorateur d'ar
   ]}
 />
 
-<span class="ci-ui" data-key="GxLandingSubtitle">Explorez les fichiers, l'architecture, les connaissances et les relations inter-projets sous forme de graphes interactifs, construits uniquement à partir de preuves indexées
+<span class="ci-ui" data-key="GxLandingSubtitle">Explore les fichiers, l'architecture, les connaissances et les relations inter-projets sous forme de graphes interactifs, construits uniquement à partir de preuves indexées
 et étayées par les sources.</span> Chaque carte ouvre une vue avec <span class="ci-ui" data-key="AiOpen">Ouvrir</span> :
 
 1. <span class="ci-ui" data-key="GxArchitectureTitle">Carte d'architecture</span> : <span class="ci-ui" data-key="GxArchitectureDescription">Projets, modules, services, points de terminaison, workers, points d'entrée et
@@ -61,7 +61,7 @@ différemment ; l'absence d'arête ne prouve pas l'absence de dépendance.</spa
 4. Les **filtres** <span class="ci-ui" data-key="GxEntityKinds">Types</span> et <span class="ci-ui" data-key="DiagRptProjects">Projets</span> (affiché lorsqu'il y en a plusieurs) : une pastille enfoncée
    indique que le type ou le projet est affiché ; un clic le masque.
 5. Le [canevas](#canvas-controls).
-6. Le [panneau des preuves](#the-evidence-panel) : <span class="ci-ui" data-key="GxEvidenceEmpty">Sélectionnez un nœud ou une relation pour voir ses preuves.</span>
+6. Le [panneau des preuves](#the-evidence-panel) : <span class="ci-ui" data-key="GxEvidenceEmpty">Sélectionne un nœud ou une relation pour voir ses preuves.</span>
 7. La **légende** : <span class="ci-ui" data-key="LegendVerified">Arête vérifiée</span>, <span class="ci-ui" data-key="LegendDocumented">Documentée uniquement</span>, <span class="ci-ui" data-key="LegendInferred">Déduite</span>,
    <span class="ci-ui" data-key="GxLegendDeclared">Lien de projet configuré</span>, <span class="ci-ui" data-key="GxLegendCycle">Dans un cycle</span>, <span class="ci-ui" data-key="GxCollapsedGroup">Groupe réduit</span> et
    <span class="ci-ui">… nœuds · … relations affichés</span> (<span class="ci-ui">… nœuds · … relations masqués par les filtres</span>).
@@ -146,17 +146,17 @@ Le regroupement, le filtrage et la réduction s'effectuent dans le navigateur et
 6. <span class="ci-ui" data-key="GxEdgeLabels">Libellés des arêtes</span> : affiche la relation (*calls*, *imports*, *reads*, …) sur chaque ligne.
 7. <span class="ci-ui" data-key="GxKeyboardHint">Flèches : sélectionner, Enter : développer, + / - : zoomer, 0 : ajuster.</span>
 
-Avec la souris : faites glisser l'arrière-plan pour déplacer le graphe, faites glisser un nœud pour le déplacer, cliquez sur un nœud ou une ligne pour le sélectionner, double-cliquez sur un nœud pour
-le développer. Avec le clavier (cliquez d'abord sur le canevas) : les touches fléchées déplacent la sélection vers le nœud le plus proche dans la direction indiquée, <kbd>Enter</kbd>
+Avec la souris : fais glisser l'arrière-plan pour déplacer le graphe, fais glisser un nœud pour le déplacer, clique sur un nœud ou une ligne pour le sélectionner, double-clique sur un nœud pour
+le développer. Avec le clavier (clique d'abord sur le canevas) : les touches fléchées déplacent la sélection vers le nœud le plus proche dans la direction indiquée, <kbd>Enter</kbd>
 développe le nœud sélectionné, <kbd>+</kbd> / <kbd>-</kbd> modifient le zoom, <kbd>0</kbd> ajuste la vue, <kbd>Esc</kbd> efface la sélection.
 
 **Dispositions.** Les graphes comportant des groupes (la carte d'architecture, le graphe des fichiers, la carte inter-projets, un graphe de connaissances avec structure) utilisent une
 disposition par forces qui maintient les membres d'un groupe ensemble. Un graphe de connaissances sans groupes est disposé en anneaux autour de l'entité
-cible. Les positions sont mémorisées par vue et par projet tant que vous restez dans l'onglet du navigateur : revenir à une vue affiche donc la même représentation.
+cible. Les positions sont mémorisées par vue et par projet tant que tu restes dans l'onglet du navigateur : revenir à une vue affiche donc la même représentation.
 
 Le canevas nécessite une fenêtre large ; dans une fenêtre étroite, il indique <span class="ci-ui" data-key="GraphNarrowFallback">Le graphe nécessite un écran plus large ; les mêmes relations sont listées
 ci-dessous.</span> avec <span class="ci-ui" data-key="GxShowTable">Afficher le tableau</span>. Si le canevas ne peut pas démarrer dans le navigateur : <span class="ci-ui" data-key="GxCanvasUnavailable">Le canevas du graphe
-n'a pas pu démarrer dans ce navigateur ; utilisez la vue tableau.</span>
+n'a pas pu démarrer dans ce navigateur ; utilise la vue tableau.</span>
 
 ## La vue tableau {#the-table-view}
 
@@ -192,7 +192,7 @@ class="ci-ui" data-key="GxProjectFailed">Base de données indisponible</span> le
 
 | Action | Effet |
 |---|---|
-| <span class="ci-ui" data-key="GxExpandOutgoing">Développer les sortantes</span> / <span class="ci-ui" data-key="GxExpandIncoming">Développer les entrantes</span> | Charge les relations supplémentaires du nœud dans le graphe (40 développements au maximum : <span class="ci-ui">Au maximum 40 nœuds peuvent être développés. Réinitialisez les développements ou centrez la vue sur un nœud.</span>) |
+| <span class="ci-ui" data-key="GxExpandOutgoing">Développer les sortantes</span> / <span class="ci-ui" data-key="GxExpandIncoming">Développer les entrantes</span> | Charge les relations supplémentaires du nœud dans le graphe (40 développements au maximum : <span class="ci-ui">Au maximum 40 nœuds peuvent être développés. Réinitialise les développements ou centre la vue sur un nœud.</span>) |
 | <span class="ci-ui" data-key="GxLoadMembers">Charger le contenu</span> | Charge les membres d'un groupe (les fichiers d'un dossier, les membres d'une classe) |
 | <span class="ci-ui" data-key="GxCollapseGroup">Réduire le groupe</span> / <span class="ci-ui" data-key="GxExpandGroup">Développer le groupe</span> | Réduit ou ouvre ce groupe |
 | <span class="ci-ui" data-key="GxFocusHere">Centrer ici</span> | Place le nœud au centre d'un nouveau graphe |
@@ -214,7 +214,7 @@ Les parties d'une application et leur communication : projets, modules (pour .N
 workers, points d'entrée et bases de données. Les relations sont agrégées : une ligne entre deux modules représente tous les appels ou références entre
 leurs membres (<span class="ci-ui" data-key="GxAggregated">Agrégé</span>). La section [Structure](./projects#structure) d'un projet l'ouvre avec <span
 class="ci-ui" data-key="GxArchitectureTitle">Carte d'architecture</span>. La certitude minimale par défaut est *déduite*, ce qui rend également visibles les liens entre les parties fondés sur les noms ;
-choisissez *vérifiée* pour afficher ce que le code prouve.
+choisis *vérifiée* pour afficher ce que le code prouve.
 
 ### Graphe des fichiers {#file-graph}
 
@@ -229,7 +229,7 @@ choisissez *vérifiée* pour afficher ce que le code prouve.
 />
 
 Les répertoires et fichiers d'un projet (la vue s'ouvre sur le [projet actuel](./interface#the-project-switcher)) : importations, références, appels,
-utilisation des bases de données et liens de documentation entre fichiers. Renseignez un <span class="ci-ui" data-key="GxFolder">Dossier</span> pour examiner une partie d'un grand projet, un
+utilisation des bases de données et liens de documentation entre fichiers. Renseigne un <span class="ci-ui" data-key="GxFolder">Dossier</span> pour examiner une partie d'un grand projet, un
 <span class="ci-ui" data-key="AiFile">Fichier</span> pour centrer la vue sur celui-ci. Sans projet lisible : <span class="ci-msg" data-key="GxNoProjects">Aucun projet lisible n'est disponible pour le
 graphe des fichiers.</span>
 
@@ -246,13 +246,13 @@ graphe des fichiers.</span>
   ]}
 />
 
-Le voisinage d'une entité jusqu'à la profondeur choisie. Sans cible : <span class="ci-ui" data-key="GxEmptyTitle">Aucun graphe pour l'instant</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Saisissez une
+Le voisinage d'une entité jusqu'à la profondeur choisie. Sans cible : <span class="ci-ui" data-key="GxEmptyTitle">Aucun graphe pour l'instant</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Saisis une
 clé ou un nom d'entité (par exemple table:sales.orders ou OrderService) pour explorer son voisinage.</span> Lorsque le nom correspond à plusieurs
-entités, choisissez-en une dans la liste.
+entités, choisis-en une dans la liste.
 
 ### Carte inter-projets {#cross-project-map}
 
-Tous vos projets, les [liens](./projects#linked-projects) configurés par un administrateur (en pointillés, <span class="ci-ui" data-key="GxLegendDeclared">Lien de projet
+Tous tes projets, les [liens](./projects#linked-projects) configurés par un administrateur (en pointillés, <span class="ci-ui" data-key="GxLegendDeclared">Lien de projet
 configuré</span>) et les relations résolues par ContextIndex entre les projets (un client appelant un point de terminaison d'un backend, une table partagée). <span
 class="ci-ui" data-key="GxDetailsFor">Relations du projet</span> liste en détail les relations inter-projets d'un projet.
 
@@ -262,20 +262,20 @@ Les grands graphes sont tronqués aux limites, et l'explorateur le signale au-de
 
 | Note | Signification |
 |---|---|
-| <span class="ci-msg">… nœuds ont été omis en raison de la limite de … nœuds. Développez moins de nœuds, filtrez ou augmentez la limite.</span> | Limite *Nœuds max.* atteinte. |
+| <span class="ci-msg">… nœuds ont été omis en raison de la limite de … nœuds. Développe moins de nœuds, filtre ou augmente la limite.</span> | Limite *Nœuds max.* atteinte. |
 | <span class="ci-msg">… relations ont été omises (limite de … arêtes ou nœuds omis).</span> | |
-| <span class="ci-msg" data-key="GxScanLimit">Une limite d'analyse côté serveur a été atteinte pour ce projet volumineux ; ouvrez un dossier ou centrez la vue sur un fichier pour en voir davantage.</span> | Utilisez *Dossier* ou *Fichier*. |
+| <span class="ci-msg" data-key="GxScanLimit">Une limite d'analyse côté serveur a été atteinte pour ce projet volumineux ; ouvre un dossier ou centre la vue sur un fichier pour en voir davantage.</span> | Utilise *Dossier* ou *Fichier*. |
 | <span class="ci-msg" data-key="GxDepthLimit">La limite de profondeur a été atteinte ; des relations plus éloignées peuvent exister.</span> | |
 | <span class="ci-msg">… références n'ont pas pu être résolues en entité indexée et ne sont pas affichées.</span> | |
-| <span class="ci-msg">… relations déduites (potentielles) sont exclues ; choisissez Déduite comme certitude minimale pour les examiner.</span> | |
+| <span class="ci-msg">… relations déduites (potentielles) sont exclues ; choisis Déduite comme certitude minimale pour les examiner.</span> | |
 | <span class="ci-msg">… nœuds sont masqués par le filtre de type.</span> | |
 | <span class="ci-msg">… cycles de dépendances détectés (mis en évidence).</span> | Les cycles sont dessinés dans une couleur spécifique. |
 | <span class="ci-msg">Le projet … n'a pas pu être lu (…) ; sa partie du graphe est manquante.</span> | La base de données d'un projet n'a pas répondu. |
-| <span class="ci-ui" data-key="GxNoNodes">Rien à afficher</span> · <span class="ci-ui" data-key="GxNoNodesHint">Les filtres masquent tous les nœuds, ou rien ne correspond aux paramètres.</span> | Assouplissez les filtres. |
+| <span class="ci-ui" data-key="GxNoNodes">Rien à afficher</span> · <span class="ci-ui" data-key="GxNoNodesHint">Les filtres masquent tous les nœuds, ou rien ne correspond aux paramètres.</span> | Assouplis les filtres. |
 | <span class="ci-ui" data-key="GxUnknownView">Cette vue de l'explorateur n'existe pas.</span> | Une adresse incorrecte. |
 
-Lorsqu'un graphe ne peut pas être calculé (fichier, entité ou projet inconnu), le message est accompagné de <span class="ci-ui" data-key="GxErrorHint">Vérifiez le projet, le fichier ou
-l'entité, puis réessayez.</span>
+Lorsqu'un graphe ne peut pas être calculé (fichier, entité ou projet inconnu), le message est accompagné de <span class="ci-ui" data-key="GxErrorHint">Vérifie le projet, le fichier ou
+l'entité, puis réessaie.</span>
 
 ## Export Mermaid {#mermaid-export}
 
@@ -284,7 +284,7 @@ l'entité, puis réessayez.</span>
   alt="La boîte de dialogue d'export Mermaid avec le code source de l'organigramme, Copier le Mermaid et Télécharger le Mermaid"
 />
 
-<span class="ci-ui" data-key="GxMermaidHint">Organigramme reproduisant exactement ce qui est affiché (les groupes deviennent des sous-graphes). Collez-le dans du Markdown ou dans un éditeur Mermaid.</span> <span
+<span class="ci-ui" data-key="GxMermaidHint">Organigramme reproduisant exactement ce qui est affiché (les groupes deviennent des sous-graphes). Colle-le dans du Markdown ou dans un éditeur Mermaid.</span> <span
 class="ci-ui" data-key="CopyMermaid">Copier le Mermaid</span> le copie, <span class="ci-ui" data-key="DownloadMermaid">Télécharger le Mermaid</span> l'enregistre dans un fichier.
 
 ## Cas d'utilisation {#use-cases}
@@ -292,7 +292,7 @@ class="ci-ui" data-key="CopyMermaid">Copier le Mermaid</span> le copie, <span cl
 - **Prise en main d'une application.** Carte d'architecture du projet, regroupée par structure : les modules et la manière dont ils s'appellent.
 - **Démêlage d'un dossier.** Graphe des fichiers avec *Dossier* renseigné, *Vérifiées uniquement* et *Dans un cycle* dans la légende pour les importations circulaires.
 - **Tout ce qui entoure une table.** Graphe de connaissances avec la cible `table:orders`, *Inclure la structure* pour ses colonnes et ses clés.
-- **Documentation du paysage des systèmes.** Carte inter-projets, *Export Mermaid*, puis collez le résultat dans le document d'architecture.
+- **Documentation du paysage des systèmes.** Carte inter-projets, *Export Mermaid*, puis colle le résultat dans le document d'architecture.
 
 ## Pages connexes {#related}
 

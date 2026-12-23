@@ -12,7 +12,7 @@ Los endpoints del grupo *Plugins*. Cómo leer esta página: [Referencia de la AP
 |---|---|---|
 | [`GET /api/v1/ui-contributions`](#get-ui-contributions) | Las aportaciones a la interfaz de los plugins que el llamante ve ahora (páginas, secciones, tarjetas, elementos de la barra superior, secciones de ajustes, temas). | Lectura |
 | [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | El contenido de una página, sección, tarjeta o elemento de la barra superior: títulos, textos, cifras, tablas, barras, avisos, enlaces y botones. | Lectura |
-| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los suyos o, para los administradores, los de la instalación). | Lectura |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los tuyos o, para los administradores, los de la instalación). | Lectura |
 | [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Cambiar una sección de ajustes de un plugin (solo valores que ofrece su formulario; los campos omitidos conservan sus valores). | Sesión |
 | [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Descargar el archivo que generó un botón de un plugin (el enlace del resultado de la acción). | Lectura |
 | [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Pulsar un botón del contenido de una aportación (solo los botones que su contenido ofrece ahora). | Sesión |
@@ -64,7 +64,7 @@ key es '&lt;plugin id>/&lt;extension id>/&lt;contribution id>'. failed es true c
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `key` | consulta | cadena | sí |  | Clave de la entidad (key en los resultados de /entities, como table:sales.orders) o un nombre de entidad inequívoco. |
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 
 **Respuestas**
 
@@ -86,7 +86,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
 
-Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los suyos o, para los administradores, los de la instalación).
+Una sección de ajustes de un plugin: sus campos, opciones y valores guardados (los tuyos o, para los administradores, los de la instalación).
 
 | | |
 |---|---|

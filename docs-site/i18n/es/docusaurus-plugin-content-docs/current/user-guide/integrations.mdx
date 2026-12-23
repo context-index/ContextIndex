@@ -1,6 +1,6 @@
 ---
 title: "Integraciones y MCP"
-description: "Conecte agentes de programación a ContextIndex: configuración de MCP local (stdio) y remoto (HTTP) con configuraciones de cliente listas para copiar, sus credenciales, un vistazo a la API HTTP y el directorio de herramientas MCP."
+description: "Conecta agentes de programación a ContextIndex: configuración de MCP local (stdio) y remoto (HTTP) con configuraciones de cliente listas para copiar, tus credenciales, un vistazo a la API HTTP y el directorio de herramientas MCP."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,14 +11,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Desde esta página se conecta un cliente MCP o una aplicación a ContextIndex. Las herramientas integradas son de solo lectura. Un plugin activo también puede proporcionar herramientas que requieran una credencial con permiso de escritura.
 
-Abra la página en la barra lateral, en **Desarrolladores → Integraciones y MCP** (dirección `/developers`). Todos los usuarios que hayan iniciado sesión pueden verla; el enlace a
+Abre la página en la barra lateral, en **Desarrolladores → Integraciones y MCP** (dirección `/developers`). Todos los usuarios que hayan iniciado sesión pueden verla; el enlace a
 los clientes OAuth solo se muestra a los administradores.
 
 <Screenshot name="developers/page" alt="Desde esta página se conecta un cliente MCP o una aplicación a ContextIndex." />
 
 
-La página se titula <span class="ci-ui" data-key="ConnectAgentsTitle">Conecte sus agentes de programación</span>, con el subtítulo <span class="ci-ui" data-key="ConnectAgentsSubtitle">Proporcione a los agentes compatibles con MCP
-un contexto preciso y con citas, sin permitirles tocar sus repositorios.</span>
+La página se titula <span class="ci-ui" data-key="ConnectAgentsTitle">Conecta tus agentes de programación</span>, con el subtítulo <span class="ci-ui" data-key="ConnectAgentsSubtitle">Proporciona a los agentes compatibles con MCP
+un contexto preciso y con citas, sin permitirles tocar tus repositorios.</span>
 
 :::info[¿Local o remoto: cuál elegir?]
 
@@ -52,23 +52,23 @@ Las dos pestañas de <span class="ci-ui" data-key="McpTransport">Transporte MCP<
 1. <span class="ci-ui" data-key="Client">Cliente</span>: la configuración que se mostrará en el paso 2: <span class="ci-ui">Claude Code</span> (predeterminado),
    <span class="ci-ui">Codex CLI</span>, <span class="ci-ui" data-key="AnyMcpClientJson">Cualquier cliente MCP (JSON)</span> o <span class="ci-ui" data-key="FromSource">Desde el código fuente (dotnet run)</span>.
 2. <span class="ci-ui" data-key="StepUseCli">Usar la CLI de ContextIndex</span>: <span class="ci-ui" data-key="StepUseCliHint">El servidor MCP se ejecuta como el comando «mcp» de la CLI, en el equipo
-   donde se ejecuta su agente.</span> El cuadro <span class="ci-ui" data-key="CliLocation">CLI de ContextIndex en este servidor</span> muestra la ruta completa de la
+   donde se ejecuta tu agente.</span> El cuadro <span class="ci-ui" data-key="CliLocation">CLI de ContextIndex en este servidor</span> muestra la ruta completa de la
    CLI que se instala con la aplicación web: junto a ella, en su subcarpeta `cli/`, o en la carpeta `cli/` situada junto a `web/` en el
    archivo de versión (`cli/contextindex`, `cli\contextindex.exe` en Windows). Los comandos de los pasos siguientes usan esa ruta, por lo que funcionan
    sin que la CLI esté en el `PATH`. Cuando no se encuentra ninguna CLI en esas ubicaciones (la herramienta .NET, la imagen de contenedor), el cuadro muestra solo `contextindex`
-   con la nota <span class="ci-ui">No se encontró ninguna CLI junto a este servidor, por lo que los comandos llaman a contextindex desde el PATH. Instale la CLI
-   como herramienta de .NET (los paquetes ContextIndex.Cli de la versión, consulte DEPLOYMENT.md) o sustituya contextindex por la ruta de cli/contextindex del archivo de la versión.</span> ([Dónde obtenerla](../cli/index.md#where-to-get-it)).
-3. <span class="ci-ui" data-key="StepRegisterServer">Registrar el servidor en su cliente</span>: la configuración del cliente seleccionado (consulte la tabla siguiente).
-4. <span class="ci-ui" data-key="AiVerify">Verificar</span>: <span class="ci-ui" data-key="StepVerifyHint">Pida a su agente que enumere los proyectos de ContextIndex (get_project_information). La
+   con la nota <span class="ci-ui">No se encontró ninguna CLI junto a este servidor, por lo que los comandos llaman a contextindex desde el PATH. Instala la CLI
+   como herramienta de .NET (los paquetes ContextIndex.Cli de la versión, consulta DEPLOYMENT.md) o sustituye contextindex por la ruta de cli/contextindex del archivo de la versión.</span> ([Dónde obtenerla](../cli/index.md#where-to-get-it)).
+3. <span class="ci-ui" data-key="StepRegisterServer">Registrar el servidor en tu cliente</span>: la configuración del cliente seleccionado (consulta la tabla siguiente).
+4. <span class="ci-ui" data-key="AiVerify">Verificar</span>: <span class="ci-ui" data-key="StepVerifyHint">Pide a tu agente que enumere los proyectos de ContextIndex (get_project_information). La
    llamada aparece en las estadísticas de solicitudes MCP.</span>
 5. <span class="ci-ui">El servidor local lee el índice en … (solo lectura, todos los proyectos).</span>: el directorio de datos de esta
    instalación. El servidor local lo lee directamente, por lo que puede ver todos los proyectos de la instalación.
 
 | Cliente | Qué se muestra | Dónde se utiliza |
 |---|---|---|
-| <span class="ci-ui">Claude Code</span> | `claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` | Ejecútelo una vez en un terminal; Claude Code guarda el servidor. |
-| <span class="ci-ui">Codex CLI</span> | El comando `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` (cuadro <span class="ci-ui" data-key="CodexCommand">Codex CLI (línea de comandos)</span>) y la misma entrada como tabla `[mcp_servers.contextindex]` con `command`, `args = ["mcp"]` y `[mcp_servers.contextindex.env]` (cuadro `~/.codex/config.toml`). Las rutas de Windows son cadenas literales TOML entre comillas simples. | Ejecute el comando una vez o pegue la tabla en `~/.codex/config.toml` (en un proyecto de confianza, también en `.codex/config.toml`). |
-| <span class="ci-ui" data-key="AnyMcpClientJson">Cualquier cliente MCP (JSON)</span> | Una entrada `contextindex` de `mcpServers` con `command` (la CLI), `args: ["mcp"]` y `env: { "ContextIndex__DataDirectory": "<data directory>" }` | En el archivo `.mcp.json` de un proyecto, en `claude_desktop_config.json` o en la configuración de MCP de su cliente. |
+| <span class="ci-ui">Claude Code</span> | `claude mcp add --transport stdio contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` | Ejecútalo una vez en un terminal; Claude Code guarda el servidor. |
+| <span class="ci-ui">Codex CLI</span> | El comando `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp` (cuadro <span class="ci-ui" data-key="CodexCommand">Codex CLI (línea de comandos)</span>) y la misma entrada como tabla `[mcp_servers.contextindex]` con `command`, `args = ["mcp"]` y `[mcp_servers.contextindex.env]` (cuadro `~/.codex/config.toml`). Las rutas de Windows son cadenas literales TOML entre comillas simples. | Ejecuta el comando una vez o pega la tabla en `~/.codex/config.toml` (en un proyecto de confianza, también en `.codex/config.toml`). |
+| <span class="ci-ui" data-key="AnyMcpClientJson">Cualquier cliente MCP (JSON)</span> | Una entrada `contextindex` de `mcpServers` con `command` (la CLI), `args: ["mcp"]` y `env: { "ContextIndex__DataDirectory": "<data directory>" }` | En el archivo `.mcp.json` de un proyecto, en `claude_desktop_config.json` o en la configuración de MCP de tu cliente. |
 | <span class="ci-ui" data-key="FromSource">Desde el código fuente (dotnet run)</span> | La misma entrada con `command: "dotnet"` y `args: ["run", "--project", "src/ContextIndex.Cli", "--", "mcp"]`, con la nota <span class="ci-ui" data-key="McpJsonFromSource">Desde una copia del código fuente</span> | En `.mcp.json`, dentro de una copia de trabajo del repositorio de ContextIndex (para desarrolladores). |
 
 Cada cuadro de código tiene un botón para copiar. Las rutas con espacios se incluyen entre comillas en el comando de Claude Code.
@@ -76,14 +76,14 @@ Cada cuadro de código tiene un botón para copiar. Las rutas con espacios se in
 :::tip[La variable de entorno es la parte importante]
 
 `ContextIndex__DataDirectory` indica a la CLI dónde se encuentra el índice. Sin ella, la CLI usa el directorio de datos predeterminado del usuario que
-la inicia, que puede ser distinto del que utiliza la aplicación web (por ejemplo, cuando la aplicación web se ejecuta como servicio). Consulte
+la inicia, que puede ser distinto del que utiliza la aplicación web (por ejemplo, cuando la aplicación web se ejecuta como servicio). Consulta
 [El directorio de datos](../administration/data-directory).
 
 :::
 
 ## Remoto · HTTP {#remote-http}
 
-<span class="ci-ui" data-key="RemoteMcpHint">Endpoint Streamable HTTP para asistentes de IA en otros equipos. Autentíquese con una clave de API personal.</span>
+<span class="ci-ui" data-key="RemoteMcpHint">Endpoint Streamable HTTP para asistentes de IA en otros equipos. Autentícate con una clave de API personal.</span>
 
 <Screenshot
   name="developers/remote"
@@ -97,47 +97,47 @@ la inicia, que puede ser distinto del que utiliza la aplicación web (por ejempl
 />
 
 1. <span class="ci-ui" data-key="Endpoint">Endpoint</span>: la dirección MCP de este servidor, `<base URL>/mcp`, con <span class="ci-ui" data-key="CopyUrl">Copiar URL</span>. La
-   URL base es `ContextIndex:PublicBaseUrl` cuando está configurada; en caso contrario, es la dirección con la que abrió la página.
+   URL base es `ContextIndex:PublicBaseUrl` cuando está configurada; en caso contrario, es la dirección con la que abriste la página.
 2. <span class="ci-ui" data-key="Client">Cliente</span>: <span class="ci-ui">Claude Code</span> (predeterminado), <span class="ci-ui">Codex CLI</span>, <span class="ci-ui">VS Code</span> o
    <span class="ci-ui">Cursor</span>.
-3. <span class="ci-ui" data-key="GsActionCreateApiKey">Crear una clave de API</span>: <span class="ci-ui" data-key="RemoteMcpKeyHint">Sustituya cix_YOUR_API_KEY por una clave de la página Claves de API, o guárdela
+3. <span class="ci-ui" data-key="GsActionCreateApiKey">Crear una clave de API</span>: <span class="ci-ui" data-key="RemoteMcpKeyHint">Sustituye cix_YOUR_API_KEY por una clave de la página Claves de API, o guárdala
    en una variable de entorno.</span> El botón <span class="ci-ui" data-key="CreateApiKey">Crear clave de API</span> abre [Acceso a la API](./api-access). Cuando el
    servidor OAuth está habilitado (de forma predeterminada), a continuación aparece la nota <span class="ci-ui" data-key="OAuthAlternative">Los clientes compatibles con OAuth pueden iniciar sesión en lugar de usar una clave.</span>:
-   consulte [Clientes OAuth](../administration/oauth-clients).
-4. <span class="ci-ui" data-key="StepRegisterServer">Registrar el servidor en su cliente</span>: la configuración del cliente seleccionado. El paso 3,
+   consulta [Clientes OAuth](../administration/oauth-clients).
+4. <span class="ci-ui" data-key="StepRegisterServer">Registrar el servidor en tu cliente</span>: la configuración del cliente seleccionado. El paso 3,
    <span class="ci-ui" data-key="AiVerify">Verificar</span>, es el mismo que para el servidor local.
 
 | Cliente | Qué se muestra |
 |---|---|
 | <span class="ci-ui">Claude Code</span> | El comando `claude mcp add --transport http contextindex <endpoint> --header "Authorization: Bearer cix_YOUR_API_KEY"` (cuadro *bash / PowerShell*) y una entrada equivalente de tipo `http` en `.mcp.json` cuyo encabezado lee la clave de la variable de entorno `CONTEXTINDEX_API_KEY` (`Bearer ${CONTEXTINDEX_API_KEY}`). |
 | <span class="ci-ui">VS Code</span> | `.vscode/mcp.json` con una entrada `contextindex-api-key` (VS Code solicita la clave una vez, como contraseña) y el servidor `contextindex` de tipo `http`. |
-| <span class="ci-ui">Codex CLI</span> | El comando `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` y la misma tabla de `~/.codex/config.toml` con `url` y `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, con la indicación <span class="ci-ui" data-key="CodexRemoteKeyHint">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token bearer, de modo que la clave nunca se guarda en config.toml. Defina la variable en el entorno que inicia Codex.</span> |
+| <span class="ci-ui">Codex CLI</span> | El comando `codex mcp add contextindex --url <endpoint> --bearer-token-env-var CONTEXTINDEX_API_KEY` y la misma tabla de `~/.codex/config.toml` con `url` y `bearer_token_env_var = "CONTEXTINDEX_API_KEY"`, con la indicación <span class="ci-ui" data-key="CodexRemoteKeyHint">Codex lee la clave de API de la variable de entorno CONTEXTINDEX_API_KEY y la envía como token bearer, de modo que la clave nunca se guarda en config.toml. Define la variable en el entorno que inicia Codex.</span> |
 | <span class="ci-ui">Cursor</span> | `.cursor/mcp.json` con el endpoint y el encabezado `Authorization: Bearer cix_YOUR_API_KEY`. |
 
-:::warning[No incluya la clave en el repositorio]
+:::warning[No incluyas la clave en el repositorio]
 
-Los archivos `.mcp.json`, `.vscode/mcp.json` o `.cursor/mcp.json` de un proyecto suelen incluirse en los commits. Use las variantes que leen la clave de una
-variable de entorno o la solicitan (el JSON de Claude Code, VS Code), o mantenga el archivo fuera del control de versiones.
+Los archivos `.mcp.json`, `.vscode/mcp.json` o `.cursor/mcp.json` de un proyecto suelen incluirse en los commits. Usa las variantes que leen la clave de una
+variable de entorno o la solicitan (el JSON de Claude Code, VS Code), o mantén el archivo fuera del control de versiones.
 
 :::
 
 Cuando el endpoint remoto está deshabilitado, la pestaña comienza con la advertencia <span class="ci-msg" data-key="RemoteMcpDisabled">El endpoint MCP remoto está deshabilitado (ContextIndex:RemoteMcp:Enabled = false).</span> En ese caso, el endpoint no existe en el servidor; solo se puede volver a habilitar mediante la configuración
-(consulte la [referencia de configuración](../administration/configuration-reference)).
+(consulta la [referencia de configuración](../administration/configuration-reference)).
 
-## Sus credenciales {#your-credentials}
+## Tus credenciales {#your-credentials}
 
 <Screenshot
   name="developers/credentials"
-  alt="Sus credenciales: las claves de API activas con su prefijo, sus proyectos y su último uso, y los enlaces para administrarlas"
+  alt="Tus credenciales: las claves de API activas con su prefijo, sus proyectos y su último uso, y los enlaces para administrarlas"
   marks={[
     {n: 1, region: 'keys'},
     {n: 2, region: 'links'},
   ]}
 />
 
-<span class="ci-ui" data-key="YourCredentialsHint">Claves de API activas que puede usar para MCP remoto y la API HTTP.</span>
+<span class="ci-ui" data-key="YourCredentialsHint">Claves de API activas que puedes usar para MCP remoto y la API HTTP.</span>
 
-1. Hasta cinco de **sus claves activas**, con las utilizadas más recientemente en primer lugar. Cada una muestra su nombre, su prefijo público (`cix_…`, los primeros 12
+1. Hasta cinco de **tus claves activas**, con las utilizadas más recientemente en primer lugar. Cada una muestra su nombre, su prefijo público (`cix_…`, los primeros 12
    caracteres de la clave), los proyectos a los que está limitada (o <span class="ci-ui" data-key="AllProjects">Todos los proyectos</span>) y cuándo se utilizó por última vez
    (<span class="ci-ui">usada …</span> o <span class="ci-ui" data-key="NeverUsed">Nunca usada</span>; el punto aparece resaltado en las claves que se han utilizado). Las claves revocadas y caducadas
    no se muestran. Si no hay claves: <span class="ci-ui" data-key="NoApiKeysYet">Aún no hay claves de API</span> con el botón <span class="ci-ui" data-key="CreateApiKey">Crear clave de API</span>.
@@ -172,7 +172,7 @@ endpoints.</span>
 Más abajo en la página, <span class="ci-ui" data-key="HttpApiExamples">Ejemplos de la API HTTP</span> muestra dos ejemplos listos para usar con este servidor: **curl** (una búsqueda híbrida,
 la lectura de las líneas 1–200 de un documento con su esquema y un análisis de impacto de `table:dbo.orders`) y **C# · HttpClient** (una búsqueda que
 imprime el proyecto, la ruta, la línea inicial y el extracto de cada resultado, con la clave de la variable de entorno `CONTEXTINDEX_API_KEY`).
-Sustituya `cix_YOUR_API_KEY` por su clave.
+Sustituye `cix_YOUR_API_KEY` por tu clave.
 
 ## Herramientas MCP {#mcp-tools}
 
@@ -207,20 +207,20 @@ resultados: [Referencia de herramientas](../mcp/tools).
 
 | Problema | Causa | Solución |
 |---|---|---|
-| El agente no enumera ningún proyecto con el servidor local. | La CLI lee otro directorio de datos. | Defina `ContextIndex__DataDirectory` exactamente como se muestra en el paso 5 de la pestaña local. |
-| El agente recibe `401` del endpoint remoto. | Falta la clave, está mal escrita o está revocada o caducada. | Cree una clave nueva en [Acceso a la API](./api-access) y cópiela completa. |
-| El agente encuentra menos proyectos de los que usted ve en el navegador. | La clave está limitada a algunos proyectos o usted no tiene permiso de lectura en los demás. | Cree una clave sin límite de proyectos o solicite acceso a un administrador. |
-| El endpoint que se muestra en un servidor central es `http://127.0.0.1:…`. | `ContextIndex:PublicBaseUrl` no está definido y usted ha abierto la página en el propio servidor. | Defina la URL base pública o sustituya el host en la configuración copiada. |
-| La pestaña remota muestra <span class="ci-msg" data-key="RemoteMcpDisabled">El endpoint MCP remoto está deshabilitado (ContextIndex:RemoteMcp:Enabled = false).</span> | El administrador ha deshabilitado MCP remoto. | Use el servidor local o consulte al administrador. |
+| El agente no enumera ningún proyecto con el servidor local. | La CLI lee otro directorio de datos. | Define `ContextIndex__DataDirectory` exactamente como se muestra en el paso 5 de la pestaña local. |
+| El agente recibe `401` del endpoint remoto. | Falta la clave, está mal escrita o está revocada o caducada. | Crea una clave nueva en [Acceso a la API](./api-access) y cópiala completa. |
+| El agente encuentra menos proyectos de los que ves en el navegador. | La clave está limitada a algunos proyectos o no tienes permiso de lectura en los demás. | Crea una clave sin límite de proyectos o solicita acceso a un administrador. |
+| El endpoint que se muestra en un servidor central es `http://127.0.0.1:…`. | `ContextIndex:PublicBaseUrl` no está definido y has abierto la página en el propio servidor. | Define la URL base pública o sustituye el host en la configuración copiada. |
+| La pestaña remota muestra <span class="ci-msg" data-key="RemoteMcpDisabled">El endpoint MCP remoto está deshabilitado (ContextIndex:RemoteMcp:Enabled = false).</span> | El administrador ha deshabilitado MCP remoto. | Usa el servidor local o consulta al administrador. |
 
 ## Casos de uso {#use-cases}
 
-- **Su propio portátil.** Seleccione *Local · stdio*, *Claude Code*, copie el comando en un terminal y pregunte al agente «¿Qué proyectos
+- **Tu propio portátil.** Selecciona *Local · stdio*, *Claude Code*, copia el comando en un terminal y pregunta al agente «¿Qué proyectos
   hay en ContextIndex?». No se necesita ninguna clave.
 - **Un servidor de equipo.** Cada desarrollador crea una clave personal en *Acceso a la API* y añade el servidor con la configuración de *VS Code* o *Cursor*;
   la clave permanece en el campo de entrada de secretos de VS Code o en una variable de entorno.
-- **Un trabajo de CI.** Cree una clave limitada a los proyectos que necesita el trabajo, con fecha de caducidad, e invoque la API HTTP con el ejemplo de curl.
-- **Comprobar que un agente utiliza realmente ContextIndex.** Pídale que invoque `get_project_information` y, a continuación, consulte
+- **Un trabajo de CI.** Crea una clave limitada a los proyectos que necesita el trabajo, con fecha de caducidad, e invoca la API HTTP con el ejemplo de curl.
+- **Comprobar que un agente utiliza realmente ContextIndex.** Pídele que invoque `get_project_information` y, a continuación, consulta
   [Análisis de MCP](./mcp-analytics) (administradores) o [Mi uso](./my-usage).
 
 ## Páginas relacionadas {#related-pages}

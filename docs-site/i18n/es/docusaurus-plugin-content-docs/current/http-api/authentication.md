@@ -59,8 +59,8 @@ WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_desc
 
 Un token de acceso OAuth no válido en `/mcp` recibe el desafío OAuth con `resource_metadata` ([Tokens de acceso OAuth](#oauth-access-tokens)).
 
-Un script que necesite un endpoint de gestión puede iniciar sesión como el navegador (consulte el ejemplo
-[Iniciar la indexación](./index.md#example-indexing)). Utilice preferentemente claves de API siempre que el acceso de lectura sea suficiente.
+Un script que necesite un endpoint de gestión puede iniciar sesión como el navegador (consulta el ejemplo
+[Iniciar la indexación](./index.md#example-indexing)). Utiliza preferentemente claves de API siempre que el acceso de lectura sea suficiente.
 
 ## El encabezado CSRF {#the-csrf-header}
 
@@ -72,7 +72,7 @@ X-Requested-With: ContextIndex
 ```
 
 Los navegadores no pueden enviar este encabezado al servidor de otro sitio sin una solicitud de comprobación previa de CORS, y ContextIndex no habilita CORS, por lo que una
-página web de otro sitio no puede hacer que su navegador modifique datos en ContextIndex. Las solicitudes autenticadas con una clave de API o un token OAuth están exentas (un
+página web de otro sitio no puede hacer que tu navegador modifique datos en ContextIndex. Las solicitudes autenticadas con una clave de API o un token OAuth están exentas (un
 navegador nunca los adjunta por sí solo), aunque tampoco pueden acceder a estos endpoints.
 
 Sin el encabezado, la respuesta es `403`:
@@ -85,8 +85,8 @@ La referencia de la API en `/api/docs` rellena de antemano el encabezado para la
 
 ## Claves de API {#api-keys}
 
-Las claves de API están destinadas a scripts, trabajos de CI y clientes MCP que solo realizan lecturas. Créelas y revóquelas en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> en
-la interfaz web (consulte [Acceso a la API](../user-guide/api-access.mdx)) o mediante la propia API.
+Las claves de API están destinadas a scripts, trabajos de CI y clientes MCP que solo realizan lecturas. Créalas y revócalas en <span class="ci-ui" data-key="NavApiAccess">Acceso a la API</span> en
+la interfaz web (consulta [Acceso a la API](../user-guide/api-access.mdx)) o mediante la propia API.
 
 ### Formato y almacenamiento {#key-format}
 
@@ -103,7 +103,7 @@ curl -H "X-Api-Key: cix_…" http://127.0.0.1:5184/api/v1/projects
 curl -H "Authorization: Bearer cix_…" http://127.0.0.1:5184/api/v1/projects
 ```
 
-Ambos encabezados son equivalentes. En `Authorization`, escriba `Bearer` exactamente así (B mayúscula y un espacio) antes de la clave.
+Ambos encabezados son equivalentes. En `Authorization`, escribe `Bearer` exactamente así (B mayúscula y un espacio) antes de la clave.
 
 ### Qué puede hacer una clave: ámbitos {#key-scopes}
 
@@ -150,27 +150,27 @@ emite una clave sin navegador ([modo remoto de la CLI](../cli/remote-mode.md)). 
 
 | Mensaje | Estado | Causa | Solución |
 |---|---|---|---|
-| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Se requiere un nombre de 1 a 100 caracteres.</span> | 400 (campo `name`) | El nombre está vacío o tiene más de 100 caracteres | Asigne un nombre corto a la clave. |
-| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">La caducidad debe estar entre 1 y 3650 días.</span> | 400 (campo `expiresInDays`) | `expiresInDays` es inferior a 1 o superior a 3650 | Utilice un valor de 1 a 3650 u omítalo para que no caduque. |
-| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un identificador de proyecto de la lista no existe | Utilice los identificadores de proyecto que se muestran en <span class="ci-ui" data-key="DiagRptProjects">Proyectos</span>. |
-| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Solo puede limitar las claves a proyectos que puede leer.</span> | 403 | La lista contiene un proyecto que no puede leer | Quítelo o solicite acceso de lectura a un administrador. |
-| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">Solo los usuarios que han iniciado sesión pueden crear claves de API.</span> | 403 | La solicitud se ha realizado con un token OAuth o con una clave de API sin el ámbito `admin` | Cree las claves con una sesión del navegador o con una clave `admin`. |
-| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Un ámbito distinto de `read`, `write` y `admin` | Utilice esos tres. |
-| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Solo las claves de administradores pueden tener el ámbito admin.</span> | 400 (campo `scopes`) | El propietario no es administrador | Utilice `write` o emita la clave para un administrador. |
-| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">Las claves con el ámbito admin no pueden limitarse a proyectos.</span> | 400 (campo `projectIds`) | `admin` junto con una lista de proyectos | Omita la lista. |
-| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Una clave de API no puede crear una clave con más ámbitos de los que tiene ella misma.</span> | 403 | Una clave `admin` ha solicitado más de lo que tiene | Solicite menos ámbitos. |
-| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Solo los administradores pueden crear claves para otros usuarios.</span> | 403 | Se intenta crear una clave para otro usuario sin el rol de administrador | Solicítelo a un administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyNameRequired">Se requiere un nombre de 1 a 100 caracteres.</span> | 400 (campo `name`) | El nombre está vacío o tiene más de 100 caracteres | Asigna un nombre corto a la clave. |
+| <span class="ci-msg" data-key="Svc_ApiKeyExpiryRange">La caducidad debe estar entre 1 y 3650 días.</span> | 400 (campo `expiresInDays`) | `expiresInDays` es inferior a 1 o superior a 3650 | Utiliza un valor de 1 a 3650 u omítelo para que no caduque. |
+| <span class="ci-msg">Unknown project(s): \{0}</span> | 400 (campo `projectIds`) | Un identificador de proyecto de la lista no existe | Utiliza los identificadores de proyecto que se muestran en <span class="ci-ui" data-key="DiagRptProjects">Proyectos</span>. |
+| <span class="ci-msg" data-key="Svc_ApiKeyProjectsNotReadable">Solo puedes limitar las claves a proyectos que puedes leer.</span> | 403 | La lista contiene un proyecto que no puedes leer | Quítalo o solicita acceso de lectura a un administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeySignInRequired">Solo los usuarios que han iniciado sesión pueden crear claves de API.</span> | 403 | La solicitud se ha realizado con un token OAuth o con una clave de API sin el ámbito `admin` | Crea las claves con una sesión del navegador o con una clave `admin`. |
+| <span class="ci-msg">Unknown scope: use read, write or admin.</span> | 400 (campo `scopes`) | Un ámbito distinto de `read`, `write` y `admin` | Utiliza esos tres. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeNeedsAdministrator">Solo las claves de administradores pueden tener el ámbito admin.</span> | 400 (campo `scopes`) | El propietario no es administrador | Utiliza `write` o emite la clave para un administrador. |
+| <span class="ci-msg" data-key="Svc_ApiKeyAdminScopeAllProjects">Las claves con el ámbito admin no pueden limitarse a proyectos.</span> | 400 (campo `projectIds`) | `admin` junto con una lista de proyectos | Omite la lista. |
+| <span class="ci-msg" data-key="Svc_ApiKeyScopeExceedsCaller">Una clave de API no puede crear una clave con más ámbitos de los que tiene ella misma.</span> | 403 | Una clave `admin` ha solicitado más de lo que tiene | Solicita menos ámbitos. |
+| <span class="ci-msg" data-key="Svc_ApiKeyOtherUsersAdminOnly">Solo los administradores pueden crear claves para otros usuarios.</span> | 403 | Se intenta crear una clave para otro usuario sin el rol de administrador | Solicítalo a un administrador. |
 
 ### Listar y revocar {#listing-and-revoking}
 
 | Solicitud | Efecto |
 |---|---|
-| `GET /api/v1/account/api-keys` | Sus claves: `id`, `name`, `prefix`, `ownerUserId`, `projectIds`, `createdAt`, `expiresAt`, `lastUsedAt` (se actualiza como máximo una vez cada 5 minutos), `revokedAt`. Nunca el secreto ni su hash. |
+| `GET /api/v1/account/api-keys` | Tus claves: `id`, `name`, `prefix`, `ownerUserId`, `projectIds`, `createdAt`, `expiresAt`, `lastUsedAt` (se actualiza como máximo una vez cada 5 minutos), `revokedAt`. Nunca el secreto ni su hash. |
 | `GET /api/v1/account/api-keys?all=true` | Administradores: las claves de todos los usuarios. |
 | `DELETE /api/v1/account/api-keys/{id}` | Revoca la clave inmediatamente (`204`). Los usuarios pueden revocar sus propias claves; los administradores, cualquier clave. Revocar una clave ya revocada también devuelve `204`. |
 
-Mensajes de revocación: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Clave de API no encontrada.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">No puede revocar esta clave.</span>
-(`403`, la clave pertenece a otro usuario y usted no es administrador).
+Mensajes de revocación: <span class="ci-msg" data-key="Svc_ApiKeyNotFound">Clave de API no encontrada.</span> (`404`), <span class="ci-msg" data-key="Svc_ApiKeyCannotRevoke">No puedes revocar esta clave.</span>
+(`403`, la clave pertenece a otro usuario y tú no eres administrador).
 
 Las claves desconocidas, caducadas y revocadas reciben una respuesta `401`, igual que cuando falta una credencial. La creación y la revocación de claves se registran en el registro
 de auditoría (`apikey.created`, `apikey.revoked`).
@@ -207,7 +207,7 @@ los tokens de actualización, de 14 días (`ContextIndex:OAuth:RefreshTokenLifet
 | Mantenedor | Lee los proyectos a los que se le ha concedido acceso y gestiona (configuración, carpetas e indexación) los proyectos para los que tiene la concesión **Administrar**. |
 | Lector | Lee los proyectos a los que se le ha concedido acceso. |
 
-Las concesiones se otorgan por proyecto o para todos los proyectos, a usuarios, roles o grupos del proveedor de identidad: consulte
+Las concesiones se otorgan por proyecto o para todos los proyectos, a usuarios, roles o grupos del proveedor de identidad: consulta
 [Usuarios y acceso](../administration/users-and-access.mdx). Los usuarios que no son administradores solo ven los proyectos a los que se les ha concedido acceso (denegación por defecto). El rol
 limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario: para un Lector, una concesión **Administrar**, también si se otorga a un grupo, cuenta como **Leer**
 ([El rol limita todas las concesiones](../administration/users-and-access.mdx#the-role-caps-every-grant)).
@@ -219,16 +219,16 @@ limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario
 | `GET /api/v1/health` | sí (anónimo) | sí | sí |
 | Conocimiento, explorador de grafos, `/openapi/v1.json` | proyectos con acceso de lectura | proyectos con acceso de lectura, limitados por la lista de proyectos de la clave | proyectos con acceso de lectura |
 | `/api/docs` (la página de referencia) | sí | 403 | 403 |
-| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | proyectos que puede ver (rutas de carpetas solo para los proyectos que puede gestionar) | `write` | 403 |
+| `GET /api/v1/manage/projects`, `GET /api/v1/manage/projects/{id}` | proyectos que puedes ver (rutas de carpetas solo para los proyectos que puedes gestionar) | `write` | 403 |
 | `POST` y `DELETE /api/v1/manage/projects…` (crear, eliminar) | administradores | `admin` | 403 |
-| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | proyectos que puede gestionar | `write` | 403 |
-| `/api/v1/manage/projects/{projectId}/storage` (estado, comprobación) | proyectos que puede gestionar | `write` | 403 |
+| `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | proyectos que puedes gestionar | `write` | 403 |
+| `/api/v1/manage/projects/{projectId}/storage` (estado, comprobación) | proyectos que puedes gestionar | `write` | 403 |
 | `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administradores | `admin` | 403 |
 | `/api/v1/account/api-keys` | claves propias; los administradores, todas las claves | `write` (enumerar, revocar); `admin` (crear) | 403 |
 | `/api/v1/reports…` | proyectos con acceso de lectura | `write` | 403 |
 | `/api/v1/chat…` | solo conversaciones propias (los demás usuarios, incluidos los administradores, reciben `404`) | `write` | 403 |
 | `/api/v1/monitoring…` | proyectos con acceso de lectura; para confirmar las alertas de proyecto se requiere permiso de gestión, y para las alertas del sistema, el rol de administrador | `write` | 403 |
-| `/api/v1/account/notifications…`, `/api/v1/account/language` | solo las de su propio usuario | `write` | 403 |
+| `/api/v1/account/notifications…`, `/api/v1/account/language` | solo las de tu propio usuario | `write` | 403 |
 | `/api/v1/admin/…` | administradores | `admin` | 403 |
 
 ## 401 o 403 {#401-or-403}
@@ -237,7 +237,7 @@ limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario
 |---|---|---|
 | `401 Unauthorized` | No hay una credencial válida | No hay encabezado ni sesión; una clave de API mal escrita, caducada o revocada; el propietario de la clave está deshabilitado; un token OAuth caducado o revocado |
 | `403 Forbidden` | La credencial es válida, pero no se permite el acceso | Una clave de API sin el ámbito necesario, o un token OAuth, en un endpoint de gestión o administración; falta un rol o un permiso de proyecto; falta el encabezado CSRF |
-| `404 Not Found` | También se utiliza para proyectos y documentos que no puede leer | Para no revelar la existencia de otros proyectos |
+| `404 Not Found` | También se utiliza para proyectos y documentos que no puedes leer | Para no revelar la existencia de otros proyectos |
 
 Los detalles de los problemas y sus textos se enumeran en [Errores](./errors.md#authentication-and-authorization).
 

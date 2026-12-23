@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 d'outils MCP, exécutions d'indexation et erreurs de fichiers, pour tous les projets ou un seul projet, sur une période donnée. Les mêmes chiffres sont disponibles sous forme de page HTML
 et de PDF à transmettre.
 
-Ouvrez cette page dans la barre latérale sous **Supervision → Rapports** (adresse `/reports`). Tout utilisateur connecté y a accès, avec les projets qu'il est autorisé à
+Ouvre cette page dans la barre latérale sous **Supervision → Rapports** (adresse `/reports`). Tout utilisateur connecté y a accès, avec les projets qu'il est autorisé à
 consulter.
 
 La recherche présente les requêtes, leur latence et les recherches par jour. L’indexation regroupe les fichiers, les exécutions, le stockage et le tableau des projets avec recherche. Les connaissances regroupent les entités, les relations et les embeddings. L’onglet API et MCP détaille les requêtes par canal et par outil. Le projet, la période et les exports sont communs à tous les onglets.
@@ -32,12 +32,12 @@ La recherche présente les requêtes, leur latence et les recherches par jour. L
 />
 
 1. <span class="ci-ui" data-key="OpenHtmlReport">Ouvrir le rapport HTML</span> ouvre le rapport correspondant à la sélection actuelle dans un nouvel onglet ; <span class="ci-ui" data-key="DownloadPdf">Télécharger
-   le PDF</span> le télécharge sous le nom `contextindex-report-<date>.pdf`. Consultez [Le rapport HTML et PDF](#the-html-and-pdf-report).
+   le PDF</span> le télécharge sous le nom `contextindex-report-<date>.pdf`. Consulte [Le rapport HTML et PDF](#the-html-and-pdf-report).
 2. La sélection : <span class="ci-ui" data-key="GroupBy_project">Projet</span> (<span class="ci-ui" data-key="AllProjects">Tous les projets</span> ou un seul projet) et
    <span class="ci-ui" data-key="Period">Période</span> (<span class="ci-ui" data-key="Range7d">7 jours</span>, <span class="ci-ui" data-key="Range30d">30 jours</span> (par défaut),
    <span class="ci-ui" data-key="Range90d">90 jours</span>, <span class="ci-ui">365 jours</span>). À droite : <span class="ci-ui">Généré le …</span>.
 3. Les [chiffres clés](#key-figures).
-4. <span class="ci-ui" data-key="SearchSignalsPerDay">Recherches par jour</span> : <span class="ci-ui" data-key="SearchesPerDayHint">Requêtes de recherche par jour sur la période sélectionnée.</span> Survolez une barre
+4. <span class="ci-ui" data-key="SearchSignalsPerDay">Recherches par jour</span> : <span class="ci-ui" data-key="SearchesPerDayHint">Requêtes de recherche par jour sur la période sélectionnée.</span> Survole une barre
    pour afficher le nombre de recherches du jour et leur durée moyenne (`Ø …`, en millisecondes, ou en secondes à partir d'une seconde). En l'absence de recherches : <span class="ci-ui" data-key="NoSearchesInPeriod">Aucune recherche sur cette période.</span>
 
 L'adresse conserve la sélection : `/reports?project=gin&days=90` ouvre la page pour Gin sur 90 jours.
@@ -89,14 +89,14 @@ Un panneau sans données affiche <span class="ci-ui" data-key="NoData">Aucune do
 | <span class="ci-ui" data-key="FileErrors">Erreurs de fichiers</span> | Erreurs enregistrées pendant la période. |
 | <span class="ci-ui" data-key="LastSuccessfulIndex">Dernière indexation réussie</span> | Date et heure. |
 
-Vous pouvez trier chaque colonne.
+Tu peux trier chaque colonne.
 
 ## Qui voit quoi {#who-sees-what}
 
-- Chaque chiffre ne prend en compte que les projets que vous êtes autorisé à consulter.
+- Chaque chiffre ne prend en compte que les projets que tu es autorisé à consulter.
 - Utilisation (recherches, requêtes MCP, canaux) : lorsqu'un projet est sélectionné, l'utilisation de ce projet. Avec <span class="ci-ui" data-key="AllProjects">Tous
   les projets</span>, les administrateurs voient toute l'utilisation ; les autres utilisateurs voient l'utilisation des projets qu'ils sont autorisés à consulter et leur propre activité.
-- Si vous sélectionnez un projet que vous n'êtes pas autorisé à consulter (par exemple via un ancien lien), le message suivant s'affiche : *Project '…' was not found or you do not have access to it.*
+- Si tu sélectionnes un projet que tu n'es pas autorisé à consulter (par exemple via un ancien lien), le message suivant s'affiche : *Project '…' was not found or you do not have access to it.*
 
 ## Le rapport HTML et PDF {#the-html-and-pdf-report}
 
@@ -104,16 +104,16 @@ Les deux contiennent les chiffres de la sélection actuelle (projet et période)
 
 | Format | Adresse | Remarques |
 |---|---|---|
-| HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | S'ouvre dans un nouvel onglet. La page est inerte (sans scripts, dans un bac à sable) ; vous pouvez donc l'enregistrer et la transmettre. |
+| HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | S'ouvre dans un nouvel onglet. La page est inerte (sans scripts, dans un bac à sable) ; tu peux donc l'enregistrer et la transmettre. |
 | PDF | `/api/v1/reports/summary.pdf?days=30&projectId=…` | Nom du fichier : `contextindex-report-<yyyyMMdd>.pdf`. |
-| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Les chiffres pour les scripts, avec une clé d'API (consultez [Accès API](./api-access)). |
+| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Les chiffres pour les scripts, avec une clé d'API (consulte [Accès API](./api-access)). |
 
-`days` est limité à 1–365 (30 par défaut) ; sans `projectId`, tous les projets que vous êtes autorisé à consulter sont inclus.
+`days` est limité à 1–365 (30 par défaut) ; sans `projectId`, tous les projets que tu es autorisé à consulter sont inclus.
 
 ## Cas d'utilisation {#use-cases}
 
-- **Un rapport de situation mensuel.** Sélectionnez <span class="ci-ui" data-key="Range30d">30 jours</span>, puis <span class="ci-ui" data-key="DownloadPdf">Télécharger le PDF</span>.
-- **La recherche sémantique est-elle complète ?** Vérifiez <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> : en dessous de 100 %, certains fragments n'ont pas encore de vecteur. La
+- **Un rapport de situation mensuel.** Sélectionne <span class="ci-ui" data-key="Range30d">30 jours</span>, puis <span class="ci-ui" data-key="DownloadPdf">Télécharger le PDF</span>.
+- **La recherche sémantique est-elle complète ?** Vérifie <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> : en dessous de 100 %, certains fragments n'ont pas encore de vecteur. La
   colonne <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> du tableau par projet indique le projet concerné ; [Tâches d'indexation](./indexing-jobs) indique si une exécution
   est encore en train de générer des embeddings.
 - **Dans quelle mesure les agents l'utilisent-ils ?** <span class="ci-ui" data-key="McpRequests">Requêtes MCP</span> et <span class="ci-ui" data-key="ChannelMcpTools">Appels d'outils MCP</span> ; les détails figurent dans
@@ -123,4 +123,4 @@ Les deux contiennent les chiffres de la sélection actuelle (projet et période)
 
 - [Tâches d'indexation](./indexing-jobs) : les exécutions à l'origine des chiffres d'indexation.
 - [Qualité de la recherche](./search-quality) et [Analyse de l'API](./api-analytics) : l'utilisation en détail (administrateurs).
-- [Mon utilisation](./my-usage) : votre propre utilisation du chat et de MCP.
+- [Mon utilisation](./my-usage) : ta propre utilisation du chat et de MCP.

@@ -258,8 +258,9 @@ Texten von Komponenten, der Navigationsleiste oder der Fusszeile die JSON-Dateie
 
 Konventionen:
 
-- **Deutsch**: informelles „du“ und Schweizer Rechtschreibung (kein Eszett). **Arabisch**: modernes Hocharabisch. Die anderen Sprachen folgen dem Ton der
-  eigenen Übersetzung des Produkts (siehe [Lokalisierung](./localization.md#translation-rules)).
+- **Jede Sprache spricht die Lesenden informell an**, wie es das Produkt tut (siehe [Lokalisierung](./localization.md#translation-rules)):
+  Deutsch „du“ und Schweizer Rechtschreibung (kein Eszett), Italienisch „tu“, Spanisch „tú“, Französisch „tu“, Griechisch „εσύ“, Portugiesisch „tu“ und Türkisch „sen“.
+  **Arabisch**: modernes Hocharabisch.
 - **Beschriftungen der Benutzeroberfläche** werden exakt so geschrieben, wie das Produkt sie in der jeweiligen Sprache anzeigt: Übernimm sie aus
   `SharedResource.<lang>.resx`, damit die Dokumentation mit der Ansicht übereinstimmt.
 - Behalte Code, Befehle, Bezeichner, Konfigurationsschlüssel, Dateinamen, URLs, Frontmatter-Schlüssel, Komponenten-Props (`name`, `region`),

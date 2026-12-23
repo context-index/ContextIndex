@@ -55,7 +55,7 @@ arşivini de öykünmeyle çalıştırır; yerel `win-arm64` arşivi daha hızl�
 **Intel Mac'ler** yalnızca istemci aracını alır. Embedding'leri hesaplayan ONNX Runtime'ın 1.23.2 sürümünden sonra Intel Mac derlemesi
 yoktur ve ContextIndex, güvenlik güncellemeleri almayan eski bir ONNX Runtime ile dağıtılmaz. İstemci aracının ONNX Runtime'a ihtiyacı
 yoktur: yalnızca dosyaları yükler, dizinlemeyi sunucu yapar. Sunucuyu başka bir bilgisayarda (Windows, Linux, Apple Silicon'lu bir Mac
-veya Docker) çalıştırın ve Intel Mac'i [istemci aracıyla](../installation/client-agent.md) bağlayın.
+veya Docker) çalıştır ve Intel Mac'i [istemci aracıyla](../installation/client-agent.md) bağla.
 
 Sürüm arşivleri **kendi kendine yeterlidir**: .NET 11 çalışma zamanını içerir. Kaynak koddan derlenen ve kendi kendine yeterli olmayan
 bir uygulama, makinede ASP.NET Core 11 çalışma zamanına ihtiyaç duyar. İsteğe bağlı [.NET aracı olarak CLI](../cli/index.md#net-tool) da
@@ -72,7 +72,7 @@ Linux'ta birkaç sistem kitaplığı kullanılır:
 | Git | Git bilgilerini kullanan dizinleme: dallar, commit'ler, commit edilmemiş değişiklikler, Git ref'leri ve uzak yansılar (isteğe bağlı, önerilir) | `git` |
 
 Git, Windows ve macOS'ta da isteğe bağlıdır. Git olmadan klasörler sıradan klasörler olarak okunur; sayfada şu metin gösterilir:
-<span class="ci-ui" data-key="GitNotAvailableHint">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükleyin ve PATH üzerinde kullanılabilir hale getirin.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükle ve PATH üzerinde kullanılabilir hale getir.</span>
 
 ## İşlemci {#processor}
 
@@ -102,7 +102,7 @@ Büyük bir depoyla ölçülmüştür (dotnet/efcore: 6.386 dosya, 5.530 dosya d
 | CPU üzerinde varsayılan modelle (multilingual-e5-small int8) embedding oluşturma | ≈ 56 parça/s | 0,8 GB |
 
 Bir sunucu için başlangıç noktası: on binlerce belge ve yaklaşık 20 eşzamanlı kullanıcı için **2 vCPU ve 4 GB RAM**. Bu, o ölçekte
-yapılmış bir ölçüm değil, tahmindir; ekip sunucusunun kapasitesini belirlemeden önce kendi kaynaklarınızla ölçüm yapın.
+yapılmış bir ölçüm değil, tahmindir; ekip sunucusunun kapasitesini belirlemeden önce kendi kaynaklarınla ölçüm yap.
 
 SQLite kullanılırken bir projenin vektörleri ilk anlamsal aramada belleğe yüklenir: float boyutlarının yaklaşık dörtte biri (int8);
 örneğin, 768 boyutlu 117.000 vektör için ≈ 90 MB. Anlamsal arama yapılmadan 15 dakika geçtikten sonra veya bellek baskısı altında bir
@@ -152,14 +152,14 @@ Referans bir dizüstü bilgisayarla ölçülmüştür (AMD Ryzen AI 9 HX 370, 32
 | Qwen3 4B Q4_K_M | 21 ila 23 token/s | 116 token/s | 3,3 GB |
 | Qwen3 8B Q4_K_M | 12 ila 13 token/s | 61 ila 63 token/s | 5,4 GB |
 
-- **Tümleşik GPU'lar**, sistem belleğini paylaşır. Yalnızca kullanılabilir bir harici GPU olmadığında veya siz seçtiğinizde ve ancak
+- **Tümleşik GPU'lar**, sistem belleğini paylaşır. Yalnızca kullanılabilir bir harici GPU olmadığında veya sen seçtiğinde ve ancak
   kısa bir öz sınama CPU hızının en az %90 kadarına ulaştıklarını gösterirse kullanılırlar. Bazı tümleşik GPU'lar CPU'dan daha yavaştır
   veya sürücüleri nedeniyle hata verir; bu durumda ContextIndex CPU'yu kullanmaya devam eder ve nedenini belirtir.
 - **Küçük GPU'lar** (2 ila 4 GB), modelin katmanlarının en az yarısı boş video belleğine sığıyorsa modelin bir bölümünü çalıştırır.
 - ContextIndex veya yeni bir sürücü kurulduktan sonraki ilk yanıt, sürücü gölgelendiricilerini derlerken bir defaya mahsus daha yavaş
   gelir (ölçülen süre yaklaşık 13 s).
 
-GPU kurulu olduğu hâlde kullanılmıyorsa [GPU kullanılmıyor](../troubleshooting/gpu-not-used) sayfasına bakın.
+GPU kurulu olduğu hâlde kullanılmıyorsa [GPU kullanılmıyor](../troubleshooting/gpu-not-used) sayfasına bak.
 
 ## Disk {#disk}
 
@@ -168,12 +168,12 @@ GPU kurulu olduğu hâlde kullanılmıyorsa [GPU kullanılmıyor](../troubleshoo
 | Program (sürüm arşivi, çıkarılmış) | Platformunun yerel kitaplıklarını içeren, kendi kendine yeterli .NET uygulaması. Yerel yapay zekâ çalışma zamanı 6 MB (macOS ARM64) ila 30 MB (Linux x64) ekler; Vulkan GPU arka ucu 52 MB (Windows x64) veya 55 MB (Linux x64) ekler. |
 | Varsayılan embedding modeli (multilingual-e5-small, int8) | Yaklaşık 135 MB indirme |
 | Katalogdaki diğer embedding modelleri | 217 MB (EmbeddingGemma 300M) ila 2,4 GB (Qwen3-Embedding 0.6B) |
-| Sohbet modelleri | Her biri 0,46 GB ila 4,68 GB (yukarıdaki tabloya bakın) |
+| Sohbet modelleri | Her biri 0,46 GB ila 4,68 GB (yukarıdaki tabloya bak) |
 | Proje dizini | Kaynaklara ve embedding modeline bağlıdır. Ölçülen değerler: 5.530 belge ve 72.340 parça içeren dotnet/efcore (384 boyutlu vektörler) = **853 MB** SQLite veritabanı; 16.000 belge ve 117.000 parça içeren bir proje (768 boyutlu vektörler) = **1,4 GB** |
 | Yedekler | Her veritabanı yükseltmesinden önce ve her `contextindex backup` çalıştırıldığında bir yedek: SQLite veritabanlarının tam kopyası. Yedekler hiçbir zaman otomatik olarak silinmez. |
 
 Her şey [veri dizininde](../administration/data-directory) saklanır. Bu dizinin bulunduğu sürücüde dizinler, modeller ve veritabanlarının
-en az bir ek kopyası için yer olduğundan emin olun: doğrulanmış bir yedek olmadan yükseltme çalışmaz ve mesajda ne kadar alanın eksik
+en az bir ek kopyası için yer olduğundan emin ol: doğrulanmış bir yedek olmadan yükseltme çalışmaz ve mesajda ne kadar alanın eksik
 olduğu belirtilir.
 
 ## Veritabanları {#databases}
@@ -185,7 +185,7 @@ olduğu belirtilir.
 | Uygun kullanım | Tek makine; yaklaşık 50.000 parçaya veya proje veritabanı başına 1 GB boyuta kadar projeler | Ekip sunucuları, çok sayıda kullanıcı, çok büyük projeler |
 
 ContextIndex, 50.000 parçayı veya 1 GB boyutunu aşan bir SQLite projesi için PostgreSQL önerir (bunu proje sayfasında gösterir ve
-yöneticilere bir kez bildirim gönderir). [SQLite](../installation/sqlite) ve [pgvector ile PostgreSQL](../installation/postgresql) sayfalarına bakın.
+yöneticilere bir kez bildirim gönderir). [SQLite](../installation/sqlite) ve [pgvector ile PostgreSQL](../installation/postgresql) sayfalarına bak.
 
 ## Ağ {#network}
 

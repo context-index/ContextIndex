@@ -8,7 +8,7 @@ description: "Rechercher dans l'index en ligne de commande : modes, filtre par 
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 `contextindex search` effectue la même recherche que la page de recherche de l'application web et `GET /api/v1/search`, directement sur l'index local. Cette commande est
-pratique pour vérifier un index dans un terminal ou un script sans vous connecter.
+pratique pour vérifier un index dans un terminal ou un script sans te connecter.
 
 ```text
 contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [--limit <n>] [--data <data-directory>]
@@ -16,7 +16,7 @@ contextindex search <query> [--project <id>] [--mode hybrid|keyword|semantic] [-
 
 | Argument / option | Valeur par défaut | Effet |
 |---|---|---|
-| `<query>` | obligatoire | Le texte à rechercher. Plusieurs mots forment une seule requête (`search order status` recherche « order status ») ; placez-la entre guillemets pour préserver les caractères du shell. |
+| `<query>` | obligatoire | Le texte à rechercher. Plusieurs mots forment une seule requête (`search order status` recherche « order status ») ; place-la entre guillemets pour préserver les caractères du shell. |
 | `--project <id>` | tous les projets | Recherche dans un seul projet. La CLI lit tous les projets (elle agit en tant que lecteur local). |
 | `--mode <mode>` | `hybrid` | `hybrid` (mots-clés et embeddings combinés), `keyword` (recherche en texte intégral uniquement) ou `semantic` (embeddings uniquement). |
 | `--limit <n>` | `10` | Nombre de résultats à afficher : taille de la première page, limitée à une valeur comprise entre 1 … la taille de page maximale configurée (*Paramètres*, `50` par défaut). Si la valeur n'est pas un nombre : `10`. |
@@ -78,7 +78,7 @@ contextindex search "order status" --project shop --mode keyword --limit 3
 contextindex search "Kündigung Vertrag" --mode semantic        # multilingual embeddings
 ```
 
-PowerShell ne nécessite aucune syntaxe différente ; placez la requête entre guillemets de la même manière.
+PowerShell ne nécessite aucune syntaxe différente ; place la requête entre guillemets de la même manière.
 
 ## Pages connexes {#related-pages}
 

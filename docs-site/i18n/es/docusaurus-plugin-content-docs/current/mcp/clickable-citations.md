@@ -8,11 +8,11 @@ title: Fuentes con enlaces en asistentes de programación
 
 import Screenshot from '@site/src/components/Screenshot';
 
-En Claude Code o Codex CLI, solicite fuentes numeradas y abra el enlace al archivo y la línea en la respuesta del terminal. En Cursor o VS Code Copilot, abra el enlace en el chat. El terminal o el editor determina cómo abrir el archivo y si se respeta el número de línea. Los clientes que muestran recursos MCP también permiten abrir el pasaje indexado.
+En Claude Code o Codex CLI, solicita fuentes numeradas y abre el enlace al archivo y la línea en la respuesta del terminal. En Cursor o VS Code Copilot, abre el enlace en el chat. El terminal o el editor determina cómo abrir el archivo y si se respeta el número de línea. Los clientes que muestran recursos MCP también permiten abrir el pasaje indexado.
 
-Si el cliente comparte las carpetas de trabajo, ContextIndex asocia la fuente con una copia local. Cuando faltan los metadatos del repositorio, puede bastar un nombre de carpeta único. Sin coincidencias, el enlace del panel abre las líneas indexadas. Para obtener ese enlace con stdio, configure `ContextIndex:PublicBaseUrl`.
+Si el cliente comparte las carpetas de trabajo, ContextIndex asocia la fuente con una copia local. Cuando faltan los metadatos del repositorio, puede bastar un nombre de carpeta único. Sin coincidencias, el enlace del panel abre las líneas indexadas. Para obtener ese enlace con stdio, configura `ContextIndex:PublicBaseUrl`.
 
-En el perfil, seleccione el archivo local, el panel o ambos (opción predeterminada). HTTP utiliza la opción guardada. Stdio ofrece ambos destinos. La instrucción `cite_sources` solicita enlaces Markdown numerados.
+En el perfil, selecciona el archivo local, el panel o ambos (opción predeterminada). HTTP utiliza la opción guardada. Stdio ofrece ambos destinos. La instrucción `cite_sources` solicita enlaces Markdown numerados.
 
 <Screenshot name="profile/citation-links" alt="Enlaces a fuentes en asistentes de programación" />
 

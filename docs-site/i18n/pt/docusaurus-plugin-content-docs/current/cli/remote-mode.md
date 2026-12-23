@@ -7,7 +7,7 @@ description: "Executar o contextindex sobre a HTTP API de um servidor em execuç
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-No **modo remoto**, um comando chama a HTTP API de um servidor ContextIndex em execução em vez de trabalhar diretamente sobre o diretório de dados. Use-o
+No **modo remoto**, um comando chama a HTTP API de um servidor ContextIndex em execução em vez de trabalhar diretamente sobre o diretório de dados. Usa-o
 a partir de outra máquina, em pipelines de CI e scripts, e para tudo o que um servidor em execução mantém em memória: os dispositivos dos modelos
 carregados, o runtime do chat, as execuções de indexação, o armazenamento de registos, a política de início de sessão, os canais de notificação e a monitorização.
 
@@ -34,8 +34,8 @@ comando: [referência de comandos](./reference.mdx).
 ## A chave de API {#the-api-key}
 
 A chave vem de **`CONTEXTINDEX_API_KEY`** ou de um ficheiro indicado com **`--api-key-file <file>`** (o ficheiro contém apenas a chave). Não existe,
-deliberadamente, nenhuma opção com a própria chave: ficaria no histórico da shell e na lista de processos. Mantenha o ficheiro legível apenas
-por si (`chmod 600`). A CLI envia-a como `Authorization: Bearer cix_…`; os pedidos com uma chave não precisam do cabeçalho CSRF.
+deliberadamente, nenhuma opção com a própria chave: ficaria no histórico da shell e na lista de processos. Mantém o ficheiro legível apenas
+por ti (`chmod 600`). A CLI envia-a como `Authorization: Bearer cix_…`; os pedidos com uma chave não precisam do cabeçalho CSRF.
 
 A chave decide o que os comandos remotos podem fazer, nunca mais do que o seu proprietário pode fazer na interface web:
 
@@ -53,7 +53,7 @@ Os âmbitos são explicados em [Autenticação](../http-api/authentication.md#ke
 
 | Onde | Como |
 |---|---|
-| Interface web | *Acesso à API* (o menu da sua conta): nome, projetos, expiração e **Acesso**: só leitura, leitura e escrita, ou administração. |
+| Interface web | *Acesso à API* (o menu da tua conta): nome, projetos, expiração e **Acesso**: só leitura, leitura e escrita, ou administração. |
 | No servidor (modo local) | `contextindex api-keys create --name ci --user alice --scope write --expires-in-days 90`. O modo local pode emitir uma chave para qualquer utilizador existente, tal como `reset-password` pode repor qualquer palavra-passe: quem pode executar a CLI sobre o diretório de dados já é de confiança para tudo. Por isso, o modo local exige as três opções: `--user`, `--scope` e `--expires-in-days` (ou `--no-expiry`). |
 | Remoto | `contextindex api-keys create --name ci --scope write` cria uma chave para o próprio proprietário da chave; com o âmbito `admin`, também para outros utilizadores (`--user`), nunca com mais âmbitos do que a chave que faz a chamada. |
 

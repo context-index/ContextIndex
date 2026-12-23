@@ -156,7 +156,7 @@ Les fichiers contenant habituellement des secrets ne sont jamais indexés, quels
 `credentials.json`, `client_secret.json`, `local.settings.json`, `nuget.config`, `.yarnrc`, `pip.conf`, `credentials.toml`,
 `settings-security.xml`, fichiers d'état et de variables Terraform (`.tfstate`, `.tfvars`),
 fichiers sous `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/` et fichiers de configuration dont le nom évoque des secrets (`secrets.json`,
-`app.secrets.yaml`). Les fichiers de configuration tels que `appsettings.json` ou `compose.yaml` sont indexés ; conservez les identifiants d'accès ailleurs
+`app.secrets.yaml`). Les fichiers de configuration tels que `appsettings.json` ou `compose.yaml` sont indexés ; conserve les identifiants d'accès ailleurs
 (variables d'environnement, magasin de secrets). Le chat masque les valeurs susceptibles d'être des secrets dans les passages qu'il envoie à un modèle ([Chat IA](../user-guide/ai-chat.mdx)).
 
 ## Réanalyse après une mise à niveau {#re-analysis-after-an-upgrade}
@@ -320,17 +320,17 @@ augmentent de 21 à 22 Mo après installation et de 2,0 à 2,5 Mo sous forme c
 | Texte brut | `text` | 10 | `src/ContextIndex.Analyzers/Text` |
 
 `BuiltInAnalyzers` (`src/ContextIndex.Analyzers/BuiltInAnalyzers.cs`) répertorie les analyseurs intégrés de contenu, de corpus et de fragments, ainsi que les
-analyseurs de diagrammes ; les hôtes les enregistrent comme des plugins, au moyen de l'`AnalyzerRegistry` du module d'indexation. Lorsque vous modifiez un
-analyseur, augmentez sa `Version` pour que les documents existants soient analysés de nouveau, conservez des clés d'entité stables et ajoutez des tests avec des numéros de ligne
+analyseurs de diagrammes ; les hôtes les enregistrent comme des plugins, au moyen de l'`AnalyzerRegistry` du module d'indexation. Lorsque tu modifies un
+analyseur, augmente sa `Version` pour que les documents existants soient analysés de nouveau, conserve des clés d'entité stables et ajoute des tests avec des numéros de ligne
 exacts et un degré de certitude dans `tests/ContextIndex.UnitTests/Analyzers` ([Tests](./testing.md)).
 
 ## Cibler un projet lié depuis un plugin {#linked-project-targets}
 
-À partir de l’API de plugins 1.7, renseignez `ExtractedRelation.TargetProjectId` avec l’identifiant d’un projet lié directement depuis le projet source. Déclarez `pluginApiMinorVersion: 7` dans le manifeste du plugin. L’hôte recherche la clé exacte `ToKey` dans le projet cible, même si le projet source définit la même clé. Si la clé n’existe pas dans le projet cible, l’hôte ne crée pas la relation (voir [Les relations vers une clé absente sont abandonnées](#dropped-relations)). L’hôte ignore la relation si l’identifiant du projet est invalide ou si le projet ne fait pas l’objet d’un lien direct, puis consigne un avertissement dans l’exécution d’indexation. Omettez `TargetProjectId` pour appliquer les règles par défaut. Les résultats interprojets nécessitent un accès en lecture aux deux projets.
+À partir de l’API de plugins 1.7, renseigne `ExtractedRelation.TargetProjectId` avec l’identifiant d’un projet lié directement depuis le projet source. Déclare `pluginApiMinorVersion: 7` dans le manifeste du plugin. L’hôte recherche la clé exacte `ToKey` dans le projet cible, même si le projet source définit la même clé. Si la clé n’existe pas dans le projet cible, l’hôte ne crée pas la relation (voir [Les relations vers une clé absente sont abandonnées](#dropped-relations)). L’hôte ignore la relation si l’identifiant du projet est invalide ou si le projet ne fait pas l’objet d’un lien direct, puis consigne un avertissement dans l’exécution d’indexation. Omets `TargetProjectId` pour appliquer les règles par défaut. Les résultats interprojets nécessitent un accès en lecture aux deux projets.
 
 ## Vérifier des clés dans un projet lié {#linked-project-key-lookup}
 
-À partir de l’API de plugins 1.8, un analyseur peut demander, avant d’émettre une relation, si des clés existent dans un projet lié depuis le projet qu’il analyse. Déclarez `pluginApiMinorVersion: 8` dans le manifeste du plugin et appelez `LookupKeysAsync` sur `context.LinkedProjects`, que proposent `AnalysisContext` et `CorpusContext`. Un appel accepte une liste de 1 000 clés au maximum ; ne l’appelez donc pas une fois par clé. Pour chaque clé distincte, la réponse indique si elle existe et, le cas échéant, son type d’entité.
+À partir de l’API de plugins 1.8, un analyseur peut demander, avant d’émettre une relation, si des clés existent dans un projet lié depuis le projet qu’il analyse. Déclare `pluginApiMinorVersion: 8` dans le manifeste du plugin et appelle `LookupKeysAsync` sur `context.LinkedProjects`, que proposent `AnalysisContext` et `CorpusContext`. Un appel accepte une liste de 1 000 clés au maximum ; ne l’appelle donc pas une fois par clé. Pour chaque clé distincte, la réponse indique si elle existe et, le cas échéant, son type d’entité.
 
 La vérification est en lecture seule et strictement limitée au projet analysé. Seul un projet auquel il est lié est lu. Pour tout autre identifiant de projet, que ce projet existe ou non, la réponse est `Linked = false` sans clés : un plugin ne peut donc pas sonder d’autres projets. Le lien est la seule autorisation nécessaire.
 

@@ -31,7 +31,7 @@ idiomas usan las mismas páginas y la misma disposición y no se probaron uno po
 
 **ContextIndex es parcialmente conforme con el nivel AA de las WCAG 2.2.** *Parcialmente conforme* significa que algunas partes de la
 interfaz aún no son plenamente conformes. Las que conocemos figuran en [Carencias conocidas](#known-gaps). No se probaron todos los
-criterios (véase [Cómo se probó](#how-it-was-tested)), así que no afirmamos que todo lo demás sea conforme.
+criterios (consulta [Cómo se probó](#how-it-was-tested)), así que no afirmamos que todo lo demás sea conforme.
 
 Qué comprobó la auditoría y encontró que funciona:
 
@@ -59,12 +59,12 @@ Qué comprobó la auditoría y encontró que funciona:
 - **Los criterios que añadieron las WCAG 2.2:**
   - *2.4.11 Foco no oculto:* la barra superior fija y la barra de guardado fija nunca tapan el control que tiene el foco; la página deja
     espacio para ambas cuando se desplaza hasta él.
-  - *2.5.7 Movimientos de arrastre:* nada requiere arrastrar. El lienzo del grafo también se puede mover sin arrastrar: haga clic en un
-    nodo y use los botones de zoom, que llevan el nodo seleccionado al centro; <span class="ci-ui" data-key="FitToView">Ajustar a la vista</span> muestra todo el grafo.
+  - *2.5.7 Movimientos de arrastre:* nada requiere arrastrar. El lienzo del grafo también se puede mover sin arrastrar: haz clic en un
+    nodo y usa los botones de zoom, que llevan el nodo seleccionado al centro; <span class="ci-ui" data-key="FitToView">Ajustar a la vista</span> muestra todo el grafo.
   - *2.5.8 Tamaño del objetivo:* los botones y los campos miden al menos 32 píxeles de alto; los enlaces más pequeños y la (i) de una
     explicación miden al menos 24 píxeles o mantienen esa distancia con sus vecinos.
   - *3.2.6 Ayuda consistente:* la ayuda y la documentación están siempre en el mismo lugar, en la barra superior y en el menú de usuario.
-  - *3.3.7 Entrada redundante:* la configuración inicial y los pasos de un proyecto nuevo conservan lo que haya introducido cuando vuelve
+  - *3.3.7 Entrada redundante:* la configuración inicial y los pasos de un proyecto nuevo conservan lo que hayas introducido cuando vuelves
     atrás; solo la contraseña nueva se pide dos veces, para confirmarla.
   - *3.3.8 Autenticación accesible:* iniciar sesión no exige ningún acertijo ni prueba de memoria. Los gestores de contraseñas pueden
     rellenar el nombre de usuario, la contraseña y el código de un solo uso, se permite pegar, y las claves de acceso y los enlaces de
@@ -106,21 +106,21 @@ incluye ninguna prueba manual hecha por una persona.
 
 Los hallazgos están en el documento de auditoría del repositorio (`docs/ACCESSIBILITY-AUDIT.md`).
 
-## Comprobar la accesibilidad usted mismo {#check-yourself}
+## Comprobar la accesibilidad tú mismo {#check-yourself}
 
 Las **WCAG** (Web Content Accessibility Guidelines del W3C) son la norma internacional que hace que el software web se pueda usar por
 personas con baja visión, personas que solo usan el teclado, personas daltónicas y usuarios de lectores de pantalla. La norma suiza
 eCH-0059 se basa en ellas. La mayoría de las barreras se encuentran sin herramientas especiales:
 
-1. **Solo el teclado:** deje el ratón a un lado. <kbd>Tab</kbd> y <kbd>Mayús</kbd>+<kbd>Tab</kbd> pasan de un control a otro,
+1. **Solo el teclado:** deja el ratón a un lado. <kbd>Tab</kbd> y <kbd>Mayús</kbd>+<kbd>Tab</kbd> pasan de un control a otro,
    <kbd>Intro</kbd> abre o activa, <kbd>Esc</kbd> cierra cuadros de diálogo y menús. Un marco de foco visible debe mostrar siempre dónde
-   está, y nunca debe quedarse atascado.
-2. **Lector de pantalla:** en Windows, inicie el Narrador con <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Intro</kbd>; en macOS, VoiceOver con
+   estás, y nunca debes quedarte atascado.
+2. **Lector de pantalla:** en Windows, inicia el Narrador con <kbd>Ctrl</kbd>+<kbd>Win</kbd>+<kbd>Intro</kbd>; en macOS, VoiceOver con
    <kbd>Cmd</kbd>+<kbd>F5</kbd>; en Linux, Orca. Cada botón, campo y mensaje debe leerse con un nombre que tenga sentido.
-3. **Zoom y ventanas estrechas:** amplíe al 200 % (<kbd>Ctrl</kbd> o <kbd>Cmd</kbd> y <kbd>+</kbd>) o haga la ventana muy estrecha
+3. **Zoom y ventanas estrechas:** amplía al 200 % (<kbd>Ctrl</kbd> o <kbd>Cmd</kbd> y <kbd>+</kbd>) o haz la ventana muy estrecha
    (320 píxeles). Nada debe desaparecer, quedar cortado ni superponerse.
-4. **Análisis automático:** instale la extensión gratuita para el navegador *axe DevTools*, abra su pestaña en las herramientas de
-   desarrollo del navegador y elija *Scan all of my page*. Encuentra nombres que faltan, contraste insuficiente y ARIA no válido.
+4. **Análisis automático:** instala la extensión gratuita para el navegador *axe DevTools*, abre su pestaña en las herramientas de
+   desarrollo del navegador y elige *Scan all of my page*. Encuentra nombres que faltan, contraste insuficiente y ARIA no válido.
 
 **Para desarrolladores:** la auditoría automática se ejecuta con las pruebas de extremo a extremo:
 
@@ -133,13 +133,13 @@ zoom del 200 % o del 400 % o que sigue moviéndose con movimiento reducido. Las 
 ahora, figuran en `tests/ContextIndex.E2ETests/Accessibility/axe-baseline.json`, cada una con la regla, la página, el elemento, el
 motivo y la corrección prevista; el cambio que corrige una elimina su entrada, de modo que la lista solo puede acortarse.
 
-Si encuentra una barrera, comuníquela como se describe en [Comentarios y contacto](#feedback).
+Si encuentras una barrera, comunícala como se describe en [Comentarios y contacto](#feedback).
 
 ## Comentarios y contacto {#feedback}
 
-Si algo de ContextIndex le resulta difícil o imposible de usar, díganoslo. Abra una incidencia en el
-[repositorio de ContextIndex](https://github.com/context-index/ContextIndex/issues) y añada la etiqueta `accessibility`. Describa la
-página, lo que intentaba hacer, lo que ocurrió, y su navegador y su tecnología de apoyo (por ejemplo, *Firefox con NVDA*). Una barrera
+Si algo de ContextIndex te resulta difícil o imposible de usar, dínoslo. Abre una incidencia en el
+[repositorio de ContextIndex](https://github.com/context-index/ContextIndex/issues) y añade la etiqueta `accessibility`. Describe la
+página, lo que intentabas hacer, lo que ocurrió, y tu navegador y tu tecnología de apoyo (por ejemplo, *Firefox con NVDA*). Una barrera
 que impide una tarea se corrige como cualquier otro error que impide una tarea.
 
 ## Páginas relacionadas {#related}

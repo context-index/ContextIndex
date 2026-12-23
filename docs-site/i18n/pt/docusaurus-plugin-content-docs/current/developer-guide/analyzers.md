@@ -156,7 +156,7 @@ Os ficheiros que normalmente contêm segredos nunca são indexados, independente
 `credentials.json`, `client_secret.json`, `local.settings.json`, `nuget.config`, `.yarnrc`, `pip.conf`, `credentials.toml`,
 `settings-security.xml`, ficheiros de estado e de variáveis do Terraform (`.tfstate`, `.tfvars`),
 ficheiros em `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/` e ficheiros de configuração com nomes que indicam segredos (`secrets.json`,
-`app.secrets.yaml`). Os ficheiros de configuração como `appsettings.json` ou `compose.yaml` são indexados; mantenha as credenciais fora deles
+`app.secrets.yaml`). Os ficheiros de configuração como `appsettings.json` ou `compose.yaml` são indexados; mantém as credenciais fora deles
 (variáveis de ambiente, um cofre de segredos). O chat oculta os valores que aparentam ser segredos nas passagens que envia a um modelo ([Chat de IA](../user-guide/ai-chat.mdx)).
 
 ## Nova análise após uma atualização {#re-analysis-after-an-upgrade}
@@ -320,8 +320,8 @@ específicos de cada RID aumentam 21 a 22 MB após a instalação e 2,0 a 2,5 MB
 | Texto simples | `text` | 10 | `src/ContextIndex.Analyzers/Text` |
 
 `BuiltInAnalyzers` (`src/ContextIndex.Analyzers/BuiltInAnalyzers.cs`) lista os analisadores de conteúdo, de corpus e de fragmentos e os
-analisadores sintáticos de diagramas incorporados; os anfitriões registam-nos como plugins, através do `AnalyzerRegistry` do módulo de indexação. Quando alterar um
-analisador, aumente a sua `Version` para que os documentos existentes sejam analisados novamente, mantenha as chaves das entidades estáveis e adicione testes com números de linha
+analisadores sintáticos de diagramas incorporados; os anfitriões registam-nos como plugins, através do `AnalyzerRegistry` do módulo de indexação. Quando alterares um
+analisador, aumenta a sua `Version` para que os documentos existentes sejam analisados novamente, mantém as chaves das entidades estáveis e adiciona testes com números de linha
 exatos e certeza em `tests/ContextIndex.UnitTests/Analyzers` ([Testes](./testing.md)).
 
 ## Indicar um projeto ligado a partir de um plugin {#linked-project-targets}

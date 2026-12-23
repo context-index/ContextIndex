@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 las ejecuciones de indexación y los errores de archivo, para todos los proyectos o para un proyecto, durante un periodo. Las mismas cifras están disponibles como página HTML
 y como PDF para compartir.
 
-Abra la página desde la barra lateral, en **Supervisión → Informes** (dirección `/reports`). Todos los usuarios que hayan iniciado sesión pueden verla, con los proyectos para los que tienen
+Abre la página desde la barra lateral, en **Supervisión → Informes** (dirección `/reports`). Todos los usuarios que hayan iniciado sesión pueden verla, con los proyectos para los que tienen
 permiso de lectura.
 
 En Búsqueda se muestran las solicitudes, la latencia y las búsquedas diarias. Indexación reúne archivos, ejecuciones, almacenamiento y una tabla de proyectos con búsqueda. Conocimiento muestra entidades, relaciones y embeddings. API y MCP agrupa las solicitudes por canal y herramienta. El proyecto, el periodo y las exportaciones se aplican a todas las pestañas.
@@ -32,12 +32,12 @@ En Búsqueda se muestran las solicitudes, la latencia y las búsquedas diarias. 
 />
 
 1. <span class="ci-ui" data-key="OpenHtmlReport">Abrir informe HTML</span> abre el informe de la selección actual en una pestaña nueva; <span class="ci-ui" data-key="DownloadPdf">Descargar PDF</span>
-   lo descarga como `contextindex-report-<date>.pdf`. Consulte [El informe HTML y PDF](#the-html-and-pdf-report).
+   lo descarga como `contextindex-report-<date>.pdf`. Consulta [El informe HTML y PDF](#the-html-and-pdf-report).
 2. La selección: <span class="ci-ui" data-key="GroupBy_project">Proyecto</span> (<span class="ci-ui" data-key="AllProjects">Todos los proyectos</span> o un proyecto) y
    <span class="ci-ui" data-key="Period">Periodo</span> (<span class="ci-ui" data-key="Range7d">7 días</span>, <span class="ci-ui" data-key="Range30d">30 días</span> (predeterminado),
    <span class="ci-ui" data-key="Range90d">90 días</span>, <span class="ci-ui">365 días</span>). A la derecha: <span class="ci-ui">Generado …</span>.
 3. Las [cifras clave](#key-figures).
-4. <span class="ci-ui" data-key="SearchSignalsPerDay">Búsquedas por día</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Solicitudes de búsqueda por día en el periodo seleccionado.</span> Pase el puntero sobre una barra
+4. <span class="ci-ui" data-key="SearchSignalsPerDay">Búsquedas por día</span>: <span class="ci-ui" data-key="SearchesPerDayHint">Solicitudes de búsqueda por día en el periodo seleccionado.</span> Pasa el puntero sobre una barra
    para ver el recuento del día y la duración media (`Ø …`, en milisegundos, o en segundos a partir de un segundo). Si no hay búsquedas: <span class="ci-ui" data-key="NoSearchesInPeriod">No hay búsquedas en este periodo.</span>
 
 La dirección conserva la selección: `/reports?project=gin&days=90` abre la página de Gin para un periodo de 90 días.
@@ -93,10 +93,10 @@ Se puede ordenar por cualquier columna.
 
 ## Quién ve qué {#who-sees-what}
 
-- Cada cifra cuenta únicamente los proyectos para los que usted tiene permiso de lectura.
+- Cada cifra cuenta únicamente los proyectos para los que tienes permiso de lectura.
 - Uso (búsquedas, solicitudes MCP, canales): al seleccionar un proyecto, se muestra el uso de ese proyecto. Con <span class="ci-ui" data-key="AllProjects">Todos los proyectos</span>,
   los administradores ven todo el uso; los demás usuarios ven el uso de los proyectos para los que tienen permiso de lectura y su propia actividad.
-- Si selecciona un proyecto para el que no tiene permiso de lectura (por ejemplo, mediante un enlace antiguo), se muestra el error *No se encontró el proyecto «…» o no tiene
+- Si seleccionas un proyecto para el que no tienes permiso de lectura (por ejemplo, mediante un enlace antiguo), se muestra el error *No se encontró el proyecto «…» o no tienes
   acceso a él.*
 
 ## El informe HTML y PDF {#the-html-and-pdf-report}
@@ -107,21 +107,21 @@ Ambos contienen las cifras de la selección actual (proyecto y periodo) y se gen
 |---|---|---|
 | HTML | `/api/v1/reports/summary.html?days=30&projectId=…` | Se abre en una pestaña nueva. La página es inerte (sin scripts y con ejecución aislada), por lo que se puede guardar y reenviar. |
 | PDF | `/api/v1/reports/summary.pdf?days=30&projectId=…` | Nombre del archivo: `contextindex-report-<yyyyMMdd>.pdf`. |
-| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Las cifras para scripts, con una clave de API (consulte [Acceso a la API](./api-access)). |
+| JSON | `/api/v1/reports/statistics?days=30&projectId=…` | Las cifras para scripts, con una clave de API (consulta [Acceso a la API](./api-access)). |
 
 `days` está limitado a 1–365 (30 de forma predeterminada); sin `projectId`, se incluyen todos los proyectos para los que se tiene permiso de lectura.
 
 ## Casos de uso {#use-cases}
 
-- **Un informe de estado mensual.** Seleccione <span class="ci-ui" data-key="Range30d">30 días</span> y, a continuación, <span class="ci-ui" data-key="DownloadPdf">Descargar PDF</span>.
-- **¿Está completa la búsqueda semántica?** Compruebe <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span>: por debajo del 100 %, algunos fragmentos aún no tienen vector. La
+- **Un informe de estado mensual.** Selecciona <span class="ci-ui" data-key="Range30d">30 días</span> y, a continuación, <span class="ci-ui" data-key="DownloadPdf">Descargar PDF</span>.
+- **¿Está completa la búsqueda semántica?** Comprueba <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span>: por debajo del 100 %, algunos fragmentos aún no tienen vector. La
   columna <span class="ci-ui" data-key="BudgetCategoryEmbeddings">Embeddings</span> por proyecto indica de qué proyecto se trata; [Trabajos de indexación](./indexing-jobs) muestra si alguna ejecución
   sigue generando embeddings.
-- **¿Cuánto lo utilizan los agentes?** <span class="ci-ui" data-key="McpRequests">Solicitudes MCP</span> y <span class="ci-ui" data-key="ChannelMcpTools">Llamadas a herramientas MCP</span>; encontrará más detalles en
+- **¿Cuánto lo utilizan los agentes?** <span class="ci-ui" data-key="McpRequests">Solicitudes MCP</span> y <span class="ci-ui" data-key="ChannelMcpTools">Llamadas a herramientas MCP</span>; encontrarás más detalles en
   [Análisis de MCP](./mcp-analytics).
 
 ## Páginas relacionadas {#related-pages}
 
 - [Trabajos de indexación](./indexing-jobs): las ejecuciones de las que proceden las cifras de indexación.
 - [Calidad de la búsqueda](./search-quality) y [Análisis de la API](./api-analytics): uso en detalle (administradores).
-- [Mi uso](./my-usage): su propio uso del chat y de MCP.
+- [Mi uso](./my-usage): tu propio uso del chat y de MCP.

@@ -1,6 +1,6 @@
 ---
 title: "Guía para desarrolladores"
-description: "Compile, ejecute, pruebe y amplíe ContextIndex: por dónde empezar como nuevo desarrollador, las páginas de esta guía y dónde se han trasladado las antiguas notas para desarrolladores de docs/."
+description: "Compila, ejecuta, prueba y amplía ContextIndex: por dónde empezar como nuevo desarrollador, las páginas de esta guía y dónde se han trasladado las antiguas notas para desarrolladores de docs/."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -23,18 +23,18 @@ administradores encontrarán los temas que les corresponden en la [guía del usu
 
 ## Las páginas de esta guía {#pages}
 
-| Página | Léala cuando… |
+| Página | Léela cuando… |
 |---|---|
-| [Ejecutar desde Visual Studio](developer-guide/visual-studio) | configure la solución o inicie la aplicación web, el AppHost de Aspire, la CLI o el proveedor de identidad de prueba. |
+| [Ejecutar desde Visual Studio](developer-guide/visual-studio) | configures la solución o inicies la aplicación web, el AppHost de Aspire, la CLI o el proveedor de identidad de prueba. |
 | [Arquitectura](./architecture.md) | necesite un mapa del código: módulos, hosts, servicios en segundo plano, almacenamiento, proceso de indexación, búsqueda y grafo, chat, MCP, plugins, notificaciones. |
 | [Analizadores y lenguajes](./analyzers.md) | trabaje en un analizador o necesite saber qué extrae ContextIndex de un lenguaje. |
-| [Pruebas](./testing.md) | ejecute, escriba o depure pruebas, o configure PostgreSQL, los modelos o la GPU para las conjuntos de pruebas opcionales. |
-| [Migraciones de bases de datos](./database-migrations.md) | modifique el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
-| [Protocolo de sincronización del agente cliente](./client-agent-protocol.md) | trabaje en el agente cliente o en su lado del servidor: sesiones, manifiestos, paquetes, subidas reanudables, traspaso, cuotas, limpieza. |
-| [Localización](./localization.md) | añada o modifique un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
-| [Sistema de diseño](./design-system.md) | cree o modifique componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
-| [Documentación y capturas de pantalla](./documentation.md) | escriba páginas de este sitio o regenere sus capturas de pantalla y las imágenes del README. |
-| [Contribuciones y versiones](./contributing.md) | abra una solicitud de incorporación de cambios, firme el acuerdo de contribución o publique una versión beta o estable. |
+| [Pruebas](./testing.md) | ejecutes, escribas o depures pruebas, o configures PostgreSQL, los modelos o la GPU para las conjuntos de pruebas opcionales. |
+| [Migraciones de bases de datos](./database-migrations.md) | modifica el esquema de gestión (EF Core, ambos proveedores) o el esquema de conocimiento. |
+| [Protocolo de sincronización del agente cliente](./client-agent-protocol.md) | trabajes en el agente cliente o en su lado del servidor: sesiones, manifiestos, paquetes, subidas reanudables, traspaso, cuotas, limpieza. |
+| [Localización](./localization.md) | añadas o modifiques un texto de la interfaz de usuario, un idioma o el comportamiento de derecha a izquierda. |
+| [Sistema de diseño](./design-system.md) | crees o modifiques componentes de la interfaz de usuario: tokens, componentes, temas, la política de seguridad de contenido. |
+| [Documentación y capturas de pantalla](./documentation.md) | escribas páginas de este sitio o regeneres sus capturas de pantalla y las imágenes del README. |
+| [Contribuciones y versiones](./contributing.md) | abras una solicitud de incorporación de cambios, firmes el acuerdo de contribución o publiques una versión beta o estable. |
 
 ## Dónde se han trasladado las antiguas notas de `docs/` {#former-notes}
 
