@@ -20,6 +20,9 @@ using ContextIndex.Modules.Indexing.Linking;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using DecodedText = ContextIndex.Engine.Text.DecodedText;
+using DecodeOutcome = ContextIndex.Engine.Text.DecodeOutcome;
+using TextDecoder = ContextIndex.Engine.Text.TextDecoder;
 
 namespace ContextIndex.Modules.Indexing.Pipeline;
 

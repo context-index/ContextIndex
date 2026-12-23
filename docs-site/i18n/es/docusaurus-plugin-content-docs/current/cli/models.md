@@ -83,7 +83,7 @@ Si no dispones de acceso a la red, copia los archivos del modelo (para el modelo
 | Mensaje | Código de salida | Causa y solución |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | No es un identificador del catálogo. `contextindex models list` muestra los identificadores. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | La descarga (o la réplica) proporcionó bytes distintos. No se ha instalado nada; vuelve a intentarlo y comprueba la réplica. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | La descarga (o la réplica) proporcionó bytes distintos. No se ha instalado nada; vuelve a intentarlo y comprueba la réplica. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | El servidor envió más datos de los permitidos por el catálogo. No se ha instalado nada. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | otro | No hay conexión con el servidor de descargas (sin conexión, proxy, cortafuegos, URL incorrecta de la réplica). Comprueba la red o utiliza una réplica o la instalación sin conexión. |
 

@@ -44,6 +44,9 @@ public sealed class DeliveryRulesAndPermissionTests
     [InlineData("ff02::1")]
     [InlineData("169.254.169.254")]
     [InlineData("169.254.0.1")]
+    [InlineData("168.63.129.16")]
+    [InlineData("100.100.100.200")]
+    [InlineData("fd00:ec2::254")]
     [InlineData("fe80::1")]
     [InlineData("::ffff:169.254.169.254")]
     public void Unspecified_link_local_multicast_and_broadcast_are_never_allowed(string address)

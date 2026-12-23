@@ -887,6 +887,7 @@ configurazione del server può vietare la ricerca sul web (`ContextIndex:Chat:We
 | <span class="ci-ui" data-key="AiDefaultWebSearch">Ricerca web attiva per impostazione predefinita</span> | disattivata | Le nuove conversazioni iniziano con la ricerca sul web attiva; gli utenti possono disattivarla. Solo finché la ricerca sul web è abilitata. |
 | <span class="ci-ui" data-key="AiWebSafeSearch">Ricerca sicura</span> | attivata | Chiede al fornitore risultati filtrati. |
 | <span class="ci-ui" data-key="AiWebAllowHttp">Leggi anche pagine HTTP non cifrate</span> | disattivata | Disattivata: si leggono solo pagine HTTPS; i risultati HTTP forniscono il loro estratto. |
+| <span class="ci-ui" data-key="AiWebUseEngine">Ricerca web con ContextIndex Engine</span> | attivata | Attivata: ContextIndex Engine interroga SearXNG e legge le pagine. Per leggere una pagina non si collega mai a indirizzi privati o a servizi di metadati del cloud, fa una breve pausa tra le richieste allo stesso host e non usa alcun proxy. Disattivata: la ricerca web precedente, disponibile in questa versione, per esempio quando SearXNG è raggiungibile solo tramite un proxy. |
 
 <span class="ci-ui" data-key="AiWebTest">Prova SearXNG</span> invia una richiesta di prova all'indirizzo del modulo, anche prima di salvare, e mostra se risponde. Se l'istanza rifiuta il
 formato JSON, il risultato aggiunge: <span class="ci-ui" data-key="AiWebTestJsonHint">La maggior parte delle istanze pubbliche blocca il formato JSON; esegui un'istanza locale (vedi la guida sopra).</span>

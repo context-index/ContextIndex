@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Recherche sécurisée</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Lire aussi les pages HTTP non chiffrées</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Désactivé : seules les pages HTTPS sont lues ; les résultats HTTP n'apportent que leur extrait.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>Recherche web avec ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>Activé (par défaut) : ContextIndex Engine interroge SearXNG et lit les pages de résultats, avec un contrôle plus strict des adresses et sans proxy. Désactivé : l'ancienne recherche web, conservée pour cette version, par exemple lorsque SearXNG n'est accessible que par un proxy.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>Activée par {0} le {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>Envoyer les questions à un fournisseur de recherche web ?</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>Avec la recherche web, les questions des utilisateurs qui l'activent sont envoyées au fournisseur de recherche configuré, et les pages de résultats sont téléchargées depuis Internet. Le contenu des projets n'est jamais envoyé. Les utilisateurs voient un avertissement tant que la recherche web est activée.</value></data>
@@ -6998,6 +7000,8 @@
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Fichiers PDF</value></data>
   <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Lire les fichiers PDF dans un processus séparé</value></data>
   <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Activé (par défaut) : le lecteur PDF de ContextIndex Engine lit chaque fichier PDF dans un processus propre avec des limites de mémoire, de temps et de pages, afin qu'un fichier endommagé ou malveillant ne puisse pas arrêter ContextIndex. Désactivé : l'ancien lecteur intégré à ContextIndex, sans cette protection, conservé pour cette version. Les fichiers joints dans le chat sont toujours lus dans un processus séparé. Un changement relit tous les fichiers PDF indexés.</value></data>
+  <data name="AttachmentOfficeEngineReader" xml:space="preserve"><value>Lire les fichiers Office avec ContextIndex Engine</value></data>
+  <data name="AttachmentOfficeEngineReaderHint" xml:space="preserve"><value>Activé (par défaut) : les lecteurs de ContextIndex Engine lisent les fichiers Word, PowerPoint et Excel. Ils refusent les fichiers trop profondément imbriqués ou qui dépassent les limites, et indexent aussi les notes de bas de page et les contrôles de contenu de Word. Désactivé : les anciens lecteurs, conservés pour cette version. Les fichiers joints dans le chat sont toujours lus par ContextIndex Engine. Un changement relit tous les fichiers Word, PowerPoint et Excel indexés.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Fichiers PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Fichiers Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Classeur Excel</value></data>

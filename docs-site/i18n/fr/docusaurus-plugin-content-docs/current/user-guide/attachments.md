@@ -56,12 +56,32 @@ Désactiver <span class="ci-ui" data-key="AttachmentPdfEngineReader">Lire les fi
 lecteur pour les dossiers indexés, sans cette protection ; il reste disponible dans cette version, puis il est supprimé. Un changement relit
 une fois tous les fichiers PDF indexés.
 
+## Comment les fichiers Word, PowerPoint et Excel sont lus {#office-reader}
+
+ContextIndex lit ces fichiers avec les lecteurs de ContextIndex Engine. Ils parcourent un fichier morceau par morceau et le refusent si son contenu est
+imbriqué sur plus de 256 niveaux ou dépasse une limite : le fichier est listé comme
+<span class="ci-ui" data-key="FileLimitReason_unreadable">Illisible</span> avec la limite, et le fichier suivant est lu. Les fichiers joints dans
+le chat sont toujours lus de cette façon. Par rapport aux anciens lecteurs :
+
+- **Word :** le texte des notes de bas de page (après le paragraphe qui y renvoie), des contrôles de contenu et des tableaux placés dans des
+  tableaux est aussi indexé. Les commentaires et le texte supprimé ne sont pas indexés, comme auparavant.
+- **PowerPoint :** une ligne de tableau forme une seule ligne, avec les valeurs de ses cellules séparées par ` | `. Les notes de l'orateur suivent
+  le texte de la diapositive sans l'étiquette `Notes:`. Les diapositives sans texte ne forment pas de partie propre.
+- **Excel :** les feuilles masquées sont indexées, comme auparavant. Les feuilles de graphique ne forment pas de partie propre et ne sont pas
+  comptées.
+- Un fichier de plus de 8 millions de caractères de texte ou de 2 millions de cellules n'est pas indexé (les anciens lecteurs en indexaient la
+  première partie). L'auteur et le sujet du fichier ne sont pas enregistrés.
+
+Désactiver <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Lire les fichiers Office avec ContextIndex Engine</span> rétablit les anciens
+lecteurs pour les dossiers indexés ; ils restent disponibles dans cette version, puis ils sont supprimés. Un changement relit une fois tous les
+fichiers Word, PowerPoint et Excel indexés.
+
 ## Ce qui est indexé {#what-is-indexed}
 
 | Type | Fichiers | Indexé | Ancre d'un passage | Taille maximale par défaut |
 |---|---|---|---|---|
 | PDF | `.pdf` | Le texte de chaque page dans l'ordre de lecture | `Page 3` | 100 Mo |
-| Word | `.docx` | Paragraphes, titres (comme sections) et tableaux | le chemin des titres (`Installation > Requirements`) | 50 Mo |
+| Word | `.docx` | Paragraphes, titres (comme sections), tableaux et notes de bas de page | le chemin des titres (`Installation > Requirements`) | 50 Mo |
 | PowerPoint | `.pptx` | Titre, texte et notes de l'orateur de chaque diapositive | `Slide 4 › Title` | 200 Mo |
 | Excel | `.xlsx` | Les lignes de chaque feuille (valeurs des cellules séparées par ` \| `) | `Sheet Revenue` | 50 Mo |
 | Images | `.png` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` | Nom, format, taille, dimensions ; les textes alternatifs des pages qui les affichent | – | 25 Mo |
@@ -156,6 +176,7 @@ Administration → Paramètres → <span class="ci-ui" data-key="Attachments">Pi
 | Fichiers PDF, Word, PowerPoint, Excel, images : activé/désactivé et <span class="ci-ui" data-key="AttachmentMaxSize">Taille maximale</span> | activé : 100, 50, 200, 50, 25 Mo | de 1 Mo à 4 Go |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Aussi dans les dossiers de code</span> | désactivé | |
 | <span class="ci-ui" data-key="AttachmentPdfEngineReader">Lire les fichiers PDF dans un processus séparé</span> | activé | |
+| <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Lire les fichiers Office avec ContextIndex Engine</span> | activé | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Délai maximal par fichier</span> | 120 s | de 10 à 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Validité des liens de téléchargement</span> | 10 min | de 1 à 60 min |
 
@@ -173,7 +194,8 @@ Une pièce jointe n'est jamais ignorée silencieusement. Chacune est listée sur
 | <span class="ci-ui" data-key="FileLimitReason_unreadable">Illisible</span> | Un fichier endommagé ou tronqué, un fichier qui n'est pas ce qu'indique son extension, un conteneur suspect (un fichier Office qui se décompresserait en plus de 1 Go, ou avec un taux de compression extrême ; une *bombe zip*), ou une extraction qui a duré plus longtemps que le délai maximal. |
 | <span class="ci-ui" data-key="FileLimitReason_attachment-size">Pièce jointe trop volumineuse</span> | Plus grande que la taille maximale de son type. |
 
-Les pièces jointes très longues sont indexées en partie : au plus 8 millions de caractères de texte, 5 000 pages, diapositives ou feuilles et 2 millions
-de cellules de feuille de calcul par fichier : l'exécution liste ces fichiers avec la limite appliquée. Les fichiers sont lus en flux (une copie dans
+Les pièces jointes très longues sont indexées en partie : au plus 5 000 pages, diapositives ou feuilles par fichier ; l'exécution liste ces
+fichiers avec la limite appliquée. Un fichier de plus de 8 millions de caractères de texte ou de 2 millions de cellules de feuille de calcul
+n'est pas indexé (les anciens lecteurs en indexent la première partie). Les fichiers sont lus en flux (une copie dans
 un fichier temporaire lorsque la source ne permet pas l'accès direct, par exemple un gros blob Git), de sorte que la mémoire reste bornée quelle que soit
 leur taille.

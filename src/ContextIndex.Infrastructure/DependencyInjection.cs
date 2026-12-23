@@ -386,6 +386,8 @@ public static class DependencyInjection
         services.AddSingleton<ModelDownloadService>();
         // The live model cards (in-memory sources only; one shared snapshot per moment).
         services.TryAddSingleton<LiveUsage.ModelLiveUsageService>();
+        // A model whose installation was cut off by the end of the process is put back before anything loads it (also with the previous installer).
+        EngineModelInstaller.Recover(paths.ModelsDirectory);
         // Embedding models installed from Hugging Face: their manifests make them resolvable like catalog models (profiles, provider, estimates).
         HfEmbeddingModels.Load(paths.ModelsDirectory);
         services.AddSingleton<HfEmbeddingClient>();
@@ -521,6 +523,8 @@ public static class DependencyInjection
             .ConfigurePrimaryHttpMessageHandler(() => Updates.OutboundHttp.CreateDirectHandler(Updates.OutboundHttp.IsPublic));
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebPageFetcher>(sp => new Chat.Web.WebPageFetcher(sp.GetRequiredService<IHttpClientFactory>()));
         services.AddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchProvider, Chat.Web.SearxngSearchProvider>();
+        // The same with ContextIndex Engine (default, WebSearchSettings.UseEngine); the registrations above are the previous code, kept for one release.
+        services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchEngine>(_ => new Chat.Web.EngineWebSearch());
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.WebSearchService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         // Security-relevant audit events also raise notifications (lockouts, API keys, administrative changes).

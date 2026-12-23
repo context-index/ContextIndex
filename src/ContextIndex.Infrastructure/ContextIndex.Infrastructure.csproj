@@ -40,6 +40,10 @@
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="AngleSharp" />
+    <!-- Web search of ContextIndex Engine (docs/design/ENGINE-ADOPTION.md, slice 3). The engine's licence and notice come from ContextIndex.Analyzers. -->
+    <PackageReference Include="ContextIndex.Engine.WebSearch" />
+    <!-- The model installer of ContextIndex Engine (docs/design/ENGINE-ADOPTION.md, slice 5). Its licence and notice are copied by ContextIndex.Analyzers. -->
+    <PackageReference Include="ContextIndex.Engine.Models" />
     <!-- ContextIndexDirectML (Directory.Build.props): true by default on Windows and for win-* runtime identifiers, false elsewhere;
          -p:ContextIndexDirectML=false builds Windows with the CPU build of ONNX Runtime. With DirectML the redistributable
          (Microsoft.AI.DirectML, not MIT-licensed) is excluded and the DirectML.dll that ships with Windows (System32) is used. -->

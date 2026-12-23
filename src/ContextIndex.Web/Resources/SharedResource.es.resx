@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Búsqueda segura</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Leer también páginas HTTP sin cifrar</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Desactivado: solo se leen páginas HTTPS; los resultados HTTP aportan su extracto.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>Búsqueda web con ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>Activado (predeterminado): ContextIndex Engine consulta SearXNG y lee las páginas de resultados, con una comprobación más estricta de las direcciones y sin proxy. Desactivado: la búsqueda web anterior, disponible en esta versión, por ejemplo cuando solo se puede acceder a SearXNG a través de un proxy.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>Habilitada por {0} el {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>¿Enviar preguntas a un proveedor de búsqueda web?</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>Con la búsqueda web, las preguntas de los usuarios que la activan se envían al proveedor de búsqueda configurado y las páginas de resultados se descargan de Internet. El contenido de los proyectos nunca se envía. Los usuarios ven un aviso siempre que la búsqueda web está activada.</value></data>
@@ -6998,6 +7000,8 @@
   <data name="AttachmentTypePdf" xml:space="preserve"><value>Archivos PDF</value></data>
   <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Leer los archivos PDF en un proceso aparte</value></data>
   <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>Activado (predeterminado): el lector de PDF de ContextIndex Engine lee cada archivo PDF en un proceso propio con límites de memoria, tiempo y páginas, de modo que un archivo dañado o malicioso no puede detener ContextIndex. Desactivado: el lector anterior dentro de ContextIndex, sin esta protección, disponible en esta versión. Los archivos adjuntados en el chat siempre se leen en un proceso aparte. Un cambio vuelve a leer todos los archivos PDF indexados.</value></data>
+  <data name="AttachmentOfficeEngineReader" xml:space="preserve"><value>Leer los archivos de Office con ContextIndex Engine</value></data>
+  <data name="AttachmentOfficeEngineReaderHint" xml:space="preserve"><value>Activado (predeterminado): los lectores de ContextIndex Engine leen los archivos de Word, PowerPoint y Excel. Rechazan los archivos con un anidamiento demasiado profundo o que superan los límites, e indexan también las notas al pie y los controles de contenido de Word. Desactivado: los lectores anteriores, disponibles en esta versión. ContextIndex Engine siempre lee los archivos adjuntados en el chat. Un cambio vuelve a leer todos los archivos de Word, PowerPoint y Excel indexados.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>Archivos de PowerPoint (.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Archivos de Word (.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>Libro de Excel</value></data>

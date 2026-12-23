@@ -244,7 +244,7 @@ public sealed class PowerPointAttachmentAnalyzer : AttachmentAnalyzerBase
 /// </summary>
 public sealed class ExcelAttachmentAnalyzer : AttachmentAnalyzerBase
 {
-    private const int RowsPerParagraph = 25;
+    internal const int RowsPerParagraph = 25;
 
     public override string Id => AnalyzerIdPrefix + "xlsx";
     public override string DisplayName => "Excel attachments";
