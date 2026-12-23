@@ -23,6 +23,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   strictly (cloud metadata services outside the link-local range, reserved IPv6 ranges) and uses no proxy. If SearXNG can only be reached
   through a proxy, switch off *Web search with ContextIndex Engine* in the AI model settings: the previous web search stays available for
   this release. New metrics: `contextindex.chat.web.duration` and `contextindex.chat.web.received`.
+- **Word, PowerPoint and Excel attachments are read by ContextIndex Engine:** footnotes, content controls and tables inside tables are now
+  indexed; the author and subject of a file are no longer recorded. Files with more than 8 million characters or 2 million cells are
+  refused instead of indexed in part. Indexed Office files are read again once. The setting `attachmentOfficeEngineReader` (*Settings >
+  Attachments*) brings the previous readers back for this release.
+- **Embedding models are installed by ContextIndex Engine:** an interrupted download of a catalog model continues where it stopped, and
+  only the damaged files of a model are downloaded again. Installed models stay as they are. The configuration key
+  `ContextIndex:Models:EngineInstaller=false` brings the previous installer back for this release.
 
 ### Fixed
 

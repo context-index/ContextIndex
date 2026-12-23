@@ -200,11 +200,11 @@ public sealed class TextDecoderEquivalenceTests(ITestOutputHelper output)
         Assert.Equal(PreviousTextDecoder.Utf8Strict.WebName, TextDecoder.Utf8Strict.WebName);
         // LargeFileIndexer hands UTF-8 to the JSON chunker without transcoding by this type.
         Assert.IsAssignableFrom<UTF8Encoding>(TextDecoder.Utf8Strict);
-        foreach (var damage in Damage)
+        Assert.All(Damage, damage =>
         {
             byte[] bytes = [.. "text "u8, .. damage, .. " text"u8];
             Assert.Equal(Strict(PreviousTextDecoder.Utf8Strict, bytes), Strict(TextDecoder.Utf8Strict, bytes));
-        }
+        });
     }
 
     [Fact]
