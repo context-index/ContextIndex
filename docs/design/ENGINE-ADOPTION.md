@@ -99,8 +99,8 @@ engine change; "Product" = keep or adapt in ContextIndex.
   `kn_relations`, `kn_meta`; version 5. Upgrades run under a lock file after a verified `VACUUM INTO` backup
   (`SqliteKnowledgeSchemaManager.cs:14-24`, `KnowledgeSchemaStep.RequiresBackup`). Document content is stored (`GetDocumentContentAsync`).
 - Model folders: `<ModelsDirectory>/<SafeDirectoryName(id)>` (`ModelDownloadService.cs:69,103`). The engine installer expects
-  `<root>/<model id>/` with `.staging`, `.downloads`, `.replaced`, `.locks` and `model.json`, and `OpenAsync` removes what an interrupted
-  installation left. Both share one folder (slice 5, `EngineModelInstallerTests`, engine `0.1.0-preview.2`): every catalog id is the same folder name in
+  `<root>/<model id>/` with `.engine-staging`, `.engine-downloads`, `.replaced`, `.locks` and `model.json`, and `OpenAsync` removes what an interrupted
+  installation left. Both share one folder (slice 5, `EngineModelInstallerTests`, engine `0.1.0-preview.3`): every catalog id is the same folder name in
   both layouts, a model without `model.json` (installed by the previous installer or copied by hand) is adopted without a download, other models,
   Hugging Face models and their paused downloads (`.hf-downloads`) are not touched, and a model that was just being replaced when the process ended
   is put back at the next start. The engine calls a model without `model.json` `Corrupt`, so the product keeps its own check of the files
@@ -161,6 +161,11 @@ release; chat uploads always use the engine. Differences on the fixtures (`Engin
 tables are added; comments were never indexed; slide table rows are one line; the `Notes: ` label, slides without text, chart sheets, author and
 subject are gone; more than 8 million characters or 2 million cells are refused. DocumentFormat.OpenXml goes together with the previous readers
 (the test fixtures keep using it).
+
+**Engine `0.1.0-preview.3` (2026-12-23).** Slices 1 to 5 use it together. No signature the product calls changed. One behaviour did: the installer
+keeps its working files in `.engine-staging` and `.engine-downloads` (before: `.staging`, `.downloads`) and asks before it deletes files it did not
+record. The product confirms for files without a record (an older or damaged version of the model from an earlier installer, which an
+installation has always replaced) and refuses for a version that another application installed (`EngineModelInstaller.InstallAsync`).
 
 ## 5. Risks and open owner questions
 

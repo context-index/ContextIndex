@@ -110,7 +110,7 @@ public sealed class EngineModelInstallerTests
     /// <summary>Nothing is left of an installation in the engine's working folders.</summary>
     private static void AssertNoLeftovers(TestEnvironment env)
     {
-        foreach (var name in new[] { ".staging", ".replaced", ".downloads" })
+        foreach (var name in new[] { ".engine-staging", ".replaced", ".engine-downloads" })
         {
             var folder = Path.Join(Models(env), name);
             Assert.True(!Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any(), $"{name} is not empty.");
@@ -258,6 +258,52 @@ public sealed class EngineModelInstallerTests
     }
 
     [Fact]
+    public async Task A_damaged_model_of_the_previous_installer_is_repaired()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await using var mirror = await Mirror.StartAsync();
+        var model = Small(ModelCatalog.DefaultModelId);
+        await Downloads(env, mirror, engine: false).DownloadAsync(model, Ct);
+        await File.WriteAllTextAsync(Path.Join(FolderOf(env, model), ModelCatalog.TokenizerFileName), "damaged", Ct);
+        var requests = mirror.Requests.Count;
+
+        await Downloads(env, mirror).DownloadAsync(model, Ct);
+        AssertInstalled(env, model, Weights);
+        Assert.Equal(("tokenizer.json", null), Assert.Single(mirror.Requests.Skip(requests)));
+        AssertNoLeftovers(env);
+    }
+
+    [Fact]
+    public async Task Another_version_that_another_application_installed_is_not_replaced()
+    {
+        await using var env = await TestEnvironment.CreateAsync();
+        await using var mirror = await Mirror.StartAsync();
+        var theirs = Small(ModelCatalog.DefaultModelId);
+        var source = Directory.CreateTempSubdirectory("contextindex-model-source-").FullName;
+        try
+        {
+            await File.WriteAllBytesAsync(Path.Join(source, ModelCatalog.ModelFileName), Weights, Ct);
+            await File.WriteAllBytesAsync(Path.Join(source, ModelCatalog.TokenizerFileName), Tokenizer, Ct);
+            var other = await EngineModels.ModelInstaller.OpenAsync(new EngineModels.ModelInstallerOptions
+            {
+                ModelsFolder = Models(env), Application = "Another App", AcceptLicenceAsync = (_, _) => ValueTask.FromResult(true),
+            }, Ct);
+            await other.InstallFromDirectoryAsync(source, EngineModelInstaller.ManifestOf(theirs), null, Ct);
+        }
+        finally
+        {
+            TestPaths.TryDeleteDirectory(source);
+        }
+        var before = Snapshot(FolderOf(env, theirs));
+
+        mirror.Weights = Bytes(400_000, 3);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => Downloads(env, mirror).DownloadAsync(Small(theirs.Id, mirror.Weights), Ct));
+        Assert.Contains("files of another application", error.Message, StringComparison.Ordinal);
+        Assert.Empty(mirror.Requests);
+        Assert.Equal(before, Snapshot(FolderOf(env, theirs)));
+    }
+
+    [Fact]
     public async Task A_model_whose_replacement_was_cut_off_is_put_back_when_the_host_starts()
     {
         var data = Directory.CreateTempSubdirectory("contextindex-models-").FullName;
@@ -266,7 +312,7 @@ public sealed class EngineModelInstallerTests
             // The process died between the two renames: the old version is set aside, the new one is not in place yet.
             var model = Small(ModelCatalog.DefaultModelId);
             var replaced = Path.Join(data, "models", ".replaced", model.Id);
-            var staging = Path.Join(data, "models", ".staging", model.Id);
+            var staging = Path.Join(data, "models", ".engine-staging", model.Id);
             Directory.CreateDirectory(replaced);
             Directory.CreateDirectory(staging);
             await File.WriteAllBytesAsync(Path.Join(replaced, ModelCatalog.ModelFileName), Weights, Ct);

@@ -63,12 +63,12 @@
     <!-- ContextIndex Engine packages (docs/design/ENGINE-ADOPTION.md): exact pins (slice 1 uses .Analyzers.Pdf,
          slice 2 .Analyzers.Documents, slice 3 .WebSearch, slice 4 ContextIndex.Engine, slice 5 .Models).
          A new engine version is adopted by changing these lines in one reviewed change. Licence: ContextIndex Engine Source Available License 1.0. -->
-    <PackageVersion Include="ContextIndex.Engine.Abstractions" Version="[0.1.0-preview.2]" />
-    <PackageVersion Include="ContextIndex.Engine" Version="[0.1.0-preview.2]" />
-    <PackageVersion Include="ContextIndex.Engine.Analyzers.Pdf" Version="[0.1.0-preview.2]" />
-    <PackageVersion Include="ContextIndex.Engine.Analyzers.Documents" Version="[0.1.0-preview.2]" />
-    <PackageVersion Include="ContextIndex.Engine.WebSearch" Version="[0.1.0-preview.2]" />
-    <PackageVersion Include="ContextIndex.Engine.Models" Version="[0.1.0-preview.2]" />
+    <PackageVersion Include="ContextIndex.Engine.Abstractions" Version="[0.1.0-preview.3]" />
+    <PackageVersion Include="ContextIndex.Engine" Version="[0.1.0-preview.3]" />
+    <PackageVersion Include="ContextIndex.Engine.Analyzers.Pdf" Version="[0.1.0-preview.3]" />
+    <PackageVersion Include="ContextIndex.Engine.Analyzers.Documents" Version="[0.1.0-preview.3]" />
+    <PackageVersion Include="ContextIndex.Engine.WebSearch" Version="[0.1.0-preview.3]" />
+    <PackageVersion Include="ContextIndex.Engine.Models" Version="[0.1.0-preview.3]" />
     <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Embeddings -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" Version="0.6.0" />
