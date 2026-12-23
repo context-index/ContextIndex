@@ -562,8 +562,8 @@ Para el propietario del repositorio, en la interfaz web de GitHub (*Configuraci�
 una ejecución de prueba.
 
 1. **Conjunto de reglas de ramas** `all-branches-pull-requests-only` (*Configuración → Reglas → Conjuntos de reglas → Nuevo conjunto de reglas de ramas*), *Activo*, lista de excepciones
-   vacía, destinos *Incluir todas las ramas* y *Excluir por patrón* `dependabot/**`, `docs-screenshots` (las imágenes del generador de capturas, que se
-   sustituyen en cada regeneración) y `maintainer/**` (las ramas de trabajo de los responsables de mantenimiento; aun así solo llegan a
+   vacía, destinos *Incluir todas las ramas* y *Excluir por patrón* `dependabot/**`
+   y `maintainer/**` (las ramas de trabajo de los responsables de mantenimiento; aun así solo llegan a
    `main` mediante una solicitud de incorporación de cambios con todas las comprobaciones obligatorias).
    Reglas: *Restringir eliminaciones*; *Exigir una solicitud de incorporación de cambios
    antes de fusionar* con *Aprobaciones obligatorias* **0 mientras haya un único responsable de mantenimiento** (GitHub nunca permite que los autores aprueben su propia solicitud de

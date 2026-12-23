@@ -52,7 +52,7 @@ npm run serve                    # http://127.0.0.1:3000/ (German at /de/, Arabi
 | `src/pages/` | The home page, and `/docs`, which leads to the getting-started page (the build also writes `docs/index.html` for `/docs/`). |
 | `docs-images.config.json` | Where the screenshots are: the images repository, its address and the tag of each version. See "Screenshots". |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Do not edit by hand. |
-| `screenshots/` | Ignored by Git, only for work on the screenshots: the generator's images, from the branch `docs-screenshots` (`img/docs/<name>.<lang>.<theme>.webp`). Building and previewing the site do not need it. |
+| `screenshots/` | Ignored by Git, only for work on the screenshots: the generator's images, a clone of the branch `work` of the images repository (`img/docs/<name>.<lang>.<theme>.webp`). Building and previewing the site do not need it. |
 | `scripts/` | `fetch-screenshots.mjs` (the generator's images into `screenshots/`), `check-screenshots.mjs` (reports how many variants each version shows before each build), `check-built-images.mjs` (the screenshots of the built pages in a browser), `docs-version.mjs` (the release step of the versions), `docs-versions.cjs` (their layout), `compress-search-index.mjs` with `search-index-loader.cjs`, `check-site-size.mjs` (see [Versions](#versions)). |
 | `versions.json`, `versioned_docs/`, `versioned_sidebars/`, `versioned_screenshots/` | The cut versions of the documentation; absent until the first release is cut. See [Versions](#versions). |
 | `static/img/brand/` | Copies of the logos from `docs/brand`. |
@@ -169,16 +169,45 @@ node scripts/docs-images/release-images.mjs --images <folder> --repo <clone of t
 The second one puts exactly the images the pages show into one commit with the tag and prints the `git push` commands. Push the images
 first, then merge the change of `docs-images.config.json`. Never move a published tag: the pages of a version rely on it.
 
-**For the generator**, `docs-site/screenshots/` (ignored by Git) holds the working set, the orphan branch `docs-screenshots`:
+**For the generator**, the images repository has the branch `work`: the working set, which every capture run starts from and which is ahead
+of the last published tag. `docs-site/screenshots/` (ignored by Git) is a shallow clone of it:
 
 ```bash
-npm run fetch-screenshots                  # a copy of img/docs of the branch
-npm run fetch-screenshots -- --worktree    # a Git worktree of the branch: for the generator, commit the images there
+npm run fetch-screenshots                  # clones the branch work (about 1 GB), or fast-forwards the clone
 ```
 
-`fetch-screenshots` fetches the branch from `origin` and copies the remote's branch, or the local branch when it is ahead (images
-committed here and not pushed yet). Options: `--remote`, `--branch`, `--depth 1` (shallow), `--ref <ref>` (no fetch).
-While the folder exists, `npm run start` shows its images in Next instead of the published ones, so new captures can be checked first.
+The generator writes its images there; commit them there, one commit per language, and `git push origin work` from there. Options:
+`--branch` (also a tag of the images repository), `--repo <url>`, `--depth <n>`. While the folder exists, `npm run start` shows its images
+in Next instead of the published ones, so new captures can be checked first. No image ever enters this repository, on no branch: a plain
+`git clone` would download them all.
+
+**Images of a run on GitHub Actions** (`tools/media/README.md`, "Screenshots on GitHub Actions") are an artifact of the run, kept for 7 days.
+From the top of this repository, with `gh` signed in:
+
+```bash
+node scripts/docs-images/publish-run-images.mjs --run <run id> --repo docs-site/screenshots
+```
+
+It downloads the artifact, checks every image against its manifest, makes one commit per language on `work` and prints the `git push`
+command; it never pushes. `--images <folder>` takes an artifact that is already downloaded. Scan new images for private data
+(`scan-images.mjs`, above) before you push: the repository is public.
+
+**Creating the branch `work`** (once; the maintainer runs it). It starts at `main` of the images repository, so it has the license and the
+README, and takes the images of the branch `docs-screenshots` of this repository:
+
+```bash
+git clone --single-branch --branch main https://github.com/context-index/contextindex-docs-screenshots.git docs-images
+cd docs-images
+git switch -c work
+git fetch --no-tags --depth 1 https://github.com/context-index/ContextIndex.git docs-screenshots
+git rm -r --quiet img
+git checkout FETCH_HEAD -- img
+git commit -m "Working set of the screenshot generator"
+git push origin work
+```
+
+The images must be those of the registry on main (`npm run check-images -- --images <clone>`). To start from another set, name its branch in
+the `git fetch` line.
 
 The GitHub Pages workflow builds every locale on docs changes to main, on pull requests that change the docs (without publishing) and on
 manual dispatch, and then opens five built pages in a browser to check their images.

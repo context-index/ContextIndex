@@ -10,12 +10,15 @@ Each job generated one language and one theme and left a fragment folder: fragme
   variant: '"<lang>.<theme>": { "file": "img/docs/..." ... }'); every other line stays the base's;
 - site metadata: the entries <id> -> <lang> -> <theme> of the fragment replace the base's;
 - images: each image is checked against the registry (a known variant of the fragment's language and theme) and copied to
-  --images <dir> under the registry's own path; the copied paths go to <lists>/<lang>.list, one per line, for `git add --pathspec-from-file`.
-Usage: python3 scripts/ci/docs-screenshots-merge.py --fragments <dir> [--images <dir> --lists <dir>]
+  --images <dir> under the registry's own path; <dir>/manifest.json names the run, the commit and per language each image with its
+  SHA-256 and size (scripts/docs-images/publish-run-images.mjs checks the images against it).
+Usage: python3 scripts/ci/docs-screenshots-merge.py --fragments <dir> [--images <dir>]
        (base: tools/media/screenshots/screenshots.registry.json and docs-site/src/data/screenshots.json, rewritten in place)
 """
 import argparse
+import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -35,7 +38,6 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fragments", required=True)
     parser.add_argument("--images")
-    parser.add_argument("--lists")
     args = parser.parse_args()
 
     base_text = read(REGISTRY)
@@ -98,7 +100,8 @@ def main():
                     continue
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, destination)
-                copied.setdefault(lang, []).append(known)
+                content = destination.read_bytes()
+                copied.setdefault(lang, {})[known] = {"file": known, "sha256": hashlib.sha256(content).hexdigest(), "bytes": len(content)}
                 images += 1
         summary.append(f"{lang}.{theme}: {taken} registry lines, {entries} metadata entries, {images} changed images")
 
@@ -109,11 +112,11 @@ def main():
     METADATA.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if images_root is not None:
         images_root.mkdir(parents=True, exist_ok=True)
-    if args.lists:
-        lists = pathlib.Path(args.lists)
-        lists.mkdir(parents=True, exist_ok=True)
-        for lang, paths in copied.items():
-            (lists / f"{lang}.list").write_text("".join(p + "\n" for p in sorted(set(paths))), encoding="utf-8")
+        manifest = {"run": os.environ.get("GITHUB_RUN_ID", ""), "commit": os.environ.get("GITHUB_SHA", ""),
+                    "images": {lang: [copied[lang][file] for file in sorted(copied[lang])] for lang in codes if lang in copied}}
+        (images_root / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
+        entries = [entry for images in copied.values() for entry in images.values()]
+        summary.append(f"changed images: {len(entries)}, {sum(entry['bytes'] for entry in entries) / 1e6:.1f} MB")
     print("\n".join(summary))
 
 

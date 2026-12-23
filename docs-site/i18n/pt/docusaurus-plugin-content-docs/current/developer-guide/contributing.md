@@ -560,8 +560,8 @@ Para o proprietário do repositório, na interface web do GitHub (*Settings* exi
 simulações.
 
 1. **Conjunto de regras de branches** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, lista de exceções vazia, destinos *Include all branches*
-   e *Exclude by pattern* `dependabot/**`, `docs-screenshots` (as imagens do gerador de capturas de ecrã, substituídas em
-   cada regeneração) e `maintainer/**` (as branches de trabalho dos responsáveis pela manutenção; continuam a chegar a `main` apenas
+   e *Exclude by pattern* `dependabot/**`
+   e `maintainer/**` (as branches de trabalho dos responsáveis pela manutenção; continuam a chegar a `main` apenas
    através de um pull request com todas as verificações obrigatórias).
    Regras: *Restrict deletions*; *Require a pull request before merging* com *Required approvals* **0 enquanto existir um único responsável pela manutenção** (o GitHub nunca permite que os autores aprovem o seu próprio pull
    request), **1** assim que existir um segundo (nessa altura, também *Dismiss stale approvals*, *Require approval of the most recent reviewable push*, *Require

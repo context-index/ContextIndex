@@ -561,8 +561,8 @@ Per il proprietario del repository, nell'interfaccia web di GitHub (*Impostazion
 un'esecuzione di prova.
 
 1. **Set di regole per i branch** `all-branches-pull-requests-only` (*Impostazioni → Regole → Set di regole → Nuovo set di regole per i branch*), *Attivo*, elenco delle esenzioni
-   vuoto, destinazioni *Includi tutti i branch* ed *Escludi per modello* `dependabot/**`, `docs-screenshots` (le immagini del generatore di screenshot,
-   sostituite a ogni rigenerazione) e `maintainer/**` (i branch di lavoro dei manutentori; raggiungono comunque `main` solo tramite una
+   vuoto, destinazioni *Includi tutti i branch* ed *Escludi per modello* `dependabot/**`
+   e `maintainer/**` (i branch di lavoro dei manutentori; raggiungono comunque `main` solo tramite una
    pull request con tutti i controlli obbligatori).
    Regole: *Limita le eliminazioni*; *Richiedi una pull request
    prima dell'unione* con *Approvazioni richieste* **0 finché c'è un solo manutentore** (GitHub non consente mai agli autori di approvare la propria pull

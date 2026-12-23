@@ -219,6 +219,43 @@ public sealed class MediaRegistryTests : IDisposable
         Assert.All(registry.Shots.SelectMany(s => s.Variants.Values), v => Assert.Equal(Statuses.Valid, v.Status));
     }
 
+    /// <summary>The images live in a clone of their own: an uncommitted file of an earlier batch is not what the new image is compared with.</summary>
+    [Fact]
+    public void The_new_image_is_compared_with_the_one_committed_in_the_clone_of_the_images_repository()
+    {
+        var (registry, _, target) = Setup(exit: 0, changed: []);
+        var file = registry.Find("overview/stats")!.Variants["en.light"].File;
+        var committed = File.ReadAllText(Path.Combine(target, file));
+        Git.Run(target, "init", "--quiet");
+        Git.Run(target, "add", "--all");
+        Git.Run(target, "-c", "user.name=Media test", "-c", "user.email=media@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=.none", "commit", "--quiet", "-m", "images");
+        File.WriteAllText(Path.Combine(target, file), "an uncommitted image");
+        string? previous = null;
+        var regenerator = new ScreenshotRegenerator(Config(), temp, _ => { })
+        {
+            WorkDirectory = Path.Combine(temp, "work"), CacheDirectory = Path.Combine(temp, "cache"), StagingDirectory = Path.Combine(temp, "staging"),
+            TargetDirectory = target, MetadataFile = Path.Combine(temp, "screenshots.json"),
+            Generator = args =>
+            {
+                previous = File.ReadAllText(Path.Combine(args[args.ToList().IndexOf("--compare-with") + 1], file));
+                return 1;
+            },
+        };
+        var plan = RegenerationPlanner.Plan(registry, [new PlannedVariant("overview/stats", "en", "light", "recapture", "test")], Config());
+        regenerator.Run(plan, registry, new ShotSet(Model(repo, registry), registry));
+        // Git's objects are read-only: the temporary folder could not be deleted on Windows.
+        foreach (var path in Directory.EnumerateFiles(Path.Combine(target, ".git"), "*", SearchOption.AllDirectories)) File.SetAttributes(path, FileAttributes.Normal);
+        Assert.Equal(committed, previous);
+    }
+
+    [Fact]
+    public void The_registry_and_its_index_name_the_images_repository_and_its_branch()
+    {
+        var registry = Registry(repo);
+        Assert.Equal(("context-index/contextindex-docs-screenshots", "work"), (registry.Storage.Repository, registry.Storage.Branch));
+        Assert.Contains("Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`;", ScreenshotIndexWriter.Write(registry), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Png_images_compare_with_a_tolerance()
     {

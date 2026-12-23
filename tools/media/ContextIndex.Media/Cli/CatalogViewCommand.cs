@@ -32,7 +32,7 @@ public sealed partial class MediaCli
             var imageBase = imageDir is null ? null : RelativeUrl(Path.GetDirectoryName(outFile)!, imageDir);
             var data = LoadViewData(imageBase);
             WriteText(outFile, CatalogViewPage.Render(data, served: false));
-            output($"written {outFile} ({(new FileInfo(outFile).Length / 1024).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} KB; {Describe(data)}){(imageDir is null ? "; no screenshot images (--images <checkout of docs-screenshots>)" : "; images from " + imageDir)}");
+            output($"written {outFile} ({(new FileInfo(outFile).Length / 1024).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} KB; {Describe(data)}){(imageDir is null ? "; no screenshot images (--images <clone of the images repository>)" : "; images from " + imageDir)}");
             return 0;
         }
 
@@ -113,23 +113,25 @@ public sealed partial class MediaCli
     private string? ImageDirectory()
     {
         if (Value("--images") is { } dir) return Directory.Exists(dir) ? Path.GetFullPath(dir) : throw new ArgumentException($"--images {dir}: no such folder");
-        var checkout = Path.Combine(root, "docs-site", "screenshots");
+        var checkout = Path.Combine(root, config.Screenshots.Checkout);
         return Directory.Exists(Path.Combine(checkout, "img")) ? checkout : null;
     }
 
     /// <summary>
-    /// Where the served viewer reads screenshot images: <c>--images &lt;dir&gt;</c>, <c>--images-ref &lt;rev&gt;</c>, the checkout
-    /// <c>docs-site/screenshots</c>, or the branch <c>docs-screenshots</c> (local, else <c>origin/</c>) read with Git without a checkout.
+    /// Where the served viewer reads screenshot images: <c>--images &lt;dir&gt;</c>, <c>--images-ref &lt;rev&gt;</c> (a revision of the
+    /// clone <c>docs-site/screenshots</c>, read with Git), or the files of that clone.
     /// </summary>
     private (IRepoFiles? Files, string Description) ImageSource()
     {
-        if (Value("--images-ref") is { } rev) return (new GitTreeFiles(root, rev), "git " + rev);
+        if (Value("--images-ref") is { } rev)
+        {
+            var clone = Path.Combine(root, config.Screenshots.Checkout);
+            return Git.IsCheckout(clone) ? (new GitTreeFiles(clone, rev), "git " + rev)
+                : throw new ArgumentException($"--images-ref {rev}: {clone} is not a clone of {config.Screenshots.Repository} (npm run fetch-screenshots in docs-site/)");
+        }
         if (ImageDirectory() is { } dir) return (new WorkingTreeFiles(dir), dir);
         if (Has("--no-images")) return (null, "none");
-        foreach (var candidate in new[] { "docs-screenshots", "origin/docs-screenshots" })
-            if (Git.TryRun(root, out _, "rev-parse", "--verify", "--quiet", candidate + "^{commit}"))
-                return (new GitTreeFiles(root, candidate), "git " + candidate);
-        return (null, "none (no checkout or branch of docs-screenshots)");
+        return (null, $"none (no {config.Screenshots.Checkout}: npm run fetch-screenshots in docs-site/)");
     }
 
     /// <summary>A relative URL from a folder to another (forward slashes, each segment escaped), ending with a slash.</summary>

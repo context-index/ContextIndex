@@ -61,7 +61,7 @@ commit öncesinde `npm run build -- --locale en` komutunu, çekme isteği önces
 | `src/theme/` | İki tema uzantısı: `Navbar` (web sitesinin üst çubuğu, sayfa kaydırılırken görünür kalan bölüm sekmeleri ve arama) ve `Footer` (web sitesinin alt bilgisi) |
 | `src/pages/` | Ana sayfa; `/docs` buraya yönlendirir |
 | `src/data/screenshots.json` | Ekran görüntüsü oluşturucusu tarafından yazılır: her ekran görüntüsünün boyutu, türü ve numaralı işaretleri. Asla elle düzenleme. |
-| `screenshots/` | Git tarafından yok sayılır, yalnızca ekran görüntüleri üzerinde çalışmak içindir: oluşturucunun `docs-screenshots` dalından getirilen görselleri (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
+| `screenshots/` | Git tarafından yok sayılır, yalnızca ekran görüntüleri üzerinde çalışmak içindir: oluşturucunun görselleri, görsel deposunun `work` dalının bir klonu (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
 | `scripts/` | Diğerlerinin yanı sıra ekran görüntüsü denetimleri `check-screenshots.mjs` ve `check-built-images.mjs` ile `fetch-screenshots.mjs` (bkz. [Görsellerin bulunduğu yer](#where-the-images-live)) |
 | `static/img/brand/` | `docs/brand` konumundaki logoların kopyaları |
 
@@ -132,7 +132,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | Çalışma klasörü: veri dizinleri, örnek projelerin klonları, ham çekimler (`docs-captures`). Varsayılan `artifacts/docs-screenshots` (Git tarafından yok sayılır). |
 | `--cache <dir>` | Model önbelleği (çalıştırmalar arasında saklanan embedding modeli ve sohbet modelleri). Varsayılan `<work>/cache`. |
 | `--site <dir>` | Belge sitesi. Varsayılan `docs-site`: boyutlar ve işaretler `src/data/screenshots.json` konumuna yazılır. |
-| `--screenshots <dir>` | Görsellerin yazıldığı `docs-screenshots` dalının çalışma kopyası (`<dir>/img/docs`). Varsayılan `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--screenshots <dir>` | Görsellerin yazıldığı görsel deposu klonu (`work` dalı) (`<dir>/img/docs`). Varsayılan `<site>/screenshots` (`npm run fetch-screenshots`). |
 | `--langs a,b` | Dokuz dilden yalnızca bazıları (`en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el`, `ar`). Diğer dillerin görselleri ve JSON girdileri korunur. Seçenek verilmezse tüm diller çalışır. |
 | `--docs-steps a,b` | Yalnızca bazı adımlar, şu sırayla çalıştırılır: `setup`, `models`, `admin` (kullanıcı kılavuzunun geri kalanı ve yönetim, `models` adımının verilerinin bir kopyası üzerinde), `workspace` (kullanıcı kılavuzunun Çalışma alanı bölümü, `models` adımının verileri üzerinde), `troubleshooting`. `admin` ve `workspace` adımları, `models` adımının çalıştırıldığı bir çalışma klasörü gerektirir. Seçenek verilmezse tüm adımlar çalışır. Diğer adımların çekimleri ve JSON girdileri korunur. |
 | `--reuse-data` | Önceki çalıştırmada dizinlenen örnek projeleri yeniden dizinlemek yerine korur (çekim ve şablon çalışmaları). |
@@ -175,8 +175,7 @@ içeren adres) ve `tags` (her sürümün etiketi; `current`, *Sonraki sürüm* d
 | `npm run check-images` | Her sayfanın yalnızca görseli olan kayıtlı ekran görüntülerini andığını derleme yapmadan denetler. `-- --images <dir>` bir klasörü kayıtlı sağlama toplamlarıyla karşılaştırır, `-- --remote` görselleri görsel deposunun etiketlerinde arar. |
 | `npm run check-built-images` | Tamamlanmış derlemenin biri Arapça ve koyu temalı olmak üzere beş sayfasını Chrome'da açar ve görsellerinin yüklendiğini denetler. |
 | `npm run check-screenshots` | Her üretim derlemesinden önce her sürümün gösterdiği ekran görüntülerini sayar. |
-| `npm run fetch-screenshots` | Yeni görüntülere yayımlanmadan önce bakmak için oluşturucunun görsellerinin (`docs-screenshots` dalının `img/docs` klasörü) `docs-site/screenshots/` içindeki bir kopyası: klasör var olduğu sürece geliştirme sunucusu bunları *Sonraki sürüm* içinde gösterir. Yerel dal daha ilerideyse yerel dalı kullanır. Seçenekler: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
-| `npm run fetch-screenshots -- --worktree` | Oluşturucu için dalın bir Git çalışma ağacı (worktree): yeni görselleri orada commit et. |
+| `npm run fetch-screenshots` | Yeni görüntülere yayımlanmadan önce bakmak için oluşturucunun görselleri: görsel deposunun `work` dalını `docs-site/screenshots/` içine klonlar veya klonu günceller; klasör var olduğu sürece geliştirme sunucusu bunları *Sonraki sürüm* içinde gösterir. Oluşturucu görsellerini oraya yazar; orada commit et. Kendi commit'lerin korunur. Seçenekler: `--branch`, `--repo <url>`, `--depth <n>`. |
 
 `.github/workflows/docs-site.yml` iş akışı denetimleri çalıştırır, tüm dilleri derler ve depo herkese açık olduğu sürece GitHub Pages'e dağıtır.
 Bir çekme isteğinde yalnızca derler ve denetler.
@@ -204,7 +203,7 @@ listesidir; verilmezse tüm bölgeler belirtilen sırayla numaralandırılır.
    olduğu gibi bırakır.
 4. Görseli `<Screenshot name="<area>/<shot>" marks={…} />` ile kullan ve altındaki numaralı listede her numarayı açıkla.
 5. Commit etmeden önce her görselin çeşitlerini (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) incele: görseller
-   `docs-site/screenshots` içinde (`docs-screenshots` dalı), `screenshots.json` ise main dalında commit edilir; önce dalı push et.
+   `docs-site/screenshots` içinde (görsel deposunun `work` dalı), `screenshots.json` ise main dalında commit edilir; önce dalı push et.
 
 Şablon çalışmaları için `--compose-only --only <area>/`, çekimlerden görselleri saniyeler içinde yeniden oluşturur. Kompozisyon şablonu
 `tools/showcase/templates/docs/shot.html` dosyasıdır; `Docs/DocsComposer.cs` tarafından işlenir ve WebP olarak kodlanır

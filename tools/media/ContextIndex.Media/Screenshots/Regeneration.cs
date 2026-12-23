@@ -126,7 +126,7 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
     public required string WorkDirectory { get; init; }
     public required string CacheDirectory { get; init; }
     public required string StagingDirectory { get; init; }
-    /// <summary>The checkout of the screenshot branch the images go to (default docs-site/screenshots).</summary>
+    /// <summary>The clone of the images repository the images go to (default docs-site/screenshots).</summary>
     public required string TargetDirectory { get; init; }
     /// <summary>The site metadata file to merge the regenerated entries into.</summary>
     public required string MetadataFile { get; init; }
@@ -446,14 +446,16 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
             if (registry.Find(variant.Id)?.Variants.GetValueOrDefault(variant.Key) is not { Sha256: not null } entry) continue;
             var path = Path.Combine(previous, entry.File.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var bytes = GitBlob(config.Screenshots.Branch, entry.File) ?? (File.Exists(Path.Combine(TargetDirectory, entry.File)) ? File.ReadAllBytes(Path.Combine(TargetDirectory, entry.File)) : null);
+            var bytes = CommittedImage(entry.File) ?? (File.Exists(Path.Combine(TargetDirectory, entry.File)) ? File.ReadAllBytes(Path.Combine(TargetDirectory, entry.File)) : null);
             if (bytes is not null) File.WriteAllBytes(path, bytes);
         }
     }
 
-    private byte[]? GitBlob(string branch, string file)
+    /// <summary>The image as it is committed in the clone: an earlier batch of this run may have replaced the file. Null without a clone.</summary>
+    private byte[]? CommittedImage(string file)
     {
-        var info = new ProcessStartInfo("git", ["-C", repositoryRoot, "show", $"{branch}:{file}"]) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        if (!Git.IsCheckout(TargetDirectory)) return null;
+        var info = new ProcessStartInfo("git", ["-C", TargetDirectory, "show", $"HEAD:{file}"]) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         using var process = Process.Start(info);
         if (process is null) return null;
         using var memory = new MemoryStream();

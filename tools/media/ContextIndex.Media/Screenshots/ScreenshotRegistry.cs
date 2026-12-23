@@ -61,11 +61,12 @@ public sealed class LanguageInfo
 
 public sealed class StorageInfo
 {
+    public string Repository { get; set; } = "";
     public string Branch { get; set; } = "";
     public string Pattern { get; set; } = "";
     public string Metadata { get; set; } = "";
     public string Policy { get; set; } =
-        "Images are binaries and live on the orphan branch only (one commit per language); sources, registries and the site metadata are on main.";
+        "Images are binaries and live in the images repository only (this branch is the generator's working set, one commit per language; a tag is a published set); sources, registries and the site metadata are on main of the product's repository.";
 }
 
 /// <summary>The fixed capture settings that make the screenshots reproducible.</summary>
