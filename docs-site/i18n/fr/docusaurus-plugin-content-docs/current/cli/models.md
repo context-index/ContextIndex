@@ -83,7 +83,7 @@ Sans aucun accès réseau, copie les fichiers du modèle (pour le modèle par d�
 | Message | Code de sortie | Cause et solution |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | L'identifiant ne figure pas dans le catalogue. `contextindex models list` affiche les identifiants disponibles. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Le téléchargement (ou le miroir) a fourni des octets différents de ceux attendus. Rien n'a été installé ; réessaie et vérifie le miroir. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | Le téléchargement (ou le miroir) a fourni des octets différents de ceux attendus. Rien n'a été installé ; réessaie et vérifie le miroir. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Le serveur a envoyé plus de données que le catalogue ne l'autorise. Rien n'a été installé. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | autre | Aucune connexion au serveur de téléchargement (hors ligne, proxy, pare-feu, URL du miroir incorrecte). Vérifie le réseau ou utilise un miroir ou l'installation hors ligne. |
 

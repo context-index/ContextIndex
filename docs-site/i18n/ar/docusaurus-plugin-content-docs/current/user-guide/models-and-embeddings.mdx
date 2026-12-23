@@ -133,7 +133,9 @@ import Screenshot from '@site/src/components/Screenshot';
 | الرسالة | السبب | الحل |
 |---|---|---|
 | <span class="ci-msg" data-key="DownloadAlreadyRunning">يجري بالفعل تنزيل هذا النموذج.</span> | محاولة بدء التنزيل مرة ثانية. | انتظر. |
-| *Checksum mismatch for …: expected …, got ….* | تغيّر الملف أو تلف أثناء النقل. | نزّله مرة أخرى؛ وتحقّق من الخادم الوكيل أو المرآة. |
+| *Checksum mismatch for …: …* | تغيّر الملف أو تلف أثناء النقل. | نزّله مرة أخرى؛ وتحقّق من الخادم الوكيل أو المرآة. |
+| *The download of … was interrupted. Start the download again to continue it.* | انقطع الاتصال بخادم التنزيل أثناء النقل. | ابدأ التنزيل مرة أخرى: يُستأنف من حيث توقف. تُحفظ الملفات الجزئية 7 أيام. |
+| *Not enough free disk space for …: … MB are needed.* | المساحة على القرص الذي يضم مجلد البيانات غير كافية: يجب أن تتسع للنموذج ولاحتياطي قدره 512 MB. | أخلِ بعض المساحة وابدأ التنزيل مرة أخرى. |
 | *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | أعاد خادم التنزيل التوجيه إلى مضيف غير مسموح به. | أضف المضيف إلى `ContextIndex:Chat:AllowedDownloadHosts`، أو استخدم مرآة. |
 | *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | إعادة توجيه إلى شبكة خاصة. | استخدم `ContextIndex:Models:DownloadBaseUrl` لمرآة داخلية. |
 | *يتطلب تنزيل '…' الموافقة على ترخيصه (…).* | محاولة تنزيل نموذج يتطلب الموافقة على ترخيصه، دون الموافقة. | استخدم مربع حوار الترخيص. |
@@ -815,6 +817,7 @@ Unigram أو BPE أو WordPiece، أو افتقر إلى `tokenizer.json`؛ أو
 | المفتاح | افتراضي | التأثير |
 |---|---|---|
 | `ContextIndex:Models:DownloadBaseUrl` | المستودع الأصلي | مرآة لتنزيلات الكتالوج (ببنية المسارات نفسها المستخدمة في Hugging Face). |
+| `ContextIndex:Models:EngineInstaller` | `true` | مثبّت ContextIndex Engine الذي يستأنف التنزيلات المنقطعة؛ `false`: المثبّت السابق (في هذا الإصدار فقط). |
 | `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | المضيفون الذين يمكن أن تستخدمهم التنزيلات وعمليات إعادة توجيهها (HTTPS فقط). |
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | الإعداد الافتراضي للنشر والحد الذي يفرضه؛ يُختار العتاد لكل نموذج في علامة تبويب [العتاد](#hardware). `Auto`: يستخدم الوضع *تلقائي* وحدة GPU منفصلة لكل نموذج fp32 وfp16 و4-bit، ووحدة المعالجة المركزية لنماذج int8 (ويحتفظ الملف التعريفي الذي أُنشئت متجهاته على جهاز آخر بذلك الجهاز). `Cpu`: استخدام CPU فقط، أيًا كان الاختيار في الواجهة (تُعطَّل خيارات GPU). `DirectML`: يستخدم *تلقائي* وحدة GPU لكل نموذج (وجهاز CoreML على Mac المزوّد بـ Apple Silicon). ويعود دائمًا إلى CPU عند التعذّر. |
 | `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | موجز NuGet v3 (عنوان URL لفهرس الخدمة) الذي تُنزَّل منه [حزمة DirectML القابلة لإعادة التوزيع](#directml-on-windows-10) على Windows 10: اتركه فارغًا لاستخدام nuget.org، أو أدخل عنوان URL لمرآة داخلية، أو `off` لعدم إتاحة التنزيل. يجب أن تطابق الحزمة قيمة SHA-512 الواردة في كتالوج الموجز. |

@@ -386,6 +386,8 @@ public static class DependencyInjection
         services.AddSingleton<ModelDownloadService>();
         // The live model cards (in-memory sources only; one shared snapshot per moment).
         services.TryAddSingleton<LiveUsage.ModelLiveUsageService>();
+        // A model whose installation was cut off by the end of the process is put back before anything loads it (also with the previous installer).
+        EngineModelInstaller.Recover(paths.ModelsDirectory);
         // Embedding models installed from Hugging Face: their manifests make them resolvable like catalog models (profiles, provider, estimates).
         HfEmbeddingModels.Load(paths.ModelsDirectory);
         services.AddSingleton<HfEmbeddingClient>();

@@ -83,7 +83,7 @@ Sem qualquer acesso à rede, copia os ficheiros do modelo (para o modelo predefi
 | Mensagem | Código de saída | Causa e solução |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Não é um identificador do catálogo. `contextindex models list` apresenta os identificadores. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | A transferência (ou o espelho) forneceu bytes diferentes. Nada foi instalado; tenta novamente e verifica o espelho. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | A transferência (ou o espelho) forneceu bytes diferentes. Nada foi instalado; tenta novamente e verifica o espelho. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | O servidor enviou mais dados do que o catálogo permite. Nada foi instalado. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | outro | Sem ligação ao servidor de transferências (offline, proxy, firewall, URL do espelho incorreto). Verifica a rede ou usa um espelho ou a instalação offline. |
 
