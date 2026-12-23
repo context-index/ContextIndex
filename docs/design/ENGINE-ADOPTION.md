@@ -100,7 +100,11 @@ engine change; "Product" = keep or adapt in ContextIndex.
   (`SqliteKnowledgeSchemaManager.cs:14-24`, `KnowledgeSchemaStep.RequiresBackup`). Document content is stored (`GetDocumentContentAsync`).
 - Model folders: `<ModelsDirectory>/<SafeDirectoryName(id)>` (`ModelDownloadService.cs:69,103`). The engine installer expects
   `<root>/<model id>/` with `.staging`, `.downloads`, `.replaced`, `.locks` and `model.json`, and `OpenAsync` removes what an interrupted
-  installation left. Whether both can share one folder is **not verified**: slice 5 must prove it with a test before it touches a real folder.
+  installation left. Both share one folder (slice 5, `EngineModelInstallerTests`, engine `0.1.0-preview.2`): every catalog id is the same folder name in
+  both layouts, a model without `model.json` (installed by the previous installer or copied by hand) is adopted without a download, other models,
+  Hugging Face models and their paused downloads (`.hf-downloads`) are not touched, and a model that was just being replaced when the process ended
+  is put back at the next start. The engine calls a model without `model.json` `Corrupt`, so the product keeps its own check of the files
+  (`ModelDownloadService.GetState`) and never shows the engine's state.
 - Stored settings that name models, devices and stores (embedding model per project, chat settings, encrypted chat secrets in `ci_settings`,
   `ChatStores.cs:229-271`). Engine slices read them through the product; the engine stores no settings.
 

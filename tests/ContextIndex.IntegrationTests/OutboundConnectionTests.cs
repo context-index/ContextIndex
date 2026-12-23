@@ -76,9 +76,10 @@ public sealed class OutboundConnectionTests
         }
     }
 
-    private static ModelDownloadService Downloads(TestEnvironment env, string mirror) => new(
+    /// <summary>The installer of ContextIndex Engine (default) and the previous one follow the same rules.</summary>
+    private static ModelDownloadService Downloads(TestEnvironment env, string mirror, bool engineInstaller) => new(
         env.Services.GetRequiredService<IHttpClientFactory>(), env.Services.GetRequiredService<IDataPaths>(),
-        env.Services.GetRequiredService<IEmbeddingService>(), new ContextIndexOptions { Models = new ModelOptions { DownloadBaseUrl = mirror } },
+        env.Services.GetRequiredService<IEmbeddingService>(), new ContextIndexOptions { Models = new ModelOptions { DownloadBaseUrl = mirror, EngineInstaller = engineInstaller } },
         NullLogger<ModelDownloadService>.Instance);
 
     private static void AssertNothingInstalled(ModelDownloadService downloads, CatalogModel model, string modelsDirectory)
@@ -89,23 +90,35 @@ public sealed class OutboundConnectionTests
         // No model folder and no (partial) files. A staging folder can remain while another process (e.g. a virus scanner on
         // Windows) still holds the deleted file; it is empty and removed by the next download.
         Assert.False(Directory.Exists(Path.Combine(modelsDirectory, ModelCatalog.SafeDirectoryName(model.Id))));
-        Assert.Empty(Directory.EnumerateFiles(modelsDirectory, "*", SearchOption.AllDirectories));
+        // The engine's lock files stay; they are empty.
+        Assert.Empty(Directory.EnumerateFiles(modelsDirectory, "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(".lock", StringComparison.Ordinal)));
     }
 
-    [Fact]
-    public async Task Downloads_with_a_wrong_checksum_are_discarded()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Downloads_with_a_wrong_checksum_are_discarded(bool engineInstaller)
     {
         await using var env = await TestEnvironment.CreateAsync();
-        await using var mirror = await LocalServer.StartAsync(async (context, _) => await context.Response.WriteAsync("not the model\n"));
-        var downloads = Downloads(env, mirror.BaseUrl);
+        await using var mirror = await LocalServer.StartAsync(async (context, _) =>
+        {
+            // As long as the model file, so that only the checksum can tell; the previous installer gets a short answer.
+            if (!engineInstaller) { await context.Response.WriteAsync("not the model\n"); return; }
+            var chunk = new byte[1 << 20];
+            for (var left = ModelCatalog.Models[0].Files[0].SizeBytes; left > 0; left -= chunk.Length)
+                await context.Response.Body.WriteAsync(chunk.AsMemory(0, (int)Math.Min(left, chunk.Length)));
+        });
+        var downloads = Downloads(env, mirror.BaseUrl, engineInstaller);
         var model = ModelCatalog.Models[0];
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
         Assert.Contains("Checksum mismatch", error.Message, StringComparison.Ordinal);
         AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
-    [Fact]
-    public async Task Downloads_announcing_more_than_the_catalog_size_are_refused_before_reading()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Downloads_announcing_more_than_the_catalog_size_are_refused_before_reading(bool engineInstaller)
     {
         await using var env = await TestEnvironment.CreateAsync();
         var model = ModelCatalog.Models[0];
@@ -116,14 +129,16 @@ public sealed class OutboundConnectionTests
             Interlocked.Add(ref server.BytesSent, 1024);
             await context.Response.Body.FlushAsync();
         });
-        var downloads = Downloads(env, mirror.BaseUrl);
+        var downloads = Downloads(env, mirror.BaseUrl, engineInstaller);
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
         Assert.Contains("larger than expected", error.Message, StringComparison.Ordinal);
         AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
-    [Fact]
-    public async Task Streamed_downloads_are_cut_off_at_the_catalog_size()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Streamed_downloads_are_cut_off_at_the_catalog_size(bool engineInstaller)
     {
         await using var env = await TestEnvironment.CreateAsync();
         var model = ModelCatalog.Models[0];
@@ -146,16 +161,19 @@ public sealed class OutboundConnectionTests
                 // The client stopped reading.
             }
         });
-        var downloads = Downloads(env, mirror.BaseUrl);
+        var downloads = Downloads(env, mirror.BaseUrl, engineInstaller);
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
         Assert.Contains("larger than expected", error.Message, StringComparison.Ordinal);
         // Thrown by the streaming check (there is no Content-Length): reading stopped at the limit, before the checksum.
-        Assert.Contains($"> {limit} bytes", error.Message, StringComparison.Ordinal);
+        if (!engineInstaller) Assert.Contains($"> {limit} bytes", error.Message, StringComparison.Ordinal);
+        Assert.True(mirror.BytesSent < file.SizeBytes * 2, $"{mirror.BytesSent} bytes were sent.");
         AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
-    [Fact]
-    public async Task Model_download_redirects_are_followed_only_to_the_mirror_itself_or_allowed_download_hosts()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Model_download_redirects_are_followed_only_to_the_mirror_itself_or_allowed_download_hosts(bool engineInstaller)
     {
         await using var env = await TestEnvironment.CreateAsync();
         await using var mirror = await LocalServer.StartAsync((context, _) =>
@@ -165,7 +183,7 @@ public sealed class OutboundConnectionTests
             context.Response.Headers.Location = path.StartsWith("/hop", StringComparison.Ordinal) ? "https://downloads.example.com/model.onnx" : "/hop" + path;
             return Task.CompletedTask;
         });
-        var downloads = Downloads(env, mirror.BaseUrl);
+        var downloads = Downloads(env, mirror.BaseUrl, engineInstaller);
         var model = ModelCatalog.Models[0];
         var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
         Assert.Contains("Refusing to follow a redirect to downloads.example.com", error.Message, StringComparison.Ordinal);

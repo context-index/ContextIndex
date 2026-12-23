@@ -139,7 +139,9 @@ finalizada* o *Error en la descarga del modelo* (consulta [Mis notificaciones](.
 | Mensaje | Causa | Solución |
 |---|---|---|
 | <span class="ci-msg" data-key="DownloadAlreadyRunning">Ya hay una descarga de este modelo en curso.</span> | Un segundo intento de inicio. | Espera. |
-| *Checksum mismatch for …: expected …, got ….* | El archivo se modificó o dañó durante la transferencia. | Vuelve a descargarlo; comprueba el proxy o la réplica. |
+| *Checksum mismatch for …: …* | El archivo se modificó o dañó durante la transferencia. | Vuelve a descargarlo; comprueba el proxy o la réplica. |
+| *The download of … was interrupted. Start the download again to continue it.* | La conexión con el servidor de descarga se cortó durante la transferencia. | Vuelve a iniciar la descarga: continúa donde se detuvo. Los archivos parciales se conservan 7 días. |
+| *Not enough free disk space for …: … MB are needed.* | La unidad del directorio de datos tiene muy poco espacio: deben caber el modelo y una reserva de 512 MB. | Libera espacio y vuelve a iniciar la descarga. |
 | *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | El servidor de descarga redirigió a un host no permitido. | Añade el host a `ContextIndex:Chat:AllowedDownloadHosts` o utiliza una réplica. |
 | *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Una redirección a una red privada. | Utiliza `ContextIndex:Models:DownloadBaseUrl` para una réplica interna. |
 | *Para descargar '…' hay que aceptar su licencia (…).* | Se intentó descargar un modelo que requiere aceptar una licencia sin haberla aceptado. | Utiliza el diálogo de licencia. |
@@ -863,6 +865,7 @@ mediante `ContextIndex:Models:DownloadBaseUrl`; en ambos casos, los archivos se 
 | Clave | Predeterminado | Efecto |
 |---|---|---|
 | `ContextIndex:Models:DownloadBaseUrl` | el repositorio original | Réplica para las descargas del catálogo (con la misma estructura de rutas que Hugging Face). |
+| `ContextIndex:Models:EngineInstaller` | `true` | El instalador de ContextIndex Engine, que continúa las descargas interrumpidas; `false`: el instalador anterior (solo en esta versión). |
 | `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | Hosts que pueden utilizar las descargas y sus redirecciones (solo HTTPS). |
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | El valor predeterminado y el límite del despliegue; el hardware de cada modelo se elige en la pestaña [Hardware](#hardware). `Auto`: *Automático* usa una GPU dedicada para cada modelo fp32, fp16 y de 4 bits y la CPU para los modelos int8 (un perfil cuyos vectores se crearon en otro dispositivo mantiene ese dispositivo). `Cpu`: solo la CPU, independientemente de lo que se elija en la interfaz (las opciones de GPU están deshabilitadas). `DirectML`: *Automático* utiliza la GPU para todos los modelos (en un Mac con Apple Silicon, el dispositivo CoreML). Siempre recurre a la CPU si es necesario. |
 | `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Fuente NuGet v3 (URL del índice de servicio) desde la que se descarga el [redistribuible de DirectML](#directml-on-windows-10) en Windows 10: vacío para nuget.org, la URL de una réplica interna u `off` para no ofrecer ninguna descarga. El SHA-512 del paquete debe coincidir con el del catálogo de la fuente. |
