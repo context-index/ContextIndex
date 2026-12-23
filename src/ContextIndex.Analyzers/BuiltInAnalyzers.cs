@@ -19,6 +19,7 @@ namespace ContextIndex.Analyzers;
 /// <summary>Catalog of the built-in analyzers. Hosts register these instances like plugins.</summary>
 public static class BuiltInAnalyzers
 {
+    /// <summary>The analyzers of file contents: source text, documentation and attachments.</summary>
     /// <param name="pdfReader">Which reader the PDF analyzer uses (<see cref="Attachments.EnginePdfAnalyzer"/>; null: a selection of its own, the engine's reader).</param>
     /// <param name="officeReader">Which reader the Word, PowerPoint and Excel analyzers use (<see cref="Attachments.EngineOfficeAnalyzer"/>; null: the engine's reader).</param>
     public static IReadOnlyList<IContentAnalyzer> ContentAnalyzers(Core.Indexing.PdfReaderSelection? pdfReader = null,

@@ -22,6 +22,9 @@ public sealed class EngineOfficeAnalyzerTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    // The analyzer owns and disposes every stream it opens.
+    private static MemoryStream Open(byte[] bytes) => new(bytes, writable: false);
+
     private static Task<BinaryDocumentAnalysis> AnalyzeAsync(AttachmentAnalyzerBase analyzer, string path, byte[] bytes, BinaryAnalysisLimits? limits = null) =>
         analyzer.AnalyzeBinaryAsync(new AnalysisContext
         {
@@ -30,7 +33,7 @@ public sealed class EngineOfficeAnalyzerTests
         }, new BinarySourceFile
         {
             RelativePath = path, Extension = Path.GetExtension(path), SizeBytes = bytes.Length, SourceKind = SourceKind.Documentation,
-            OpenAsync = _ => Task.FromResult<Stream>(new MemoryStream(bytes, writable: false)),
+            OpenAsync = _ => Task.FromResult<Stream>(Open(bytes)),
         }, limits ?? new BinaryAnalysisLimits(), Ct);
 
     private static string Text(params string[] lines) => string.Join('\n', lines);
@@ -140,7 +143,7 @@ public sealed class EngineOfficeAnalyzerTests
         Assert.DoesNotContain("row11", cells.Text, StringComparison.Ordinal);
         Assert.Equal(["Sheet Data"], cells.Analysis.Sections.Select(s => s.Title));
 
-        var deck = AttachmentFixtures.Pptx([.. Enumerable.Range(1, 6).Select(i => ($"Slide title {i}", $"Some text of slide {i}", (string?)null))]);
+        var deck = AttachmentFixtures.Pptx([.. Enumerable.Range(1, 6).Select((string, string, string?) (i) => ($"Slide title {i}", $"Some text of slide {i}", null))]);
         var parts = await AnalyzeAsync(new EnginePowerPointAnalyzer(), "deck.pptx", deck, new BinaryAnalysisLimits { MaxParts = 4 });
         Limited(parts, "4 of 6 slides");
         Assert.Equal(4, parts.Analysis.Sections.Count);
