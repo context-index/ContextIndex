@@ -875,6 +875,7 @@ mit `ContextIndex:Models:DownloadBaseUrl` festgelegt werden; die Dateien werden 
 | `ContextIndex:Embeddings:DeviceId` | leer | Der DirectML-Adapter, den *Automatisch* verwendet (`0` = der Adapter des Hauptbildschirms); leer: die dedizierte GPU mit dem meisten Grafikspeicher. Eine in der Oberfläche gewählte GPU hat Vorrang. |
 | `ContextIndex:Embeddings:IdleUnloadMinutes` | `15` | Minuten ohne Nutzung, nach denen ein geladenes lokales Modell entladen wird ([Bei Leerlauf entladen](#idle-unload)); `0`: nie, höchstens 10080. Ein im Hardware-Tab gesetzter Wert hat Vorrang. |
 | `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Unbenutzte Embedding-Modelle machen auf einer geteilten GPU Platz für Chat-Modelle, und Embedding-Modelle laden auf der CPU, solange die Chat-Modelle den GPU-Speicher brauchen. `false`: weder noch. |
+| `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizer und CPU-Berechnung von ContextIndex Engine, mit denselben Vektoren wie bisher; `false`: der bisherige Code (nur in dieser Version). |
 
 Alle Schlüssel: [Konfigurationsreferenz](../administration/configuration-reference).
 
