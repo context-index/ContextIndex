@@ -20,6 +20,8 @@
     <PackageReference Include="PdfPig" />
     <!-- The PDF reader of ContextIndex Engine (helper process with limits, docs/design/ENGINE-ADOPTION.md, slice 1). -->
     <PackageReference Include="ContextIndex.Engine.Analyzers.Pdf" />
+    <!-- The Word, PowerPoint and Excel readers of ContextIndex Engine (slice 2). DocumentFormat.OpenXml goes with the previous reader. -->
+    <PackageReference Include="ContextIndex.Engine.Analyzers.Documents" />
     <PackageReference Include="DocumentFormat.OpenXml" />
   </ItemGroup>
   <ItemGroup>

@@ -265,6 +265,101 @@ public static class AttachmentFixtures
         }
     }
 
+    /// <summary>
+    /// A Word file with the parts readers treat differently: a footnote, a comment, a content control, a nested table, a tracked deletion and
+    /// right-to-left paragraphs.
+    /// </summary>
+    public static byte[] RichDocx()
+    {
+        using var stream = new MemoryStream();
+        using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document))
+        {
+            var main = document.AddMainDocumentPart();
+            main.AddNewPart<StyleDefinitionsPart>().Styles = new W.Styles(
+                new W.Style(new W.StyleName { Val = "heading 1" }) { Type = W.StyleValues.Paragraph, StyleId = "Heading1" });
+            main.AddNewPart<FootnotesPart>().Footnotes = new W.Footnotes(
+                new W.Footnote(new W.Paragraph(new W.Run(new W.SeparatorMark()))) { Type = W.FootnoteEndnoteValues.Separator, Id = -1 },
+                new W.Footnote(Paragraph("Valid until the end of 2027 (zqxfootnote).")) { Id = 1 });
+            main.AddNewPart<WordprocessingCommentsPart>().Comments = new W.Comments(
+                new W.Comment(Paragraph("Please check this number.")) { Id = "0", Author = "Reviewer" });
+            var heading = Paragraph("Contract");
+            heading.PrependChild(new W.ParagraphProperties(new W.ParagraphStyleId { Val = "Heading1" }));
+            var noted = Paragraph("The price is 100.");
+            noted.Append(new W.Run(new W.FootnoteReference { Id = 1 }), new W.Run(new W.CommentReference { Id = "0" }),
+                new W.DeletedRun(new W.Run(new W.DeletedText("The price was 90."))) { Id = "9", Author = "Reviewer" });
+            main.Document = new W.Document(new W.Body(heading, noted,
+                new W.SdtBlock(new W.SdtContentBlock(Paragraph("Text of a content control."))),
+                new W.Table(
+                    new W.TableRow(new W.TableCell(Paragraph("Item")), new W.TableCell(Paragraph("Details"))),
+                    new W.TableRow(new W.TableCell(Paragraph("Server")), new W.TableCell(
+                        new W.Table(new W.TableRow(new W.TableCell(Paragraph("64 GB")))), Paragraph("rack")))),
+                RightToLeft("يحفظ الخادم السجل اليومي."), RightToLeft("השרת שומר את היומן.")));
+        }
+        return stream.ToArray();
+
+        static W.Paragraph Paragraph(string text) => new(new W.Run(new W.Text(text)));
+        static W.Paragraph RightToLeft(string text) =>
+            new(new W.ParagraphProperties(new W.BiDi()), new W.Run(new W.RunProperties(new W.RightToLeftText()), new W.Text(text)));
+    }
+
+    /// <summary>
+    /// A Word file whose content controls are <paramref name="levels"/> deep. Readers that load elements with recursion can end their stack on it;
+    /// the engine's reader refuses more than 256 levels of XML.
+    /// </summary>
+    public static byte[] NestedDocx(int levels)
+    {
+        using var stream = new MemoryStream();
+        using (var zip = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            Write("[Content_Types].xml", "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">" +
+                "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Override PartName=\"/word/document.xml\" " +
+                "ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/></Types>");
+            Write("_rels/.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" " +
+                "Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"word/document.xml\"/></Relationships>");
+            Write("word/document.xml", "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>" +
+                string.Concat(Enumerable.Repeat("<w:sdt><w:sdtContent>", levels)) + "<w:p><w:r><w:t>Deep</w:t></w:r></w:p>" +
+                string.Concat(Enumerable.Repeat("</w:sdtContent></w:sdt>", levels)) + "</w:body></w:document>");
+
+            void Write(string name, string xml)
+            {
+                using var content = zip.CreateEntry(name, CompressionLevel.NoCompression).Open();
+                content.Write(Encoding.UTF8.GetBytes(xml));
+            }
+        }
+        return stream.ToArray();
+    }
+
+    /// <summary>The Excel file with its sheet number <paramref name="sheet"/> (1-based) hidden.</summary>
+    public static byte[] HideSheet(byte[] xlsx, int sheet)
+    {
+        using var stream = new MemoryStream();
+        stream.Write(xlsx);
+        using (var document = SpreadsheetDocument.Open(stream, true))
+            document.WorkbookPart!.Workbook!.Sheets!.Elements<S.Sheet>().ElementAt(sheet - 1).State = S.SheetStateValues.Hidden;
+        return stream.ToArray();
+    }
+
+    /// <summary>The PowerPoint file with a table (rows of cells) added to its first slide.</summary>
+    public static byte[] AddSlideTable(byte[] pptx, IReadOnlyList<string[]> rows)
+    {
+        using var stream = new MemoryStream();
+        stream.Write(pptx);
+        using (var document = PresentationDocument.Open(stream, true))
+        {
+            var presentation = document.PresentationPart!;
+            var first = presentation.Presentation!.SlideIdList!.Elements<P.SlideId>().First().RelationshipId!.Value!;
+            var table = new A.Table(new A.TableProperties(), new A.TableGrid());
+            foreach (var row in rows)
+                table.Append(new A.TableRow(row.Select(cell => new A.TableCell(
+                    new A.TextBody(new A.BodyProperties(), new A.Paragraph(new A.Run(new A.Text(cell)))), new A.TableCellProperties()))) { Height = 1 });
+            ((SlidePart)presentation.GetPartById(first)).Slide!.CommonSlideData!.ShapeTree!.Append(new P.GraphicFrame(
+                new P.NonVisualGraphicFrameProperties(new P.NonVisualDrawingProperties { Id = 9, Name = "Table" }, new P.NonVisualGraphicFrameDrawingProperties(),
+                    new P.ApplicationNonVisualDrawingProperties()),
+                new P.Transform(), new A.Graphic(new A.GraphicData(table) { Uri = "http://schemas.openxmlformats.org/drawingml/2006/table" })));
+        }
+        return stream.ToArray();
+    }
+
     /// <summary>A valid PNG of one colour.</summary>
     public static byte[] Png(int width, int height)
     {
