@@ -144,17 +144,13 @@ public sealed class OutboundConnectionTests
         var model = ModelCatalog.Models[0];
         var file = model.Files[0];
         var limit = file.SizeBytes + Math.Max(64 * 1024, file.SizeBytes / 100);
-        await using var mirror = await LocalServer.StartAsync(async (context, server) =>
+        await using var mirror = await LocalServer.StartAsync(async (context, _) =>
         {
-            // No Content-Length (chunked): the client has to stop reading itself.
+            // No Content-Length (chunked) and no end: the download returns only when the client stops reading itself.
             var chunk = new byte[1 << 20];
             try
             {
-                for (var sent = 0L; sent < file.SizeBytes * 3 && !context.RequestAborted.IsCancellationRequested; sent += chunk.Length)
-                {
-                    await context.Response.Body.WriteAsync(chunk, context.RequestAborted);
-                    Interlocked.Add(ref server.BytesSent, chunk.Length);
-                }
+                while (!context.RequestAborted.IsCancellationRequested) await context.Response.Body.WriteAsync(chunk, context.RequestAborted);
             }
             catch (Exception ex) when (ex is OperationCanceledException or IOException)
             {
@@ -162,11 +158,10 @@ public sealed class OutboundConnectionTests
             }
         });
         var downloads = Downloads(env, mirror.BaseUrl, engineInstaller);
-        var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => downloads.DownloadAsync(model, CancellationToken.None).WaitAsync(TimeSpan.FromMinutes(3)));
         Assert.Contains("larger than expected", error.Message, StringComparison.Ordinal);
         // Thrown by the streaming check (there is no Content-Length): reading stopped at the limit, before the checksum.
         if (!engineInstaller) Assert.Contains($"> {limit} bytes", error.Message, StringComparison.Ordinal);
-        Assert.True(mirror.BytesSent < file.SizeBytes * 2, $"{mirror.BytesSent} bytes were sent.");
         AssertNothingInstalled(downloads, model, Path.Combine(env.DataDirectory, "models"));
     }
 
