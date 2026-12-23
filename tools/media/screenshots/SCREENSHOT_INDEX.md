@@ -2,12 +2,12 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-508 screenshots, 9090 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `49122f93`.
+508 screenshots, 9090 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
 
 | Status | Variants |
 |---|---|
-| valid | 3883 |
-| outdated | 5099 |
+| valid | 3533 |
+| outdated | 5449 |
 | missing | 108 |
 | failed | 0 |
 
@@ -24,40 +24,40 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 8/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
-| `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/chat-defaults` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/chat-defaults` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/device-pool` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 45 | admin | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/device-pool-selection` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 54 | admin | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/endpoints-private-http` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 898 | admin | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/endpoints-private-http` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 8/18 | user-guide/local-ai-models.mdx |
 | `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 18/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
-| `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 18/18 |  |
-| `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 12/18 | user-guide/local-ai-models.mdx |
-| `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 18/18 | user-guide/local-ai-models.mdx |
+| `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 0/18 |  |
+| `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 8/18 |  |
-| `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/private-http-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 898 | admin | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 18/18 |  |
-| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 111 | 306 | models | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/tab-find` | page | `/admin/ai-models?tab=find` | AiModelsPage | 111 | 244 | models | 8/18 |  |
-| `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 111 | 241 | models | 8/18 |  |
-| `ai-models/tab-loaded` | page | `/admin/ai-models?tab=loaded` | AiModelsPage | 111 | 302 | models | 8/18 |  |
-| `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 111 | 423 | models | 8/18 |  |
+| `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/private-http-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 0/18 |  |
+| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 111 | 306 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/tab-find` | page | `/admin/ai-models?tab=find` | AiModelsPage | 111 | 244 | models | 0/18 |  |
+| `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 111 | 241 | models | 0/18 |  |
+| `ai-models/tab-loaded` | page | `/admin/ai-models?tab=loaded` | AiModelsPage | 111 | 302 | models | 0/18 |  |
+| `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 111 | 423 | models | 0/18 |  |
 | `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 18/18 | user-guide/local-ai-models.mdx |
 | `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 8/18 |  |
-| `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 8/18 | user-guide/local-ai-models.mdx |
+| `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 0/18 | user-guide/local-ai-models.mdx |
 
 ### api-access
 
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 384 | 6508 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 384 | 6508 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 8/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 8/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 8/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 384 | 6508 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 8/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
@@ -233,7 +233,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 8/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 8/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 8/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 384 | 6508 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
 
 ### explorer
 
@@ -615,7 +615,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 0/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 0/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 0/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 384 | 6508 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 384 | 6512 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 0/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -630,7 +630,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `settings/attachments` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 327 | admin | 0/18 |  |
+| `settings/attachments` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 329 | admin | 0/18 |  |
 | `settings/code-extensions` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 82 | admin | 18/18 |  |
 | `settings/embedding-scope` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 50 | admin | 0/18 | administration/indexing-performance.mdx |
 | `settings/file-types` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 0/18 | administration/settings.mdx |
@@ -1287,24 +1287,48 @@ Components rendered in many screenshots: a change to one of them propagates to a
 |---|---|---|---|
 | `ai-models/accelerators` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `ai-models/card-pinned` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/chat-defaults` | tr.dark, tr.light | outdated | changed: text |
+| `ai-models/catalog-activate` | all | outdated | changed: code |
+| `ai-models/catalog-entry` | all | outdated | changed: code |
+| `ai-models/catalog-vision` | all | outdated | changed: code |
+| `ai-models/chat-defaults` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/chat-defaults` | tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/device-pool` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/device-pool-save-bar` | all | outdated | changed: code |
 | `ai-models/device-pool-selection` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/endpoints-private-http` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/endpoints` | all | outdated | changed: code |
+| `ai-models/endpoints-private-http` | all | outdated | changed: code, text |
+| `ai-models/energy-schedules` | all | outdated | changed: code |
 | `ai-models/events` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/hf-license` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/license-dialog` | el.dark, el.light, es.dark, es.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/hf-license` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/hf-license` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/hf-search` | all | outdated | changed: code |
+| `ai-models/installed-licences` | all | outdated | changed: code |
+| `ai-models/license-dialog` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/license-dialog` | el.dark, el.light, es.dark, es.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/memory-settings` | all | outdated | changed: code |
 | `ai-models/nvidia-vulkan` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/offline` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/private-http-consent` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/remote-consent` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/tab-find` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/tab-installed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/tab-loaded` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/tab-settings` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/offline` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/offline` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/private-http-consent` | all | outdated | changed: code, text |
+| `ai-models/project-models` | all | outdated | changed: code |
+| `ai-models/remote-consent` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/remote-consent` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/search-filters` | all | outdated | changed: code |
+| `ai-models/settings-save-bar` | all | outdated | changed: code |
+| `ai-models/status` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/tab-find` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/tab-find` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/tab-installed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/tab-installed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/tab-loaded` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/tab-loaded` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `ai-models/tab-settings` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/tab-settings` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/vulkan-driver` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/web-search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/web-consent` | all | outdated | changed: code |
+| `ai-models/web-search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
+| `ai-models/web-search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `api-access/create` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `api-access/list` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `api-access/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |

@@ -19,6 +19,17 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Informal address in every language:** the dashboard, the e-mails and other notifications, the API and command line reference and the
   documentation now address you informally in French (tu), Spanish (tú), Portuguese (tu), Greek (εσύ) and Turkish (sen), as they already
   did in German and Italian. Arabic stays Modern Standard Arabic.
+- **Web search of the chat uses ContextIndex Engine:** SearXNG is asked and result pages are read by the engine, which checks addresses more
+  strictly (cloud metadata services outside the link-local range, reserved IPv6 ranges) and uses no proxy. If SearXNG can only be reached
+  through a proxy, switch off *Web search with ContextIndex Engine* in the AI model settings: the previous web search stays available for
+  this release. New metrics: `contextindex.chat.web.duration` and `contextindex.chat.web.received`.
+- **Word, PowerPoint and Excel attachments are read by ContextIndex Engine:** footnotes, content controls and tables inside tables are now
+  indexed; the author and subject of a file are no longer recorded. Files with more than 8 million characters or 2 million cells are
+  refused instead of indexed in part. Indexed Office files are read again once. The setting `attachmentOfficeEngineReader` (*Settings >
+  Attachments*) brings the previous readers back for this release.
+- **Embedding models are installed by ContextIndex Engine:** an interrupted download of a catalog model continues where it stopped, and
+  only the damaged files of a model are downloaded again. Installed models stay as they are. The configuration key
+  `ContextIndex:Models:EngineInstaller=false` brings the previous installer back for this release.
 
 ### Fixed
 
@@ -39,6 +50,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Security
 
+- **Stricter address checks for outgoing connections:** update checks, model downloads, web pages and webhooks no longer connect to the
+  metadata services of cloud providers outside the link-local range (for example 168.63.129.16), nor to reserved IPv6 ranges.
 - **Hidden chat control tokens:** a project file, web page, attachment or note could hide a control token of the chat model from the
   filter with an invisible character inside it (for example `<|im_end|>` with a control character after the `<`). Invisible characters
   are now removed first, more tokens are recognized, and earlier questions and answers and the model's own tool calls are filtered too.

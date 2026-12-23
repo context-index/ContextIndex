@@ -53,7 +53,7 @@ public sealed class PdfHelperPublishTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Starts the program as the engine starts a helper (engine 0.1.0-preview.2 protocol): the helper writes its ready line, then takes a request
+    /// Starts the program as the engine starts a helper (protocol of engine 0.1.0-preview.2 and preview.3): the helper writes its ready line, then takes a request
     /// (its number and length, 8 and 4 bytes little-endian, then the file) and answers with the same number, the length and the text as JSON.
     /// The input stays open until the answer is read; the helper ends when its input ends.
     /// </summary>

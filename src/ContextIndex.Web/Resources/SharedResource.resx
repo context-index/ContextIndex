@@ -3264,6 +3264,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Safe search</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Also read plain HTTP pages</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Off: only HTTPS pages are read; HTTP results contribute their snippet.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>Web search with ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>On (default): ContextIndex Engine asks SearXNG and reads the result pages, with stricter address checks and without a proxy. Off: the previous web search, kept for this release, for example when SearXNG can only be reached through a proxy.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>Enabled by {0} on {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>Send questions to a web search provider?</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>With web search, the questions of users who switch it on are sent to the configured search provider, and result pages are downloaded from the internet. Project content is never sent. Users see a notice whenever web search is on.</value></data>
@@ -7058,6 +7060,8 @@
   <data name="AttachmentTypePdf" xml:space="preserve"><value>PDF files</value></data>
   <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>Read PDF files in a separate process</value></data>
   <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>On (default): every PDF file is read by the PDF reader of ContextIndex Engine in a process of its own with limits for memory, time and pages, so a damaged or hostile file cannot stop ContextIndex. Off: the previous reader inside ContextIndex, without this protection, kept for this release. Files attached in the chat are always read in a separate process. A change reads every indexed PDF file again.</value></data>
+  <data name="AttachmentOfficeEngineReader" xml:space="preserve"><value>Read Office files with ContextIndex Engine</value></data>
+  <data name="AttachmentOfficeEngineReaderHint" xml:space="preserve"><value>On (default): Word, PowerPoint and Excel files are read by the readers of ContextIndex Engine. They refuse files that are nested too deeply or exceed the limits, and also index Word footnotes and content controls. Off: the previous readers, kept for this release. Files attached in the chat are always read by ContextIndex Engine. A change reads every indexed Word, PowerPoint and Excel file again.</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>Word files (.docx)</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>PowerPoint files (.pptx)</value></data>
   <data name="AttachmentTypeExcel" xml:space="preserve"><value>Excel files (.xlsx)</value></data>

@@ -2169,6 +2169,7 @@
 {"feature": "admin.ai-models.settings.web-search.disabled-by-config", "page": "user-guide/local-ai-models", "rules": ["screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.web-search.enable", "page": "user-guide/local-ai-models", "rules": ["quote AiWebConsentBy","quote AiWebSearchEnable","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-consent"]}
 {"feature": "admin.ai-models.settings.web-search.endpoint", "page": "user-guide/local-ai-models", "rules": ["quote AiWebEndpoint","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
+{"feature": "admin.ai-models.settings.web-search.engine", "page": "user-guide/local-ai-models", "rules": ["quote AiWebUseEngine","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent"]}
 {"feature": "admin.ai-models.settings.web-search.fetch-pages", "page": "user-guide/local-ai-models", "rules": ["quote AiWebFetchPages","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
 {"feature": "admin.ai-models.settings.web-search.guide", "page": "user-guide/local-ai-models", "rules": ["quote AiWebGuideTitle","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
 {"feature": "admin.ai-models.settings.web-search.max-results", "page": "user-guide/local-ai-models", "rules": ["quote AiWebMaxResults","screenshot ai-models/endpoints-private-http","screenshot ai-models/private-http-consent","screenshot ai-models/web-search"]}
@@ -5007,6 +5008,7 @@
 {"feature": "admin.settings.attachments.in-code-folders", "page": "user-guide/attachments", "rules": ["quote AttachmentsInCodeFolders"]}
 {"feature": "admin.settings.attachments.link-minutes", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "admin.settings.attachments.link-minutes", "page": "user-guide/attachments", "rules": ["quote AttachmentLinkMinutes"]}
+{"feature": "admin.settings.attachments.office-engine-reader", "page": "user-guide/attachments", "rules": ["quote AttachmentOfficeEngineReader"]}
 {"feature": "admin.settings.attachments.pdf", "page": "administration/settings", "rules": ["screenshot settings/page"]}
 {"feature": "admin.settings.attachments.pdf", "page": "user-guide/attachments", "rules": ["quote AttachmentMaxSize"]}
 {"feature": "admin.settings.attachments.pdf.engine-reader", "page": "user-guide/attachments", "rules": ["quote AttachmentPdfEngineReader"]}

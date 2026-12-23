@@ -102,6 +102,10 @@
                                          Min="1" Max="4096" Suffix="MB" Disabled="@(!settings.AttachmentsEnabled || !settings.AttachmentImagesEnabled)" />
                         </div>
                     </div>
+                    <Checkbox data-ui-id="admin.settings.attachments.office-engine-reader" Switch="true" @bind-Value="settings.AttachmentOfficeEngineReader"
+                              Label="@L["AttachmentOfficeEngineReader"]" Description="@L["AttachmentOfficeEngineReaderHint"]"
+                              Disabled="@(!settings.AttachmentsEnabled || !(settings.AttachmentWordEnabled || settings.AttachmentPowerPointEnabled || settings.AttachmentExcelEnabled))"
+                              Id="settings-attachments-office-engine-reader" />
                     <Checkbox Switch="true" @bind-Value="settings.AttachmentsInCodeFolders" Label="@L["AttachmentsInCodeFolders"]" Description="@L["AttachmentsInCodeFoldersHint"]"
                               Disabled="@(!settings.AttachmentsEnabled)" Id="settings-attachments-code-folders" data-ui-id="admin.settings.attachments.in-code-folders" />
                     <div class="ci-form-grid" style="--ci-min:220px">

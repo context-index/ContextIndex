@@ -54,12 +54,31 @@ okuyucuyla karşılaştırıldığında:
 klasörler için önceki okuyucuyu bu koruma olmadan geri getirir; bu sürümde kalır, ardından kaldırılır. Bir değişiklik, dizine eklenmiş tüm PDF
 dosyalarını bir kez yeniden okur.
 
+## Word, PowerPoint ve Excel dosyaları nasıl okunur {#office-reader}
+
+ContextIndex bu dosyaları ContextIndex Engine okuyucularıyla okur. Okuyucular bir dosyayı parça parça işler ve içeriği 256 düzeyden daha derin iç içe geçmişse
+veya bir sınırı aşıyorsa dosyayı reddeder: dosya, sınırla birlikte
+<span class="ci-ui" data-key="FileLimitReason_unreadable">Okunamıyor</span> olarak listelenir ve sonraki dosya okunur. Sohbete eklenen dosyalar her
+zaman bu şekilde okunur. Önceki okuyucularla karşılaştırıldığında:
+
+- **Word:** dipnotların (onlara başvuran paragraftan sonra), içerik denetimlerinin ve tablo içindeki tabloların metni de dizine eklenir. Yorumlar
+  ve silinmiş metin, önceden olduğu gibi, dizine eklenmez.
+- **PowerPoint:** bir tablo satırı tek bir satırdır ve hücre değerleri ` | ` ile ayrılır. Konuşmacı notları, slayt metninin ardından `Notes:`
+  etiketi olmadan gelir. Metin içermeyen slaytlar ayrı bir bölüm oluşturmaz.
+- **Excel:** gizli çalışma sayfaları, önceden olduğu gibi, dizine eklenir. Grafik sayfaları ayrı bir bölüm oluşturmaz ve sayılmaz.
+- 8 milyon karakterden fazla metin veya 2 milyondan fazla hücre içeren bir dosya dizine eklenmez (önceki okuyucular ilk kısmını dizine
+  ekliyordu). Dosyanın yazarı ve konusu kaydedilmez.
+
+<span class="ci-ui" data-key="AttachmentOfficeEngineReader">Office dosyalarını ContextIndex Engine ile oku</span> ayarını kapatmak, dizine eklenen klasörler
+için önceki okuyucuları geri getirir; bu sürümde kalırlar, ardından kaldırılırlar. Bir değişiklik, dizine eklenmiş tüm Word, PowerPoint ve Excel
+dosyalarını bir kez yeniden okur.
+
 ## Neler dizinlenir {#what-is-indexed}
 
 | Tür | Dosyalar | Dizinlenen | Bir pasajın çapası | Varsayılan maksimum boyut |
 |---|---|---|---|---|
 | PDF | `.pdf` | Her sayfanın metni, okuma sırasıyla | `Page 3` | 100 MB |
-| Word | `.docx` | Paragraflar, başlıklar (bölüm olarak) ve tablolar | başlık yolu (`Installation > Requirements`) | 50 MB |
+| Word | `.docx` | Paragraflar, başlıklar (bölüm olarak), tablolar ve dipnotlar | başlık yolu (`Installation > Requirements`) | 50 MB |
 | PowerPoint | `.pptx` | Her slaydın başlığı, metni ve konuşmacı notları | `Slide 4 › Title` | 200 MB |
 | Excel | `.xlsx` | Her çalışma sayfasının satırları (hücre değerleri ` \| ` ile ayrılır) | `Sheet Revenue` | 50 MB |
 | Görseller | `.png` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` | Ad, biçim, boyut, ölçüler; onları gösteren sayfaların alternatif metinleri | – | 25 MB |
@@ -154,6 +173,7 @@ Yönetim → Ayarlar → <span class="ci-ui" data-key="Attachments">Ekler</span>
 | PDF, Word, PowerPoint, Excel dosyaları, görseller: açık/kapalı ve <span class="ci-ui" data-key="AttachmentMaxSize">Maksimum boyut</span> | açık; 100, 50, 200, 50, 25 MB | 1 MB ile 4 GB arası |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Kod klasörlerinde de</span> | kapalı | |
 | <span class="ci-ui" data-key="AttachmentPdfEngineReader">PDF dosyalarını ayrı bir işlemde oku</span> | açık | |
+| <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Office dosyalarını ContextIndex Engine ile oku</span> | açık | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Dosya başına süre sınırı</span> | 120 sn | 10 ile 1800 sn arası |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">İndirme bağlantılarının geçerlilik süresi</span> | 10 dk | 1 ile 60 dk arası |
 
@@ -171,6 +191,7 @@ Hiçbir ek sessizce atlanmaz. Her biri, çalışma sayfasında ve projenin kalit
 | <span class="ci-ui" data-key="FileLimitReason_unreadable">Okunamıyor</span> | Hasarlı veya kesik bir dosya, uzantısının söylediği türde olmayan bir dosya, şüpheli bir kapsayıcı (açıldığında 1 GB'tan büyük olacak veya aşırı bir sıkıştırma oranına sahip bir Office dosyası: bir *zip bomb*) ya da süre sınırından uzun süren bir çıkarma işlemi. |
 | <span class="ci-ui" data-key="FileLimitReason_attachment-size">Ek çok büyük</span> | Türünün maksimum boyutundan büyük. |
 
-Çok uzun ekler kısmen dizinlenir: dosya başına en fazla 8 milyon karakter metin, 5.000 sayfa, slayt veya çalışma sayfası ve 2 milyon
-elektronik tablo hücresi; çalışma bu dosyaları uygulanan sınırla birlikte listeler. Dosyalar akış olarak okunur (kaynak konumlanamıyorsa,
+Çok uzun ekler kısmen dizinlenir: dosya başına en fazla 5.000 sayfa, slayt veya çalışma sayfası; çalışma bu dosyaları uygulanan sınırla
+birlikte listeler. 8 milyon karakterden fazla metin veya 2 milyondan fazla elektronik tablo hücresi içeren bir dosya dizine eklenmez (önceki
+okuyucular ilk kısmını dizine ekler). Dosyalar akış olarak okunur (kaynak konumlanamıyorsa,
 örneğin büyük bir Git blob'u için geçici bir dosyada bir kopya), böylece boyutları ne olursa olsun bellek sınırlı kalır.

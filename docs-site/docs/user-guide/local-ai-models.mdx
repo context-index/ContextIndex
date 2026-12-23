@@ -901,6 +901,7 @@ configuration can forbid web search (`ContextIndex:Chat:WebSearchAllowed=false`)
 | <span class="ci-ui" data-key="AiDefaultWebSearch">Web search on by default</span> | off | New conversations start with web search on; users can switch it off. Only while web search is enabled. |
 | <span class="ci-ui" data-key="AiWebSafeSearch">Safe search</span> | on | Asks the provider for safe-search results. |
 | <span class="ci-ui" data-key="AiWebAllowHttp">Also read plain HTTP pages</span> | off | Off: only HTTPS pages are read; HTTP results contribute their snippet. |
+| <span class="ci-ui" data-key="AiWebUseEngine">Web search with ContextIndex Engine</span> | on | On: ContextIndex Engine asks SearXNG and reads the pages. For a page it never connects to private addresses or cloud metadata services, it pauses briefly between requests to the same host, and it uses no proxy. Off: the previous web search, kept for this release, for example when SearXNG can only be reached through a proxy. |
 
 <span class="ci-ui" data-key="AiWebTest">Test SearXNG</span> sends a test query to the address in the form, even before you save, and shows whether it answers. If the instance refuses
 the JSON format, the result adds <span class="ci-ui" data-key="AiWebTestJsonHint">Most public instances block the JSON format; run a local instance (see the guide above).</span>

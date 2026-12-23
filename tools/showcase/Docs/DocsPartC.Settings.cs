@@ -54,11 +54,12 @@ public sealed partial class DocsPartC
                 { "after-download", "label:has(#settings-auto-index-after-model-download)" },
                 { "worktrees", ".ci-field:has(#settings-worktree-mixing)" },
             });
-            // Attachments (docs: user-guide/attachments): the types, the PDF reader switch (engine adoption, slice 1) and the limits.
+            // Attachments (docs: user-guide/attachments): the types, the PDF and Office reader switches (engine adoption, slices 1 and 2) and the limits.
             await DetailAsync(page, variant, "settings/attachments", "section.ci-section:has(#settings-attachments-pdf)", new Regions
             {
                 { "pdf", "div.ci-stack-sm:has(#settings-attachments-pdf)" },
                 { "pdf-engine-reader", "label:has(#settings-attachments-pdf-engine-reader)" },
+                { "office-engine-reader", "label:has(#settings-attachments-office-engine-reader)" },
                 { "timeout", ".ci-field:has(#settings-attachments-timeout)" },
             });
             await page.Locator("[data-ui-id='admin.settings.tab.indexing-search']").ClickAsync();

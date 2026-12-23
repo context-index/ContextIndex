@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>البحث الآمن</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>قراءة صفحات HTTP غير المشفّرة أيضًا</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>عند الإيقاف: تُقرأ صفحات HTTPS فقط؛ وتسهم نتائج HTTP بمقتطفها فقط.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>البحث على الويب باستخدام ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>عند التشغيل (الافتراضي): يرسل ContextIndex Engine السؤال إلى SearXNG ويقرأ صفحات النتائج، مع فحص أدق للعناوين ومن دون خادم وكيل. عند الإيقاف: يُستخدم البحث السابق على الويب، ويبقى متاحًا في هذا الإصدار، مثلًا عندما لا يمكن الوصول إلى SearXNG إلا عبر خادم وكيل.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>فعّله {0} في {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>هل تريد إرسال الأسئلة إلى مزوّد بحث على الويب؟</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>مع البحث على الويب، تُرسَل أسئلة المستخدمين الذين يفعّلونه إلى مزوّد البحث المُعَدّ، وتُنزَّل صفحات النتائج من الإنترنت. لا يُرسَل محتوى المشاريع أبدًا. ويرى المستخدمون تنبيهًا ما دام البحث على الويب مفعَّلًا.</value></data>
@@ -6998,6 +7000,8 @@
   <data name="AttachmentTypePdf" xml:space="preserve"><value>ملفات PDF</value></data>
   <data name="AttachmentPdfEngineReader" xml:space="preserve"><value>قراءة ملفات PDF في عملية منفصلة</value></data>
   <data name="AttachmentPdfEngineReaderHint" xml:space="preserve"><value>عند التشغيل (الافتراضي): يقرأ قارئ PDF في ContextIndex Engine كل ملف PDF في عملية مستقلة بحدود للذاكرة والوقت والصفحات، فلا يستطيع ملف تالف أو ضار إيقاف ContextIndex. عند الإيقاف: يُستخدم القارئ السابق داخل ContextIndex، وهو بلا هذه الحماية، ويبقى متاحًا في هذا الإصدار فقط. أما الملفات المرفقة في المحادثة فتُقرأ دائمًا في عملية منفصلة. يؤدي التغيير إلى قراءة كل ملفات PDF المفهرسة من جديد.</value></data>
+  <data name="AttachmentOfficeEngineReader" xml:space="preserve"><value>قراءة ملفات Office باستخدام ContextIndex Engine</value></data>
+  <data name="AttachmentOfficeEngineReaderHint" xml:space="preserve"><value>عند التشغيل (الافتراضي): تقرأ قارئات ContextIndex Engine ملفات Word وPowerPoint وExcel. وهي ترفض الملفات المتداخلة بعمق مفرط أو التي تتجاوز الحدود، وتفهرس أيضًا الحواشي السفلية وعناصر تحكم المحتوى في Word. عند الإيقاف: تُستخدم القارئات السابقة، وتبقى متاحة في هذا الإصدار فقط. أما الملفات المرفقة في المحادثة فيقرؤها ContextIndex Engine دائمًا. يؤدي التغيير إلى قراءة كل ملفات Word وPowerPoint وExcel المفهرسة من جديد.</value></data>
   <data name="AttachmentTypePowerPoint" xml:space="preserve"><value>ملفات PowerPoint ‏(.pptx)</value></data>
   <data name="AttachmentTypeWord" xml:space="preserve"><value>ملفات Word ‏(.docx)</value></data>
   <data name="AttachmentType_excel" xml:space="preserve"><value>مصنف Excel</value></data>

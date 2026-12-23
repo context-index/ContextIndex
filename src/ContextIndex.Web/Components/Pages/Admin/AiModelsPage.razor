@@ -553,6 +553,8 @@
                     <Checkbox data-ui-id="admin.ai-models.settings.web-search.safe-search" Switch="true" Label="@L["AiWebSafeSearch"]" Value="draft.WebSearch.SafeSearch" ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { SafeSearch = v } }" />
                     <Checkbox data-ui-id="admin.ai-models.settings.web-search.allow-http" Switch="true" Label="@L["AiWebAllowHttp"]" Description="@L["AiWebAllowHttpHint"]" Value="draft.WebSearch.AllowHttpPages"
                               ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { AllowHttpPages = v } }" />
+                    <Checkbox data-ui-id="admin.ai-models.settings.web-search.engine" Switch="true" Label="@L["AiWebUseEngine"]" Description="@L["AiWebUseEngineHint"]" Value="draft.WebSearch.UseEngine"
+                              ValueChanged="v => draft = draft with { WebSearch = draft.WebSearch with { UseEngine = v } }" data-testid="ai-web-engine" />
                 </fieldset>
 
                 <fieldset class="ci-fieldset" data-testid="ai-project-models" data-ui-id="admin.ai-models.settings.project-models">

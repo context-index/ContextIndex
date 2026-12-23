@@ -82,7 +82,7 @@ Se non hai accesso alla rete, copia i file del modello (per il modello predefini
 | Messaggio | Codice di uscita | Causa e soluzione |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | L'ID non è presente nel catalogo. `contextindex models list` mostra gli ID disponibili. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Il download (o il mirror) ha restituito byte diversi da quelli previsti. Non è stato installato nulla; riprova e controlla il mirror. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | Il download (o il mirror) ha restituito byte diversi da quelli previsti. Non è stato installato nulla; riprova e controlla il mirror. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Il server ha inviato più dati di quanti ne consenta il catalogo. Non è stato installato nulla. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | altro | Nessuna connessione al server di download (assenza di rete, proxy, firewall, URL del mirror errato). Controlla la rete oppure usa un mirror o l'installazione offline. |
 
