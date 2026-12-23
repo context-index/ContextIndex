@@ -616,6 +616,7 @@
 {"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.disabled-by-config", "relation": "shows", "origin": "auto", "rule": "string AiWebSearchDisabledByConfig"}
 {"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.engine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.guide", "relation": "shows", "origin": "auto", "rule": "string AiWebGuideTitle"}
 {"asset": "screenshot:ai-models/endpoints-private-http", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -1166,6 +1167,7 @@
 {"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.disabled-by-config", "relation": "shows", "origin": "auto", "rule": "string AiWebSearchDisabledByConfig"}
 {"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.engine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.guide", "relation": "shows", "origin": "auto", "rule": "string AiWebGuideTitle"}
 {"asset": "screenshot:ai-models/private-http-consent", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4789,6 +4791,7 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.web-search.default-on", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.web-search.engine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "admin.ai-models.settings.web-search.page-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6090,6 +6093,7 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.web-search.default-on", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.web-search.engine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "admin.ai-models.settings.web-search.page-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -7989,6 +7993,7 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.web-search.default-on", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.web-search.engine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "admin.ai-models.settings.web-search.page-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -9779,6 +9784,7 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.web-search.default-on", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.web-search.engine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "admin.ai-models.settings.web-search.page-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -16280,6 +16286,7 @@
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.web-search.default-on", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.web-search.enable", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.web-search.endpoint", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.web-search.engine", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.web-search.fetch-pages", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.web-search.max-results", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "admin.ai-models.settings.web-search.page-size", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
