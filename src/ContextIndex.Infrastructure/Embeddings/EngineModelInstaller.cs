@@ -28,9 +28,13 @@ internal static class EngineModelInstaller
     /// The engine downloads over HTTPS, or over HTTP from this computer. A mirror with plain HTTP on another computer is still served by the
     /// previous installer.
     /// </summary>
-    public static bool Supports(string? mirrorBaseUrl) => string.IsNullOrWhiteSpace(mirrorBaseUrl)
-        || (Uri.TryCreate(mirrorBaseUrl.Trim(), UriKind.Absolute, out var mirror) && mirror.UserInfo.Length == 0 && mirror.Query.Length == 0
-            && (mirror.Scheme == Uri.UriSchemeHttps || (mirror.Scheme == Uri.UriSchemeHttp && mirror.IsLoopback)));
+    public static bool Supports(string? mirrorBaseUrl)
+    {
+        if (string.IsNullOrWhiteSpace(mirrorBaseUrl)) return true;
+        if (!Uri.TryCreate(mirrorBaseUrl.Trim(), UriKind.Absolute, out var mirror)) return false;
+        if (mirror.UserInfo.Length > 0 || mirror.Query.Length > 0) return false;
+        return mirror.Scheme == Uri.UriSchemeHttps || (mirror.Scheme == Uri.UriSchemeHttp && mirror.IsLoopback);
+    }
 
     /// <summary>The catalog model as a manifest of the engine: the same id, files, checksums, commit and licence.</summary>
     public static EngineModels.ModelManifest ManifestOf(CatalogModel model) => new()
@@ -56,7 +60,7 @@ internal static class EngineModelInstaller
     {
         try
         {
-            if (!new[] { ".staging", ".replaced", ".downloads" }.Any(name => Directory.Exists(Path.Combine(modelsDirectory, name)))) return;
+            if (!new[] { ".staging", ".replaced", ".downloads" }.Any(name => Directory.Exists(Path.Join(modelsDirectory, name)))) return;
             Task.Run(async () => await EngineModels.ModelInstaller.OpenAsync(new EngineModels.ModelInstallerOptions { ModelsFolder = modelsDirectory }))
                 .GetAwaiter().GetResult();
         }
@@ -142,7 +146,7 @@ internal static class EngineModelInstaller
         {
             await ensureAllowed(request.RequestUri!);
             // A request message can be sent only once, so the inner client gets a copy (these are GET requests without content).
-            var copy = new HttpRequestMessage(request.Method, request.RequestUri) { Version = request.Version, VersionPolicy = request.VersionPolicy };
+            using var copy = new HttpRequestMessage(request.Method, request.RequestUri) { Version = request.Version, VersionPolicy = request.VersionPolicy };
             foreach (var header in request.Headers) copy.Headers.TryAddWithoutValidation(header.Key, header.Value);
             return await client.SendAsync(copy, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
         }
