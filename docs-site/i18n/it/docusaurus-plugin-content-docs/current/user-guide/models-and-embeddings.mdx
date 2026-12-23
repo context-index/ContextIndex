@@ -137,7 +137,9 @@ completato* o *Download del modello non riuscito* (vedi [Le mie notifiche](./my-
 | Messaggio | Causa | Soluzione |
 |---|---|---|
 | <span class="ci-msg" data-key="DownloadAlreadyRunning">Un download di questo modello è già in corso.</span> | Un secondo tentativo di avvio. | Attendi. |
-| *Checksum non corrispondente per …: previsto …, ricevuto ….* | Il file è stato modificato o danneggiato durante il trasferimento. | Scaricalo di nuovo; controlla eventuali proxy o mirror. |
+| *Checksum non corrispondente per …: …* | Il file è stato modificato o danneggiato durante il trasferimento. | Scaricalo di nuovo; controlla eventuali proxy o mirror. |
+| *The download of … was interrupted. Start the download again to continue it.* | La connessione al server di download si è interrotta durante il trasferimento. | Avvia di nuovo il download: riprende da dove si era fermato. I file parziali vengono conservati per 7 giorni. |
+| *Not enough free disk space for …: … MB are needed.* | L'unità della directory dei dati ha troppo poco spazio: devono starci il modello e una riserva di 512 MB. | Libera spazio e avvia di nuovo il download. |
 | *Impossibile seguire il reindirizzamento a …: è consentito solo HTTPS da ….* | Il server di download ha reindirizzato a un host non consentito. | Aggiungi l'host a `ContextIndex:Chat:AllowedDownloadHosts`, oppure usa un mirror. |
 | *Impossibile seguire il reindirizzamento a …: la risoluzione non restituisce esclusivamente indirizzi pubblici.* | Un reindirizzamento verso una rete privata. | Usa `ContextIndex:Models:DownloadBaseUrl` per un mirror interno. |
 | *Il download di «…» richiede l'accettazione della relativa licenza (…).* | È stato avviato il download di un modello senza accettarne la licenza richiesta. | Usa la finestra della licenza. |
@@ -843,6 +845,7 @@ con `ContextIndex:Models:DownloadBaseUrl`; in entrambi i casi i file vengono ver
 | Chiave | Valore predefinito | Effetto |
 |---|---|---|
 | `ContextIndex:Models:DownloadBaseUrl` | il repository di origine | Mirror per i download del catalogo (stessa struttura dei percorsi di Hugging Face). |
+| `ContextIndex:Models:EngineInstaller` | `true` | Il programma di installazione di ContextIndex Engine, che riprende i download interrotti; `false`: il programma di installazione precedente (solo in questa versione). |
 | `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | Host consentiti per i download e i relativi reindirizzamenti (solo HTTPS). |
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | Il valore predefinito e il limite dell'installazione; l'hardware per ciascun modello si sceglie nella scheda [Hardware](#hardware). `Auto`: *Automatico* usa una GPU dedicata per ogni modello fp32, fp16 e a 4 bit e la CPU per i modelli int8 (un profilo i cui vettori sono stati prodotti su un altro dispositivo mantiene quel dispositivo). `Cpu`: solo la CPU, indipendentemente dalla scelta nell'interfaccia (le opzioni GPU sono disabilitate). `DirectML`: *Automatico* usa la GPU per ogni modello (su un Mac con Apple Silicon, il dispositivo CoreML). La CPU viene sempre usata come ripiego. |
 | `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Feed NuGet v3 (URL dell'indice del servizio) da cui viene scaricato il [pacchetto ridistribuibile DirectML](#directml-on-windows-10) su Windows 10: vuoto per nuget.org, l'URL di un mirror interno oppure `off` per non offrire il download. Il pacchetto deve corrispondere al valore SHA-512 del catalogo del feed. |

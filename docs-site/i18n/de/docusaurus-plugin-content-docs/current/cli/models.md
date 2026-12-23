@@ -83,7 +83,7 @@ Kopiere ohne Netzwerkzugriff die Modelldateien (beim Standardmodell `model.onnx`
 | Meldung | Exitcode | Ursache und Lösung |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Keine Katalog-ID. `contextindex models list` zeigt die verfügbaren IDs an. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Der Download (oder der Mirror) hat andere Bytes geliefert. Es wurde nichts installiert; versuche es erneut und prüfe den Mirror. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | Der Download (oder der Mirror) hat andere Bytes geliefert. Es wurde nichts installiert; versuche es erneut und prüfe den Mirror. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Der Server hat mehr Daten gesendet, als der Katalog erlaubt. Es wurde nichts installiert. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | anderer | Keine Verbindung zum Downloadserver (offline, Proxy, Firewall, falsche Mirror-URL). Prüfe das Netzwerk oder verwende einen Mirror oder die Offline-Installation. |
 
