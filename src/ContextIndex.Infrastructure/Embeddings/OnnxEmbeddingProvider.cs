@@ -992,7 +992,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         try
         {
             LoadStep();
-            tokenizer = EmbeddingTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName), options.EngineInference);
+            tokenizer = EmbeddingTokenizer.Load(Path.Join(modelDirectory, ModelCatalog.TokenizerFileName), options.EngineInference);
             var modelPath = Path.Combine(modelDirectory, ModelCatalog.ModelFileName);
             sessions = new LoadedSessions(EffectivePlacement(placement));
             var planned = placement;

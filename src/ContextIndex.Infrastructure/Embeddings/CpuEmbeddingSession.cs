@@ -51,17 +51,22 @@ internal sealed class CpuEmbeddingSession : IDisposable
             ModelFile = ModelCatalog.ModelFileName,
             TokenizerFile = ModelCatalog.TokenizerFileName,
         };
-        CpuEmbeddingSession? session = null;
         try
         {
             using var folder = new EngineEmbeddings.ModelFolderLease(modelDirectory);
-            session = new CpuEmbeddingSession(EngineOnnx.OnnxEmbeddingSession
+            var session = new CpuEmbeddingSession(EngineOnnx.OnnxEmbeddingSession
                 .OpenAsync(definition, folder, EngineOnnx.ExecutionProviders.Cpu, new Padding(tokenizer), cancellationToken).GetAwaiter().GetResult());
-            // The size of the vectors is only known after an inference.
-            session.Pooled(tokenizer.Encode("warm-up", 32), cancellationToken);
-            var opened = session;
-            session = null;
-            return opened;
+            try
+            {
+                // The size of the vectors is only known after an inference.
+                session.Pooled(tokenizer.Encode("warm-up", 32), cancellationToken);
+                return session;
+            }
+            catch
+            {
+                session.Dispose();
+                throw;
+            }
         }
         catch (EngineEmbeddings.EmbeddingException exception) when (exception.InnerException is { } cause)
         {
@@ -71,10 +76,6 @@ internal sealed class CpuEmbeddingSession : IDisposable
         catch (EngineEmbeddings.EmbeddingException exception)
         {
             throw new InvalidDataException(exception.Message, exception);
-        }
-        finally
-        {
-            session?.Dispose();
         }
     }
 

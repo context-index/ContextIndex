@@ -181,6 +181,9 @@ and on the catalog models. The engine session needs the pooling and the vector s
 knows, and models with an unusual output name or another vector size than declared, still use the previous session. The pooled
 vector comes back unnormalised, because the probe texts of the device check keep the full size while a profile may ask for a shorter one.
 
+Measured on Windows (2026-12-23): all seven catalog models, 11 comparisons with the shortened sizes, 0 vectors differ in any bit, and the token
+ids are the same. The CPU speed is the same within the variation of the measurement.
+
 Not taken yet, and why:
 
 - **DirectML sessions:** `IExecutionProviderModule` has no result for "this provider was refused, with this reason", and the acceleration packs

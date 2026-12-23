@@ -185,28 +185,32 @@ public sealed class EngineInferenceTests(ITestOutputHelper output)
         AssertSameBits((await previous.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct))[0], (await engine.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct))[0]);
     }
 
-    [Fact]
-    public async Task Damaged_models_and_other_vector_sizes_are_reported_as_before()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Another_vector_size_than_declared_is_reported_with_both_sizes(bool engine)
+    {
+        using var folder = new TemporaryFolder();
+        var wrong = SmallModel(folder.Path, EmbeddingPooling.Mean, dimensions: 16);
+        // Found when the model loads; the previous session then reports it.
+        if (engine) Assert.Throws<InvalidDataException>(() => OpenEngine(folder.Path, wrong, Ct).Dispose());
+        using var provider = Provider(wrong, folder.Path, engine);
+        var failure = await Assert.ThrowsAsync<InvalidDataException>(() => provider.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct));
+        Assert.Equal("Model returned 8 dimensions, profile expects 16.", failure.Message);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_damaged_model_is_reported_as_before(bool engine)
     {
         using var folder = new TemporaryFolder();
         var profile = SmallModel(folder.Path, EmbeddingPooling.Mean);
-        // Another size than the manifest says: found when the model loads, reported with both sizes.
-        var wrong = SmallModel(folder.Path, EmbeddingPooling.Mean, dimensions: 16);
-        Assert.Throws<InvalidDataException>(() => OpenEngine(folder.Path, wrong, Ct).Dispose());
-        foreach (var useEngine in new[] { true, false })
-        {
-            using var provider = Provider(wrong, folder.Path, useEngine);
-            var failure = await Assert.ThrowsAsync<InvalidDataException>(() => provider.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct));
-            Assert.Equal("Model returned 8 dimensions, profile expects 16.", failure.Message);
-        }
         File.WriteAllBytes(Path.Join(folder.Path, profile.Model, ModelCatalog.ModelFileName), [1, 2, 3]);
-        foreach (var useEngine in new[] { true, false })
-        {
-            using var provider = Provider(profile, folder.Path, useEngine);
-            var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct));
-            Assert.IsType<OnnxRuntimeException>(failure.InnerException);
-            Assert.False((await provider.CheckAvailabilityAsync(Ct)).Available);
-        }
+        using var provider = Provider(profile, folder.Path, engine);
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct));
+        Assert.IsType<OnnxRuntimeException>(failure.InnerException);
+        Assert.False((await provider.CheckAvailabilityAsync(Ct)).Available);
     }
 
     [Fact]
