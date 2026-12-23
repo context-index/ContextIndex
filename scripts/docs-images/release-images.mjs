@@ -19,7 +19,7 @@ import {parseArgs} from 'node:util';
 import {check} from '../check-docs-images.mjs';
 
 /** All that the images repository may hold at its root: pictures and their license, no code. */
-const ALLOWED = new Set(['.git', '.gitattributes', 'README.md', 'LICENSE.md', 'LICENSES', 'REUSE.toml', 'img']);
+export const ALLOWED = new Set(['.git', '.gitattributes', 'README.md', 'LICENSE.md', 'LICENSES', 'REUSE.toml', 'img']);
 
 export function release({source, images, repo, tag, template, allowMissing = false, log = console.log}) {
   const git = (...args) => {
@@ -33,6 +33,8 @@ export function release({source, images, repo, tag, template, allowMissing = fal
   if (wanted.length === 0) throw new Error(`No version shows an image of the tag ${tag}.`);
 
   if (!existsSync(path.join(repo, '.git'))) throw new Error(`${repo} is not the top of a Git clone.`);
+  // The release goes to main: the working set (publish-run-images.mjs) must not get there with it.
+  if (git('branch', '--show-current').trim() === 'work') throw new Error(`${repo} is on the branch work, the generator's working set: git -C "${repo}" switch main`);
   if (git('status', '--porcelain').trim()) throw new Error(`${repo} has uncommitted changes.`);
   const entries = [...readdirSync(repo), ...(template ? readdirSync(template) : [])];
   const foreign = entries.filter(name => !ALLOWED.has(name));

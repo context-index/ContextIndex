@@ -61,7 +61,7 @@ All'inizio di `docs-site/docusaurus.config.ts`:
 | `src/theme/` | Due estensioni del tema: `Navbar` (la barra superiore del sito web, le schede di sezione che restano visibili durante lo scorrimento e la ricerca) e `Footer` (il piè di pagina del sito web) |
 | `src/pages/` | La pagina iniziale; `/docs` reindirizza a essa |
 | `src/data/screenshots.json` | Scritto dal generatore di screenshot: dimensioni, tipo e indicatori numerati di ogni screenshot. Non modificarlo mai a mano. |
-| `screenshots/` | Ignorata da Git, serve solo per lavorare sugli screenshot: le immagini del generatore, scaricate dal branch `docs-screenshots` (vedi [Dove si trovano le immagini](#where-the-images-live)) |
+| `screenshots/` | Ignorata da Git, serve solo per lavorare sugli screenshot: le immagini del generatore, un clone del branch `work` del repository delle immagini (vedi [Dove si trovano le immagini](#where-the-images-live)) |
 | `scripts/` | Tra gli altri, i controlli degli screenshot, `check-screenshots.mjs` e `check-built-images.mjs`, e `fetch-screenshots.mjs` (vedi [Dove si trovano le immagini](#where-the-images-live)) |
 | `static/img/brand/` | Copie dei loghi da `docs/brand` |
 
@@ -132,7 +132,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | Cartella di lavoro: directory dei dati, cloni dei progetti di esempio, acquisizioni grezze (`docs-captures`). Valore predefinito: `artifacts/docs-screenshots` (ignorata da Git). |
 | `--cache <dir>` | Cache dei modelli (il modello di embedding e i modelli di chat, conservati tra un'esecuzione e l'altra). Valore predefinito: `<work>/cache`. |
 | `--site <dir>` | Il sito di documentazione. Valore predefinito: `docs-site`: dimensioni e indicatori in `src/data/screenshots.json`. |
-| `--screenshots <dir>` | La copia di lavoro del branch `docs-screenshots` in cui vengono scritte le immagini (`<dir>/img/docs`). Valore predefinito: `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--screenshots <dir>` | Il clone del repository delle immagini (branch `work`) in cui vengono scritte le immagini (`<dir>/img/docs`). Valore predefinito: `<site>/screenshots` (`npm run fetch-screenshots`). |
 | `--langs a,b` | Solo alcune delle nove lingue (`en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el`, `ar`). Le immagini e le voci JSON delle altre lingue vengono conservate. Senza questa opzione vengono elaborate tutte le lingue. |
 | `--docs-steps a,b` | Solo alcuni passaggi, eseguiti in questo ordine: `setup`, `models`, `admin` (il resto della guida utente e l'amministrazione, su una copia dei dati di `models`), `workspace` (la parte Area di lavoro della guida utente, sui dati di `models`), `troubleshooting`. `admin` e `workspace` richiedono una cartella di lavoro in cui sia stato eseguito `models`. Senza questa opzione vengono eseguiti tutti i passaggi. Le acquisizioni e le voci JSON degli altri passaggi vengono conservate. |
 | `--reuse-data` | Conserva i progetti di esempio indicizzati dell'esecuzione precedente invece di indicizzarli di nuovo (per lavorare sulle acquisizioni e sui template). |
@@ -176,8 +176,7 @@ ne ricava ogni indirizzo.
 | `npm run check-images` | Controlla senza compilazione che ogni pagina citi solo screenshot registrati che hanno un'immagine. `-- --images <dir>` confronta una cartella con le somme di controllo registrate, `-- --remote` cerca le immagini nei tag del repository delle immagini. |
 | `npm run check-built-images` | Apre in Chrome cinque pagine della compilazione completata, una delle quali in arabo e con il tema scuro, e controlla che le immagini si carichino. |
 | `npm run check-screenshots` | Conta gli screenshot mostrati da ogni versione prima di ogni compilazione di produzione. |
-| `npm run fetch-screenshots` | Una copia delle immagini del generatore (`img/docs` del branch `docs-screenshots`) in `docs-site/screenshots/`, per esaminare le nuove schermate prima della pubblicazione: finché la cartella esiste, il server di sviluppo le mostra in *Prossima versione*. Usa il branch locale quando è più avanti. Opzioni: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
-| `npm run fetch-screenshots -- --worktree` | Un worktree Git del branch, per il generatore: esegui lì il commit delle nuove immagini. |
+| `npm run fetch-screenshots` | Le immagini del generatore: clona il branch `work` del repository delle immagini in `docs-site/screenshots/` o aggiorna il clone, per esaminare le nuove schermate prima della pubblicazione: finché la cartella esiste, il server di sviluppo le mostra in *Prossima versione*. Il generatore scrive lì le sue immagini; esegui lì il commit. I tuoi commit restano. Opzioni: `--branch`, `--repo <url>`, `--depth <n>`. |
 
 Il workflow `.github/workflows/docs-site.yml` esegue i controlli, compila tutte le lingue e pubblica il sito su GitHub Pages finché il repository è
 pubblico. Per una pull request si limita a compilare e controllare.
@@ -205,7 +204,7 @@ ordine; in sua assenza, ogni regione viene numerata nell'ordine indicato.
    invariate.
 4. Usa l'immagine con `<Screenshot name="<area>/<shot>" marks={…} />` e spiega ogni numero in un elenco numerato sotto di essa.
 5. Esamina le varianti di ogni immagine (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) prima di includerle in un commit: le immagini in
-   `docs-site/screenshots` (branch `docs-screenshots`), `screenshots.json` in main; esegui prima il push del branch.
+   `docs-site/screenshots` (branch `work` del repository delle immagini), `screenshots.json` in main; esegui prima il push del branch.
 
 Per lavorare sui template, `--compose-only --only <area>/` renderizza nuovamente le immagini a partire dalle acquisizioni in pochi secondi. Il template di composizione è
 `tools/showcase/templates/docs/shot.html`, renderizzato da `Docs/DocsComposer.cs` e codificato in WebP

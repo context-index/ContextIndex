@@ -81,6 +81,7 @@ public sealed partial class RegistryBuilder(MediaConfig config, string repositor
         registry.DefaultThemes = [.. config.Screenshots.Themes];
         registry.Storage = new StorageInfo
         {
+            Repository = config.Screenshots.Repository,
             Branch = config.Screenshots.Branch,
             Pattern = config.Screenshots.Pattern.Replace("{ext}", config.Screenshots.Format, StringComparison.Ordinal),
             Metadata = config.Screenshots.SiteMetadata,

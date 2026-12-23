@@ -61,7 +61,7 @@ At the top of `docs-site/docusaurus.config.ts`:
 | `src/theme/` | Two theme extensions: `Navbar` (the website's top bar, the section tabs that stay visible while the page scrolls, and the search) and `Footer` (the website's footer) |
 | `src/pages/` | The home page; `/docs` redirects to it |
 | `src/data/screenshots.json` | Written by the screenshot generator: size, type and numbered marks of every screenshot. Never edit it by hand. |
-| `screenshots/` | Ignored by Git, only for work on the screenshots: the generator's images, fetched from the branch `docs-screenshots` (see [Where the images live](#where-the-images-live)) |
+| `screenshots/` | Ignored by Git, only for work on the screenshots: the generator's images, a clone of the branch `work` of the images repository (see [Where the images live](#where-the-images-live)) |
 | `scripts/` | Among others the checks of the screenshots, `check-screenshots.mjs` and `check-built-images.mjs`, and `fetch-screenshots.mjs` (see [Where the images live](#where-the-images-live)) |
 | `static/img/brand/` | Copies of the logos from `docs/brand` |
 
@@ -132,7 +132,7 @@ dotnet run --project tools/showcase -c Release -- --scenario docs --postgres-adm
 | `--work <dir>` | Work folder: data directories, clones of the example projects, the raw captures (`docs-captures`). Default `artifacts/docs-screenshots` (ignored by Git). |
 | `--cache <dir>` | Model cache (the embedding model and the chat models, kept between runs). Default `<work>/cache`. |
 | `--site <dir>` | The documentation site. Default `docs-site`: sizes and marks to `src/data/screenshots.json`. |
-| `--screenshots <dir>` | The checkout of the branch `docs-screenshots` the images are written to (`<dir>/img/docs`). Default `<site>/screenshots` (`npm run fetch-screenshots -- --worktree`). |
+| `--screenshots <dir>` | The clone of the images repository (branch `work`) the images are written to (`<dir>/img/docs`). Default `<site>/screenshots` (`npm run fetch-screenshots`). |
 | `--langs a,b` | Only some of the nine languages (`en`, `de`, `fr`, `es`, `it`, `pt`, `tr`, `el`, `ar`). The images and JSON entries of the other languages are kept. Without the option every language runs. |
 | `--docs-steps a,b` | Only some steps, run in this order: `setup`, `models`, `admin` (the rest of the user guide and the administration, on a copy of the data of `models`), `workspace` (the Workspace part of the user guide, on the data of `models`), `troubleshooting`. `admin` and `workspace` need a work folder in which `models` has run. Without the option every step runs. The captures and the JSON entries of the other steps are kept. |
 | `--reuse-data` | Keep the indexed example projects of the previous run instead of indexing them again (capture and template work). |
@@ -176,8 +176,7 @@ builds every address from it.
 | `npm run check-images` | Checks without a build that every page names a registered screenshot that has an image. `-- --images <dir>` compares a folder with the registered checksums, `-- --remote` looks the images up in the tags of the images repository. |
 | `npm run check-built-images` | Opens five pages of the finished build in Chrome, one of them Arabic and dark, and checks that their images load. |
 | `npm run check-screenshots` | Counts the screenshots each version shows, before each production build. |
-| `npm run fetch-screenshots` | A copy of the generator's images (`img/docs` of the branch `docs-screenshots`) in `docs-site/screenshots/`, to look at new captures before they are published: while the folder exists, the development server shows them in *Next*. Uses the local branch when it is ahead. Options: `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
-| `npm run fetch-screenshots -- --worktree` | A Git worktree of the branch, for the generator: commit the new images there. |
+| `npm run fetch-screenshots` | The generator's images: clones the branch `work` of the images repository to `docs-site/screenshots/`, or updates the clone, to look at new captures before they are published: while the folder exists, the development server shows them in *Next*. The generator writes its images there; commit them there. Commits of your own stay. Options: `--branch`, `--repo <url>`, `--depth <n>`. |
 
 The workflow `.github/workflows/docs-site.yml` runs the checks, builds all languages and deploys to GitHub Pages while the repository is
 public. For a pull request it only builds and checks.
@@ -205,7 +204,7 @@ order; without it, every region is numbered in the order given.
    untouched.
 4. Use the image with `<Screenshot name="<area>/<shot>" marks={…} />` and explain every number in a numbered list below it.
 5. Look at the variants of each image (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) before committing them: the images in
-   `docs-site/screenshots` (branch `docs-screenshots`), `screenshots.json` in main; push the branch first.
+   `docs-site/screenshots` (branch `work` of the images repository), `screenshots.json` in main; push the branch first.
 
 For template work, `--compose-only --only <area>/` renders the images again from the captures in seconds. The composition template is
 `tools/showcase/templates/docs/shot.html`, rendered by `Docs/DocsComposer.cs` and encoded as WebP

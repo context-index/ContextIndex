@@ -15,9 +15,9 @@
 - rerun-capacity.yml (reruns the jobs no hosted runner picked up) may hold actions: write only while it runs the default branch's code
   and nothing else: triggers schedule/workflow_dispatch only, one job on ubuntu-latest guarded by the main ref, no stored secrets, no
   reference to a pull request, checkout without persisted credentials, and its only run step is scripts/ci/rerun-capacity.py;
-- docs-screenshots.yml (the documentation screenshots) may hold contents: write only in its job merge, which pushes images to the
-  screenshot branches and nothing else: started by hand only, top-level permissions read-only, no stored secrets, no reference to a
-  pull request, every checkout without persisted credentials, pushes only to the branches of DOCS_SCREENSHOT_BRANCHES;
+- docs-screenshots.yml (the documentation screenshots) never writes to a repository, because the images must not enter this one: started
+  by hand only, no write permission in any job, no push, no stored secrets, no token, no reference to a pull request, every checkout
+  without persisted credentials;
 - release.yml may hold write permissions, it is started only by tags and manual runs (never by branches or pull requests), its
   top-level permissions are read-only, and each of its jobs with write permissions runs in a protected environment (prerelease or
   release), only when publishing was decided. One narrow exception: a job whose only write permission is id-token (the OIDC token for a
@@ -53,40 +53,27 @@ WRITE_SCOPES = {
     "codeql.yml": {"security-events"},
     "mirror.yml": {"actions", "issues"},  # the dispatch relay to main; the mirror secrets live in the environment "mirror"
     "rerun-capacity.yml": {"actions"},  # rerun_capacity_problems
-    "docs-screenshots.yml": {"contents"},  # docs_screenshots_problems
 }
-# The only branches docs-screenshots.yml may push to (the screenshot branch and the trial branch).
-DOCS_SCREENSHOT_BRANCHES = {"docs-screenshots", "maintainer/docs-screenshots-trial"}
 
 
 def docs_screenshots_problems(code):
-    """Why docs-screenshots.yml may not hold contents: write (empty list: only its merge job, only for the screenshot branches)."""
+    """What docs-screenshots.yml does beside reading and uploading artifacts (empty list: nothing)."""
     problems = []
     head, _, body = code.partition("\njobs:\n")
     trigger = head.split("\npermissions:", 1)[0]
     events = set(re.findall(r"^  ([A-Za-z_]+):", trigger.split("\non:", 1)[-1], re.MULTILINE))
     if events != {"workflow_dispatch"}:
         problems.append(f"only the trigger workflow_dispatch is allowed, found {sorted(events)}")
-    if any_write.search(head):
-        problems.append("its top-level permissions must be read-only")
-    for job, text in jobs_of(code).items():
-        scopes = set(any_write.findall(text))
-        if job == "merge" and scopes != {"contents"}:
-            problems.append("the job merge may hold contents: write and nothing else")
-        if job != "merge" and scopes:
-            problems.append(f"job '{job}' may not hold write permissions")
-    if "secrets." in code:
-        problems.append("it must not use stored secrets")
+    if any_write.search(code) or "write-all" in code or not re.search(r"^permissions:\n  contents: read\n(?! )", code, re.MULTILINE):
+        problems.append("its permissions must be contents: read and nothing else")
+    if re.search(r"\bgit\b.*\bpush\b", code):
+        problems.append("it must not push")
+    if re.search(r"secrets\.|github\.token|GITHUB_TOKEN", code):
+        problems.append("it must not use a token or stored secrets")
     if re.search(r"pull_request|github\.head_ref|merge_commit_sha", code):
         problems.append("it must not reference pull requests")
     if len(re.findall(r"uses: actions/checkout@", code)) != code.count("persist-credentials: false"):
         problems.append("every checkout must set persist-credentials: false")
-    merge = jobs_of(code).get("merge", "")
-    branches = set(re.findall(r"\bbranch=([^\s;\"']+)", merge))
-    if not branches or not branches <= DOCS_SCREENSHOT_BRANCHES:
-        problems.append(f"the job merge may push only to {sorted(DOCS_SCREENSHOT_BRANCHES)}")
-    if any(ref != '"HEAD:refs/heads/$branch"' for ref in re.findall(r'"HEAD:[^"]*"', merge)) or "git push" in re.sub(r"push -q \"\$url\" \"HEAD:refs/heads/\$branch\"", "", merge):
-        problems.append("the job merge may only push HEAD to the chosen screenshot branch")
     return problems
 
 
@@ -218,7 +205,7 @@ for workflow in sorted(root.glob("*.y*ml")):
         check_pages(code)
     elif workflow.name == "docs-screenshots.yml":
         for problem in docs_screenshots_problems(code):
-            errors.append(f"docs-screenshots.yml: holds contents: write; {problem}")
+            errors.append(f"docs-screenshots.yml: {problem}")
     elif workflow.name != "release.yml" and write.search(code):
         errors.append(f"{workflow.name}: write permissions outside release.yml")
     if workflow.name not in ("release.yml", "docs-site.yml"):

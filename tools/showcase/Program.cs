@@ -72,8 +72,8 @@ namespace ContextIndex.Showcase
         /// <summary>The documentation site (default <c>docs-site</c>): metadata to src/data/screenshots.json.</summary>
         public string SiteDirectory { get; init; } = "";
         /// <summary>
-        /// The checkout of the screenshot branch <c>docs-screenshots</c> (default <c>&lt;site&gt;/screenshots</c>, made by
-        /// docs-site/scripts/fetch-screenshots.mjs --worktree): images to its <c>img/docs</c>.
+        /// The clone of the images repository, branch <c>work</c> (default <c>&lt;site&gt;/screenshots</c>, made by
+        /// docs-site/scripts/fetch-screenshots.mjs): images to its <c>img/docs</c>.
         /// </summary>
         public string ScreenshotsDirectory { get; init; } = "";
         /// <summary>Docs scenario: the UI languages of this run (<c>--langs de,fr</c>); null: all nine. Other languages' images are kept.</summary>

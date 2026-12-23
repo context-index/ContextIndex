@@ -561,8 +561,8 @@ For the repository owner, in the GitHub web UI (*Settings* needs the admin role)
 a dry run.
 
 1. **Branch ruleset** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*), *Active*, empty bypass
-   list, targets *Include all branches* and *Exclude by pattern* `dependabot/**`, `docs-screenshots` (the screenshot generator's images, replaced
-   at every regeneration) and `maintainer/**` (maintainers' working branches; they still reach `main` only through a pull request
+   list, targets *Include all branches* and *Exclude by pattern* `dependabot/**`
+   and `maintainer/**` (maintainers' working branches; they still reach `main` only through a pull request
    with every required check). Rules: *Restrict deletions*; *Require a pull request
    before merging* with *Required approvals* **0 while there is a single maintainer** (GitHub never lets authors approve their own pull
    request), **1** as soon as there is a second one (then also *Dismiss stale approvals*, *Require approval of the most recent reviewable

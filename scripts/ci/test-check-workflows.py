@@ -11,9 +11,8 @@
 - actions: write for rerun-capacity.yml: the real workflow must pass; another trigger (push, pull_request, workflow_run), another write
   scope, no main guard, a secret, another run step or action, persisted credentials, another runner or job must fail; and a write scope
   in a workflow without a WRITE_SCOPES entry (ci.yml) must fail.
-- contents: write for docs-screenshots.yml (the merge job pushes images to the screenshot branches): the real workflow must pass; another
-  trigger, a write scope elsewhere, another scope, a secret, a pull request reference, persisted credentials or a push to another
-  branch must fail.
+- docs-screenshots.yml writes to no repository: the real workflow must pass; another trigger, any write scope, missing permissions, a push,
+  a token, a secret, a pull request reference or persisted credentials must fail.
 Usage: python3 scripts/ci/test-check-workflows.py"""
 import pathlib
 import subprocess
@@ -140,13 +139,14 @@ shots_cases = {
     "a push trigger": shots.replace("on:\n", "on:\n  push:\n", 1),
     "a pull_request trigger": shots.replace("on:\n", "on:\n  pull_request:\n", 1),
     "a top-level write permission": shots.replace("permissions:\n  contents: read\n", "permissions:\n  contents: write\n", 1),
-    "a write scope in another job": shots.replace("    runs-on: windows-latest\n", "    runs-on: windows-latest\n    permissions:\n      contents: write\n", 1),
-    "another write scope": shots.replace("      contents: write\n", "      contents: write\n      packages: write\n"),
-    "a stored secret": shots.replace("${{ github.token }}", "${{ secrets.ADMIN_TOKEN }}"),
+    "a write scope in a job": shots.replace("    runs-on: windows-latest\n", "    runs-on: windows-latest\n    permissions:\n      contents: write\n", 1),
+    "all write scopes in a job": shots.replace("    runs-on: windows-latest\n", "    runs-on: windows-latest\n    permissions: write-all\n", 1),
+    "no top-level permissions": shots.replace("permissions:\n  contents: read\n", "", 1),
+    "a stored secret": shots.replace("IN_IDS: ", "IN_TOKEN: ${{ secrets.ADMIN_TOKEN }}\n          IN_IDS: ", 1),
+    "a token": shots.replace("IN_IDS: ", "IN_TOKEN: ${{ github.token }}\n          IN_IDS: ", 1),
     "a pull request reference": shots.replace("IN_IDS: ", "IN_HEAD: ${{ github.event.pull_request.head.sha }}\n          IN_IDS: ", 1),
     "persisted credentials": shots.replace("persist-credentials: false", "persist-credentials: true", 1),
-    "a push to main": shots.replace("docs-screenshots) branch=docs-screenshots ;;", "docs-screenshots) branch=main ;;"),
-    "another push target": shots.replace("HEAD:refs/heads/$branch", "HEAD:refs/heads/main"),
+    "a push": shots + '      - run: git -C "$RUNNER_TEMP/images" push origin HEAD:refs/heads/docs-screenshots\n',
 }
 # actions: write anywhere else (WRITE_SCOPES): a workflow without an entry may hold no write scope at all.
 ci = (workflows / "ci.yml").read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -161,7 +161,8 @@ for name, original, mutations in [("docs-site.yml", pages, pages_cases), ("gpu-p
     ok, output = passes({name: original})
     if not ok:
         failures.append(f"the real {name} must pass:\n{output}")
-    if passes({"other.yml": original})[0]:
+    # docs-screenshots.yml holds no write scope: there is no exception to scope.
+    if name != "docs-screenshots.yml" and passes({"other.yml": original})[0]:
         failures.append(f"the exception for {name} must be scoped to that workflow")
     for label, modified in mutations.items():
         if modified == original or passes({name: modified})[0]:

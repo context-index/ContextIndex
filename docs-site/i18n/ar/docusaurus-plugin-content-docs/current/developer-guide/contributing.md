@@ -490,7 +490,7 @@ MB، مع تثبيت المستخدم لـ CUDA/cuDNN)، وWindows ML (يتطل�
 تشغيلًا تجريبيًا.
 
 1. **مجموعة قواعد الفروع** `all-branches-pull-requests-only` (*Settings → Rules → Rulesets → New branch ruleset*)، بحالة *Active*، وقائمة تجاوز
-   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**` و`docs-screenshots` (صور مولّد لقطات الشاشة التي تُستبدل عند كل إعادة توليد)
+   فارغة، وتستهدف *Include all branches* و*Exclude by pattern* `dependabot/**`
    و`maintainer/**` (فروع العمل الخاصة بالقائمين على الصيانة؛ ومع ذلك لا تصل إلى `main` إلا عبر طلب سحب يجتاز كل الفحوصات المطلوبة).
    القواعد: *Restrict deletions*؛ و*Require a pull request
    before merging* مع ضبط *Required approvals* على **0 ما دام هناك قائم واحد على الصيانة** (لا يسمح GitHub أبدًا لمؤلف طلب السحب بالموافقة على

@@ -179,8 +179,12 @@ public sealed class ScreenshotStorageConfig
     public string Registry { get; init; } = "tools/media/screenshots/screenshots.registry.json";
     public string Index { get; init; } = "tools/media/screenshots/SCREENSHOT_INDEX.md";
     public string Components { get; init; } = "tools/media/dependencies/components.json";
-    /// <summary>The orphan branch with the published images (not in main).</summary>
-    public string Branch { get; init; } = "docs-screenshots";
+    /// <summary>The public repository of the images, <c>owner/name</c>: they never enter this one.</summary>
+    public string Repository { get; init; } = "context-index/contextindex-docs-screenshots";
+    /// <summary>The branch of that repository with the generator's working set (the published sets are its tags).</summary>
+    public string Branch { get; init; } = "work";
+    /// <summary>The local clone of that branch (ignored by Git; <c>npm run fetch-screenshots</c> in docs-site/).</summary>
+    public string Checkout { get; init; } = "docs-site/screenshots";
     /// <summary>Path of an image on that branch: <c>{name}</c>, <c>{lang}</c>, <c>{theme}</c>, <c>{ext}</c>.</summary>
     public string Pattern { get; init; } = "img/docs/{name}.{lang}.{theme}.{ext}";
     public string Format { get; init; } = "webp";
