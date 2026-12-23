@@ -1010,7 +1010,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Unload when idle `admin.models.hardware-tab.idle-unload` (setting): 5 / 0 / 0 — **changed**
         - Unloaded after {0} min idle `admin.models.hardware-tab.idle-unload.automatic-unload` (behavior): 0 / 0 / 0
         - Unloaded to free the GPU for {0} `admin.models.hardware-tab.idle-unload.gpu-sharing` (behavior): 0 / 0 / 0
-        - GPU sharing with the chat models is off `admin.models.hardware-tab.idle-unload.gpu-sharing-off` (element): 0 / 0 / 0
+        - GPU sharing with the chat models is off `admin.models.hardware-tab.idle-unload.gpu-sharing-off` (element): 0 / 0 / 0 — **changed**
       - Live usage `admin.models.hardware-tab.live-usage` (section): 2 / 0 / 0
         - Live usage `admin.models.hardware-tab.live-usage.clock` (behavior): 0 / 0 / 0
         - Live usage `admin.models.hardware-tab.live-usage.overall` (element): 0 / 0 / 0
@@ -1113,7 +1113,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Use this model `admin.models.models-tab.catalog.card.use` (action): 2 / 0 / 0 — **changed**
           - Verify `admin.models.models-tab.catalog.card.verify` (action): 4 / 0 / 0 — **changed**
           - Verify `admin.models.models-tab.catalog.card.verify-result` (element): 4 / 0 / 0 — **changed**
-        - Download `admin.models.models-tab.catalog.download-lifecycle` (behavior): 0 / 0 / 0
+        - Download `admin.models.models-tab.catalog.download-lifecycle` (behavior): 0 / 0 / 0 — **changed**
         - Model download finished. `admin.models.models-tab.catalog.download-polling` (behavior): 0 / 0 / 0 — **changed**
         - Model catalog `admin.models.models-tab.catalog.intro` (element): 2 / 0 / 0 — **changed**
       - Changing a profile's model or provider requires new embeddings. `admin.models.models-tab.change-hint` (element): 2 / 0 / 0 — **changed**
@@ -1135,10 +1135,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Use this model `admin.models.models-tab.huggingface.installed.use` (action): 3 / 0 / 0 — **changed**
           - Verify `admin.models.models-tab.huggingface.installed.verify` (action): 1 / 0 / 0 — **changed**
         - Embedding models from Hugging Face `admin.models.models-tab.huggingface.live-updates` (behavior): 0 / 0 / 0 — **changed**
-        - A download mirror is configured `admin.models.models-tab.huggingface.mirror-note` (element): 0 / 0 / 0
+        - A download mirror is configured `admin.models.models-tab.huggingface.mirror-note` (element): 0 / 0 / 0 — **changed**
         - No model from Hugging Face is installed yet. `admin.models.models-tab.huggingface.none` (element): 0 / 0 / 0 — **changed**
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.open-search` (action): 3 / 0 / 0 — **changed**
-        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 0
+        - Embedding models from Hugging Face `admin.models.models-tab.huggingface.pipeline` (behavior): 0 / 0 / 0 — **changed**
         - Find a model on Hugging Face `admin.models.models-tab.huggingface.search-dialog` (dialog): 3 / 0 / 0 — **changed**
           - Of {1} results, {0} match the filters `admin.models.models-tab.huggingface.search-dialog.count` (element): 0 / 0 / 0 — **changed**
           - Compatibility on this server `admin.models.models-tab.huggingface.search-dialog.details` (section): 0 / 0 / 0 — **changed**
@@ -1796,7 +1796,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Open the next action `admin.plugins.installed.next-action` (action): 5 / 0 / 0 — **changed**
       - Sort installed packages `admin.plugins.installed.sort` (setting): 12 / 0 / 0 — **changed**
       - Upload package `admin.plugins.installed.upload` (action): 8 / 0 / 0 — **changed**
-    - Hash-bound loading `admin.plugins.loader-safety` (behavior): 0 / 0 / 0
+    - Hash-bound loading `admin.plugins.loader-safety` (behavior): 0 / 0 / 0 — **changed**
     - Model-placement plugins `admin.plugins.open-core-gpu` (behavior): 0 / 0 / 0 — **changed**
     - Re-index all projects `admin.plugins.reindex-all` (action): 1 / 0 / 0 — **changed**
     - The analyzers changed. Re-index the projects so that existing files are analyzed with the current plugins. `admin.plugins.reindex-hint` (element): 1 / 0 / 0 — **changed**
@@ -2413,46 +2413,46 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Answer from `chat.welcome.mode-cards` (element): 3 / 0 / 0
     - Suggestions `chat.welcome.suggestions` (action): 2 / 0 / 0 — **changed**
     - Set up web search `chat.welcome.web-setup-card` (element): 3 / 0 / 0 — **changed**
-- Settings `config` (section): 0 / 0 / 0
+- Settings `config` (section): 0 / 0 / 0 — **changed**
   - Configuration: chat `config.chat` (section): 0 / 0 / 0 — **changed**
-    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0
-    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0
-    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0
-    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0
-    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0
-    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0
-    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0
-  - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0
-    - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0
+    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0 — **changed**
+    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0 — **changed**
+    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0 — **changed**
+    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0 — **changed**
+    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0 — **changed**
+    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0 — **changed**
+    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0 — **changed**
+    - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0 — **changed**
     - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0
   - Configuration: database `config.database` (section): 0 / 0 / 0 — **changed**
-    - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0
-    - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0
-    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0
-    - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0
-    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0
+    - Database: Migrations:AutomaticUpgrade `config.database.automatic-upgrade` (setting): 0 / 0 / 0 — **changed**
+    - Database: Migrations:BackupDirectory `config.database.backup-directory` (setting): 0 / 0 / 0 — **changed**
+    - Database: ConnectionString `config.database.connection-string` (setting): 0 / 0 / 0 — **changed**
+    - Database: Migrations:LockTimeoutSeconds `config.database.lock-timeout` (setting): 0 / 0 / 0 — **changed**
+    - Database: Provider `config.database.provider` (setting): 0 / 0 / 0 — **changed**
   - Configuration: documentation `config.documentation` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Documentation:BaseUrl `config.documentation.base-url` (setting): 2 / 0 / 0 — **changed**
   - Configuration: embeddings `config.embeddings` (section): 0 / 0 / 0 — **changed**
-    - Configuration: embeddings `config.embeddings.acceleration` (setting): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.device-id` (setting): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.directml-feed` (setting): 0 / 0 / 0
+    - Configuration: embeddings `config.embeddings.acceleration` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.device-id` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.directml-feed` (setting): 0 / 0 / 0 — **changed**
     - Configuration: embeddings `config.embeddings.hardware-store` (behavior): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.idle-unload-minutes` (setting): 0 / 0 / 0
-    - Configuration: embeddings `config.embeddings.share-gpu-with-chat` (setting): 0 / 0 / 0
+    - Configuration: embeddings `config.embeddings.idle-unload-minutes` (setting): 0 / 0 / 0 — **changed**
+    - Configuration: embeddings `config.embeddings.share-gpu-with-chat` (setting): 0 / 0 / 0 — **changed**
   - Configuration: general `config.general` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:AllowInsecureHttp `config.general.allow-insecure-http` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:AllowedSourceRoots `config.general.allowed-source-roots` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:DataDirectory `config.general.data-directory` (setting): 0 / 0 / 0
+    - ContextIndex:DataDirectory `config.general.data-directory` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:DeploymentMode `config.general.deployment-mode` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:DeploymentMode `config.general.findings` (behavior): 0 / 0 / 0
-    - ContextIndex:PublicBaseUrl `config.general.public-base-url` (setting): 0 / 0 / 0
+    - ContextIndex:PublicBaseUrl `config.general.public-base-url` (setting): 0 / 0 / 0 — **changed**
   - Configuration: git `config.git` (section): 0 / 0 / 0 — **changed**
-    - AllowedRemoteHosts `config.git.allowed-remote-hosts` (setting): 0 / 0 / 0
-    - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 0
+    - AllowedRemoteHosts `config.git.allowed-remote-hosts` (setting): 0 / 0 / 0 — **changed**
+    - SshCommand `config.git.ssh-command` (setting): 0 / 0 / 0 — **changed**
   - Configuration: models `config.models` (section): 0 / 0 / 0 — **changed**
-    - Configuration: models `config.models.cli` (behavior): 0 / 0 / 0
-    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0
+    - Configuration: models `config.models.cli` (behavior): 0 / 0 / 0 — **changed**
+    - Configuration: models `config.models.download-base-url` (setting): 0 / 0 / 0 — **changed**
   - Configuration: monitoring `config.monitoring` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Monitoring:SystemMonitor:AdapterQueryIntervalSeconds `config.monitoring.adapter-interval` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Monitoring:Budgets:MaxConcurrentIndexingRuns `config.monitoring.budget-concurrent-runs` (setting): 0 / 0 / 0
@@ -2473,63 +2473,63 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Notifications: DispatchIntervalSeconds `config.notifications.dispatch-interval` (setting): 0 / 0 / 0
     - Notifications: Enabled `config.notifications.enabled` (setting): 0 / 0 / 0
     - Notifications: TelegramApiBaseUrl `config.notifications.telegram-api-base-url` (setting): 0 / 0 / 0
-  - Configuration: oauth `config.oauth` (section): 0 / 0 / 0
-    - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 0
-    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0
-    - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 0
+  - Configuration: oauth `config.oauth` (section): 0 / 0 / 0 — **changed**
+    - ContextIndex:OAuth:SigningCertificatePath `config.oauth.certificates` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:OAuth:Enabled `config.oauth.enabled` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:OAuth:AccessTokenLifetimeMinutes `config.oauth.token-lifetimes` (setting): 0 / 0 / 0 — **changed**
   - Configuration: oidc `config.oidc` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 0
-    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0
+    - ContextIndex:Oidc:Authority `config.oidc.authority` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:AutoProvisionUsers `config.oidc.auto-provision` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:ClientId `config.oidc.client` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:DisplayName `config.oidc.display-name` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:Enabled `config.oidc.enabled` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:GroupsClaim `config.oidc.groups` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:MaxSessionLifetime `config.oidc.max-session` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Oidc:Scopes `config.oidc.scopes` (setting): 0 / 0 / 0 — **changed**
   - Configuration: passkeys `config.passkeys` (section): 0 / 0 / 0 — **changed**
     - Where passkeys work `config.passkeys.environment` (behavior): 0 / 0 / 0
-    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 0
-    - ContextIndex:Passkeys:ServerDomain `config.passkeys.server-domain` (setting): 0 / 0 / 0
-  - Configuration: plugins `config.plugins` (section): 0 / 0 / 0
-    - Plugins: ApprovedSha256 `config.plugins.approved-sha256` (setting): 0 / 0 / 0
-    - Plugins: Directory `config.plugins.directory` (setting): 0 / 0 / 0
-    - Plugins: Enabled `config.plugins.enabled` (setting): 0 / 0 / 0
+    - ContextIndex:Passkeys:Origins `config.passkeys.origins` (setting): 0 / 0 / 0 — **changed**
+    - ContextIndex:Passkeys:ServerDomain `config.passkeys.server-domain` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: plugins `config.plugins` (section): 0 / 0 / 0 — **changed**
+    - Plugins: ApprovedSha256 `config.plugins.approved-sha256` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Directory `config.plugins.directory` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Enabled `config.plugins.enabled` (setting): 0 / 0 / 0 — **changed**
     - Plugins: Licensing:AllowOfflineActivation `config.plugins.licensing.allow-offline-activation` (setting): 0 / 0 / 0 — **changed**
-    - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0
-    - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0
-    - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0
-    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0
-    - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0
-    - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0
-    - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0
-    - Plugins: Signing:TrustedPublisherKeys `config.plugins.trusted-publisher-keys` (setting): 0 / 0 / 0
+    - Plugins: Licensing:ServiceAttempts `config.plugins.licensing.service-attempts` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Licensing:ServiceRetryDelayMilliseconds `config.plugins.licensing.service-retry-delay` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Licensing:ServiceTimeoutSeconds `config.plugins.licensing.service-timeout` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: MaxPackageSizeMegabytes `config.plugins.max-package-size` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: PackageInstallAvailable `config.plugins.package-install-available` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: RegistrationTimeoutSeconds `config.plugins.registration-timeout` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Signing:RequireTrustedSignature `config.plugins.require-trusted-signature` (setting): 0 / 0 / 0 — **changed**
+    - Plugins: Signing:TrustedPublisherKeys `config.plugins.trusted-publisher-keys` (setting): 0 / 0 / 0 — **changed**
   - Configuration: remote-mcp `config.remote-mcp` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:RemoteMcp:AllowDynamicClientRegistration `config.remote-mcp.dynamic-registration` (setting): 0 / 0 / 0
+    - ContextIndex:RemoteMcp:AllowDynamicClientRegistration `config.remote-mcp.dynamic-registration` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:RemoteMcp:Enabled `config.remote-mcp.enabled` (setting): 0 / 0 / 0 — **changed**
-    - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0
-  - Configuration: search `config.search` (section): 0 / 0 / 0
-    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0
-      - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0
+    - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0 — **changed**
+  - Configuration: search `config.search` (section): 0 / 0 / 0 — **changed**
+    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0 — **changed**
+      - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0 — **changed**
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
-      - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
-      - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0
+      - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0 — **changed**
+      - Off `config.search.warm-up.off` (behavior): 0 / 0 / 0 — **changed**
   - Configuration: setup `config.setup` (section): 0 / 0 / 0 — **changed**
-    - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0
+    - ContextIndex:Setup:TokenLifetime `config.setup.token-lifetime` (setting): 0 / 0 / 0 — **changed**
   - Configuration: storage `config.storage` (section): 0 / 0 / 0 — **changed**
     - AllowSharedStorage `config.storage.allow-shared-storage` (setting): 1 / 0 / 0 — **changed**
-    - BundledPostgres `config.storage.bundled-postgres` (setting): 0 / 0 / 0
-    - CatalogRefreshSeconds `config.storage.catalog-refresh-seconds` (setting): 0 / 0 / 0
+    - BundledPostgres `config.storage.bundled-postgres` (setting): 0 / 0 / 0 — **changed**
+    - CatalogRefreshSeconds `config.storage.catalog-refresh-seconds` (setting): 0 / 0 / 0 — **changed**
     - ConnectorCheckIntervalMinutes `config.storage.connector-check-interval` (setting): 0 / 0 / 0 — **changed**
-    - FederatedQueryConcurrency `config.storage.federated-query-concurrency` (setting): 0 / 0 / 0
-    - IdleCloseMinutes `config.storage.idle-close-minutes` (setting): 0 / 0 / 0
-    - LargeSqliteProjectChunks `config.storage.large-sqlite-project-chunks` (setting): 0 / 0 / 0
-    - LargeSqliteProjectSizeMb `config.storage.large-sqlite-project-size-mb` (setting): 0 / 0 / 0
-    - MaxOpenDatabases `config.storage.max-open-databases` (setting): 0 / 0 / 0
-    - PostgresMaxOpenDatabases `config.storage.postgres-max-open-databases` (setting): 0 / 0 / 0
-    - PostgresMaxPoolSizePerDatabase `config.storage.postgres-max-pool-size` (setting): 0 / 0 / 0
-    - ProjectQueryTimeoutSeconds `config.storage.project-query-timeout` (setting): 0 / 0 / 0
-    - SqliteDirectory `config.storage.sqlite-directory` (setting): 0 / 0 / 0
-    - VectorCacheIdleMinutes `config.storage.vector-cache-idle-minutes` (setting): 0 / 0 / 0
+    - FederatedQueryConcurrency `config.storage.federated-query-concurrency` (setting): 0 / 0 / 0 — **changed**
+    - IdleCloseMinutes `config.storage.idle-close-minutes` (setting): 0 / 0 / 0 — **changed**
+    - LargeSqliteProjectChunks `config.storage.large-sqlite-project-chunks` (setting): 0 / 0 / 0 — **changed**
+    - LargeSqliteProjectSizeMb `config.storage.large-sqlite-project-size-mb` (setting): 0 / 0 / 0 — **changed**
+    - MaxOpenDatabases `config.storage.max-open-databases` (setting): 0 / 0 / 0 — **changed**
+    - PostgresMaxOpenDatabases `config.storage.postgres-max-open-databases` (setting): 0 / 0 / 0 — **changed**
+    - PostgresMaxPoolSizePerDatabase `config.storage.postgres-max-pool-size` (setting): 0 / 0 / 0 — **changed**
+    - ProjectQueryTimeoutSeconds `config.storage.project-query-timeout` (setting): 0 / 0 / 0 — **changed**
+    - SqliteDirectory `config.storage.sqlite-directory` (setting): 0 / 0 / 0 — **changed**
+    - VectorCacheIdleMinutes `config.storage.vector-cache-idle-minutes` (setting): 0 / 0 / 0 — **changed**
   - Configuration: support `config.support` (section): 0 / 0 / 0 — **changed**
     - ContextIndex:Support:BuyMeACoffee `config.support.buy-me-a-coffee` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:Support:Enabled `config.support.enabled` (setting): 9 / 0 / 0 — **changed**
@@ -2539,7 +2539,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:Support:Sponsors `config.support.sponsors` (setting): 0 / 0 / 0
     - ContextIndex:Support:Stripe `config.support.stripe` (setting): 0 / 0 / 0
     - ContextIndex:Support `config.support.validation` (behavior): 0 / 0 / 0
-  - Configuration: updates `config.updates` (section): 0 / 0 / 0
+  - Configuration: updates `config.updates` (section): 0 / 0 / 0 — **changed**
     - Updates: Allowed `config.updates.allowed` (setting): 0 / 0 / 0
     - Updates: AllowedDownloadHosts `config.updates.allowed-download-hosts` (setting): 0 / 0 / 0
     - Updates: ApiBaseUrl `config.updates.api-base-url` (setting): 0 / 0 / 0
@@ -3078,7 +3078,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Search everything `layout.top-bar` (section): 0 / 0 / 0 — **changed**
     - Workspace `layout.top-bar.breadcrumbs` (element): 2 / 0 / 0
     - Collapse navigation `layout.top-bar.collapse-navigation` (action): 0 / 0 / 0
-    - Model downloads `layout.top-bar.downloads` (element): 27 / 0 / 0
+    - Model downloads `layout.top-bar.downloads` (element): 27 / 0 / 0 — **changed**
       - Model downloads list `layout.top-bar.downloads.panel` (section): 27 / 0 / 0
         - Download row `layout.top-bar.downloads.panel.model` (element): 27 / 0 / 0
         - Local AI models `layout.top-bar.downloads.panel.open-page` (action): 27 / 0 / 0
@@ -35847,6 +35847,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
 | `screenshot:projects/wizard-database` | `plugins.teaser.open` | plugins.teaser.open changed (strings) -> shown by screenshot:projects/wizard-database | 2026-12-22 (a24567737fd4) |
 | `screenshot:projects/wizard-database` | `projects.id.folders.folder-editor.max-file-size` | indexing.runs.run-id.file-limits changed (strings) -> related to projects.id.folders.folder-editor.max-file-size -> shown by screenshot:projects/wizard-database | 2026-12-22 (a24567737fd4) |
 | `screenshot:projects/wizard-database` | `projects.id.folders.folder-editor.path` | projects.new.folder-row.path-state changed (strings) -> related to projects.id.folders.folder-editor.path -> shown by screenshot:projects/wizard-database | 2026-12-22 (a24567737fd4) |
+| `screenshot:projects/wizard-database` | `projects.id.folders.folder-editor.remote-url` | config.git changed (sources: src/ContextIndex.Infrastructure/Configuration/ContextIndexOptions.cs, src/ContextIndex.Infrastructure/Git/GitClient.cs, src/ContextIndex.Modules.Projects/SourcePathPolicy.cs) -> related to projects.id.folders.folder-editor.remote-url -> shown by screenshot:projects/wizard-database | 2026-12-23 (014afcf04d70) |
 | `screenshot:projects/wizard-database` | `projects.new` | projects.new.access changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor, src/ContextIndex.Modules.Projects/ProjectService.cs) -> shown in projects.new -> shown by screenshot:projects/wizard-database | 2026-12-21 (958436c6c4bf) |
 | `screenshot:projects/wizard-database` | `projects.new.access` | projects.new.access changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor, src/ContextIndex.Modules.Projects/ProjectService.cs) -> shown by screenshot:projects/wizard-database | 2026-12-21 (958436c6c4bf) |
 | `screenshot:projects/wizard-database` | `projects.new.back` | projects.new.back changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor) -> shown by screenshot:projects/wizard-database | 2026-12-21 (958436c6c4bf) |
@@ -36081,6 +36082,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
 | `screenshot:projects/wizard-embedding` | `plugins.teaser.open` | plugins.teaser.open changed (strings) -> shown by screenshot:projects/wizard-embedding | 2026-12-22 (a24567737fd4) |
 | `screenshot:projects/wizard-embedding` | `projects.id.folders.folder-editor.max-file-size` | indexing.runs.run-id.file-limits changed (strings) -> related to projects.id.folders.folder-editor.max-file-size -> shown by screenshot:projects/wizard-embedding | 2026-12-22 (a24567737fd4) |
 | `screenshot:projects/wizard-embedding` | `projects.id.folders.folder-editor.path` | projects.new.folder-row.path-state changed (strings) -> related to projects.id.folders.folder-editor.path -> shown by screenshot:projects/wizard-embedding | 2026-12-22 (a24567737fd4) |
+| `screenshot:projects/wizard-embedding` | `projects.id.folders.folder-editor.remote-url` | config.git changed (sources: src/ContextIndex.Infrastructure/Configuration/ContextIndexOptions.cs, src/ContextIndex.Infrastructure/Git/GitClient.cs, src/ContextIndex.Modules.Projects/SourcePathPolicy.cs) -> related to projects.id.folders.folder-editor.remote-url -> shown by screenshot:projects/wizard-embedding | 2026-12-23 (014afcf04d70) |
 | `screenshot:projects/wizard-embedding` | `projects.new` | projects.new.access changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor, src/ContextIndex.Modules.Projects/ProjectService.cs) -> shown in projects.new -> shown by screenshot:projects/wizard-embedding | 2026-12-21 (958436c6c4bf) |
 | `screenshot:projects/wizard-embedding` | `projects.new.access` | projects.new.access changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor, src/ContextIndex.Modules.Projects/ProjectService.cs) -> shown by screenshot:projects/wizard-embedding | 2026-12-21 (958436c6c4bf) |
 | `screenshot:projects/wizard-embedding` | `projects.new.back` | projects.new.back changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor) -> shown by screenshot:projects/wizard-embedding | 2026-12-21 (958436c6c4bf) |
@@ -36491,6 +36493,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
 | `screenshot:projects/wizard-schedule` | `plugins.teaser.open` | plugins.teaser.open changed (strings) -> shown by screenshot:projects/wizard-schedule | 2026-12-22 (a24567737fd4) |
 | `screenshot:projects/wizard-schedule` | `projects.id.folders.folder-editor.max-file-size` | indexing.runs.run-id.file-limits changed (strings) -> related to projects.id.folders.folder-editor.max-file-size -> shown by screenshot:projects/wizard-schedule | 2026-12-22 (a24567737fd4) |
 | `screenshot:projects/wizard-schedule` | `projects.id.folders.folder-editor.path` | projects.new.folder-row.path-state changed (strings) -> related to projects.id.folders.folder-editor.path -> shown by screenshot:projects/wizard-schedule | 2026-12-22 (a24567737fd4) |
+| `screenshot:projects/wizard-schedule` | `projects.id.folders.folder-editor.remote-url` | config.git changed (sources: src/ContextIndex.Infrastructure/Configuration/ContextIndexOptions.cs, src/ContextIndex.Infrastructure/Git/GitClient.cs, src/ContextIndex.Modules.Projects/SourcePathPolicy.cs) -> related to projects.id.folders.folder-editor.remote-url -> shown by screenshot:projects/wizard-schedule | 2026-12-23 (014afcf04d70) |
 | `screenshot:projects/wizard-schedule` | `projects.new` | projects.new.access changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor, src/ContextIndex.Modules.Projects/ProjectService.cs) -> shown in projects.new -> shown by screenshot:projects/wizard-schedule | 2026-12-21 (958436c6c4bf) |
 | `screenshot:projects/wizard-schedule` | `projects.new.access` | projects.new.access changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor, src/ContextIndex.Modules.Projects/ProjectService.cs) -> shown by screenshot:projects/wizard-schedule | 2026-12-21 (958436c6c4bf) |
 | `screenshot:projects/wizard-schedule` | `projects.new.back` | projects.new.back changed (sources: src/ContextIndex.Web/Components/Pages/Projects/ProjectCreatePage.razor) -> shown by screenshot:projects/wizard-schedule | 2026-12-21 (958436c6c4bf) |
@@ -44553,12 +44556,11 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/sign-in-methods` (1): admin.ai-models: sources, settings
 - `administration/users-and-access` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
 - `cli/backup` (1): config.database: sources, settings
-- `cli/index` (3): config.database: sources, settings; config.database.connection-string: sources, settings; config.models: sources, settings
+- `cli/index` (4): config.database: sources, settings; config.database.connection-string: sources, settings; config.models: sources, settings; config.models.download-base-url: sources, settings
 - `cli/migrate` (2): config.database: sources, settings; config.database.connection-string: sources, settings
-- `cli/models` (1): config.models: sources, settings
 - `cli/users` (2): config.database: sources, settings; config.database.connection-string: sources, settings
 - `developer-guide/database-migrations` (1): config.database: sources, settings
-- `developer-guide/testing` (1): config.models: sources, settings
+- `developer-guide/testing` (2): config.models: sources, settings; config.models.download-base-url: sources, settings
 - `getting-started/first-run-setup` (11): account.setup.models: sources, strings; account.setup.models.accept: sources, strings; account.setup.models.chat: sources, strings; account.setup.models.embedding: sources, strings; account.setup.models.licenses: sources, strings; admin.ai-models: sources, settings; admin.ai-models.disabled-by-config: sources, settings; config.chat: sources, settings; config.chat.allowed: sources, settings; config.database: sources, settings; config.database.connection-string: sources, settings
 - `getting-started/how-indexing-works` (1): account.setup.models: sources, strings
 - `getting-started/quick-start` (1): chat.log.answer.source-cards: sources, strings
@@ -44583,7 +44585,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/knowledge-explorer` (2): admin.ai-models: sources, settings; chat.log.answer.source-cards: sources, strings
 - `user-guide/mcp-analytics` (2): admin.ai-models: sources, settings; developers.credentials: strings
 - `user-guide/model-performance` (1): admin.ai-models: sources, settings
-- `user-guide/models-and-embeddings` (11): account.setup.models: sources, strings; account.setup.models.embedding: sources, strings; admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.ai-models.download-row.limits: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.pipeline: sources, settings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; config.chat: sources, settings; config.models: sources, settings
 - `user-guide/my-notifications` (1): admin.users.accounts.delete: sources, strings
 - `user-guide/my-usage` (4): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings; chat: sources, settings
 - `user-guide/projects` (1): chat.composer.mode-web: sources, settings
@@ -44599,7 +44600,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/client-agents`: 6 feature(s)
 - `administration/configuration-reference`: 87 feature(s)
 - `administration/data-directory`: 13 feature(s)
-- `administration/database`: 6 feature(s)
+- `administration/database`: 11 feature(s)
 - `administration/database-connections`: 54 feature(s)
 - `administration/deployment-modes`: 21 feature(s)
 - `administration/diagnostics`: 57 feature(s)
@@ -44611,6 +44612,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/oauth-clients`: 26 feature(s)
 - `administration/password-recovery`: 17 feature(s)
 - `administration/plugin-data`: 17 feature(s)
+- `administration/plugin-store`: 2 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
 - `administration/plugins`: 179 feature(s)
 - `administration/resource-limits`: 25 feature(s)
@@ -44624,19 +44626,19 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/usage-statistics`: 4 feature(s)
 - `administration/users-and-access`: 54 feature(s)
 - `cli/backup`: 2 feature(s)
-- `cli/index`: 10 feature(s)
+- `cli/index`: 9 feature(s)
 - `cli/install`: 2 feature(s)
 - `cli/mcp`: 2 feature(s)
 - `cli/migrate`: 4 feature(s)
-- `cli/models`: 1 feature(s)
 - `cli/plugins`: 4 feature(s)
 - `cli/projects`: 3 feature(s)
+- `cli/reference`: 2 feature(s)
 - `cli/remote-mode`: 2 feature(s)
 - `cli/service`: 2 feature(s)
 - `cli/users`: 5 feature(s)
 - `developer-guide/architecture`: 5 feature(s)
+- `developer-guide/contributing`: 2 feature(s)
 - `developer-guide/database-migrations`: 2 feature(s)
-- `developer-guide/testing`: 1 feature(s)
 - `developer-guide/visual-studio`: 4 feature(s)
 - `getting-started/concepts`: 33 feature(s)
 - `getting-started/first-run-setup`: 90 feature(s)
@@ -44646,19 +44648,21 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/authentication`: 8 feature(s)
 - `http-api/errors`: 9 feature(s)
 - `http-api/index`: 5 feature(s)
+- `http-api/reference/administration`: 7 feature(s)
+- `http-api/reference/index`: 1 feature(s)
 - `http-api/versioning`: 5 feature(s)
 - `installation/backup-and-restore`: 5 feature(s)
 - `installation/client-agent`: 7 feature(s)
 - `installation/client-agent-macos-linux`: 1 feature(s)
 - `installation/client-agent-rollout`: 1 feature(s)
-- `installation/docker`: 18 feature(s)
+- `installation/docker`: 19 feature(s)
 - `installation/index`: 2 feature(s)
 - `installation/linux`: 8 feature(s)
 - `installation/macos`: 3 feature(s)
 - `installation/postgresql`: 33 feature(s)
 - `installation/sqlite`: 14 feature(s)
 - `installation/uninstall`: 12 feature(s)
-- `installation/upgrading`: 1 feature(s)
+- `installation/upgrading`: 6 feature(s)
 - `installation/windows`: 5 feature(s)
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 24 feature(s)
@@ -44679,6 +44683,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/api-access`: 6 feature(s)
 - `user-guide/api-analytics`: 26 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
+- `user-guide/attachments`: 4 feature(s)
 - `user-guide/chat-analytics`: 17 feature(s)
 - `user-guide/client-agent`: 2 feature(s)
 - `user-guide/graph-explorer`: 27 feature(s)
@@ -44690,7 +44695,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/large-files`: 10 feature(s)
 - `user-guide/mcp-analytics`: 15 feature(s)
 - `user-guide/model-performance`: 29 feature(s)
-- `user-guide/models-and-embeddings`: 159 feature(s)
 - `user-guide/my-notifications`: 71 feature(s)
 - `user-guide/my-usage`: 31 feature(s)
 - `user-guide/operations-dashboard`: 11 feature(s)

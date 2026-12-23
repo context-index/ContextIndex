@@ -378,6 +378,11 @@ public sealed class ModelOptions
     /// corporate networks. Default: the upstream repository. Downloaded files are verified by SHA-256 either way.
     /// </summary>
     public string? DownloadBaseUrl { get; set; }
+    /// <summary>
+    /// Catalog models are installed by the installer of ContextIndex Engine (interrupted downloads continue). <c>false</c> brings back the
+    /// previous installer; it is kept for one release and then removed together with this setting.
+    /// </summary>
+    public bool EngineInstaller { get; set; } = true;
     /// <summary>HTTPS contact page, GitHub new-issue URL or mailto address for embedding model format requests.</summary>
     public string? ModelSupportUrl { get; set; }
 }

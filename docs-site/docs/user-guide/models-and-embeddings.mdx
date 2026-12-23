@@ -139,7 +139,9 @@ finished* or *Model download failed* (see [My notifications](./my-notifications)
 | Message | Cause | Solution |
 |---|---|---|
 | <span class="ci-msg" data-key="DownloadAlreadyRunning">A download of this model is already running.</span> | A second start. | Wait. |
-| *Checksum mismatch for …: expected …, got ….* | The file was changed or damaged on the way. | Download again; check a proxy or mirror. |
+| *Checksum mismatch for …: …* | The file was changed or damaged on the way. | Download again; check a proxy or mirror. |
+| *The download of … was interrupted. Start the download again to continue it.* | The connection to the download server ended during the transfer. | Start the download again: it continues where it stopped. The partial files are kept for 7 days. |
+| *Not enough free disk space for …: … MB are needed.* | The drive of the data directory has too little space: the model and 512 MB of reserve must fit. | Free some space and start the download again. |
 | *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | The download server redirected to a host that is not allowed. | Add the host to `ContextIndex:Chat:AllowedDownloadHosts`, or use a mirror. |
 | *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | A redirect into a private network. | Use `ContextIndex:Models:DownloadBaseUrl` for an internal mirror. |
 | *Downloading '…' requires accepting its license (…).* | A download of a model with a license to accept, without acceptance. | Use the license dialog. |
@@ -872,6 +874,7 @@ set with `ContextIndex:Models:DownloadBaseUrl`; the files are verified by SHA-25
 | Key | Default | Effect |
 |---|---|---|
 | `ContextIndex:Models:DownloadBaseUrl` | the upstream repository | Mirror for catalog downloads (same path layout as Hugging Face). |
+| `ContextIndex:Models:EngineInstaller` | `true` | The installer of ContextIndex Engine, which continues interrupted downloads; `false`: the previous installer (in this release only). |
 | `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | Hosts that downloads and their redirects may use (HTTPS only). |
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | The deployment's default and limit; the hardware per model is chosen on the [Hardware](#hardware) tab. `Auto`: *Automatic* uses a discrete GPU for every fp32, fp16 and 4-bit model and the CPU for int8 models (a profile whose vectors were made on another device keeps that device). `Cpu`: only the CPU, whatever is chosen in the UI (the GPU options are disabled). `DirectML`: *Automatic* uses the GPU for every model (on a Mac with Apple Silicon the CoreML device). Always falls back to the CPU. |
 | `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | NuGet v3 feed (service index URL) the [DirectML redistributable](#directml-on-windows-10) is downloaded from on Windows 10: empty for nuget.org, an internal mirror's URL, or `off` to offer no download. The package must match the SHA-512 of the feed's catalog. |

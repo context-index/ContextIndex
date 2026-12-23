@@ -83,7 +83,7 @@ Without any network access, copy the model files (for the default model `model.o
 | Message | Exit code | Cause and solution |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Not a catalog id. `contextindex models list` shows them. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | The download (or the mirror) delivered other bytes. Nothing was installed; try again, check the mirror. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | The download (or the mirror) delivered other bytes. Nothing was installed; try again, check the mirror. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | The server sent more data than the catalog allows. Nothing was installed. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | other | No connection to the download server (offline, proxy, firewall, wrong mirror URL). Check the network or use a mirror or the offline installation. |
 

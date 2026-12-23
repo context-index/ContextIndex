@@ -72,7 +72,7 @@ terms and repeat with --accept-license to accept them.</span> (رمز الخرو
 | الرسالة | رمز الخروج | السبب والحل |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | المعرّف غير موجود في الكتالوج. يعرض الأمر `contextindex models list` المعرّفات المتاحة. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | قدّم التنزيل (أو المرآة) بايتات مختلفة. لم يُثبَّت شيء؛ حاول مجددًا وافحص المرآة. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | قدّم التنزيل (أو المرآة) بايتات مختلفة. لم يُثبَّت شيء؛ حاول مجددًا وافحص المرآة. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | أرسل الخادم بيانات أكثر مما يسمح به الكتالوج. لم يُثبَّت شيء. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | أخرى | لا يوجد اتصال بخادم التنزيل (انقطاع الاتصال، أو وكيل، أو جدار حماية، أو عنوان URL غير صحيح للمرآة). افحص الشبكة أو استخدم مرآة أو ثبّت دون اتصال. |
 

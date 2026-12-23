@@ -83,7 +83,7 @@ Ağ erişimi yoksa model dosyalarını (varsayılan model için `model.onnx` ve 
 | Mesaj | Çıkış kodu | Neden ve çözüm |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | Bir katalog kimliği değil. `contextindex models list` komutu katalog kimliklerini gösterir. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | İndirme (veya yansı) farklı baytlar sağladı. Hiçbir şey kurulmadı; yeniden dene, yansıyı denetle. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: …</span> | `2` | İndirme (veya yansı) farklı baytlar sağladı. Hiçbir şey kurulmadı; yeniden dene, yansıyı denetle. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Sunucu, kataloğun izin verdiğinden daha fazla veri gönderdi. Hiçbir şey kurulmadı. |
 | `Unhandled exception. System.Net.Http.HttpRequestException: …` | diğer | İndirme sunucusuna bağlantı yok (çevrimdışı, proxy, güvenlik duvarı, yanlış yansı URL'si). Ağı denetle veya bir yansı ya da çevrimdışı kurulum kullan. |
 

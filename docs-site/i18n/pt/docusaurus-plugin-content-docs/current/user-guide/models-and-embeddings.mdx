@@ -138,7 +138,9 @@ concluída* ou *Falha na transferência do modelo* (consulta [As minhas notifica
 | Mensagem | Causa | Solução |
 |---|---|---|
 | <span class="ci-msg" data-key="DownloadAlreadyRunning">Já está em curso uma transferência deste modelo.</span> | Uma segunda tentativa de início. | Aguarda. |
-| *Checksum mismatch for …: expected …, got ….* | O ficheiro foi alterado ou danificado durante a transferência. | Transfere novamente; verifica o proxy ou o espelho. |
+| *Checksum mismatch for …: …* | O ficheiro foi alterado ou danificado durante a transferência. | Transfere novamente; verifica o proxy ou o espelho. |
+| *The download of … was interrupted. Start the download again to continue it.* | A ligação ao servidor de transferência terminou durante a transferência. | Inicia novamente a transferência: continua onde parou. Os ficheiros parciais são guardados durante 7 dias. |
+| *Not enough free disk space for …: … MB are needed.* | A unidade do diretório de dados tem pouco espaço: têm de caber o modelo e uma reserva de 512 MB. | Liberta espaço e inicia novamente a transferência. |
 | *Refusing to follow a redirect to …: only HTTPS from … is allowed.* | O servidor de transferência redirecionou para um anfitrião não permitido. | Adiciona o anfitrião a `ContextIndex:Chat:AllowedDownloadHosts` ou utiliza um espelho. |
 | *Refusing to follow a redirect to …: it does not resolve to public addresses only.* | Um redirecionamento para uma rede privada. | Utiliza `ContextIndex:Models:DownloadBaseUrl` para um espelho interno. |
 | *Downloading '…' requires accepting its license (…).* | Uma transferência de um modelo cuja licença exige aceitação, sem esta ter sido aceite. | Utiliza a caixa de diálogo da licença. |
@@ -864,6 +866,7 @@ com `ContextIndex:Models:DownloadBaseUrl`; os ficheiros são verificados por SHA
 | Chave | Predefinição | Efeito |
 |---|---|---|
 | `ContextIndex:Models:DownloadBaseUrl` | o repositório de origem | Espelho para transferências do catálogo (a mesma estrutura de caminhos do Hugging Face). |
+| `ContextIndex:Models:EngineInstaller` | `true` | O instalador do ContextIndex Engine, que continua as transferências interrompidas; `false`: o instalador anterior (apenas nesta versão). |
 | `ContextIndex:Chat:AllowedDownloadHosts` | `huggingface.co`, `*.huggingface.co`, `*.hf.co` | Anfitriões que as transferências e os seus redirecionamentos podem utilizar (apenas HTTPS). |
 | `ContextIndex:Embeddings:Acceleration` | `Auto` | A predefinição e o limite da implementação; o hardware por modelo é escolhido no separador [Hardware](#hardware). `Auto`: *Automático* usa uma GPU dedicada para cada modelo fp32, fp16 e de 4 bits e o CPU para os modelos int8 (um perfil cujos vetores foram criados noutro dispositivo mantém esse dispositivo). `Cpu`: apenas a CPU, independentemente da escolha na interface (as opções de GPU são desativadas). `DirectML`: *Automático* utiliza a GPU para todos os modelos (num Mac com Apple Silicon, o dispositivo CoreML). Recorre sempre à CPU como alternativa. |
 | `ContextIndex:Embeddings:DirectMlFeed` | nuget.org | Feed NuGet v3 (URL do índice do serviço) a partir do qual o [redistribuível DirectML](#directml-on-windows-10) é transferido no Windows 10: vazio para nuget.org, o URL de um espelho interno ou `off` para não disponibilizar a transferência. O pacote tem de corresponder à soma SHA-512 do catálogo do feed. |

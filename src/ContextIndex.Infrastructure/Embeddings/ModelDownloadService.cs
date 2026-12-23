@@ -27,6 +27,8 @@ public sealed class ModelLicenseNotAcceptedException(CatalogModel model)
 /// Redirects are followed here (at most 5): a hop to another host than the configured repository or mirror must be HTTPS on the default
 /// port, on the allowed download hosts (<c>ContextIndex:Chat:AllowedDownloadHosts</c>, default Hugging Face and its CDN) and resolve to
 /// public addresses only.
+/// The files are installed by the installer of ContextIndex Engine (<see cref="EngineModelInstaller"/>); the previous installer stays for one
+/// release behind <c>ContextIndex:Models:EngineInstaller</c> = <c>false</c>, and serves mirrors the engine does not accept.
 /// After a successful download it publishes <see cref="ModelInstalled"/> (the server then queues embedding of pending chunks).
 /// </summary>
 public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, IDataPaths paths, IEmbeddingService embeddings, ContextIndexOptions options,
@@ -101,15 +103,57 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
         if (!ModelCatalog.IsBuiltIn(model.Id)) throw new ArgumentException($"'{model.Id}' is not a built-in model; models from Hugging Face are installed by their own download.");
         if (model.RequiresLicenseAcceptance && !licenseAccepted) throw new ModelLicenseNotAcceptedException(model);
         var target = Path.Combine(paths.ModelsDirectory, ModelCatalog.SafeDirectoryName(model.Id));
-        var staging = target + ".download-" + Guid.NewGuid().ToString("N")[..8];
-        // Leftovers of earlier failed attempts (see DeleteStagingAsync) are removed first.
+        // Leftovers of earlier failed attempts of the previous installer (see DeleteStagingAsync) are removed first.
         foreach (var stale in Directory.EnumerateDirectories(paths.ModelsDirectory, Path.GetFileName(target) + ".download-*"))
             await DeleteStagingAsync(stale, attempts: 1);
+        void Report(long done)
+        {
+            var fraction = Math.Min(0.99, (double)done / Math.Max(1, model.TotalBytes));
+            progress?.Report(fraction);
+            Set(new ModelInstallState(model.Id, false, true, fraction, null, done));
+        }
+        try
+        {
+            using var client = httpClientFactory.CreateClient("models");
+            var mirror = options.Models.DownloadBaseUrl;
+            if (options.Models.EngineInstaller && EngineModelInstaller.Supports(mirror))
+            {
+                logger.LogInformation("Installing {Model} from {Url}", model.Id, ModelCatalog.DownloadUrl(model, model.Files[0], mirror));
+                await EngineModelInstaller.InstallAsync(model, paths.ModelsDirectory, client, mirror, options.Chat.EffectiveDownloadHosts, EnsureRedirectAllowedAsync,
+                    Report, cancellationToken);
+            }
+            else await InstallWithPreviousInstallerAsync(model, target, client, Report, cancellationToken);
+            // Each outcome is audited before its state is published: whoever sees it (the page, a test) finds the audit entry as well.
+            await AuditAsync("model.download-completed", model.Id, true, $"{model.TotalBytes / 1024 / 1024} MB, checksums verified");
+            Set(new ModelInstallState(model.Id, true, false, 1, null, model.TotalBytes));
+            embeddings.Invalidate();
+            progress?.Report(1);
+            logger.LogInformation("Model {Model} installed in {Directory}", model.Id, target);
+            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: true);
+        }
+        catch (Exception ex)
+        {
+            await AuditAsync("model.download-failed", model.Id, false, cancellationToken.IsCancellationRequested ? "cancelled"
+                : ex is InvalidDataException or HttpRequestException ? ex.Message : ex.GetType().Name);
+            Set(new ModelInstallState(model.Id, false, false, 0, ex.Message, 0));
+            if (notifications is not null && !cancellationToken.IsCancellationRequested)
+                // Local I/O errors can name server paths: only checksum/size and HTTP errors are passed on as the reason.
+                await notifications.EmbeddingDownloadFailedAsync(model.Id, ex is InvalidDataException or HttpRequestException ? ex.Message : "The download failed; see the server log.",
+                    null, CancellationToken.None);
+            throw;
+        }
+        if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
+        if (notifications is not null) await notifications.EmbeddingDownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
+    }
+
+    /// <summary>The installer before ContextIndex Engine: every file is downloaded again, nothing is kept after a failure. Removed in the next release.</summary>
+    private async Task InstallWithPreviousInstallerAsync(CatalogModel model, string target, HttpClient client, Action<long> report, CancellationToken cancellationToken)
+    {
+        var staging = target + ".download-" + Guid.NewGuid().ToString("N")[..8];
         Directory.CreateDirectory(staging);
         long done = 0;
         try
         {
-            using var client = httpClientFactory.CreateClient("models");
             foreach (var file in model.Files)
             {
                 var url = ModelCatalog.DownloadUrl(model, file, options.Models.DownloadBaseUrl);
@@ -133,9 +177,7 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
                         if (fileBytes > maxBytes) throw new InvalidDataException($"{file.RemotePath} is larger than expected (> {maxBytes} bytes).");
                         await destination.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
                         done += read;
-                        var fraction = Math.Min(0.99, (double)done / Math.Max(1, model.TotalBytes));
-                        progress?.Report(fraction);
-                        Set(new ModelInstallState(model.Id, false, true, fraction, null, done));
+                        report(done);
                     }
                 }
                 var hash = await HashAsync(path, cancellationToken);
@@ -144,28 +186,12 @@ public sealed class ModelDownloadService(IHttpClientFactory httpClientFactory, I
             }
             if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
             Directory.Move(staging, target);
-            // Each outcome is audited before its state is published: whoever sees it (the page, a test) finds the audit entry as well.
-            await AuditAsync("model.download-completed", model.Id, true, $"{model.TotalBytes / 1024 / 1024} MB, checksums verified");
-            Set(new ModelInstallState(model.Id, true, false, 1, null, done));
-            embeddings.Invalidate();
-            progress?.Report(1);
-            logger.LogInformation("Model {Model} installed in {Directory}", model.Id, target);
-            ContextIndex.Core.Diagnostics.ProductMetrics.ModelDownload("embedding", success: true);
         }
-        catch (Exception ex)
+        catch
         {
-            await AuditAsync("model.download-failed", model.Id, false, cancellationToken.IsCancellationRequested ? "cancelled"
-                : ex is InvalidDataException or HttpRequestException ? ex.Message : ex.GetType().Name);
-            Set(new ModelInstallState(model.Id, false, false, 0, ex.Message, 0));
             await DeleteStagingAsync(staging);
-            if (notifications is not null && !cancellationToken.IsCancellationRequested)
-                // Local I/O errors can name server paths: only checksum/size and HTTP errors are passed on as the reason.
-                await notifications.EmbeddingDownloadFailedAsync(model.Id, ex is InvalidDataException or HttpRequestException ? ex.Message : "The download failed; see the server log.",
-                    null, CancellationToken.None);
             throw;
         }
-        if (events is not null) await events.PublishAsync(new ModelInstalled(model.Id), CancellationToken.None);
-        if (notifications is not null) await notifications.EmbeddingDownloadFinishedAsync(model.Id, model.TotalBytes, null, CancellationToken.None);
     }
 
     /// <summary>Audits the end of a download (the actor is whoever started it: the administrator, or the CLI user).</summary>
