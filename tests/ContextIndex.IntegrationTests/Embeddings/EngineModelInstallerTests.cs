@@ -87,7 +87,7 @@ public sealed class EngineModelInstallerTests
 
     private static string Models(TestEnvironment env) => env.Services.GetRequiredService<IDataPaths>().ModelsDirectory;
 
-    private static string FolderOf(TestEnvironment env, CatalogModel model) => Path.Combine(Models(env), ModelCatalog.SafeDirectoryName(model.Id));
+    private static string FolderOf(TestEnvironment env, CatalogModel model) => Path.Join(Models(env), ModelCatalog.SafeDirectoryName(model.Id));
 
     private static ModelDownloadService Downloads(TestEnvironment env, Mirror mirror, bool engine = true) => new(
         env.Services.GetRequiredService<IHttpClientFactory>(), env.Services.GetRequiredService<IDataPaths>(), env.Services.GetRequiredService<IEmbeddingService>(),
@@ -103,8 +103,8 @@ public sealed class EngineModelInstallerTests
 
     private static void AssertInstalled(TestEnvironment env, CatalogModel model, byte[] weights)
     {
-        Assert.Equal(weights, File.ReadAllBytes(Path.Combine(FolderOf(env, model), ModelCatalog.ModelFileName)));
-        Assert.Equal(Tokenizer, File.ReadAllBytes(Path.Combine(FolderOf(env, model), ModelCatalog.TokenizerFileName)));
+        Assert.Equal(weights, File.ReadAllBytes(Path.Join(FolderOf(env, model), ModelCatalog.ModelFileName)));
+        Assert.Equal(Tokenizer, File.ReadAllBytes(Path.Join(FolderOf(env, model), ModelCatalog.TokenizerFileName)));
     }
 
     /// <summary>Nothing is left of an installation in the engine's working folders.</summary>
@@ -112,7 +112,7 @@ public sealed class EngineModelInstallerTests
     {
         foreach (var name in new[] { ".staging", ".replaced", ".downloads" })
         {
-            var folder = Path.Combine(Models(env), name);
+            var folder = Path.Join(Models(env), name);
             Assert.True(!Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any(), $"{name} is not empty.");
         }
     }
@@ -143,7 +143,7 @@ public sealed class EngineModelInstallerTests
         await Downloads(env, mirror, engine: false).DownloadAsync(model, Ct);
         AssertInstalled(env, model, Weights);
         // A file the administrator put next to the model.
-        await File.WriteAllTextAsync(Path.Combine(FolderOf(env, model), "notes.txt"), "keep me", Ct);
+        await File.WriteAllTextAsync(Path.Join(FolderOf(env, model), "notes.txt"), "keep me", Ct);
         var before = Snapshot(FolderOf(env, model));
         Assert.DoesNotContain("model.json", before.Keys);
         var requests = mirror.Requests.Count;
@@ -164,7 +164,7 @@ public sealed class EngineModelInstallerTests
         await using var mirror = await Mirror.StartAsync();
         void Write(string path, string text)
         {
-            var full = Path.Combine(Models(env), path);
+            var full = Path.Join(Models(env), path);
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllText(full, text);
         }
@@ -249,7 +249,7 @@ public sealed class EngineModelInstallerTests
         await using var mirror = await Mirror.StartAsync();
         var model = Small(ModelCatalog.DefaultModelId);
         await Downloads(env, mirror).DownloadAsync(model, Ct);
-        await File.WriteAllTextAsync(Path.Combine(FolderOf(env, model), ModelCatalog.TokenizerFileName), "damaged", Ct);
+        await File.WriteAllTextAsync(Path.Join(FolderOf(env, model), ModelCatalog.TokenizerFileName), "damaged", Ct);
         var requests = mirror.Requests.Count;
 
         await Downloads(env, mirror).DownloadAsync(model, Ct);
@@ -265,13 +265,13 @@ public sealed class EngineModelInstallerTests
         {
             // The process died between the two renames: the old version is set aside, the new one is not in place yet.
             var model = Small(ModelCatalog.DefaultModelId);
-            var replaced = Path.Combine(data, "models", ".replaced", model.Id);
-            var staging = Path.Combine(data, "models", ".staging", model.Id);
+            var replaced = Path.Join(data, "models", ".replaced", model.Id);
+            var staging = Path.Join(data, "models", ".staging", model.Id);
             Directory.CreateDirectory(replaced);
             Directory.CreateDirectory(staging);
-            await File.WriteAllBytesAsync(Path.Combine(replaced, ModelCatalog.ModelFileName), Weights, Ct);
-            await File.WriteAllBytesAsync(Path.Combine(replaced, ModelCatalog.TokenizerFileName), Tokenizer, Ct);
-            await File.WriteAllTextAsync(Path.Combine(staging, ModelCatalog.ModelFileName), "new", Ct);
+            await File.WriteAllBytesAsync(Path.Join(replaced, ModelCatalog.ModelFileName), Weights, Ct);
+            await File.WriteAllBytesAsync(Path.Join(replaced, ModelCatalog.TokenizerFileName), Tokenizer, Ct);
+            await File.WriteAllTextAsync(Path.Join(staging, ModelCatalog.ModelFileName), "new", Ct);
             var before = Snapshot(replaced);
 
             await using var env = await TestEnvironment.CreateAsync(settingsOverrides: new Dictionary<string, string?> { ["ContextIndex:DataDirectory"] = data });
@@ -294,11 +294,11 @@ public sealed class EngineModelInstallerTests
         await using var mirror = await Mirror.StartAsync();
         var model = Small(ModelCatalog.DefaultModelId);
         await Downloads(env, mirror).DownloadAsync(model, Ct);
-        Assert.True(File.Exists(Path.Combine(FolderOf(env, model), "model.json")));
+        Assert.True(File.Exists(Path.Join(FolderOf(env, model), "model.json")));
 
         await Downloads(env, mirror, engine: false).DownloadAsync(model, Ct);
         AssertInstalled(env, model, Weights);
-        Assert.False(File.Exists(Path.Combine(FolderOf(env, model), "model.json")));
+        Assert.False(File.Exists(Path.Join(FolderOf(env, model), "model.json")));
 
         var requests = mirror.Requests.Count;
         var downloads = Downloads(env, mirror);
@@ -318,7 +318,7 @@ public sealed class EngineModelInstallerTests
         var model = Small(ModelCatalog.DefaultModelId);
         var stale = FolderOf(env, model) + ".download-0123abcd";
         Directory.CreateDirectory(stale);
-        await File.WriteAllTextAsync(Path.Combine(stale, ModelCatalog.ModelFileName), "half", Ct);
+        await File.WriteAllTextAsync(Path.Join(stale, ModelCatalog.ModelFileName), "half", Ct);
         await Downloads(env, mirror).DownloadAsync(model, Ct);
         Assert.False(Directory.Exists(stale));
         AssertInstalled(env, model, Weights);
@@ -334,7 +334,7 @@ public sealed class EngineModelInstallerTests
         await Assert.ThrowsAsync<ModelLicenseNotAcceptedException>(() => downloads.DownloadAsync(model, Ct));
         Assert.Empty(mirror.Requests);
         await downloads.DownloadAsync(model, Ct, licenseAccepted: true);
-        using var record = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(FolderOf(env, model), "model.json"), Ct));
+        using var record = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Join(FolderOf(env, model), "model.json"), Ct));
         Assert.True(record.RootElement.GetProperty("licenceAccepted").GetBoolean());
         Assert.Equal("Gemma Terms of Use", record.RootElement.GetProperty("model").GetProperty("licence").GetProperty("name").GetString());
     }
