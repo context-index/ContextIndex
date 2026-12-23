@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Güvenli arama</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Şifrelenmemiş HTTP sayfalarını da oku</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Kapalı: yalnızca HTTPS sayfaları okunur; HTTP sonuçları yalnızca özetleriyle katkıda bulunur.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>ContextIndex Engine ile web araması</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>Açık (varsayılan): ContextIndex Engine, SearXNG'yi sorgular ve sonuç sayfalarını adresleri daha sıkı denetleyerek ve proxy kullanmadan okur. Kapalı: önceki web araması; bu sürümde kullanılabilir, örneğin SearXNG'ye yalnızca bir proxy üzerinden erişilebiliyorsa.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>{1} tarihinde {0} tarafından etkinleştirildi.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>Sorular bir web araması sağlayıcısına gönderilsin mi?</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>Web aramasında, bunu açan kullanıcıların soruları yapılandırılan arama sağlayıcısına gönderilir ve sonuç sayfaları internetten indirilir. Proje içeriği asla gönderilmez. Web araması açık olduğu sürece kullanıcılar bir uyarı görür.</value></data>

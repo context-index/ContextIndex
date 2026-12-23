@@ -321,6 +321,11 @@ public sealed record WebSearchSettings
     /// <summary>Also fetch result pages over plain HTTP (off: HTTPS pages only; HTTP results contribute their snippet).</summary>
     public bool AllowHttpPages { get; init; }
     public bool SafeSearch { get; init; } = true;
+    /// <summary>
+    /// Search and read pages with ContextIndex Engine (default); off: with the previous code. Kept for one release, then the previous code and this
+    /// setting are removed.
+    /// </summary>
+    public bool UseEngine { get; init; } = true;
     public string? ConsentBy { get; init; }
     public DateTimeOffset? ConsentAt { get; init; }
 

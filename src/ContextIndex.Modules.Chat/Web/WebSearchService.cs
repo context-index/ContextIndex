@@ -40,6 +40,9 @@ public sealed class WebSearchConfigurationException(string message, string statu
     public string Status { get; } = status;
 }
 
+/// <summary>The search provider did not answer (connection refused, unknown host, timeout); the message is safe to show to administrators.</summary>
+public sealed class WebSearchUnreachableException(string message, Exception? inner = null) : WebFetchException(message, inner);
+
 /// <summary>Outcomes of the "Test SearXNG" check.</summary>
 public static class WebSearchTestStatus
 {
@@ -73,10 +76,12 @@ public sealed record WebSearchOutcome(IReadOnlyList<ChatWebSource> Sources, IRea
 
 /// <summary>
 /// Web search for the chat: only the user's question (secret-like values redacted, shortened) is sent to the provider; the top results' pages
-/// are fetched through <see cref="IWebPageFetcher"/> (public internet only), reduced to text, redacted, shortened to the web budget and
-/// numbered <c>W1</c>, <c>W2</c>, ... Results whose page cannot be fetched contribute their snippet.
+/// are fetched (public internet only) and reduced to text by <see cref="IWebSearchEngine"/>, or by the previous code through
+/// <see cref="IWebPageFetcher"/> while <see cref="WebSearchSettings.UseEngine"/> is off, then redacted, shortened to the web budget and numbered
+/// <c>W1</c>, <c>W2</c>, ... Results whose page cannot be fetched contribute their snippet.
 /// </summary>
-public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, IWebPageFetcher fetcher, ILogger<WebSearchService> logger)
+public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, IWebPageFetcher fetcher, ILogger<WebSearchService> logger,
+    IWebSearchEngine? engine = null)
 {
     public const int MaxQueryLength = 400;
 
@@ -99,7 +104,7 @@ public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, 
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         if (WebSearchSettings.CheckEndpoint(settings.Endpoint) is { } invalid) return new WebSearchTestResult(WebSearchTestStatus.Invalid, 0, invalid, 0);
-        var provider = providers.FirstOrDefault(p => string.Equals(p.Id, settings.Provider, StringComparison.Ordinal));
+        var provider = Provider(settings);
         if (provider is null) return new WebSearchTestResult(WebSearchTestStatus.Invalid, 0, ServiceMessages.ChatWebProviderUnknown, 0);
         var host = Uri.TryCreate(settings.Endpoint, UriKind.Absolute, out var uri) ? uri.GetLeftPart(UriPartial.Authority) : settings.Endpoint;
         try
@@ -118,6 +123,11 @@ public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, 
             return new WebSearchTestResult(WebSearchTestStatus.Unreachable, 0,
                 ServiceMessages.Format(ServiceMessages.ChatWebTestUnreachable, host, ex.GetBaseException().Message), stopwatch.ElapsedMilliseconds);
         }
+        catch (WebSearchUnreachableException ex)
+        {
+            return new WebSearchTestResult(WebSearchTestStatus.Unreachable, 0,
+                ServiceMessages.Format(ServiceMessages.ChatWebTestUnreachable, host, ex.Message), stopwatch.ElapsedMilliseconds);
+        }
         catch (WebFetchException ex)
         {
             return new WebSearchTestResult(WebSearchTestStatus.Failed, 0, ServiceMessages.Format(ServiceMessages.ChatWebTestFailed, ex.Message), stopwatch.ElapsedMilliseconds);
@@ -129,16 +139,18 @@ public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, 
         var count = countTokens ?? TokenEstimator.Estimate;
         var query = BuildQuery(question);
         var warnings = new List<string>();
-        var provider = providers.FirstOrDefault(p => string.Equals(p.Id, settings.Provider, StringComparison.Ordinal));
+        var provider = Provider(settings);
         if (provider is null || query.Length == 0)
         {
             warnings.Add(provider is null ? ServiceMessages.ChatWebProviderUnknown : ServiceMessages.ChatNoWebResults);
             return new WebSearchOutcome([], warnings, query);
         }
-        IReadOnlyList<WebSearchHit> hits;
+        IReadOnlyList<WebFinding> findings;
         try
         {
-            hits = await provider.SearchAsync(query, settings, cancellationToken);
+            findings = provider is IWebSearchEngine search
+                ? await search.FindAsync(query, settings, cancellationToken)
+                : await FindAsync(provider, query, settings, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
@@ -148,27 +160,20 @@ public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, 
             return new WebSearchOutcome([], warnings, query);
         }
 
-        var results = hits.Select(h => (Hit: h, Uri: ParseResultUrl(h.Url))).Where(r => r.Uri is not null)
-            .DistinctBy(r => r.Uri!.GetLeftPart(UriPartial.Query).TrimEnd('/'), StringComparer.OrdinalIgnoreCase)
-            .Take(settings.MaxResults).ToList();
-        if (results.Count == 0)
+        if (findings.Count == 0)
         {
             warnings.Add(ServiceMessages.ChatNoWebResults);
             return new WebSearchOutcome([], warnings, query);
         }
 
-        var limits = new WebFetchLimits(settings.MaxPageKilobytes * 1024, TimeSpan.FromSeconds(settings.PageTimeoutSeconds), settings.AllowHttpPages);
-        var pages = await Task.WhenAll(results.Select((r, i) => i < settings.FetchPages ? FetchAsync(r.Uri!, limits, cancellationToken) : Task.FromResult<(WebPage?, string?)>((null, null))));
-
         // The budget is shared: fetched pages get equal parts, snippets are short anyway.
-        var perResult = Math.Max(64, settings.BudgetTokens / results.Count);
+        var perResult = Math.Max(64, settings.BudgetTokens / findings.Count);
         var used = 0;
         var sources = new List<ChatWebSource>();
-        for (var i = 0; i < results.Count; i++)
+        foreach (var finding in findings)
         {
-            var (hit, uri) = results[i];
-            var (page, error) = pages[i];
-            var raw = page is { Text.Length: > 0 } ? page.Text : Clean(hit.Snippet);
+            var fetched = finding.PageText is { Length: > 0 };
+            var raw = fetched ? finding.PageText! : Clean(finding.Snippet);
             if (string.IsNullOrWhiteSpace(raw)) continue;
             string text;
             bool redacted;
@@ -186,14 +191,34 @@ public sealed class WebSearchService(IEnumerable<IWebSearchProvider> providers, 
             used += tokens;
             sources.Add(new ChatWebSource
             {
-                Id = "W" + (sources.Count + 1), Url = (page?.FinalUrl ?? uri!).ToString(), Domain = DomainOf(page?.FinalUrl ?? uri!),
-                Title = Clean(page?.Title) is { Length: > 0 } title ? Limit(title, 200) : Limit(Clean(hit.Title), 200),
-                Snippet = Limit(Clean(hit.Snippet), 500), Text = text, Fetched = page is { Text.Length: > 0 }, FetchError = error, Provider = provider.Id,
+                Id = "W" + (sources.Count + 1), Url = finding.Url.ToString(), Domain = DomainOf(finding.Url),
+                Title = Limit(Clean(finding.Title), 200),
+                Snippet = Limit(Clean(finding.Snippet), 500), Text = text, Fetched = fetched, FetchError = finding.PageError, Provider = provider.Id,
                 EstimatedTokens = tokens, Truncated = truncated, Redacted = redacted, RetrievedAt = DateTimeOffset.UtcNow,
             });
         }
         if (sources.Count == 0) warnings.Add(ServiceMessages.ChatNoWebResults);
         return new WebSearchOutcome(sources, warnings, query);
+    }
+
+    /// <summary>The engine for the providers it knows while it is switched on, else the registered provider.</summary>
+    private IWebSearchProvider? Provider(WebSearchSettings settings) =>
+        settings.UseEngine && engine is not null && string.Equals(engine.Id, settings.Provider, StringComparison.Ordinal)
+            ? engine : providers.FirstOrDefault(p => string.Equals(p.Id, settings.Provider, StringComparison.Ordinal));
+
+    /// <summary>The previous code: the provider's results and the pages of the best ones through <see cref="IWebPageFetcher"/>.</summary>
+    private async Task<IReadOnlyList<WebFinding>> FindAsync(IWebSearchProvider provider, string query, WebSearchSettings settings, CancellationToken cancellationToken)
+    {
+        var hits = await provider.SearchAsync(query, settings, cancellationToken);
+        var results = hits.Select(h => (Hit: h, Uri: ParseResultUrl(h.Url))).Where(r => r.Uri is not null)
+            .DistinctBy(r => r.Uri!.GetLeftPart(UriPartial.Query).TrimEnd('/'), StringComparer.OrdinalIgnoreCase)
+            .Take(settings.MaxResults).ToList();
+        var limits = new WebFetchLimits(settings.MaxPageKilobytes * 1024, TimeSpan.FromSeconds(settings.PageTimeoutSeconds), settings.AllowHttpPages);
+        return await Task.WhenAll(results.Select(async (r, i) =>
+        {
+            var (page, error) = i < settings.FetchPages ? await FetchAsync(r.Uri!, limits, cancellationToken) : (null, null);
+            return new WebFinding(page?.FinalUrl ?? r.Uri!, Clean(page?.Title) is { Length: > 0 } title ? title : r.Hit.Title, r.Hit.Snippet, page?.Text, error);
+        }));
     }
 
     private async Task<(WebPage? Page, string? Error)> FetchAsync(Uri uri, WebFetchLimits limits, CancellationToken cancellationToken)

@@ -149,6 +149,8 @@ public static class ProductMetrics
     private static readonly Histogram<long> Passages = M.CreateHistogram("contextindex.chat.retrieval.passages", "{passage}", "Retrieved passages (project evidence and web sources) per answer.",
         tags: null, advice: new InstrumentAdvice<long> { HistogramBucketBoundaries = [0, 1, 2, 4, 8, 16, 32, 64] });
     private static readonly Counter<long> ChatTools = M.CreateCounter<long>("contextindex.chat.tool_calls", "{call}", "Tool calls and web searches of chat answers.");
+    private static readonly Histogram<double> WebDuration = ContextIndexTelemetry.Seconds("contextindex.chat.web.duration", "Duration of web searches and page reads of the chat.");
+    private static readonly Counter<long> WebBytes = M.CreateCounter<long>("contextindex.chat.web.received", "By", "Bytes read from the search provider and from web pages (decompressed).");
     private static readonly Counter<long> Consents = M.CreateCounter<long>("contextindex.chat.consent.decisions", "{decision}", "Project access requests answered (allowed, allowed-once, declined).");
     private static readonly Counter<long> ModelEvents = M.CreateCounter<long>("contextindex.chat.model.events", "{event}",
         "Model runtime events: load, unload, failure, reload, device or placement fallback, energy-saving unload, refusal.");
@@ -178,6 +180,16 @@ public static class ProductMetrics
         Passages.Record(passages, new TagList { modelTag });
         if (toolCalls > 0) ChatTools.Add(toolCalls, new TagList { { "contextindex.chat.tool", "project_data" } });
         if (webSearches > 0) ChatTools.Add(webSearches, new TagList { { "contextindex.chat.tool", "web_search" } });
+    }
+
+    /// <summary>One web search or one page read for the chat; <paramref name="error"/> is a fixed error code. No address, host, query or text.</summary>
+    public static void WebOperation(string operation, string outcome, string? error, double seconds, long bytes)
+    {
+        var operationTag = new KeyValuePair<string, object?>("contextindex.chat.web.operation", operation);
+        var tags = new TagList { operationTag, { "contextindex.outcome", outcome } };
+        if (error is not null) tags.Add("error.type", error);
+        WebDuration.Record(seconds, tags);
+        if (bytes > 0) WebBytes.Add(bytes, operationTag);
     }
 
     public static void ConsentDecided(string decision) => Consents.Add(1, new KeyValuePair<string, object?>("contextindex.chat.consent.decision", decision));
