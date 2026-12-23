@@ -56,7 +56,7 @@ vorherige Leser die indexierten Ordner wieder, ohne diesen Schutz; er bleibt in 
 
 ## Wie Word-, PowerPoint- und Excel-Dateien gelesen werden {#office-reader}
 
-ContextIndex liest diese Dateien mit den Lesern von ContextIndex Engine. Sie gehen eine Datei Stück für Stück durch und lehnen sie ab, wenn ihr Inhalt mehr
+ContextIndex liest diese Dateien mit den Lesern von ContextIndex Engine. Diese gehen eine Datei Stück für Stück durch und lehnen sie ab, wenn ihr Inhalt mehr
 als 256 Ebenen tief verschachtelt ist oder eine Grenze überschreitet: Die Datei wird als
 <span class="ci-ui" data-key="FileLimitReason_unreadable">Unlesbar</span> mit der Grenze aufgeführt, und die nächste Datei wird gelesen. Im Chat
 angehängte Dateien werden immer so gelesen. Im Vergleich zu den vorherigen Lesern:
