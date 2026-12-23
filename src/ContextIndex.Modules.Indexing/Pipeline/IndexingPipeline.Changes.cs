@@ -14,6 +14,8 @@ using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.FileSelection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using DecodeOutcome = ContextIndex.Engine.Text.DecodeOutcome;
+using TextDecoder = ContextIndex.Engine.Text.TextDecoder;
 
 namespace ContextIndex.Modules.Indexing.Pipeline;
 

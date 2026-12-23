@@ -8,6 +8,7 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Modules.Indexing.Pipeline;
 using ContextIndex.Modules.Indexing.Pipeline.LargeFiles;
+using DecodeOutcome = ContextIndex.Engine.Text.DecodeOutcome;
 
 namespace ContextIndex.IntegrationTests.Indexing;
 
