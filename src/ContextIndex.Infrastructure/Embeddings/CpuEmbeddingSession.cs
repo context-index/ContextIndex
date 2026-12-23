@@ -32,7 +32,9 @@ internal sealed class CpuEmbeddingSession : IDisposable
     public static bool EngineSupports(CatalogModel? model) => model is { Dimensions: > 0, Pooling: not EmbeddingPooling.Auto };
 
     /// <summary>Loads the model with the engine. Blocks; <paramref name="cancellationToken"/> also stops a load that runs.</summary>
-    /// <exception cref="InvalidDataException">The engine does not know the inputs or outputs of the model.</exception>
+    /// <exception cref="InvalidDataException">
+    /// The engine does not know the inputs or outputs of the model, or its vectors have another size than <paramref name="model"/> says.
+    /// </exception>
     /// <exception cref="OnnxRuntimeException">ONNX Runtime cannot load the model.</exception>
     public static CpuEmbeddingSession OpenEngine(CatalogModel model, string modelDirectory, IEmbeddingTokenizer tokenizer, CancellationToken cancellationToken)
     {
@@ -49,11 +51,17 @@ internal sealed class CpuEmbeddingSession : IDisposable
             ModelFile = ModelCatalog.ModelFileName,
             TokenizerFile = ModelCatalog.TokenizerFileName,
         };
+        CpuEmbeddingSession? session = null;
         try
         {
             using var folder = new EngineEmbeddings.ModelFolderLease(modelDirectory);
-            return new CpuEmbeddingSession(EngineOnnx.OnnxEmbeddingSession
+            session = new CpuEmbeddingSession(EngineOnnx.OnnxEmbeddingSession
                 .OpenAsync(definition, folder, EngineOnnx.ExecutionProviders.Cpu, new Padding(tokenizer), cancellationToken).GetAwaiter().GetResult());
+            // The size of the vectors is only known after an inference.
+            session.Pooled(tokenizer.Encode("warm-up", 32), cancellationToken);
+            var opened = session;
+            session = null;
+            return opened;
         }
         catch (EngineEmbeddings.EmbeddingException exception) when (exception.InnerException is { } cause)
         {
@@ -63,6 +71,10 @@ internal sealed class CpuEmbeddingSession : IDisposable
         catch (EngineEmbeddings.EmbeddingException exception)
         {
             throw new InvalidDataException(exception.Message, exception);
+        }
+        finally
+        {
+            session?.Dispose();
         }
     }
 

@@ -1309,8 +1309,9 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             }
             catch (InvalidDataException ex)
             {
-                // For example an output with an unusual name. When the model itself is wrong, the previous session says so.
-                logger.LogInformation("Embedding model {Model}: the engine does not know this model format ({Reason}); using the previous CPU session.", profile.Model, ex.Message);
+                // For example an output with an unusual name, or another vector size than the catalog says. When the model itself is wrong, the
+                // previous session says so, with the details.
+                logger.LogInformation("Embedding model {Model}: the engine cannot use this model ({Reason}); using the previous CPU session.", profile.Model, ex.Message);
             }
         }
         var previous = CreatePreviousCpuSession(modelPath);

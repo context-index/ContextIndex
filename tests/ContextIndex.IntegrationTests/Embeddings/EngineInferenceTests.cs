@@ -190,12 +190,14 @@ public sealed class EngineInferenceTests(ITestOutputHelper output)
     {
         using var folder = new TemporaryFolder();
         var profile = SmallModel(folder.Path, EmbeddingPooling.Mean);
-        // Another size than the manifest says: found by the first inference.
+        // Another size than the manifest says: found when the model loads, reported with both sizes.
         var wrong = SmallModel(folder.Path, EmbeddingPooling.Mean, dimensions: 16);
+        Assert.Throws<InvalidDataException>(() => OpenEngine(folder.Path, wrong, Ct).Dispose());
         foreach (var useEngine in new[] { true, false })
         {
             using var provider = Provider(wrong, folder.Path, useEngine);
-            await Assert.ThrowsAsync<InvalidDataException>(() => provider.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct));
+            var failure = await Assert.ThrowsAsync<InvalidDataException>(() => provider.EmbedAsync(["order cancelled"], EmbeddingPurpose.Query, Ct));
+            Assert.Equal("Model returned 8 dimensions, profile expects 16.", failure.Message);
         }
         File.WriteAllBytes(Path.Join(folder.Path, profile.Model, ModelCatalog.ModelFileName), [1, 2, 3]);
         foreach (var useEngine in new[] { true, false })

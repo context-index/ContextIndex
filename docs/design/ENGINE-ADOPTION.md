@@ -178,7 +178,7 @@ calibration, budgets) and takes from the engine what computes the same vectors:
 
 `ContextIndex:Embeddings:EngineInference=false` brings the previous code back. `EngineInferenceTests` compares both bit by bit on generated models
 and on the catalog models. The engine session needs the pooling and the vector size before the load, so models copied by hand that no catalog
-knows, and models with an unusual output name, still use the previous session. The pooled vector comes back unnormalised, because the probe texts
+knows, and models with an unusual output name or another vector size than declared, still use the previous session. The pooled vector comes back unnormalised, because the probe texts
 of the device check keep the full size while a profile may ask for a shorter one.
 
 Not taken yet, and why:
