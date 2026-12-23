@@ -521,6 +521,8 @@ public static class DependencyInjection
             .ConfigurePrimaryHttpMessageHandler(() => Updates.OutboundHttp.CreateDirectHandler(Updates.OutboundHttp.IsPublic));
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebPageFetcher>(sp => new Chat.Web.WebPageFetcher(sp.GetRequiredService<IHttpClientFactory>()));
         services.AddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchProvider, Chat.Web.SearxngSearchProvider>();
+        // The same with ContextIndex Engine (default, WebSearchSettings.UseEngine); the registrations above are the previous code, kept for one release.
+        services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchEngine>(_ => new Chat.Web.EngineWebSearch());
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.WebSearchService>();
         if (host == ContextIndexHostKind.Web) services.AddHostedService<MaintenanceService>();
         // Security-relevant audit events also raise notifications (lockouts, API keys, administrative changes).

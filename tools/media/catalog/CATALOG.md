@@ -700,6 +700,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Web search is disabled by the server configuration `admin.ai-models.settings.web-search.disabled-by-config` (element): 2 / 0 / 0 — **changed**
         - Enable web search `admin.ai-models.settings.web-search.enable` (setting): 10 / 0 / 0 — **changed**
         - SearXNG URL `admin.ai-models.settings.web-search.endpoint` (setting): 9 / 0 / 0 — **changed**
+        - Web search with ContextIndex Engine `admin.ai-models.settings.web-search.engine` (setting): 7 / 0 / 0
         - Pages read per question `admin.ai-models.settings.web-search.fetch-pages` (setting): 9 / 0 / 0 — **changed**
         - Set up a local SearXNG instance `admin.ai-models.settings.web-search.guide` (element): 4 / 0 / 0 — **changed**
         - Results per question `admin.ai-models.settings.web-search.max-results` (setting): 9 / 0 / 0 — **changed**
@@ -44532,12 +44533,12 @@ Which English documentation page documents which feature, derived by `media sync
 - **account.agent** (3): `account.agent.approve.code` (section), `account.agent.approve.code-field` (setting), `account.agent.approve.find` (action)
 - **admin.settings** (2): `admin.settings.save` (action), `admin.settings.save-bar.errors` (action)
 
-### Pages whose features changed since the page was last edited (54)
+### Pages whose features changed since the page was last edited (55)
 
 English strings or settings of a feature the page describes changed after the page's last commit.
 
 - `administration/client-agents` (2): admin.client-agents.tab.usage: sources, strings; admin.client-agents.usage: sources, strings
-- `administration/configuration-reference` (14): admin.ai-models.disabled-by-config: sources, settings; admin.ai-models.download-row.limits: sources, settings; admin.ai-models.hugging-face.mirror-only: sources, settings; config.chat: sources, settings; config.chat.additional-catalog: sources, settings; config.chat.allowed: sources, settings; config.chat.download-base-url: sources, settings; config.chat.max-download-bytes: sources, settings; config.database: sources, settings; config.database.connection-string: sources, settings; config.documentation: settings; config.documentation.base-url: settings; config.models: sources, settings; config.storage.bundled-postgres: sources, settings
+- `administration/configuration-reference` (15): admin.ai-models.disabled-by-config: sources, settings; admin.ai-models.download-row.limits: sources, settings; admin.ai-models.hugging-face.mirror-only: sources, settings; chat.answer-pipeline.web-search: sources, settings; config.chat: sources, settings; config.chat.additional-catalog: sources, settings; config.chat.allowed: sources, settings; config.chat.download-base-url: sources, settings; config.chat.max-download-bytes: sources, settings; config.database: sources, settings; config.database.connection-string: sources, settings; config.documentation: settings; config.documentation.base-url: settings; config.models: sources, settings; config.storage.bundled-postgres: sources, settings
 - `administration/data-directory` (2): config.chat: sources, settings; config.database: sources, settings
 - `administration/database-connections` (3): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings; projects.new.database: sources, strings
 - `administration/diagnostics` (3): admin.ai-models: sources, settings; admin.database.change-database.connection-string: settings; projects.new.database: sources, strings
@@ -44547,7 +44548,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/notifications` (7): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; chat.composer.attachments.add-file: sources, strings; chat.composer.attachments.add-image: sources, strings; chat.welcome.mode-cards: sources, strings
 - `administration/oauth-clients` (2): admin.oauth-clients: sources, strings; admin.oauth-clients.connection: strings
 - `administration/plugins` (3): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.plugins.cloud.purchase.edition: sources, strings
-- `administration/security-hardening` (6): admin.ai-models.download-row.limits: sources, settings; admin.ai-models.hugging-face.mirror-only: sources, settings; config.chat: sources, settings; config.chat.download-base-url: sources, settings; config.database: sources, settings; config.models: sources, settings
+- `administration/security-hardening` (7): admin.ai-models.download-row.limits: sources, settings; admin.ai-models.hugging-face.mirror-only: sources, settings; chat.answer-pipeline.web-search: sources, settings; config.chat: sources, settings; config.chat.download-base-url: sources, settings; config.database: sources, settings; config.models: sources, settings
 - `administration/settings` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
 - `administration/sign-in-methods` (1): admin.ai-models: sources, settings
 - `administration/users-and-access` (2): admin.ai-models: sources, settings; admin.ai-models.status: sources, strings
@@ -44571,7 +44572,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `mcp/tools` (2): config.documentation: sources, settings; config.documentation.base-url: sources, settings
 - `troubleshooting/mcp-connection` (2): config.database: sources, settings; config.database.connection-string: sources, settings
 - `troubleshooting/startup-problems` (1): config.database: sources, settings
-- `user-guide/ai-chat` (11): account.setup.models: sources, strings; admin.ai-models: sources, settings; admin.ai-models.disabled-by-config: sources, settings; admin.ai-models.private-http-consent: sources, strings; chat: sources, settings; chat.composer.attachments: sources, strings; chat.composer.attachments.add-file: sources, strings; chat.composer.attachments.add-image: sources, strings; chat.notices.remote-model: sources, settings; config.chat: sources, settings; config.chat.allowed: sources, settings
+- `user-guide/ai-chat` (12): account.setup.models: sources, strings; admin.ai-models: sources, settings; admin.ai-models.disabled-by-config: sources, settings; admin.ai-models.private-http-consent: sources, strings; chat: sources, settings; chat.composer.attachments: sources, strings; chat.composer.attachments.add-file: sources, strings; chat.composer.attachments.add-image: sources, strings; chat.composer.mode-web: sources, settings; chat.notices.remote-model: sources, settings; config.chat: sources, settings; config.chat.allowed: sources, settings
 - `user-guide/api-access` (4): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings; admin.ai-models.status: sources, strings; developers.credentials: strings
 - `user-guide/api-analytics` (3): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/chat-analytics` (2): admin.ai-models: sources, settings; chat: sources, settings
@@ -44585,17 +44586,18 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/models-and-embeddings` (11): account.setup.models: sources, strings; account.setup.models.embedding: sources, strings; admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings; admin.ai-models.download-row.limits: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.status: sources, strings; admin.models.models-tab.huggingface.pipeline: sources, settings; admin.models.models-tab.huggingface.search-dialog.details.checks: settings; config.chat: sources, settings; config.models: sources, settings
 - `user-guide/my-notifications` (1): admin.users.accounts.delete: sources, strings
 - `user-guide/my-usage` (4): admin.ai-models: sources, settings; admin.ai-models.private-http-consent: sources, strings; admin.ai-models.settings.retention-days: sources, strings, settings; chat: sources, settings
+- `user-guide/projects` (1): chat.composer.mode-web: sources, settings
 - `user-guide/release-notes` (2): chat.log.answer.attribution: sources, strings; chat.log.answer.source-cards: sources, strings
 - `user-guide/search` (1): admin.ai-models: sources, settings
 - `user-guide/search-quality` (2): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings
 - `user-guide/system-monitor` (2): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings
 - `user-guide/token-analytics` (4): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings; admin.client-agents.areas.delete: sources, strings; developers.credentials: strings
 
-### Pages with changed source files only (111)
+### Pages with changed source files only (109)
 
 - `about/accessibility`: 2 feature(s)
 - `administration/client-agents`: 6 feature(s)
-- `administration/configuration-reference`: 88 feature(s)
+- `administration/configuration-reference`: 87 feature(s)
 - `administration/data-directory`: 13 feature(s)
 - `administration/database`: 6 feature(s)
 - `administration/database-connections`: 54 feature(s)
@@ -44607,7 +44609,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/monitoring`: 10 feature(s)
 - `administration/notifications`: 191 feature(s)
 - `administration/oauth-clients`: 26 feature(s)
-- `administration/observability`: 23 feature(s)
 - `administration/password-recovery`: 17 feature(s)
 - `administration/plugin-data`: 17 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
@@ -44615,11 +44616,11 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/resource-limits`: 25 feature(s)
 - `administration/running-as-a-service`: 4 feature(s)
 - `administration/security-and-audit`: 14 feature(s)
-- `administration/security-hardening`: 28 feature(s)
+- `administration/security-hardening`: 27 feature(s)
 - `administration/settings`: 86 feature(s)
 - `administration/sign-in-methods`: 41 feature(s)
 - `administration/single-sign-on`: 22 feature(s)
-- `administration/updates`: 39 feature(s)
+- `administration/updates`: 59 feature(s)
 - `administration/usage-statistics`: 4 feature(s)
 - `administration/users-and-access`: 54 feature(s)
 - `cli/backup`: 2 feature(s)
@@ -44687,15 +44688,14 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 103 feature(s)
 - `user-guide/knowledge-explorer`: 26 feature(s)
 - `user-guide/large-files`: 10 feature(s)
-- `user-guide/local-ai-models`: 220 feature(s)
 - `user-guide/mcp-analytics`: 15 feature(s)
 - `user-guide/model-performance`: 29 feature(s)
 - `user-guide/models-and-embeddings`: 159 feature(s)
 - `user-guide/my-notifications`: 71 feature(s)
 - `user-guide/my-usage`: 31 feature(s)
-- `user-guide/operations-dashboard`: 1 feature(s)
-- `user-guide/overview`: 6 feature(s)
-- `user-guide/projects`: 81 feature(s)
+- `user-guide/operations-dashboard`: 11 feature(s)
+- `user-guide/overview`: 11 feature(s)
+- `user-guide/projects`: 112 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
 - `user-guide/reports`: 11 feature(s)
 - `user-guide/search`: 25 feature(s)
@@ -44863,7 +44863,7 @@ None: every English page has a page in every language.
 | `user-guide/interface` | 217 | 58 |
 | `user-guide/knowledge-explorer` | 138 | 13 |
 | `user-guide/large-files` | 10 | 2 |
-| `user-guide/local-ai-models` | 349 | 109 |
+| `user-guide/local-ai-models` | 350 | 109 |
 | `user-guide/mcp-analytics` | 64 | 40 |
 | `user-guide/model-performance` | 62 | 11 |
 | `user-guide/models-and-embeddings` | 310 | 89 |

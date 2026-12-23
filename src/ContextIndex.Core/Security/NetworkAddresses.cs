@@ -17,6 +17,7 @@ public static class NetworkAddresses
     public static bool IsPublic(IPAddress address)
     {
         if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        if (IsMetadataService(address)) return false;
         if (address.AddressFamily == AddressFamily.InterNetwork)
         {
             var b = address.GetAddressBytes();
@@ -39,17 +40,30 @@ public static class NetworkAddresses
         if (bytes[0] == 0x00) return false; // ::/8 (IPv4-compatible, unspecified ranges)
         // Transition prefixes embed an IPv4 address the relay or translator forwards to, which may be an internal one.
         if (bytes[0] == 0x20 && bytes[1] == 0x02) return false; // 2002::/16 6to4
-        if (bytes[0] == 0x20 && bytes[1] == 0x01 && bytes[2] == 0x00 && bytes[3] == 0x00) return false; // 2001::/32 Teredo
-        return true;
+        if (bytes[0] == 0x20 && bytes[1] == 0x01 && bytes[2] <= 0x01) return false; // 2001::/23 IETF protocol assignments (Teredo, benchmarking, ORCHID)
+        if (bytes[0] == 0x3f && bytes[1] == 0xff && bytes[2] <= 0x0f) return false; // 3fff::/20 documentation
+        return (bytes[0] & 0xe0) == 0x20; // 2000::/3 is the only range assigned for global unicast
     }
 
     /// <summary>
+    /// Metadata services of cloud providers outside the link-local range (Azure, Alibaba Cloud, AWS and Google Cloud over IPv6): some of their
+    /// addresses look public or private.
+    /// </summary>
+    private static bool IsMetadataService(IPAddress address) =>
+        Array.Exists(MetadataServices, service => service.GetAddressBytes().AsSpan().SequenceEqual(address.GetAddressBytes()));
+
+    private static readonly IPAddress[] MetadataServices =
+        [IPAddress.Parse("168.63.129.16"), IPAddress.Parse("100.100.100.200"), IPAddress.Parse("fd00:ec2::254"), IPAddress.Parse("fd20:ce::254")];
+
+    /// <summary>
     /// Addresses that are never connected to, even when internal targets are allowed: unspecified (0.0.0.0, ::), the IPv4
-    /// "this network" block, link-local addresses (169.254.0.0/16, fe80::/10: cloud instance metadata services), multicast and broadcast.
+    /// "this network" block, link-local addresses (169.254.0.0/16, fe80::/10: cloud instance metadata services), the other metadata
+    /// services of cloud providers, multicast and broadcast.
     /// </summary>
     public static bool IsNeverAllowed(IPAddress address)
     {
         if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        if (IsMetadataService(address)) return true;
         if (address.AddressFamily == AddressFamily.InterNetwork)
         {
             var b = address.GetAddressBytes();
@@ -67,6 +81,7 @@ public static class NetworkAddresses
     public static bool IsPrivateNetwork(IPAddress address)
     {
         if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
+        if (IsMetadataService(address)) return false;
         if (address.AddressFamily == AddressFamily.InterNetwork)
         {
             var b = address.GetAddressBytes();

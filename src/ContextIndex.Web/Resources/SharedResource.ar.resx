@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>البحث الآمن</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>قراءة صفحات HTTP غير المشفّرة أيضًا</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>عند الإيقاف: تُقرأ صفحات HTTPS فقط؛ وتسهم نتائج HTTP بمقتطفها فقط.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>البحث على الويب باستخدام ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>عند التشغيل (الافتراضي): يرسل ContextIndex Engine السؤال إلى SearXNG ويقرأ صفحات النتائج، مع فحص أدق للعناوين ومن دون خادم وكيل. عند الإيقاف: يُستخدم البحث السابق على الويب، ويبقى متاحًا في هذا الإصدار، مثلًا عندما لا يمكن الوصول إلى SearXNG إلا عبر خادم وكيل.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>فعّله {0} في {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>هل تريد إرسال الأسئلة إلى مزوّد بحث على الويب؟</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>مع البحث على الويب، تُرسَل أسئلة المستخدمين الذين يفعّلونه إلى مزوّد البحث المُعَدّ، وتُنزَّل صفحات النتائج من الإنترنت. لا يُرسَل محتوى المشاريع أبدًا. ويرى المستخدمون تنبيهًا ما دام البحث على الويب مفعَّلًا.</value></data>
