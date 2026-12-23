@@ -309,13 +309,13 @@ public sealed class AttachmentIndexingTests
     {
         const string docxType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
         await using var env = await TestEnvironment.CreateAsync();
-        var docs = Directory.CreateDirectory(Path.Combine(env.Root, "sources", "docs")).FullName;
+        var docs = Directory.CreateDirectory(Path.Join(env.Root, "sources", "docs")).FullName;
         var contract = AttachmentFixtures.RichDocx();
         var nested = AttachmentFixtures.NestedDocx(5_000);
-        File.WriteAllBytes(Path.Combine(docs, "contract.docx"), contract);
-        File.WriteAllBytes(Path.Combine(docs, "deck.pptx"), AttachmentFixtures.Pptx([("Roadmap", $"Milestones {SlideMarker}", null)]));
-        File.WriteAllBytes(Path.Combine(docs, "report.xlsx"), AttachmentFixtures.Xlsx([("Revenue", [["Region", "Amount"], [SheetMarker, 1200]])]));
-        File.WriteAllBytes(Path.Combine(docs, "nested.docx"), nested);
+        File.WriteAllBytes(Path.Join(docs, "contract.docx"), contract);
+        File.WriteAllBytes(Path.Join(docs, "deck.pptx"), AttachmentFixtures.Pptx([("Roadmap", $"Milestones {SlideMarker}", null)]));
+        File.WriteAllBytes(Path.Join(docs, "report.xlsx"), AttachmentFixtures.Xlsx([("Revenue", [["Region", "Amount"], [SheetMarker, 1200]])]));
+        File.WriteAllBytes(Path.Join(docs, "nested.docx"), nested);
         await env.CreateProjectAsync("office", ("docs", docs, SourceKind.Documentation));
 
         // Default: the engine's reader, also for settings stored without the value.
@@ -339,7 +339,7 @@ public sealed class AttachmentIndexingTests
         Assert.Equal("Contract", Assert.Single(await FindFootnoteAsync()).HeadingPath);
 
         // Turned off: audited with its old and new value, and the three files are read again.
-        File.Delete(Path.Combine(docs, "nested.docx"));
+        File.Delete(Path.Join(docs, "nested.docx"));
         var settings = await store.GetAsync(Ct);
         settings.AttachmentOfficeEngineReader = false;
         await store.SaveAsync(settings, "Alice Admin", Ct);
