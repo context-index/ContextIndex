@@ -51,12 +51,29 @@ Turning <span class="ci-ui" data-key="AttachmentPdfEngineReader">Read PDF files 
 reader for indexed folders, without the protection; it stays for this release and is then removed. A change reads every indexed PDF file
 again once.
 
+## How Word, PowerPoint and Excel files are read {#office-reader}
+
+ContextIndex reads these files with the readers of ContextIndex Engine. They go through a file piece by piece and refuse one whose content is nested more
+than 256 levels deep or exceeds a limit: the file is listed as <span class="ci-ui" data-key="FileLimitReason_unreadable">Unreadable</span> with
+the limit, and the next file is read. Files attached in the chat are always read this way. Compared with the previous readers:
+
+- **Word:** the text of footnotes (after the paragraph that refers to them), of content controls and of tables inside tables is indexed too.
+  Comments and deleted text are not indexed, as before.
+- **PowerPoint:** a table row is one line, with its cell values separated by ` | `. The speaker notes follow the text of the slide without the
+  label `Notes:`. Slides without text are no part of their own.
+- **Excel:** hidden sheets are indexed, as before. Chart sheets are no part of their own and are not counted.
+- A file with more than 8 million characters of text or 2 million cells is not indexed (the previous readers indexed its first part). The author
+  and subject of the file are not recorded.
+
+Turning <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Read Office files with ContextIndex Engine</span> off brings back the previous readers
+for indexed folders; they stay for this release and are then removed. A change reads every indexed Word, PowerPoint and Excel file again once.
+
 ## What is indexed {#what-is-indexed}
 
 | Type | Files | Indexed | Anchor of a passage | Default maximum size |
 |---|---|---|---|---|
 | PDF | `.pdf` | The text of every page in reading order | `Page 3` | 100 MB |
-| Word | `.docx` | Paragraphs, headings (as sections) and tables | the heading path (`Installation > Requirements`) | 50 MB |
+| Word | `.docx` | Paragraphs, headings (as sections), tables and footnotes | the heading path (`Installation > Requirements`) | 50 MB |
 | PowerPoint | `.pptx` | Title, text and speaker notes of every slide | `Slide 4 › Title` | 200 MB |
 | Excel | `.xlsx` | The rows of every sheet (cell values separated by ` \| `) | `Sheet Revenue` | 50 MB |
 | Images | `.png` `.jpg` `.jpeg` `.gif` `.webp` `.bmp` | Name, format, size, dimensions; the alt texts of the pages that show them | – | 25 MB |
@@ -147,6 +164,7 @@ Administration → Settings → <span class="ci-ui" data-key="Attachments">Attac
 | PDF, Word, PowerPoint, Excel files, images: on/off and <span class="ci-ui" data-key="AttachmentMaxSize">Maximum size</span> | on; 100, 50, 200, 50, 25 MB | 1 MB to 4 GB |
 | <span class="ci-ui" data-key="AttachmentsInCodeFolders">Also in code folders</span> | off | |
 | <span class="ci-ui" data-key="AttachmentPdfEngineReader">Read PDF files in a separate process</span> | on | |
+| <span class="ci-ui" data-key="AttachmentOfficeEngineReader">Read Office files with ContextIndex Engine</span> | on | |
 | <span class="ci-ui" data-key="AttachmentTimeout">Time limit per file</span> | 120 s | 10 to 1800 s |
 | <span class="ci-ui" data-key="AttachmentLinkMinutes">Download links valid for</span> | 10 min | 1 to 60 min |
 
@@ -164,6 +182,6 @@ An attachment is never skipped silently. Each one is listed on the run page and 
 | <span class="ci-ui" data-key="FileLimitReason_unreadable">Unreadable</span> | A damaged or truncated file, a file that is not what its extension says, a suspicious container (an Office file that would unpack to more than 1 GB, or with an extreme compression ratio: a *zip bomb*), or an extraction that took longer than the time limit. |
 | <span class="ci-ui" data-key="FileLimitReason_attachment-size">Attachment too large</span> | Larger than the maximum size of its type. |
 
-Very long attachments are indexed in part: at most 8 million characters of text, 5,000 pages, slides or sheets and 2 million spreadsheet cells
-per file; the run lists such files with the limit that applied. Files are read as a stream (a copy in a temporary file when the source cannot
+Very long attachments are indexed in part: at most 5,000 pages, slides or sheets per file; the run lists such files with the limit that applied.
+A file with more than 8 million characters of text or 2 million spreadsheet cells is not indexed (the previous readers index its first part). Files are read as a stream (a copy in a temporary file when the source cannot
 seek, for example a large Git blob), so memory stays bounded whatever their size.
