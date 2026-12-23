@@ -8,6 +8,8 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Text;
 using ContextIndex.Core.Text.Json;
+using DecodeOutcome = ContextIndex.Engine.Text.DecodeOutcome;
+using TextDecoder = ContextIndex.Engine.Text.TextDecoder;
 
 namespace ContextIndex.Modules.Indexing.Pipeline.LargeFiles;
 

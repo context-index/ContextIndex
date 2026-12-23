@@ -11,6 +11,9 @@ using ContextIndex.Modules.Indexing.Pipeline;
 using ContextIndex.Modules.Knowledge.Documents;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using DecodedText = ContextIndex.Engine.Text.DecodedText;
+using DecodeOutcome = ContextIndex.Engine.Text.DecodeOutcome;
+using TextDecoder = ContextIndex.Engine.Text.TextDecoder;
 
 namespace ContextIndex.IntegrationTests.Indexing;
 
@@ -63,8 +66,7 @@ public sealed class TextDecoderTests
         Assert.Equal((text, "utf-8"), Pair(TextDecoder.Decode(Encoding.UTF8.GetBytes(text))));
         Assert.Equal((text, "utf-16le"), Pair(TextDecoder.Decode([0xFF, 0xFE, .. Encoding.Unicode.GetBytes(text)])));
         Assert.Equal((text, "utf-16be"), Pair(TextDecoder.Decode([0xFE, 0xFF, .. Encoding.BigEndianUnicode.GetBytes(text)])));
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        var legacy = TextDecoder.Decode(Encoding.GetEncoding(1252).GetBytes(text));
+        var legacy = TextDecoder.Decode(CodePagesEncodingProvider.Instance.GetEncoding(1252)!.GetBytes(text));
         Assert.Equal(DecodeOutcome.Text, legacy.Outcome);
         Assert.Equal(text, legacy.Content);
         Assert.Equal("windows-1252", legacy.EncodingName);
