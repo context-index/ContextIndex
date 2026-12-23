@@ -899,6 +899,7 @@ La configuración del servidor puede prohibir la búsqueda web (`ContextIndex:Ch
 | <span class="ci-ui" data-key="AiDefaultWebSearch">Búsqueda web activada de forma predeterminada</span> | desactivado | Las conversaciones nuevas empiezan con la búsqueda web activada; los usuarios pueden desactivarla. Solo mientras la búsqueda web esté habilitada. |
 | <span class="ci-ui" data-key="AiWebSafeSearch">Búsqueda segura</span> | activado | Pide al proveedor resultados filtrados. |
 | <span class="ci-ui" data-key="AiWebAllowHttp">Leer también páginas HTTP sin cifrar</span> | desactivado | Desactivado: solo se leen páginas HTTPS; los resultados HTTP aportan su extracto. |
+| <span class="ci-ui" data-key="AiWebUseEngine">Búsqueda web con ContextIndex Engine</span> | activado | Activado: ContextIndex Engine consulta SearXNG y lee las páginas. Para leer una página nunca se conecta a direcciones privadas ni a servicios de metadatos de la nube, hace una breve pausa entre las solicitudes al mismo host y no usa ningún proxy. Desactivado: la búsqueda web anterior, disponible en esta versión, por ejemplo cuando solo se puede acceder a SearXNG a través de un proxy. |
 
 <span class="ci-ui" data-key="AiWebTest">Probar SearXNG</span> envía una consulta de prueba a la dirección del formulario, incluso antes de guardar, y muestra si responde. Si la instancia
 rechaza el formato JSON, el resultado añade: <span class="ci-ui" data-key="AiWebTestJsonHint">La mayoría de las instancias públicas bloquean el formato JSON; ejecuta una instancia local (consulta la guía de arriba).</span>

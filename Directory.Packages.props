@@ -60,7 +60,8 @@
          (Open XML SDK, MIT; its dependency System.IO.Packaging is MIT). Both are pure managed code (every OS and architecture). -->
     <PackageVersion Include="PdfPig" Version="0.1.16" />
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
-    <!-- ContextIndex Engine packages (docs/design/ENGINE-ADOPTION.md): exact pins (slice 1 uses .Analyzers.Pdf, slice 2 .Analyzers.Documents).
+    <!-- ContextIndex Engine packages (docs/design/ENGINE-ADOPTION.md): exact pins (slice 1 uses .Analyzers.Pdf,
+         slice 2 .Analyzers.Documents, slice 3 .WebSearch, slice 4 ContextIndex.Engine, slice 5 .Models).
          A new engine version is adopted by changing these lines in one reviewed change. Licence: ContextIndex Engine Source Available License 1.0. -->
     <PackageVersion Include="ContextIndex.Engine.Abstractions" Version="[0.1.0-preview.2]" />
     <PackageVersion Include="ContextIndex.Engine" Version="[0.1.0-preview.2]" />

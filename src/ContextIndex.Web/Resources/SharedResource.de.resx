@@ -3212,6 +3212,8 @@
   <data name="AiWebSafeSearch" xml:space="preserve"><value>Sichere Suche</value></data>
   <data name="AiWebAllowHttp" xml:space="preserve"><value>Auch unverschlüsselte HTTP-Seiten lesen</value></data>
   <data name="AiWebAllowHttpHint" xml:space="preserve"><value>Aus: Nur HTTPS-Seiten werden gelesen; HTTP-Ergebnisse tragen ihren Ausschnitt bei.</value></data>
+  <data name="AiWebUseEngine" xml:space="preserve"><value>Websuche mit ContextIndex Engine</value></data>
+  <data name="AiWebUseEngineHint" xml:space="preserve"><value>Ein (Standard): ContextIndex Engine fragt SearXNG ab und liest die Ergebnisseiten, mit strengerer Prüfung der Adressen und ohne Proxy. Aus: die bisherige Websuche, in diesem Release noch verfügbar, zum Beispiel wenn SearXNG nur über einen Proxy erreichbar ist.</value></data>
   <data name="AiWebConsentBy" xml:space="preserve"><value>Aktiviert von {0} am {1}.</value></data>
   <data name="AiWebConsentTitle" xml:space="preserve"><value>Fragen an einen Websuchanbieter senden?</value></data>
   <data name="AiWebConsentText" xml:space="preserve"><value>Mit der Websuche werden die Fragen von Benutzern, die sie einschalten, an den konfigurierten Suchanbieter gesendet, und Ergebnisseiten werden aus dem Internet geladen. Projektinhalte werden nie gesendet. Benutzer sehen einen Hinweis, solange die Websuche an ist.</value></data>
