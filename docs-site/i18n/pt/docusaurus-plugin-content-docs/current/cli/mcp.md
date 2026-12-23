@@ -15,7 +15,7 @@ mesmo conjunto de ferramentas que o endpoint remoto `/mcp` da aplicação web, s
 contextindex mcp [--data <data-directory>]
 ```
 
-O comando não tem opções próprias. Normalmente, não o executa diretamente num terminal: o agente inicia-o e comunica com ele.
+O comando não tem opções próprias. Normalmente, não o executas diretamente num terminal: o agente inicia-o e comunica com ele.
 
 ## O que faz {#what-it-does}
 
@@ -24,10 +24,10 @@ O comando não tem opções próprias. Normalmente, não o executa diretamente n
 | Transporte | stdio. **stdout transporta apenas o protocolo**; todas as linhas de registo são enviadas para stderr. |
 | Nome do servidor | `contextindex`, com a versão do produto (a mesma que `contextindex --version`). |
 | Ferramentas | As ferramentas integradas apenas de leitura da [referência das ferramentas](../mcp/tools.md): `search_documentation`, `search_knowledge`, `get_document`, `get_json_value`, `get_document_hierarchy`, `get_table_details`, `find_entities`, `get_entity_relationships`, `trace_dependencies`, `analyze_impact`, `get_impact_diagram`, `get_project_structure`, `get_project_information`, `get_indexing_status`, `get_architecture_map`, `get_file_dependencies`, `get_cross_project_map`, `get_token_usage_summary`, `get_build_state`, `list_ui_contributions`, `list_plugin_data`, `export_plugin_data`. Cada ferramenta integrada está anotada como apenas de leitura, não destrutiva, idempotente e de mundo fechado. As ferramentas apenas de leitura dos plugins ativados são acrescentadas; as ferramentas de plugins que alteram dados nunca são oferecidas através de stdio. |
-| Prompt e recursos | O prompt `cite_sources` e o modelo de recurso das passagens citadas (`contextindex://project/{projectId}/file/{+path}`); consulte [Prompt e recursos](../mcp/tools.md#prompt-and-resources). |
+| Prompt e recursos | O prompt `cite_sources` e o modelo de recurso das passagens citadas (`contextindex://project/{projectId}/file/{+path}`); consulta [Prompt e recursos](../mcp/tools.md#prompt-and-resources). |
 | Acesso | Um **leitor local**: todos os projetos do índice podem ser lidos. As permissões de projeto das contas de utilizador não se aplicam, porque quem pode iniciar o processo já pode ler o diretório de dados. |
 | Base de dados | Aberta **apenas para leitura no que respeita ao esquema**: nunca cria, atualiza nem migra uma base de dados. |
-| Indexação | Nenhuma. O servidor responde a partir do índice existente. Mantenha o índice atualizado com os agendamentos da aplicação web ou com [`contextindex index`](./index-command.md). |
+| Indexação | Nenhuma. O servidor responde a partir do índice existente. Mantém o índice atualizado com os agendamentos da aplicação web ou com [`contextindex index`](./index-command.md). |
 | Duração | Até o cliente fechar stdin ou parar o processo. |
 
 O servidor também envia **instruções** ao cliente no início, que indicam ao agente por onde começar:
@@ -46,9 +46,9 @@ O servidor também envia **instruções** ao cliente no início, que indicam ao 
 ## Requisitos {#requirements}
 
 - Um diretório de dados **inicializado**: a aplicação web já foi executada uma vez nesse diretório (configuração inicial), ou `contextindex migrate` criou a
-  base de dados. Numa pasta vazia, o servidor para (consulte [Mensagens](#messages)).
+  base de dados. Numa pasta vazia, o servidor para (consulta [Mensagens](#messages)).
 - O **mesmo diretório de dados e a mesma base de dados** da instalação que faz a indexação: aplicam-se as [regras de configuração](./index.md#configuration)
-  da CLI. O ambiente do agente determina a pasta que o servidor utiliza, pelo que deve definir `ContextIndex__DataDirectory` na configuração
+  da CLI. O ambiente do agente determina a pasta que o servidor utiliza, pelo que deves definir `ContextIndex__DataDirectory` na configuração
   do cliente se o índice não estiver na pasta predefinida desse utilizador.
 - A **mesma versão do esquema**: o comando `mcp` de uma versão mais recente do ContextIndex recusa uma base de dados mais antiga até a aplicação web ou `contextindex migrate`
   a atualizar, e todas as versões recusam uma base de dados de uma versão mais recente.
@@ -71,11 +71,11 @@ A estrutura habitual, com `command` e `args`:
 }
 ```
 
-- Com um pacote de versão, utilize o caminho completo de `cli/contextindex` (Windows: `cli\\contextindex.exe` em JSON), a menos que a pasta esteja no
-  `PATH`. Omita `env` quando o diretório de dados predefinido for o correto.
+- Com um pacote de versão, utiliza o caminho completo de `cli/contextindex` (Windows: `cli\\contextindex.exe` em JSON), a menos que a pasta esteja no
+  `PATH`. Omite `env` quando o diretório de dados predefinido for o correto.
 - A partir de uma cópia do código-fonte: `"command": "dotnet"`, `"args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]`. O primeiro
-  arranque compila o projeto, o que pode demorar mais do que o cliente espera; compile uma vez antecipadamente ou publique a CLI.
-- Com a [ferramenta .NET](./index.md#net-tool), `contextindex` fica no `PATH` após `dotnet tool install -g`; mantenha-a na mesma
+  arranque compila o projeto, o que pode demorar mais do que o cliente espera; compila uma vez antecipadamente ou publica a CLI.
+- Com a [ferramenta .NET](./index.md#net-tool), `contextindex` fica no `PATH` após `dotnet tool install -g`; mantém-na na mesma
   versão da aplicação web (uma ferramenta mais antiga ou mais recente recusa uma base de dados com outra versão do esquema).
 - Claude Code: `claude mcp add contextindex -- contextindex mcp`.
 - Codex CLI: `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp`, ou a
@@ -87,17 +87,17 @@ estão em [Ligar um agente de programação](../mcp/connect-a-client.md).
 
 ## Testar manualmente {#trying-it-by-hand}
 
-O servidor aguarda mensagens JSON-RPC em stdin. Para verificar que arranca, execute-o num terminal: não escreve nada em stdout até um
+O servidor aguarda mensagens JSON-RPC em stdin. Para verificar que arranca, executa-o num terminal: não escreve nada em stdout até um
 cliente enviar `initialize`, e termina quando fechar stdin (Ctrl+Z seguido de Enter no Windows, Ctrl+D no Linux e no macOS) ou premir Ctrl+C.
-Para testes reais, utilize um cliente MCP ou o MCP Inspector com o comando `contextindex` e o argumento `mcp`.
+Para testes reais, utiliza um cliente MCP ou o MCP Inspector com o comando `contextindex` e o argumento `mcp`.
 
 ## Mensagens {#messages}
 
 | Mensagem (stderr) | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">error: ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | O diretório de dados (ou a base de dados configurada) está vazio. É frequente o cliente iniciar o servidor com outro utilizador ou outro diretório de dados que não o da aplicação web. | Verifique a pasta com `contextindex info` no mesmo ambiente; defina `ContextIndex__DataDirectory` na configuração do cliente. Numa instalação nova, execute a aplicação web uma vez ou execute `contextindex migrate`. |
-| <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | A CLI foi atualizada antes da base de dados. | Inicie a nova aplicação web ou execute [`contextindex migrate`](./migrate.md). |
-| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | A CLI é mais antiga do que a base de dados. | Utilize a CLI da versão instalada (atualize o caminho na configuração do cliente). |
+| <span class="ci-msg">error: ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | O diretório de dados (ou a base de dados configurada) está vazio. É frequente o cliente iniciar o servidor com outro utilizador ou outro diretório de dados que não o da aplicação web. | Verifica a pasta com `contextindex info` no mesmo ambiente; define `ContextIndex__DataDirectory` na configuração do cliente. Numa instalação nova, executa a aplicação web uma vez ou executa `contextindex migrate`. |
+| <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | A CLI foi atualizada antes da base de dados. | Inicia a nova aplicação web ou executa [`contextindex migrate`](./migrate.md). |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | A CLI é mais antiga do que a base de dados. | Utiliza a CLI da versão instalada (atualiza o caminho na configuração do cliente). |
 
 As três mensagens terminam o processo com o código de saída `2`; o cliente indica normalmente que o servidor terminou ou não conseguiu arrancar e apresenta as
 linhas de stderr no seu registo MCP.
@@ -105,7 +105,7 @@ linhas de stderr no seu registo MCP.
 :::tip[O agente não vê projetos]
 
 O servidor lê apenas os projetos do **seu** diretório de dados e da sua base de dados. Se `get_project_information` não devolver nenhum, o servidor
-está a utilizar um diretório de dados diferente do da aplicação web: compare `dataDirectory` e `database` de `contextindex info`, executado no mesmo
+está a utilizar um diretório de dados diferente do da aplicação web: compara `dataDirectory` e `database` de `contextindex info`, executado no mesmo
 ambiente que o cliente, com os dados em *Administração → Base de dados* na aplicação web.
 
 :::

@@ -18,7 +18,7 @@ Os utilizadores ligam os seus computadores na sua própria página ([Agente clie
 
 ## A página de administração {#the-administration-page}
 
-Abra <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> na barra lateral em Administração (endereço `/admin/client-agents`). Os separadores são a vista geral, todos os dispositivos, as áreas pessoais, os relatórios de utilização, a política e as transferências do agente.
+Abre <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span> na barra lateral em Administração (endereço `/admin/client-agents`). Os separadores são a vista geral, todos os dispositivos, as áreas pessoais, os relatórios de utilização, a política e as transferências do agente.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -64,7 +64,7 @@ dispositivo. **Revogar** para de imediato a sincronização de um dispositivo; o
   ]}
 />
 
-O separador **política** é um formulário de definições com guardar, descartar e erros por campo. Ligue a funcionalidade com
+O separador **política** é um formulário de definições com guardar, descartar e erros por campo. Liga a funcionalidade com
 <span class="ci-ui" data-key="AgentPolicyEnabled">Agente cliente ativado</span>.
 
 | Definição | Predefinição | Significado |
@@ -99,29 +99,29 @@ e `--exclusions`); `--file policy.json` substitui toda a política pelo JSON imp
 
 ## Implementar o agente cliente {#roll-out}
 
-1. **Ligue-o** na política e escolha quem o pode usar (todos os utilizadores ativos, ou apenas algumas funções, grupos ou utilizadores) e
-   as quotas. Comece por um grupo pequeno: cada primeira sincronização carrega uma pasta inteira.
-2. **Indique aos utilizadores por onde começar.** <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> aparece na barra lateral (`/account/agent`). A página tem
+1. **Liga-o** na política e escolhe quem o pode usar (todos os utilizadores ativos, ou apenas algumas funções, grupos ou utilizadores) e
+   as quotas. Começa por um grupo pequeno: cada primeira sincronização carrega uma pasta inteira.
+2. **Indica aos utilizadores por onde começar.** <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> aparece na barra lateral (`/account/agent`). A página tem
    ligações para os arquivos do agente correspondentes à versão do servidor, na versão publicada no GitHub (`contextindex-agent-<version>-<rid>`
    para `win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64` e `linux-arm64`), e para o respetivo `SHA256SUMS.txt`. A instalação, a ligação e a adição de
    pastas são descritas em [Instalar o agente cliente](../installation/client-agent).
-3. **Distribua-o por conta própria** se os utilizadores não puderem transferir programas: obtenha os arquivos da versão, verifique-os
-   ([Verificar uma transferência](../installation/verify-download)) e distribua o executável com a sua ferramenta de distribuição de
+3. **Distribui-o por conta própria** se os utilizadores não puderem transferir programas: obtém os arquivos da versão, verifica-os
+   ([Verificar uma transferência](../installation/verify-download)) e distribui o executável com a tua ferramenta de distribuição de
    software. Basta um executável por plataforma, sem instalação do .NET nem direitos de administrador. Uma configuração do computador
-   (`agent.json` com `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}`; acrescente `"locked": true` para que os utilizadores
+   (`agent.json` com `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}`; acrescenta `"locked": true` para que os utilizadores
    não a possam substituir) predefine o endereço do servidor, o proxy e um certificado de raiz da empresa.
-4. **Suporte.** Para um utilizador que não consegue iniciar sessão no painel nesse computador, crie um código no servidor:
+4. **Suporte.** Para um utilizador que não consegue iniciar sessão no painel nesse computador, cria um código no servidor:
    `contextindex agents codes create --user <name>` (requer `ContextIndex:DeploymentMode=Central` na configuração da CLI).
 
-Quando um agente não funciona, verifique:
+Quando um agente não funciona, verifica:
 
 | Sintoma | Onde verificar |
 |---|---|
 | Um utilizador não vê <span class="ci-ui" data-key="NavClientAgent">Agente cliente</span> | A política está desligada ou não permite o utilizador (funções, grupos, utilizadores). Apenas no modo Central. |
 | O registo do dispositivo falha | O registo de auditoria (`agent.enrollment-failed` com o motivo: código inválido, expirado ou já utilizado, limite de dispositivos, política). Muitas falhas a partir de um mesmo endereço são limitadas. |
-| Um agente para com o código de saída 4 | O dispositivo foi revogado (pelo proprietário, por um administrador, após 90 dias sem contacto, após a deteção da reutilização de um token) ou o proprietário foi desativado; consulte o separador de dispositivos e `agent.device-revoked` / `agent.token-reuse-detected`. |
+| Um agente para com o código de saída 4 | O dispositivo foi revogado (pelo proprietário, por um administrador, após 90 dias sem contacto, após a deteção da reutilização de um token) ou o proprietário foi desativado; consulta o separador de dispositivos e `agent.device-revoked` / `agent.token-reuse-detected`. |
 | Os carregamentos são recusados | A quota do utilizador ou o espaço livre do servidor (o agente comunica *quota excedida* ou *armazenamento insuficiente*); o armazenamento por utilizador consta da página de administração. |
-| As sincronizações são concluídas, mas os resultados surgem tarde | Os projetos pessoais são indexados numa faixa própria, por predefinição uma execução de cada vez; consulte a indexação pessoal da política e as execuções de indexação. |
+| As sincronizações são concluídas, mas os resultados surgem tarde | Os projetos pessoais são indexados numa faixa própria, por predefinição uma execução de cada vez; consulta a indexação pessoal da política e as execuções de indexação. |
 
 ## Dispositivos e registo
 
@@ -187,7 +187,7 @@ os utilizadores os transfiram a partir do painel em vez do GitHub (útil quando 
 2. **Obter a versão da release** transfere em segundo plano os instaladores e os arquivos da versão do servidor a partir da respetiva
    release no GitHub (requer que as verificações de atualizações estejam permitidas e acesso HTTPS ao GitHub; aplicam-se as mesmas regras
    de saída que à verificação de atualizações).
-3. **Importar** recebe os ficheiros a partir do seu computador (ambientes sem acesso à Internet): o `SHA256SUMS.txt` da release, o
+3. **Importar** recebe os ficheiros a partir do teu computador (ambientes sem acesso à Internet): o `SHA256SUMS.txt` da release, o
    `SHA256SUMS.txt.sig` quando é publicado, e os pacotes `contextindex-agent-<version>-<rid>`.
 
 Cada ficheiro é verificado face ao `SHA256SUMS.txt` antes de qualquer um ser disponibilizado; quando a release publica `SHA256SUMS.txt.sig`,
@@ -238,12 +238,12 @@ em que a área de um utilizador eliminado é eliminada). Os administradores veem
 conteúdo (o conteúdo de um projeto pessoal só pode ser lido pelo seu proprietário).
 
 1. **As áreas.**
-2. **Quota**: atribua ao utilizador uma quota de armazenamento própria em vez da quota da política, ou volte à quota da política. A tabela mostra de onde vem cada quota.
+2. **Quota**: atribui ao utilizador uma quota de armazenamento própria em vez da quota da política, ou volta à quota da política. A tabela mostra de onde vem cada quota.
 3. **Suspender** para de imediato a sincronização da área: os dispositivos não carregam nada nem adicionam nenhuma pasta até ser
    retomada; o proprietário continua a encontrar o conteúdo sincronizado na pesquisa e vê o motivo na página do agente cliente.
    **Retomar** permite que os dispositivos voltem a sincronizar.
 4. **Eliminar** elimina a área de imediato: todos os projetos pessoais com o seu índice, as pastas sincronizadas e o conteúdo
-   carregado. Os dispositivos continuam ligados e podem voltar a sincronizar para novos projetos pessoais; revogue-os no separador de
+   carregado. Os dispositivos continuam ligados e podem voltar a sincronizar para novos projetos pessoais; revoga-os no separador de
    dispositivos para os parar.
 
 Na linha de comandos (administradores): `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
@@ -328,7 +328,7 @@ O separador <span class="ci-ui" data-key="AgentTabUsage">Utilização</span> rel
 dispositivos, projetos pessoais, pastas sincronizadas, ficheiros e armazenamento, e as sincronizações, sincronizações falhadas, ficheiros
 sincronizados, bytes enviados, execuções de indexação e tempo de indexação do período, com um total.
 
-- Uma equipa é um grupo do seu fornecedor de identidade, tal como registado quando os seus utilizadores iniciam sessão. Um utilizador de
+- Uma equipa é um grupo do teu fornecedor de identidade, tal como registado quando os seus utilizadores iniciam sessão. Um utilizador de
   vários grupos conta em cada um, pelo que as equipas podem somar mais do que o total. Sem grupos do fornecedor de identidade não há
   equipas.
 - Só os administradores veem outros utilizadores. Cada utilizador vê os seus próprios números na sua página <span class="ci-ui" data-key="NavClientAgents">Agentes cliente</span>.

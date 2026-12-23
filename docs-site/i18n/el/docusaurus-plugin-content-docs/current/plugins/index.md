@@ -38,18 +38,18 @@ description: "Τα πρόσθετα του ContextIndex, μία σελίδα γ�
 
 ## Εγκατάσταση από τον κατάλογο προσθέτων {#install}
 
-1. Ανοίξτε το [<span class="ci-ui" data-key="PluginStoreTitle">Κατάστημα προσθέτων</span>](../administration/plugin-store.mdx) και αναζητήστε το πρόσθετο με το όνομα ή το αναγνωριστικό του. Ελέγξτε αν ο διακομιστής πληροί τις απαιτήσεις του πακέτου.
-2. Επιλέξτε <span class="ci-ui" data-key="PluginCatalogInstall">Εγκατάσταση</span>. Πριν από τη λήψη, διαβάστε τους [όρους για δωρεάν πρόσθετα](../administration/plugins.mdx#free-plugin-terms), αν εμφανίζονται.
-3. Ελέγξτε τον εκδότη, τα δικαιώματα και το πακέτο και επιλέξτε <span class="ci-ui" data-key="PluginApprove">Έγκριση</span>. Για ένα πρόσθετο που χρειάζεται δική του άδεια, προσθέστε την [άδεια](../administration/plugins.mdx#licenses).
-4. Στην ενότητα <span class="ci-ui" data-key="PluginFeatures">Λειτουργίες</span>, ενεργοποιήστε τις λειτουργίες που αναφέρει η σελίδα του προσθέτου.
+1. Άνοιξε το [<span class="ci-ui" data-key="PluginStoreTitle">Κατάστημα προσθέτων</span>](../administration/plugin-store.mdx) και αναζήτησε το πρόσθετο με το όνομα ή το αναγνωριστικό του. Έλεγξε αν ο διακομιστής πληροί τις απαιτήσεις του πακέτου.
+2. Επίλεξε <span class="ci-ui" data-key="PluginCatalogInstall">Εγκατάσταση</span>. Πριν από τη λήψη, διάβασε τους [όρους για δωρεάν πρόσθετα](../administration/plugins.mdx#free-plugin-terms), αν εμφανίζονται.
+3. Έλεγξε τον εκδότη, τα δικαιώματα και το πακέτο και επίλεξε <span class="ci-ui" data-key="PluginApprove">Έγκριση</span>. Για ένα πρόσθετο που χρειάζεται δική του άδεια, πρόσθεσε την [άδεια](../administration/plugins.mdx#licenses).
+4. Στην ενότητα <span class="ci-ui" data-key="PluginFeatures">Λειτουργίες</span>, ενεργοποίησε τις λειτουργίες που αναφέρει η σελίδα του προσθέτου.
 
 Το ίδιο λειτουργεί με ένα μεταφορτωμένο πακέτο και με το CLI (`contextindex plugins catalog-plugins`,
-`contextindex plugins catalog-install <plugin-id>`)· δείτε [CLI: plugins](../cli/plugins.md).
+`contextindex plugins catalog-install <plugin-id>`)· δες [CLI: plugins](../cli/plugins.md).
 
 ## Δωρεάν πρόσθετα και άδειες {#pricing}
 
-- Τα **δωρεάν πρόσθετα** (τα πρόσθετα επιτάχυνσης και το Dark Mode) δεν κοστίζουν τίποτα. Πριν από την εγκατάσταση επιβεβαιώνετε τους
-  [όρους δωρεάν προσθέτων](../administration/plugins.mdx#free-plugin-terms)· η επιβεβαίωσή σας αποθηκεύεται με την εγγραφή εγκατάστασης.
+- Τα **δωρεάν πρόσθετα** (τα πρόσθετα επιτάχυνσης και το Dark Mode) δεν κοστίζουν τίποτα. Πριν από την εγκατάσταση επιβεβαιώνεις τους
+  [όρους δωρεάν προσθέτων](../administration/plugins.mdx#free-plugin-terms)· η επιβεβαίωσή σου αποθηκεύεται με την εγγραφή εγκατάστασης.
   Λαμβάνουν αυτόματα μια [δωρεάν άδεια για αυτόν τον υπολογιστή](../administration/plugins.mdx#free-licence), που καλύπτει και την εμπορική
   χρήση· χωρίς αυτήν παραμένουν ανενεργά.
 - Τα **άλλα πρόσθετα** χρειάζονται δική τους άδεια· ορισμένα προσφέρουν δωρεάν άδεια **Personal** για μη εμπορική χρήση.
@@ -62,6 +62,6 @@ description: "Τα πρόσθετα του ContextIndex, μία σελίδα γ�
 
 Μετά την έγκριση η κατάσταση δείχνει αν το πρόσθετο είναι έτοιμο ή χρειάζεται άδεια χρήσης ή επανεκκίνηση.
 
-Φιλτράρετε με βάση τα εγκατεστημένα πακέτα ή τις διαθέσιμες ενημερώσεις. Μετά την εγκατάσταση ελέγξτε και εγκρίνετε το πακέτο στο ίδιο πλαϊνό πλαίσιο.
+Φιλτράρισε με βάση τα εγκατεστημένα πακέτα ή τις διαθέσιμες ενημερώσεις. Μετά την εγκατάσταση έλεγξε και έγκρινε το πακέτο στο ίδιο πλαϊνό πλαίσιο.
 
 [Επεκτάσεις κώδικα](../administration/settings.mdx#analyzer-registry) · [Υλικό](../user-guide/local-ai-models.mdx#gpu-acceleration) · [Διανυσματικοί χώροι](../user-guide/projects.mdx#vector-spaces)

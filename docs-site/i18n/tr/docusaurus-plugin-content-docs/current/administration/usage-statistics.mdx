@@ -12,11 +12,11 @@ import Screenshot from '@site/src/components/Screenshot';
 ContextIndex **anonim kullanım istatistikleri** gönderebilir: nasıl kullanıldığına ilişkin sayımlar (aramalar, API ve MCP istekleri, dizinleme
 çalışmaları, sohbet yanıtları, model ve embedding token'ları ve isteğe bağlı olarak hangi sayfaların ve özelliklerin kullanıldığı) ve kurulumun
 sınıfları (sürüm, işletim sistemi, donanım sınıfları, veritabanı türü). Bunlar yalnızca hangi özelliklerin ve platformların önemli olduğunu
-görmeye yardımcı olur. Gönderilmeden önce ne gönderileceğini **tam olarak** görebilir ve istediğiniz zaman kapatabilirsiniz. Bu sayfa,
+görmeye yardımcı olur. Gönderilmeden önce ne gönderileceğini **tam olarak** görebilir ve istediğin zaman kapatabilirsin. Bu sayfa,
 bir raporun içerebileceği her şeyi listeler.
 
 Kenar çubuğunda **Yönetim → Kullanım istatistikleri** altında (`/admin/usage-statistics` adresinde) veya
-**Yönetim → Ayarlar** sayfasındaki <span class="ci-ui" data-key="NavUsageStatistics">Kullanım istatistikleri</span> düğmesiyle açın. Bu sayfayı yalnızca yöneticiler görür.
+**Yönetim → Ayarlar** sayfasındaki <span class="ci-ui" data-key="NavUsageStatistics">Kullanım istatistikleri</span> düğmesiyle aç. Bu sayfayı yalnızca yöneticiler görür.
 
 <Screenshot
   name="usage-statistics/page"
@@ -39,12 +39,12 @@ Durum ile önizleme arasında <span class="ci-ui" data-key="UsageStatsLastSentTi
 yanıt verdiğini gösterir. Bkz. [Son gönderilen rapor](#last-sent-report).
 
 Sayfanın başlığı <span class="ci-ui" data-key="UsageStatsTitle">Anonim kullanım istatistikleri</span>: <span class="ci-ui" data-key="UsageStatsSubtitle">ContextIndex'i geliştirmeye yardımcı olan
-anonim sayımlar. Neyin gönderildiğini tam olarak görebilir ve istediğiniz zaman kapatabilirsiniz.</span>
+anonim sayımlar. Neyin gönderildiğini tam olarak görebilir ve istediğin zaman kapatabilirsin.</span>
 
 :::info[Varsayılan olarak açık, kurulum sırasında seçilir]
 
 [İlk çalıştırma kurulumu](../getting-started/first-run-setup), ikisi de varsayılan olarak işaretli olan <span class="ci-ui" data-key="UsageStatsSetupOption">Anonim kullanım istatistiklerini paylaş</span>
-(<span class="ci-ui">Önerilir. Bunu istediğiniz zaman Yönetim → Kullanım istatistikleri altında değiştirebilirsiniz.</span>) ve
+(<span class="ci-ui">Önerilir. Bunu istediğin zaman Yönetim → Kullanım istatistikleri altında değiştirebilirsin.</span>) ve
 <span class="ci-ui" data-key="UsageStatsFeatureUsage">Özellik kullanımını dahil et</span> (<span class="ci-ui" data-key="UsageStatsFeatureUsageSetupHint">Önerilir. Hangi sayfaların ve özelliklerin kullanıldığını sayar;
 tıklama ve içerik yok. Yalnızca kullanım istatistikleri paylaşılıyorsa geçerlidir.</span>) seçeneklerini sunar.
 <span class="ci-ui" data-key="UsageStatsPreviewLink">Sonraki raporun önizlemesi</span> bağlantısı (`/account/setup/usage-statistics`), karar vermeden önce gerçek raporu
@@ -329,7 +329,7 @@ Her değişiklik, eklenti kimliği ile eski ve yeni değerle birlikte denetim ka
 />
 
 1. <span class="ci-ui" data-key="UsageStatsEnable">Anonim kullanım istatistiklerini topla ve gönder</span>: <span class="ci-ui" data-key="UsageStatsEnableHint">Kapalı, toplamayı ve göndermeyi hemen durdurur.
-   Zaten saklanan istatistikler siz silene kadar kalır.</span> <span class="ci-ui" data-key="UsageStatsTurnedOn">Kullanım istatistikleri açık.</span> veya
+   Zaten saklanan istatistikler sen silene kadar kalır.</span> <span class="ci-ui" data-key="UsageStatsTurnedOn">Kullanım istatistikleri açık.</span> veya
    <span class="ci-ui" data-key="UsageStatsTurnedOff">Kullanım istatistikleri kapalı.</span> ile onaylanır. Kapalıyken: <span class="ci-ui" data-key="UsageStatsDisabledNote">Kullanım istatistikleri kapalı: hiçbir şey toplanmaz veya gönderilmez.</span> Kapatıldığında özellik kullanımı sayımları da silinir.
 2. <span class="ci-ui" data-key="UsageStatsFeatureUsage">Özellik kullanımını dahil et</span>: <span class="ci-ui" data-key="UsageStatsFeatureUsageHint">Sayfaların, özelliklerin, MCP araçlarının, API alanlarının ve CLI komutlarının ne sıklıkta kullanıldığını sayar. Kapalıyken temel istatistikler sürer ve özellik sayımları hemen silinir.</span> Yalnızca
    istatistikler açıkken değiştirilebilir ve <span class="ci-ui" data-key="UsageStatsFeatureUsageOn">Özellik kullanımı dahil.</span> veya <span class="ci-ui" data-key="UsageStatsFeatureUsageOffDone">Özellik kullanımı artık dahil değil; sayımları silindi.</span> ile onaylanır. Kapalıyken raporlar şema 1 kullanır ve hiçbir şey sayılmaz.
@@ -372,18 +372,18 @@ Yalnızca şema 1 kabul eden bir alıcı, şema 2 kullanan bir raporu reddeder. 
    |---|---|
    | Bir ana bilgisayar adı | Raporlar günde bir kez buraya gönderilir. Sürüm derlemeleri, ContextIndex projesinin işlettiği alıcıya gönderir. |
    | <span class="ci-ui" data-key="UsageStatsReceiverPlaceholder">Bu derlemenin henüz bir alıcısı yok: hiçbir şey gönderilmez.</span> | Bu sürümde yerleşik alıcı ayarlanmamıştır. |
-   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">Geliştirme derlemesi: yerleşik alıcı kullanılmaz, hiçbir şey gönderilmez. Göndermek için ContextIndex:UsageStatistics:Endpoint ayarlayın.</span> | Kaynak koddan oluşturulmuş bir derleme (ekran görüntülerindeki gibi). |
+   | <span class="ci-ui" data-key="UsageStatsReceiverDevBuild">Geliştirme derlemesi: yerleşik alıcı kullanılmaz, hiçbir şey gönderilmez. Göndermek için ContextIndex:UsageStatistics:Endpoint ayarla.</span> | Kaynak koddan oluşturulmuş bir derleme (ekran görüntülerindeki gibi). |
    | <span class="ci-ui" data-key="UsageStatsReceiverOff">Gönderim yapılandırma ile kapatıldı (ContextIndex:UsageStatistics:Endpoint boş): hiçbir şey gönderilmez.</span> | Yapılandırma gönderimi kapatmıştır. |
    | <span class="ci-ui" data-key="UsageStatsReceiverInvalid">Yapılandırılan alıcı (ContextIndex:UsageStatistics:Endpoint) bir HTTPS adresi değil: hiçbir şey gönderilmez.</span> | Yapılandırmada yanlış bir adres vardır. |
 
 2. <span class="ci-ui" data-key="UsageStatsPending">Gönderilmeyi bekleyen saatler</span>: saklanan ancak henüz gönderilmeyen saatlik gruplar. Yanında: <span class="ci-ui" data-key="PluginInstanceId">Kurulum kimliği</span> (veya <span class="ci-ui" data-key="UsageStatsNotRegistered">İlk gönderimde alıcı tarafından atanır</span>), <span class="ci-ui" data-key="UsageStatsCollectingSince">Toplama başlangıcı</span>,
    <span class="ci-ui" data-key="UsageStatsFeatureUsageSince">Özellik kullanımının sayıldığı başlangıç</span> ve <span class="ci-ui">Gönderilen saatler (… gün saklanır)</span>.
-3. <span class="ci-ui" data-key="UsageStatsChain">Bütünlük denetimi</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Sağlam</span> veya <span class="ci-ui">… numaralı saatte bozuk: saklanan istatistikler değiştirilmiş ve gönderilmiyor. Yeniden başlamak için yerel istatistikleri silin.</span> Diğer bilgiler: <span class="ci-ui" data-key="UsageStatsLastSend">Son gönderim</span> (veya <span class="ci-ui" data-key="UsageStatsNotYet">Henüz yok</span>), <span class="ci-ui" data-key="Result">Sonuç</span> ve <span class="ci-ui" data-key="UsageStatsNextSend">Sonraki gönderim</span>.
+3. <span class="ci-ui" data-key="UsageStatsChain">Bütünlük denetimi</span>: <span class="ci-ui" data-key="UsageStatsChainOk">Sağlam</span> veya <span class="ci-ui">… numaralı saatte bozuk: saklanan istatistikler değiştirilmiş ve gönderilmiyor. Yeniden başlamak için yerel istatistikleri sil.</span> Diğer bilgiler: <span class="ci-ui" data-key="UsageStatsLastSend">Son gönderim</span> (veya <span class="ci-ui" data-key="UsageStatsNotYet">Henüz yok</span>), <span class="ci-ui" data-key="Result">Sonuç</span> ve <span class="ci-ui" data-key="UsageStatsNextSend">Sonraki gönderim</span>.
 4. <span class="ci-ui" data-key="UsageStatsSendNow">Şimdi gönder</span>, bekleyen tüm saatleri tek seferde gönderir (denetim günlüğüne `usage-statistics.sent` olarak kaydedilir); ardından *Sonuç*
    işlemin sonucunu gösterir (ekran okuyucular <span class="ci-ui" data-key="UsageStatsSendDone">Gönderim tamamlandı.</span> duyurusunu yapar). <span class="ci-ui" data-key="UsageStatsDelete">Yerel istatistikleri sil</span>, <span class="ci-ui" data-key="UsageStatsDeleteConfirm">Bu sunucuda saklanan tüm kullanım istatistikleri silinsin mi? Zaten gönderilmiş raporlar alıcıda kalır.</span> sorusunu sorar ve
    <span class="ci-ui" data-key="UsageStatsDeleted">Yerel kullanım istatistikleri silindi.</span> ile onaylar (denetim günlüğüne `usage-statistics.deleted` olarak kaydedilir); yeni bir zincir başlar ve
    özellik sayımları ile [son gönderimlerin geçmişi](#last-sent-report) de silinir.
-5. <span class="ci-ui" data-key="UsageStatsSendNow">Şimdi gönder</span> düğmesinin neden devre dışı olduğu: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">Göndermek için kullanım istatistiklerini açın.</span> veya
+5. <span class="ci-ui" data-key="UsageStatsSendNow">Şimdi gönder</span> düğmesinin neden devre dışı olduğu: <span class="ci-ui" data-key="UsageStatsSendNowDisabled">Göndermek için kullanım istatistiklerini aç.</span> veya
    <span class="ci-ui" data-key="UsageStatsSendNowNoReceiver">“Şimdi gönder” için bir alıcı gerekir (ContextIndex:UsageStatistics:Endpoint).</span>
 
 Gönderim sonuçları:
@@ -392,7 +392,7 @@ Gönderim sonuçları:
 |---|---|
 | <span class="ci-ui">Gönderildi (… saat)</span> | Alıcı raporu kaydetti. |
 | <span class="ci-ui" data-key="UsageStatsResultNothing">Gönderilecek bir şey yok</span> | Bekleyen saat yoktu. |
-| <span class="ci-ui" data-key="UsageStatsResultChainBroken">Gönderilmedi: saklanan istatistikler değiştirilmiş</span> | Bütünlük denetimi başarısız oldu; yerel istatistikleri silin. |
+| <span class="ci-ui" data-key="UsageStatsResultChainBroken">Gönderilmedi: saklanan istatistikler değiştirilmiş</span> | Bütünlük denetimi başarısız oldu; yerel istatistikleri sil. |
 | <span class="ci-ui" data-key="UsageStatsResultRegistrationFailed">Gönderilmedi: alıcıya kayıt başarısız oldu; daha sonra yeniden denenecek</span> | İlk bağlantı başarısız oldu. |
 | <span class="ci-ui" data-key="UsageStatsResultUnauthorized">Gönderilmedi: alıcı imzayı kabul etmedi; ContextIndex yeniden kaydoluyor</span> | Alıcı artık kurulumu tanımıyor. |
 | <span class="ci-ui">Alıcı bir raporu reddetti (…)</span> | Kalıcı olarak reddedildi (şema, zincir, makullük); yeniden gönderilmez. |
@@ -402,8 +402,8 @@ Gönderim sonuçları:
 
 <span class="ci-ui" data-key="UsageStatsPreviewHint">Bu, bir sonraki gönderimin ileteceği gerçek JSON'dur. Devam eden saat, bittiğinde eklenir.</span> Önizleme,
 saklanan saatlerden ve geçerli özellik sayımlarından, gerçek bir raporla tam olarak aynı şekilde oluşturulur (yeniden denemeyi bekleyen
-bir rapor varsa o raporun `batchId` değeriyle, yoksa `null` ile). <span class="ci-ui" data-key="UsageStatsRefreshPreview">Önizlemeyi yenile</span> bunu yeniden oluşturur. Karar vermeden önce okuyun: gönderilenlerin tamamı
-gördüklerinizden ibarettir.
+bir rapor varsa o raporun `batchId` değeriyle, yoksa `null` ile). <span class="ci-ui" data-key="UsageStatsRefreshPreview">Önizlemeyi yenile</span> bunu yeniden oluşturur. Karar vermeden önce oku: gönderilenlerin tamamı
+gördüklerinden ibarettir.
 
 ## Son gönderilen rapor {#last-sent-report}
 
@@ -496,7 +496,7 @@ gönderilmiş saatler).
 | `ContextIndex:UsageStatistics:MaxBatchesPerSend` | `10` | Gönderim başına rapor sayısı. |
 
 İstatistiklerin ve özellik kullanımının toplanıp toplanmayacağını yapılandırma değil, yöneticinin bu sayfadaki ayarı belirler. Bir
-kurulumun hiçbir zaman hiçbir şey göndermemesini sağlamak için `ContextIndex__UsageStatistics__Endpoint=off` ayarını yapın.
+kurulumun hiçbir zaman hiçbir şey göndermemesini sağlamak için `ContextIndex__UsageStatistics__Endpoint=off` ayarını yap.
 
 Aynı işlevler yöneticiler için HTTP API üzerinden de kullanılabilir (tarayıcı oturumu, her değişiklik denetim günlüğüne kaydedilir):
 `GET /api/v1/admin/usage-statistics`, `GET …/preview`, `GET …/sent`, `GET …/sent/last`, `GET …/sent/{id}`, `PUT …/enabled`, `PUT …/feature-usage`, `POST …/send` (`usage-statistics-disabled`
@@ -505,7 +505,7 @@ veya `usage-statistics-no-endpoint` ile `409`) ve `DELETE …/data`. Bkz.
 
 | Mesaj | Çözüm |
 |---|---|
-| <span class="ci-ui" data-key="UsageStatsLoadFailed">Kullanım istatistikleri yüklenemedi.</span> | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü kontrol edin. |
+| <span class="ci-ui" data-key="UsageStatsLoadFailed">Kullanım istatistikleri yüklenemedi.</span> | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü kontrol et. |
 
 ## İlgili sayfalar {#related-pages}
 

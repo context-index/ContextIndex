@@ -46,7 +46,7 @@ Rechercher dans les entrées de journal stockées, les plus récentes en premier
 | `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
 | `requestId` | requête | chaîne | non |  | Uniquement les entrées de cet ID de requête ASP.NET Core. |
 | `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
 | `cursor` | requête | chaîne | non |  | Curseur de pagination : entrées plus anciennes après la page qui l'a renvoyé comme next. |
 | `pageSize` | requête | entier (int32) | non | `100` | Entrées par page.<br/>Plage : de 1 à 500. |
@@ -92,7 +92,7 @@ Suivi en direct : entrées postérieures au curseur 'after' (les plus récentes
 | `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
 | `requestId` | requête | chaîne | non |  | Uniquement les entrées de cet ID de requête ASP.NET Core. |
 | `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
 | `after` | requête | chaîne | non |  | Curseur de l'entrée la plus récente déjà affichée (latest de l'appel précédent) ; à omettre pour le fichier le plus récent. |
 
@@ -199,7 +199,7 @@ Télécharger les entrées filtrées en JSON Lines (format=jsonl) ou en CSV pour
 | `traceId` | requête | chaîne | non |  | Uniquement les entrées de cette trace (ID de trace W3C) : tout ce qu'une requête a journalisé. |
 | `requestId` | requête | chaîne | non |  | Uniquement les entrées de cet ID de requête ASP.NET Core. |
 | `userId` | requête | chaîne | non |  | Uniquement les entrées de cet utilisateur (ID d'utilisateur ; dans le journal de sécurité, aussi le nom de l'acteur). |
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `channel` | requête | chaîne | non |  | Uniquement les entrées des requêtes de ce canal.<br/>Valeurs courantes :<br/>- `ui`: Interface web<br/>- `api`: API HTTP<br/>- `mcp`: MCP<br/>- `oauth`: OAuth<br/>- `background`: Travail en arrière-plan |
 | `format` | requête | chaîne, l'une des valeurs `jsonl`, `csv` | non | `jsonl` | Format d'export.<br/>Valeurs autorisées :<br/>- `jsonl`: JSON Lines (une entrée par ligne)<br/>- `csv`: CSV pour tableurs |
 

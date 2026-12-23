@@ -1,6 +1,6 @@
 ---
 title: "Kurulum"
-description: "ContextIndex'i nasıl kuracağınızı seçin: platforma özel sürüm arşivi, Docker, SQLite veya PostgreSQL; neyin nereye kurulduğu."
+description: "ContextIndex'i nasıl kuracağını seç: platforma özel sürüm arşivi, Docker, SQLite veya PostgreSQL; neyin nereye kurulduğu."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,12 +11,12 @@ ContextIndex, yerel bir kurulum paketiyle (Windows, macOS, Debian, Ubuntu, Fedor
 başlatılarak kurulur. Arşiv için kurulum programı, kayıt defteri girdisi veya sistem genelinde bir değişiklik gerekmez: program bir klasörden oluşur ve
 sakladığı her şey **veri dizininde** bulunur.
 
-## Kurulumunuzu seçin {#choose-your-installation}
+## Kurulumunu seç {#choose-your-installation}
 
 | Durum | Kurulum | Veritabanı | Mod |
 |---|---|---|---|
-| Kendi Windows bilgisayarınız | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Yerel |
-| Kendi Linux iş istasyonunuz | [Linux](./installation/linux) | SQLite | Yerel |
+| Kendi Windows bilgisayarın | [Windows](./installation/windows) | [SQLite](./installation/sqlite) | Yerel |
+| Kendi Linux iş istasyonun | [Linux](./installation/linux) | SQLite | Yerel |
 | Apple Silicon işlemcili bir Mac | [macOS](./installation/macos) | SQLite | Yerel |
 | Hızlı bir deneme veya standart olarak kapsayıcı kullanımı | [Docker](./installation/docker) | SQLite | Yerel |
 | Bir ekip için sunucu | systemd hizmetiyle [Linux](./installation/linux) veya PostgreSQL ek yapılandırmasıyla [Docker](./installation/docker) | [pgvector ile PostgreSQL](./installation/postgresql) | [Merkezi](./administration/deployment-modes) |
@@ -30,9 +30,9 @@ sohbet CPU üzerinde çalışır. Intel Mac'ler sunucuyu değil, yalnızca [iste
 
 | Bileşen | Konum | Yükseltme sırasında değiştirilir mi? |
 |---|---|---|
-| Program: `web/` (web barındırıcısı) ve `cli/` (komut satırı aracı ve yerel MCP sunucusu) | Arşivi çıkardığınız klasör veya kapsayıcı görüntüsü | evet: her sürüm için yeni bir klasör |
+| Program: `web/` (web barındırıcısı) ve `cli/` (komut satırı aracı ve yerel MCP sunucusu) | Arşivi çıkardığın klasör veya kapsayıcı görüntüsü | evet: her sürüm için yeni bir klasör |
 | Veriler: veritabanları, anahtar halkası, modeller, Git yansıları, eklentiler, yedekler | [Veri dizini](./administration/data-directory) | hayır: yerinde kalır ve yükseltilir |
-| PostgreSQL veritabanları (yalnızca PostgreSQL kullanıldığında) | PostgreSQL sunucunuz | hayır: `contextindex migrate --confirm-backup` komutuyla yükseltilir |
+| PostgreSQL veritabanları (yalnızca PostgreSQL kullanıldığında) | PostgreSQL sunucun | hayır: `contextindex migrate --confirm-backup` komutuyla yükseltilir |
 
 Varsayılan veri dizini:
 
@@ -44,8 +44,8 @@ Varsayılan veri dizini:
 | Docker | Kapsayıcı içindeki `/data` dizini (`contextindex-data` birimi) |
 
 Varsayılan konum, ContextIndex'i çalıştıran **kullanıcı hesabına** bağlıdır. Başka bir klasör kullanmak için
-`ContextIndex__DataDirectory` (veya `CONTEXTINDEX_DATA`) ortam değişkenini web barındırıcısı **ve** CLI ile MCP sunucusu için ayarlayın veya
-CLI'ye `--data <folder>` parametresini iletin.
+`ContextIndex__DataDirectory` (veya `CONTEXTINDEX_DATA`) ortam değişkenini web barındırıcısı **ve** CLI ile MCP sunucusu için ayarla veya
+CLI'ye `--data <folder>` parametresini ilet.
 
 ## Kurulum paketleri {#installer-packages}
 
@@ -61,8 +61,8 @@ hizmeti kaydedip başlatır (`contextindex service install`). Her sürümde arş
 
 Tüm paketler `SHA256SUMS.txt` içinde listelenir ([İndirmeyi doğrulama](./installation/verify-download)). Komutlar ve her paketin yaptıkları
 platform sayfalarındadır: [Windows](./installation/windows#installer-package), [macOS](./installation/macos#installer-package),
-[Linux](./installation/linux#installer-package). Hizmetin kullanıcı hesabınızınkinden farklı, **kendi veri dizini** vardır ve
-bir paketi kaldırmak bu dizini asla silmez. Kendi hesabınızla kişisel kullanım için, yani ContextIndex'in veri dizininizi (ve Windows'ta
+[Linux](./installation/linux#installer-package). Hizmetin kullanıcı hesabınınkinden farklı, **kendi veri dizini** vardır ve
+bir paketi kaldırmak bu dizini asla silmez. Kendi hesabınla kişisel kullanım için, yani ContextIndex'in veri dizinini (ve Windows'ta
 GPU'yu) koruduğu durumda, arşiv hâlâ daha iyi seçimdir. Paketle yapılan kurulumlar paket yöneticisiyle veya daha yeni bir
 kurulum programıyla yükseltilir ([Yükseltme](./installation/upgrading#installer-packages)); uygulama içi güncelleyici bunların yerini almaz.
 
@@ -97,9 +97,9 @@ contextindex-<version>-<platform>/
 ```
 
 Arşivler **kendi kendine yeterlidir** (.NET 11 çalışma zamanını içerirler; başka bir şeyin kurulması gerekmez) ve **tek dosyalı değildir**:
-yerel kitaplıklar ve eklentiler klasörden yüklenir; bu nedenle klasörün bütünlüğünü koruyun.
+yerel kitaplıklar ve eklentiler klasörden yüklenir; bu nedenle klasörün bütünlüğünü koru.
 
-### İndirilen dosyayı doğrulayın {#verify-the-download}
+### İndirilen dosyayı doğrula {#verify-the-download}
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
@@ -117,20 +117,20 @@ gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-ind
 
 macOS ikili dosyaları ad-hoc olarak imzalanmıştır ve noter onayına sahip değildir: karantina özniteliğini kaldırana kadar macOS bu dosyaları engeller (bkz.
 [macOS](./installation/macos#gatekeeper-and-quarantine)). Windows ikili dosyaları Authenticode ile imzalanmamıştır: Windows SmartScreen, bu dosyaları
-ilk kez başlattığınızda uyarı verebilir (bkz. [Windows](./installation/windows#smartscreen)). Her iki uyarı da
+ilk kez başlattığında uyarı verebilir (bkz. [Windows](./installation/windows#smartscreen)). Her iki uyarı da
 [İndirilen bir dosyayı doğrulama](./installation/verify-download#windows-smartscreen) sayfasında açıklanmıştır.
 
 :::
 
 ## Her kurulumun adımları {#the-steps-of-every-installation}
 
-1. Programı kurun (arşivi çıkarın veya görüntüyü çekin).
-2. Web barındırıcısını başlatın ve `http://127.0.0.1:5184` adresini açın.
-3. [İlk çalıştırma kurulumunu](./getting-started/first-run-setup) tamamlayın: veritabanını seçin ve yöneticiyi oluşturun.
-4. İsteğe bağlı: anlamsal arama için embedding modelini indirin (Yapay zekâ → Modeller ve Embedding'ler).
-5. Projeler ekleyin, bunları dizinleyin ve kodlama ajanlarınızı bağlayın ([Hızlı başlangıç](./getting-started/quick-start)).
+1. Programı kur (arşivi çıkar veya görüntüyü çek).
+2. Web barındırıcısını başlat ve `http://127.0.0.1:5184` adresini aç.
+3. [İlk çalıştırma kurulumunu](./getting-started/first-run-setup) tamamla: veritabanını seç ve yöneticiyi oluştur.
+4. İsteğe bağlı: anlamsal arama için embedding modelini indir (Yapay zekâ → Modeller ve Embedding'ler).
+5. Projeler ekle, bunları dizinle ve kodlama ajanlarını bağla ([Hızlı başlangıç](./getting-started/quick-start)).
 6. Kalıcı kullanım için: ContextIndex'i [hizmet olarak](./administration/running-as-a-service) (Windows ve Linux üzerinde
-   `contextindex service install` komutuyla) veya oturum açıldığında çalıştırın ve [yedeklemeleri](./installation/backup-and-restore) planlayın.
+   `contextindex service install` komutuyla) veya oturum açıldığında çalıştır ve [yedeklemeleri](./installation/backup-and-restore) planla.
 
 ## Bu bölümdeki sayfalar {#pages-of-this-section}
 

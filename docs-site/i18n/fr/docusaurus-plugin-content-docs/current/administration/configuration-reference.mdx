@@ -35,8 +35,8 @@ base de données, doivent donc être définis dans les variables d'environnement
 | Une liste d'objets (`…:n:…` ci-dessous) | `ContextIndex__Plugins__Signing__TrustedPublisherKeys__0__Name=ContextIndex` |
 | Ligne de commande | `--ContextIndex:Monitoring:Enabled=false` |
 
-La configuration est lue au démarrage d'un processus : après une modification, **redémarrez** le serveur web (et les serveurs MCP que vos clients IA démarrent)
-pour qu'elle soit appliquée. Sous Windows, exécutez la CLI avec le même compte que le service : le trousseau de clés est protégé par DPAPI pour ce compte.
+La configuration est lue au démarrage d'un processus : après une modification, **redémarre** le serveur web (et les serveurs MCP que tes clients IA démarrent)
+pour qu'elle soit appliquée. Sous Windows, exécute la CLI avec le même compte que le service : le trousseau de clés est protégé par DPAPI pour ce compte.
 
 Comment lire les tableaux : *booléen* signifie `true` ou `false` ; *durée* s'écrit `hh:mm:ss` ou `d.hh:mm:ss` (`1.00:00:00` correspond à un jour) ; *(aucune)*
 signifie que la clé n'est pas définie, et la colonne Effet indique ce qui s'applique alors ; *(vide)* est un texte vide. Les clés contenant des secrets
@@ -47,8 +47,8 @@ gestion de versions.
 
 Le fichier `appsettings.json` de la version distribuée définit explicitement quelques clés aux valeurs indiquées dans les tableaux (`DeploymentMode`, `RemoteMcp`, les
 valeurs par défaut d'`Oidc`, `Plugins:Enabled`), ainsi que les liens de soutien du projet (`Support:BuyMeACoffee`, `Support:Stripe`, `Support:GitHubSponsors` ; `Support:PayPal` vide,
-`Support:PayPalQrCode=true`). Remplacez
-ces valeurs par des variables d'environnement au lieu de modifier le fichier, afin qu'une mise à niveau n'écrase pas vos valeurs.
+`Support:PayPalQrCode=true`). Remplace
+ces valeurs par des variables d'environnement au lieu de modifier le fichier, afin qu'une mise à niveau n'écrase pas tes valeurs.
 
 :::
 
@@ -58,10 +58,10 @@ Le mode de l'installation, son adresse et l'emplacement de ses données.
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `ContextIndex:DataDirectory` | texte | (aucune) | Dossier des bases de données SQLite, des modèles, des clés, des plugins, des miroirs Git et des sauvegardes ([Le répertoire de données](./data-directory)). Si la clé n'est pas définie : `CONTEXTINDEX_DATA`, sinon `%LOCALAPPDATA%\ContextIndex` (Windows), `~/Library/Application Support/ContextIndex` (macOS), `$XDG_DATA_HOME/contextindex` ou `~/.local/share/contextindex` (Linux). Les variables d'environnement présentes dans la valeur sont remplacées par leur contenu. La valeur par défaut dépend du compte sous lequel le processus s'exécute : définissez-la explicitement pour un service Windows ou systemd ([Exécution en tant que service](./running-as-a-service#data-directory-of-a-service)). |
-| `ContextIndex:DeploymentMode` | parmi `Local`, `Central` | Local | `Local` : une seule machine ; sans URL configurées, le serveur écoute uniquement sur `http://127.0.0.1:5184`, et `AllowedHosts` est limité à `localhost;127.0.0.1;[::1]`. `Central` : un serveur d'équipe derrière TLS (cookies sécurisés, HSTS, en-têtes transférés, dossiers sources uniquement sous `AllowedSourceRoots`). Consultez [Modes Local et Central](./deployment-modes). |
+| `ContextIndex:DataDirectory` | texte | (aucune) | Dossier des bases de données SQLite, des modèles, des clés, des plugins, des miroirs Git et des sauvegardes ([Le répertoire de données](./data-directory)). Si la clé n'est pas définie : `CONTEXTINDEX_DATA`, sinon `%LOCALAPPDATA%\ContextIndex` (Windows), `~/Library/Application Support/ContextIndex` (macOS), `$XDG_DATA_HOME/contextindex` ou `~/.local/share/contextindex` (Linux). Les variables d'environnement présentes dans la valeur sont remplacées par leur contenu. La valeur par défaut dépend du compte sous lequel le processus s'exécute : définis-la explicitement pour un service Windows ou systemd ([Exécution en tant que service](./running-as-a-service#data-directory-of-a-service)). |
+| `ContextIndex:DeploymentMode` | parmi `Local`, `Central` | Local | `Local` : une seule machine ; sans URL configurées, le serveur écoute uniquement sur `http://127.0.0.1:5184`, et `AllowedHosts` est limité à `localhost;127.0.0.1;[::1]`. `Central` : un serveur d'équipe derrière TLS (cookies sécurisés, HSTS, en-têtes transférés, dossiers sources uniquement sous `AllowedSourceRoots`). Consulte [Modes Local et Central](./deployment-modes). |
 | `ContextIndex:PublicBaseUrl` | texte | (aucune) | L'adresse externe d'un serveur central, par exemple `https://contextindex.example.org`. Elle fixe l'émetteur OAuth et la ressource MCP (`<PublicBaseUrl>/mcp`) et sert de valeur par défaut pour les liens dans les notifications ; sans elle, ils sont construits à partir de l'hôte de la requête. |
-| `ContextIndex:AllowInsecureHttp` | booléen | `false` | Mode Central uniquement : autorise HTTP non chiffré. Utilisez cette option uniquement derrière un proxy qui assure la terminaison TLS. |
+| `ContextIndex:AllowInsecureHttp` | booléen | `false` | Mode Central uniquement : autorise HTTP non chiffré. Utilise cette option uniquement derrière un proxy qui assure la terminaison TLS. |
 | `ContextIndex:Api:AllowInfrastructureWithApiKeys` | booléen | `false` | Permet aux clés d'API avec la portée `admin` de modifier l'infrastructure de bases de données : connexions de bases de données (créer, modifier, supprimer, tester), base de données de gestion (tester, sélectionner), base de données par défaut des nouveaux projets et bases de données des projets (déplacer, revenir, supprimer). Désactivé : seules les sessions de navigateur des administrateurs et la CLI en mode local sur le serveur les modifient ; la lecture n'est pas concernée. Un changement est audité au démarrage (`settings.infrastructure-api-keys-changed`). |
 | `ContextIndex:AllowedSourceRoots` | liste de textes | (aucune) | Dossiers sous lesquels des dossiers sources peuvent être enregistrés. Liste vide : le mode Local accepte tout chemin local sur un disque fixe, le mode Central n'en accepte aucun. Les chemins UNC ne sont acceptés que sous une racine UNC explicite ; le répertoire de données est toujours refusé. |
 | `ContextIndex:HostFolders:n:HostPath` | texte | (vide) | Un dossier de l'hôte Docker monté dans le conteneur, tel que l'utilisateur le connaît (par exemple `C:\Users\me\source`). Le fichier de démarrage l'écrit dans `compose.host-folders.yaml`. Les champs de dossier affichent ce chemin et traduisent un chemin collé ; il n'autorise rien que `AllowedSourceRoots` n'autorise pas. |
@@ -75,8 +75,8 @@ La base de données de gestion et les mises à niveau de son schéma ([Base de d
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
 | `ContextIndex:Database:Provider` | parmi `Sqlite`, `PostgreSql` | Sqlite | La base de données de gestion. Lorsque cette clé est définie, elle remplace le choix effectué lors de la configuration au premier démarrage et dans [Base de données](./database). |
-| `ContextIndex:Database:ConnectionString` | texte | (aucune) | PostgreSQL : obligatoire. SQLite : une chaîne de connexion explicite à la place de `<data>/contextindex.db`. Conservez-la dans une variable d'environnement ou un coffre de secrets. |
-| `ContextIndex:Database:Migrations:AutomaticUpgrade` | parmi `Safe`, `Always`, `Never` | Safe | Ce que le serveur web peut faire avec un schéma plus ancien. `Safe` : crée de nouvelles bases de données, met à niveau une base SQLite existante après une sauvegarde vérifiée, refuse une base PostgreSQL existante jusqu'à l'exécution de `contextindex migrate --confirm-backup`. `Always` : met également à niveau PostgreSQL (vous garantissez les sauvegardes). `Never` : seul `contextindex migrate` modifie le schéma. |
+| `ContextIndex:Database:ConnectionString` | texte | (aucune) | PostgreSQL : obligatoire. SQLite : une chaîne de connexion explicite à la place de `<data>/contextindex.db`. Conserve-la dans une variable d'environnement ou un coffre de secrets. |
+| `ContextIndex:Database:Migrations:AutomaticUpgrade` | parmi `Safe`, `Always`, `Never` | Safe | Ce que le serveur web peut faire avec un schéma plus ancien. `Safe` : crée de nouvelles bases de données, met à niveau une base SQLite existante après une sauvegarde vérifiée, refuse une base PostgreSQL existante jusqu'à l'exécution de `contextindex migrate --confirm-backup`. `Always` : met également à niveau PostgreSQL (tu garantis les sauvegardes). `Never` : seul `contextindex migrate` modifie le schéma. |
 | `ContextIndex:Database:Migrations:BackupDirectory` | texte | (aucune) | Dossier des sauvegardes effectuées avant une mise à niveau et des sauvegardes manuelles. Si la clé n'est pas définie : `<data>/backups`. |
 | `ContextIndex:Database:Migrations:LockTimeoutSeconds` | entier | 120 | Durée pendant laquelle un processus attend qu'un autre termine la mise à niveau du schéma (1–3600). |
 
@@ -95,7 +95,7 @@ Chaque projet possède sa propre base de données : un fichier SQLite ou une ba
 | `ContextIndex:Storage:LargeSqliteProjectChunks` | entier | 50000 | Un projet SQLite contenant au moins ce nombre de fragments est considéré comme « volumineux » : PostgreSQL avec pgvector est recommandé. `0` : désactivé. |
 | `ContextIndex:Storage:LargeSqliteProjectSizeMb` | entier | 1024 | Une base de données de projet SQLite d'au moins cette taille en Mo est considérée comme « volumineuse ». `0` : désactivé. |
 | `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` | entier | 5 | Connexions dans le pool par base de données de projet PostgreSQL (une recherche hybride en utilise trois). Les connexions inactives sont fermées après 15 secondes. |
-| `ContextIndex:Storage:PostgresMaxOpenDatabases` | entier | 14 | Bases de données de projets PostgreSQL connectées simultanément. Avec la taille du pool, cette valeur limite le nombre de connexions au serveur : au maximum cette valeur × (taille du pool + 1) par processus (14 × 6 = 84). Maintenez la somme de tous les processus en dessous du paramètre `max_connections` du serveur. |
+| `ContextIndex:Storage:PostgresMaxOpenDatabases` | entier | 14 | Bases de données de projets PostgreSQL connectées simultanément. Avec la taille du pool, cette valeur limite le nombre de connexions au serveur : au maximum cette valeur × (taille du pool + 1) par processus (14 × 6 = 84). Maintiens la somme de tous les processus en dessous du paramètre `max_connections` du serveur. |
 | `ContextIndex:Storage:FederatedQueryConcurrency` | entier | 32 | Bases de données de projets interrogées en parallèle par une recherche portant sur plusieurs projets. |
 | `ContextIndex:Storage:ProjectQueryTimeoutSeconds` | entier | 30 | Délai maximal accordé à une base de données de projet dans une recherche portant sur plusieurs projets ; les projets plus lents sont signalés comme des échecs partiels. |
 | `ContextIndex:Storage:CatalogRefreshSeconds` | entier | 15 | Durée de mise en cache de l'affectation des projets aux bases de données (les modifications effectuées par ce processus s'appliquent immédiatement). |
@@ -124,7 +124,7 @@ Lus directement par le serveur web.
 | `ContextIndex:TrustedNetworks` | liste de réseaux CIDR | (aucune) | Mode Central : réseaux des proxys en notation CIDR (par exemple `10.0.0.0/8`) dont les en-têtes `X-Forwarded-*` sont considérés comme fiables. Une entrée invalide empêche le démarrage. |
 | `ContextIndex:Setup:TokenLifetime` | durée | 00:30:00 | Durée de validité d'un [jeton de configuration](./password-recovery#the-setup-token) au premier démarrage (de 1 minute à 24 heures ; les autres valeurs sont remplacées par 30 minutes). Le jeton est toujours obligatoire ; aucune option ne permet de le désactiver. |
 | `ContextIndex:Passkeys:ServerDomain` | texte | (aucune) | L'identifiant de la partie de confiance des [clés d'accès](./sign-in-methods#passkeys-behind-a-reverse-proxy) : le nom d'hôte auquel elles sont liées (par exemple `contextindex.example.com`, ou un domaine parent tel que `example.com`). Il doit s'agir de l'hôte de la page ou d'un de ses domaines parents, jamais d'une adresse IP. Si la clé n'est pas définie : l'hôte de `PublicBaseUrl`, sinon l'hôte de la requête. Toute modification ultérieure rend les clés d'accès enregistrées inutilisables. |
-| `ContextIndex:Passkeys:Origins` | liste de textes | (aucune) | Origines dont une réponse de clé d'accès peut provenir (par exemple `https://contextindex.example.com`). Si la clé n'est pas définie : l'origine de `PublicBaseUrl`, sinon l'origine de la requête. Répertoriez toutes les origines lorsqu'une installation possède plusieurs noms d'hôte. |
+| `ContextIndex:Passkeys:Origins` | liste de textes | (aucune) | Origines dont une réponse de clé d'accès peut provenir (par exemple `https://contextindex.example.com`). Si la clé n'est pas définie : l'origine de `PublicBaseUrl`, sinon l'origine de la requête. Répertorie toutes les origines lorsqu'une installation possède plusieurs noms d'hôte. |
 | `ContextIndex:Security:SessionRevalidationInterval` | durée | 00:01:00 | Fréquence à laquelle les cookies de connexion et les sessions de navigateur ouvertes sont revérifiés dans la base de données des utilisateurs (empreinte de sécurité, activation, rôle). Zéro ou moins : la valeur par défaut. |
 
 ## Authentification unique (OpenID Connect) {#oidc}
@@ -133,11 +133,11 @@ Connexion externe auprès du fournisseur d'identité de l'entreprise ([Authentif
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `ContextIndex:Oidc:Enabled` | booléen | `false` | Connexion externe avec OpenID Connect. Consultez [Authentification unique](./single-sign-on). |
+| `ContextIndex:Oidc:Enabled` | booléen | `false` | Connexion externe avec OpenID Connect. Consulte [Authentification unique](./single-sign-on). |
 | `ContextIndex:Oidc:DisplayName` | texte | `Company sign-in` | Texte du bouton de connexion. |
 | `ContextIndex:Oidc:Authority` | texte | (aucune) | Le fournisseur d'identité (URL de l'émetteur). HTTPS est obligatoire. |
 | `ContextIndex:Oidc:ClientId` | texte | (aucune) | Le client enregistré auprès du fournisseur (URI de redirection `https://<host>/signin-oidc`). |
-| `ContextIndex:Oidc:ClientSecret` | texte | (aucune) | Son secret. Conservez-le dans une variable d'environnement ou un coffre de secrets. |
+| `ContextIndex:Oidc:ClientSecret` | texte | (aucune) | Son secret. Conserve-le dans une variable d'environnement ou un coffre de secrets. |
 | `ContextIndex:Oidc:Scopes` | liste de textes | `openid`, `profile`, `email` | Portées demandées. |
 | `ContextIndex:Oidc:GroupsClaim` | texte | `groups` | La revendication qui contient les groupes de l'utilisateur (jeton d'identité et userinfo). |
 | `ContextIndex:Oidc:AdministratorGroups` | liste de textes | (aucune) | Les membres de ces groupes deviennent administrateurs (à chaque connexion). |
@@ -188,7 +188,7 @@ Téléchargements et matériel des modèles d'embedding ([Modèles et embeddings
 | `ContextIndex:Models:DownloadBaseUrl` | texte | (aucune) | Un miroir compatible avec Hugging Face pour le catalogue des modèles d'embedding (`{base}/{organization}/{repository}/resolve/{revision}/{file}`), par exemple un proxy d'artefacts interne. Les fichiers sont vérifiés par SHA-256 dans tous les cas. |
 | `ContextIndex:Models:ModelSupportUrl` | text | (none) | L’adresse qu’ouvre le lien « Demander la prise en charge de ce modèle » d’un modèle d’embeddings Hugging Face incompatible, avec une demande préremplie. Par défaut : une nouvelle issue dans le dépôt GitHub de ContextIndex. |
 | `ContextIndex:Embeddings:Acceleration` | parmi `Auto`, `Cpu`, `DirectML` | Auto | La valeur par défaut et la limite du déploiement pour le fournisseur d'embedding ONNX intégré ; les administrateurs choisissent le matériel par modèle dans [Modèles et embeddings → Matériel](../user-guide/models-and-embeddings#hardware) (stocké dans la base de données). `Auto` : *Automatique* utilise un GPU dédié pour chaque modèle fp32, fp16 et 4 bits et le CPU pour les modèles int8 (un profil dont les vecteurs ont été produits sur un autre appareil garde cet appareil). `Cpu` : uniquement le CPU, quel que soit le choix dans l'interface (les options GPU y sont désactivées). `DirectML` : *Automatique* utilise le GPU pour chaque modèle (sur un Mac avec Apple Silicon, le périphérique CoreML). Se replie toujours sur le CPU. |
-| `ContextIndex:Embeddings:DirectMlFeed` | texte | (aucune) | Flux NuGet v3 (URL de l'index du service) depuis lequel le redistribuable DirectML est téléchargé lorsque la version de DirectML de Windows est trop ancienne pour les embeddings sur GPU (Windows 10) : vide pour `https://api.nuget.org/v3/index.json`, URL d'un miroir interne, ou `off` pour ne proposer aucun téléchargement (l'onglet Matériel indique alors que les embeddings sur GPU nécessitent Windows 11). Le paquet doit correspondre au SHA-512 du catalogue du flux. Consultez [DirectML sous Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10). |
+| `ContextIndex:Embeddings:DirectMlFeed` | texte | (aucune) | Flux NuGet v3 (URL de l'index du service) depuis lequel le redistribuable DirectML est téléchargé lorsque la version de DirectML de Windows est trop ancienne pour les embeddings sur GPU (Windows 10) : vide pour `https://api.nuget.org/v3/index.json`, URL d'un miroir interne, ou `off` pour ne proposer aucun téléchargement (l'onglet Matériel indique alors que les embeddings sur GPU nécessitent Windows 11). Le paquet doit correspondre au SHA-512 du catalogue du flux. Consulte [DirectML sous Windows 10](../user-guide/models-and-embeddings#directml-on-windows-10). |
 | `ContextIndex:Embeddings:DeviceId` | entier | (aucune) | Index de l'adaptateur DirectML (ordre DXGI, `0` = l'adaptateur de l'écran principal) utilisé par *Automatique* ; vide : le GPU dédié disposant de la plus grande quantité de mémoire vidéo. Un GPU choisi dans l'interface prévaut. |
 | `ContextIndex:Embeddings:Npu:Enabled` | booléen | `true` | La prise en charge NPU des modèles d'embedding locaux : `false` ne propose aucun NPU. L'utilisation du NPU par un modèle dépend de l'option *Utiliser le NPU* des limites de ressources. |
 | `ContextIndex:Embeddings:Npu:PrepareTimeoutMinutes` | entier | 60 | Minutes que peut durer la préparation d'un modèle pour le NPU (compilation de chaque forme d'entrée et vérification dans un processus de travail) avant d'être arrêtée. |
@@ -202,7 +202,7 @@ Règles du chat IA ; tous ses autres paramètres (modèles, économie d'énergi
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `ContextIndex:Chat:Allowed` | booléen | `true` | `false` désactive entièrement le chat IA et l'administration des modèles ; rien ne peut être activé dans l'interface. Consultez [Modèles d'IA locaux](../user-guide/local-ai-models). |
+| `ContextIndex:Chat:Allowed` | booléen | `true` | `false` désactive entièrement le chat IA et l'administration des modèles ; rien ne peut être activé dans l'interface. Consulte [Modèles d'IA locaux](../user-guide/local-ai-models). |
 | `ContextIndex:Chat:ModelsDirectory` | texte | (aucune) | Dossier des modèles de chat locaux (et des résultats de l'autotest du GPU). Si la clé n'est pas définie : `<data>/chat-models`. |
 | `ContextIndex:Chat:DownloadBaseUrl` | texte | (aucune) | Un miroir compatible avec Hugging Face pour les modèles de chat du catalogue. Lorsque cette clé est définie, seuls les modèles du catalogue (sommes de contrôle fixées) peuvent être téléchargés. HTTP non chiffré uniquement pour les miroirs de bouclage. |
 | `ContextIndex:Chat:AllowedDownloadHosts` | liste de textes | (aucune) | Hôtes que les téléchargements et leurs redirections peuvent utiliser : noms exacts ou `*.domain` ; HTTPS uniquement ; les adresses non publiques sont toujours refusées. Liste vide : `huggingface.co`, `*.huggingface.co`, `*.hf.co`. |
@@ -265,7 +265,7 @@ Le stockage de contenu de l'[agent client](../developer-guide/client-agent-proto
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `ContextIndex:ClientAgents:StorageDirectory` | texte | (aucune) | Dossier du stockage de contenu : une zone par utilisateur (nommée d'après un hachage à clé de l'identifiant de l'utilisateur, jamais son nom) avec les fichiers synchronisés (par hachage du contenu, compressés en Brotli), les manifestes et les envois inachevés. Placez-le sur un volume chiffré et sauvegardez-le avec le répertoire de données. Non défini : `<data directory>/client-sync`. |
+| `ContextIndex:ClientAgents:StorageDirectory` | texte | (aucune) | Dossier du stockage de contenu : une zone par utilisateur (nommée d'après un hachage à clé de l'identifiant de l'utilisateur, jamais son nom) avec les fichiers synchronisés (par hachage du contenu, compressés en Brotli), les manifestes et les envois inachevés. Place-le sur un volume chiffré et sauvegarde-le avec le répertoire de données. Non défini : `<data directory>/client-sync`. |
 | `ContextIndex:ClientAgents:MinimumFreeSpaceMb` | entier | 1024 | Espace libre que le stockage garde sur son volume : en dessous, les nouvelles sessions de synchronisation sont refusées avec `503` (Retry-After), et les envois qui passeraient en dessous avec `507`. `0` : aucune réserve. |
 | `ContextIndex:ClientAgents:MaxConcurrentUploads` | entier | 32 | Envois (paquets, parties, manifestes) que le serveur reçoit en même temps de tous les appareils ; les suivants reçoivent `429` avec Retry-After. |
 
@@ -326,11 +326,11 @@ transmis uniquement à l'exportateur), `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_SERV
 Les en-têtes enregistrés sur la page Observabilité sont chiffrés avec le trousseau de clés Data Protection. `Logging:LogLevel` s'applique en premier au stockage des journaux et à
 l'export des journaux OTLP (alias des fournisseurs `LogStore` et `OpenTelemetry`, par exemple `Logging:LogStore:LogLevel:Default`).
 
-[Courriel pendant le développement](../developer-guide/visual-studio#development-mail-server-maildev). Avec une version Debug exécutée dans l’environnement Development, `capture` achemine chaque message sortant vers MailDev au moment de l’envoi. Les paramètres SMTP et le mot de passe enregistrés sont conservés. Choisissez `saved` pour envoyer via le serveur SMTP enregistré ou `off` pour désactiver l’envoi. Les versions Release ignorent DevMail. Lorsque DevMail est configuré, la capture est le mode par défaut. En l’absence de configuration DevMail, l’hôte utilise les paramètres SMTP enregistrés.
+[Courriel pendant le développement](../developer-guide/visual-studio#development-mail-server-maildev). Avec une version Debug exécutée dans l’environnement Development, `capture` achemine chaque message sortant vers MailDev au moment de l’envoi. Les paramètres SMTP et le mot de passe enregistrés sont conservés. Choisis `saved` pour envoyer via le serveur SMTP enregistré ou `off` pour désactiver l’envoi. Les versions Release ignorent DevMail. Lorsque DevMail est configuré, la capture est le mode par défaut. En l’absence de configuration DevMail, l’hôte utilise les paramètres SMTP enregistrés.
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `ContextIndex:DevMail:Mode` | texte | capture | Choisissez `capture` pour la boîte locale, `saved` pour le serveur SMTP enregistré ou `off` pour désactiver l’envoi. |
+| `ContextIndex:DevMail:Mode` | texte | capture | Choisis `capture` pour la boîte locale, `saved` pour le serveur SMTP enregistré ou `off` pour désactiver l’envoi. |
 | `ContextIndex:DevMail:AutoStart` | booléen | `false` | Lance automatiquement MailDev en mode capture. |
 | `ContextIndex:DevMail:SmtpHost` | texte | 127.0.0.1 | Hôte SMTP du serveur de messagerie de développement. |
 | `ContextIndex:DevMail:SmtpPort` | entier | 1025 | Son port SMTP. |
@@ -365,7 +365,7 @@ Plugins externes et leurs paquets ([Plugins](./plugins)).
 | `ContextIndex:Plugins:Directory` | texte | (aucune) | Emplacement des plugins. Non défini : `<data>/plugins` ; un chemin relatif est résolu par rapport au répertoire de données. Les liens symboliques et les jonctions ne sont pas suivis. |
 | `ContextIndex:Plugins:ApprovedSha256` | liste de textes | (aucune) | Empreintes SHA-256 (hexadécimales) des assemblies de plugins et des dépendances approuvées par la configuration (en lecture seule dans l'interface). Les fichiers ayant d'autres empreintes ne sont jamais chargés, sauf si un administrateur les approuve. |
 | `ContextIndex:Plugins:RegistrationTimeoutSeconds` | entier | 30 | Durée maximale autorisée pour le constructeur et l'enregistrement d'un plugin avant l'abandon de son activation (1–600). |
-| `ContextIndex:Plugins:PackageInstallAvailable` | booléen | `true` | Installation et mise à jour des paquets de plugins dans l'interface et avec `POST /api/v1/admin/plugins/packages`. Définissez-le sur `false` pour bloquer le téléversement de paquets : la page indique alors que l'installation de plugins est désactivée et le point de terminaison répond `409` (`plugin-install-unavailable`). Les plugins installés ne sont pas affectés. |
+| `ContextIndex:Plugins:PackageInstallAvailable` | booléen | `true` | Installation et mise à jour des paquets de plugins dans l'interface et avec `POST /api/v1/admin/plugins/packages`. Définis-le sur `false` pour bloquer le téléversement de paquets : la page indique alors que l'installation de plugins est désactivée et le point de terminaison répond `409` (`plugin-install-unavailable`). Les plugins installés ne sont pas affectés. |
 | `ContextIndex:Plugins:MaxPackageSizeMegabytes` | entier | 64 | Taille maximale d'un paquet de plugin (`.cipkg`) accepté pour le téléversement (1–512). |
 | `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:Name` | texte | (vide) | ContextIndex accepte uniquement les extensions signées par ContextIndex. |
 | `ContextIndex:Plugins:Signing:TrustedPublisherKeys:n:PublicKey` | texte | (vide) | Sa clé publique ECDSA P-256 ou P-384 : SubjectPublicKeyInfo en Base64 ou PEM. |
@@ -447,7 +447,7 @@ L'icône d'aide (?) de la barre supérieure et l'entrée *Documentation* du menu
 
 | Clé | Type | Valeur par défaut | Effet |
 |---|---|---|---|
-| `ContextIndex:Documentation:BaseUrl` | texte | `https://docs.contextindex.ch/` | Adresse du site de documentation. L'icône d'aide ouvre la page de l'écran actuel dans la langue de l'utilisateur (`<BaseUrl>docs/…` en anglais, `<BaseUrl>fr/docs/…` en français, etc.) dans un nouvel onglet ; *Documentation* ouvre la page d'accueil du site. Pour un réseau sans accès à Internet, indiquez votre propre copie du site (construite à partir de `docs-site/`). Lorsque les plugins ne peuvent pas être installés sur ce serveur, le bouton <span class="ci-ui" data-key="AccPackSuggestDocsButton">Lire le guide</span> d'un plugin d'accélération proposé ouvre la documentation du plugin sur le même site. Une valeur vide masque l'icône, l'entrée et ce bouton. Rien n'est téléchargé depuis cette adresse : seul le navigateur suit le lien. |
+| `ContextIndex:Documentation:BaseUrl` | texte | `https://docs.contextindex.ch/` | Adresse du site de documentation. L'icône d'aide ouvre la page de l'écran actuel dans la langue de l'utilisateur (`<BaseUrl>docs/…` en anglais, `<BaseUrl>fr/docs/…` en français, etc.) dans un nouvel onglet ; *Documentation* ouvre la page d'accueil du site. Pour un réseau sans accès à Internet, indique ta propre copie du site (construite à partir de `docs-site/`). Lorsque les plugins ne peuvent pas être installés sur ce serveur, le bouton <span class="ci-ui" data-key="AccPackSuggestDocsButton">Lire le guide</span> d'un plugin d'accélération proposé ouvre la documentation du plugin sur le même site. Une valeur vide masque l'icône, l'entrée et ce bouton. Rien n'est téléchargé depuis cette adresse : seul le navigateur suit le lien. |
 | `ContextIndex:Documentation:Version` | texte | (aucune) | La version de la documentation que les liens d'aide ouvrent. Le site conserve une version par version mineure (`docs/0.9/…`), la dernière publication sans préfixe et `main` sous `docs/next/…`. Non définie : la version de cette build (`0.9` pour 0.9.3, `next` pour une build de développement). `latest` ouvre l'adresse sans préfixe (la dernière publication), pour une copie du site qui ne contient qu'une version ; `next` ou une version mineure comme `0.9` en impose une. |
 
 ## Autres variables d'environnement et paramètres de l'hôte {#other-environment-variables}
@@ -456,12 +456,12 @@ L'icône d'aide (?) de la barre supérieure et l'entrée *Documentation* du menu
 |---|---|
 | `CONTEXTINDEX_DATA` | Répertoire de données lorsque `ContextIndex:DataDirectory` n'est pas défini (tous les hôtes, également la CLI). |
 | `CONTEXTINDEX_ADMIN_PASSWORD` | CLI : mot de passe pour `contextindex create-admin` et `contextindex reset-password` à la place de la saisie interactive (pour les scripts). |
-| `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` | `true` transmet `safe.directory=*` à Git pour permettre la lecture des dépôts appartenant à un autre utilisateur du système d'exploitation. Uniquement pour les dépôts auxquels vous faites confiance ; non défini dans l'image Docker. |
+| `CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES` | `true` transmet `safe.directory=*` à Git pour permettre la lecture des dépôts appartenant à un autre utilisateur du système d'exploitation. Uniquement pour les dépôts auxquels tu fais confiance ; non défini dans l'image Docker. |
 | `GGML_VK_VISIBLE_DEVICES` | Lorsque cette variable est définie, elle détermine les GPU visibles par llama.cpp (les modèles de chat locaux), à la place de ContextIndex. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` (et les autres variables `OTEL_*`) | Valeurs de repli de l'[export OpenTelemetry](#observability) tant que la page Observabilité et `ContextIndex:Observability` ne spécifient aucun point de terminaison. Non défini partout : rien ne quitte la machine. |
 | `CONTEXTINDEX_TREE_SITTER` | `0` (également `false`, `off`, `no`) pour l'hôte web et la CLI désactive l'[analyse Tree-sitter](../developer-guide/analyzers#tree-sitter) : ces langages sont alors analysés par l'analyseur structurel, sans relations d'appel. *Administration → Plugins → Langages pris en charge* affiche le niveau applicable ([Plugins](./plugins#supported-languages)). |
 | `urls`, `ASPNETCORE_URLS`, `Kestrel:Endpoints:…` | Adresses sur lesquelles le serveur web écoute. Sans ces paramètres, le mode Local écoute sur `http://127.0.0.1:5184`. `Kestrel:Certificates:Default:Path` définit le certificat TLS. |
-| `AllowedHosts` | Filtrage des hôtes ASP.NET Core. En mode Local, la valeur par défaut `*` est restreinte à `localhost;127.0.0.1;[::1]` (protection contre le DNS rebinding ; les autres en-têtes `Host` reçoivent `400`). Pour accéder à une instance locale sous un autre nom, indiquez les noms, par exemple `localhost;contextindex.lan`. Le mode Central utilise la valeur configurée. |
+| `AllowedHosts` | Filtrage des hôtes ASP.NET Core. En mode Local, la valeur par défaut `*` est restreinte à `localhost;127.0.0.1;[::1]` (protection contre le DNS rebinding ; les autres en-têtes `Host` reçoivent `400`). Pour accéder à une instance locale sous un autre nom, indique les noms, par exemple `localhost;contextindex.lan`. Le mode Central utilise la valeur configurée. |
 | `Logging:LogLevel:…` | Niveaux de journalisation, par exemple `Logging__LogLevel__ContextIndex=Information`. La CLI journalise les avertissements par défaut. |
 | `ASPNETCORE_ENVIRONMENT` | `Production` par défaut. `Development` active les secrets utilisateur et autorise une autorité OpenID Connect en `http://` pour les essais locaux. |
 
@@ -499,13 +499,13 @@ Les tableaux des clés sont vérifiés par rapport au code par le test `Configur
 par réflexion toutes les clés des options liées à la section `ContextIndex`, ainsi que les clés lues directement par le serveur web, et échoue
 lorsqu'une clé n'a pas de ligne ici, lorsque la valeur par défaut d'une ligne diffère du code ou lorsqu'une ligne indique une clé qui n'existe plus. Il
 échoue également lorsque le code source mentionne une clé `ContextIndex:…` qui n'est pas répertoriée. Pour obtenir les lignes des nouvelles clés au format de cette page
-(clé, type et valeurs autorisées, valeur par défaut), exécutez-le avec un fichier de sortie :
+(clé, type et valeurs autorisées, valeur par défaut), exécute-le avec un fichier de sortie :
 
 ```bash
 CONTEXTINDEX_CONFIG_REFERENCE_OUT=keys.md dotnet test tests/ContextIndex.Web.Tests --filter ConfigurationReferenceTests
 ```
 
-et ajoutez manuellement l'effet de chaque nouvelle clé.
+et ajoute manuellement l'effet de chaque nouvelle clé.
 
 ## Pages connexes {#related-pages}
 
@@ -516,7 +516,7 @@ et ajoutez manuellement l'effet de chaque nouvelle clé.
 
 ## Cloud de développement
 
-Utilisez `--DevelopmentCloud` au démarrage du serveur web ou d’Aspire. Le profil par défaut sélectionne `off`. Pour `local` ou `dev`, placez la clé publique de licence correspondante dans le fichier indiqué ou dans les secrets utilisateur du serveur web. Chaque sélection remplace la liste complète des clés de licence.
+Utilise `--DevelopmentCloud` au démarrage du serveur web ou d’Aspire. Le profil par défaut sélectionne `off`. Pour `local` ou `dev`, place la clé publique de licence correspondante dans le fichier indiqué ou dans les secrets utilisateur du serveur web. Chaque sélection remplace la liste complète des clés de licence.
 
 | `--DevelopmentCloud` | URL | SPKI |
 | --- | --- | --- |

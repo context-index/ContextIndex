@@ -1,6 +1,6 @@
 ---
 title: "Inicio de sesión único (OpenID Connect)"
-description: "Inicie sesión con el proveedor de identidad de la empresa: las claves de configuración, la URI de redirección, la asignación de grupos a roles, las cuentas automáticas, la duración de las sesiones y qué hacer cuando falla el inicio de sesión."
+description: "Inicia sesión con el proveedor de identidad de la empresa: las claves de configuración, la URI de redirección, la asignación de grupos a roles, las cuentas automáticas, la duración de las sesiones y qué hacer cuando falla el inicio de sesión."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -28,20 +28,20 @@ Google Workspace, Authentik, ADFS y otros). Las cuentas locales siguen funcionan
 2. El botón del proveedor de identidad, con el texto de `ContextIndex:Oidc:DisplayName` (valor predeterminado: `Company sign-in`). Solo se muestra
    cuando el inicio de sesión único está habilitado.
 
-## Configure el proveedor de identidad {#configure-the-identity-provider}
+## Configura el proveedor de identidad {#configure-the-identity-provider}
 
-Registre ContextIndex en el proveedor de identidad como una **aplicación web** (cliente confidencial) con el flujo de código de autorización:
+Registra ContextIndex en el proveedor de identidad como una **aplicación web** (cliente confidencial) con el flujo de código de autorización:
 
 | Ajuste en el proveedor | Valor |
 |---|---|
 | URI de redirección (callback) | `https://<your server>/signin-oidc`, por ejemplo `https://contextindex.example.org/signin-oidc` |
 | Tipo de concesión | Código de autorización (ContextIndex utiliza PKCE) |
-| Ámbitos | `openid`, `profile`, `email` (y los que necesite su proveedor para los grupos) |
+| Ámbitos | `openid`, `profile`, `email` (y los que necesite tu proveedor para los grupos) |
 | Declaraciones | `sub`, `name`, `preferred_username`, `email` y la declaración de grupos si asigna grupos |
 
-Anote la **URL del emisor** (autoridad), el **identificador de cliente** y el **secreto de cliente**.
+Anota la **URL del emisor** (autoridad), el **identificador de cliente** y el **secreto de cliente**.
 
-## Configure ContextIndex {#configure-contextindex}
+## Configura ContextIndex {#configure-contextindex}
 
 ```json title="appsettings.json"
 {
@@ -62,7 +62,7 @@ Anote la **URL del emisor** (autoridad), el **identificador de cliente** y el **
 }
 ```
 
-Mantenga el secreto de cliente fuera de los archivos compartidos: configúrelo mediante la variable de entorno `ContextIndex__Oidc__ClientSecret` o en su
+Mantén el secreto de cliente fuera de los archivos compartidos: configúralo mediante la variable de entorno `ContextIndex__Oidc__ClientSecret` o en tu
 almacén de secretos.
 
 | Clave | Predeterminado | Efecto |
@@ -72,7 +72,7 @@ almacén de secretos.
 | `ContextIndex:Oidc:Authority` | – | La URL del emisor del proveedor. Sus metadatos (`/.well-known/openid-configuration`) deben ser accesibles mediante HTTPS. Es obligatoria cuando está habilitado. |
 | `ContextIndex:Oidc:ClientId` | – | El identificador de cliente. Es obligatorio cuando está habilitado. |
 | `ContextIndex:Oidc:ClientSecret` | – | El secreto de cliente. |
-| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | Los ámbitos solicitados. Sustituya la lista completa (por ejemplo, para añadir `groups`). |
+| `ContextIndex:Oidc:Scopes` | `openid`, `profile`, `email` | Los ámbitos solicitados. Sustituye la lista completa (por ejemplo, para añadir `groups`). |
 | `ContextIndex:Oidc:GroupsClaim` | `groups` | La declaración que enumera los grupos del usuario (del token de ID o del endpoint userinfo). |
 | `ContextIndex:Oidc:AdministratorGroups` | vacío | Los miembros de cualquiera de estos grupos pasan a ser administradores. |
 | `ContextIndex:Oidc:MaintainerGroups` | vacío | Los miembros de cualquiera de estos grupos pasan a ser mantenedores. |
@@ -96,14 +96,14 @@ El formulario de inicio de sesión de la página solo puede enviar solicitudes P
    `MaintainerGroups` → Mantenedor; en cualquier otro caso, Lector. Los nombres de grupo se comparan sin distinguir entre mayúsculas y minúsculas.
 6. Los grupos del usuario se conservan en la sesión, por lo que se aplican las [concesiones de grupo](./users-and-access#project-permissions). El rol las limita:
    una concesión de Administrar a un grupo solo permite administrar a los miembros con el rol Mantenedor (o Administrador); los miembros con el rol Lector pueden leer
-   ([El rol limita cada concesión](./users-and-access#the-role-caps-every-grant)). Para permitir que alguien administre, añádalo a un grupo de
+   ([El rol limita cada concesión](./users-and-access#the-role-caps-every-grant)). Para permitir que alguien administre, añádelo a un grupo de
    `MaintainerGroups`.
 
 :::warning[El proveedor decide el rol]
 
-Un rol que cambie en [Usuarios y acceso](./users-and-access) para una cuenta de inicio de sesión único se sustituirá en el siguiente inicio de sesión. Cambie
-la pertenencia a grupos en el proveedor. Para impedir el acceso de alguien, deshabilite su cuenta en ContextIndex (se rechazará el acceso aunque el
-proveedor permita al usuario iniciar sesión) o elimínelo del proveedor.
+Un rol que cambies en [Usuarios y acceso](./users-and-access) para una cuenta de inicio de sesión único se sustituirá en el siguiente inicio de sesión. Cambia
+la pertenencia a grupos en el proveedor. Para impedir el acceso de alguien, deshabilita su cuenta en ContextIndex (se rechazará el acceso aunque el
+proveedor permita al usuario iniciar sesión) o elimínalo del proveedor.
 
 :::
 
@@ -127,10 +127,10 @@ Cualquier fallo lleva a la página de inicio de sesión con el mensaje <span cla
 
 | Acción de auditoría | Causa | Solución |
 |---|---|---|
-| `login.external-failed` (con el error en *Detalles*) | No se puede acceder al proveedor, la URI de redirección no está registrada, el estado o el nonce no son válidos (por ejemplo, el inicio de sesión ha tardado demasiado o las cookies están bloqueadas) o se ha rechazado el token. | Compruebe la URI de redirección, la autoridad y el secreto de cliente; consulte el registro del servidor. |
-| `login.external-denied` | El proveedor ha respondido `access_denied`: el usuario ha cancelado o no está asignado a la aplicación. | Asigne el usuario a la aplicación en el proveedor. |
-| `login.external-rejected` — `auto-provisioning disabled` | Un usuario desconocido y `AutoProvisionUsers=false`. | Active las cuentas automáticas o vincule primero la cuenta. |
-| `login.external-rejected` — `user disabled` | La cuenta está deshabilitada en ContextIndex. | Habilítela en Usuarios y acceso. |
+| `login.external-failed` (con el error en *Detalles*) | No se puede acceder al proveedor, la URI de redirección no está registrada, el estado o el nonce no son válidos (por ejemplo, el inicio de sesión ha tardado demasiado o las cookies están bloqueadas) o se ha rechazado el token. | Comprueba la URI de redirección, la autoridad y el secreto de cliente; consulta el registro del servidor. |
+| `login.external-denied` | El proveedor ha respondido `access_denied`: el usuario ha cancelado o no está asignado a la aplicación. | Asigna el usuario a la aplicación en el proveedor. |
+| `login.external-rejected` — `auto-provisioning disabled` | Un usuario desconocido y `AutoProvisionUsers=false`. | Activa las cuentas automáticas o vincula primero la cuenta. |
+| `login.external-rejected` — `user disabled` | La cuenta está deshabilitada en ContextIndex. | Habilítala en Usuarios y acceso. |
 | `login.external-succeeded` | Un inicio de sesión correcto. | |
 | `user.provisioned-external` | Se ha creado una cuenta en el primer inicio de sesión (*Detalles*: el rol). | |
 
@@ -139,11 +139,11 @@ lo que confirma qué ha leído el servidor de su configuración. Más ayuda: [Pr
 
 ## Casos de uso {#use-cases}
 
-- **Cualquier persona con una cuenta de la empresa puede leer.** Deje `AutoProvisionUsers` activado y otorgue la concesión Leer al grupo de todos los empleados (o a *Todos los proyectos*
+- **Cualquier persona con una cuenta de la empresa puede leer.** Deja `AutoProvisionUsers` activado y otorga la concesión Leer al grupo de todos los empleados (o a *Todos los proyectos*
   para el rol Lector) en [Usuarios y acceso](./users-and-access#project-permissions).
-- **Administradores por grupo.** Incluya a los administradores de ContextIndex en un grupo del proveedor y añádalo a
-  `AdministratorGroups`. Mantenga un administrador local por si no se puede acceder al proveedor.
-- **Solo personas invitadas.** Establezca `AutoProvisionUsers=false`.
+- **Administradores por grupo.** Incluye a los administradores de ContextIndex en un grupo del proveedor y añádelo a
+  `AdministratorGroups`. Mantén un administrador local por si no se puede acceder al proveedor.
+- **Solo personas invitadas.** Establece `AutoProvisionUsers=false`.
 
 ## Páginas relacionadas {#related-pages}
 

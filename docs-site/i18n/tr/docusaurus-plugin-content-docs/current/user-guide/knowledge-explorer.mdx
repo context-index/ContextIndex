@@ -12,9 +12,9 @@ import Screenshot from '@site/src/components/Screenshot';
 ContextIndex, dizinleme sırasında koddan ve dokümantasyondan **varlıkları** (uygulamalar, özellikler, hizmetler, modüller, uç noktalar,
 sınıflar, arayüzler, metotlar, fonksiyonlar, tablolar, sütunlar, anahtarlar, tetikleyiciler, dokümantasyon bölümleri ve daha fazlası) ve bunlar
 arasındaki **ilişkileri** çıkarır: *çağırır*, *içe aktarır*, *devralır*, *okur*, *yazar*, *açıklar*, *bahseder* ve diğerleri. **Bilgi Gezgini**,
-bunları bulmanızı ve ilişkilerini takip etmenizi sağlar; her biri bulunduğu dosya ve satırla desteklenir.
+bunları bulmanı ve ilişkilerini takip etmeni sağlar; her biri bulunduğu dosya ve satırla desteklenir.
 
-Kenar çubuğunda <span class="ci-ui" data-key="NavKnowledgeExplorer">Bilgi Gezgini</span> sayfasını açın (adres `/explore`).
+Kenar çubuğunda <span class="ci-ui" data-key="NavKnowledgeExplorer">Bilgi Gezgini</span> sayfasını aç (adres `/explore`).
 
 <Screenshot
   name="explorer/page"
@@ -30,21 +30,21 @@ Kenar çubuğunda <span class="ci-ui" data-key="NavKnowledgeExplorer">Bilgi Gezg
 
 1. <span class="ci-ui" data-key="FindEntities">Varlık bul</span>:
    - <span class="ci-ui" data-key="EntityName">Ad veya anahtar</span> (<span class="ci-ui" data-key="EntityNamePlaceholder">Orders, OrderService, dbo.Orders</span>): adın bir bölümü veya
-     `table:owners` gibi tam bir anahtar. Varlıkları türe veya projeye göre listelemek için boş bırakın.
+     `table:owners` gibi tam bir anahtar. Varlıkları türe veya projeye göre listelemek için boş bırak.
    - <span class="ci-ui" data-key="ExactName">Tam ad</span>: yalnızca adı tam olarak eşleşen varlıklar.
    - [Ara](./search#filters) sayfasındaki gibi <span class="ci-ui" data-key="ApprovedOnly">Yalnızca onaylı bilgi</span> ve
      <span class="ci-ui" data-key="CommittedOnly">Commit edilmemiş değişiklikleri hariç tut</span>.
    - <span class="ci-ui" data-key="EntityKinds">Varlık türleri</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">Boş = tüm türler</span>): `application`, `feature`, `service`,
      `module`, `endpoint`, `class`, `interface`, `record`, `struct`, `enum`, `widget`, `method`, `function`, `table`, `view`, `column`,
      `trigger`, `procedure` ve daha fazlası. Basılı durumdaki etiket etkindir.
-   - <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Boş = okuyabildiğiniz tüm projeler</span>), birden fazla proje olduğunda gösterilir.
+   - <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Boş = okuyabildiğin tüm projeler</span>), birden fazla proje olduğunda gösterilir.
 2. <span class="ci-ui" data-key="NavImpactAnalysis">Etki Analizi</span>: <span class="ci-ui" data-key="ImpactEntryHint">Bir tablo, sınıf veya özellik değişirse ne bozulur? Kesin ve olası etki ayrı tutulur.</span>
    ve <span class="ci-ui" data-key="OpenImpactAnalysis">Etki analizini aç</span> düğmesi.
 3. <span class="ci-ui" data-key="DocumentationHierarchy">Dokümantasyon hiyerarşisi</span>: <span class="ci-ui" data-key="DocumentationHierarchyHint">Başlık numaralandırmasından (ör. 1.2.3) türetilen, üst öğesi eksik veya belirsiz bölümler.</span>
-   Projeyi seçin ve <span class="ci-ui" data-key="AiOpen">Aç</span> düğmesine tıklayın. [Aşağıya](#documentation-hierarchy) bakın.
+   Projeyi seç ve <span class="ci-ui" data-key="AiOpen">Aç</span> düğmesine tıkla. [Aşağıya](#documentation-hierarchy) bak.
 4. <span class="ci-ui" data-key="TableDetails">Tablo ayrıntıları</span>: <span class="ci-ui" data-key="TableDetailsHint">Bir veritabanı tablosunun veya görünümünün sütunları, anahtarları, indeksleri, tetikleyicileri, kullanımları ve dokümantasyonu.</span>
-   <span class="ci-ui" data-key="TableName">Tablo adı</span> alanına adı (`dbo.Orders`) girin ve <span class="ci-ui" data-key="AiOpen">Aç</span> düğmesine tıklayın. [Tablo
-   görünümüne](#the-table-view) bakın.
+   <span class="ci-ui" data-key="TableName">Tablo adı</span> alanına adı (`dbo.Orders`) gir ve <span class="ci-ui" data-key="AiOpen">Aç</span> düğmesine tıkla. [Tablo
+   görünümüne](#the-table-view) bak.
 5. <span class="ci-ui" data-key="Results">Sonuçlar</span>, sayfa başına 25 sonuç (‹ › ile <span class="ci-ui">Sayfa …</span>):
 
    | Sütun | Gösterilen bilgi |
@@ -72,11 +72,11 @@ Her varlık ve ilişki, nasıl bilindiğini belirtir. Rozette her zaman metin bu
 | <span class="ci-ui" data-key="CertaintyInferred">çıkarımsal</span> | <span class="ci-ui" data-key="CertaintyInferredHint">Sezgisel olarak türetilmiş (ad eşleşmeleri, metinde geçen ifadeler). Yalnızca olası bir ilişki.</span> |
 | <span class="ci-ui" data-key="CertaintyUnknown">bilinmiyor</span> | <span class="ci-ui" data-key="CertaintyUnknownHint">İlişkinin hedefi veya niteliği belirlenemedi.</span> |
 
-Çıkarımsal ilişkiler, yanıltıcı olabilecekleri yerlerde varsayılan olarak gizlenir; görmek için <span class="ci-ui" data-key="IncludeInferred">Çıkarımsalları dahil et</span> seçeneğini açın.
+Çıkarımsal ilişkiler, yanıltıcı olabilecekleri yerlerde varsayılan olarak gizlenir; görmek için <span class="ci-ui" data-key="IncludeInferred">Çıkarımsalları dahil et</span> seçeneğini aç.
 
 ## Bir varlık {#an-entity}
 
-Genel bakış tanımları, konumları ve üyeleri gösterir. İlişkiler gelen ve giden başvuruları listeler. Bağımlılıkları izlemek için izleme, bir değişikliğin sonuçlarını görmek için etki, grafiği incelemek için diyagram sekmesini açın.
+Genel bakış tanımları, konumları ve üyeleri gösterir. İlişkiler gelen ve giden başvuruları listeler. Bağımlılıkları izlemek için izleme, bir değişikliğin sonuçlarını görmek için etki, grafiği incelemek için diyagram sekmesini aç.
 
 Bir varlığa tıklamak, varlığın sayfasını açar (`/explore/entity?key=…`).
 
@@ -115,7 +115,7 @@ Bir varlığa tıklamak, varlığın sayfasını açar (`/explore/entity?key=…
 |---|---|
 | <span class="ci-ui" data-key="LogLevel_Trace">İzleme</span> | Varlıktan başlayarak ilişkileri takip eder: <span class="ci-ui" data-key="Direction">Yön</span> (<span class="ci-ui" data-key="DirectionDownstream">Aşağı akış (bağımlı olduğu)</span>, <span class="ci-ui" data-key="DirectionUpstream">Yukarı akış (kullananlar)</span>, <span class="ci-ui" data-key="DirectionBoth">Her iki yön</span>), <span class="ci-ui" data-key="Depth">Derinlik</span>, <span class="ci-ui" data-key="RelationKinds">İlişki türleri</span>, <span class="ci-ui" data-key="IncludeUnresolved">Çözümlenmemişleri dahil et</span>, ardından <span class="ci-ui" data-key="LogLevel_Trace">İzleme</span>. Sonuç, varlıkları <span class="ci-ui" data-key="Distance">Uzaklık</span> değerleriyle birlikte, ilişkileri, <span class="ci-ui" data-key="Cycles">Döngüler</span> ve <span class="ci-ui" data-key="UnresolvedReferences">Çözümlenmemiş başvurular</span> bilgilerini listeler. |
 | <span class="ci-ui" data-key="Impact">Etki</span> | <span class="ci-ui" data-key="Depth">Derinlik</span>, <span class="ci-ui" data-key="IncludeInferred">Çıkarımsalları dahil et</span> ve <span class="ci-ui" data-key="AnalyzeImpact">Etkiyi analiz et</span>: [etki raporu](./impact-analysis#the-report) doğrudan burada gösterilir; <span class="ci-ui" data-key="OpenImpactAnalysis">Etki analizini aç</span> tam sayfayı açar. |
-| <span class="ci-ui" data-key="Diagram">Diyagram</span> | Yön ve derinlik, ardından <span class="ci-ui" data-key="RenderDiagram">Diyagramı oluştur</span>: etkileşimli bir <span class="ci-ui" data-key="DependencyGraph">Bağımlılık grafı</span> (<span class="ci-ui" data-key="DiagramHint">Varlığı açmak için bir düğüme tıklayın. Kesikli çizgiler çıkarımsal veya çözümlenmemiş ilişkilerdir.</span>) ve kopyalanabilir <span class="ci-ui" data-key="MermaidSource">Mermaid kaynağı</span>. Kaynak sınırlıdır: <span class="ci-ui">Mermaid kaynağı … düğümle sınırlıdır.</span> |
+| <span class="ci-ui" data-key="Diagram">Diyagram</span> | Yön ve derinlik, ardından <span class="ci-ui" data-key="RenderDiagram">Diyagramı oluştur</span>: etkileşimli bir <span class="ci-ui" data-key="DependencyGraph">Bağımlılık grafı</span> (<span class="ci-ui" data-key="DiagramHint">Varlığı açmak için bir düğüme tıkla. Kesikli çizgiler çıkarımsal veya çözümlenmemiş ilişkilerdir.</span>) ve kopyalanabilir <span class="ci-ui" data-key="MermaidSource">Mermaid kaynağı</span>. Kaynak sınırlıdır: <span class="ci-ui">Mermaid kaynağı … düğümle sınırlıdır.</span> |
 
 Maksimum derinlik bir yönetici tarafından belirlenir ([Ayarlar](../administration/settings), graf sınırları). Her sonuç, eksiksiz olup
 olmadığını belirtir: <span class="ci-ui" data-key="GraphComplete">Seçili sınırlar içinde eksiksiz.</span> veya nedenleriyle birlikte <span class="ci-ui" data-key="GraphIncomplete">Sonuç eksik olabilir</span>
@@ -127,9 +127,9 @@ class="ci-ui">… çıkarımsal ilişki hariç tutuldu.</span>, <span class="ci-
 
 | Mesaj | Anlamı |
 |---|---|
-| <span class="ci-msg" data-key="EntityKeyMissing">Bir varlık belirtilmedi. Bilgi gezgininde bir varlık bulun.</span> | Adreste anahtar yoktur. |
-| <span class="ci-msg" data-key="EntityNotFound">Bu anahtar veya adla bir varlık bulunamadı.</span> | Dizinlenmemiştir veya okuyamadığınız bir projededir. <span class="ci-ui" data-key="SearchSimilarEntities">Benzer varlıkları ara</span>, gezgini bu adla açar. |
-| <span class="ci-ui" data-key="AmbiguousEntity">Bu adla birden fazla varlık eşleşiyor.</span> · <span class="ci-ui">… varlık eşleşiyor. Kastettiğinizi seçin:</span> | Anahtar yerine kullanılan bir ad, birden fazla varlıkla eşleşmiştir; birini seçin. |
+| <span class="ci-msg" data-key="EntityKeyMissing">Bir varlık belirtilmedi. Bilgi gezgininde bir varlık bul.</span> | Adreste anahtar yoktur. |
+| <span class="ci-msg" data-key="EntityNotFound">Bu anahtar veya adla bir varlık bulunamadı.</span> | Dizinlenmemiştir veya okuyamadığın bir projededir. <span class="ci-ui" data-key="SearchSimilarEntities">Benzer varlıkları ara</span>, gezgini bu adla açar. |
+| <span class="ci-ui" data-key="AmbiguousEntity">Bu adla birden fazla varlık eşleşiyor.</span> · <span class="ci-ui">… varlık eşleşiyor. Kastettiğini seç:</span> | Anahtar yerine kullanılan bir ad, birden fazla varlıkla eşleşmiştir; birini seç. |
 
 ## Tablo görünümü {#the-table-view}
 
@@ -151,7 +151,7 @@ Bir projenin SQL kodundan alınan veritabanı tablosu veya görünümü (`/explo
 - <span class="ci-ui" data-key="Consumer">Kullanan</span>: <span class="ci-ui" data-key="UsedByHint">Bu tabloyu okuyan veya bu tabloya yazan kod, SQL ve yordamlar.</span>;
 - Tabloyu açıklayan <span class="ci-ui" data-key="Documentation">Dokümantasyon</span> ve tablonun <span class="ci-ui" data-key="Definitions">Tanımlar</span> bilgileri.
 
-Eşleşme yoksa: <span class="ci-msg" data-key="TableNotFound">Bu adla bir tablo veya görünüm bulunamadı.</span> — <span class="ci-msg" data-key="TableNotFoundHint">Tablo henüz dizinlenmemiş olabilir veya okuyamadığınız bir projede tanımlı olabilir.</span>;
+Eşleşme yoksa: <span class="ci-msg" data-key="TableNotFound">Bu adla bir tablo veya görünüm bulunamadı.</span> — <span class="ci-msg" data-key="TableNotFoundHint">Tablo henüz dizinlenmemiş olabilir veya okuyamadığın bir projede tanımlı olabilir.</span>;
 sütun yoksa: <span class="ci-ui" data-key="NoColumns">Bu tablo için bilinen sütun yok.</span>
 
 ## Dokümantasyon hiyerarşisi {#documentation-hierarchy}
@@ -174,11 +174,11 @@ Hiyerarşi sayfası (`/explore/hierarchy?project=…`) bu ağacı yeniden oluşt
   veya <span class="ci-ui" data-key="NoHierarchyIssues">Hiyerarşi sorunu bulunamadı.</span>
 
 Numaralı başlıkları olmayan projelerde <span class="ci-ui" data-key="NoSections">Numaralı bölüm bulunamadı.</span> gösterilir; ağaç kesildiğinde: <span
-class="ci-ui" data-key="HierarchyTruncated">Tüm bölümler gösterilmiyor. Derinliği artırın veya numaralandırmaya göre filtreleyin.</span>
+class="ci-ui" data-key="HierarchyTruncated">Tüm bölümler gösterilmiyor. Derinliği artır veya numaralandırmaya göre filtrele.</span>
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Bu sınıf neleri etkiliyor?** `OrderService` varlığını bulun, açın, *Giden* ilişkilerini okuyun; zincirin tamamı için *İzleme kaydı* sekmesinde aşağı akış yönünü ve 3 derinliğini seçin.
+- **Bu sınıf neleri etkiliyor?** `OrderService` varlığını bul, aç, *Giden* ilişkilerini oku; zincirin tamamı için *İzleme kaydı* sekmesinde aşağı akış yönünü ve 3 derinliğini seç.
 - **Bu tabloyu kim kullanıyor?** Tablo görünümündeki *Kullananlar* veya varlıktaki *Etki* sekmesi.
 - **Bu belgelenmiş mi?** *describes* veya *mentions* türündeki *Gelen* ilişkiler dokümantasyondan gelir; [kalite
   raporu](./projects#knowledge-quality) belgelenmemiş varlıkları listeler.

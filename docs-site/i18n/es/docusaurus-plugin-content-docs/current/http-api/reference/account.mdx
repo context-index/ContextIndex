@@ -10,15 +10,15 @@ Los endpoints del grupo *Account*. Cómo leer esta página: [Referencia de la AP
 
 | Endpoint | Resumen | Acceso |
 |---|---|---|
-| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Su propio uso de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal. | Lectura |
+| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Tu propio uso de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal. | Lectura |
 | [`PUT /api/v1/account/language`](#put-account-language) | Establecer el idioma de la interfaz y de las notificaciones de quien realiza la llamada (auditado). El navegador conserva su propia cookie de idioma. | Sesión |
 | [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | El uso propio de MCP del autor de la llamada (herramientas, clientes, errores, latencia) en un intervalo, como en Mi uso (las claves de API y los tokens OAuth cuentan para su propietario). | Sesión |
 
 ## `GET /api/v1/account/usage/tokens` {#get-account-usage-tokens}
 
-Su propio uso de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal.
+Tu propio uso de tokens de un periodo: llamadas, tokens devueltos, los tokens estimados sin el índice y los tokens ahorrados, por día y canal.
 
-range es 7d, 30d (predeterminado), 90d, 365d o all; o indique from y to (yyyy-MM-dd, días UTC, ambos incluidos); projectId lo limita a un proyecto. Solo se cuentan sus propias llamadas. Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.
+range es 7d, 30d (predeterminado), 90d, 365d o all; o indica from y to (yyyy-MM-dd, días UTC, ambos incluidos); projectId lo limita a un proyecto. Solo se cuentan tus propias llamadas. Solo recuentos: no se almacena ninguna consulta, pasaje ni nombre de archivo.
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ range es 7d, 30d (predeterminado), 90d, 365d o all; o indique from y to (yyyy-MM
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `range` | consulta | cadena, uno de los valores `7d`, `30d`, `90d`, `365d`, `all` | no | `30d` | Periodo que termina hoy (días UTC), o indique from y to en su lugar.<br/>Valores permitidos:<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año<br/>- `all`: Desde el día más antiguo con datos |
+| `range` | consulta | cadena, uno de los valores `7d`, `30d`, `90d`, `365d`, `all` | no | `30d` | Periodo que termina hoy (días UTC), o indica from y to en su lugar.<br/>Valores permitidos:<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año<br/>- `all`: Desde el día más antiguo con datos |
 | `from` | consulta | cadena | no |  | Primer día UTC (yyyy-MM-dd, incluido), junto con to. |
 | `to` | consulta | cadena | no |  | Último día UTC (yyyy-MM-dd, incluido), junto con from. |
 | `projectId` | consulta | cadena | no |  | Solo las llamadas sobre este único proyecto. |
@@ -122,7 +122,7 @@ range: 24h, 7d (predeterminado), 30d o 365d; o from y to.
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `range` | consulta | cadena | no | `7d` | Intervalo de tiempo que termina ahora (o indique from y to en su lugar). |
+| `range` | consulta | cadena | no | `7d` | Intervalo de tiempo que termina ahora (o indica from y to en su lugar). |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
 

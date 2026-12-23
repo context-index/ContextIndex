@@ -1,6 +1,6 @@
 ---
 title: "Guide du développeur"
-description: "Compilez, exécutez, testez et étendez ContextIndex : par où commencer en tant que nouveau développeur, les pages de ce guide et où trouver les anciennes notes destinées aux développeurs dans docs/."
+description: "Compile, exécute, teste et étends ContextIndex : par où commencer en tant que nouveau développeur, les pages de ce guide et où trouver les anciennes notes destinées aux développeurs dans docs/."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -23,18 +23,18 @@ administrateurs trouveront les sujets qui les concernent dans le [guide de l'uti
 
 ## Les pages de ce guide {#pages}
 
-| Page | Consultez-la lorsque vous … |
+| Page | Consulte-la lorsque tu … |
 |---|---|
-| [Exécuter depuis Visual Studio](developer-guide/visual-studio) | configurez la solution, démarrez l'application web, l'AppHost Aspire, la CLI ou le fournisseur d'identité de test. |
-| [Architecture](./architecture.md) | avez besoin d'une vue d'ensemble du code : modules, hôtes, services en arrière-plan, stockage, pipeline, recherche et graphe, chat, MCP, plugins, notifications. |
-| [Analyseurs et langages](./analyzers.md) | travaillez sur un analyseur ou devez savoir ce que ContextIndex extrait d'un langage. |
-| [Tests](./testing.md) | exécutez, écrivez ou déboguez des tests, ou configurez PostgreSQL, les modèles ou le GPU pour les suites optionnelles. |
-| [Migrations de base de données](./database-migrations.md) | modifiez le schéma de gestion (EF Core, les deux fournisseurs) ou le schéma de connaissances. |
-| [Protocole de synchronisation de l'agent client](./client-agent-protocol.md) | travaillez sur l'agent client ou sa partie serveur : sessions, manifestes, paquets, envois reprenables, reprise par un autre appareil, quotas, nettoyage. |
-| [Localisation](./localization.md) | ajoutez ou modifiez un texte de l'interface, une langue ou le comportement de droite à gauche. |
-| [Système de conception](./design-system.md) | créez ou modifiez des composants d'interface : tokens, composants, thèmes, Content Security Policy. |
-| [Documentation et captures d'écran](./documentation.md) | rédigez des pages de ce site ou régénérez ses captures d'écran et les images du README. |
-| [Contributions et versions](./contributing.md) | ouvrez une pull request, signez l'accord de contribution ou publiez une version bêta ou stable. |
+| [Exécuter depuis Visual Studio](developer-guide/visual-studio) | configures la solution, démarres l'application web, l'AppHost Aspire, la CLI ou le fournisseur d'identité de test. |
+| [Architecture](./architecture.md) | as besoin d'une vue d'ensemble du code : modules, hôtes, services en arrière-plan, stockage, pipeline, recherche et graphe, chat, MCP, plugins, notifications. |
+| [Analyseurs et langages](./analyzers.md) | travailles sur un analyseur ou dois savoir ce que ContextIndex extrait d'un langage. |
+| [Tests](./testing.md) | exécutes, écris ou débogues des tests, ou configures PostgreSQL, les modèles ou le GPU pour les suites optionnelles. |
+| [Migrations de base de données](./database-migrations.md) | modifies le schéma de gestion (EF Core, les deux fournisseurs) ou le schéma de connaissances. |
+| [Protocole de synchronisation de l'agent client](./client-agent-protocol.md) | travailles sur l'agent client ou sa partie serveur : sessions, manifestes, paquets, envois reprenables, reprise par un autre appareil, quotas, nettoyage. |
+| [Localisation](./localization.md) | ajoutes ou modifies un texte de l'interface, une langue ou le comportement de droite à gauche. |
+| [Système de conception](./design-system.md) | crées ou modifies des composants d'interface : tokens, composants, thèmes, Content Security Policy. |
+| [Documentation et captures d'écran](./documentation.md) | rédiges des pages de ce site ou régénères ses captures d'écran et les images du README. |
+| [Contributions et versions](./contributing.md) | ouvres une pull request, signes l'accord de contribution ou publies une version bêta ou stable. |
 
 ## Où trouver les anciennes notes de `docs/` {#former-notes}
 

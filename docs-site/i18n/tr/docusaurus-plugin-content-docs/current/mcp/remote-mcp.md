@@ -15,7 +15,7 @@ projeleriyle sınırlanır. Bu sayfa, çağrıyı yapanların kimliklerini nası
 
 | | |
 |---|---|
-| Adres | `<base URL>/mcp`, örneğin `https://contextindex.example.org/mcp`. [Entegrasyonlar ve MCP](./connect-a-client.md#remote-http-tab) sayfasındaki <span class="ci-ui" data-key="Endpoint">Uç nokta</span> sizin adresinizi gösterir. |
+| Adres | `<base URL>/mcp`, örneğin `https://contextindex.example.org/mcp`. [Entegrasyonlar ve MCP](./connect-a-client.md#remote-http-tab) sayfasındaki <span class="ci-ui" data-key="Endpoint">Uç nokta</span> senin adresini gösterir. |
 | Yöntemler | `POST` · `GET` · `DELETE` |
 | İstek üst bilgileri | `Content-Type: application/json`, `Accept: application/json, text/event-stream` ve kimlik bilgileri |
 | Yanıt | İstek başına bir `message` olayı içeren `text/event-stream` |
@@ -23,7 +23,7 @@ projeleriyle sınırlanır. Bu sayfa, çağrıyı yapanların kimliklerini nası
 
 Temel URL, ayarlanmışsa `ContextIndex:PublicBaseUrl` değeridir; aksi hâlde isteğin şeması ve ana bilgisayarıdır. Ters proxy arkasında,
 OAuth meta verilerinde ve oluşturulan kod parçacıklarında genel adresin kullanılması için `PublicBaseUrl` ayarını (ve güvenilen
-proxy'leri) yapılandırın; bkz. [Dağıtım modları](../administration/deployment-modes.mdx).
+proxy'leri) yapılandır; bkz. [Dağıtım modları](../administration/deployment-modes.mdx).
 
 ## Kimler çağrı yapabilir {#authentication}
 
@@ -61,10 +61,10 @@ veya bir tarayıcı oturumundan `POST /api/v1/account/api-keys` ile oluşturur.
 Her iki üst bilgi biçimi eşdeğerdir. `Authorization: Bearer` tam olarak bu şekilde yazılmalı ve anahtar `cix_` ile başlamalıdır;
 `Authorization: Bearer` içindeki diğer tüm değerler OAuth token'ı olarak değerlendirilir.
 
-:::warning[Anahtarları depolarda tutmayın]
+:::warning[Anahtarları depolarda tutma]
 
 `.mcp.json` veya `.cursor/mcp.json` gibi yapılandırma dosyaları sıklıkla depoya kaydedilir. Anahtara bir ortam değişkeni üzerinden
-başvurun (Claude Code'da `${CONTEXTINDEX_API_KEY}`, VS Code'da `${input:…}`) veya dosyayı deponun dışında tutun. Sızan bir anahtar
+başvur (Claude Code'da `${CONTEXTINDEX_API_KEY}`, VS Code'da `${input:…}`) veya dosyayı deponun dışında tut. Sızan bir anahtar
 API Erişimi sayfasında iptal edilir; başka hiçbir şeyin değişmesi gerekmez.
 
 :::
@@ -119,10 +119,10 @@ açmasını sağlar ve token'larını kendileri yeniler. Hiçbir anahtar elle ko
 
 | Kapsam | Onay sayfasındaki gösterimi | Anlamı |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">projelerinizin bilgisinde arama yapma ve okuma</span> | Okuma kapsamıdır. İstemci istemese de her zaman verilir. Her token için gereklidir. |
-| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">yönettiğiniz projelerdeki verileri eklenti MCP araçlarıyla değiştirme</span> | Yalnızca istendiğinde ve onaylandığında. Yalnızca `/mcp` üzerinde, veri değiştiren eklenti MCP araçları için; HTTP API salt okunur kalır. |
-| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">kimliğinizi doğrulama</span> | OpenID Connect ile oturum açma |
-| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">kullanıcı adınız</span> | Kimlik token'ındaki kullanıcı adı |
+| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">projelerinin bilgisinde arama yapma ve okuma</span> | Okuma kapsamıdır. İstemci istemese de her zaman verilir. Her token için gereklidir. |
+| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">yönettiğin projelerdeki verileri eklenti MCP araçlarıyla değiştirme</span> | Yalnızca istendiğinde ve onaylandığında. Yalnızca `/mcp` üzerinde, veri değiştiren eklenti MCP araçları için; HTTP API salt okunur kalır. |
+| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">kimliğini doğrulama</span> | OpenID Connect ile oturum açma |
+| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">kullanıcı adın</span> | Kimlik token'ındaki kullanıcı adı |
 | `offline_access` | <span class="ci-ui" data-key="OAuthScopeOffline">iptal edilene kadar bağlı kalma (yenileme token'ları)</span> | Bir yenileme token'ı verir |
 
 İstenen diğer kapsamlar yok sayılır. `mcp:write` var olmadan önce kaydedilen istemciler de onu isteyebilir: ContextIndex başlatılırken kapsamı her istemciye
@@ -133,16 +133,16 @@ ekler (`oauth.client-updated` olarak kaydedilir); kararı yine kullanıcı onay 
 Oturum açtıktan sonra kullanıcı <span class="ci-ui" data-key="OAuthConsentTitle">Uygulamayı yetkilendir</span> sayfasını görür:
 
 - <span class="ci-ui">&lt;client name&gt;, ContextIndex'e &lt;user&gt; olarak erişim istiyor.</span>
-- <span class="ci-ui">İstemci kimliği &lt;id&gt;; &lt;address&gt; adresine geri yönlendirileceksiniz.</span>: adresin
-  aracınıza ait olduğunu kontrol edin (yerel bir ajan için `http://127.0.0.1:…` veya `http://localhost:…`).
+- <span class="ci-ui">İstemci kimliği &lt;id&gt;; &lt;address&gt; adresine geri yönlendirileceksin.</span>: adresin
+  aracına ait olduğunu kontrol et (yerel bir ajan için `http://127.0.0.1:…` veya `http://localhost:…`).
 - Kendini kaydeden istemciler için bir uyarı: <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Bu uygulama kendini kaydetti ve bir yönetici tarafından incelenmedi.
-  Yalnızca bu oturum açma işlemini kendiniz başlattıysanız devam edin.</span>
+  Yalnızca bu oturum açma işlemini kendin başlattıysan devam et.</span>
 - İstenen kapsamlar ve anlamları (yukarıdaki tablo).
-- <span class="ci-ui" data-key="OAuthConsentReadOnly">Erişim salt okunurdur: uygulama erişebildiğiniz projelerde arama yapabilir ve bunları okuyabilir, ancak hiçbir zaman
-  veri değiştiremez veya ContextIndex'i yönetemez. Erişim, parolanızı değiştirdiğinizde veya bir yönetici uygulamayı kaldırdığında sona erer.</span>
+- <span class="ci-ui" data-key="OAuthConsentReadOnly">Erişim salt okunurdur: uygulama erişebildiğin projelerde arama yapabilir ve bunları okuyabilir, ancak hiçbir zaman
+  veri değiştiremez veya ContextIndex'i yönetemez. Erişim, parolanı değiştirdiğinde veya bir yönetici uygulamayı kaldırdığında sona erer.</span>
   İstemci `mcp:write` istediğinde bunun yerine bir uyarı gösterilir: <span class="ci-ui" data-key="OAuthConsentMcpWrite">Uygulama veri değiştirmeyi de istiyor: eklentilerin
-  MCP araçları, yönetebildiğiniz projelerde sizin adınıza içerik oluşturabilir, değiştirebilir veya silebilir. Her çağrı denetim günlüğüne
-  kaydedilir. Yalnızca güvendiğiniz uygulamaları onaylayın.</span>
+  MCP araçları, yönetebildiğin projelerde senin adına içerik oluşturabilir, değiştirebilir veya silebilir. Her çağrı denetim günlüğüne
+  kaydedilir. Yalnızca güvendiğin uygulamaları onayla.</span>
 - <span class="ci-ui" data-key="OAuthConsentDeny">Reddet</span> ve <span class="ci-ui" data-key="OAuthConsentApprove">Salt okunur erişime izin ver</span> (`mcp:write` ile: <span class="ci-ui" data-key="OAuthConsentApproveWrite">Erişime izin ver</span>) düğmeleri.
 
 Karar, kullanıcı ve istemci başına hatırlanır: istemci yeniden istemediği (`prompt=consent`) veya kendini kaydetmediği sürece
@@ -186,15 +186,15 @@ Bir yönetici, OAuth istemcilerini <span class="ci-ui" data-key="NavDevelopers">
 :::tip[Port belirtilmeyen geri döngü yönlendirme URI'leri]
 
 Komut satırı ajanları, yönlendirme için rastgele bir yerel portta dinler. Geri döngü adresini **port belirtmeden**
-kaydedin; örneğin `http://127.0.0.1/callback` veya `http://localhost/callback`: böyle bir URI tüm portları kabul eder
-(RFC 8252). Ajan kendini kaydedemiyorsa istemci kimliğini ajana verin.
+kaydet; örneğin `http://127.0.0.1/callback` veya `http://localhost/callback`: böyle bir URI tüm portları kabul eder
+(RFC 8252). Ajan kendini kaydedemiyorsa istemci kimliğini ajana ver.
 
 :::
 
 #### Dinamik istemci kaydı {#dynamic-client-registration}
 
 Birçok MCP istemcisi, istemci kimliği istemek yerine kendini kaydeder (RFC 7591). Bu özellik **varsayılan olarak kapalıdır**:
-yöneticiler istemcileri açıkça kaydeder. `ContextIndex:RemoteMcp:AllowDynamicClientRegistration=true` ile açın. Ardından:
+yöneticiler istemcileri açıkça kaydeder. `ContextIndex:RemoteMcp:AllowDynamicClientRegistration=true` ile aç. Ardından:
 
 - `POST /connect/register`, JSON biçiminde bir istemci meta veri belgesini kabul eder ve `client_id`, `client_id_issued_at`,
   `client_name`, `redirect_uris`, `grant_types`, `response_types`, `token_endpoint_auth_method: "none"` ve `scope` ile `201` yanıtını verir;
@@ -231,7 +231,7 @@ Hatalar, `400` durum koduyla döndürülen OAuth hata belgeleridir:
 
 Reddedilen bir istek, `Retry-After` (saniye) ve bir sorun belgesiyle birlikte `429 Too Many Requests` yanıtını alır:
 başlık <span class="ci-msg">Too many requests</span>, ayrıntı <span class="ci-msg">Too many requests. Wait before retrying.</span>.
-Yerel stdio sunucusunda hız sınırı yoktur. HTTP API tarafı için [Sürümleme ve sınırlar](../http-api/versioning.md) sayfasına bakın.
+Yerel stdio sunucusunda hız sınırı yoktur. HTTP API tarafı için [Sürümleme ve sınırlar](../http-api/versioning.md) sayfasına bak.
 
 ## Analiz {#analytics}
 
@@ -251,10 +251,10 @@ Claude Code ve VS Code gibi MCP istemcileri oturumlarını kendileri başlatır.
 program da aynısını yapmalıdır. `/mcp`, başlatma yapan istemciler için oturumlu çalışır: `MCP-Protocol-Version` üst bilgisini taşıyan ama
 geçerli bir `Mcp-Session-Id` içermeyen bir istek `400` yanıtı alır, çünkü oturumu yalnızca bir `initialize` isteği açabilir.
 
-1. **Önce `initialize` gönderin.** Bununla birlikte `Mcp-Session-Id` göndermeyin. Yanıt bir `Mcp-Session-Id` üst bilgisi içerir: değerini saklayın.
-2. **Oturum üst bilgisiyle `notifications/initialized` gönderin**, ardından isteklerinizi gönderin.
-3. **Sonraki her istekte `Mcp-Session-Id` ve `MCP-Protocol-Version` gönderin.** `initialize` ile gönderdiğiniz protokol sürümünü kullanın.
-4. **`404` alırsanız oturum sona ermiştir** (veya sunucu yeniden başlatılmıştır): `initialize` işlemini yeniden çalıştırın ve yeni oturum kimliğini kullanın.
+1. **Önce `initialize` gönder.** Bununla birlikte `Mcp-Session-Id` gönderme. Yanıt bir `Mcp-Session-Id` üst bilgisi içerir: değerini sakla.
+2. **Oturum üst bilgisiyle `notifications/initialized` gönder**, ardından isteklerini gönder.
+3. **Sonraki her istekte `Mcp-Session-Id` ve `MCP-Protocol-Version` gönder.** `initialize` ile gönderdiğin protokol sürümünü kullan.
+4. **`404` alırsan oturum sona ermiştir** (veya sunucu yeniden başlatılmıştır): `initialize` işlemini yeniden çalıştır ve yeni oturum kimliğini kullan.
 
 `MCP-Protocol-Version` ve oturumu olmayan bir istek, `tools/list`, `tools/call` ve `ping` çağrıları için kabul edilir; bu nedenle
 [Bir kodlama ajanını bağlama](./connect-a-client.md) sayfasındaki tek satırlık `curl` örneği hâlâ çalışır. Üst bilgiyi gönderen betikler başlatma yapmalıdır.
@@ -313,8 +313,8 @@ post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
 print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
 ```
 
-Yanıt, [Bir kodlama ajanını bağlama](./connect-a-client.md) sayfasında anlatıldığı gibi bir olay akışıdır. Artık ihtiyaç duymadığınız bir
-oturumu `DELETE /mcp` ve `Mcp-Session-Id` üst bilgisiyle kapatın.
+Yanıt, [Bir kodlama ajanını bağlama](./connect-a-client.md) sayfasında anlatıldığı gibi bir olay akışıdır. Artık ihtiyaç duymadığın bir
+oturumu `DELETE /mcp` ve `Mcp-Session-Id` üst bilgisiyle kapat.
 
 ## Hatalar {#errors}
 
@@ -323,15 +323,15 @@ oturumu `DELETE /mcp` ve `Mcp-Session-Id` üst bilgisiyle kapatın.
 
 | Durum | Ne zaman | Yapılacak işlem |
 |---|---|---|
-| `WWW-Authenticate: Bearer resource_metadata="…"` ile `401` | Kimlik bilgisi yok | Bir API anahtarı gönderin veya istemcinin OAuth akışını yürütmesine izin verin. |
+| `WWW-Authenticate: Bearer resource_metadata="…"` ile `401` | Kimlik bilgisi yok | Bir API anahtarı gönder veya istemcinin OAuth akışını yürütmesine izin ver. |
 | `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` ile `401` | Süresi dolmuş, iptal edilmiş, başka bir kaynak için verilmiş, `contextindex.read` kapsamını taşımayan veya kullanıcısında değişiklik olmuş bir OAuth token'ı | İstemci token'ı yeniler veya yeniden oturum açar. |
-| `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` ile `401` | Bilinmeyen, süresi dolmuş veya iptal edilmiş bir API anahtarı ya da anahtar sahibinin devre dışı olması | Yeni bir anahtar oluşturun. |
-| `404` | `RemoteMcp:Enabled=false` veya proxy, `/mcp` isteklerini iletmiyor | Özelliği açın veya proxy'yi düzeltin. |
-| `400`, metin: `Bad Request: A new session can only be created by an initialize request.` | `MCP-Protocol-Version` içeren ama geçerli bir `Mcp-Session-Id` içermeyen istek; başlatma yapmamış bir betiğin gönderdiği istek | Önce `initialize` gönderin; bkz. [Betik tabanlı HTTP istemcileri](#scripted-clients). |
-| `404`, bir oturum verildikten sonra | Oturum sona erdi veya sunucu yeniden başlatıldı | Yeniden başlatın; bkz. [Betik tabanlı HTTP istemcileri](#scripted-clients). |
-| `406` | `Accept` üst bilgisinde `application/json` veya `text/event-stream` eksik | İkisini de gönderin. |
-| `429` | Hız sınırı | `Retry-After` değerinde belirtilen saniye kadar bekleyin. |
-| `/connect/*` üzerinde `400` / `503` | HTTPS veya `PublicBaseUrl` gereksinimi | [OAuth uç noktalarının gereksinimleri](#oauth-requirements) bölümüne bakın. |
+| `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` ile `401` | Bilinmeyen, süresi dolmuş veya iptal edilmiş bir API anahtarı ya da anahtar sahibinin devre dışı olması | Yeni bir anahtar oluştur. |
+| `404` | `RemoteMcp:Enabled=false` veya proxy, `/mcp` isteklerini iletmiyor | Özelliği aç veya proxy'yi düzelt. |
+| `400`, metin: `Bad Request: A new session can only be created by an initialize request.` | `MCP-Protocol-Version` içeren ama geçerli bir `Mcp-Session-Id` içermeyen istek; başlatma yapmamış bir betiğin gönderdiği istek | Önce `initialize` gönder; bkz. [Betik tabanlı HTTP istemcileri](#scripted-clients). |
+| `404`, bir oturum verildikten sonra | Oturum sona erdi veya sunucu yeniden başlatıldı | Yeniden başlat; bkz. [Betik tabanlı HTTP istemcileri](#scripted-clients). |
+| `406` | `Accept` üst bilgisinde `application/json` veya `text/event-stream` eksik | İkisini de gönder. |
+| `429` | Hız sınırı | `Retry-After` değerinde belirtilen saniye kadar bekle. |
+| `/connect/*` üzerinde `400` / `503` | HTTPS veya `PublicBaseUrl` gereksinimi | [OAuth uç noktalarının gereksinimleri](#oauth-requirements) bölümüne bak. |
 
 ## Yapılandırma {#configuration}
 

@@ -11,9 +11,9 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Arama kalitesi**, kullanıcıların, ajanların ve sohbetin aramalarının bir şey bulup bulmadığını gösterir: kaçının sonuç döndürmediğini, kaçının
 iki erişim yönteminden yalnızca birine dayandığını, her arama modunun ne kadar hızlı olduğunu ve dizinlerin güncel olup olmadığını. **Referans
-sorguları** ile erişim kalitesinin kendisini ölçersiniz: bulmaları gereken belgeyle birlikte sorgular, canlı dizine karşı değerlendirilir.
+sorguları** ile erişim kalitesinin kendisini ölçersin: bulmaları gereken belgeyle birlikte sorgular, canlı dizine karşı değerlendirilir.
 
-Kenar çubuğunda **İzleme → Arama kalitesi** altında açın (adres `/monitoring/search`). Yalnızca yöneticiler görebilir.
+Kenar çubuğunda **İzleme → Arama kalitesi** altında aç (adres `/monitoring/search`). Yalnızca yöneticiler görebilir.
 
 Göstergeler tüm kanallardaki aramalardan elde edilir: [Ara](./search) sayfası, HTTP API, MCP araçları ve yapay zekâ sohbeti. Genel
 arama kutusunun anahtar kelime önerileri sayılmaz. Varsayılan olarak yalnızca sayılar ve süreler tutulur, sorgu
@@ -70,7 +70,7 @@ metni kaydedilmez.
 | # | Gösterge | Gösterdiği | Anlamı |
 |---|---|---|---|
 | 1 | <span class="ci-ui" data-key="Searches">Aramalar</span> | Seçilen aralıktaki tüm aramalar ve <span class="ci-ui">… başarısız</span> (hatayla sona eren aramalar) | |
-| 2 | <span class="ci-ui" data-key="ZeroResults">Sonuçsuz</span> | Hiçbir şey bulamayan başarılı aramalar ve bunların oranı | Kullanıcılar dizinlenmemiş bir şeyi veya belgelerde kullanılmayan sözcüklerle arama yapıyor. [Sonuç vermeyen sorgulara](#query-text) bakın. |
+| 2 | <span class="ci-ui" data-key="ZeroResults">Sonuçsuz</span> | Hiçbir şey bulamayan başarılı aramalar ve bunların oranı | Kullanıcılar dizinlenmemiş bir şeyi veya belgelerde kullanılmayan sözcüklerle arama yapıyor. [Sonuç vermeyen sorgulara](#query-text) bak. |
 | 3 | <span class="ci-ui" data-key="LowConfidence">Düşük güvenilirlik</span> | <span class="ci-ui">En iyi isabeti yalnızca tek bir erişim yönteminden gelen hibrit aramaların oranı: …</span> | Bir hibrit aramada sonuç sağlamsa anahtar kelime araması ve anlamsal arama en iyi isabet konusunda uzlaşır. Yalnızca biri bulduğunda sonuç daha az kesindir: genellikle nadir bir ad (yalnızca anahtar kelime) veya belirsiz bir soru (yalnızca anlamsal). |
 | 4 | <span class="ci-ui" data-key="DegradedSearches">Kısıtlı</span> | <span class="ci-ui" data-key="DegradedHint">Anlamsal arama kullanılamıyordu</span>: istenenden daha zayıf bir modda yanıtlanan aramalar | Embedding modeli eksikti veya hata verdi; bu nedenle hibrit ya da anlamsal arama, anahtar kelime aramasına geri döndü. Bkz. [Modeller ve Embedding'ler](./models-and-embeddings). |
 
@@ -79,7 +79,7 @@ metni kaydedilmez.
 Sorgu metni yalnızca bir yönetici [ayarlarda](../administration/settings) <span class="ci-ui" data-key="RecordQueryText">Arama sorgusu metnini kaydet</span> seçeneğini
 açtığında kaydedilir (<span class="ci-ui" data-key="RecordQueryTextHint">Varsayılan olarak kapalı: yalnızca sayılar ve süreler tutulur.</span>). O zamana
 kadar panelde <span class="ci-ui" data-key="QueryTextNotRecorded">Sorgu metni kaydedilmiyor</span> —
-<span class="ci-ui">Sonuç vermeyen sorguları görmek için sistem ayarlarında "Arama sorgusu metnini kaydet" seçeneğini etkinleştirin (yalnızca yapılandırılan saklama süresi boyunca tutulur).</span>
+<span class="ci-ui">Sonuç vermeyen sorguları görmek için sistem ayarlarında "Arama sorgusu metnini kaydet" seçeneğini etkinleştir (yalnızca yapılandırılan saklama süresi boyunca tutulur).</span>
 metni ve <span class="ci-ui" data-key="AiSettings">Ayarlar</span> bağlantısı gösterilir.
 
 Kaydedilen sorgu metni, [İzleme
@@ -101,9 +101,9 @@ metni vardır. Ekran görüntülerinde seçenek açık olduğundan, örnek proje
   ]}
 />
 
-1. <span class="ci-ui" data-key="EvaluateNow">Şimdi değerlendir</span>, her referans sorgusunu bir kez çalıştırır (izinlerinizle, ilk 10 sonuç) ve
+1. <span class="ci-ui" data-key="EvaluateNow">Şimdi değerlendir</span>, her referans sorgusunu bir kez çalıştırır (izinlerinle, ilk 10 sonuç) ve
    sırasını ve süresini kaydeder: <span class="ci-ui" data-key="ReferenceEvaluationDone">Referans sorguları değerlendirildi.</span> Referans sorgusu yokken devre dışıdır.
-   Hiçbir şey kendiliğinden çalışmaz: projeleri, embedding modelini veya ayarları değiştirdikten sonra değerlendirin ve karşılaştırın.
+   Hiçbir şey kendiliğinden çalışmaz: projeleri, embedding modelini veya ayarları değiştirdikten sonra değerlendir ve karşılaştır.
 2. Son değerlendirmenin özeti:
 
    | Gösterge | Gösterdiği |
@@ -134,30 +134,30 @@ Referans sorgularının eklenmesi ve silinmesi [denetim günlüğüne](../admini
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg" data-key="ReferenceQueryRequired">Sorguyu girin.</span> | *Sorgu* alanı boş. | Sorguyu girin. |
-| <span class="ci-msg" data-key="ExpectedPathRequired">Bulunması gereken belgenin yolunu girin.</span> | *Beklenen belge yolu* alanı boş. | Yolu, arama sonuçlarında gösterildiği gibi girin. |
-| <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Bir değer çok uzun. | Değeri kısaltın. |
-| <span class="ci-msg">At most 200 reference queries are supported.</span> | Küme dolu. | Artık ihtiyaç duymadığınız sorguları silin. |
+| <span class="ci-msg" data-key="ReferenceQueryRequired">Sorguyu gir.</span> | *Sorgu* alanı boş. | Sorguyu gir. |
+| <span class="ci-msg" data-key="ExpectedPathRequired">Bulunması gereken belgenin yolunu gir.</span> | *Beklenen belge yolu* alanı boş. | Yolu, arama sonuçlarında gösterildiği gibi gir. |
+| <span class="ci-msg">The query must contain 1-500 characters.</span>, <span class="ci-msg">The expected path must contain 1-512 characters.</span> | Bir değer çok uzun. | Değeri kısalt. |
+| <span class="ci-msg">At most 200 reference queries are supported.</span> | Küme dolu. | Artık ihtiyaç duymadığın sorguları sil. |
 | <span class="ci-msg" data-key="ReferenceQueryNotFound">Referans sorgusu bulunamadı.</span> | Bu sırada başka biri sorguyu sildi. | Yapılacak bir şey yok. |
-| <span class="ci-ui" data-key="NoReferenceQueries">Henüz referans sorgusu yok</span> — <span class="ci-ui" data-key="NoReferenceQueriesHint">Erişim kalitesini zaman içinde izlemek için kullanıcılarınızın sorduğu sorguları, bekledikleri belgeyle birlikte ekleyin.</span> | Küme boş. | Kullanıcılarınızın gerçekten sorduğu soruları ekleyin. |
+| <span class="ci-ui" data-key="NoReferenceQueries">Henüz referans sorgusu yok</span> — <span class="ci-ui" data-key="NoReferenceQueriesHint">Erişim kalitesini zaman içinde izlemek için kullanıcılarının sorduğu sorguları, bekledikleri belgeyle birlikte ekle.</span> | Küme boş. | Kullanıcılarının gerçekten sorduğu soruları ekle. |
 
 ## Mesajlar {#messages}
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg" data-key="SearchQualityLoadFailed">Arama kalitesi raporu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü kontrol edin. |
-| <span class="ci-ui" data-key="NoSearchesInPeriod">Bu dönemde arama yok.</span> | Seçilen aralıkta kimse arama yapmadı. | Daha uzun bir aralık seçin. |
+| <span class="ci-msg" data-key="SearchQualityLoadFailed">Arama kalitesi raporu yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü kontrol et. |
+| <span class="ci-ui" data-key="NoSearchesInPeriod">Bu dönemde arama yok.</span> | Seçilen aralıkta kimse arama yapmadı. | Daha uzun bir aralık seç. |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Kullanıcılar belgeleri bulamıyor.** Sorgu metni kaydını bir haftalığına açın, ardından *Sonuç vermeyen en sık sorgular* bölümünü okuyun: eksik
-  belgeleri dizinleyin veya kullanıcıların kullandığı sözcükleri belgelere ekleyin.
-- **Embedding modeli seçimi.** Gerçek sorulardan 20–50 referans sorgusu içeren bir küme oluşturun, *Şimdi değerlendir* işlemini çalıştırın, modeli
-  [Modeller ve Embedding'ler](./models-and-embeddings) sayfasında değiştirin, embedding'leri yeniden oluşturun, tekrar değerlendirin ve *Hit@3* ile ortalama karşılıklı sırayı karşılaştırın.
+- **Kullanıcılar belgeleri bulamıyor.** Sorgu metni kaydını bir haftalığına aç, ardından *Sonuç vermeyen en sık sorgular* bölümünü oku: eksik
+  belgeleri dizinle veya kullanıcıların kullandığı sözcükleri belgelere ekle.
+- **Embedding modeli seçimi.** Gerçek sorulardan 20–50 referans sorgusu içeren bir küme oluştur, *Şimdi değerlendir* işlemini çalıştır, modeli
+  [Modeller ve Embedding'ler](./models-and-embeddings) sayfasında değiştir, embedding'leri yeniden oluştur, tekrar değerlendir ve *Hit@3* ile ortalama karşılıklı sırayı karşılaştır.
 - **Arama yavaşladı.** *Moda göre gecikme*: yavaş bir `semantic` modu, embedding modeline veya büyük bir SQLite projesine;
   yavaş bir `mcp` kanalı ise ajanların büyük sonuç sayfalarına işaret eder.
 - **Çok sayıda kısıtlı arama var.** Anlamsal arama kullanılamıyor: embedding modelini ve [İşlemler
-  panosunu](./operations-dashboard) kontrol edin.
+  panosunu](./operations-dashboard) kontrol et.
 
 ## İlgili sayfalar {#related-pages}
 

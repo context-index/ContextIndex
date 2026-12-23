@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 çalışmalarında embedding'lerin ne hızda oluşturulduğunu, anlamsal aramaların ne hızda yanıtlandığını, her modelin kullanılabilir olup olmadığını ve ne kadar bellek ve disk alanı kullandığını.
 Sayfa yalnızca okuma yapar; modeller ve profiller [Modeller ve Embedding'ler](./models-and-embeddings) sayfasında değiştirilir.
 
-Kenar çubuğunda **Yapay zekâ → Model performansı** altında açın (adres `/monitoring/models`). Sayfayı yalnızca yöneticiler görür. Sayfada
+Kenar çubuğunda **Yapay zekâ → Model performansı** altında aç (adres `/monitoring/models`). Sayfayı yalnızca yöneticiler görür. Sayfada
 <span class="ci-ui" data-key="ModelPerformanceSubtitle">Embedding profilleri: kapsam, yeniden dizinleme gereksinimleri, dizinleme işlem hızı, sorgu gecikmesi ve bellek
 (salt okunur).</span> yazar.
 
@@ -80,18 +80,18 @@ Bir proje, seçtiği profil için veya hiçbir profil seçmediyse varsayılan pr
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| Sağlayıcının mesajıyla birlikte <span class="ci-ui" data-key="Unavailable">Kullanılamıyor</span> | ONNX dosyaları eksik veya hasarlı ya da sunucu yanıt vermiyor. | Katalogdan bir model için Modeller ve Embedding'ler sayfasında <span class="ci-ui" data-key="AiVerify">Doğrula</span> düğmesini kullanın veya modeli yeniden indirin; bir sunucu için profilin uç noktasında çalıştığını denetleyin. |
-| *The availability check timed out.* | Sağlayıcı zamanında yanıt vermedi. | Sunucuyu ve ağı denetleyin. |
-| *The availability check failed.* | Sağlayıcı bir hatayla başarısız oldu (sunucu günlüğüne bakın). | Modeller ve Embedding'ler sayfasında <span class="ci-ui" data-key="NtfTest">Test</span> düğmesiyle profilin ayarlarını denetleyin. |
-| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">Model performansı yüklenemedi.</span> | Veritabanı okunamadı. | Yeniden deneyin; sunucu günlüğünü denetleyin. |
-| <span class="ci-ui" data-key="NoEmbeddingProfiles">Embedding profili yok.</span> | Profil yok. | Modeller ve Embedding'ler sayfasında bir profil oluşturun. |
+| Sağlayıcının mesajıyla birlikte <span class="ci-ui" data-key="Unavailable">Kullanılamıyor</span> | ONNX dosyaları eksik veya hasarlı ya da sunucu yanıt vermiyor. | Katalogdan bir model için Modeller ve Embedding'ler sayfasında <span class="ci-ui" data-key="AiVerify">Doğrula</span> düğmesini kullan veya modeli yeniden indir; bir sunucu için profilin uç noktasında çalıştığını denetle. |
+| *The availability check timed out.* | Sağlayıcı zamanında yanıt vermedi. | Sunucuyu ve ağı denetle. |
+| *The availability check failed.* | Sağlayıcı bir hatayla başarısız oldu (sunucu günlüğüne bak). | Modeller ve Embedding'ler sayfasında <span class="ci-ui" data-key="NtfTest">Test</span> düğmesiyle profilin ayarlarını denetle. |
+| <span class="ci-ui" data-key="ModelPerformanceLoadFailed">Model performansı yüklenemedi.</span> | Veritabanı okunamadı. | Yeniden dene; sunucu günlüğünü denetle. |
+| <span class="ci-ui" data-key="NoEmbeddingProfiles">Embedding profili yok.</span> | Profil yok. | Modeller ve Embedding'ler sayfasında bir profil oluştur. |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Model değişikliğinden sonra.** Yeni profilin *Embedding kapsamı* değerini *bekliyor* rozeti kaybolana kadar takip edin; o zamana kadar bu projelerdeki anlamsal
+- **Model değişikliğinden sonra.** Yeni profilin *Embedding kapsamı* değerini *bekliyor* rozeti kaybolana kadar takip et; o zamana kadar bu projelerdeki anlamsal
   arama eksiktir.
 - **Daha büyük bir model kullanmaya değer mi?** Farklı projelere hizmet veren iki profilin *Embedding/s* (dizinleme süresi) ve *Sorgu gecikmesi* değerlerini
-  karşılaştırın.
+  karşılaştır.
 - **Disk alanı.** *Kullanılmayan modellerin vektörleri*, bir geçişten sonra bir sonraki bakımın ne kadar alan boşaltacağını gösterir; bakımdan önce geri dönülürse
   yeniden embedding oluşturmak gerekmez.
 

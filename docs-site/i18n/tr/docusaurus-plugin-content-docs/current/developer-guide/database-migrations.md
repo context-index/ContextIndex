@@ -35,7 +35,7 @@ değiştiren tam olarak iki yetkili süreç vardır:
 | Web sunucusu (`AutomaticUpgrade=Always`) | oluşturulur | yükseltilir (PostgreSQL, ContextIndex yedeği olmadan; bu durum günlüğe kaydedilir) | reddedilir |
 | Web sunucusu (`AutomaticUpgrade=Never`) | reddedilir | reddedilir | reddedilir |
 | `contextindex migrate` | oluşturulur | SQLite: doğrulanmış bir yedekten sonra (`--skip-backup` ile bundan vazgeçilir); PostgreSQL: `--confirm-backup` gerektirir | reddedilir |
-| Diğer CLI komutları | oluşturulur | reddedilir ("`contextindex migrate` komutunu çalıştırın") | reddedilir |
+| Diğer CLI komutları | oluşturulur | reddedilir ("`contextindex migrate` komutunu çalıştır") | reddedilir |
 | `contextindex mcp` (stdio) | reddedilir | reddedilir | reddedilir |
 
 Yükseltmenin işleyişi:
@@ -67,9 +67,9 @@ EF Core modelindeki her değişiklik, **her iki** sağlayıcı için de bir geç
 (`SqliteDesignTimeFactory`, `PostgreSqlDesignTimeFactory`) içerir; dolayısıyla sağlayıcı projesi aynı zamanda başlangıç projesidir ve geçiş
 oluşturmak için veritabanı gerekmez.
 
-1. Yerel araçları bir kez geri yükleyin: `dotnet tool restore` (`dotnet-tools.json` dosyasından `dotnet-ef` 11.0.0 sürümünü kurar).
-2. Modeli değiştirin (`ContextIndexDbContext` ve `ContextIndex.Infrastructure` içindeki varlık yapılandırması).
-3. Geçişi her iki sağlayıcıya da **aynı adla** ekleyin:
+1. Yerel araçları bir kez geri yükle: `dotnet tool restore` (`dotnet-tools.json` dosyasından `dotnet-ef` 11.0.0 sürümünü kurar).
+2. Modeli değiştir (`ContextIndexDbContext` ve `ContextIndex.Infrastructure` içindeki varlık yapılandırması).
+3. Geçişi her iki sağlayıcıya da **aynı adla** ekle:
 
    ```bash
    dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.Sqlite
@@ -79,14 +79,14 @@ oluşturmak için veritabanı gerekmez.
    Dosyalar, sağlayıcı projesinin `Migrations` klasörüne yerleştirilir (geçiş, tasarımcı dosyası ve güncellenmiş model anlık görüntüsü). Kimlikler,
    sağlayıcılar arasında birkaç saniye farklılık gösterir (örneğin `20261122170304_UsageBuckets` ve `20261122170337_UsageBuckets`); bu
    beklenen bir durumdur.
-4. **Oluşturulan dosyalara lisans başlığını ekleyin.** `dotnet ef` geçişi, tasarımcı dosyasını ve model anlık görüntüsünü bu başlık olmadan yazar; aksi halde lisans denetimi (`LicenceHeaderTests` ve CI) başarısız olur. Başlık betiğini depo kök dizininden çalıştırın; yeni dosyalara başlığı ekler ve değişen anlık görüntünün yıl aralığını günceller:
+4. **Oluşturulan dosyalara lisans başlığını ekle.** `dotnet ef` geçişi, tasarımcı dosyasını ve model anlık görüntüsünü bu başlık olmadan yazar; aksi halde lisans denetimi (`LicenceHeaderTests` ve CI) başarısız olur. Başlık betiğini depo kök dizininden çalıştır; yeni dosyalara başlığı ekler ve değişen anlık görüntünün yıl aralığını günceller:
 
    ```bash
    pwsh scripts/licence-headers.ps1
    # or: python3 tools/release/licence_headers.py
    ```
 
-5. Her iki anlık görüntünün de modelle eşleştiğini kontrol edin:
+5. Her iki anlık görüntünün de modelle eşleştiğini kontrol et:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -94,8 +94,8 @@ oluşturmak için veritabanı gerekmez.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` komutu, bir sağlayıcının geçişlerini veritabanı olmadan listeler.
-6. **Geçiş geçmişini kaydedin** (sonraki bölüm) ve `migration-history.json` dosyasını geçişlerle birlikte commit edin.
-7. Yükseltme testlerini (aşağıda) PostgreSQL üzerinde de çalıştırın (`CONTEXTINDEX_TEST_POSTGRES`, bkz. [Testler](./testing.md#postgresql-tests)).
+6. **Geçiş geçmişini kaydet** (sonraki bölüm) ve `migration-history.json` dosyasını geçişlerle birlikte commit et.
+7. Yükseltme testlerini (aşağıda) PostgreSQL üzerinde de çalıştır (`CONTEXTINDEX_TEST_POSTGRES`, bkz. [Testler](./testing.md#postgresql-tests)).
 
 ### Kaydedilen geçiş geçmişi {#the-recorded-migration-history}
 
@@ -113,16 +113,16 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 
 Değişken ayarlandığında test, tüm geçişlerin özetlerini
 `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` kaynak dosyasına yazar ve
-<span class="ci-msg">Recorded N migration hashes in …</span> mesajıyla atlanmış olarak raporlanır. Değişken olmadan yeniden çalıştırın: başarılı olmalıdır. JSON
-dosyasının farkını inceleyin: yalnızca yeni girdiler görünmelidir.
+<span class="ci-msg">Recorded N migration hashes in …</span> mesajıyla atlanmış olarak raporlanır. Değişken olmadan yeniden çalıştır: başarılı olmalıdır. JSON
+dosyasının farkını incele: yalnızca yeni girdiler görünmelidir.
 
 Testin mesajları ve anlamları:
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Bir geçişin henüz kaydedilmiş özeti yoktur. | Yukarıdaki gibi kaydedin ve dosyayı commit edin. |
-| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Yayımlanmış bir geçiş düzenlenmiştir veya bir EF Core güncellemesi farklı SQL üretmektedir. | Düzenlemeyi geri alın ve yeni bir geçiş ekleyin. Bir EF Core güncellemesinden sonra, yeniden kaydetmeden önce SQL farkını inceleyin. |
-| <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Yayımlanmış bir geçiş silinmiş veya yeniden adlandırılmıştır. | Geçişi geri yükleyin. |
+| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Bir geçişin henüz kaydedilmiş özeti yoktur. | Yukarıdaki gibi kaydet ve dosyayı commit et. |
+| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Yayımlanmış bir geçiş düzenlenmiştir veya bir EF Core güncellemesi farklı SQL üretmektedir. | Düzenlemeyi geri al ve yeni bir geçiş ekle. Bir EF Core güncellemesinden sonra, yeniden kaydetmeden önce SQL farkını incele. |
+| <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Yayımlanmış bir geçiş silinmiş veya yeniden adlandırılmıştır. | Geçişi geri yükle. |
 
 EF Core'un kendi kayıt tutma işlemleri karşılaştırmaya dahil değildir: `__EFMigrationsHistory` tablosunu oluşturan betik ve geçmiş satırına
 yazılan EF Core sürümü, girdilerin kaydedildiği biçime (EF Core 10.0.15) normalleştirilir; böylece bir EF Core güncellemesi girdilerin
@@ -137,21 +137,21 @@ kopyayı taşıdığını ve her iki sağlayıcının `KnowledgeSchemaVersion.Cu
 
 Bilgi şeması, sağlayıcıya özgü düz SQL kodudur; bir EF Core modeli değildir:
 
-1. `SqliteKnowledgeSchema.V1` veya `PostgresKnowledgeSchema.V1` kodunu hiçbir zaman değiştirmeyin (dondurulmuştur, özet ile test edilir).
-2. `SqliteKnowledgeSchema.Steps` **ve** `PostgresKnowledgeSchema.Steps` koleksiyonlarına bir `KnowledgeSchemaStep(FromVersion, Sql)` ekleyin (*i*
+1. `SqliteKnowledgeSchema.V1` veya `PostgresKnowledgeSchema.V1` kodunu hiçbir zaman değiştirme (dondurulmuştur, özet ile test edilir).
+2. `SqliteKnowledgeSchema.Steps` **ve** `PostgresKnowledgeSchema.Steps` koleksiyonlarına bir `KnowledgeSchemaStep(FromVersion, Sql)` ekle (*i*
    dizinindeki adım, *i*+1 sürümünü *i*+2 sürümüne yükseltir).
-3. `KnowledgeSchemaVersion.Current` değerini artırın.
+3. `KnowledgeSchemaVersion.Current` değerini artır.
 
 Adımlar, yukarıda açıklanan doğrulanmış yedekten sonra, her veritabanı için tek bir işlem içinde çalışır. Yönetim veritabanının paylaşılan bilgi
-tabloları da aynı adımlarla yükseltilir. Yükseltmeyi `KnowledgeSchemaUpgradeTests` ile test edin (bu test, bir
+tabloları da aynı adımlarla yükseltilir. Yükseltmeyi `KnowledgeSchemaUpgradeTests` ile test et (bu test, bir
 test adımıyla mekanizmayı zaten sınar: daha yeni ve geçersiz sürümlerin reddedilmesi, yetkili süreçler, yedekleme, eşzamanlılık, atomiklik).
 
 ## Şema değişikliği politikası {#policy}
 
-- **Yayımlanmış bir geçişi hiçbir zaman düzenlemeyin, yeniden adlandırmayın, yeniden sıralamayın veya silmeyin.** Yeni bir geçiş ekleyin.
+- **Yayımlanmış bir geçişi hiçbir zaman düzenleme, yeniden adlandırma, yeniden sıralama veya silme.** Yeni bir geçiş ekle.
 - **Geçişler, daha sonra değişebilecek koda başvurmamalıdır.** `KnowledgeSchemaV1` geçişinin `FrozenV1` sabitiyle yaptığı gibi SQL kodunu
-  geçişin içine kopyalayın; bir geçişten güncel şema sınıflarını veya güncel EF modelini çağırmayın.
-- **Eklemeye dayalı, geriye dönük uyumlu değişiklikleri tercih edin** (yeni tablolar, null değer alabilen sütunlar); böylece kademeli güncelleme (eski ve yeni örneklerin bir
+  geçişin içine kopyala; bir geçişten güncel şema sınıflarını veya güncel EF modelini çağırma.
+- **Eklemeye dayalı, geriye dönük uyumlu değişiklikleri tercih et** (yeni tablolar, null değer alabilen sütunlar); böylece kademeli güncelleme (eski ve yeni örneklerin bir
   süre aynı veritabanını kullanması) ve yedekten hızlı geri dönüş mümkün kalır. Geçişi geriye dönük uyumlu olmayan bir sürüm, bunu
   sürüm notlarında belirtir ([CHANGELOG](https://github.com/context-index/ContextIndex/blob/main/CHANGELOG.md)).
 - **Veri geçişleri idempotent olmalı**, yani tekrar uygulandıklarında sonucu değiştirmemeli ve güncel EF modeline bağımlı olmamalıdır.
@@ -171,7 +171,7 @@ test adımıyla mekanizmayı zaten sınar: daha yeni ve geçersiz sürümlerin r
 | `KnowledgeSchemaUpgradeTests` | Proje veritabanlarının ve paylaşılan tabloların bilgi şeması sürümleri (bir test adımıyla). |
 
 Yeni bir tablonun yükseltmeler boyunca veri taşıması gerekiyorsa `UpgradeTestHost.PopulateAsync` metodunu
-(`tests/ContextIndex.IntegrationTests/Upgrades/UpgradeTestHost.cs`) genişletin: yükseltme testleri böylece önceki her geçişte tabloyu doldurur ve
+(`tests/ContextIndex.IntegrationTests/Upgrades/UpgradeTestHost.cs`) genişlet: yükseltme testleri böylece önceki her geçişte tabloyu doldurur ve
 sonrasında kontrol eder.
 
 ## İlgili sayfalar {#related-pages}

@@ -31,7 +31,7 @@ Ortam değişkenleriyle aynı yapılandırma (Docker ve hizmetler için): `Conte
 `ContextIndex__PublicBaseUrl=https://contextindex.example.org`, `ContextIndex__AllowedSourceRoots__0=/srv/sources`. Tüm anahtarlar
 [yapılandırma başvurusunda](./configuration-reference) listelenmiştir.
 
-## Modu nerede görebilirsiniz {#where-you-see-the-mode}
+## Modu nerede görebilirsin {#where-you-see-the-mode}
 
 <Screenshot
   name="deployment/central-brand"
@@ -72,12 +72,12 @@ Kenar çubuğunda logonun altındaki etikette <span class="ci-ui" data-key="Inst
 | Başarısız oturum açma girişimleri | Aynı makineden gelen doğrudan istekler hesabı hiçbir zaman kilitlemez (klavye başındaki kişi kendi erişimini engelleyemez). Diğer bilgisayarlardan gelen istekler hesabı kilitleyebilir. | 5 yanlış parola, yerel hesabı 15 dakika boyunca kilitler. |
 | Oturum açma çerezi | HTTP ve HTTPS üzerinden gönderilir. | `ContextIndex:AllowInsecureHttp=true` olmadıkça *Secure* olarak işaretlenir (yalnızca HTTPS). |
 | HSTS | Hayır. | HTTPS yanıtlarında `Strict-Transport-Security` üst bilgisi. |
-| Ters proxy üst bilgileri | Yok sayılır. | Güvenilir proxy'lerden gelen `X-Forwarded-For`, `X-Forwarded-Proto` ve `X-Forwarded-Host` (aşağıya bakın). |
+| Ters proxy üst bilgileri | Yok sayılır. | Güvenilir proxy'lerden gelen `X-Forwarded-For`, `X-Forwarded-Proto` ve `X-Forwarded-Host` (aşağıya bak). |
 | Kaynak klasörler | `AllowedSourceRoots` olmadan: makinenin yerel sabit sürücüsündeki herhangi bir klasör (veri dizini hariç). | Yalnızca `AllowedSourceRoots` altındaki klasörler. Kökler belirtilmediğinde hiçbir yerel klasör dizinlenemez. |
 | Tek bir projede Git çalışma ağaçlarını karıştırma ("Otomatik") | İzin verilir ve uyarı gösterilir. | Engellenir. Bkz. [Ayarlar](./settings). |
-| Proje sihirbazı | <span class="ci-ui" data-key="LocalPathsTitle">Yerel mod: bu makinedeki klasörler</span> | <span class="ci-ui" data-key="CentralPathsTitle">Merkezi mod: sunucu yolları</span> (<span class="ci-ui" data-key="CentralPathsText">Yollar, bilgisayarınızdaki değil ContextIndex sunucusundaki klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span>) |
+| Proje sihirbazı | <span class="ci-ui" data-key="LocalPathsTitle">Yerel mod: bu makinedeki klasörler</span> | <span class="ci-ui" data-key="CentralPathsTitle">Merkezi mod: sunucu yolları</span> (<span class="ci-ui" data-key="CentralPathsText">Yollar, bilgisayarındaki değil ContextIndex sunucusundaki klasörlerdir. Yalnızca AllowedSourceRoots içindeki klasörler eklenebilir.</span>) |
 | API ve MCP hız sınırları | <span class="ci-ui">Yerel mod: sunucu yalnızca geri döngü adresinde dinler; hız sınırları, kontrolden çıkan yerel istemcilere karşı koruma sağlar.</span> | <span class="ci-ui">Merkezi mod: API ve MCP sınırları önce API anahtarı başına, ardından kullanıcı başına, sonra istemci adresi başına uygulanır.</span> |
-| Uzak MCP istemcileri için OAuth sunucusu | Geri döngü üzerinden çalışır. | `ContextIndex:PublicBaseUrl` (veya açıkça belirtilmiş bir `AllowedHosts` listesi) gerektirir; aşağıya bakın. |
+| Uzak MCP istemcileri için OAuth sunucusu | Geri döngü üzerinden çalışır. | `ContextIndex:PublicBaseUrl` (veya açıkça belirtilmiş bir `AllowedHosts` listesi) gerektirir; aşağıya bak. |
 
 Diğer her şey her iki modda da aynıdır: aynı kullanıcılar, roller ve izinler, aynı veritabanı seçenekleri ve aynı sayfalar.
 
@@ -141,8 +141,8 @@ kilidi gerçek istemciye ait olur, proxy'ye değil. Geçersiz bir girdi, başlat
 
 | Mesaj (sunucu günlüğü) | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Merkezi mod, `AllowInsecureHttp` olmadan bir ağ adresinde `http://` üzerinden dinler. | HTTPS kullanın veya önüne bir TLS proxy yerleştirip `AllowInsecureHttp=true` olarak ayarlayın. |
-| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Merkezi modda OAuth sunucusu açık, ancak ne `PublicBaseUrl` ne de açıkça belirtilmiş bir `AllowedHosts` listesi var. OAuth uç noktalarına erişim reddedilir. | `ContextIndex:PublicBaseUrl` ayarını belirleyin. |
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Merkezi mod, `AllowInsecureHttp` olmadan bir ağ adresinde `http://` üzerinden dinler. | HTTPS kullan veya önüne bir TLS proxy yerleştirip `AllowInsecureHttp=true` olarak ayarla. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Merkezi modda OAuth sunucusu açık, ancak ne `PublicBaseUrl` ne de açıkça belirtilmiş bir `AllowedHosts` listesi var. OAuth uç noktalarına erişim reddedilir. | `ContextIndex:PublicBaseUrl` ayarını belirle. |
 
 [Tanılama paketi](./monitoring#the-diagnostics-package) yapılandırma bulgularını da listeler; örneğin
 <span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
@@ -151,14 +151,14 @@ kilidi gerçek istemciye ait olur, proxy'ye değil. Geçersiz bir girdi, başlat
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Bir geliştiricinin dizüstü bilgisayarı.** Varsayılan ayarı koruyun. Yapılandırılacak bir şey yoktur; sunucuya yalnızca bu makineden erişilebilir ve aynı makinedeki yapay zekâ sohbeti,
+- **Bir geliştiricinin dizüstü bilgisayarı.** Varsayılan ayarı koru. Yapılandırılacak bir şey yoktur; sunucuya yalnızca bu makineden erişilebilir ve aynı makinedeki yapay zekâ sohbeti,
   arama ve MCP istemcileri doğrudan çalışır.
-- **Tek bir sunucuda küçük bir ekip.** Merkezi modu, PostgreSQL'i ve HTTPS kullanan bir ters proxy'yi kullanın; `PublicBaseUrl` ayarını belirleyin ve
-  `AllowedSourceRoots` ayarını depoların çalışma kopyalarının bulunduğu klasöre ayarlayın. Kullanıcıları
-  [Kullanıcılar ve Erişim](./users-and-access) sayfasından ekleyin veya şirketin kimlik sağlayıcısını [tek oturum açma](./single-sign-on) ile bağlayın.
+- **Tek bir sunucuda küçük bir ekip.** Merkezi modu, PostgreSQL'i ve HTTPS kullanan bir ters proxy'yi kullan; `PublicBaseUrl` ayarını belirle ve
+  `AllowedSourceRoots` ayarını depoların çalışma kopyalarının bulunduğu klasöre ayarla. Kullanıcıları
+  [Kullanıcılar ve Erişim](./users-and-access) sayfasından ekle veya şirketin kimlik sağlayıcısını [tek oturum açma](./single-sign-on) ile bağla.
 - **Docker.** Kapsayıcı görüntüsü Yerel modda çalışır ve kapsayıcının 8080 numaralı portta dinler (`ASPNETCORE_URLS=http://+:8080`).
   Her ilk çalıştırma kurulumunda olduğu gibi, ilk yöneticinin kapsayıcı günlüğündeki kurulum token'ını kullanması gerekir (`docker compose logs contextindex`).
-  Bir ekip için `ContextIndex__DeploymentMode=Central` olarak ayarlayın. Bkz. [Docker](../installation/docker).
+  Bir ekip için `ContextIndex__DeploymentMode=Central` olarak ayarla. Bkz. [Docker](../installation/docker).
 
 ## İlgili sayfalar {#related-pages}
 

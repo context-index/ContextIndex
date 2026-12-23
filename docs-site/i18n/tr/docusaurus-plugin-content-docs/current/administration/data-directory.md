@@ -9,7 +9,7 @@ description: ContextIndex'in veritabanlarını, modellerini, anahtarlarını, ek
 
 **Veri dizini**, ContextIndex'in diskte sakladığı her şeyi içerir: yönetim veritabanı (SQLite kullanıldığında), proje veritabanları,
 indirilen modeller, saklanan gizli bilgileri şifreleyen anahtar halkası, eklentiler, Git yansıları ve yedekler. Program klasörü yalnızca
-programı içerir; yükseltme sırasında verilerinize dokunmadan bu klasörü değiştirebilirsiniz.
+programı içerir; yükseltme sırasında verilerine dokunmadan bu klasörü değiştirebilirsin.
 
 Yöneticiler yolu [Tanılama](./diagnostics) ve [Veritabanı](./database) sayfalarında görebilir.
 
@@ -34,19 +34,19 @@ Yapılandırılmış bir yoldaki ortam değişkenleri genişletilir (`%ProgramDa
 :::warning[Bir hizmetin kendi veri dizini vardır]
 
 Varsayılan, işlemi çalıştıran **hesabın** bir klasörüdür. Bir Windows hizmeti (*LocalService*) veya systemd hizmeti
-(`contextindex` kullanıcısı) sizin hesabınızdan farklı bir hesapla çalışır; bu nedenle yapılandırılmadığında o hesabın klasöründe
+(`contextindex` kullanıcısı) senin hesabından farklı bir hesapla çalışır; bu nedenle yapılandırılmadığında o hesabın klasöründe
 yeni, boş bir kurulum başlatır. Bu yüzden `contextindex service install` komutu ve örnekler veri dizinini açıkça ayarlar:
 Windows'ta `%ProgramData%\ContextIndex`, Linux'ta `/var/lib/contextindex`. Veri dizini yapılandırılmamış bir hizmet her başlangıçta
-günlüğe bir uyarı yazar. Etkileşimli olarak oluşturduğunuz kurulumu hizmet olarak çalıştırmak için
-[Hizmet olarak çalıştırma](./running-as-a-service.md#data-directory-of-a-service) sayfasına bakın.
+günlüğe bir uyarı yazar. Etkileşimli olarak oluşturduğun kurulumu hizmet olarak çalıştırmak için
+[Hizmet olarak çalıştırma](./running-as-a-service.md#data-directory-of-a-service) sayfasına bak.
 
 :::
 
 :::warning[Web sunucusu, CLI ve MCP sunucusu için tek bir veri dizini]
 
 Komut satırı aracı ve bir yapay zekâ istemcisi tarafından başlatılan MCP sunucusu (`contextindex mcp`), `appsettings.json` dosyasını
-değil, yalnızca ortam değişkenlerini okur. Veri dizinini taşıdığınızda, hepsinin aynı verileri kullanması için kullanıcı veya hizmet
-hesabına `ContextIndex__DataDirectory` ya da `CONTEXTINDEX_DATA` ortam değişkenini ayarlayın. Farklı bir veri dizini kullanan CLI,
+değil, yalnızca ortam değişkenlerini okur. Veri dizinini taşıdığında, hepsinin aynı verileri kullanması için kullanıcı veya hizmet
+hesabına `ContextIndex__DataDirectory` ya da `CONTEXTINDEX_DATA` ortam değişkenini ayarla. Farklı bir veri dizini kullanan CLI,
 boş bir kurulum görür.
 
 :::
@@ -81,15 +81,15 @@ Saklanan gizli bilgiler (`database.json` dosyasındaki ve Veritabanı bağlantı
 bilgileri, eklenti gizli bilgileri, OAuth anahtarları) ASP.NET Core Data Protection ile şifrelenir. Anahtarları `keys/` klasöründe bulunur:
 
 - **Windows**: anahtarların kendileri de ContextIndex'i çalıştıran hesap için DPAPI ile şifrelenir. Bunları yalnızca o Windows hesabı
-  okuyabilir; bu nedenle CLI komutlarını (`contextindex backup`, `migrate`, `index`) hizmetle aynı hesap altında çalıştırın.
+  okuyabilir; bu nedenle CLI komutlarını (`contextindex backup`, `migrate`, `index`) hizmetle aynı hesap altında çalıştır.
 - **Linux ve macOS**: sertifika kullanılmadığında anahtarlar şifrelenmeden saklanır ve klasör izinleriyle korunur. Bunları şifrelemek
-  için `ContextIndex:DataProtection:CertificatePath` ve `…:CertificatePassword` ayarlarıyla bir PFX sertifikası yapılandırın.
+  için `ContextIndex:DataProtection:CertificatePath` ve `…:CertificatePassword` ayarlarıyla bir PFX sertifikası yapılandır.
 - **Sertifika kullanıldığında** (her sistemde): anahtarlar bu sertifikayla şifrelenir; sertifikayı ve parolasını veri dizininin dışında
-  saklayın.
+  sakla.
 
 Anahtar halkası olmadan şifrelenmiş gizli bilgiler okunamaz: geri yüklenen bir veritabanı için tüm PostgreSQL parolalarının ve kanal
-gizli bilgilerinin yeniden girilmesi gerekir. `keys/` klasörünü veritabanlarıyla birlikte yedekleyin ve başkalarının okuyabileceği bir
-yere asla kopyalamayın.
+gizli bilgilerinin yeniden girilmesi gerekir. `keys/` klasörünü veritabanlarıyla birlikte yedekle ve başkalarının okuyabileceği bir
+yere asla kopyalama.
 
 ## İzinler {#permissions}
 
@@ -103,15 +103,15 @@ Projelerin kaynak klasörleri hiçbir zaman veri dizininin içinde bulunamaz: b�
 
 ## Veri dizinini taşıma {#moving-the-data-directory}
 
-1. ContextIndex'i durdurun (web sunucusunu ve bir yapay zekâ istemcisinin başlattığı tüm MCP sunucularını).
-2. Yedek oluşturun: `contextindex backup` (veya her şey durdurulmuşken klasörü kopyalayın).
-3. `keys/` dahil tüm klasörü yeni konuma taşıyın.
+1. ContextIndex'i durdur (web sunucusunu ve bir yapay zekâ istemcisinin başlattığı tüm MCP sunucularını).
+2. Yedek oluştur: `contextindex backup` (veya her şey durdurulmuşken klasörü kopyala).
+3. `keys/` dahil tüm klasörü yeni konuma taşı.
 4. ContextIndex'i çalıştıran hesap ve CLI kullanan kullanıcılar için `ContextIndex__DataDirectory` (veya `CONTEXTINDEX_DATA`) ortam
-   değişkenini yeni yola ayarlayın.
-5. ContextIndex'i başlatın ve [Tanılama](./diagnostics) sayfasında yolu kontrol edin.
+   değişkenini yeni yola ayarla.
+5. ContextIndex'i başlat ve [Tanılama](./diagnostics) sayfasında yolu kontrol et.
 
-Windows'ta DPAPI ile korunan anahtar halkası yalnızca aynı Windows hesabı tarafından okunabilir: aynı hesap içinde taşıyın veya önce
-bir sertifika yapılandırın.
+Windows'ta DPAPI ile korunan anahtar halkası yalnızca aynı Windows hesabı tarafından okunabilir: aynı hesap içinde taşı veya önce
+bir sertifika yapılandır.
 
 ## Yedekler {#backups}
 
@@ -120,18 +120,18 @@ bir sertifika yapılandırın.
 klasörüne (veya `--output <dir>` ile belirtilen klasöre) yazar; `contextindex backup verify
 <dir>` komutu bir yedeği yeniden denetler. Yedek, `<name>.partial` adıyla yazılır ve yalnızca doğrulamadan sonra yeniden adlandırılır;
 böylece kesintiye uğrayan bir yedekleme hiçbir zaman tamamlanmış bir yedekle karıştırılmaz. PostgreSQL veritabanları ContextIndex
-tarafından hiçbir zaman kopyalanmaz (yedeğin `manifest.json` dosyası bunu belirtir): bunları `pg_dump` ile veya veritabanı hizmetinizin
-yedekleme olanaklarıyla yedekleyin. Modellerin ve Git yansılarının yedeklenmesi gerekmez: yeniden indirilir ve klonlanırlar.
+tarafından hiçbir zaman kopyalanmaz (yedeğin `manifest.json` dosyası bunu belirtir): bunları `pg_dump` ile veya veritabanı hizmetinin
+yedekleme olanaklarıyla yedekle. Modellerin ve Git yansılarının yedeklenmesi gerekmez: yeniden indirilir ve klonlanırlar.
 Günlük dosyaları (`logs/` veya [Gözlemlenebilirlik](./observability#local-log-store) sayfasında ayarlanan klasör), `contextindex backup`
-kapsamına girmez: günlüklerin saklanması gerektiğinde, örneğin güvenlik günlüğü için, bu klasörü dosya yedeklerinize dahil edin.
-[Yedekleme ve geri yükleme](../installation/backup-and-restore) sayfasına bakın.
+kapsamına girmez: günlüklerin saklanması gerektiğinde, örneğin güvenlik günlüğü için, bu klasörü dosya yedeklerine dahil et.
+[Yedekleme ve geri yükleme](../installation/backup-and-restore) sayfasına bak.
 
 ## Disk alanı {#disk-space}
 
 En fazla yer kaplayan bölümler proje veritabanları (dizin ve vektörler, dizinlenen kaynaklarla birlikte büyür), `chat-models/` (model
 başına 0,5 GB ile onlarca GB arası) ve `models/` (embedding modeli başına yaklaşık 0,1 ile 2,3 GB arası) klasörleridir. `logs/` klasörü,
 günlük hacmiyle birlikte büyür ve varsayılan olarak hiçbir zaman küçültülmez: bu klasörü, bulunduğu birimin alanı azaldığında da uyarı
-veren [Gözlemlenebilirlik](./observability#the-status-cards) sayfasında izleyin. [İzleme ayarları](./monitoring) sayfası, izleme ve denetim
+veren [Gözlemlenebilirlik](./observability#the-status-cards) sayfasında izle. [İzleme ayarları](./monitoring) sayfası, izleme ve denetim
 verilerinin büyümesini tahmin eder; veri dizininin bulunduğu birimde boş alan tükendiğinde bir uyarı verilir.
 
 ## İlgili sayfalar {#related-pages}

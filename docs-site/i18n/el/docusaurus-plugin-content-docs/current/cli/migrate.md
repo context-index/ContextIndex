@@ -18,7 +18,7 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 | Επιλογή | Αποτέλεσμα |
 |---|---|
 | `status` (ή `--status`) | Εμφάνιση της κατάστασης του σχήματος χωρίς καμία αλλαγή. |
-| `--confirm-backup` | PostgreSQL: επιβεβαιώνετε ότι δημιουργήθηκαν αντίγραφα ασφαλείας της βάσης δεδομένων διαχείρισης και κάθε βάσης δεδομένων έργου PostgreSQL (`pg_dump -Fc`). Απαιτείται για την αναβάθμιση μιας υπάρχουσας βάσης δεδομένων PostgreSQL. |
+| `--confirm-backup` | PostgreSQL: επιβεβαιώνεις ότι δημιουργήθηκαν αντίγραφα ασφαλείας της βάσης δεδομένων διαχείρισης και κάθε βάσης δεδομένων έργου PostgreSQL (`pg_dump -Fc`). Απαιτείται για την αναβάθμιση μιας υπάρχουσας βάσης δεδομένων PostgreSQL. |
 | `--skip-backup` | SQLite: αναβάθμιση της βάσης δεδομένων διαχείρισης **χωρίς** το επαληθευμένο αντίγραφο ασφαλείας πριν από την αναβάθμιση. Δεν συνιστάται. |
 
 ## Ποιος αλλάζει το σχήμα {#who-changes-the-schema}
@@ -32,10 +32,10 @@ contextindex migrate [--confirm-backup] [--skip-backup]
 | Εφαρμογή ιστού, `AutomaticUpgrade=Always` | δημιουργείται | αναβαθμίζεται· PostgreSQL χωρίς αντίγραφο ασφαλείας από το ContextIndex (καταγράφεται) | απορρίπτεται |
 | Εφαρμογή ιστού, `AutomaticUpgrade=Never` | απορρίπτεται | απορρίπτεται | απορρίπτεται |
 | `contextindex migrate` | δημιουργείται | SQLite: αναβαθμίζεται μετά από επαληθευμένο αντίγραφο ασφαλείας (`--skip-backup` για παράλειψη). PostgreSQL: απαιτείται `--confirm-backup` | απορρίπτεται |
-| Άλλες εντολές CLI | δημιουργείται | απορρίπτεται: εκτελέστε `contextindex migrate` | απορρίπτεται |
+| Άλλες εντολές CLI | δημιουργείται | απορρίπτεται: εκτέλεσε `contextindex migrate` | απορρίπτεται |
 | `contextindex mcp` | απορρίπτεται | απορρίπτεται | απορρίπτεται |
 
-Χρησιμοποιήστε τη `migrate` όταν η εφαρμογή ιστού δεν επιτρέπεται να εκτελέσει μόνη της την αναβάθμιση: PostgreSQL με την προεπιλεγμένη τιμή `Safe`, εγκαταστάσεις με
+Χρησιμοποίησε τη `migrate` όταν η εφαρμογή ιστού δεν επιτρέπεται να εκτελέσει μόνη της την αναβάθμιση: PostgreSQL με την προεπιλεγμένη τιμή `Safe`, εγκαταστάσεις με
 `AutomaticUpgrade=Never` και κεντρικές αναπτύξεις όπου η μετεγκατάσταση εκτελείται μία φορά, ως ξεχωριστό βήμα, πριν από την εκκίνηση των νέων web host.
 
 ## migrate status {#migrate-status}
@@ -97,22 +97,22 @@ upgrade.</span>
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | Αναβάθμιση PostgreSQL χωρίς `--confirm-backup`. | Δημιουργήστε αντίγραφο ασφαλείας κάθε βάσης δεδομένων και, στη συνέχεια, εκτελέστε `contextindex migrate --confirm-backup`. |
-| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Μια παλαιότερη έκδοση χρησιμοποιεί μια βάση δεδομένων στην οποία έχουν εφαρμοστεί μετεγκαταστάσεις. | Χρησιμοποιήστε τη νεότερη έκδοση ή επαναφέρετε το αντίγραφο ασφαλείας πριν από την αναβάθμιση ([Δημιουργία αντιγράφων ασφαλείας και επαναφορά](../installation/backup-and-restore.md)). |
-| <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Η σύνδεση παραπέμπει στη βάση δεδομένων μιας άλλης εφαρμογής. | Ελέγξτε το `ContextIndex__Database__ConnectionString`. |
-| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Δεν υπάρχει αρκετός χώρος για το αντίγραφο ασφαλείας του SQLite. | Ελευθερώστε χώρο ή ορίστε το `ContextIndex__Database__Migrations__BackupDirectory` ώστε να παραπέμπει σε άλλον δίσκο. |
-| <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> και <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Μια βάση δεδομένων έργου δεν είναι προσβάσιμη, προέρχεται από νεότερη έκδοση, έχει υποστεί βλάβη ή χρησιμοποιεί PostgreSQL χωρίς `--confirm-backup`. | Διορθώστε την αιτία (σύνδεση, επιβεβαίωση αντιγράφου ασφαλείας) και εκτελέστε ξανά τη `migrate`. Τα άλλα έργα λειτουργούν. |
+| <span class="ci-msg">error: Pending migrations: &lt;list&gt;. ContextIndex cannot back up PostgreSQL databases. Back up the management database and the project databases (pg_dump -Fc), then repeat with --confirm-backup.</span> | Αναβάθμιση PostgreSQL χωρίς `--confirm-backup`. | Δημιούργησε αντίγραφο ασφαλείας κάθε βάσης δεδομένων και, στη συνέχεια, εκτέλεσε `contextindex migrate --confirm-backup`. |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: it contains migrations this version (&lt;version&gt;) does not know (&lt;list&gt;). Downgrading is not supported. Install the newer version again, or restore the backup made before the upgrade (see docs/UPGRADING.md, 'Rollback').</span> | Μια παλαιότερη έκδοση χρησιμοποιεί μια βάση δεδομένων στην οποία έχουν εφαρμοστεί μετεγκαταστάσεις. | Χρησιμοποίησε τη νεότερη έκδοση ή επανάφερε το αντίγραφο ασφαλείας πριν από την αναβάθμιση ([Δημιουργία αντιγράφων ασφαλείας και επαναφορά](../installation/backup-and-restore.md)). |
+| <span class="ci-msg">error: The configured database contains tables but no ContextIndex migration history. Use an empty database or the database of a ContextIndex installation.</span> | Η σύνδεση παραπέμπει στη βάση δεδομένων μιας άλλης εφαρμογής. | Έλεγξε το `ContextIndex__Database__ConnectionString`. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Δεν υπάρχει αρκετός χώρος για το αντίγραφο ασφαλείας του SQLite. | Ελευθέρωσε χώρο ή όρισε το `ContextIndex__Database__Migrations__BackupDirectory` ώστε να παραπέμπει σε άλλον δίσκο. |
+| <span class="ci-msg">error: project '&lt;id&gt;' (&lt;provider&gt;): &lt;reason&gt;</span> και <span class="ci-msg">&lt;n&gt; project database(s) could not be checked or upgraded; the projects stay unavailable until this is fixed.</span> | Μια βάση δεδομένων έργου δεν είναι προσβάσιμη, προέρχεται από νεότερη έκδοση, έχει υποστεί βλάβη ή χρησιμοποιεί PostgreSQL χωρίς `--confirm-backup`. | Διόρθωσε την αιτία (σύνδεση, επιβεβαίωση αντιγράφου ασφαλείας) και εκτέλεσε ξανά τη `migrate`. Τα άλλα έργα λειτουργούν. |
 
 ## Τυπικές διαδικασίες {#typical-procedures}
 
-**SQLite, απευθείας εγκατάσταση.** Η εφαρμογή ιστού εκτελεί μόνη της την αναβάθμιση κατά την εκκίνηση. Για να την εκτελέσετε εκ των προτέρων, σταματήστε την εφαρμογή ιστού και, στη συνέχεια:
+**SQLite, απευθείας εγκατάσταση.** Η εφαρμογή ιστού εκτελεί μόνη της την αναβάθμιση κατά την εκκίνηση. Για να την εκτελέσεις εκ των προτέρων, σταμάτησε την εφαρμογή ιστού και, στη συνέχεια:
 
 ```bash
 contextindex migrate status
 contextindex migrate
 ```
 
-**PostgreSQL.** Σταματήστε κάθε διεργασία ContextIndex, δημιουργήστε αντίγραφα ασφαλείας της βάσης δεδομένων διαχείρισης και κάθε βάσης δεδομένων έργου και, στη συνέχεια, εκτελέστε τη migrate της νέας
+**PostgreSQL.** Σταμάτησε κάθε διεργασία ContextIndex, δημιούργησε αντίγραφα ασφαλείας της βάσης δεδομένων διαχείρισης και κάθε βάσης δεδομένων έργου και, στη συνέχεια, εκτέλεσε τη migrate της νέας
 έκδοσης:
 
 ```bash
@@ -128,15 +128,15 @@ contextindex migrate --confirm-backup
 docker compose -f compose.release.yaml -f compose.release.postgres.yaml run --rm --entrypoint contextindex contextindex migrate --confirm-backup
 ```
 
-**Κεντρικές αναπτύξεις**: εκτελέστε την `contextindex migrate --confirm-backup` μία φορά, ως ξεχωριστό βήμα (ένα Kubernetes Job, ένα βήμα ανάπτυξης
-με τη νέα εικόνα), και ορίστε `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` στους web host, ώστε καμία εγκατάσταση
+**Κεντρικές αναπτύξεις**: εκτέλεσε την `contextindex migrate --confirm-backup` μία φορά, ως ξεχωριστό βήμα (ένα Kubernetes Job, ένα βήμα ανάπτυξης
+με τη νέα εικόνα), και όρισε `ContextIndex__Database__Migrations__AutomaticUpgrade=Never` στους web host, ώστε καμία εγκατάσταση
 να μην αλλάζει το σχήμα κατά τη διάρκεια μιας κυλιόμενης ενημέρωσης.
 
 Οι πλήρεις διαδικασίες, η επαναφορά και οι κανόνες για αναβαθμίσεις που διακόπηκαν περιγράφονται στη σελίδα [Αναβάθμιση](../installation/upgrading.md).
 
 :::warning[Η επαναφορά έκδοσης δεν αναιρεί τις μετεγκαταστάσεις]
 
-Μια παλαιότερη έκδοση απορρίπτει μια βάση δεδομένων στην οποία έχουν εφαρμοστεί μετεγκαταστάσεις. Για να επιστρέψετε σε προηγούμενη έκδοση, πρέπει να επαναφέρετε το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση και, στη συνέχεια, να εκκινήσετε την παλιά
+Μια παλαιότερη έκδοση απορρίπτει μια βάση δεδομένων στην οποία έχουν εφαρμοστεί μετεγκαταστάσεις. Για να επιστρέψεις σε προηγούμενη έκδοση, πρέπει να επαναφέρεις το αντίγραφο ασφαλείας που δημιουργήθηκε πριν από την αναβάθμιση και, στη συνέχεια, να εκκινήσεις την παλιά
 έκδοση.
 
 :::

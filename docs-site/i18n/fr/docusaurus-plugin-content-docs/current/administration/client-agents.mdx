@@ -18,7 +18,7 @@ Les utilisateurs connectent leurs ordinateurs depuis leur propre page ([Agent cl
 
 ## La page d'administration {#the-administration-page}
 
-Ouvrez <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Ses onglets sont la vue d'ensemble, tous les appareils, les espaces personnels, les rapports d'utilisation, la stratégie et les téléchargements de l'agent.
+Ouvre <span class="ci-ui" data-key="NavClientAgents">Agents client</span> dans la barre latérale sous Administration (adresse `/admin/client-agents`). Ses onglets sont la vue d'ensemble, tous les appareils, les espaces personnels, les rapports d'utilisation, la stratégie et les téléchargements de l'agent.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -65,7 +65,7 @@ les [diagnostics](#diagnostics) de l'appareil.
   ]}
 />
 
-L'onglet **Stratégie** est un formulaire de paramètres avec enregistrement, abandon des modifications et erreurs de champ. Activez la
+L'onglet **Stratégie** est un formulaire de paramètres avec enregistrement, abandon des modifications et erreurs de champ. Active la
 fonctionnalité avec <span class="ci-ui" data-key="AgentPolicyEnabled">Agent client activ&#233;</span>.
 
 | Paramètre | Par défaut | Signification |
@@ -100,22 +100,22 @@ contextindex agents policy set --enabled true --allowed-groups developers,qa --q
 
 ## Déployer l'agent client {#roll-out}
 
-1. **Activez-le** dans la stratégie et choisissez qui peut l'utiliser (tous les utilisateurs actifs, ou seulement certains rôles, groupes
-   ou utilisateurs) ainsi que les quotas. Commencez par un petit groupe : chaque première synchronisation téléverse un dossier entier.
-2. **Indiquez aux utilisateurs par où commencer.** <span class="ci-ui" data-key="NavClientAgent">Agent client</span> apparaît dans leur barre latérale (`/account/agent`). La page renvoie
+1. **Active-le** dans la stratégie et choisis qui peut l'utiliser (tous les utilisateurs actifs, ou seulement certains rôles, groupes
+   ou utilisateurs) ainsi que les quotas. Commence par un petit groupe : chaque première synchronisation téléverse un dossier entier.
+2. **Indique aux utilisateurs par où commencer.** <span class="ci-ui" data-key="NavClientAgent">Agent client</span> apparaît dans leur barre latérale (`/account/agent`). La page renvoie
    vers les archives de l'agent correspondant à la version du serveur dans la version publiée sur GitHub (`contextindex-agent-<version>-<rid>`
    pour `win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64` et `linux-arm64`) et vers son `SHA256SUMS.txt`. L'installation, la connexion et l'ajout de
    dossiers sont décrits dans [Installer l'agent client](../installation/client-agent).
-3. **Distribuez-le vous-même** si les utilisateurs n'ont pas le droit de télécharger des programmes : prenez les archives de la version
-   publiée, vérifiez-les ([Vérifier un téléchargement](../installation/verify-download)) et distribuez l'exécutable avec votre outil de
+3. **Distribue-le toi-même** si les utilisateurs n'ont pas le droit de télécharger des programmes : prends les archives de la version
+   publiée, vérifie-les ([Vérifier un téléchargement](../installation/verify-download)) et distribue l'exécutable avec ton outil de
    distribution de logiciels. Un seul exécutable par plateforme, aucune installation de .NET ni aucun droit d'administrateur n'est
-   nécessaire. Une configuration machine (`agent.json` avec `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}` ; ajoutez
+   nécessaire. Une configuration machine (`agent.json` avec `"server"`, `"proxy"` ou `"tls": {"extraRootCertificate": …}` ; ajoute
    `"locked": true` pour que les utilisateurs ne puissent pas la remplacer) prédéfinit l'adresse du serveur, le proxy et un certificat
    racine de l'entreprise.
-4. **Support.** Pour un utilisateur qui ne peut pas se connecter au tableau de bord sur cet ordinateur, créez un code sur le serveur :
+4. **Support.** Pour un utilisateur qui ne peut pas se connecter au tableau de bord sur cet ordinateur, crée un code sur le serveur :
    `contextindex agents codes create --user <name>` (la configuration de la CLI doit contenir `ContextIndex:DeploymentMode=Central`).
 
-Lorsqu'un agent ne fonctionne pas, vérifiez les points suivants :
+Lorsqu'un agent ne fonctionne pas, vérifie les points suivants :
 
 | Symptôme | Où regarder |
 |---|---|
@@ -191,7 +191,7 @@ les utilisateurs les téléchargent depuis le tableau de bord au lieu de GitHub 
 2. **Récupérer depuis la release** télécharge en arrière-plan les programmes d'installation et les archives de la version du serveur depuis
    sa version publiée sur GitHub (les vérifications des mises à jour doivent être autorisées et l'accès HTTPS à GitHub possible ; les mêmes
    règles sortantes que pour la vérification des mises à jour s'appliquent).
-3. **Importer** prend les fichiers depuis votre ordinateur (sites hors ligne) : le `SHA256SUMS.txt` de la version publiée,
+3. **Importer** prend les fichiers depuis ton ordinateur (sites hors ligne) : le `SHA256SUMS.txt` de la version publiée,
    `SHA256SUMS.txt.sig` lorsqu'il est publié, et les paquets `contextindex-agent-<version>-<rid>`.
 
 Chaque fichier est vérifié par rapport à `SHA256SUMS.txt` avant qu'aucun ne soit proposé ; lorsque la version publiée contient
@@ -243,13 +243,13 @@ synchronisés, appareils actifs, fichiers, stockage par rapport au quota, derni�
 projet, un chemin ni du contenu (le contenu d'un projet personnel reste lisible par son seul propriétaire).
 
 1. **Les espaces.**
-2. **Quota** : attribuez à l'utilisateur son propre quota de stockage au lieu de celui de la stratégie, ou revenez au quota de la
+2. **Quota** : attribue à l'utilisateur son propre quota de stockage au lieu de celui de la stratégie, ou reviens au quota de la
    stratégie. Le tableau indique d'où vient chaque quota.
 3. **Suspendre** arrête immédiatement la synchronisation de l'espace : les appareils ne téléversent rien et n'ajoutent aucun dossier
    jusqu'à sa reprise ; le propriétaire retrouve toujours le contenu synchronisé dans la recherche et voit pourquoi sur la page de
    l'agent client. **Reprendre** permet aux appareils de synchroniser à nouveau.
 4. **Supprimer** supprime l'espace immédiatement : chaque projet personnel avec son index, les dossiers synchronisés et le contenu
-   téléversé. Les appareils restent connectés et peuvent de nouveau synchroniser dans de nouveaux projets personnels ; révoquez-les
+   téléversé. Les appareils restent connectés et peuvent de nouveau synchroniser dans de nouveaux projets personnels ; révoque-les
    dans l'onglet des appareils pour les arrêter.
 
 En ligne de commande (administrateurs) : `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
@@ -335,7 +335,7 @@ L'onglet <span class="ci-ui" data-key="AgentTabUsage">Utilisation</span> rend co
 appareils, projets personnels, dossiers synchronisés, fichiers et stockage, ainsi que les synchronisations, les synchronisations en échec,
 les fichiers synchronisés, les octets envoyés, les exécutions d'indexation et le temps d'indexation de la période, avec un total.
 
-- Une équipe est un groupe de votre fournisseur d'identité, tel qu'enregistré à la connexion de ses utilisateurs. Un utilisateur de
+- Une équipe est un groupe de ton fournisseur d'identité, tel qu'enregistré à la connexion de ses utilisateurs. Un utilisateur de
   plusieurs groupes compte dans chacun, les équipes peuvent donc dépasser le total. Sans groupes du fournisseur d'identité, il n'y a pas
   d'équipes.
 - Seuls les administrateurs voient les autres utilisateurs. Chaque utilisateur voit ses propres chiffres sur sa page <span class="ci-ui" data-key="NavClientAgents">Agents client</span>.

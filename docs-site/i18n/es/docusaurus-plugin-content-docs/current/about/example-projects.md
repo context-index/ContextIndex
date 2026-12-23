@@ -28,4 +28,4 @@ capturas de pantalla en el tema claro (la página de Dark Mode también en el te
 redistribuyen: se leen desde un clon temporal y las capturas de pantalla solo muestran lo que ContextIndex presenta sobre ellos (nombres de
 archivo, extractos breves, cifras).
 
-Para reproducir las capturas de pantalla, consulte [Documentación y capturas de pantalla](../developer-guide/documentation).
+Para reproducir las capturas de pantalla, consulta [Documentación y capturas de pantalla](../developer-guide/documentation).

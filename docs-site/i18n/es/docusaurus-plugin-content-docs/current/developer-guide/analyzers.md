@@ -57,8 +57,8 @@ archivo depende de su nombre y extensión; el tipo de documento (filtro `kind` d
 | Archivos por lotes de Windows (`batch`) | `.bat` `.cmd` | Texto | etiquetas como secciones | — |
 | YAML (`yaml`), JSON (`json`), TOML (`toml`), INI/propiedades (`ini`) | `.yml` `.yaml`, `.json` `.jsonc`, `.toml`, `.ini` `.cfg` `.conf` `.properties` `.editorconfig` | Configuración | — | — |
 | Plantillas .env (`dotenv`) | `.env.example`, `.env.sample`, `.env.template`, `.env.dist` | Configuración | — | — |
-| Manifiestos de compilación (`msbuild`, `solution`, `gomod`, `maven`) | `.csproj` `.fsproj` `.vbproj` `.props` `.targets`, `.sln` `.slnx`, `go.mod` `go.work`, `pom.xml` | Configuración + manifiestos de compilación | subproyectos (véase más abajo) | dependencias de proyectos y paquetes |
-| Markdown (`markdown`), texto (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | véase [Arquitectura](./architecture.md#the-indexing-pipeline) | analizadores de documentación | secciones, tablas y relaciones documentadas, diagramas, enlaces | enlaces |
+| Manifiestos de compilación (`msbuild`, `solution`, `gomod`, `maven`) | `.csproj` `.fsproj` `.vbproj` `.props` `.targets`, `.sln` `.slnx`, `go.mod` `go.work`, `pom.xml` | Configuración + manifiestos de compilación | subproyectos (consulta más abajo) | dependencias de proyectos y paquetes |
+| Markdown (`markdown`), texto (`text`), HTML (`html`), SVG (`svg`), Mermaid (`mermaid`) | consulta [Arquitectura](./architecture.md#the-indexing-pipeline) | analizadores de documentación | secciones, tablas y relaciones documentadas, diagramas, enlaces | enlaces |
 
 Orden de detección: nombre de archivo conocido (`Dockerfile`, `Makefile`, `CMakeLists.txt`, `Gemfile`, ...), después la extensión y, por último,
 para los archivos sin extensión de `scripts/`, `script/` y las carpetas de hooks de Git, la línea shebang (`#!/usr/bin/env python3`).
@@ -130,7 +130,7 @@ la página del proyecto leen estos hechos ([Herramientas MCP](../mcp/tools.md), 
 **Solo se extrae la estructura.** Se leen los nombres, las versiones, las rutas y las listas de miembros; ningún otro valor del manifiesto (propiedades como claves de API
 o cadenas de conexión, scripts de npm, `publishConfig`, credenciales de repositorios) se convierte en una propiedad de entidad o relación. La configuración de los gestores de paquetes
 que puede contener credenciales de fuentes de paquetes (`nuget.config`, `.npmrc`, `.yarnrc`, `.pypirc`, `pip.conf`, `credentials.toml` de Cargo,
-`settings-security.xml` de Maven y `.m2/`) nunca se indexa (véase *Secretos*). Los propios manifiestos se indexan como archivos de
+`settings-security.xml` de Maven y `.m2/`) nunca se indexa (consulta *Secretos*). Los propios manifiestos se indexan como archivos de
 configuración (fragmentos por ruta de claves; los archivos XML, por elemento) y se pueden buscar como otros archivos; el chat oculta los valores que parecen secretos.
 
 **Límites.** No se detectan los miembros de un monorepositorio situados por debajo de una carpeta excluida. Los espacios de trabajo de `packages/*` (npm, pnpm, Yarn, Lerna, Turborepo,
@@ -156,8 +156,8 @@ Los archivos que suelen contener secretos nunca se indexan, con independencia de
 `credentials.json`, `client_secret.json`, `local.settings.json`, `nuget.config`, `.yarnrc`, `pip.conf`, `credentials.toml`,
 `settings-security.xml`, archivos de estado y variables de Terraform (`.tfstate`, `.tfvars`),
 archivos bajo `.ssh/`, `.gnupg/`, `.aws/`, `.azure/`, `.kube/`, `.m2/` y archivos de configuración con nombres que indican secretos (`secrets.json`,
-`app.secrets.yaml`). Los archivos de configuración como `appsettings.json` o `compose.yaml` se indexan; mantenga las credenciales fuera de ellos
-(utilice variables de entorno o un almacén de secretos). El chat oculta los valores que parecen secretos en los pasajes que envía a un modelo ([Chat de IA](../user-guide/ai-chat.mdx)).
+`app.secrets.yaml`). Los archivos de configuración como `appsettings.json` o `compose.yaml` se indexan; mantén las credenciales fuera de ellos
+(utiliza variables de entorno o un almacén de secretos). El chat oculta los valores que parecen secretos en los pasajes que envía a un modelo ([Chat de IA](../user-guide/ai-chat.mdx)).
 
 ## Nuevo análisis tras una actualización {#re-analysis-after-an-upgrade}
 
@@ -320,7 +320,7 @@ crecen entre 21 y 22 MB instalados y entre 2.0 y 2.5 MB comprimidos. Por gramát
 
 `BuiltInAnalyzers` (`src/ContextIndex.Analyzers/BuiltInAnalyzers.cs`) enumera los analizadores integrados de contenido, corpus y fragmentos, así como los
 analizadores sintácticos de diagramas; los hosts los registran como plugins, a través del `AnalyzerRegistry` del módulo de indexación. Cuando modifique un
-analizador, incremente su `Version` para que los documentos existentes se analicen de nuevo, mantenga estables las claves de las entidades y añada pruebas con números de línea exactos
+analizador, incrementa su `Version` para que los documentos existentes se analicen de nuevo, mantén estables las claves de las entidades y añade pruebas con números de línea exactos
 y certeza en `tests/ContextIndex.UnitTests/Analyzers` ([Pruebas](./testing.md)).
 
 ## Indicar un proyecto vinculado desde un plugin {#linked-project-targets}

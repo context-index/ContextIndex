@@ -36,7 +36,7 @@ modifican un esquema:
 | Host web (`AutomaticUpgrade=Always`) | se crea | se actualiza (PostgreSQL sin una copia de seguridad de ContextIndex; se deja constancia en el registro) | se rechaza |
 | Host web (`AutomaticUpgrade=Never`) | se rechaza | se rechaza | se rechaza |
 | `contextindex migrate` | se crea | SQLite: tras verificar una copia de seguridad (`--skip-backup` permite omitirla); PostgreSQL: requiere `--confirm-backup` | se rechaza |
-| Otros comandos de la CLI | se crea | se rechaza («ejecute `contextindex migrate`») | se rechaza |
+| Otros comandos de la CLI | se crea | se rechaza («ejecuta `contextindex migrate`») | se rechaza |
 | `contextindex mcp` (stdio) | se rechaza | se rechaza | se rechaza |
 
 Cómo se ejecuta una actualización:
@@ -68,9 +68,9 @@ Cada cambio en el modelo de EF Core necesita una migración para **ambos** prove
 (`SqliteDesignTimeFactory`, `PostgreSqlDesignTimeFactory`), por lo que el proyecto del proveedor también es el proyecto de inicio y no se necesita ninguna base de datos
 para crear una migración.
 
-1. Restaure las herramientas locales una vez: `dotnet tool restore` (instala `dotnet-ef` 11.0.0 a partir de `dotnet-tools.json`).
-2. Modifique el modelo (`ContextIndexDbContext` y su configuración de entidades en `ContextIndex.Infrastructure`).
-3. Añada la migración con **el mismo nombre** a ambos proveedores:
+1. Restaura las herramientas locales una vez: `dotnet tool restore` (instala `dotnet-ef` 11.0.0 a partir de `dotnet-tools.json`).
+2. Modifica el modelo (`ContextIndexDbContext` y su configuración de entidades en `ContextIndex.Infrastructure`).
+3. Añade la migración con **el mismo nombre** a ambos proveedores:
 
    ```bash
    dotnet ef migrations add <Name> --project src/ContextIndex.Infrastructure.Sqlite
@@ -80,14 +80,14 @@ para crear una migración.
    Los archivos se guardan en la carpeta `Migrations` del proyecto del proveedor (migración, archivo de diseño e instantánea actualizada del modelo). Los identificadores difieren
    unos segundos entre los proveedores (por ejemplo, `20261122170304_UsageBuckets` y `20261122170337_UsageBuckets`); es
    lo esperado.
-4. **Añada la cabecera de licencia a los archivos generados.** `dotnet ef` escribe la migración, su archivo designer y la instantánea del modelo sin ella, y la comprobación de licencia (`LicenceHeaderTests` y CI) falla en caso contrario. Ejecute el script de cabeceras desde la raíz del repositorio; añade la cabecera a los archivos nuevos y actualiza el intervalo de años de la instantánea modificada:
+4. **Añade la cabecera de licencia a los archivos generados.** `dotnet ef` escribe la migración, su archivo designer y la instantánea del modelo sin ella, y la comprobación de licencia (`LicenceHeaderTests` y CI) falla en caso contrario. Ejecuta el script de cabeceras desde la raíz del repositorio; añade la cabecera a los archivos nuevos y actualiza el intervalo de años de la instantánea modificada:
 
    ```bash
    pwsh scripts/licence-headers.ps1
    # or: python3 tools/release/licence_headers.py
    ```
 
-5. Compruebe que ambas instantáneas coinciden con el modelo:
+5. Comprueba que ambas instantáneas coinciden con el modelo:
 
    ```bash
    dotnet ef migrations has-pending-model-changes --project src/ContextIndex.Infrastructure.Sqlite
@@ -95,8 +95,8 @@ para crear una migración.
    ```
 
    `dotnet ef migrations list --no-connect --project <provider project>` enumera las migraciones de un proveedor sin una base de datos.
-6. **Registre el historial de migraciones** (sección siguiente) e incluya el archivo `migration-history.json` en el commit junto con las migraciones.
-7. Ejecute las pruebas de actualización (más abajo), también en PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, consulte [Pruebas](./testing.md#postgresql-tests)).
+6. **Registra el historial de migraciones** (sección siguiente) e incluye el archivo `migration-history.json` en el commit junto con las migraciones.
+7. Ejecuta las pruebas de actualización (más abajo), también en PostgreSQL (`CONTEXTINDEX_TEST_POSTGRES`, consulta [Pruebas](./testing.md#postgresql-tests)).
 
 ### El historial de migraciones registrado {#the-recorded-migration-history}
 
@@ -114,16 +114,16 @@ CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 dotnet test --project tests/ContextIndex
 
 Con la variable definida, la prueba escribe los hashes de todas las migraciones en el archivo de origen
 `tests/ContextIndex.IntegrationTests/TestData/migration-history.json` y se informa de que se ha omitido con
-<span class="ci-msg">Recorded N migration hashes in …</span>. Ejecútela de nuevo sin la variable: debe superarse. Revise las diferencias del
+<span class="ci-msg">Recorded N migration hashes in …</span>. Ejecútala de nuevo sin la variable: debe superarse. Revisa las diferencias del
 archivo JSON: solo deben aparecer las entradas nuevas.
 
 Los mensajes de la prueba y su significado:
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Una migración todavía no tiene un hash registrado. | Regístrela como se indica arriba e incluya el archivo en el commit. |
-| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Se ha editado una migración publicada o una actualización de EF Core genera un SQL diferente. | Revierta la modificación y añada una migración nueva. Tras una actualización de EF Core, revise las diferencias del SQL antes de volver a registrar los hashes. |
-| <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Se ha eliminado o renombrado una migración publicada. | Restáurela. |
+| <span class="ci-msg">New migrations must be recorded (run the test once with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1 and commit TestData/migration-history.json): …</span> | Una migración todavía no tiene un hash registrado. | Regístrala como se indica arriba e incluye el archivo en el commit. |
+| <span class="ci-msg">The SQL of the released migration … changed. Released migrations must never change; add a new migration instead (an EF Core update that changes SQL generation needs a review, then re-record with CONTEXTINDEX_RECORD_MIGRATION_HISTORY=1).</span> | Se ha editado una migración publicada o una actualización de EF Core genera un SQL diferente. | Revierte la modificación y añade una migración nueva. Tras una actualización de EF Core, revisa las diferencias del SQL antes de volver a registrar los hashes. |
+| <span class="ci-msg">The released migration … no longer exists. Released migrations must never be removed.</span> | Se ha eliminado o renombrado una migración publicada. | Restáurala. |
 
 Los registros internos de EF Core no forman parte de la comparación: el script que crea `__EFMigrationsHistory` y la versión de EF Core escrita
 en la fila del historial se normalizan al formato con el que se registraron las entradas (EF Core 10.0.15), de modo que una actualización de EF Core mantiene
@@ -138,20 +138,20 @@ copia fijada y que ambos proveedores coincidan en `KnowledgeSchemaVersion.Curren
 
 El esquema de conocimiento es SQL específico de cada proveedor, sin un modelo de EF Core:
 
-1. Nunca modifique `SqliteKnowledgeSchema.V1` ni `PostgresKnowledgeSchema.V1` (fijados y comprobados mediante hashes).
-2. Añada un `KnowledgeSchemaStep(FromVersion, Sql)` a `SqliteKnowledgeSchema.Steps` **y** a `PostgresKnowledgeSchema.Steps` (el paso situado en el
+1. Nunca modifiques `SqliteKnowledgeSchema.V1` ni `PostgresKnowledgeSchema.V1` (fijados y comprobados mediante hashes).
+2. Añade un `KnowledgeSchemaStep(FromVersion, Sql)` a `SqliteKnowledgeSchema.Steps` **y** a `PostgresKnowledgeSchema.Steps` (el paso situado en el
    índice *i* actualiza la versión *i*+1 a la *i*+2).
-3. Incremente `KnowledgeSchemaVersion.Current`.
+3. Incrementa `KnowledgeSchemaVersion.Current`.
 
 Los pasos se ejecutan en una única transacción por base de datos, después de la copia de seguridad verificada descrita arriba. Las tablas de conocimiento compartidas de la base de datos
-de gestión se actualizan mediante los mismos pasos. Pruebe la actualización con `KnowledgeSchemaUpgradeTests` (ya comprueba el mecanismo con un
+de gestión se actualizan mediante los mismos pasos. Prueba la actualización con `KnowledgeSchemaUpgradeTests` (ya comprueba el mecanismo con un
 paso de prueba: rechazo de versiones más recientes y no válidas, los responsables, la copia de seguridad, la concurrencia y la atomicidad).
 
 ## La política de cambios en los esquemas {#policy}
 
-- **Nunca edite, renombre, reordene ni elimine una migración publicada.** Añada una nueva.
-- **Las migraciones no deben hacer referencia a código que pueda cambiar más adelante.** Copie el SQL en la migración, como hace `KnowledgeSchemaV1` con su
-  constante `FrozenV1`; no llame a las clases del esquema actual ni al modelo actual de EF desde una migración.
+- **Nunca edites, renombres, reordenes ni elimines una migración publicada.** Añade una nueva.
+- **Las migraciones no deben hacer referencia a código que pueda cambiar más adelante.** Copia el SQL en la migración, como hace `KnowledgeSchemaV1` con su
+  constante `FrozenV1`; no llames a las clases del esquema actual ni al modelo actual de EF desde una migración.
 - **Dé preferencia a los cambios aditivos y compatibles con versiones anteriores** (tablas nuevas, columnas que admitan valores nulos), para que sigan siendo posibles una actualización gradual (instancias antiguas y nuevas que utilicen una
   misma base de datos durante un breve periodo) y una reversión rápida mediante una copia de seguridad. Si la migración de una versión no es compatible con versiones anteriores, se indica en
   las notas de la versión ([CHANGELOG](https://github.com/context-index/ContextIndex/blob/main/CHANGELOG.md)).
@@ -171,7 +171,7 @@ paso de prueba: rechazo de versiones más recientes y no válidas, los responsab
 | `PostgresManagementUpgradeTests` | Las reglas de actualización en PostgreSQL (requiere `CONTEXTINDEX_TEST_POSTGRES`). |
 | `KnowledgeSchemaUpgradeTests` | Las versiones del esquema de conocimiento de las bases de datos de los proyectos y de las tablas compartidas (con un paso de prueba). |
 
-Cuando una tabla nueva deba conservar sus datos a través de las actualizaciones, amplíe `UpgradeTestHost.PopulateAsync`
+Cuando una tabla nueva deba conservar sus datos a través de las actualizaciones, amplía `UpgradeTestHost.PopulateAsync`
 (`tests/ContextIndex.IntegrationTests/Upgrades/UpgradeTestHost.cs`): las pruebas de actualización la rellenarán en cada migración anterior y la comprobarán
 después.
 

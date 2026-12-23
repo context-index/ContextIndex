@@ -14,7 +14,7 @@ referansları, analiz sonuçları. Kayıtlar yönetim veritabanında (SQLite vey
 yüklenir ve taşınır. Her kayıt **bir eklentiye** ve ya **eklentinin tamamına** ya da **bir projeye** aittir; bir eklenti başka bir
 eklentinin kayıtlarını asla görmez.
 
-**Geliştiriciler → Eklentiler** altında, <span class="ci-ui" data-key="PluginDataTitle">Eklenti verileri</span> bölümünden açın (adres
+**Geliştiriciler → Eklentiler** altında, <span class="ci-ui" data-key="PluginDataTitle">Eklenti verileri</span> bölümünden aç (adres
 `/admin/plugins#plugin-data`). Bölümü yalnızca yöneticiler görür.
 
 <Screenshot
@@ -111,7 +111,7 @@ zamanları, onu kimin oluşturduğu ve en son kimin değiştirdiği ve değeriyl
 
 <span class="ci-ui" data-key="PluginDataDelete">Verileri sil</span>, onaydan sonra bir eklentinin tüm verilerini veya satırından bir
 projeninkini siler. Lisans ne derse desin ve eklenti kurulu olsun ya da olmasın çalışır. Geri alınamaz, bu yüzden önce verileri dışa
-aktarın. Her silme, kayıt sayısı ve boyutla denetlenir (`plugin.data.purged`).
+aktar. Her silme, kayıt sayısı ve boyutla denetlenir (`plugin.data.purged`).
 
 Eklenti API’sinin 1.7 sürümünden itibaren bir eklenti, okuduğu `ETag` değerini `IPluginDataStore.DeleteAsync` yöntemine geçirerek tek bir girdiyi
 silebilir. Veritabanı girdiyi yalnızca sürüm hâlâ eşleşiyorsa siler. Çağrı, silme başarılıysa `true`, girdi yoksa `false` döndürür. Farklı bir

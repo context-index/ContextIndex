@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 |---|---|---|
 | [`GET /api/v1/ui-contributions`](#get-ui-contributions) | Çağıranın şu anda gördüğü eklenti arayüz katkıları (sayfalar, bölümler, kartlar, üst çubuk öğeleri, ayar bölümleri, temalar). | Okuma |
 | [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | Bir sayfanın, bölümün, kartın veya üst çubuk öğesinin içeriği: başlıklar, metinler, göstergeler, tablolar, çubuklar, uyarılar, bağlantılar ve düğmeler. | Okuma |
-| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri (sizinkiler veya yöneticiler için kurulumunkiler). | Okuma |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri (seninkiler veya yöneticiler için kurulumunkiler). | Okuma |
 | [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Bir eklentinin ayarlar bölümünü değiştirir (yalnızca formunun sunduğu değerler; belirtilmeyen alanlar değerlerini korur). | Oturum |
 | [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Bir eklentinin düğmesinin oluşturduğu dosyayı indir (eylem sonucundaki bağlantı). | Okuma |
 | [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Bir katkının içeriğindeki bir düğmeye basar (yalnızca içeriğin şu anda sunduğu düğmeler). | Oturum |
@@ -64,7 +64,7 @@ key, '&lt;plugin id>/&lt;extension id>/&lt;contribution id>' biçimindedir. Ekle
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 
 **Yanıtlar**
 
@@ -86,7 +86,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
 
-Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri (sizinkiler veya yöneticiler için kurulumunkiler).
+Bir eklentinin ayarlar bölümü: alanları, seçenekleri ve kayıtlı değerleri (seninkiler veya yöneticiler için kurulumunkiler).
 
 | | |
 |---|---|
@@ -289,7 +289,7 @@ Bir ayar alanı.
 | `step` | sayı (double), null olabilir | hayır | Sayılar: izin verilen değerler arasındaki adım, en küçük değerden (veya 0'dan) itibaren sayılır; ör. tam sayılar için 1 (null: herhangi bir değer). |
 | `unit` | dize, null olabilir | hayır | Sayılar: giriş alanından sonra gösterilen ve ekran okuyucular tarafından onunla birlikte okunan birim ("tokens", "%", "MB"; en fazla 24 karakter). |
 | `maxLength` | tam sayı (int32), null olabilir | hayır | Metinler: en uzun değer (1 ile 2000 karakter arası; varsayılan 200). |
-| `pattern` | dize, null olabilir | hayır | Metinler: tüm değerin eşleşmesi gereken bir .NET düzenli ifadesi, ör. [A-Z]\{3\} (en fazla 200 karakter; biçimi yardım metninde açıklayın). |
+| `pattern` | dize, null olabilir | hayır | Metinler: tüm değerin eşleşmesi gereken bir .NET düzenli ifadesi, ör. [A-Z]\{3\} (en fazla 200 karakter; biçimi yardım metninde açıkla). |
 | `required` | mantıksal | hayır | Sayılar ve metinler: boş bir değer reddedilir. |
 
 ### `TopBarSettingOption` {#schema-topbarsettingoption}

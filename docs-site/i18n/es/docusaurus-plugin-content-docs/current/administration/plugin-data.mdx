@@ -14,7 +14,7 @@ de un agente, referencias de reglas, resultados de análisis. Las entradas resid
 lo que se copian, restauran y trasladan con ella. Cada entrada pertenece a **un plugin** y, o bien a **todo el plugin**, o bien a **un
 proyecto**; un plugin nunca ve las entradas de otro plugin.
 
-Ábralo en **Desarrolladores → Plugins**, sección <span class="ci-ui" data-key="PluginDataTitle">Datos de plugins</span> (dirección
+Ábrelo en **Desarrolladores → Plugins**, sección <span class="ci-ui" data-key="PluginDataTitle">Datos de plugins</span> (dirección
 `/admin/plugins#plugin-data`). Solo la ven los administradores.
 
 <Screenshot
@@ -30,7 +30,7 @@ proyecto**; un plugin nunca ve las entradas de otro plugin.
 1. El uso: el tamaño frente a la cuota con una barra (se vuelve naranja a partir del 80 % y roja a partir del 95 % del tamaño o del número
    de entradas), el número de entradas y de proyectos.
 2. <span class="ci-ui" data-key="PluginDataWritable">Se puede escribir</span> o <span class="ci-ui" data-key="PluginDataReadOnly">Solo lectura</span>:
-   consulte [Después de que termine una licencia](#after-a-licence-ends).
+   consulta [Después de que termine una licencia](#after-a-licence-ends).
 3. Las acciones: <span class="ci-ui" data-key="PluginDataProjects">Proyectos</span>, <span class="ci-ui" data-key="PluginDataExport">Exportar</span>,
    <span class="ci-ui" data-key="PluginDataQuota">Cuota</span> y <span class="ci-ui" data-key="PluginDataDelete">Eliminar datos</span>.
 
@@ -84,7 +84,7 @@ Una cuota menor que los datos almacenados conserva los datos; las escrituras sig
 Las entradas caducadas no cuentan: el almacén las elimina antes de rechazar una escritura.
 
 Los valores predeterminados son ajustes del servidor: `ContextIndex:Plugins:DataStore:DefaultQuotaMegabytes`, `DefaultMaxEntries`,
-`MaxValueKilobytes` y `CleanupIntervalMinutes` (consulte la [referencia de configuración](./configuration-reference)).
+`MaxValueKilobytes` y `CleanupIntervalMinutes` (consulta la [referencia de configuración](./configuration-reference)).
 
 ## Retención {#retention}
 
@@ -111,7 +111,7 @@ Base64 en `base64`. Cada exportación se audita (`plugin.data.exported`).
 ## Eliminación {#delete}
 
 <span class="ci-ui" data-key="PluginDataDelete">Eliminar datos</span> elimina, tras una confirmación, todos los datos de un plugin, o los de
-un proyecto desde su fila. Funciona diga lo que diga la licencia y esté o no instalado el plugin. No se puede deshacer, así que exporte los
+un proyecto desde su fila. Funciona diga lo que diga la licencia y esté o no instalado el plugin. No se puede deshacer, así que exporta los
 datos primero. Cada eliminación se audita con el número de entradas y el tamaño (`plugin.data.purged`).
 
 A partir de la versión 1.7 de la API de plugins, un plugin puede eliminar una entrada pasando el `ETag` que leyó a `IPluginDataStore.DeleteAsync`.
@@ -125,7 +125,7 @@ Una entrada y su reemplazo con la misma clave tienen ETag distintos, por lo que 
 Cada escritura y cada eliminación de un plugin se audita: quién (el usuario en cuyo nombre actúa el plugin; si no, el propio plugin), el
 plugin, el proyecto, la colección, la clave, la versión anterior → nuevo y el valor anterior → nuevo como **tipo, tamaño y SHA-256, nunca
 el contenido**, las etiquetas y la caducidad. Los datos de un plugin pueden contener cualquier cosa, y el registro de auditoría lo leen
-todos los administradores. Consulte [Seguridad y auditoría](./security-and-audit).
+todos los administradores. Consulta [Seguridad y auditoría](./security-and-audit).
 
 ## REST, CLI y MCP {#rest-cli-and-mcp}
 

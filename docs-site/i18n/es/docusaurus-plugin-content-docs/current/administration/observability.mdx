@@ -1,6 +1,6 @@
 ---
 title: "Observabilidad"
-description: "Envíe métricas, trazas y registros a Grafana, Prometheus, Loki, Tempo o cualquier backend de OpenTelemetry, elija qué se exporta, pruebe la conexión y configure el almacén local de registros."
+description: "Envía métricas, trazas y registros a Grafana, Prometheus, Loki, Tempo o cualquier backend de OpenTelemetry, elige qué se exporta, prueba la conexión y configura el almacén local de registros."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,13 +11,13 @@ import Screenshot from '@site/src/components/Screenshot';
 
 El estado muestra el funcionamiento del exportador y el almacenamiento local de registros. En la exportación se configuran OTLP y las señales. El resumen muestra las señales exportadas y las opciones de privacidad. **Configurar Grafana** explica la instalación local y en la nube.
 
-**Observabilidad** conecta ContextIndex con las herramientas de supervisión que ya utiliza. Envía **métricas**, **trazas** y **registros** mediante
+**Observabilidad** conecta ContextIndex con las herramientas de supervisión que ya utilizas. Envía **métricas**, **trazas** y **registros** mediante
 OTLP (el protocolo de OpenTelemetry, gRPC o HTTP) a cualquier backend de OpenTelemetry: Grafana Cloud, un OpenTelemetry Collector o Grafana
 Alloy delante de Prometheus, Loki y Tempo, el panel de .NET Aspire, Seq y otros. La misma página configura el **almacén local de
 registros**, los archivos de registro en disco en los que busca [Registros](./logs).
 
-Abra la página desde la barra lateral, en **Administración → Observabilidad** (dirección `/admin/observability`). Solo pueden verla los administradores.
-Subtítulo: <span class="ci-ui" data-key="ObsSubtitle">Envíe métricas, trazas y registros a Grafana, Prometheus, Loki, Tempo o cualquier backend de OpenTelemetry, y mantenga
+Abre la página desde la barra lateral, en **Administración → Observabilidad** (dirección `/admin/observability`). Solo pueden verla los administradores.
+Subtítulo: <span class="ci-ui" data-key="ObsSubtitle">Envía métricas, trazas y registros a Grafana, Prometheus, Loki, Tempo o cualquier backend de OpenTelemetry, y mantén
 un almacén local de registros para las investigaciones. Los cambios se aplican al instante, sin reiniciar.</span> El botón
 <span class="ci-ui" data-key="ObsOpenLogs">Abrir los registros</span> abre [Registros](./logs).
 
@@ -80,7 +80,7 @@ siguen funcionando sin necesidad de visitar esta página: se exportan métricas 
 
 1. El estado: <span class="ci-ui" data-key="ObsExportActive">Exportando</span> (con la animación «en directo»), <span class="ci-ui" data-key="ObsExportFailing">La exportación falla</span>, o el motivo por el que está
    desactivada: <span class="ci-ui" data-key="AiRtOff">Desactivado</span>, <span class="ci-ui" data-key="ObsInactiveNoEndpoint">Desactivado: sin endpoint</span>, <span class="ci-ui" data-key="ObsInactiveNothing">Desactivado: nada seleccionado</span>
-   (ninguna señal activada) o <span class="ci-ui" data-key="ObsInactiveError">Desactivado: no se pudo iniciar la exportación (consulte el registro)</span>.
+   (ninguna señal activada) o <span class="ci-ui" data-key="ObsInactiveError">Desactivado: no se pudo iniciar la exportación (consulta el registro)</span>.
 2. <span class="ci-ui" data-key="ObsEndpoint">Endpoint OTLP</span> y <span class="ci-ui" data-key="ObsProtocol">Protocolo</span> en uso, y las <span class="ci-ui" data-key="ObsSignals">Señales</span>
    que se envían.
 3. <span class="ci-ui" data-key="ObsSource">Configurado en</span>: <span class="ci-ui" data-key="ObsSourceDashboard">Esta página</span> o <span class="ci-ui" data-key="ObsSourceEnvironment">Entorno
@@ -98,9 +98,9 @@ desactivado.</span> o <span class="ci-ui" data-key="ObsLogStoreNotWritable">No s
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">No se puede escribir en la carpeta …: los registros se escriben en la carpeta predeterminada hasta que vuelva a estar accesible.</span> | No se puede escribir en la carpeta configurada (por ejemplo, un recurso compartido). Se vuelve a intentar acceder a la carpeta cada minuto. | Compruebe que el recurso compartido sea accesible y que la cuenta del servicio tenga permiso para escribir en él; *Comprobar carpeta* lo verifica. |
-| <span class="ci-msg" data-key="ObsCapReached">Se ha alcanzado el límite de tamaño: las nuevas entradas no se almacenan (siguen llegando a la consola o al registro del servicio).</span> | Un registro ha alcanzado su *Límite de tamaño* con *Detener y avisar*. | Aumente el límite, elimine archivos antiguos en [Registros](./logs) o elija *Eliminar los archivos más antiguos*. |
-| <span class="ci-msg" data-key="ObsDiskLow">Queda poco espacio libre en disco en el volumen de la carpeta de registros.</span> | El espacio libre está por debajo de *Avisar por debajo de*. | Libere espacio en el volumen o mueva la carpeta de registros. |
+| <span class="ci-msg">No se puede escribir en la carpeta …: los registros se escriben en la carpeta predeterminada hasta que vuelva a estar accesible.</span> | No se puede escribir en la carpeta configurada (por ejemplo, un recurso compartido). Se vuelve a intentar acceder a la carpeta cada minuto. | Comprueba que el recurso compartido sea accesible y que la cuenta del servicio tenga permiso para escribir en él; *Comprobar carpeta* lo verifica. |
+| <span class="ci-msg" data-key="ObsCapReached">Se ha alcanzado el límite de tamaño: las nuevas entradas no se almacenan (siguen llegando a la consola o al registro del servicio).</span> | Un registro ha alcanzado su *Límite de tamaño* con *Detener y avisar*. | Aumenta el límite, elimina archivos antiguos en [Registros](./logs) o elige *Eliminar los archivos más antiguos*. |
+| <span class="ci-msg" data-key="ObsDiskLow">Queda poco espacio libre en disco en el volumen de la carpeta de registros.</span> | El espacio libre está por debajo de *Avisar por debajo de*. | Libera espacio en el volumen o mueve la carpeta de registros. |
 
 ## Exportación a OpenTelemetry {#export-to-opentelemetry}
 
@@ -125,20 +125,20 @@ nada sale del servidor.</span>
    no se ve afectado.</span> (activado por defecto; sin un endpoint no se envía nada en ningún caso).
 2. <span class="ci-ui" data-key="ObsEndpoint">Endpoint OTLP</span>: gRPC `http://collector:4317`; HTTP, la URL base (`http://collector:4318`, la URL de
    OTLP de Grafana Cloud) a la que se añaden `/v1/metrics`, `/v1/traces` y `/v1/logs`. Vacío: el valor de `OTEL_EXPORTER_OTLP_ENDPOINT`, que el
-   campo indica en ese caso. Se rechazan las direcciones con credenciales o una cadena de consulta: <span class="ci-msg" data-key="ObsEndpointError">Introduzca una URL http:// o https://
+   campo indica en ese caso. Se rechazan las direcciones con credenciales o una cadena de consulta: <span class="ci-msg" data-key="ObsEndpointError">Introduce una URL http:// o https://
    sin credenciales ni cadena de consulta.</span>
 3. <span class="ci-ui" data-key="ObsProtocol">Protocolo</span>: <span class="ci-ui" data-key="ObsProtocolAutomatic">Automático (OTEL_EXPORTER_OTLP_PROTOCOL o gRPC)</span>,
    <span class="ci-ui" data-key="ObsProtocolGrpc">gRPC</span> o <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>. <span class="ci-ui" data-key="ObsProtocolHint">Grafana Cloud usa HTTP; los colectores
    y Alloy aceptan ambos.</span>
 4. <span class="ci-ui" data-key="ObsInterval">Intervalo de exportación</span>: de 1 a 60 segundos, 10 por defecto ([Paneles en directo](#live-dashboards)).
-5. <span class="ci-ui" data-key="ObsHeaders">Encabezados</span> para claves de API y tokens, por ejemplo `Authorization=Basic …` para Grafana Cloud. Introdúzcalos en
+5. <span class="ci-ui" data-key="ObsHeaders">Encabezados</span> para claves de API y tokens, por ejemplo `Authorization=Basic …` para Grafana Cloud. Introdúcelos en
    <span class="ci-ui" data-key="ObsNewHeaders">Nuevos encabezados</span>, uno por línea o separados por comas como `name=value`; si se deja vacío, se conservan los almacenados,
    <span class="ci-ui" data-key="ObsRemoveHeaders">Quitar los encabezados almacenados</span> los elimina. Los encabezados se almacenan cifrados con el anillo de claves de la instalación y
    **nunca se vuelven a mostrar ni a devolver**: la página solo enumera sus nombres (`Authorization: ••••••`). Si un encabezado tiene un formato incorrecto:
-   <span class="ci-msg" data-key="ObsHeadersError">Escriba cada encabezado como name=value (letras, dígitos, - _ . en los nombres; sin saltos de línea en los valores).</span>
+   <span class="ci-msg" data-key="ObsHeadersError">Escribe cada encabezado como name=value (letras, dígitos, - _ . en los nombres; sin saltos de línea en los valores).</span>
 6. <span class="ci-ui" data-key="ObsTestConnection">Probar conexión</span>: <span class="ci-ui" data-key="ObsTestHint">Envía una señal de prueba por cada señal seleccionada con los valores de este
    formulario (aún sin guardar).</span> (un medidor `contextindex.connection_test`, un span y una entrada de registro). Sin ningún endpoint:
-   <span class="ci-msg" data-key="ObsTestNoEndpoint">Introduzca primero un endpoint (o defina OTEL_EXPORTER_OTLP_ENDPOINT).</span>
+   <span class="ci-msg" data-key="ObsTestNoEndpoint">Introduce primero un endpoint (o define OTEL_EXPORTER_OTLP_ENDPOINT).</span>
 7. El resultado: <span class="ci-msg" data-key="ObsTestOk">El endpoint aceptó las señales de prueba.</span> o <span class="ci-msg" data-key="ObsTestFailed">La prueba ha fallado.</span>,
    con *aceptada* o *fallida* y el error del exportador para cada una de las señales Métricas, Trazas y Registros.
 
@@ -179,7 +179,7 @@ Qué más protege los datos:
 
 ## Métricas {#metrics}
 
-<span class="ci-ui" data-key="ObsMetricsHint">Elija qué se envía. Cada grupo se puede activar entero o desplegar para elegir sus partes. Las etiquetas tienen baja cardinalidad: id de
+<span class="ci-ui" data-key="ObsMetricsHint">Elige qué se envía. Cada grupo se puede activar entero o desplegar para elegir sus partes. Las etiquetas tienen baja cardinalidad: id de
 proyectos, modelos, canales; nunca textos de consulta, prompts, contenido de archivos ni secretos.</span>
 
 <Screenshot
@@ -255,7 +255,7 @@ por sí solo, sin ninguna lista que mantener.
    registros: sale completo cuando el nivel mínimo es Information o inferior, solo sus problemas con un nivel superior, y se queda en el
    servidor cuando los registros no se exportan.
 2. **Nunca se exporta.** Los datos que nunca salen del servidor, sean cuales sean los ajustes: <span class="ci-ui" data-key="ObsNeverExported_file_contents">Contenido de los archivos indexados</span>, <span class="ci-ui" data-key="ObsNeverExported_prompts">Prompts y preguntas del chat</span>, <span class="ci-ui" data-key="ObsNeverExported_answers">Respuestas del chat</span>,
-   <span class="ci-ui" data-key="ObsNeverExported_search_texts">Textos de búsqueda y cadenas de consulta</span> y <span class="ci-ui" data-key="ObsNeverExported_secrets">Secretos y credenciales: contraseñas, claves de API, tokens y valores de encabezados</span>. Es la lista verificada contra el código (consulte [Privacidad](#privacy)), no una promesa: las
+   <span class="ci-ui" data-key="ObsNeverExported_search_texts">Textos de búsqueda y cadenas de consulta</span> y <span class="ci-ui" data-key="ObsNeverExported_secrets">Secretos y credenciales: contraseñas, claves de API, tokens y valores de encabezados</span>. Es la lista verificada contra el código (consulta [Privacidad](#privacy)), no una promesa: las
    etiquetas de las métricas son identificadores de baja cardinalidad, las trazas descartan la cadena de consulta y los mensajes de
    registro se depuran.
 3. **Grupos de métricas.** Cada grupo, con sus métricas registradas tras un desplegable — el nombre de cada métrica, su tipo (contador,
@@ -283,21 +283,21 @@ El repositorio incluye una configuración de Grafana lista para usar en `deploy/
 |---|---|
 | `contextindex-dashboard.json` | El panel: una fila por grupo de métricas (resumen, HTTP, API, MCP, inicio de sesión, búsqueda, chat, indexación, volumen de conocimiento, embeddings, notificaciones/plugins/operaciones, base de datos, recursos del sistema, runtime de .NET, registros), variables de fuentes de datos para métricas (Prometheus, métricas de Grafana Cloud o Mimir) y registros (Loki), filtros por servicio (`job`), instancia y proyecto, una actualización cada 10 s con opciones de 1 s, 5 s y 10 s. |
 | `docker-compose.yaml` | Un OpenTelemetry Collector, Prometheus, Loki, Tempo y Grafana con las fuentes de datos y el panel aprovisionados. |
-| `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Sus archivos de configuración (Loki puede guardar sus datos en S3 o MinIO; consulte `loki.yaml`). |
+| `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Sus archivos de configuración (Loki puede guardar sus datos en S3 o MinIO; consulta `loki.yaml`). |
 | `alloy/config.alloy` | Una configuración de Grafana Alloy que sustituye al Collector. |
 
-Importe el panel en cualquier Grafana desde **Paneles → Nuevo → Importar** y elija las fuentes de datos.
+Importa el panel en cualquier Grafana desde **Paneles → Nuevo → Importar** y elige las fuentes de datos.
 
 ### Grafana Cloud (plan gratuito) {#grafana-cloud}
 
-1. En el portal de Grafana Cloud, abra su stack → **OpenTelemetry** → *Configure*: anote el endpoint OTLP
-   (`https://otlp-gateway-<region>.grafana.net/otlp`) y el identificador de instancia, y cree un token de acceso.
+1. En el portal de Grafana Cloud, abre tu stack → **OpenTelemetry** → *Configure*: anota el endpoint OTLP
+   (`https://otlp-gateway-<region>.grafana.net/otlp`) y el identificador de instancia, y crea un token de acceso.
 2. En **Administración → Observabilidad**: <span class="ci-ui" data-key="ObsEndpoint">Endpoint OTLP</span> = esa URL, <span class="ci-ui" data-key="ObsProtocol">Protocolo</span>
    <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>, <span class="ci-ui" data-key="ObsNewHeaders">Nuevos encabezados</span> `Authorization=Basic <base64 of "instanceId:token">`,
-   las señales que desee. <span class="ci-ui" data-key="ObsTestConnection">Probar conexión</span> y después <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span>.
-3. Importe `contextindex-dashboard.json` y elija las fuentes de datos de Prometheus y Loki del stack.
+   las señales que quieras. <span class="ci-ui" data-key="ObsTestConnection">Probar conexión</span> y después <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span>.
+3. Importa `contextindex-dashboard.json` y elige las fuentes de datos de Prometheus y Loki del stack.
 
-El plan gratuito limita las series activas y el volumen de registros: mantenga <span class="ci-ui" data-key="ObsSet_api_keys">Por clave de API</span> y <span class="ci-ui" data-key="ObsIncludeUserNames">Nombres de usuario en las
+El plan gratuito limita las series activas y el volumen de registros: mantén <span class="ci-ui" data-key="ObsSet_api_keys">Por clave de API</span> y <span class="ci-ui" data-key="ObsIncludeUserNames">Nombres de usuario en las
 etiquetas de métricas</span> desactivados y el intervalo en 10 s o más.
 
 ### Alojamiento propio con Docker {#self-hosted}
@@ -307,8 +307,8 @@ docker compose -f deploy/grafana/docker-compose.yaml up -d
 ```
 
 El Collector recibe OTLP en 4317 (gRPC) y 4318 (HTTP) y reenvía las métricas a Prometheus (su receptor OTLP), los registros a Loki y
-las trazas a Tempo. Defina el endpoint `http://<host>:4317` con gRPC (o `http://<host>:4318` con HTTP) en esta página y abra Grafana en
-`http://<host>:3000` (primer inicio de sesión `admin` / `admin`; cambie la contraseña). Los datos se conservan en volúmenes con nombre. Grafana Alloy puede
+las trazas a Tempo. Define el endpoint `http://<host>:4317` con gRPC (o `http://<host>:4318` con HTTP) en esta página y abre Grafana en
+`http://<host>:3000` (primer inicio de sesión `admin` / `admin`; cambia la contraseña). Los datos se conservan en volúmenes con nombre. Grafana Alloy puede
 sustituir al Collector (`deploy/grafana/alloy/config.alloy`).
 
 ### Sin Docker {#without-docker}
@@ -326,34 +326,34 @@ Para detener los servicios, ejecuta
 .\deploy\grafana\native\stop.ps1
 ```
 
-Instale Prometheus, Loki, Tempo y Grafana como servicios (paquetes o los archivos de versión de cada proyecto) con los archivos de configuración
-de `deploy/grafana`, y ejecute uno de estos comandos:
+Instala Prometheus, Loki, Tempo y Grafana como servicios (paquetes o los archivos de versión de cada proyecto) con los archivos de configuración
+de `deploy/grafana`, y ejecuta uno de estos comandos:
 
 ```bash
 otelcol-contrib --config deploy/grafana/otel-collector.yaml
 alloy run deploy/grafana/alloy/config.alloy
 ```
 
-Con Alloy, configure Tempo para que reciba OTLP en 14317, tal como espera ese archivo, porque el propio Alloy escucha en 4317. Inicie Prometheus con
+Con Alloy, configura Tempo para que reciba OTLP en 14317, tal como espera ese archivo, porque el propio Alloy escucha en 4317. Inicia Prometheus con
 `--web.enable-otlp-receiver`.
 
 ContextIndex también puede enviar **directamente** a un backend, sin un Collector:
 
 | Backend | Endpoint | Protocolo | Señales |
 |---|---|---|---|
-| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | solo métricas (desactive las trazas y los registros) |
+| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | solo métricas (desactiva las trazas y los registros) |
 | Loki | `http://loki:3100/otlp` | HTTP | solo registros |
 
 ### El panel de Aspire {#aspire}
 
 En desarrollo, .NET Aspire AppHost define `OTEL_EXPORTER_OTLP_ENDPOINT` y `ContextIndex__Observability__LogsEnabled=true`, por lo que su
-panel muestra las trazas, métricas y registros del host web sin necesidad de visitar esta página; la configuración guardada aquí sustituye a la anterior. Consulte
+panel muestra las trazas, métricas y registros del host web sin necesidad de visitar esta página; la configuración guardada aquí sustituye a la anterior. Consulta
 [Ejecutar desde Visual Studio](../developer-guide/visual-studio#contextindexapphost-net-aspire).
 
 ## Almacén local de registros {#local-log-store}
 
 <span class="ci-ui" data-key="ObsLogStoreHint">Registros estructurados (JSON Lines) en disco para investigar incidentes, que se pueden buscar en Registros. Los archivos rotan a diario
-o al alcanzar un tamaño y se comprimen. No se elimina nada automáticamente, salvo que defina abajo una retención o «Eliminar los archivos más antiguos».</span>
+o al alcanzar un tamaño y se comprimen. No se elimina nada automáticamente, salvo que definas abajo una retención o «Eliminar los archivos más antiguos».</span>
 
 <Screenshot
   name="observability/log-store"
@@ -401,13 +401,13 @@ De forma predeterminada, ContextIndex **nunca elimina un archivo de registro por
 días o la opción *Eliminar los archivos más antiguos* cambia este comportamiento: la sección muestra <span class="ci-msg" data-key="ObsAutoDeleteWarning">Los archivos de registro se eliminarán automáticamente. Los registros
 eliminados no se pueden restaurar y pueden faltar en una investigación.</span>, y al guardar se pregunta <span class="ci-ui" data-key="ObsAutoDeleteConfirmTitle">¿Eliminar los registros
 automáticamente?</span> (<span class="ci-msg" data-key="ObsAutoDeleteConfirm">Con una retención o «Eliminar los archivos más antiguos», los archivos de registro se eliminan sin preguntar. Los registros eliminados
-no se pueden restaurar. El cambio queda registrado en el registro de auditoría con su nombre.</span>). Solo <span class="ci-ui" data-key="ObsConfirmAutoDelete">Eliminar
+no se pueden restaurar. El cambio queda registrado en el registro de auditoría con tu nombre.</span>). Solo <span class="ci-ui" data-key="ObsConfirmAutoDelete">Eliminar
 automáticamente</span> guarda el cambio; este queda registrado en la auditoría como `logs.auto-delete-enabled`.
 
 :::
 
-Qué contienen los archivos, cómo se nombran y cómo buscar en ellos: [Registros](./logs#the-log-store-on-disk). Incluya la carpeta de registros en
-sus copias de seguridad cuando deba conservar los registros y conceda acceso de escritura a la cuenta del servicio cuando la carpeta sea un recurso compartido de red.
+Qué contienen los archivos, cómo se nombran y cómo buscar en ellos: [Registros](./logs#the-log-store-on-disk). Incluye la carpeta de registros en
+tus copias de seguridad cuando debas conservar los registros y concede acceso de escritura a la cuenta del servicio cuando la carpeta sea un recurso compartido de red.
 
 ## Auditoría {#audit}
 

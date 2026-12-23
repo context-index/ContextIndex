@@ -1,6 +1,6 @@
 ---
 title: "Registros"
-description: "Busque, siga, exporte, envíe por correo y elimine los registros almacenados de la aplicación y de seguridad, verifique la integridad del registro de seguridad e investigue un incidente."
+description: "Busca, sigue, exporta, envía por correo y elimina los registros almacenados de la aplicación y de seguridad, verifica la integridad del registro de seguridad e investiga un incidente."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,9 +9,9 @@ description: "Busque, siga, exporte, envíe por correo y elimine los registros a
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**Registros** muestra el registro que ContextIndex conserva en disco, para que pueda investigar un incidente después de que haya ocurrido, en el propio servidor y
-sin otras herramientas. Abra la página en la barra lateral, en **Administración → Registros** (dirección `/admin/logs`). Solo los administradores pueden verla.
-Subtítulo: <span class="ci-ui" data-key="LogsSubtitle">Busque, siga y exporte los registros almacenados. El registro de seguridad contiene los inicios de sesión, los cambios de permisos y otros
+**Registros** muestra el registro que ContextIndex conserva en disco, para que puedas investigar un incidente después de que haya ocurrido, en el propio servidor y
+sin otras herramientas. Abre la página en la barra lateral, en **Administración → Registros** (dirección `/admin/logs`). Solo los administradores pueden verla.
+Subtítulo: <span class="ci-ui" data-key="LogsSubtitle">Busca, sigue y exporta los registros almacenados. El registro de seguridad contiene los inicios de sesión, los cambios de permisos y otros
 eventos de auditoría.</span>
 
 El almacén de registros está activado de forma predeterminada; su carpeta, nivel, rotación y límites se configuran en [Observabilidad](./observability#local-log-store).
@@ -38,7 +38,7 @@ La consola, el registro de eventos de Windows (como servicio) y journald (bajo s
 3. Los filtros ([más abajo](#filters)).
 4. <span class="ci-ui" data-key="LogsEntries">Entradas</span>, de la más reciente a la más antigua: <span class="ci-ui" data-key="LogsTimeRange">Periodo</span> (la zona horaria del servidor), <span class="ci-ui" data-key="Level">Nivel</span>,
    <span class="ci-ui" data-key="LogsCategory">Categoría</span> (sus dos últimas partes) y <span class="ci-ui" data-key="LogsMessage">Mensaje</span> (para las entradas de auditoría: acción, actor y
-   mensaje). Haga clic en un mensaje para abrir la entrada ([más abajo](#an-entry)).
+   mensaje). Haz clic en un mensaje para abrir la entrada ([más abajo](#an-entry)).
 5. <span class="ci-ui">… entradas mostradas</span> y <span class="ci-ui" data-key="LogsLoadOlder">Cargar entradas más antiguas</span> cuando haya más.
 
 ## Los dos registros {#the-two-logs}
@@ -81,8 +81,8 @@ referencia; cada evento de auditoría corresponde a una entrada del registro de 
 
 La búsqueda nunca carga un registro en memoria: los archivos se leen del más reciente al más antiguo, se omiten los archivos de días fuera del periodo y las
 entradas se transmiten a medida que se leen. Una búsqueda se detiene al alcanzar un límite de lectura (unos tres millones de líneas u ocho segundos); el recuento muestra entonces
-<span class="ci-ui" data-key="LogsTruncated">la búsqueda se detuvo antes de tiempo; cargue entradas más antiguas para continuar</span>. Si no hay coincidencias: <span class="ci-ui" data-key="LogsNoEntries">No hay
-entradas</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Cambie los filtros o el periodo.</span> Cuando no se pueden leer los archivos:
+<span class="ci-ui" data-key="LogsTruncated">la búsqueda se detuvo antes de tiempo; carga entradas más antiguas para continuar</span>. Si no hay coincidencias: <span class="ci-ui" data-key="LogsNoEntries">No hay
+entradas</span> – <span class="ci-ui" data-key="LogsNoEntriesHint">Cambia los filtros o el periodo.</span> Cuando no se pueden leer los archivos:
 <span class="ci-msg" data-key="LogsLoadFailed">No se pudieron leer los registros.</span> con un botón para reintentar.
 
 ## Una entrada {#an-entry}
@@ -143,9 +143,9 @@ usuarios.</span>
 
 | Mensaje | Solución |
 |---|---|
-| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Configure el canal de correo electrónico en [Notificaciones](./notifications). |
-| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Restrinja los filtros o utilice *Exportar* y comparta el archivo de otra forma. |
-| <span class="ci-msg">The e-mail address is invalid.</span> | Corrija la dirección. |
+| <span class="ci-msg">E-mail is not configured (Administration → Notifications).</span> | Configura el canal de correo electrónico en [Notificaciones](./notifications). |
+| <span class="ci-msg">The attachment would be … MB; at most 10 MB can be sent. Narrow the filters or the time range.</span> | Restringe los filtros o utiliza *Exportar* y comparta el archivo de otra forma. |
+| <span class="ci-msg">The e-mail address is invalid.</span> | Corrige la dirección. |
 
 ## Eliminar {#delete}
 
@@ -165,7 +165,7 @@ restaurar. La eliminación queda registrada en el registro de auditoría.</span>
 
 1. <span class="ci-ui" data-key="LogsDeleteRange">Qué</span>: <span class="ci-ui" data-key="LogsDeleteOlder">Archivos anteriores a un día</span> o <span class="ci-ui" data-key="LogsDeleteAll">Todo</span>.
 2. <span class="ci-ui" data-key="LogsDeleteBefore">Eliminar los archivos de los días anteriores a</span>: el primer día que se conservará (se propone: hace 30 días).
-3. <span class="ci-ui">Escriba DELETE para confirmar</span>: el botón permanece desactivado hasta que se escriba `DELETE` exactamente.
+3. <span class="ci-ui">Escribe DELETE para confirmar</span>: el botón permanece desactivado hasta que se escriba `DELETE` exactamente.
 4. <span class="ci-ui" data-key="Delete">Eliminar</span> solicita una segunda confirmación (<span class="ci-ui">¿Eliminar realmente todos los archivos de registro de los días anteriores al …?</span>
    o <span class="ci-ui" data-key="LogsDeleteSecondAll">¿Eliminar realmente todos los archivos de este registro?</span>) y después informa: <span class="ci-msg">… archivos con … entradas
    eliminados.</span>
@@ -194,8 +194,8 @@ No se elimina nada automáticamente a menos que un administrador active la reten
 3. El resultado: <span class="ci-msg">El registro de seguridad está intacto: … entradas comprobadas.</span> o <span class="ci-msg">El registro de seguridad se ha
    modificado: … entradas no coinciden (…).</span>, con el archivo y la línea de las primeras rupturas.
 
-Una ruptura significa que se ha editado, quitado o reordenado una línea fuera de ContextIndex (o que se ha dañado un archivo). Conserve una copia de los archivos
-(*Archivos en ZIP*) antes de hacer cualquier otra cosa y compare las entradas próximas a la ruptura con el [registro de auditoría](./security-and-audit).
+Una ruptura significa que se ha editado, quitado o reordenado una línea fuera de ContextIndex (o que se ha dañado un archivo). Conserva una copia de los archivos
+(*Archivos en ZIP*) antes de hacer cualquier otra cosa y compara las entradas próximas a la ruptura con el [registro de auditoría](./security-and-audit).
 
 ## El almacén de registros en disco {#the-log-store-on-disk}
 
@@ -210,17 +210,17 @@ Una ruptura significa que se ha editado, quitado o reordenado una línea fuera d
 | Límites | Se conservan **para siempre** de forma predeterminada, sin límite de tamaño: solo rotación y compresión. La retención, el límite de tamaño y la acción al alcanzarlo se configuran por registro en [Observabilidad](./observability#local-log-store); al alcanzar un límite, la acción predeterminada es dejar de almacenar y emitir una advertencia. |
 | Problemas | Si no se puede escribir en una carpeta, se utiliza la carpeta predeterminada y se emite una advertencia (se vuelve a intentar cada minuto); si el almacén está lleno o queda poco espacio en disco, aparecen advertencias en la campana de notificaciones. |
 
-Incluya la carpeta de registros en sus copias de seguridad cuando deba conservar los registros; [El directorio de datos](./data-directory) la incluye en su lista.
+Incluye la carpeta de registros en tus copias de seguridad cuando debas conservar los registros; [El directorio de datos](./data-directory) la incluye en su lista.
 
 ## Investigar un incidente {#investigating-an-incident}
 
-1. Abra **Registros**, elija el periodo del incidente y <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span> como nivel.
-2. Abra un error: se muestran la excepción, el id de traza de la solicitud, el usuario y el proyecto. <span class="ci-ui" data-key="LogsRelated">Mostrar entradas
+1. Abre **Registros**, elige el periodo del incidente y <span class="ci-ui" data-key="HfEmbLevelWarning">Advertencia</span> como nivel.
+2. Abre un error: se muestran la excepción, el id de traza de la solicitud, el usuario y el proyecto. <span class="ci-ui" data-key="LogsRelated">Mostrar entradas
    relacionadas</span> enumera lo que registró esa solicitud antes del error.
-3. En el **Registro de seguridad**, filtre por usuario o texto (`login.failed`) para ver los inicios de sesión, los bloqueos y los cambios administrativos;
+3. En el **Registro de seguridad**, filtra por usuario o texto (`login.failed`) para ver los inicios de sesión, los bloqueos y los cambios administrativos;
    <span class="ci-ui" data-key="LogsVerifyChain">Verificar integridad</span> confirma que el registro no se ha modificado.
-4. Exporte las entradas (CSV para una hoja de cálculo, JSON Lines para herramientas) o envíelas por correo electrónico a la persona que investiga.
-5. Si ha exportado las trazas ([Observabilidad](./observability)), busque el mismo id de traza en Tempo o Grafana Cloud para consultar los tiempos de cada
+4. Exporta las entradas (CSV para una hoja de cálculo, JSON Lines para herramientas) o envíalas por correo electrónico a la persona que investiga.
+5. Si has exportado las trazas ([Observabilidad](./observability)), busca el mismo id de traza en Tempo o Grafana Cloud para consultar los tiempos de cada
    paso.
 
 ## Almacén local de registros o Grafana Loki {#local-log-store-or-grafana-loki}
@@ -251,7 +251,7 @@ Cada exportación, descarga, envío por correo electrónico y eliminación se an
 | `logs.security-deleted` | Archivos del registro de seguridad eliminados: periodo, archivos, entradas y el hash de la última entrada eliminada. |
 
 Las eliminaciones también se notifican a los administradores, como otros cambios administrativos. La API HTTP se encuentra en `/api/v1/admin/logs` (búsqueda, `newer`,
-`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): consulte la [referencia de la API](../http-api/reference/logs).
+`status`, `folder-check`, `export`, `files`, `email`, `delete`, `security/verify`): consulta la [referencia de la API](../http-api/reference/logs).
 
 ## Páginas relacionadas {#related-pages}
 

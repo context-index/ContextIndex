@@ -10,8 +10,8 @@ description: "Bir dizinleme çalışmasının makineyi nasıl kullandığı (par
 import Screenshot from '@site/src/components/Screenshot';
 
 Bir dizinleme çalışması, aynı anda çalışan **aşamalardan oluşan bir işlem hattıdır**. Bu sayfa aşamaları, bu aşamaların makinenin ne kadarını
-kullanacağını belirleyen ayarları ve bir çalışma sürerken neler gördüğünüzü açıklar. Varsayılanlar otomatiktir ve her makinede güvenlidir; bunları yalnızca
-nedenini bildiğinizde değiştirin (örneğin büyük bir sunucu, sessiz kalması gereken bir dizüstü bilgisayar veya birkaç yüz bin parçalık bir proje).
+kullanacağını belirleyen ayarları ve bir çalışma sürerken neler gördüğünü açıklar. Varsayılanlar otomatiktir ve her makinede güvenlidir; bunları yalnızca
+nedenini bildiğinde değiştir (örneğin büyük bir sunucu, sessiz kalması gereken bir dizüstü bilgisayar veya birkaç yüz bin parçalık bir proje).
 
 ## Bir çalışmanın aşamaları {#stages}
 
@@ -90,7 +90,7 @@ aynıdır ve projede kullanılır (`PUT /api/v1/manage/projects/{id}`).
 - **Sessiz kalması gereken bir dizüstü bilgisayar:** *Dizinleme CPU sınırı* %25, geri kalan her şey otomatik.
 - **GPU'lu bir iş istasyonu ve çok büyük bir depo:** GPU'ya uygun bir model, *Embedding ne zaman başlar* otomatik (GPU'da dosya aşamasıyla örtüşür),
   *Eşzamanlı embedding grupları* otomatik (modelin GPU oturumlarını izler) ve proje sayfasında daha fazla ayrıştırma işçisi (8).
-- **Çok sayıda küçük projeyi dizinleyen paylaşılan bir sunucu:** varsayılanları koruyun; birkaç çalışma CPU sınırını paylaşır.
+- **Çok sayıda küçük projeyi dizinleyen paylaşılan bir sunucu:** varsayılanları koru; birkaç çalışma CPU sınırını paylaşır.
 
 ## Canlı ilerleme {#progress}
 
@@ -121,11 +121,11 @@ olarak biter, o ana kadar hesaplanan vektörler korunur, kalan parçalar bekleme
 geldiğinde gömülür; model o zaman bir dizinleme çalışmasını kuyruğa alır.
 
 Proje sayfası ve dizinleme sayfası kısa biçimi gösterir: tüm çalışma çubuğu ve işçiler olmadan her aşama. Görünüm, çalışma sürerken boyutunu
-değiştirmez (her satırın sabit bir yüksekliği vardır, uzun metinler üç noktayla biter ve araç ipucunda tam olarak görünür, sayılar dilinizin basamak
+değiştirmez (her satırın sabit bir yüksekliği vardır, uzun metinler üç noktayla biter ve araç ipucunda tam olarak görünür, sayılar dilinin basamak
 gruplamasını kullanır) ve çubukları sakin hareket eder: çalışan aşamalarda yavaş bir parıltı, henüz sayı olmayan yerde yavaş bir nabız; tarayıcı
 sekmesi gizliyken hareket duraklar, sistem azaltılmış hareket istediğinde ise çubuklar hareketsiz kalır. Çalışma bittiğinde görünümü, her aşama son
-durumunda olacak şekilde kalır: dizinleme sayfasında <span class="ci-ui" data-key="RecentlyFinishedRuns">Son tamamlananlar</span> altında (bölümü açın ve çalışmanın satırını
-genişletin), çalışma sayfasında
+durumunda olacak şekilde kalır: dizinleme sayfasında <span class="ci-ui" data-key="RecentlyFinishedRuns">Son tamamlananlar</span> altında (bölümü aç ve çalışmanın satırını
+genişlet), çalışma sayfasında
 <span class="ci-ui" data-key="IndexingStages">Çalışmanın aşamaları</span> olarak, proje sayfasında ve istatistiklerinde ise <span class="ci-ui" data-key="LastRun">Son çalışma</span> olarak.
 Aşamalar çalışmayla birlikte saklanır (durum, birimiyle sayı, adım, süre, başlangıç ve bitiş); bu yüzden bunların hepsi sunucu yeniden
 başlatıldıktan sonra da yerinde durur. ContextIndex aşamaları saklamaya başlamadan önce kaydedilmiş bir çalışma, her aşamayı
@@ -175,7 +175,7 @@ zaman tam arama yapar ve bundan etkilenmez.
 
 ## Çok büyük depolar için embedding kapsamı (isteğe bağlı) {#embedding-scope}
 
-<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Çok büyük projeler: test ve üretilmiş klasörler için vektör yok</span> **varsayılan olarak kapalıdır**. Açtığınızda:
+<span class="ci-ui" data-key="EmbeddingSkipTestAndGeneratedFolders" data-quote="partial">Çok büyük projeler: test ve üretilmiş klasörler için vektör yok</span> **varsayılan olarak kapalıdır**. Açtığında:
 
 - yalnızca en az <span class="ci-ui" data-key="EmbeddingSkipMinChunks">Yalnızca en az şu kadar parçası olan projeler</span> ayarındaki sayıda parçası olan projelere uygulanır (varsayılan
   100.000);
@@ -184,7 +184,7 @@ zaman tam arama yapar ve bundan etkilenmez.
 - **hiçbir şey silinmez**: bu dosyalar tamamen dizinlenmiş, anahtar kelimeyle aranabilir, bilgi grafında, etki analizinde ve MCP üzerinden okunabilir
   kalır. Onları yalnızca anlamsal arama bulamaz; hibrit arama onları anahtar kelimeleriyle bulmaya devam eder. Çalışma özeti, kaç metnin yalnızca anahtar
   kelimeyle aranabilir kaldığını belirtir;
-- bunları yeniden anlamsal olarak aranabilir yapmak için seçeneği kapatıp kaydedin: sonraki çalışma (zamanlanmış veya <span class="ci-ui" data-key="IndexNow">Şimdi
+- bunları yeniden anlamsal olarak aranabilir yapmak için seçeneği kapatıp kaydet: sonraki çalışma (zamanlanmış veya <span class="ci-ui" data-key="IndexNow">Şimdi
   dizinle</span>) atlanan metinlerin embedding'lerini hesaplar. Hiçbir şeyin yeniden okunması veya çözümlenmesi gerekmez.
 
 Eşik ve klasör listesi, Ayarlar sayfasında yalnızca seçenek açıkken görünür.

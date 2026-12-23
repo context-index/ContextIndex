@@ -1,6 +1,6 @@
 ---
 title: "Déployer l'agent client (Windows)"
-description: "Déployez le paquet Windows Installer de l'agent client avec Intune ou une stratégie de groupe : propriétés MSI, installation par utilisateur ou par ordinateur, codes d'inscription, paramètres verrouillés et modèle d'administration."
+description: "Déploie le paquet Windows Installer de l'agent client avec Intune ou une stratégie de groupe : propriétés MSI, installation par utilisateur ou par ordinateur, codes d'inscription, paramètres verrouillés et modèle d'administration."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,14 +9,14 @@ description: "Déployez le paquet Windows Installer de l'agent client avec Intun
 
 Cette page s'adresse aux administrateurs qui installent l'[agent client](./client-agent) sur de nombreux ordinateurs Windows. Chaque
 version publiée contient, à côté de ses archives, un paquet Windows Installer de l'agent : `contextindex-agent-<version>-win-x64.msi` (ARM64: `contextindex-agent-<version>-win-arm64.msi`). Il
-installe l'agent, l'ajoute au `PATH`, définit l'adresse du serveur, inscrit l'ordinateur si vous le souhaitez et démarre l'agent en
+installe l'agent, l'ajoute au `PATH`, définit l'adresse du serveur, inscrit l'ordinateur si tu le souhaites et démarre l'agent en
 arrière-plan à chaque ouverture de session. Le serveur doit d'abord autoriser l'agent client ([Agents client](../administration/client-agents)) ;
 il est désactivé par défaut.
 
-Le paquet **n'est pas signé**, comme l'agent lui-même. Vérifiez-le à l'aide du fichier signé `SHA256SUMS.txt` de la version
+Le paquet **n'est pas signé**, comme l'agent lui-même. Vérifie-le à l'aide du fichier signé `SHA256SUMS.txt` de la version
 ([Vérifier un téléchargement](./verify-download)) avant de le téléverser dans Intune ou sur un partage de logiciels. Les déploiements par
-Intune ou par stratégie de groupe n'affichent pas SmartScreen ; si vous utilisez AppLocker ou Windows Defender Application Control,
-autorisez l'agent par son chemin ou par son hachage.
+Intune ou par stratégie de groupe n'affichent pas SmartScreen ; si tu utilises AppLocker ou Windows Defender Application Control,
+autorise l'agent par son chemin ou par son hachage.
 
 ## Ce que fait le paquet {#what-it-does}
 
@@ -71,16 +71,16 @@ Le code de sortie `0` signifie un succès, `3010` un succès avec un redémarrag
 
 Un code appartient toujours à **un seul utilisateur** et ne fonctionne **qu'une seule fois**. Un code d'installation est valable des jours
 au lieu de minutes (7 par défaut, stratégie *validité du code d'installation*), si bien qu'il couvre le délai entre l'affectation de
-l'application et la prochaine ouverture de session de l'utilisateur. Créez-le sur le serveur pour un utilisateur nommé :
+l'application et la prochaine ouverture de session de l'utilisateur. Crée-le sur le serveur pour un utilisateur nommé :
 
 ```bash
 contextindex agents codes create --user jane --purpose installer
 ```
 
-Un code ne peut donc pas inscrire de nombreux ordinateurs. Pour un déploiement à grande échelle, déployez le paquet avec `SERVER_URL`
-uniquement (ou verrouillez l'adresse, voir ci-dessous) : chaque utilisateur s'inscrit alors une fois avec un code du tableau de bord
+Un code ne peut donc pas inscrire de nombreux ordinateurs. Pour un déploiement à grande échelle, déploie le paquet avec `SERVER_URL`
+uniquement (ou verrouille l'adresse, voir ci-dessous) : chaque utilisateur s'inscrit alors une fois avec un code du tableau de bord
 (<span class="ci-ui" data-key="NavClientAgent">Agent client</span>, puis `contextindex-agent enroll --code …`), et le démarrage en arrière-plan déjà en cours prend en compte
-l'inscription en moins d'une minute. Utilisez `ENROLL_CODE` pour des installations ciblées, par exemple lorsque le support prépare
+l'inscription en moins d'une minute. Utilise `ENROLL_CODE` pour des installations ciblées, par exemple lorsque le support prépare
 l'ordinateur d'un utilisateur.
 
 ## Verrouiller les paramètres {#locked-settings}
@@ -92,7 +92,7 @@ Deux méthodes définissent les paramètres de l'agent pour tout l'ordinateur, s
   source : adresse du serveur, proxy, certificat racine supplémentaire, motifs d'exclusion supplémentaires et intervalles de
   synchronisation. Le modèle se trouve dans le dépôt source, avec ses textes dans les neuf langues de ContextIndex
   (`contrib/policies/<language>/ContextIndexAgent.adml`).
-- **`contextindex-agent.json` à côté du paquet** (installations par ordinateur) : placez à côté du `.msi` un fichier de paramètres
+- **`contextindex-agent.json` à côté du paquet** (installations par ordinateur) : place à côté du `.msi` un fichier de paramètres
   utilisant les mêmes noms que `agent.json` ; l'installateur l'importe dans `%ProgramData%\ContextIndex Agent\agent.json`. Avec
   `"locked": true`, cette configuration machine l'emporte sur tout ce que les utilisateurs définissent :
 
@@ -114,7 +114,7 @@ toujours. `contextindex-agent configure` affiche chaque paramètre effectif et s
 
 **Application métier** (le `.msi` téléversé directement) : Intune reconnaît le paquet à double usage et demande le *Contexte
 d'installation de l'application* : *Appareil* installe par ordinateur dans le contexte système, *Utilisateur* par utilisateur pour chaque
-utilisateur affecté. Saisissez les propriétés dans *Arguments de ligne de commande*, par exemple `SERVER_URL=https://contextindex.example.org`.
+utilisateur affecté. Saisis les propriétés dans *Arguments de ligne de commande*, par exemple `SERVER_URL=https://contextindex.example.org`.
 `ENROLL_CODE` n'a aucun effet dans le contexte de l'appareil ; les utilisateurs s'inscrivent eux-mêmes.
 
 **Application Win32** (le `.msi` empaqueté avec le Microsoft Win32 Content Prep Tool), pour plus de contrôle :
@@ -128,17 +128,17 @@ utilisateur affecté. Saisissez les propriétés dans *Arguments de ligne de com
 | Configuration requise | *Architecture du système d'exploitation* : x64 pour l'application x64, ARM64 pour l'application ARM64 (une application Win32 par paquet) |
 | Règle de détection | Code de produit MSI, ou le fichier `%ProgramFiles%\ContextIndex Agent\contextindex-agent.exe` |
 
-Placez `contextindex-agent.json` dans le même dossier que le `.msi` avant de l'empaqueter, si vous verrouillez les paramètres de cette
-manière. Pour utiliser le modèle d'administration, importez `ContextIndexAgent.admx` avec son `.adml` `en-US` sous *Appareils →
-Configuration → Importer ADMX*, puis créez un profil à partir du modèle importé.
+Place `contextindex-agent.json` dans le même dossier que le `.msi` avant de l'empaqueter, si tu verrouilles les paramètres de cette
+manière. Pour utiliser le modèle d'administration, importe `ContextIndexAgent.admx` avec son `.adml` `en-US` sous *Appareils →
+Configuration → Importer ADMX*, puis crée un profil à partir du modèle importé.
 
 ## Stratégie de groupe {#group-policy}
 
-- **Installation de logiciel** (Configuration ordinateur → Stratégies → Paramètres du logiciel) : attribuez le paquet aux ordinateurs ; il
+- **Installation de logiciel** (Configuration ordinateur → Stratégies → Paramètres du logiciel) : attribue le paquet aux ordinateurs ; il
   s'installe par ordinateur au démarrage suivant. Une stratégie de groupe ne peut pas transmettre de propriétés sur la ligne de commande :
-  placez les paramètres dans un `contextindex-agent.json` à côté du paquet sur le partage, ou créez une transformation (`.mst`, par
-  exemple avec Orca) qui définit `SERVER_URL`, et ajoutez-la dans l'onglet *Modifications*.
-- **Modèle d'administration** : copiez `ContextIndexAgent.admx` dans le dossier `PolicyDefinitions` du magasin central (ou dans
+  place les paramètres dans un `contextindex-agent.json` à côté du paquet sur le partage, ou crée une transformation (`.mst`, par
+  exemple avec Orca) qui définit `SERVER_URL`, et ajoute-la dans l'onglet *Modifications*.
+- **Modèle d'administration** : copie `ContextIndexAgent.admx` dans le dossier `PolicyDefinitions` du magasin central (ou dans
   `%SystemRoot%\PolicyDefinitions`) et chaque dossier de langue avec son `.adml` dans `PolicyDefinitions\<language>`. Les stratégies
   apparaissent sous Configuration ordinateur → Modèles d'administration → ContextIndex → Agent client.
 
@@ -158,7 +158,7 @@ la page d'administration de l'agent client, y compris les appareils inscrits par
 
 - Une désinstallation par Windows lui-même (Intune ou une stratégie de groupe qui supprime une installation par ordinateur) n'a pas
   d'utilisateur : elle supprime le programme et le démarrage en arrière-plan pour tous, mais ne peut pas déconnecter les appareils des
-  utilisateurs. Révoquez-les dans l'administration, ou laissez la durée d'inactivité de la stratégie (90 jours par défaut) les révoquer.
+  utilisateurs. Révoque-les dans l'administration, ou laisse la durée d'inactivité de la stratégie (90 jours par défaut) les révoquer.
 - Une mise à niveau par ordinateur arrête les agents en cours d'exécution des utilisateurs ; ils redémarrent à la prochaine ouverture de
   session (une mise à niveau par utilisateur redémarre l'agent immédiatement).
 - Il existe un paquet pour Windows x64 et un autre pour Windows on ARM (ARM64, sans émulation). Les ordinateurs macOS et Linux utilisent les archives et

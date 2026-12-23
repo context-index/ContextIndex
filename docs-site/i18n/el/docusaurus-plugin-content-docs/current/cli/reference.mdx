@@ -54,7 +54,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`projects storage show`](#projects-storage-show) | Τοπική ή απομακρυσμένη | Η βάση δεδομένων του έργου: πάροχος, υγεία, μέγεθος, μετεγκατάσταση. |
 | [`projects storage check`](#projects-storage-check) | Τοπική ή απομακρυσμένη | Έλεγχος της σύνδεσης με τη βάση δεδομένων του έργου. |
 | [`projects storage plan`](#projects-storage-plan) | Τοπική ή απομακρυσμένη | Σχεδιασμός της μεταφοράς του έργου σε άλλη βάση δεδομένων (ελέγχει τον στόχο· δεν αλλάζει τίποτα). |
-| [`projects storage change`](#projects-storage-change) | Τοπική ή απομακρυσμένη | Μεταφορά του έργου σε άλλη βάση δεδομένων (αντιγραφή ή νέα ευρετηρίαση)· πληκτρολογείτε το id του έργου για επιβεβαίωση. |
+| [`projects storage change`](#projects-storage-change) | Τοπική ή απομακρυσμένη | Μεταφορά του έργου σε άλλη βάση δεδομένων (αντιγραφή ή νέα ευρετηρίαση)· πληκτρολογείς το id του έργου για επιβεβαίωση. |
 | [`projects storage revert`](#projects-storage-revert) | Τοπική ή απομακρυσμένη | Επιστροφή του έργου στην προηγούμενη βάση δεδομένων του. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Τοπική ή απομακρυσμένη | Αφαίρεση του αντιγράφου του έργου στην κοινόχρηστη βάση δεδομένων. |
 | [`indexing status`](#indexing-status) | Απομακρυσμένη | Κατάσταση ευρετηρίασης των έργων με τη ζωντανή πρόοδο των εκτελέσεων σε εξέλιξη. |
@@ -67,7 +67,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`runs retry-failed`](#runs-retry-failed) | Απομακρυσμένη | Τοποθέτηση σε ουρά μιας εκτέλεσης που διαβάζει ξανά τα αρχεία που απέτυχαν σε μια εκτέλεση. |
 | [`runs log`](#runs-log) | Απομακρυσμένη | Το αρχείο καταγραφής μιας εκτέλεσης (επίπεδο, στάδιο, αρχείο, κείμενο), παλαιότερες πρώτα. |
 | [`runs log-export`](#runs-log-export) | Απομακρυσμένη | Εξαγωγή του αρχείου καταγραφής μιας εκτέλεσης ως JSON ή CSV. |
-| [`runs diagnostics`](#runs-diagnostics) | Απομακρυσμένη | Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο) των έργων που μπορείτε να διαχειριστείτε. |
+| [`runs diagnostics`](#runs-diagnostics) | Απομακρυσμένη | Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο) των έργων που μπορείς να διαχειριστείς. |
 | [`documents show`](#documents-show) | Απομακρυσμένη | Ανάγνωση ενός ευρετηριασμένου εγγράφου βάσει του id του (εύρη γραμμών για μεγάλα έγγραφα). |
 | [`documents get`](#documents-get) | Απομακρυσμένη | Ανάγνωση ενός ευρετηριασμένου εγγράφου βάσει έργου και διαδρομής. |
 | [`documents json`](#documents-json) | Απομακρυσμένη | Μια τιμή ενός ευρετηριασμένου εγγράφου JSON με JSON Pointer (π.χ. /cases/12/result), χωρίς ανάγνωση ολόκληρου του αρχείου. |
@@ -85,26 +85,26 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`graph mermaid`](#graph-mermaid) | Απομακρυσμένη | Ένα διάγραμμα Mermaid των σχέσεων μιας οντότητας. |
 | [`graph explore`](#graph-explore) | Απομακρυσμένη | Μια προβολή του εξερευνητή γράφων: αρχεία, αρχιτεκτονική, γνώση ή μεταξύ έργων. |
 | [`graph explore-mermaid`](#graph-explore-mermaid) | Απομακρυσμένη | Μια προβολή του εξερευνητή γράφων ως διάγραμμα Mermaid. |
-| [`reports statistics`](#reports-statistics) | Απομακρυσμένη | Στατιστικά ευρετηρίου και χρήσης των έργων σας (η σελίδα Αναφορές). |
+| [`reports statistics`](#reports-statistics) | Απομακρυσμένη | Στατιστικά ευρετηρίου και χρήσης των έργων σου (η σελίδα Αναφορές). |
 | [`reports summary`](#reports-summary) | Απομακρυσμένη | Λήψη της συνοπτικής αναφοράς ως HTML ή PDF. |
-| [`api-keys list`](#api-keys-list) | Τοπική ή απομακρυσμένη | Λίστα κλειδιών API (τοπικά: όλα τα κλειδιά· απομακρυσμένα: τα δικά σας, με --all όλων των χρηστών για διαχειριστές). |
+| [`api-keys list`](#api-keys-list) | Τοπική ή απομακρυσμένη | Λίστα κλειδιών API (τοπικά: όλα τα κλειδιά· απομακρυσμένα: τα δικά σου, με --all όλων των χρηστών για διαχειριστές). |
 | [`api-keys create`](#api-keys-create) | Τοπική ή απομακρυσμένη | Δημιουργία κλειδιού API και εκτύπωση του μυστικού του μία φορά. |
 | [`api-keys revoke`](#api-keys-revoke) | Τοπική ή απομακρυσμένη | Άμεση ανάκληση ενός κλειδιού API. |
-| [`account notifications show`](#account-notifications-show) | Απομακρυσμένη | Οι συνδρομές, τα κανάλια και οι ρυθμίσεις ειδοποιήσεών σας. |
+| [`account notifications show`](#account-notifications-show) | Απομακρυσμένη | Οι συνδρομές, τα κανάλια και οι ρυθμίσεις ειδοποιήσεών σου. |
 | [`account notifications preferences`](#account-notifications-preferences) | Απομακρυσμένη | Εγγραφή ή διαγραφή συνδρομής σε τύπους ειδοποιήσεων ανά κανάλι (type:channel). |
-| [`account notifications reset`](#account-notifications-reset) | Απομακρυσμένη | Επαναφορά των συνδρομών σας στις προεπιλογές. |
-| [`account notifications settings`](#account-notifications-settings) | Απομακρυσμένη | Αλλαγή των ωρών ησυχίας, της ζώνης ώρας και της γλώσσας των ειδοποιήσεών σας (--set ή --file). |
-| [`account notifications telegram-code`](#account-notifications-telegram-code) | Απομακρυσμένη | Δημιουργία κωδικού που συνδέει τη συνομιλία σας στο Telegram (στείλτε τον στο bot). |
-| [`account notifications telegram-verify`](#account-notifications-telegram-verify) | Απομακρυσμένη | Έλεγχος ότι το bot έλαβε τον κωδικό σας και σύνδεση της συνομιλίας. |
-| [`account notifications telegram-disconnect`](#account-notifications-telegram-disconnect) | Απομακρυσμένη | Αποσύνδεση της συνομιλίας σας στο Telegram. |
-| [`account notifications webhook`](#account-notifications-webhook) | Απομακρυσμένη | Δημιουργία ή αλλαγή του προσωπικού σας webhook (--file webhook.json ή επιλογές). |
-| [`account notifications webhook-remove`](#account-notifications-webhook-remove) | Απομακρυσμένη | Διαγραφή του προσωπικού σας webhook. |
-| [`account notifications test`](#account-notifications-test) | Απομακρυσμένη | Αποστολή μιας δοκιμαστικής ειδοποίησης στον εαυτό σας (email, telegram, webhook ή inapp). |
-| [`account language`](#account-language) | Απομακρυσμένη | Ορισμός της γλώσσας της διεπαφής και των ειδοποιήσεών σας (en, de, fr, es, it, pt, tr, el, ar). |
-| [`account usage`](#account-usage) | Απομακρυσμένη | Η χρήση της συνομιλίας σας (η σελίδα Η χρήση μου). |
-| [`account usage-export`](#account-usage-export) | Απομακρυσμένη | Εξαγωγή της χρήσης της συνομιλίας σας ως CSV. |
-| [`account mcp-usage`](#account-mcp-usage) | Απομακρυσμένη | Η δική σας χρήση MCP: εργαλεία, πελάτες, σφάλματα και καθυστέρηση (η σελίδα Η χρήση μου). |
-| [`alerts list`](#alerts-list) | Απομακρυσμένη | Οι ειδοποιήσεις του καμπανακιού (ειδοποιήσεις των έργων σας και του συστήματος). |
+| [`account notifications reset`](#account-notifications-reset) | Απομακρυσμένη | Επαναφορά των συνδρομών σου στις προεπιλογές. |
+| [`account notifications settings`](#account-notifications-settings) | Απομακρυσμένη | Αλλαγή των ωρών ησυχίας, της ζώνης ώρας και της γλώσσας των ειδοποιήσεών σου (--set ή --file). |
+| [`account notifications telegram-code`](#account-notifications-telegram-code) | Απομακρυσμένη | Δημιουργία κωδικού που συνδέει τη συνομιλία σου στο Telegram (στείλε τον στο bot). |
+| [`account notifications telegram-verify`](#account-notifications-telegram-verify) | Απομακρυσμένη | Έλεγχος ότι το bot έλαβε τον κωδικό σου και σύνδεση της συνομιλίας. |
+| [`account notifications telegram-disconnect`](#account-notifications-telegram-disconnect) | Απομακρυσμένη | Αποσύνδεση της συνομιλίας σου στο Telegram. |
+| [`account notifications webhook`](#account-notifications-webhook) | Απομακρυσμένη | Δημιουργία ή αλλαγή του προσωπικού σου webhook (--file webhook.json ή επιλογές). |
+| [`account notifications webhook-remove`](#account-notifications-webhook-remove) | Απομακρυσμένη | Διαγραφή του προσωπικού σου webhook. |
+| [`account notifications test`](#account-notifications-test) | Απομακρυσμένη | Αποστολή μιας δοκιμαστικής ειδοποίησης στον εαυτό σου (email, telegram, webhook ή inapp). |
+| [`account language`](#account-language) | Απομακρυσμένη | Ορισμός της γλώσσας της διεπαφής και των ειδοποιήσεών σου (en, de, fr, es, it, pt, tr, el, ar). |
+| [`account usage`](#account-usage) | Απομακρυσμένη | Η χρήση της συνομιλίας σου (η σελίδα Η χρήση μου). |
+| [`account usage-export`](#account-usage-export) | Απομακρυσμένη | Εξαγωγή της χρήσης της συνομιλίας σου ως CSV. |
+| [`account mcp-usage`](#account-mcp-usage) | Απομακρυσμένη | Η δική σου χρήση MCP: εργαλεία, πελάτες, σφάλματα και καθυστέρηση (η σελίδα Η χρήση μου). |
+| [`alerts list`](#alerts-list) | Απομακρυσμένη | Οι ειδοποιήσεις του καμπανακιού (ειδοποιήσεις των έργων σου και του συστήματος). |
 | [`alerts ack`](#alerts-ack) | Απομακρυσμένη | Επιβεβαίωση λήψης μιας ειδοποίησης. |
 | [`users list`](#users-list) | Τοπική ή απομακρυσμένη | Λίστα χρηστών με ρόλους, κατάσταση και κωδικούς ανάκτησης. |
 | [`users show`](#users-show) | Τοπική ή απομακρυσμένη | Ένας χρήστης (id ή όνομα χρήστη) με το πλήθος των μεθόδων σύνδεσής του. |
@@ -134,7 +134,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`oauth-clients delete`](#oauth-clients-delete) | Απομακρυσμένη | Διαγραφή ενός πελάτη OAuth (τα tokens του παύουν να λειτουργούν). |
 | [`agents codes create`](#agents-codes-create) | Τοπική | Δημιουργία κωδικού εγγραφής μίας χρήσης για τον πράκτορα πελάτη ενός χρήστη (στον διακομιστή· εμφανίζει τον κωδικό μία φορά). |
 | [`agents codes revoke`](#agents-codes-revoke) | Απομακρυσμένη | Ανάκληση ενός αχρησιμοποίητου κωδικού εγγραφής πριν λήξει. |
-| [`agents devices list`](#agents-devices-list) | Απομακρυσμένη | Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σας· με --all όλων των χρηστών, για διαχειριστές). |
+| [`agents devices list`](#agents-devices-list) | Απομακρυσμένη | Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σου· με --all όλων των χρηστών, για διαχειριστές). |
 | [`agents devices rename`](#agents-devices-rename) | Απομακρυσμένη | Μετονομασία μιας συσκευής του πράκτορα πελάτη. |
 | [`agents devices revoke`](#agents-devices-revoke) | Απομακρυσμένη | Ανάκληση μιας συσκευής του πράκτορα πελάτη: το διακριτικό της παύει αμέσως να λειτουργεί (διαχειριστές: τη συσκευή οποιουδήποτε χρήστη). |
 | [`agents policy show`](#agents-policy-show) | Απομακρυσμένη | Εμφάνιση της πολιτικής του πράκτορα πελάτη (διαχειριστές). |
@@ -149,7 +149,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`agents areas resume`](#agents-areas-resume) | Απομακρυσμένη | Συνέχιση ενός προσωπικού χώρου σε αναστολή (διαχειριστές). |
 | [`agents areas delete`](#agents-areas-delete) | Απομακρυσμένη | Άμεση διαγραφή του προσωπικού χώρου ενός χρήστη: τα προσωπικά του έργα, οι συγχρονισμένοι φάκελοι και το περιεχόμενο που έχει αποσταλεί (διαχειριστές). |
 | [`agents areas quota`](#agents-areas-quota) | Απομακρυσμένη | Ορισμός δικού του ορίου αποθηκευτικού χώρου για έναν χρήστη αντί για εκείνο της πολιτικής (διαχειριστές). |
-| [`agents usage show`](#agents-usage-show) | Απομακρυσμένη | Εμφάνιση της χρήσης του πράκτορα πελάτη των τελευταίων ημερών (τη δική σας· με --all ανά χρήστη και ανά ομάδα για διαχειριστές). |
+| [`agents usage show`](#agents-usage-show) | Απομακρυσμένη | Εμφάνιση της χρήσης του πράκτορα πελάτη των τελευταίων ημερών (τη δική σου· με --all ανά χρήστη και ανά ομάδα για διαχειριστές). |
 | [`agents diagnostics device`](#agents-diagnostics-device) | Απομακρυσμένη | Διαγνωστικά μιας συσκευής του πράκτορα πελάτη (διαχειριστές): τελευταία επικοινωνία, διακριτικό, έκδοση, φάκελοι, συνεδρίες, προβλήματα. |
 | [`agents diagnostics user`](#agents-diagnostics-user) | Απομακρυσμένη | Διαγνωστικά του προσωπικού χώρου και των συσκευών ενός χρήστη (διαχειριστές): πολιτική, όριο, αποχώρηση χρήστη, συνεδρίες, προβλήματα. |
 | [`models list`](#models-list) | Τοπική ή απομακρυσμένη | Μοντέλα ενσωματώσεων (ενσωματωμένος κατάλογος και Hugging Face) και αν είναι εγκατεστημένα. |
@@ -197,12 +197,12 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`embedding device-pool devices`](#embedding-device-pool-devices) | Απομακρυσμένη | Ορισμός των συσκευών που μπορούν να χρησιμοποιούν οι ομάδες συσκευών ενσωμάτωσης (all: κάθε κατάλληλη συσκευή· αλλιώς id συσκευών όπως cpu,gpu:pci:...). |
 | [`chat status`](#chat-status) | Απομακρυσμένη | Αν η συνομιλία είναι διαθέσιμη και τα μοντέλα της. |
 | [`chat model-states`](#chat-model-states) | Απομακρυσμένη | Τα μοντέλα συνομιλίας με την κατάστασή τους (φορτωμένο, σε φόρτωση, ουρά). |
-| [`chat list`](#chat-list) | Απομακρυσμένη | Οι συνομιλίες σας. |
+| [`chat list`](#chat-list) | Απομακρυσμένη | Οι συνομιλίες σου. |
 | [`chat show`](#chat-show) | Απομακρυσμένη | Μια συνομιλία με τα μηνύματά της. |
 | [`chat create`](#chat-create) | Απομακρυσμένη | Δημιουργία συνομιλίας. |
 | [`chat update`](#chat-update) | Απομακρυσμένη | Μετονομασία μιας συνομιλίας ή αλλαγή του μοντέλου, των έργων και των λειτουργιών της. |
 | [`chat delete`](#chat-delete) | Απομακρυσμένη | Διαγραφή μιας συνομιλίας. |
-| [`chat delete-all`](#chat-delete-all) | Απομακρυσμένη | Διαγραφή όλων των συνομιλιών σας. |
+| [`chat delete-all`](#chat-delete-all) | Απομακρυσμένη | Διαγραφή όλων των συνομιλιών σου. |
 | [`chat ask`](#chat-ask) | Απομακρυσμένη | Υποβολή ερώτησης και εκτύπωση της απάντησης καθώς μεταδίδεται (το --regenerate απαντά ξανά στην τελευταία ερώτηση). |
 | [`chat attachments list`](#chat-attachments-list) | Απομακρυσμένη | Οι εικόνες και τα αρχεία μιας συνομιλίας, σε αναμονή και απεσταλμένα (ποτέ το περιεχόμενό τους). |
 | [`chat attachments add`](#chat-attachments-add) | Απομακρυσμένη | Επισύναψη εικόνας ή αρχείου στην επόμενη ερώτηση (απαιτεί την πρόσθετη λειτουργία για τον τύπο του). |
@@ -211,7 +211,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`chat feedback`](#chat-feedback) | Απομακρυσμένη | Αξιολόγηση μιας απάντησης. |
 | [`chat consent`](#chat-consent) | Απομακρυσμένη | Απάντηση σε αίτημα πρόσβασης σε έργα της συνομιλίας (--allow ή --decline). |
 | [`chat memory-proposal`](#chat-memory-proposal) | Απομακρυσμένη | Αποδοχή ή απόρριψη μιας προτεινόμενης καταχώρισης μνήμης. |
-| [`chat memory show`](#chat-memory-show) | Απομακρυσμένη | Η μνήμη μιας συνομιλίας (--conversation) ή η δική σας μνήμη. |
+| [`chat memory show`](#chat-memory-show) | Απομακρυσμένη | Η μνήμη μιας συνομιλίας (--conversation) ή η δική σου μνήμη. |
 | [`chat memory set`](#chat-memory-set) | Απομακρυσμένη | Αλλαγή ή εκκαθάριση μιας μνήμης (--text, --file, --clear· --enabled). |
 | [`chat memory export`](#chat-memory-export) | Απομακρυσμένη | Εξαγωγή μιας μνήμης ως Markdown. |
 | [`chat models list`](#chat-models-list) | Απομακρυσμένη | Διαχείριση μοντέλων συνομιλίας: κατάλογος, εγκατεστημένα μοντέλα, λήψεις, υγεία, ρυθμίσεις, GPU. |
@@ -244,7 +244,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`token-analytics summary`](#token-analytics-summary) | Απομακρυσμένη | Τα αναλυτικά στοιχεία tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν, ανά ημέρα και κανάλι. |
 | [`token-analytics export`](#token-analytics-export) | Απομακρυσμένη | Εξαγωγή των μεμονωμένων εγγραφών ή των ημερήσιων συνόλων μιας περιόδου ως CSV ή JSON (με καταγραφή ελέγχου). |
 | [`token-analytics delete`](#token-analytics-delete) | Απομακρυσμένη | Διαγραφή των μεμονωμένων εγγραφών και των ημερήσιων συνόλων μιας περιόδου (--from και --to) ή όλων (--all). |
-| [`account token-usage`](#account-token-usage) | Απομακρυσμένη | Η δική σας χρήση tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν (η σελίδα Η χρήση μου). |
+| [`account token-usage`](#account-token-usage) | Απομακρυσμένη | Η δική σου χρήση tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν (η σελίδα Η χρήση μου). |
 | [`monitoring dashboard`](#monitoring-dashboard) | Απομακρυσμένη | Ο πίνακας ελέγχου λειτουργίας: έργα, υγεία ευρετηρίου, δραστηριότητα API/MCP, πόροι, αποθηκευτικός χώρος, ανοιχτές ειδοποιήσεις. |
 | [`monitoring resources`](#monitoring-resources) | Απομακρυσμένη | Τρέχουσα CPU, μνήμη, δίσκοι, GPU, δίκτυο και η διεργασία (η Παρακολούθηση συστήματος). |
 | [`monitoring gpus`](#monitoring-gpus) | Απομακρυσμένη | Όλες οι GPU και NPU του διακομιστή (οποιουδήποτε κατασκευαστή): είδος, κατασκευαστής, πρόγραμμα οδήγησης, χρήση, μνήμη, θερμοκρασία και μέση χρήση σε ένα χρονικό παράθυρο. |
@@ -349,15 +349,15 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`storage defaults`](#storage-defaults) | Τοπική ή απομακρυσμένη | Η προεπιλεγμένη βάση δεδομένων των νέων έργων. |
 | [`storage set-default`](#storage-set-default) | Τοπική ή απομακρυσμένη | Ορισμός της προεπιλεγμένης βάσης δεδομένων των νέων έργων (sqlite, postgresql ή shared). |
 | [`storage databases`](#storage-databases) | Τοπική ή απομακρυσμένη | Βάσεις δεδομένων έργων (ενεργές, αποσυρμένες, αποτυχημένες). |
-| [`storage database-delete`](#storage-database-delete) | Τοπική ή απομακρυσμένη | Διαγραφή μιας αποσυρμένης ή αποτυχημένης βάσης δεδομένων έργου (πληκτρολογείτε το id του έργου). |
+| [`storage database-delete`](#storage-database-delete) | Τοπική ή απομακρυσμένη | Διαγραφή μιας αποσυρμένης ή αποτυχημένης βάσης δεδομένων έργου (πληκτρολογείς το id του έργου). |
 | [`storage orphans`](#storage-orphans) | Τοπική ή απομακρυσμένη | Ορφανές βάσεις δεδομένων έργων (εγγραφές χωρίς έργο, αρχεία και βάσεις δεδομένων PostgreSQL χωρίς εγγραφή) και μη ολοκληρωμένες διαγραφές. |
-| [`storage orphans-remove`](#storage-orphans-remove) | Τοπική ή απομακρυσμένη | Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από 'storage orphans' ή --all· πληκτρολογείτε REMOVE). |
+| [`storage orphans-remove`](#storage-orphans-remove) | Τοπική ή απομακρυσμένη | Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από 'storage orphans' ή --all· πληκτρολογείς REMOVE). |
 | [`storage jobs`](#storage-jobs) | Τοπική ή απομακρυσμένη | Εργασίες αλλαγής βάσης δεδομένων. |
 | [`storage job`](#storage-job) | Τοπική ή απομακρυσμένη | Μια εργασία αλλαγής βάσης δεδομένων με την πρόοδό της. |
 | [`storage connections`](#storage-connections) | Τοπική ή απομακρυσμένη | Δεξαμενές συνδέσεων και προϋπολογισμοί βάσεων δεδομένων. |
 | [`source-policy show`](#source-policy-show) | Απομακρυσμένη | Η πολιτική φακέλων πηγών (επιτρεπόμενοι ριζικοί φάκελοι, απομακρυσμένοι hosts) και οι φάκελοι που την παραβιάζουν. |
 | [`source-policy check`](#source-policy-check) | Απομακρυσμένη | Έλεγχος μιας διαδρομής φακέλου (ή --remote url) έναντι της πολιτικής πηγών χωρίς αποθήκευση. |
-| [`source-policy folders`](#source-policy-folders) | Απομακρυσμένη | Παραθέτει τους φακέλους που μπορείτε να επιλέξετε ως φακέλους πηγών (χωρίς διαδρομή: οι φάκελοι εκκίνησης). |
+| [`source-policy folders`](#source-policy-folders) | Απομακρυσμένη | Παραθέτει τους φακέλους που μπορείς να επιλέξεις ως φακέλους πηγών (χωρίς διαδρομή: οι φάκελοι εκκίνησης). |
 | [`support`](#support) | Τοπική | Οι σύνδεσμοι υποστήριξης αυτής της εγκατάστασης (σελίδα Βοήθεια και υποστήριξη). |
 | [`plugins licenses`](#plugins-licenses) | Τοπική ή απομακρυσμένη | Εγκατεστημένες άδειες πρόσθετων με την κατάστασή τους (έγκυρη, λήγει σύντομα, περίοδος χάριτος, η θέση δεν έχει ενεργοποιηθεί, το υλικό άλλαξε, …). |
 | [`plugins license`](#plugins-license) | Τοπική ή απομακρυσμένη | Μία άδεια: κατάσταση, πελάτης, διάρκεια, θέσεις, αντιστοίχιση λογαριασμού και δέσμευση υλικού. |
@@ -398,7 +398,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`extensions acceleration`](#extensions-acceleration) | Απομακρυσμένη | Οι GPU, κάθε επιλεγμένο πακέτο επιτάχυνσης, τι μπορεί να χρησιμοποιήσει το καθένα ανά GPU, ο πάροχος που επιλέχθηκε ανά GPU και οι εγκαταστάσεις. |
 | [`extensions acceleration-device`](#extensions-acceleration-device) | Απομακρυσμένη | Επιλογή του παρόχου εκτέλεσης μιας GPU: auto, built-in ή ο πάροχος ενός πακέτου (&lt;plugin id>/&lt;extension id>#&lt;provider>). |
 | [`extensions acceleration-install`](#extensions-acceleration-install) | Απομακρυσμένη | Εγκατάσταση ενός στοιχείου που αναφέρει ένα πακέτο επιτάχυνσης (λήψη runtime του κατασκευαστή, πάροχος Windows ML)· εκτελείται στο παρασκήνιο. |
-| [`extensions acceleration-suggestions`](#extensions-acceleration-suggestions) | Απομακρυσμένη | Τα πακέτα επιτάχυνσης που προτείνονται για τις GPU και NPU αυτού του υπολογιστή, με την κατάσταση απόκρυψης δική σας. |
+| [`extensions acceleration-suggestions`](#extensions-acceleration-suggestions) | Απομακρυσμένη | Τα πακέτα επιτάχυνσης που προτείνονται για τις GPU και NPU αυτού του υπολογιστή, με την κατάσταση απόκρυψης δική σου. |
 | [`extensions acceleration-suggestion-dismiss`](#extensions-acceleration-suggestion-dismiss) | Απομακρυσμένη | Απόκρυψη της πρότασης ενός πακέτου επιτάχυνσης για μία συσκευή: για μία εβδομάδα ή οριστικά. |
 | [`extensions acceleration-suggestions-reset`](#extensions-acceleration-suggestions-reset) | Απομακρυσμένη | Εμφάνιση ξανά κάθε κρυμμένης πρότασης πακέτου επιτάχυνσης. |
 | [`extensions branding`](#extensions-branding) | Απομακρυσμένη | Η επωνυμία σε χρήση και τι απέρριψε ο έλεγχος. |
@@ -408,18 +408,18 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`plugins catalog-refresh`](#plugins-catalog-refresh) | Απομακρυσμένη | Λήψη του καταλόγου και επαλήθευση της υπογραφής του με τα κλειδιά αξιόπιστων εκδοτών (τίποτα δεν εγκαθίσταται). |
 | [`plugins catalog-plugins`](#plugins-catalog-plugins) | Απομακρυσμένη | Τα πρόσθετα του καταλόγου με την αξιολόγησή τους για αυτόν τον υπολογιστή (συμβατό ή όχι, και γιατί) και αν το καθένα μπορεί να εγκατασταθεί. |
 | [`plugins catalog-install`](#plugins-catalog-install) | Απομακρυσμένη | Λήψη ενός προσθέτου του επαληθευμένου καταλόγου, έλεγχος του SHA-256 και εγκατάστασή του (εγκρίνετέ το στη συνέχεια). |
-| [`plugins favorites`](#plugins-favorites) | Απομακρυσμένη | Τα αγαπημένα σας πρόσθετα του καταστήματος προσθέτων και αν συγχρονίζονται με τον συνδεδεμένο λογαριασμό ContextIndex Cloud. |
-| [`plugins favorite-add`](#plugins-favorite-add) | Απομακρυσμένη | Σήμανση ενός προσθέτου του καταστήματος ως αγαπημένου σας. |
-| [`plugins favorite-remove`](#plugins-favorite-remove) | Απομακρυσμένη | Αφαίρεση ενός προσθέτου από τα αγαπημένα σας στο κατάστημα. |
+| [`plugins favorites`](#plugins-favorites) | Απομακρυσμένη | Τα αγαπημένα σου πρόσθετα του καταστήματος προσθέτων και αν συγχρονίζονται με τον συνδεδεμένο λογαριασμό ContextIndex Cloud. |
+| [`plugins favorite-add`](#plugins-favorite-add) | Απομακρυσμένη | Σήμανση ενός προσθέτου του καταστήματος ως αγαπημένου σου. |
+| [`plugins favorite-remove`](#plugins-favorite-remove) | Απομακρυσμένη | Αφαίρεση ενός προσθέτου από τα αγαπημένα σου στο κατάστημα. |
 | [`plugins host-version`](#plugins-host-version) | Απομακρυσμένη | Επίσημα πρόσθετα και αυτή η έκδοση του ContextIndex: δοκιμασμένα, μη δοκιμασμένα ή μη συμβατά, και η έκδοση που προσφέρει το κατάστημα. |
 | [`plugins host-version-acknowledge`](#plugins-host-version-acknowledge) | Απομακρυσμένη | Επιβεβαίωση ότι τα εγκατεστημένα επίσημα πρόσθετα που δεν έχουν δοκιμαστεί με αυτήν την έκδοση του ContextIndex συνεχίζουν να εκτελούνται. |
 | [`plugins host-version-update`](#plugins-host-version-update) | Απομακρυσμένη | Λήψη των εκδόσεων προσθέτων που κυκλοφόρησαν με αυτό το ContextIndex από το κατάστημα cloud και εγκατάστασή τους (εγκρίνετέ τες στη συνέχεια). |
 | [`projects features`](#projects-features) | Απομακρυσμένη | Ο χάρτης λειτουργιών ενός έργου από το πρόσθετο feature-map. |
 | [`projects feature-search`](#projects-feature-search) | Απομακρυσμένη | Αναζήτηση στις λειτουργίες ενός έργου (πρόσθετο feature-map). |
-| [`top-bar figures`](#top-bar-figures) | Απομακρυσμένη | Οι ενδείξεις που προσθέτουν τα πρόσθετα στην επάνω γραμμή για εσάς (για παράδειγμα τη χρήση κάθε GPU). |
-| [`top-bar settings`](#top-bar-settings) | Απομακρυσμένη | Οι ρυθμίσεις σας για μια συνεισφορά της επάνω γραμμής: τα πεδία, οι επιλογές και οι τρέχουσες τιμές της. |
-| [`top-bar set`](#top-bar-set) | Απομακρυσμένη | Αλλαγή των ρυθμίσεών σας για μια συνεισφορά της επάνω γραμμής (μόνο τιμές που προσφέρει η φόρμα της). |
-| [`ui-contributions list`](#ui-contributions-list) | Απομακρυσμένη | Τα στοιχεία διεπαφής των προσθέτων που βλέπετε τώρα (σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις, θέματα). |
+| [`top-bar figures`](#top-bar-figures) | Απομακρυσμένη | Οι ενδείξεις που προσθέτουν τα πρόσθετα στην επάνω γραμμή για εσένα (για παράδειγμα τη χρήση κάθε GPU). |
+| [`top-bar settings`](#top-bar-settings) | Απομακρυσμένη | Οι ρυθμίσεις σου για μια συνεισφορά της επάνω γραμμής: τα πεδία, οι επιλογές και οι τρέχουσες τιμές της. |
+| [`top-bar set`](#top-bar-set) | Απομακρυσμένη | Αλλαγή των ρυθμίσεών σου για μια συνεισφορά της επάνω γραμμής (μόνο τιμές που προσφέρει η φόρμα της). |
+| [`ui-contributions list`](#ui-contributions-list) | Απομακρυσμένη | Τα στοιχεία διεπαφής των προσθέτων που βλέπεις τώρα (σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις, θέματα). |
 | [`ui-contributions all`](#ui-contributions-all) | Απομακρυσμένη | Όλα τα στοιχεία διεπαφής των επιλεγμένων προσθέτων, μαζί με τα κρυφά και τα μη διαθέσιμα (διαχειριστές). |
 | [`ui-contributions show`](#ui-contributions-show) | Απομακρυσμένη | Το περιεχόμενο μιας σελίδας, ενότητας, κάρτας ή στοιχείου της επάνω γραμμής. |
 | [`ui-contributions action`](#ui-contributions-action) | Απομακρυσμένη | Πάτημα ενός κουμπιού στο περιεχόμενο ενός στοιχείου. |
@@ -439,7 +439,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`cloud free-license`](#cloud-free-license) | Απομακρυσμένη | Αίτηση της δωρεάν άδειας Personal ενός προσθέτου (μόνο για μη εμπορική χρήση) και ενεργοποίηση της θέσης της online. |
 | [`cloud free-plugin-license`](#cloud-free-plugin-license) | Απομακρυσμένη | Αίτηση τώρα της δωρεάν άδειας ενός εγκατεστημένου δωρεάν προσθέτου (περιλαμβάνεται η εμπορική χρήση, χωρίς επιβεβαίωση) και ενεργοποίηση της θέσης της online. |
 | [`cloud free-license-declaration`](#cloud-free-license-declaration) | Απομακρυσμένη | Η δήλωση για τις δωρεάν άδειες αυτής της εγκατάστασης (ποιος χρησιμοποιεί το ContextIndex) και αν πρέπει να γίνει ξανά. |
-| [`cloud free-license-declare`](#cloud-free-license-declare) | Απομακρυσμένη | Κάντε ή αλλάξτε τη δήλωση για τις δωρεάν άδειες: ποιος χρησιμοποιεί το ContextIndex (καταγράφεται με τις δωρεάν άδειες· δεν αλλάζει τίποτα από όσα επιτρέπουν). |
+| [`cloud free-license-declare`](#cloud-free-license-declare) | Απομακρυσμένη | Κάνε ή άλλαξε τη δήλωση για τις δωρεάν άδειες: ποιος χρησιμοποιεί το ContextIndex (καταγράφεται με τις δωρεάν άδειες· δεν αλλάζει τίποτα από όσα επιτρέπουν). |
 | [`cloud artifacts`](#cloud-artifacts) | Απομακρυσμένη | Οι λήψεις ενός προσθέτου: το πακέτο του για αυτή την έκδοση του ContextIndex, πακέτα ευρετηρίου, μοντέλα και άλλα αρχεία. |
 | [`cloud downloads`](#cloud-downloads) | Απομακρυσμένη | Οι λήψεις του διακομιστή με την πρόοδό τους. |
 | [`cloud download`](#cloud-download) | Απομακρυσμένη | Έναρξη λήψης· ο διακομιστής κατεβάζει και επαληθεύει τα τμήματα στο παρασκήνιο. |
@@ -782,7 +782,7 @@ contextindex projects add <id> [--name <text>] [--description <text>] [--schedul
 | `--sqlite-fallback` | Χρήση SQLite όταν το PostgreSQL δεν μπορεί να δημιουργήσει τη βάση δεδομένων (με επιβεβαίωση και καταγραφή ελέγχου). |
 | `--embedding-profile <id>` | Το προφίλ ενσωματώσεων (το "default" ακολουθεί την προεπιλογή του συστήματος). |
 | `--embedding-model <id>` | Ένα εγκατεστημένο μοντέλο ενσωματώσεων του καταλόγου (το προκαθορισμένο προφίλ του δημιουργείται όταν χρειάζεται). |
-| `--index` | Τοποθέτηση σε ουρά (απομακρυσμένα) ή εκτέλεση (τοπικά: χρησιμοποιήστε 'contextindex index') της πρώτης εκτέλεσης ευρετηρίασης. |
+| `--index` | Τοποθέτηση σε ουρά (απομακρυσμένα) ή εκτέλεση (τοπικά: χρησιμοποίησε 'contextindex index') της πρώτης εκτέλεσης ευρετηρίασης. |
 
 ### `contextindex projects update` {#projects-update}
 
@@ -857,7 +857,7 @@ contextindex projects remove <id> [--no-wait] [--timeout <minutes>]
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--no-wait` | Απομακρυσμένα: επιστροφή μόλις ο διακομιστής ξεκινήσει τη διαγραφή (ελέγξτε την με 'projects deletion'). |
+| `--no-wait` | Απομακρυσμένα: επιστροφή μόλις ο διακομιστής ξεκινήσει τη διαγραφή (έλεγξέ την με 'projects deletion'). |
 | `--timeout <minutes>` | Απομακρυσμένα: πόση ώρα αναμονής για τη διαγραφή (προεπιλογή 30)· μετά συνεχίζεται στον διακομιστή. |
 
 ### `contextindex projects deletion` {#projects-deletion}
@@ -939,7 +939,7 @@ contextindex projects folders update <id> <folder> [--path <path>] [--kind <kind
 
 Αρχεία που η τελευταία εκτέλεση (ή η --run) παρέλειψε ή ευρετηρίασε με όριο, και το μέγιστο μέγεθος αρχείου κάθε φακέλου.
 
-Αιτίες: size (μεγαλύτερο από το όριο: αυξήστε το με 'projects file-size-limit'), binary, generated, encoding, analyzer (η δομή καταγράφηκε εν μέρει) και embedding (τα τμήματα πέρα από το όριο ενσωμάτωσης ανά αρχείο μένουν μόνο για αναζήτηση λέξεων-κλειδιών). Απομακρυσμένα με --run: GET /api/v1/monitoring/indexing/runs/\{runId\}/file-limits.
+Αιτίες: size (μεγαλύτερο από το όριο: αύξησέ το με 'projects file-size-limit'), binary, generated, encoding, analyzer (η δομή καταγράφηκε εν μέρει) και embedding (τα τμήματα πέρα από το όριο ενσωμάτωσης ανά αρχείο μένουν μόνο για αναζήτηση λέξεων-κλειδιών). Απομακρυσμένα με --run: GET /api/v1/monitoring/indexing/runs/\{runId\}/file-limits.
 
 ```text
 contextindex projects file-limits <id> [--run <run-id>]
@@ -959,7 +959,7 @@ contextindex projects file-limits <id> [--run <run-id>]
 
 Ορισμός του μέγιστου μεγέθους αρχείου του έργου ή ενός φακέλου (--folder).
 
-Μεγέθη: 512KB, 256MB, 2GB ή ένας αριθμός KB, 1 KB έως 4 GB· inherit: ένας φάκελος χρησιμοποιεί το όριο του έργου, το έργο την προεπιλογή του διακομιστή (256 MB αν δεν αλλάξει). Πάνω από 50 MB εμφανίζεται προειδοποίηση: ο χρόνος ευρετηρίασης, ο χώρος στον δίσκο και το κόστος ενσωμάτωσης αυξάνονται με το μέγεθος. Η αλλαγή βάζει στην ουρά μια εκτέλεση (διακομιστής) που ευρετηριάζει τα αρχεία που παρέλειψε το παλιό όριο· τοπικά, εκτελέστε 'contextindex index &lt;id>'.
+Μεγέθη: 512KB, 256MB, 2GB ή ένας αριθμός KB, 1 KB έως 4 GB· inherit: ένας φάκελος χρησιμοποιεί το όριο του έργου, το έργο την προεπιλογή του διακομιστή (256 MB αν δεν αλλάξει). Πάνω από 50 MB εμφανίζεται προειδοποίηση: ο χρόνος ευρετηρίασης, ο χώρος στον δίσκο και το κόστος ενσωμάτωσης αυξάνονται με το μέγεθος. Η αλλαγή βάζει στην ουρά μια εκτέλεση (διακομιστής) που ευρετηριάζει τα αρχεία που παρέλειψε το παλιό όριο· τοπικά, εκτέλεσε 'contextindex index &lt;id>'.
 
 ```text
 contextindex projects file-size-limit <id> <size|inherit> [--folder <name>]
@@ -1190,7 +1190,7 @@ contextindex projects storage plan <id> [--target <provider>] [--method <method>
 
 ### `contextindex projects storage change` {#projects-storage-change}
 
-Μεταφορά του έργου σε άλλη βάση δεδομένων (αντιγραφή ή νέα ευρετηρίαση)· πληκτρολογείτε το id του έργου για επιβεβαίωση.
+Μεταφορά του έργου σε άλλη βάση δεδομένων (αντιγραφή ή νέα ευρετηρίαση)· πληκτρολογείς το id του έργου για επιβεβαίωση.
 
 Τοπικά (στον διακομιστή) λειτουργεί χωρίς κλειδί API· με --server χρειάζεται κλειδί admin και ContextIndex:Api:AllowInfrastructureWithApiKeys.
 
@@ -1463,7 +1463,7 @@ contextindex runs log-export <run> [--format <format>] [--output <file>]
 
 ### `contextindex runs diagnostics` {#runs-diagnostics}
 
-Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο) των έργων που μπορείτε να διαχειριστείτε.
+Διαγνωστικά ευρετηρίασης (ανά αρχείο και στάδιο) των έργων που μπορείς να διαχειριστείς.
 
 ```text
 contextindex runs diagnostics [--project <id>] [--run <id>] [--severity <severity>] [--offset <n>] [--limit <n>]
@@ -1855,7 +1855,7 @@ contextindex graph explore-mermaid <view> [--project <id>] [--expand <node>] [--
 
 ### `contextindex reports statistics` {#reports-statistics}
 
-Στατιστικά ευρετηρίου και χρήσης των έργων σας (η σελίδα Αναφορές).
+Στατιστικά ευρετηρίου και χρήσης των έργων σου (η σελίδα Αναφορές).
 
 ```text
 contextindex reports statistics [--project <id>] [--days <n>]
@@ -1897,7 +1897,7 @@ contextindex reports summary [--format <format>] [--project <id>] [--days <n>] [
 
 ### `contextindex api-keys list` {#api-keys-list}
 
-Λίστα κλειδιών API (τοπικά: όλα τα κλειδιά· απομακρυσμένα: τα δικά σας, με --all όλων των χρηστών για διαχειριστές).
+Λίστα κλειδιών API (τοπικά: όλα τα κλειδιά· απομακρυσμένα: τα δικά σου, με --all όλων των χρηστών για διαχειριστές).
 
 ```text
 contextindex api-keys list [--all] [--user <user>] [--inactive]
@@ -1919,7 +1919,7 @@ contextindex api-keys list [--all] [--user <user>] [--inactive]
 
 Δημιουργία κλειδιού API και εκτύπωση του μυστικού του μία φορά.
 
-Εύρη: το read (πάντα) διαβάζει γνώση· το write προσθέτει τις μη διαχειριστικές ενέργειες του κατόχου μέσω του HTTP API (διαχείριση έργων, ευρετηρίαση, συνομιλία, δικές του ειδοποιήσεις)· το admin προσθέτει τη διαχείριση συστήματος (ο κάτοχος πρέπει να είναι διαχειριστής· χωρίς λίστα έργων). Τα αυξημένα εύρη δεν ισχύουν ποτέ στο MCP και δεν υπερβαίνουν ποτέ όσα επιτρέπεται να κάνει ο κάτοχος. Η τοπική λειτουργία είναι το όριο εμπιστοσύνης του καταλόγου δεδομένων (όπως το reset-password): ορίστε τον χρήστη, τα εύρη και τη λήξη. Το μυστικό εκτυπώνεται μία φορά (στην τυπική έξοδο· το --json το εκτυπώνει μέσα στο JSON).
+Εύρη: το read (πάντα) διαβάζει γνώση· το write προσθέτει τις μη διαχειριστικές ενέργειες του κατόχου μέσω του HTTP API (διαχείριση έργων, ευρετηρίαση, συνομιλία, δικές του ειδοποιήσεις)· το admin προσθέτει τη διαχείριση συστήματος (ο κάτοχος πρέπει να είναι διαχειριστής· χωρίς λίστα έργων). Τα αυξημένα εύρη δεν ισχύουν ποτέ στο MCP και δεν υπερβαίνουν ποτέ όσα επιτρέπεται να κάνει ο κάτοχος. Η τοπική λειτουργία είναι το όριο εμπιστοσύνης του καταλόγου δεδομένων (όπως το reset-password): όρισε τον χρήστη, τα εύρη και τη λήξη. Το μυστικό εκτυπώνεται μία φορά (στην τυπική έξοδο· το --json το εκτυπώνει μέσα στο JSON).
 
 ```text
 contextindex api-keys create [--name <text>] [--user <user>] [--scope <scope>] [--expires-in-days <n>] [--no-expiry] [--project <id>]
@@ -1934,7 +1934,7 @@ contextindex api-keys create [--name <text>] [--user <user>] [--scope <scope>] [
 | Επιλογή | Περιγραφή |
 |---|---|
 | `--name <text>` | Το όνομα του κλειδιού (1-100 χαρακτήρες). |
-| `--user <user>` | Ο κάτοχος (id ή όνομα χρήστη). Απαιτείται στην τοπική λειτουργία· απομακρυσμένα: προεπιλογή εσείς (άλλοι χρήστες: διαχειριστές). |
+| `--user <user>` | Ο κάτοχος (id ή όνομα χρήστη). Απαιτείται στην τοπική λειτουργία· απομακρυσμένα: προεπιλογή εσύ (άλλοι χρήστες: διαχειριστές). |
 | `--scope <scope>` | read, write, admin ή mcp:write (επαναλαμβανόμενη ή διαχωρισμένη με κόμματα). Απαιτείται στην τοπική λειτουργία. (επαναλαμβανόμενη) |
 | `--expires-in-days <n>` | 1-3650 ημέρες. Η τοπική λειτουργία το απαιτεί ή το --no-expiry. |
 | `--no-expiry` | Το κλειδί δεν λήγει ποτέ. |
@@ -1958,7 +1958,7 @@ contextindex api-keys revoke <id|prefix>
 
 ### `contextindex account notifications show` {#account-notifications-show}
 
-Οι συνδρομές, τα κανάλια και οι ρυθμίσεις ειδοποιήσεών σας.
+Οι συνδρομές, τα κανάλια και οι ρυθμίσεις ειδοποιήσεών σου.
 
 ```text
 contextindex account notifications show
@@ -1991,7 +1991,7 @@ contextindex account notifications preferences [--subscribe <type:channel>] [--u
 
 ### `contextindex account notifications reset` {#account-notifications-reset}
 
-Επαναφορά των συνδρομών σας στις προεπιλογές.
+Επαναφορά των συνδρομών σου στις προεπιλογές.
 
 ```text
 contextindex account notifications reset
@@ -2005,7 +2005,7 @@ contextindex account notifications reset
 
 ### `contextindex account notifications settings` {#account-notifications-settings}
 
-Αλλαγή των ωρών ησυχίας, της ζώνης ώρας και της γλώσσας των ειδοποιήσεών σας (--set ή --file).
+Αλλαγή των ωρών ησυχίας, της ζώνης ώρας και της γλώσσας των ειδοποιήσεών σου (--set ή --file).
 
 ```text
 contextindex account notifications settings [--set <name=value>] [--file <settings.json>]
@@ -2024,7 +2024,7 @@ contextindex account notifications settings [--set <name=value>] [--file <settin
 
 ### `contextindex account notifications telegram-code` {#account-notifications-telegram-code}
 
-Δημιουργία κωδικού που συνδέει τη συνομιλία σας στο Telegram (στείλτε τον στο bot).
+Δημιουργία κωδικού που συνδέει τη συνομιλία σου στο Telegram (στείλε τον στο bot).
 
 ```text
 contextindex account notifications telegram-code
@@ -2038,7 +2038,7 @@ contextindex account notifications telegram-code
 
 ### `contextindex account notifications telegram-verify` {#account-notifications-telegram-verify}
 
-Έλεγχος ότι το bot έλαβε τον κωδικό σας και σύνδεση της συνομιλίας.
+Έλεγχος ότι το bot έλαβε τον κωδικό σου και σύνδεση της συνομιλίας.
 
 ```text
 contextindex account notifications telegram-verify
@@ -2052,7 +2052,7 @@ contextindex account notifications telegram-verify
 
 ### `contextindex account notifications telegram-disconnect` {#account-notifications-telegram-disconnect}
 
-Αποσύνδεση της συνομιλίας σας στο Telegram.
+Αποσύνδεση της συνομιλίας σου στο Telegram.
 
 ```text
 contextindex account notifications telegram-disconnect
@@ -2066,7 +2066,7 @@ contextindex account notifications telegram-disconnect
 
 ### `contextindex account notifications webhook` {#account-notifications-webhook}
 
-Δημιουργία ή αλλαγή του προσωπικού σας webhook (--file webhook.json ή επιλογές).
+Δημιουργία ή αλλαγή του προσωπικού σου webhook (--file webhook.json ή επιλογές).
 
 ```text
 contextindex account notifications webhook [--file <webhook.json>] [--name <text>] [--url <url>] [--format <format>] [--event <type>] [--min-severity <severity>] [--language <code>] [--enabled <true|false>]
@@ -2091,7 +2091,7 @@ contextindex account notifications webhook [--file <webhook.json>] [--name <text
 
 ### `contextindex account notifications webhook-remove` {#account-notifications-webhook-remove}
 
-Διαγραφή του προσωπικού σας webhook.
+Διαγραφή του προσωπικού σου webhook.
 
 ```text
 contextindex account notifications webhook-remove
@@ -2105,7 +2105,7 @@ contextindex account notifications webhook-remove
 
 ### `contextindex account notifications test` {#account-notifications-test}
 
-Αποστολή μιας δοκιμαστικής ειδοποίησης στον εαυτό σας (email, telegram, webhook ή inapp).
+Αποστολή μιας δοκιμαστικής ειδοποίησης στον εαυτό σου (email, telegram, webhook ή inapp).
 
 ```text
 contextindex account notifications test [channel]
@@ -2119,7 +2119,7 @@ contextindex account notifications test [channel]
 
 ### `contextindex account language` {#account-language}
 
-Ορισμός της γλώσσας της διεπαφής και των ειδοποιήσεών σας (en, de, fr, es, it, pt, tr, el, ar).
+Ορισμός της γλώσσας της διεπαφής και των ειδοποιήσεών σου (en, de, fr, es, it, pt, tr, el, ar).
 
 ```text
 contextindex account language <code>
@@ -2133,7 +2133,7 @@ contextindex account language <code>
 
 ### `contextindex account usage` {#account-usage}
 
-Η χρήση της συνομιλίας σας (η σελίδα Η χρήση μου).
+Η χρήση της συνομιλίας σου (η σελίδα Η χρήση μου).
 
 ```text
 contextindex account usage [--from <time>] [--to <time>]
@@ -2152,7 +2152,7 @@ contextindex account usage [--from <time>] [--to <time>]
 
 ### `contextindex account usage-export` {#account-usage-export}
 
-Εξαγωγή της χρήσης της συνομιλίας σας ως CSV.
+Εξαγωγή της χρήσης της συνομιλίας σου ως CSV.
 
 ```text
 contextindex account usage-export [--from <time>] [--to <time>] [--output <file>]
@@ -2172,7 +2172,7 @@ contextindex account usage-export [--from <time>] [--to <time>] [--output <file>
 
 ### `contextindex account mcp-usage` {#account-mcp-usage}
 
-Η δική σας χρήση MCP: εργαλεία, πελάτες, σφάλματα και καθυστέρηση (η σελίδα Η χρήση μου).
+Η δική σου χρήση MCP: εργαλεία, πελάτες, σφάλματα και καθυστέρηση (η σελίδα Η χρήση μου).
 
 ```text
 contextindex account mcp-usage [--range <range>] [--from <time>] [--to <time>]
@@ -2192,7 +2192,7 @@ contextindex account mcp-usage [--range <range>] [--from <time>] [--to <time>]
 
 ### `contextindex account token-usage` {#account-token-usage}
 
-Η δική σας χρήση tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν (η σελίδα Η χρήση μου).
+Η δική σου χρήση tokens μιας περιόδου: κλήσεις, tokens που επιστράφηκαν, τα εκτιμώμενα tokens χωρίς το ευρετήριο και τα tokens που εξοικονομήθηκαν (η σελίδα Η χρήση μου).
 
 ```text
 contextindex account token-usage [--range <range>] [--from <day>] [--to <day>] [--project <id>]
@@ -2215,7 +2215,7 @@ contextindex account token-usage [--range <range>] [--from <day>] [--to <day>] [
 
 ### `contextindex alerts list` {#alerts-list}
 
-Οι ειδοποιήσεις του καμπανακιού (ειδοποιήσεις των έργων σας και του συστήματος).
+Οι ειδοποιήσεις του καμπανακιού (ειδοποιήσεις των έργων σου και του συστήματος).
 
 ```text
 contextindex alerts list [--resolved] [--project <id>] [--limit <n>]
@@ -2706,7 +2706,7 @@ contextindex agents codes revoke <id>
 
 ### `contextindex agents devices list` {#agents-devices-list}
 
-Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σας· με --all όλων των χρηστών, για διαχειριστές).
+Εμφάνιση των συσκευών του πράκτορα πελάτη (των δικών σου· με --all όλων των χρηστών, για διαχειριστές).
 
 ```text
 contextindex agents devices list [--all] [--user <user>] [--revoked]
@@ -2821,7 +2821,7 @@ contextindex agents packages list
 
 Λήψη των πακέτων του πράκτορα πελάτη για την έκδοση του διακομιστή από τη δημοσίευσή της (διαχειριστές).
 
-Κάθε πακέτο ελέγχεται με το SHA256SUMS.txt της δημοσίευσης και, όταν η δημοσίευση τη δημοσιεύει, με την υπογραφή του κατόχου SHA256SUMS.txt.sig. Ο διακομιστής χρειάζεται πρόσβαση HTTPS στον κεντρικό υπολογιστή της δημοσίευσης· χωρίς αυτήν χρησιμοποιήστε agents packages import.
+Κάθε πακέτο ελέγχεται με το SHA256SUMS.txt της δημοσίευσης και, όταν η δημοσίευση τη δημοσιεύει, με την υπογραφή του κατόχου SHA256SUMS.txt.sig. Ο διακομιστής χρειάζεται πρόσβαση HTTPS στον κεντρικό υπολογιστή της δημοσίευσης· χωρίς αυτήν χρησιμοποίησε agents packages import.
 
 ```text
 contextindex agents packages fetch [--no-wait]
@@ -2835,13 +2835,13 @@ contextindex agents packages fetch [--no-wait]
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--no-wait` | Έναρξη της λήψης και επιστροφή· παρακολουθήστε την με agents packages list. |
+| `--no-wait` | Έναρξη της λήψης και επιστροφή· παρακολούθησέ την με agents packages list. |
 
 ### `contextindex agents packages import` {#agents-packages-import}
 
 Εισαγωγή πακέτων του πράκτορα πελάτη σε αυτόν τον διακομιστή (εγκαταστάσεις χωρίς σύνδεση· διαχειριστές).
 
-Δώστε το SHA256SUMS.txt της δημοσίευσης, το SHA256SUMS.txt.sig όταν δημοσιεύεται, και τα πακέτα contextindex-agent της έκδοσης του διακομιστή (ή έναν φάκελο που τα περιέχει). Όλα τα αρχεία ελέγχονται πριν προσφερθεί οποιοδήποτε.
+Δώσε το SHA256SUMS.txt της δημοσίευσης, το SHA256SUMS.txt.sig όταν δημοσιεύεται, και τα πακέτα contextindex-agent της έκδοσης του διακομιστή (ή έναν φάκελο που τα περιέχει). Όλα τα αρχεία ελέγχονται πριν προσφερθεί οποιοδήποτε.
 
 ```text
 contextindex agents packages import <file...>
@@ -2958,7 +2958,7 @@ contextindex agents areas quota <user> [--mb <number>] [--policy]
 
 ### `contextindex agents usage show` {#agents-usage-show}
 
-Εμφάνιση της χρήσης του πράκτορα πελάτη των τελευταίων ημερών (τη δική σας· με --all ανά χρήστη και ανά ομάδα για διαχειριστές).
+Εμφάνιση της χρήσης του πράκτορα πελάτη των τελευταίων ημερών (τη δική σου· με --all ανά χρήστη και ανά ομάδα για διαχειριστές).
 
 Μόνο αριθμοί: υπολογιστές, φάκελοι, αποθηκευτικός χώρος, συγχρονισμοί, μεταφορτώσεις και χρόνος ευρετηρίασης· ποτέ ονόματα φακέλων ή περιεχόμενο. Ομάδα είναι μια ομάδα του παρόχου ταυτότητας· ένας χρήστης πολλών ομάδων μετράει σε καθεμία.
 
@@ -3732,7 +3732,7 @@ contextindex chat model-states
 
 ### `contextindex chat list` {#chat-list}
 
-Οι συνομιλίες σας.
+Οι συνομιλίες σου.
 
 ```text
 contextindex chat list
@@ -3824,7 +3824,7 @@ contextindex chat delete <conversation>
 
 ### `contextindex chat delete-all` {#chat-delete-all}
 
-Διαγραφή όλων των συνομιλιών σας.
+Διαγραφή όλων των συνομιλιών σου.
 
 ```text
 contextindex chat delete-all
@@ -3962,7 +3962,7 @@ contextindex chat memory-proposal <conversation> <message> <accept|dismiss>
 
 ### `contextindex chat memory show` {#chat-memory-show}
 
-Η μνήμη μιας συνομιλίας (--conversation) ή η δική σας μνήμη.
+Η μνήμη μιας συνομιλίας (--conversation) ή η δική σου μνήμη.
 
 ```text
 contextindex chat memory show [--conversation <id>]
@@ -3976,7 +3976,7 @@ contextindex chat memory show [--conversation <id>]
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--conversation <id>` | Η μνήμη αυτής της συνομιλίας (προεπιλογή: η δική σας μνήμη). |
+| `--conversation <id>` | Η μνήμη αυτής της συνομιλίας (προεπιλογή: η δική σου μνήμη). |
 
 ### `contextindex chat memory set` {#chat-memory-set}
 
@@ -3994,7 +3994,7 @@ contextindex chat memory set [--conversation <id>] [--text <text>] [--file <file
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--conversation <id>` | Η μνήμη αυτής της συνομιλίας (προεπιλογή: η δική σας μνήμη). |
+| `--conversation <id>` | Η μνήμη αυτής της συνομιλίας (προεπιλογή: η δική σου μνήμη). |
 | `--text <text>` | Η νέα μνήμη. |
 | `--file <file>` | Η νέα μνήμη από αρχείο. |
 | `--clear` | Εκκαθάριση της μνήμης. |
@@ -4016,7 +4016,7 @@ contextindex chat memory export [--conversation <id>] [--output <file>]
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--conversation <id>` | Η μνήμη αυτής της συνομιλίας (προεπιλογή: η δική σας μνήμη). |
+| `--conversation <id>` | Η μνήμη αυτής της συνομιλίας (προεπιλογή: η δική σου μνήμη). |
 | `--output <file>` | Πού θα αποθηκευτεί το αρχείο (αρχείο ή φάκελος· προεπιλογή: το όνομα αρχείου του διακομιστή στον τρέχοντα φάκελο). |
 
 ### `contextindex chat models list` {#chat-models-list}
@@ -4592,7 +4592,7 @@ contextindex monitoring gpus [--window <n>]
 
 Τα όρια πόρων CPU και GPU ανά λειτουργία και συσκευή, με τη μετρημένη χρήση, το μερίδιο του ContextIndex, τον χρόνο αναμονής λόγω ορίου και προειδοποιήσεις πάνω από 80 %.
 
-Αλλάξτε τα όρια με 'settings set --set gpuLimitPercent=70' (όρια συστήματος και λειτουργιών, gpuDeviceLimits) και 'projects update &lt;id> --gpu-limit 60'.
+Άλλαξε τα όρια με 'settings set --set gpuLimitPercent=70' (όρια συστήματος και λειτουργιών, gpuDeviceLimits) και 'projects update &lt;id> --gpu-limit 60'.
 
 ```text
 contextindex monitoring limits
@@ -6020,7 +6020,7 @@ contextindex plugins list
 
 Εγκατάσταση ή ενημέρωση ενός πακέτου προσθέτου (επικύρωση και έλεγχος υπογραφής όπως σε μια μεταφόρτωση· εκτελείται μόνο μετά από έγκριση).
 
-Πριν το ContextIndex ζητήσει μια δωρεάν άδεια, χρειάζεται να γνωρίζει ποιος το χρησιμοποιεί: ιδιώτης (για ιδιωτικούς σκοπούς ή για ένα έργο) ή εταιρεία ή οργανισμός. Ζητείται μία φορά ανά έκδοση των όρων άδειας χρήσης, απλώς καταγράφεται μαζί με τις δωρεάν άδειες και δεν αλλάζει τίποτα από όσα επιτρέπουν. Χωρίς τερματικό, δώστε --use· διαφορετικά η εντολή σταματά (κωδικός εξόδου 2) και δεν ζητείται καμία άδεια.
+Πριν το ContextIndex ζητήσει μια δωρεάν άδεια, χρειάζεται να γνωρίζει ποιος το χρησιμοποιεί: ιδιώτης (για ιδιωτικούς σκοπούς ή για ένα έργο) ή εταιρεία ή οργανισμός. Ζητείται μία φορά ανά έκδοση των όρων άδειας χρήσης, απλώς καταγράφεται μαζί με τις δωρεάν άδειες και δεν αλλάζει τίποτα από όσα επιτρέπουν. Χωρίς τερματικό, δώσε --use· διαφορετικά η εντολή σταματά (κωδικός εξόδου 2) και δεν ζητείται καμία άδεια.
 
 ```text
 contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6034,7 +6034,7 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων (απαιτείται για ένα δωρεάν πρόσθετο που έχει τέτοιους όρους): Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείτε το πρόσθετο. |
+| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων (απαιτείται για ένα δωρεάν πρόσθετο που έχει τέτοιους όρους): Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείς το πρόσθετο. |
 | `--use <person-private\|person-project\|organisation>` | Ποιος χρησιμοποιεί το ContextIndex (η δήλωση για τις δωρεάν άδειες, απαραίτητη μία φορά ανά έκδοση των όρων άδειας χρήσης πριν ζητηθεί δωρεάν άδεια): ιδιώτης για ιδιωτικούς σκοπούς, ιδιώτης για ένα έργο (εργασία, πελάτη ή επιχείρηση), ή εταιρεία ή οργανισμός. Χωρίς αυτήν, το εργαλείο ρωτά στο τερματικό. |
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
@@ -6069,7 +6069,7 @@ contextindex plugins approve <plugin-id> [--reviewed] [--note <text>] [--grant <
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--reviewed` | Επιβεβαιώστε ότι ελέγξατε το πακέτο που υπέγραψε το ContextIndex. |
+| `--reviewed` | Επιβεβαίωσε ότι έλεγξες το πακέτο που υπέγραψε το ContextIndex. |
 | `--note <text>` | Μια σημείωση που καταγράφεται με την έγκριση. |
 | `--grant <ids>` | Έγκριση αυτών των δηλωμένων δικαιωμάτων μαζί με την έγκριση του πρόσθετου (χωρισμένα με κόμματα, ή all· plugin API 1.6). |
 | `--deny <ids>` | Άρνηση αυτών των δηλωμένων δικαιωμάτων (χωρισμένα με κόμματα· ένα απαιτούμενο δικαίωμα που απορρίφθηκε κρατά το πρόσθετο απενεργοποιημένο). |
@@ -6309,7 +6309,7 @@ contextindex plugins seat-deactivate <plugin-id> [--out <file>] [--certificate <
 | `--certificate <id>` | Ένα συγκεκριμένο πιστοποιητικό θέσης (για παράδειγμα ένα δεσμευμένο σε παλιό υλικό). |
 | `--reason <text>` | Γιατί αποδεσμεύεται η θέση (έως 500 χαρακτήρες). |
 | `--online` | Αναφορά της αποδέσμευσης στην υπηρεσία αδειών (προεπιλογή όταν η άδεια ορίζει υπηρεσία). |
-| `--no-online` | Χωρίς online αναφορά της αποδέσμευσης (στείλτε την απόδειξη μόνοι σας). |
+| `--no-online` | Χωρίς online αναφορά της αποδέσμευσης (στείλε την απόδειξη μόνος σου). |
 
 ### `contextindex plugins seat-receipt` {#plugins-seat-receipt}
 
@@ -6460,7 +6460,7 @@ contextindex plugins permissions [plugin-id]
 
 Έγκριση δηλωμένων δικαιωμάτων (πολλά αναγνωριστικά χωρισμένα με κόμματα· all: κάθε δηλωμένο).
 
-Αναγνωριστικά δικαιωμάτων: network:&lt;host>, network:@&lt;endpoint>, credential:&lt;name>, capability:&lt;name> (contextindex plugins permissions &lt;plugin-id>). Ένα τελικό σημείο δικτύου (network:@&lt;name>) εγκρίνεται για τη διεύθυνση που δίνετε με το --address· εκτελέστε την εντολή ξανά με άλλο --address για να την αλλάξετε. Ένα πρόσθετο του οποίου όλα τα απαιτούμενα δικαιώματα έχουν εγκριθεί ενεργοποιείται όταν έχει εγκριθεί.
+Αναγνωριστικά δικαιωμάτων: network:&lt;host>, network:@&lt;endpoint>, credential:&lt;name>, capability:&lt;name> (contextindex plugins permissions &lt;plugin-id>). Ένα τελικό σημείο δικτύου (network:@&lt;name>) εγκρίνεται για τη διεύθυνση που δίνεις με το --address· εκτέλεσε την εντολή ξανά με άλλο --address για να την αλλάξεις. Ένα πρόσθετο του οποίου όλα τα απαιτούμενα δικαιώματα έχουν εγκριθεί ενεργοποιείται όταν έχει εγκριθεί.
 
 ```text
 contextindex plugins permission-grant <plugin-id> <permission-id|all> [--address <url>]
@@ -6570,7 +6570,7 @@ contextindex plugins catalog-refresh
 
 Τα πρόσθετα του καταλόγου με την αξιολόγησή τους για αυτόν τον υπολογιστή (συμβατό ή όχι, και γιατί) και αν το καθένα μπορεί να εγκατασταθεί.
 
-Τα ασύμβατα πρόσθετα εμφανίζονται στη λίστα με το compatibility.message (την αιτία και τι πρέπει να κάνετε), ποτέ δεν αποκρύπτονται· η εγκατάστασή τους παραμένει αποκλεισμένη.
+Τα ασύμβατα πρόσθετα εμφανίζονται στη λίστα με το compatibility.message (την αιτία και τι πρέπει να κάνεις), ποτέ δεν αποκρύπτονται· η εγκατάστασή τους παραμένει αποκλεισμένη.
 
 ```text
 contextindex plugins catalog-plugins
@@ -6586,7 +6586,7 @@ contextindex plugins catalog-plugins
 
 Λήψη ενός προσθέτου του επαληθευμένου καταλόγου, έλεγχος του SHA-256 και εγκατάστασή του (εγκρίνετέ το στη συνέχεια).
 
-Ένα δωρεάν πρόσθετο με όρους δωρεάν προσθέτων εγκαθίσταται μόνο με --accept-free-terms. Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείτε το πρόσθετο.
+Ένα δωρεάν πρόσθετο με όρους δωρεάν προσθέτων εγκαθίσταται μόνο με --accept-free-terms. Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείς το πρόσθετο.
 
 ```text
 contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6600,12 +6600,12 @@ contextindex plugins catalog-install <plugin-id> [--accept-free-terms] [--use <p
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων: Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείτε το πρόσθετο. |
+| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων: Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείς το πρόσθετο. |
 | `--use <person-private\|person-project\|organisation>` | Ποιος χρησιμοποιεί το ContextIndex (η δήλωση για τις δωρεάν άδειες, απαραίτητη μία φορά ανά έκδοση των όρων άδειας χρήσης πριν ζητηθεί δωρεάν άδεια): ιδιώτης για ιδιωτικούς σκοπούς, ιδιώτης για ένα έργο (εργασία, πελάτη ή επιχείρηση), ή εταιρεία ή οργανισμός. Χωρίς αυτήν, το εργαλείο ρωτά στο τερματικό. |
 
 ### `contextindex plugins favorites` {#plugins-favorites}
 
-Τα αγαπημένα σας πρόσθετα του καταστήματος προσθέτων και αν συγχρονίζονται με τον συνδεδεμένο λογαριασμό ContextIndex Cloud.
+Τα αγαπημένα σου πρόσθετα του καταστήματος προσθέτων και αν συγχρονίζονται με τον συνδεδεμένο λογαριασμό ContextIndex Cloud.
 
 ```text
 contextindex plugins favorites
@@ -6619,7 +6619,7 @@ contextindex plugins favorites
 
 ### `contextindex plugins favorite-add` {#plugins-favorite-add}
 
-Σήμανση ενός προσθέτου του καταστήματος ως αγαπημένου σας.
+Σήμανση ενός προσθέτου του καταστήματος ως αγαπημένου σου.
 
 ```text
 contextindex plugins favorite-add <plugin-id>
@@ -6633,7 +6633,7 @@ contextindex plugins favorite-add <plugin-id>
 
 ### `contextindex plugins favorite-remove` {#plugins-favorite-remove}
 
-Αφαίρεση ενός προσθέτου από τα αγαπημένα σας στο κατάστημα.
+Αφαίρεση ενός προσθέτου από τα αγαπημένα σου στο κατάστημα.
 
 ```text
 contextindex plugins favorite-remove <plugin-id>
@@ -6649,7 +6649,7 @@ contextindex plugins favorite-remove <plugin-id>
 
 Επίσημα πρόσθετα και αυτή η έκδοση του ContextIndex: δοκιμασμένα, μη δοκιμασμένα ή μη συμβατά, και η έκδοση που προσφέρει το κατάστημα.
 
-Κάθε πρόσθετο εμφανίζει την κατάστασή του (compatibility.state: tested, untested ή incompatible με code και message). Τα μη δοκιμασμένα πρόσθετα συνεχίζουν να εκτελούνται· κατεβάστε τις προσφερόμενες εκδόσεις με 'contextindex plugins host-version-update --consent' ή επιβεβαιώστε ότι συνεχίζουν να εκτελούνται με 'contextindex plugins host-version-acknowledge'.
+Κάθε πρόσθετο εμφανίζει την κατάστασή του (compatibility.state: tested, untested ή incompatible με code και message). Τα μη δοκιμασμένα πρόσθετα συνεχίζουν να εκτελούνται· κατέβασε τις προσφερόμενες εκδόσεις με 'contextindex plugins host-version-update --consent' ή επιβεβαίωσε ότι συνεχίζουν να εκτελούνται με 'contextindex plugins host-version-acknowledge'.
 
 ```text
 contextindex plugins host-version
@@ -6685,7 +6685,7 @@ contextindex plugins host-version-acknowledge [--plugin <id>]
 
 Λήψη των εκδόσεων προσθέτων που κυκλοφόρησαν με αυτό το ContextIndex από το κατάστημα cloud και εγκατάστασή τους (εγκρίνετέ τες στη συνέχεια).
 
-Τα πακέτα ελέγχονται με τον υπογεγραμμένο κατάλογο cloud αυτής της έκδοσης και εγκαθίστανται όπως οι μεταφορτώσεις· οι τρέχουσες εκδόσεις παραμένουν ενεργές μέχρι να εγκρίνετε τις νέες.
+Τα πακέτα ελέγχονται με τον υπογεγραμμένο κατάλογο cloud αυτής της έκδοσης και εγκαθίστανται όπως οι μεταφορτώσεις· οι τρέχουσες εκδόσεις παραμένουν ενεργές μέχρι να εγκρίνεις τις νέες.
 
 ```text
 contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -6701,7 +6701,7 @@ contextindex plugins host-version-update [--consent] [--plugin <id>] [--accept-f
 |---|---|
 | `--consent` | Συμφωνώ με τη λήψη των αντίστοιχων πακέτων προσθέτων από το ContextIndex Cloud. |
 | `--plugin <id>` | Μόνο αυτό το πρόσθετο (επαναλαμβανόμενο· προεπιλογή: κάθε πρόσθετο που δεν έχει δοκιμαστεί με αυτήν την έκδοση και για το οποίο το κατάστημα προσφέρει έκδοση). (επαναλαμβανόμενη) |
-| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων: Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείτε το πρόσθετο. |
+| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων: Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείς το πρόσθετο. |
 | `--use <person-private\|person-project\|organisation>` | Ποιος χρησιμοποιεί το ContextIndex (η δήλωση για τις δωρεάν άδειες, απαραίτητη μία φορά ανά έκδοση των όρων άδειας χρήσης πριν ζητηθεί δωρεάν άδεια): ιδιώτης για ιδιωτικούς σκοπούς, ιδιώτης για ένα έργο (εργασία, πελάτη ή επιχείρηση), ή εταιρεία ή οργανισμός. Χωρίς αυτήν, το εργαλείο ρωτά στο τερματικό. |
 
 ## `database` {#database}
@@ -6930,7 +6930,7 @@ contextindex storage databases [--project <id>]
 
 ### `contextindex storage database-delete` {#storage-database-delete}
 
-Διαγραφή μιας αποσυρμένης ή αποτυχημένης βάσης δεδομένων έργου (πληκτρολογείτε το id του έργου).
+Διαγραφή μιας αποσυρμένης ή αποτυχημένης βάσης δεδομένων έργου (πληκτρολογείς το id του έργου).
 
 Τοπικά (στον διακομιστή) λειτουργεί χωρίς κλειδί API· με --server χρειάζεται κλειδί admin και ContextIndex:Api:AllowInfrastructureWithApiKeys.
 
@@ -6948,7 +6948,7 @@ contextindex storage database-delete <id> <project>
 
 Ορφανές βάσεις δεδομένων έργων (εγγραφές χωρίς έργο, αρχεία και βάσεις δεδομένων PostgreSQL χωρίς εγγραφή) και μη ολοκληρωμένες διαγραφές.
 
-Εμφανίζονται μόνο ονόματα που παράγει αυτή η εγκατάσταση (το hash στο όνομα περιλαμβάνει το αναγνωριστικό της εγκατάστασης)· άλλα αρχεία και βάσεις δεδομένων δεν εμφανίζονται και δεν αγγίζονται ποτέ. Αφαιρέστε τα με 'contextindex storage orphans-remove'. Η τοπική λειτουργία δουλεύει στον κατάλογο δεδομένων (ακόμη και όταν τρέχει ο διακομιστής)· η απομακρυσμένη λειτουργία χρειάζεται ContextIndex:Api:AllowInfrastructureWithApiKeys για την αφαίρεση.
+Εμφανίζονται μόνο ονόματα που παράγει αυτή η εγκατάσταση (το hash στο όνομα περιλαμβάνει το αναγνωριστικό της εγκατάστασης)· άλλα αρχεία και βάσεις δεδομένων δεν εμφανίζονται και δεν αγγίζονται ποτέ. Αφαίρεσέ τα με 'contextindex storage orphans-remove'. Η τοπική λειτουργία δουλεύει στον κατάλογο δεδομένων (ακόμη και όταν τρέχει ο διακομιστής)· η απομακρυσμένη λειτουργία χρειάζεται ContextIndex:Api:AllowInfrastructureWithApiKeys για την αφαίρεση.
 
 ```text
 contextindex storage orphans
@@ -6962,7 +6962,7 @@ contextindex storage orphans
 
 ### `contextindex storage orphans-remove` {#storage-orphans-remove}
 
-Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από 'storage orphans' ή --all· πληκτρολογείτε REMOVE).
+Αφαίρεση ορφανών βάσεων δεδομένων έργων (κλειδιά από 'storage orphans' ή --all· πληκτρολογείς REMOVE).
 
 Κάθε αφαίρεση καταγράφεται (project.storage.orphan-removed). Κάθε κλειδί ελέγχεται ξανά· ένα όνομα που δεν αποδεικνύεται ότι ανήκει σε αυτή την εγκατάσταση απορρίπτεται.
 
@@ -7068,7 +7068,7 @@ contextindex source-policy check <path> [--remote <url>]
 
 ### `contextindex source-policy folders` {#source-policy-folders}
 
-Παραθέτει τους φακέλους που μπορείτε να επιλέξετε ως φακέλους πηγών (χωρίς διαδρομή: οι φάκελοι εκκίνησης).
+Παραθέτει τους φακέλους που μπορείς να επιλέξεις ως φακέλους πηγών (χωρίς διαδρομή: οι φάκελοι εκκίνησης).
 
 ```text
 contextindex source-policy folders [<path>]
@@ -7342,11 +7342,11 @@ contextindex extensions acceleration-install <key> <component> [--accept-license
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--accept-licenses` | Αποδοχή των αδειών του κατασκευαστή που αναφέρει το στοιχείο (απαιτείται όταν αναφέρει κάποια· διαβάστε τες πρώτα). |
+| `--accept-licenses` | Αποδοχή των αδειών του κατασκευαστή που αναφέρει το στοιχείο (απαιτείται όταν αναφέρει κάποια· διάβασέ τες πρώτα). |
 
 ### `contextindex extensions acceleration-suggestions` {#extensions-acceleration-suggestions}
 
-Τα πακέτα επιτάχυνσης που προτείνονται για τις GPU και NPU αυτού του υπολογιστή, με την κατάσταση απόκρυψης δική σας.
+Τα πακέτα επιτάχυνσης που προτείνονται για τις GPU και NPU αυτού του υπολογιστή, με την κατάσταση απόκρυψης δική σου.
 
 Μια πρόταση εμφανίζεται όσο το πακέτο που εξυπηρετεί μια GPU ή NPU δεν είναι εγκατεστημένο ή ενεργό. Το κλειδί είναι αυτό που δέχεται το acceleration-suggestion-dismiss.
 
@@ -7364,7 +7364,7 @@ contextindex extensions acceleration-suggestions
 
 Απόκρυψη της πρότασης ενός πακέτου επιτάχυνσης για μία συσκευή: για μία εβδομάδα ή οριστικά.
 
-Κλειδιά: contextindex extensions acceleration-suggestions. Οι αποκρύψεις αφορούν μόνο εσάς· το acceleration-suggestions-reset τις επαναφέρει.
+Κλειδιά: contextindex extensions acceleration-suggestions. Οι αποκρύψεις αφορούν μόνο εσένα· το acceleration-suggestions-reset τις επαναφέρει.
 
 ```text
 contextindex extensions acceleration-suggestion-dismiss <key> [--for-good]
@@ -7433,7 +7433,7 @@ contextindex extensions savings [--from <yyyy-MM-dd>] [--to <yyyy-MM-dd>] [--pro
 
 ### `contextindex top-bar figures` {#top-bar-figures}
 
-Οι ενδείξεις που προσθέτουν τα πρόσθετα στην επάνω γραμμή για εσάς (για παράδειγμα τη χρήση κάθε GPU).
+Οι ενδείξεις που προσθέτουν τα πρόσθετα στην επάνω γραμμή για εσένα (για παράδειγμα τη χρήση κάθε GPU).
 
 ```text
 contextindex top-bar figures
@@ -7447,7 +7447,7 @@ contextindex top-bar figures
 
 ### `contextindex top-bar settings` {#top-bar-settings}
 
-Οι ρυθμίσεις σας για μια συνεισφορά της επάνω γραμμής: τα πεδία, οι επιλογές και οι τρέχουσες τιμές της.
+Οι ρυθμίσεις σου για μια συνεισφορά της επάνω γραμμής: τα πεδία, οι επιλογές και οι τρέχουσες τιμές της.
 
 Το κλειδί είναι &lt;plugin id>/&lt;extension id> (contextindex top-bar figures).
 
@@ -7463,7 +7463,7 @@ contextindex top-bar settings <key>
 
 ### `contextindex top-bar set` {#top-bar-set}
 
-Αλλαγή των ρυθμίσεών σας για μια συνεισφορά της επάνω γραμμής (μόνο τιμές που προσφέρει η φόρμα της).
+Αλλαγή των ρυθμίσεών σου για μια συνεισφορά της επάνω γραμμής (μόνο τιμές που προσφέρει η φόρμα της).
 
 Τα πεδία που παραλείπονται διατηρούν τις τιμές τους· μια κενή λίστα τιμών (--field devices=) καθαρίζει μια πολλαπλή επιλογή.
 
@@ -7485,7 +7485,7 @@ contextindex top-bar set <key> [--field <name=value[,value...]>]
 
 ### `contextindex ui-contributions list` {#ui-contributions-list}
 
-Τα στοιχεία διεπαφής των προσθέτων που βλέπετε τώρα (σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις, θέματα).
+Τα στοιχεία διεπαφής των προσθέτων που βλέπεις τώρα (σελίδες, ενότητες, κάρτες, στοιχεία της επάνω γραμμής, ρυθμίσεις, θέματα).
 
 ```text
 contextindex ui-contributions list
@@ -7535,7 +7535,7 @@ contextindex ui-contributions show <key> [--project <id>]
 
 Πάτημα ενός κουμπιού στο περιεχόμενο ενός στοιχείου.
 
-Μόνο τα κουμπιά που προσφέρει τώρα το περιεχόμενο (contextindex ui-contributions show &lt;key>). Ένα κουμπί που δημιουργεί αρχείο απαντά με download.url: αποθηκεύστε το αρχείο με contextindex ui-contributions download &lt;url> μέσα σε 5 λεπτά.
+Μόνο τα κουμπιά που προσφέρει τώρα το περιεχόμενο (contextindex ui-contributions show &lt;key>). Ένα κουμπί που δημιουργεί αρχείο απαντά με download.url: αποθήκευσε το αρχείο με contextindex ui-contributions download &lt;url> μέσα σε 5 λεπτά.
 
 ```text
 contextindex ui-contributions action <key> <action> [--project <id>]
@@ -7657,7 +7657,7 @@ contextindex cloud show [--refresh]
 
 Σύνδεση του διακομιστή με λογαριασμό ContextIndex Cloud: εμφανίζει τον κωδικό προς έγκριση στο πρόγραμμα περιήγησης (device flow).
 
-Ανοίξτε τη διεύθυνση που εμφανίζεται, συνδεθείτε στο ContextIndex Cloud με τον κωδικό που λάβατε στο e-mail σας, ελέγξτε τον κωδικό και το όνομα του διακομιστή και εγκρίνετε. Χωρίς --wait, εκτελέστε 'contextindex cloud link-poll' μετά την έγκριση.
+Άνοιξε τη διεύθυνση που εμφανίζεται, συνδέσου στο ContextIndex Cloud με τον κωδικό που έλαβες στο e-mail σου, έλεγξε τον κωδικό και το όνομα του διακομιστή και έγκρινε. Χωρίς --wait, εκτέλεσε 'contextindex cloud link-poll' μετά την έγκριση.
 
 ```text
 contextindex cloud link [--wait]
@@ -7717,7 +7717,7 @@ contextindex cloud settings [--license-email <e-mail>] [--catalog-auto-check <on
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--license-email <e-mail>` | Το e-mail ενός ενεργού λογαριασμού· παραλείψτε το για να χρησιμοποιηθεί του διαχειριστή που ενεργεί. |
+| `--license-email <e-mail>` | Το e-mail ενός ενεργού λογαριασμού· παράλειψέ το για να χρησιμοποιηθεί του διαχειριστή που ενεργεί. |
 | `--catalog-auto-check <on\|off>` | Έλεγχος του υπογεγραμμένου καταλόγου όταν ανοίγει το κατάστημα και μία φορά την ημέρα (on, η προεπιλογή) ή μόνο κατόπιν αιτήματος (off)· το e-mail άδειας διατηρείται εκτός αν δοθεί --license-email. |
 
 ### `contextindex cloud store` {#cloud-store}
@@ -7781,7 +7781,7 @@ contextindex cloud free-license <plugin-id> [--non-commercial] [--terms-version 
 | Επιλογή | Περιγραφή |
 |---|---|
 | `--non-commercial` | Χρησιμοποιώ το πρόσθετο μόνο για μη εμπορικούς σκοπούς (αυτή η άδεια δεν καλύπτει την εμπορική χρήση). |
-| `--terms-version <version>` | Η έκδοση των όρων άδειας που διαβάσατε (contextindex cloud terms). |
+| `--terms-version <version>` | Η έκδοση των όρων άδειας που διάβασες (contextindex cloud terms). |
 | `--email <e-mail>` | Προαιρετικό: το e-mail στο οποίο ανήκει η άδεια (δεν χρειάζεται). |
 | `--use <person-private\|person-project\|organisation>` | Ποιος χρησιμοποιεί το ContextIndex (η δήλωση για τις δωρεάν άδειες, απαραίτητη μία φορά ανά έκδοση των όρων άδειας χρήσης πριν ζητηθεί δωρεάν άδεια): ιδιώτης για ιδιωτικούς σκοπούς, ιδιώτης για ένα έργο (εργασία, πελάτη ή επιχείρηση), ή εταιρεία ή οργανισμός. Χωρίς αυτήν, το εργαλείο ρωτά στο τερματικό. |
 
@@ -7821,7 +7821,7 @@ contextindex cloud free-license-declaration
 
 ### `contextindex cloud free-license-declare` {#cloud-free-license-declare}
 
-Κάντε ή αλλάξτε τη δήλωση για τις δωρεάν άδειες: ποιος χρησιμοποιεί το ContextIndex (καταγράφεται με τις δωρεάν άδειες· δεν αλλάζει τίποτα από όσα επιτρέπουν).
+Κάνε ή άλλαξε τη δήλωση για τις δωρεάν άδειες: ποιος χρησιμοποιεί το ContextIndex (καταγράφεται με τις δωρεάν άδειες· δεν αλλάζει τίποτα από όσα επιτρέπουν).
 
 Το ContextIndex ζητά τη δήλωση μία φορά ανά εγκατάσταση, πριν από την πρώτη δωρεάν άδεια, και ξανά όταν αλλάζουν οι όροι άδειας. Αποστέλλεται με κάθε αίτημα δωρεάν άδειας, και με τις ανανεώσεις.
 
@@ -7838,7 +7838,7 @@ contextindex cloud free-license-declare [--use <person-private|person-project|or
 | Επιλογή | Περιγραφή |
 |---|---|
 | `--use <person-private\|person-project\|organisation>` | Ιδιώτης για ιδιωτικούς σκοπούς, ιδιώτης για ένα έργο (εργασία, πελάτη ή επιχείρηση), ή εταιρεία ή οργανισμός. |
-| `--terms-version <version>` | Η έκδοση των όρων άδειας που διαβάσατε (contextindex cloud terms)· προεπιλογή η τρέχουσα έκδοση. |
+| `--terms-version <version>` | Η έκδοση των όρων άδειας που διάβασες (contextindex cloud terms)· προεπιλογή η τρέχουσα έκδοση. |
 
 ### `contextindex cloud artifacts` {#cloud-artifacts}
 
@@ -7910,7 +7910,7 @@ contextindex cloud download-cancel <id>
 
 Εγκατάσταση ενός ληφθέντος πακέτου προσθέτου (οι ίδιοι έλεγχοι όπως σε μια μεταφόρτωση).
 
-Πριν το ContextIndex ζητήσει μια δωρεάν άδεια, χρειάζεται να γνωρίζει ποιος το χρησιμοποιεί: ιδιώτης (για ιδιωτικούς σκοπούς ή για ένα έργο) ή εταιρεία ή οργανισμός. Ζητείται μία φορά ανά έκδοση των όρων άδειας χρήσης, απλώς καταγράφεται μαζί με τις δωρεάν άδειες και δεν αλλάζει τίποτα από όσα επιτρέπουν. Χωρίς τερματικό, δώστε --use· διαφορετικά η εντολή σταματά (κωδικός εξόδου 2) και δεν ζητείται καμία άδεια.
+Πριν το ContextIndex ζητήσει μια δωρεάν άδεια, χρειάζεται να γνωρίζει ποιος το χρησιμοποιεί: ιδιώτης (για ιδιωτικούς σκοπούς ή για ένα έργο) ή εταιρεία ή οργανισμός. Ζητείται μία φορά ανά έκδοση των όρων άδειας χρήσης, απλώς καταγράφεται μαζί με τις δωρεάν άδειες και δεν αλλάζει τίποτα από όσα επιτρέπουν. Χωρίς τερματικό, δώσε --use· διαφορετικά η εντολή σταματά (κωδικός εξόδου 2) και δεν ζητείται καμία άδεια.
 
 ```text
 contextindex cloud download-install <id> [--use <person-private|person-project|organisation>]
@@ -7930,7 +7930,7 @@ contextindex cloud download-install <id> [--use <person-private|person-project|o
 
 Λήψη από το κατάστημα cloud του πακέτου του προσθέτου για ακριβώς αυτή την έκδοση του ContextIndex και εγκατάστασή του (εγκρίνετέ το στη συνέχεια).
 
-Απαιτεί συνδεδεμένο λογαριασμό. Ένα πρόσθετο που δεν είναι συμβατό με αυτό το ContextIndex απορρίπτεται με την αιτία που εμφανίζει το κατάστημα («Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σας είναι X, ενώ το πρόσθετο απαιτεί την έκδοση Y» και τι πρέπει να κάνετε).
+Απαιτεί συνδεδεμένο λογαριασμό. Ένα πρόσθετο που δεν είναι συμβατό με αυτό το ContextIndex απορρίπτεται με την αιτία που εμφανίζει το κατάστημα («Αυτό το πρόσθετο δεν είναι συμβατό: η έκδοση του ContextIndex σου είναι X, ενώ το πρόσθετο απαιτεί την έκδοση Y» και τι πρέπει να κάνεις).
 
 ```text
 contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-private|person-project|organisation>]
@@ -7944,7 +7944,7 @@ contextindex cloud install <plugin-id> [--accept-free-terms] [--use <person-priv
 
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων: Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείτε το πρόσθετο. |
+| `--accept-free-terms` | Αποδοχή των όρων δωρεάν προσθέτων: Αυτό το πρόσθετο είναι δωρεάν. Χρειάζεται μια δωρεάν άδεια χρήσης για αυτόν τον υπολογιστή, την οποία το ContextIndex ζητά και ανανεώνει αυτόματα όσο χρησιμοποιείς το πρόσθετο. |
 | `--use <person-private\|person-project\|organisation>` | Ποιος χρησιμοποιεί το ContextIndex (η δήλωση για τις δωρεάν άδειες, απαραίτητη μία φορά ανά έκδοση των όρων άδειας χρήσης πριν ζητηθεί δωρεάν άδεια): ιδιώτης για ιδιωτικούς σκοπούς, ιδιώτης για ένα έργο (εργασία, πελάτη ή επιχείρηση), ή εταιρεία ή οργανισμός. Χωρίς αυτήν, το εργαλείο ρωτά στο τερματικό. |
 
 ### `contextindex cloud licenses-sync` {#cloud-licenses-sync}
@@ -7965,7 +7965,7 @@ contextindex cloud licenses-sync
 
 Οι θέσεις της εγκατεστημένης άδειας cloud ενός προσθέτου (ελεύθερες, κατειλημμένες, αυτή η εγκατάσταση) για την επιλογή θέσης.
 
-Ενεργοποιήστε μια επιλεγμένη θέση με 'contextindex plugins seat-activate-online &lt;plugin-id> --seat &lt;n>'. Κάθε συσκευή μπορεί να μεταφερθεί δωρεάν δύο φορές τον χρόνο.
+Ενεργοποίησε μια επιλεγμένη θέση με 'contextindex plugins seat-activate-online &lt;plugin-id> --seat &lt;n>'. Κάθε συσκευή μπορεί να μεταφερθεί δωρεάν δύο φορές τον χρόνο.
 
 ```text
 contextindex cloud seats <plugin-id>

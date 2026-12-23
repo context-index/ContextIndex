@@ -29,4 +29,4 @@ sur ce site. Les projets ne sont ni modifiés ni
 redistribués : ils sont lus à partir d'un clone temporaire, et les captures d'écran montrent uniquement ce que ContextIndex affiche à leur sujet (noms
 de fichiers, courts extraits, données chiffrées).
 
-Pour reproduire les captures d'écran, consultez [Documentation et captures d'écran](../developer-guide/documentation).
+Pour reproduire les captures d'écran, consulte [Documentation et captures d'écran](../developer-guide/documentation).

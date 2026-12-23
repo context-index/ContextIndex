@@ -18,7 +18,7 @@ Kullanıcılar bilgisayarlarını kendi sayfalarında bağlar ([İstemci aracı]
 
 ## Yönetim sayfası {#the-administration-page}
 
-Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini açın (adres `/admin/client-agents`). Sekmeleri genel bakış, tüm cihazlar, kişisel alanlar, kullanım raporları, ilke ve istemci aracı indirmeleridir.
+Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgents">İstemci ara&#231;ları</span> öğesini aç (adres `/admin/client-agents`). Sekmeleri genel bakış, tüm cihazlar, kişisel alanlar, kullanım raporları, ilke ve istemci aracı indirmeleridir.
 
 <Screenshot
   name="client-agents/admin-notice"
@@ -63,7 +63,7 @@ Kenar çubuğunda Yönetim altında <span class="ci-ui" data-key="NavClientAgent
   ]}
 />
 
-**İlke** sekmesi; kaydetme, vazgeçme ve alan hataları içeren bir ayarlar formudur. Özelliği <span class="ci-ui" data-key="AgentPolicyEnabled">İstemci aracı a&#231;ık</span> ile açın.
+**İlke** sekmesi; kaydetme, vazgeçme ve alan hataları içeren bir ayarlar formudur. Özelliği <span class="ci-ui" data-key="AgentPolicyEnabled">İstemci aracı a&#231;ık</span> ile aç.
 
 | Ayar | Varsayılan | Anlamı |
 |---|---|---|
@@ -91,36 +91,36 @@ contextindex agents policy show
 contextindex agents policy set --enabled true --allowed-groups developers,qa --quota-mb 10240 --group-quota-mb developers=20480
 ```
 
-`agents policy set` yalnızca verdiğiniz seçenekleri değiştirir (ayrıca `--stale-device-days`, `--quota-warning-percent`,
+`agents policy set` yalnızca verdiğin seçenekleri değiştirir (ayrıca `--stale-device-days`, `--quota-warning-percent`,
 `--offboarding-days` ve `--exclusions`); `--file policy.json` ilkenin tamamını
 `agents policy show --json` komutunun yazdırdığı JSON ile değiştirir. HTTP üzerinden: `GET` ve `PUT /api/v1/admin/client-agents/policy`.
 
 ## İstemci aracını kullanıma sunma {#roll-out}
 
-1. **Açın**: ilkede istemci aracını açın; onu kimlerin kullanabileceğini (tüm etkin kullanıcılar veya yalnızca bazı roller, gruplar ya
-   da kullanıcılar) ve kotaları seçin. Küçük bir grupla başlayın: her ilk eşitleme bir klasörün tamamını yükler.
-2. **Kullanıcılara nereden başlayacaklarını söyleyin.** <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> kenar çubuklarında görünür (`/account/agent`). Sayfa, GitHub sürümünde
+1. **Aç**: ilkede istemci aracını aç; onu kimlerin kullanabileceğini (tüm etkin kullanıcılar veya yalnızca bazı roller, gruplar ya
+   da kullanıcılar) ve kotaları seç. Küçük bir grupla başla: her ilk eşitleme bir klasörün tamamını yükler.
+2. **Kullanıcılara nereden başlayacaklarını söyle.** <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> kenar çubuklarında görünür (`/account/agent`). Sayfa, GitHub sürümünde
    sunucunun sürümüne ait araç arşivlerine (`win-x64`, `win-arm64`, `osx-arm64`, `osx-x64`, `linux-x64` ve `linux-arm64` için
    `contextindex-agent-<version>-<rid>`)
    ve bu sürümün `SHA256SUMS.txt` dosyasına bağlantı verir. Kurulum, bağlama ve klasör ekleme
    [İstemci aracını kurma](../installation/client-agent) sayfasında açıklanır.
-3. **Kendiniz dağıtın**: kullanıcıların program indirmesine izin verilmiyorsa arşivleri sürümden alın, kontrol edin
-   ([İndirilen bir dosyayı doğrulama](../installation/verify-download)) ve yürütülebilir dosyayı yazılım dağıtım aracınızla dağıtın.
+3. **Kendin dağıt**: kullanıcıların program indirmesine izin verilmiyorsa arşivleri sürümden al, kontrol et
+   ([İndirilen bir dosyayı doğrulama](../installation/verify-download)) ve yürütülebilir dosyayı yazılım dağıtım aracınla dağıt.
    Platform başına tek bir yürütülebilir dosya yeterlidir; .NET kurulumu ve yönetici hakları gerekmez. Bir makine yapılandırması
-   (`"server"`, `"proxy"` veya `"tls": {"extraRootCertificate": …}` içeren `agent.json`; kullanıcıların geçersiz kılamaması için `"locked": true` ekleyin)
+   (`"server"`, `"proxy"` veya `"tls": {"extraRootCertificate": …}` içeren `agent.json`; kullanıcıların geçersiz kılamaması için `"locked": true` ekle)
    sunucu adresini, proxy'yi ve bir şirket kök sertifikasını önceden ayarlar.
-4. **Yardım masası.** O bilgisayarda panoda oturum açamayan bir kullanıcı için sunucuda bir kod oluşturun:
+4. **Yardım masası.** O bilgisayarda panoda oturum açamayan bir kullanıcı için sunucuda bir kod oluştur:
    `contextindex agents codes create --user <name>` (CLI yapılandırmasında `ContextIndex:DeploymentMode=Central` gerekir).
 
-Bir araç çalışmadığında şunlara bakın:
+Bir araç çalışmadığında şunlara bak:
 
 | Belirti | Nereye bakılmalı |
 |---|---|
 | Bir kullanıcı <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> öğesini göremiyor | İlke kapalıdır veya kullanıcıya izin vermez (roller, gruplar, kullanıcılar). Yalnızca Central modunda. |
 | Kayıt başarısız oluyor | Denetim günlüğü (nedeniyle birlikte `agent.enrollment-failed`: geçersiz, süresi dolmuş veya kullanılmış kod, cihaz sınırı, ilke). Tek bir adresten gelen çok sayıda başarısız deneme hız sınırlamasına tabi tutulur. |
-| Bir araç 4 çıkış koduyla duruyor | Cihaz iptal edilmiştir (sahibi veya bir yönetici tarafından, 90 gün boyunca bağlantı kurulmadığı için ya da belirtecin yeniden kullanıldığı tespit edildikten sonra) veya sahibi devre dışı bırakılmıştır; cihazlar sekmesine ve `agent.device-revoked` / `agent.token-reuse-detected` kayıtlarına bakın. |
+| Bir araç 4 çıkış koduyla duruyor | Cihaz iptal edilmiştir (sahibi veya bir yönetici tarafından, 90 gün boyunca bağlantı kurulmadığı için ya da belirtecin yeniden kullanıldığı tespit edildikten sonra) veya sahibi devre dışı bırakılmıştır; cihazlar sekmesine ve `agent.device-revoked` / `agent.token-reuse-detected` kayıtlarına bak. |
 | Yüklemeler reddediliyor | Kullanıcının kotası veya sunucunun boş alanı (araç *kota aşıldı* veya *yetersiz depolama alanı* bildirir); kullanıcı başına depolama alanı yönetim sayfasında gösterilir. |
-| Eşitlemeler başarılı oluyor ancak sonuçlar geç görünüyor | Kişisel projeler kendi kulvarlarında, varsayılan olarak aynı anda tek bir çalıştırmayla dizinlenir; ilkedeki kişisel dizinleme ayarına ve dizinleme çalıştırmalarına bakın. |
+| Eşitlemeler başarılı oluyor ancak sonuçlar geç görünüyor | Kişisel projeler kendi kulvarlarında, varsayılan olarak aynı anda tek bir çalıştırmayla dizinlenir; ilkedeki kişisel dizinleme ayarına ve dizinleme çalıştırmalarına bak. |
 ## Cihazlar ve kayıt
 
 - **Kayıt kodu.** Oturum açmış bir kullanıcı tarayıcıda tek kullanımlık bir kod oluşturur (`POST /api/v1/account/agent/codes`;
@@ -183,7 +183,7 @@ kullanıcılar bunları GitHub yerine panodan indirir (GitHub engellendiğinde v
    doğrulanmadığı ve boyutu ile SHA-256 değeriyle birlikte her dosya.
 2. **Yayından al**, sunucunun sürümüne ait yükleyicileri ve arşivleri o sürümün GitHub yayınından arka planda indirir (güncelleme
    denetimlerine izin verilmesini ve GitHub'a HTTPS erişimini gerektirir; güncelleme denetimiyle aynı giden bağlantı kuralları geçerlidir).
-3. **İçe aktar**, dosyaları bilgisayarınızdan alır (internet erişimi olmayan ortamlar): yayının `SHA256SUMS.txt` dosyası, yayımlanmışsa
+3. **İçe aktar**, dosyaları bilgisayarından alır (internet erişimi olmayan ortamlar): yayının `SHA256SUMS.txt` dosyası, yayımlanmışsa
    `SHA256SUMS.txt.sig` ve `contextindex-agent-<version>-<rid>` paketleri.
 
 Herhangi bir dosya sunulmadan önce her dosya `SHA256SUMS.txt` ile karşılaştırılarak kontrol edilir; yayın `SHA256SUMS.txt.sig` dosyasını
@@ -232,12 +232,12 @@ kullanıcının alanının silineceği tarih). Yöneticiler **yalnızca meta ver
 kişisel projenin içeriğini yalnızca sahibi okuyabilir).
 
 1. **Alanlar.**
-2. **Kota**: kullanıcıya ilkedeki kota yerine kendine ait bir depolama kotası verin veya ilkedeki kotaya geri dönün. Tablo her kotanın nereden geldiğini gösterir.
+2. **Kota**: kullanıcıya ilkedeki kota yerine kendine ait bir depolama kotası ver veya ilkedeki kotaya geri dön. Tablo her kotanın nereden geldiğini gösterir.
 3. **Askıya al**, alanın eşitlemesini hemen durdurur: alan sürdürülene kadar cihazlar hiçbir şey yüklemez ve klasör eklemez; sahibi
    eşitlenen içeriği aramada bulmaya devam eder ve nedeni istemci aracı sayfasında gösterilir. **Sürdür**, cihazların yeniden eşitleme
    yapmasını sağlar.
 4. **Sil**, alanı hemen siler: dizini, eşitlenen klasörleri ve yüklenen içeriğiyle birlikte her kişisel projeyi. Cihazlar bağlı kalır
-   ve yeni kişisel projelere yeniden eşitleme yapabilir; onları durdurmak için cihazlar sekmesinde iptal edin.
+   ve yeni kişisel projelere yeniden eşitleme yapabilir; onları durdurmak için cihazlar sekmesinde iptal et.
 
 Komut satırından (yöneticiler): `contextindex agents areas list`, `agents areas show <user>`, `agents areas suspend <user>`,
 `agents areas resume <user>`, `agents areas delete <user>` ve `agents areas quota <user> --mb 20480` (veya `--policy`). `<user>` bir

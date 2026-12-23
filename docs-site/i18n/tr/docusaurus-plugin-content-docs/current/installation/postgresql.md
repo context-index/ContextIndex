@@ -19,7 +19,7 @@ PostgreSQL birbirinden bağımsız iki yerde kullanılır:
 | **Yönetim veritabanı** (kullanıcılar, ayarlar, projeler, çalışmalar) | [İlk çalıştırma kurulumunda](../getting-started/first-run-setup#postgresql), yapılandırmayla veya daha sonra Yönetim → Veritabanı altında | Tek veritabanı; varsayılan adı `contextindex`. Daha sonra değiştirilirse boş bir veritabanıyla başlanır. |
 | **Proje veritabanları** (her proje için bir tane) | **Yönetim → Veritabanı bağlantıları** altında kayıtlı sunucu; proje bazında proje sihirbazında veya *Veritabanını değiştir* ile | Her proje, bu sunucuda kendine ait bir `ci_<project-id>_<hash>` veritabanı alır. |
 
-Bunları birlikte kullanabilirsiniz: SQLite yönetim veritabanıyla PostgreSQL proje veritabanları veya bunun tersi. İlk çalıştırma kurulumu,
+Bunları birlikte kullanabilirsin: SQLite yönetim veritabanıyla PostgreSQL proje veritabanları veya bunun tersi. İlk çalıştırma kurulumu,
 kendisine verilen sunucuyu Veritabanı bağlantıları altına da kaydeder; böylece yeni projeler bu sunucuyu hemen kullanabilir.
 
 ## Sunucu gereksinimleri {#server-requirements}
@@ -35,22 +35,22 @@ kendisine verilen sunucuyu Veritabanı bağlantıları altına da kaydeder; böy
 Windows, Debian/Ubuntu, Red Hat, macOS, Docker ve yönetilen bulut hizmetlerinde pgvector kurulumu,
 [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available#install-pgvector) sayfasında adım adım açıklanır.
 
-## 1. PostgreSQL ve pgvector'ü kurun {#1-install-postgresql-and-pgvector}
+## 1. PostgreSQL ve pgvector'ü kur {#1-install-postgresql-and-pgvector}
 
 | Platform | PostgreSQL | pgvector |
 |---|---|---|
 | Debian, Ubuntu | [PostgreSQL APT deposundan](https://wiki.postgresql.org/wiki/Apt) `sudo apt install postgresql-17` | `sudo apt install postgresql-17-pgvector` |
 | Red Hat, Rocky, Alma, Fedora | [PostgreSQL Yum deposu](https://www.postgresql.org/download/linux/redhat/) | `sudo dnf install pgvector_17` |
-| Windows | EDB yükleyicisi | Visual Studio C++ araçlarıyla derleyin ([adımlar](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
+| Windows | EDB yükleyicisi | Visual Studio C++ araçlarıyla derle ([adımlar](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
 | macOS | Homebrew veya Postgres.app | `brew install pgvector`; Postgres.app bunu içerir |
 | Docker | `pgvector/pgvector:pg17` görüntüsü (veya başka bir ana sürüm) | dahildir; ContextIndex'in Compose ek yapılandırması her şeyi hazırlar ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
-| Yönetilen bulut hizmeti | sağlayıcının PostgreSQL 13+ sürümü | sağlayıcının ayarlarında `vector` uzantısını etkinleştirin |
+| Yönetilen bulut hizmeti | sağlayıcının PostgreSQL 13+ sürümü | sağlayıcının ayarlarında `vector` uzantısını etkinleştir |
 
-`17` değerini kullandığınız ana sürümle değiştirin. 13 ve üzerindeki tüm sürümler çalışır; güncel bir sürüm kullanın.
+`17` değerini kullandığın ana sürümle değiştir. 13 ve üzerindeki tüm sürümler çalışır; güncel bir sürüm kullan.
 
-## 2. Rolleri oluşturun {#2-create-the-roles}
+## 2. Rolleri oluştur {#2-create-the-roles}
 
-Bir süper kullanıcı olarak bağlanın (örneğin `sudo -u postgres psql`) ve şunları çalıştırın:
+Bir süper kullanıcı olarak bağlan (örneğin `sudo -u postgres psql`) ve şunları çalıştır:
 
 ```sql
 -- The provisioning user: creates and owns the project databases and their schema. Not a superuser.
@@ -73,7 +73,7 @@ CREATE EXTENSION IF NOT EXISTS vector;
 <span class="ci-ui">'postgres' bir süper kullanıcı (yalnızca CREATEDB yetkisine sahip bir rol yeterlidir ve daha güvenlidir).</span> yazısı görünür. ContextIndex hiç kimseye
 `CREATEDB` veya süper kullanıcı yetkileri vermez.
 
-## 3. Bağlantıya izin verin {#3-allow-the-connection}
+## 3. Bağlantıya izin ver {#3-allow-the-connection}
 
 ContextIndex, PostgreSQL'den farklı bir makinede çalışıyorsa:
 
@@ -88,7 +88,7 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 ```
 
 Her proje yeni bir veritabanı (`ci_…`) oluşturduğu ve denetimler ayrıca `postgres` bakım veritabanına
-ve `template1` veritabanına bağlandığı için `all` değeri gereklidir. Ardından PostgreSQL yapılandırmasını yeniden yükleyin (`SELECT pg_reload_conf();`).
+ve `template1` veritabanına bağlandığı için `all` değeri gereklidir. Ardından PostgreSQL yapılandırmasını yeniden yükle (`SELECT pg_reload_conf();`).
 
 ## 4. TLS {#4-tls}
 
@@ -98,22 +98,22 @@ ve `template1` veritabanına bağlandığı için `all` değeri gereklidir. Ard�
 | <span class="ci-ui" data-key="TlsPrefer">Tercih et (sunulduğunda TLS)</span> | Sunucu TLS sunuyorsa şifreli; sertifika doğrulanmaz. |
 | <span class="ci-ui" data-key="TlsDisable">Devre dışı (şifresiz)</span> | TLS kullanılmaz. Yalnızca aynı makinede veya bir Docker ağı içinde. |
 
-Kendi sertifika yetkilinizden alınmış bir sunucu sertifikası için kök sertifikayı (`.crt`, `.pem` veya `.cer`),
-[veri dizininin](../administration/data-directory) `certificates` klasörüne koyun ve <span class="ci-ui" data-key="RootCertificate">Kök sertifika</span>
-olarak seçin. Aksi takdirde işletim sisteminin güven deposu kullanılır. İlk çalıştırma kurulumu, işletim sisteminin güven deposuna karşı tam doğrulamayla
+Kendi sertifika yetkilinden alınmış bir sunucu sertifikası için kök sertifikayı (`.crt`, `.pem` veya `.cer`),
+[veri dizininin](../administration/data-directory) `certificates` klasörüne koy ve <span class="ci-ui" data-key="RootCertificate">Kök sertifika</span>
+olarak seç. Aksi takdirde işletim sisteminin güven deposu kullanılır. İlk çalıştırma kurulumu, işletim sisteminin güven deposuna karşı tam doğrulamayla
 üç modu sunar; kök sertifika daha sonra Veritabanı bağlantıları altında seçilebilir.
 
-## 5. ContextIndex'i bağlayın {#5-connect-contextindex}
+## 5. ContextIndex'i bağla {#5-connect-contextindex}
 
 ### İlk çalıştırma kurulumunda {#in-the-first-run-setup}
 
-<span class="ci-ui" data-key="SetupUsePostgres">Bunun yerine PostgreSQL kullan</span> seçeneğini seçin; ana bilgisayarı, portu, hazırlık kullanıcısını, parolasını, yönetim
-veritabanının adını ve TLS modunu girin, ardından <span class="ci-ui" data-key="SetupUsePostgresSubmit">Test et ve PostgreSQL kullan</span> seçeneğini seçin. Her alan ve denetim,
+<span class="ci-ui" data-key="SetupUsePostgres">Bunun yerine PostgreSQL kullan</span> seçeneğini seç; ana bilgisayarı, portu, hazırlık kullanıcısını, parolasını, yönetim
+veritabanının adını ve TLS modunu gir, ardından <span class="ci-ui" data-key="SetupUsePostgresSubmit">Test et ve PostgreSQL kullan</span> seçeneğini seç. Her alan ve denetim,
 [İlk çalıştırma kurulumu](../getting-started/first-run-setup#postgresql) sayfasında açıklanır.
 
 ### Yapılandırmayla {#by-configuration}
 
-Otomatik dağıtımlar veya kapsayıcı dağıtımları için yönetim veritabanını ortam değişkenlerinde ayarlayın:
+Otomatik dağıtımlar veya kapsayıcı dağıtımları için yönetim veritabanını ortam değişkenlerinde ayarla:
 
 ```bash
 ContextIndex__Database__Provider=PostgreSql
@@ -122,7 +122,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 
 Bağlantı dizesi Npgsql biçimini kullanır. Veritabanı mevcut değilse ilk başlatmada şema geçişleri tarafından oluşturulur.
 Bu durumda yapılandırma, kurulum sayfasından ve Yönetim → Veritabanı ayarlarından önceliklidir. Parolayı depodaki bir dosyada değil,
-ortam değişkenlerinde veya bir gizli bilgi deposunda tutun. CLI aynı ortam değişkenlerini okur.
+ortam değişkenlerinde veya bir gizli bilgi deposunda tut. CLI aynı ortam değişkenlerini okur.
 
 ### Proje veritabanları: Veritabanı bağlantıları {#project-databases-database-connections}
 
@@ -136,7 +136,7 @@ ortam değişkenlerinde veya bir gizli bilgi deposunda tutun. CLI aynı ortam de
 | <span class="ci-ui" data-key="Password">Parola</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Şifrelenmiş olarak saklanır; bir daha asla gösterilmez.</span> Düzenleme sırasında boş bırakılırsa kayıtlı parola korunur. |
 | <span class="ci-ui" data-key="RuntimeUser">Çalışma zamanı kullanıcısı (önerilir)</span> | boş | <span class="ci-ui" data-key="RuntimeUserHint">Tüm okuma ve yazma işlemleri için CREATEDB yetkisi olmayan kısıtlı bir rol; boş = hazırlık kullanıcısı.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Çalışma zamanı parolası</span> | – | Çalışma zamanı kullanıcısı girildiğinde etkinleşir |
-| <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | Zorunlu | <span class="ci-ui" data-key="TlsModeHint">Ağ üzerinden erişilen sunucular için TLS zorunlu tutun.</span> |
+| <span class="ci-ui" data-key="TlsMode">SSL/TLS modu</span> | Zorunlu | <span class="ci-ui" data-key="TlsModeHint">Ağ üzerinden erişilen sunucular için TLS zorunlu tut.</span> |
 | <span class="ci-ui" data-key="CertificateValidation">Sertifika doğrulama</span> | Sertifika yetkilisi ve ana bilgisayar adı | Yalnızca Zorunlu modunda |
 | <span class="ci-ui" data-key="RootCertificate">Kök sertifika</span> | İşletim sisteminin güven deposu | `certificates` klasöründeki dosyalar |
 | <span class="ci-ui" data-key="ConnectionTimeout">Bağlantı zaman aşımı</span> | 15 s | 1 ile 300 s arası |
@@ -148,8 +148,8 @@ ve geçici veritabanını tekrar kaldırır. <span class="ci-ui" data-key="SaveC
 Her denetim ve mesaj ile bunların çözümleri: [PostgreSQL bağlantı denetimleri başarısız oluyor](../troubleshooting/postgresql-connection). Sayfanın
 kendisi: [Veritabanı bağlantıları](../administration/database-connections).
 
-Ardından aynı sayfanın *Yeni projeler* bölümünde yeni projeler için varsayılan olarak PostgreSQL seçin veya proje
-sihirbazında proje bazında seçin (<span class="ci-ui" data-key="KnowledgeDatabase">Bilgi veritabanı</span>).
+Ardından aynı sayfanın *Yeni projeler* bölümünde yeni projeler için varsayılan olarak PostgreSQL seç veya proje
+sihirbazında proje bazında seç (<span class="ci-ui" data-key="KnowledgeDatabase">Bilgi veritabanı</span>).
 
 ## Bağlantı bütçesi {#the-connection-budget}
 
@@ -161,24 +161,24 @@ Her ContextIndex sürecinin (web sunucusu, her CLI komutu ve her yerel MCP sunuc
 | Proje veritabanları | `PostgresMaxOpenDatabases` (14) × (`PostgresMaxPoolSizePerDatabase` (5) + çalışma zamanı kullanıcısı varsa şema sahibi için 1) = süreç başına **84** (çalışma zamanı kullanıcısı yoksa 70) |
 
 PostgreSQL varsayılan olarak 100 bağlantı kabul eder (`max_connections`); bunların 3 tanesi süper kullanıcılar için ayrılmıştır. Birden fazla süreç bu sınırı
-aşabilir; bu durumda yeni bağlantılar `sorry, too many clients already` hatasıyla başarısız olur. Veritabanı bağlantıları sayfası, yapılandırmanızın en kötü durumunu
+aşabilir; bu durumda yeni bağlantılar `sorry, too many clients already` hatasıyla başarısız olur. Veritabanı bağlantıları sayfası, yapılandırmanın en kötü durumunu
 *Bağlantılar* bölümünde (<span class="ci-ui" data-key="DbConnBudgetExceeded">Sunucunun bağlantıları tükenebilir</span>) ve yapılması gereken değişiklikleri gösterir:
 
-- yönetim veritabanının bağlantı dizesinde `Maximum Pool Size=20` (veya benzer bir değer) ayarlayın;
-- `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` veya `ContextIndex:Storage:PostgresMaxOpenDatabases` değerini düşürün;
-- sunucudaki `max_connections` değerini artırın (Docker Compose ek yapılandırması bunu 200 olarak ayarlar) veya önüne PgBouncer gibi bir bağlantı havuzlayıcısı koyun;
-- aynı anda sunucuya bağlanan ContextIndex süreçlerinin sayısını azaltın.
+- yönetim veritabanının bağlantı dizesinde `Maximum Pool Size=20` (veya benzer bir değer) ayarla;
+- `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` veya `ContextIndex:Storage:PostgresMaxOpenDatabases` değerini düşür;
+- sunucudaki `max_connections` değerini artır (Docker Compose ek yapılandırması bunu 200 olarak ayarlar) veya önüne PgBouncer gibi bir bağlantı havuzlayıcısı koy;
+- aynı anda sunucuya bağlanan ContextIndex süreçlerinin sayısını azalt.
 
 ## Yükseltmeler ve yedeklemeler {#upgrades-and-backups}
 
-- ContextIndex **PostgreSQL veritabanlarını yedeklemez**. Yönetim veritabanını ve her proje veritabanını (`ci_…`), `pg_dump` ile (veya platformunuzun yedekleme ya da belirli bir zamana
-  geri yükleme olanaklarıyla) yedekleyin.
-- Web sunucusu varsayılan olarak bir PostgreSQL veritabanının şemasını yükseltmeyi **reddeder**. Yedek alın, ardından yeni sürümle
-  `contextindex migrate --confirm-backup` komutunu çalıştırın. Bkz. [Yükseltme](./upgrading#postgresql-direct-installation-or-server).
+- ContextIndex **PostgreSQL veritabanlarını yedeklemez**. Yönetim veritabanını ve her proje veritabanını (`ci_…`), `pg_dump` ile (veya platformunun yedekleme ya da belirli bir zamana
+  geri yükleme olanaklarıyla) yedekle.
+- Web sunucusu varsayılan olarak bir PostgreSQL veritabanının şemasını yükseltmeyi **reddeder**. Yedek al, ardından yeni sürümle
+  `contextindex migrate --confirm-backup` komutunu çalıştır. Bkz. [Yükseltme](./upgrading#postgresql-direct-installation-or-server).
 - **Bilgi şeması sürüm 2** (SQLite ile tamamen aynı bulma ve sıralama işlemlerini yapan anahtar kelime araması) de bu onaylı yükseltmeyi gerektirir:
   `contextindex migrate --confirm-backup`. Bu adım yalnızca iki sütun ekler; mevcut parçalar arka planda doldurulur ve
   arama bu süreç boyunca çalışır. Bkz. [PostgreSQL'de anahtar kelime araması](../administration/database#keyword-search-on-postgresql).
-- Veri dizinindeki anahtar halkası kayıtlı parolaların şifresini çözer: veritabanı dökümleriyle birlikte bunu da yedekleyin. Bkz.
+- Veri dizinindeki anahtar halkası kayıtlı parolaların şifresini çözer: veritabanı dökümleriyle birlikte bunu da yedekle. Bkz.
   [Yedekleme ve geri yükleme](./backup-and-restore#postgresql).
 
 ## İlgili sayfalar {#related-pages}

@@ -1,6 +1,6 @@
 ---
 title: "Gözlemlenebilirlik"
-description: "Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönderin, nelerin dışa aktarılacağını seçin, bağlantıyı test edin ve yerel günlük deposunu yapılandırın."
+description: "Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönder, nelerin dışa aktarılacağını seç, bağlantıyı test et ve yerel günlük deposunu yapılandır."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,14 +11,14 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Durum sekmesi dışa aktarıcının durumunu ve yerel günlük deposunu gösterir. Dışa aktarma sekmesinde OTLP ve sinyaller yapılandırılır. Özet, gönderilen sinyalleri ve gizlilik ayarlarını gösterir. **Grafana kurulumu** bulut ve yerel kurulumları kapsar.
 
-**Gözlemlenebilirlik**, ContextIndex'i hâlihazırda kullandığınız izleme araçlarına bağlar. **Metrikleri**, **izleri** ve **günlükleri**
+**Gözlemlenebilirlik**, ContextIndex'i hâlihazırda kullandığın izleme araçlarına bağlar. **Metrikleri**, **izleri** ve **günlükleri**
 OTLP (OpenTelemetry protokolü, gRPC veya HTTP) üzerinden herhangi bir OpenTelemetry arka ucuna gönderir: Grafana Cloud, Prometheus,
 Loki ve Tempo'nun önünde çalışan bir OpenTelemetry Collector veya Grafana Alloy, .NET Aspire panosu, Seq ve diğerleri. Aynı sayfa,
 [Günlükler](./logs) sayfasının arama yaptığı diskteki günlük dosyalarını, yani **yerel günlük deposunu** yapılandırır.
 
-Kenar çubuğunda **Yönetim → Gözlemlenebilirlik** altında açın (adres `/admin/observability`). Yalnızca yöneticiler görebilir.
-Alt başlık: <span class="ci-ui" data-key="ObsSubtitle">Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönderin ve incelemeler için
-yerel bir günlük deposu tutun. Değişiklikler yeniden başlatma gerekmeden hemen uygulanır.</span>
+Kenar çubuğunda **Yönetim → Gözlemlenebilirlik** altında aç (adres `/admin/observability`). Yalnızca yöneticiler görebilir.
+Alt başlık: <span class="ci-ui" data-key="ObsSubtitle">Metrikleri, izleri ve günlükleri Grafana, Prometheus, Loki, Tempo veya herhangi bir OpenTelemetry arka ucuna gönder ve incelemeler için
+yerel bir günlük deposu tut. Değişiklikler yeniden başlatma gerekmeden hemen uygulanır.</span>
 <span class="ci-ui" data-key="ObsOpenLogs">Günlükleri aç</span> düğmesi [Günlükler](./logs) sayfasını açar.
 
 Uç nokta olmadan hiçbir şey sunucudan dışarı çıkmaz. Yerleşik izleme sayfaları ([İşlemler panosu](../user-guide/operations-dashboard),
@@ -81,7 +81,7 @@ bu sayfaya uğramadan çalışmaya devam eder: metrikler ve izler dışa aktarı
 
 1. Durum: <span class="ci-ui" data-key="ObsExportActive">Dışa aktarılıyor</span> ("canlı" animasyonuyla), <span class="ci-ui" data-key="ObsExportFailing">Dışa aktarım başarısız</span> veya
    kapalı olmasının nedeni: <span class="ci-ui" data-key="AiRtOff">Kapalı</span>, <span class="ci-ui" data-key="ObsInactiveNoEndpoint">Kapalı: uç nokta yok</span>, <span class="ci-ui" data-key="ObsInactiveNothing">Kapalı: hiçbir şey seçilmedi</span>
-   (hiçbir sinyal açık değil) ya da <span class="ci-ui" data-key="ObsInactiveError">Kapalı: dışa aktarım başlatılamadı (günlüğe bakın)</span>.
+   (hiçbir sinyal açık değil) ya da <span class="ci-ui" data-key="ObsInactiveError">Kapalı: dışa aktarım başlatılamadı (günlüğe bak)</span>.
 2. Kullanılan <span class="ci-ui" data-key="ObsEndpoint">OTLP uç noktası</span> ve <span class="ci-ui" data-key="ObsProtocol">Protokol</span> ile gönderilen <span class="ci-ui" data-key="ObsSignals">Sinyaller</span>.
 3. <span class="ci-ui" data-key="ObsSource">Yapılandırıldığı yer</span>: <span class="ci-ui" data-key="ObsSourceDashboard">Bu sayfa</span> veya <span class="ci-ui" data-key="ObsSourceEnvironment">Ortam
    (OTEL_EXPORTER_OTLP_ENDPOINT)</span>.
@@ -98,9 +98,9 @@ kapalı.</span> veya <span class="ci-ui" data-key="ObsLogStoreNotWritable">Günl
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">… klasörüne yazılamıyor: klasöre yeniden erişilebilene kadar günlükler varsayılan klasöre yazılır.</span> | Yapılandırılan klasöre (örneğin bir paylaşıma) yazılamıyor. Klasör her dakika yeniden denenir. | Paylaşıma erişilebildiğini ve hizmet hesabının oraya yazma izni olduğunu denetleyin; *Klasörü denetle* bunu test eder. |
-| <span class="ci-msg" data-key="ObsCapReached">Boyut sınırına ulaşıldı: yeni kayıtlar saklanmıyor (konsola veya hizmet günlüğüne ulaşmaya devam ederler).</span> | Bir günlük, *Durdur ve uyar* seçiliyken *Boyut sınırı* değerine ulaştı. | Sınırı artırın, [Günlükler](./logs) sayfasında eski dosyaları silin veya *En eski dosyaları sil* seçeneğini seçin. |
-| <span class="ci-msg" data-key="ObsDiskLow">Günlük klasörünün bulunduğu birimde boş disk alanı az.</span> | Boş alan, *Uyarı eşiği* değerinin altında. | Birimde yer açın veya günlük klasörünü taşıyın. |
+| <span class="ci-msg">… klasörüne yazılamıyor: klasöre yeniden erişilebilene kadar günlükler varsayılan klasöre yazılır.</span> | Yapılandırılan klasöre (örneğin bir paylaşıma) yazılamıyor. Klasör her dakika yeniden denenir. | Paylaşıma erişilebildiğini ve hizmet hesabının oraya yazma izni olduğunu denetle; *Klasörü denetle* bunu test eder. |
+| <span class="ci-msg" data-key="ObsCapReached">Boyut sınırına ulaşıldı: yeni kayıtlar saklanmıyor (konsola veya hizmet günlüğüne ulaşmaya devam ederler).</span> | Bir günlük, *Durdur ve uyar* seçiliyken *Boyut sınırı* değerine ulaştı. | Sınırı artır, [Günlükler](./logs) sayfasında eski dosyaları sil veya *En eski dosyaları sil* seçeneğini seç. |
+| <span class="ci-msg" data-key="ObsDiskLow">Günlük klasörünün bulunduğu birimde boş disk alanı az.</span> | Boş alan, *Uyarı eşiği* değerinin altında. | Birimde yer aç veya günlük klasörünü taşı. |
 
 ## OpenTelemetry'ye dışa aktarım {#export-to-opentelemetry}
 
@@ -126,19 +126,19 @@ sunucudan dışarı çıkmaz.</span>
 2. <span class="ci-ui" data-key="ObsEndpoint">OTLP uç noktası</span>: gRPC için `http://collector:4317`; HTTP için `/v1/metrics`, `/v1/traces` ve `/v1/logs` yollarının
    eklendiği temel URL (`http://collector:4318`, Grafana Cloud OTLP URL'si). Boşsa: `OTEL_EXPORTER_OTLP_ENDPOINT` değeri kullanılır ve alan bu
    değişkeni belirtir. Kimlik bilgisi veya sorgu dizesi içeren bir adres reddedilir: <span class="ci-msg" data-key="ObsEndpointError">Kimlik bilgisi ve sorgu dizesi içermeyen bir http:// veya https://
-   URL'si girin.</span>
+   URL'si gir.</span>
 3. <span class="ci-ui" data-key="ObsProtocol">Protokol</span>: <span class="ci-ui" data-key="ObsProtocolAutomatic">Otomatik (OTEL_EXPORTER_OTLP_PROTOCOL veya gRPC)</span>,
    <span class="ci-ui" data-key="ObsProtocolGrpc">gRPC</span> veya <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>. <span class="ci-ui" data-key="ObsProtocolHint">Grafana Cloud HTTP kullanır; collector'lar
    ve Alloy her ikisini de kabul eder.</span>
 4. <span class="ci-ui" data-key="ObsInterval">Dışa aktarım aralığı</span>: 1 ile 60 saniye arası, varsayılan 10 ([Canlı panolar](#live-dashboards)).
 5. API anahtarları ve token'lar için <span class="ci-ui" data-key="ObsHeaders">Başlıklar</span>; örneğin Grafana Cloud için `Authorization=Basic …`. Bunları
-   <span class="ci-ui" data-key="ObsNewHeaders">Yeni başlıklar</span> altında, her satırda bir tane olacak veya virgülle ayrılacak şekilde `name=value` biçiminde girin; boş bırakılırsa saklananlar korunur,
+   <span class="ci-ui" data-key="ObsNewHeaders">Yeni başlıklar</span> altında, her satırda bir tane olacak veya virgülle ayrılacak şekilde `name=value` biçiminde gir; boş bırakılırsa saklananlar korunur,
    <span class="ci-ui" data-key="ObsRemoveHeaders">Saklanan başlıkları kaldır</span> bunları siler. Başlıklar, kurulumun anahtar halkasıyla şifrelenerek saklanır ve
    **bir daha asla gösterilmez veya döndürülmez**: sayfada yalnızca adları listelenir (`Authorization: ••••••`). Hatalı biçimlendirilmiş bir başlık:
-   <span class="ci-msg" data-key="ObsHeadersError">Her başlığı name=value biçiminde yazın (adlarda harfler, rakamlar, - _ .; değerlerde satır sonu yok).</span>
+   <span class="ci-msg" data-key="ObsHeadersError">Her başlığı name=value biçiminde yaz (adlarda harfler, rakamlar, - _ .; değerlerde satır sonu yok).</span>
 6. <span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span>: <span class="ci-ui" data-key="ObsTestHint">Seçilen her sinyal için bu formdaki (henüz kaydedilmemiş)
    değerlerle bir test sinyali gönderir.</span> (bir `contextindex.connection_test` anlık değer metriği, bir span ve bir günlük kaydı). Hiçbir uç nokta yoksa:
-   <span class="ci-msg" data-key="ObsTestNoEndpoint">Önce bir uç nokta girin (veya OTEL_EXPORTER_OTLP_ENDPOINT değişkenini ayarlayın).</span>
+   <span class="ci-msg" data-key="ObsTestNoEndpoint">Önce bir uç nokta gir (veya OTEL_EXPORTER_OTLP_ENDPOINT değişkenini ayarla).</span>
 7. Sonuç: <span class="ci-msg" data-key="ObsTestOk">Uç nokta test sinyallerini kabul etti.</span> veya <span class="ci-msg" data-key="ObsTestFailed">Test başarısız oldu.</span>;
    Metrikler, İzler ve Günlükler için ayrı ayrı *kabul edildi* veya *başarısız* durumu ve dışa aktarıcının hatası gösterilir.
 
@@ -179,7 +179,7 @@ Verileri koruyan diğer önlemler:
 
 ## Metrikler {#metrics}
 
-<span class="ci-ui" data-key="ObsMetricsHint">Nelerin gönderileceğini seçin. Her grup bir bütün olarak açılıp kapatılabilir veya parçalarını seçmek için genişletilebilir. Etiketler düşük
+<span class="ci-ui" data-key="ObsMetricsHint">Nelerin gönderileceğini seç. Her grup bir bütün olarak açılıp kapatılabilir veya parçalarını seçmek için genişletilebilir. Etiketler düşük
 kardinalitelidir: proje kimlikleri, modeller, kanallar; asla sorgu metinleri, istemler, dosya içerikleri veya gizli bilgiler değil.</span>
 
 <Screenshot
@@ -285,62 +285,62 @@ Depoda `deploy/grafana/` altında hazır bir Grafana kurulumu bulunur:
 | `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Bunların yapılandırma dosyaları (Loki verilerini S3 veya MinIO üzerinde tutabilir, bkz. `loki.yaml`). |
 | `alloy/config.alloy` | Collector'ın yerini alan bir Grafana Alloy yapılandırması. |
 
-Panoyu **Dashboards → New → Import** yoluyla herhangi bir Grafana kurulumuna aktarın ve veri kaynaklarını seçin.
+Panoyu **Dashboards → New → Import** yoluyla herhangi bir Grafana kurulumuna aktar ve veri kaynaklarını seç.
 
 ### Grafana Cloud (ücretsiz katman) {#grafana-cloud}
 
-1. Grafana Cloud portalında yığınınızı açın → **OpenTelemetry** → *Configure*: OTLP uç noktasını
-   (`https://otlp-gateway-<region>.grafana.net/otlp`) ve örnek kimliğini not edin ve bir erişim token'ı oluşturun.
+1. Grafana Cloud portalında yığınını aç → **OpenTelemetry** → *Configure*: OTLP uç noktasını
+   (`https://otlp-gateway-<region>.grafana.net/otlp`) ve örnek kimliğini not et ve bir erişim token'ı oluştur.
 2. **Yönetim → Gözlemlenebilirlik** bölümünde: <span class="ci-ui" data-key="ObsEndpoint">OTLP uç noktası</span> = bu URL, <span class="ci-ui" data-key="ObsProtocol">Protokol</span>
    <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>, <span class="ci-ui" data-key="ObsNewHeaders">Yeni başlıklar</span> `Authorization=Basic <base64 of "instanceId:token">`,
-   istediğiniz sinyalleri seçin. <span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> ve ardından <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> düğmesine tıklayın.
-3. `contextindex-dashboard.json` dosyasını içe aktarın ve yığının Prometheus ve Loki veri kaynaklarını seçin.
+   istediğin sinyalleri seç. <span class="ci-ui" data-key="ObsTestConnection">Bağlantıyı test et</span> ve ardından <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span> düğmesine tıkla.
+3. `contextindex-dashboard.json` dosyasını içe aktar ve yığının Prometheus ve Loki veri kaynaklarını seç.
 
 Ücretsiz katman, etkin seri sayısını ve günlük hacmini sınırlar: <span class="ci-ui" data-key="ObsSet_api_keys">API anahtarı başına</span> ve <span class="ci-ui" data-key="ObsIncludeUserNames">Metrik etiketlerinde kullanıcı adları</span>
-seçeneklerini kapalı, aralığı ise 10 s veya üzerinde tutun.
+seçeneklerini kapalı, aralığı ise 10 s veya üzerinde tut.
 
-### Docker ile kendi ortamınızda barındırma {#self-hosted}
+### Docker ile kendi ortamında barındırma {#self-hosted}
 
 ```bash
 docker compose -f deploy/grafana/docker-compose.yaml up -d
 ```
 
 Collector, 4317 (gRPC) ve 4318 (HTTP) portlarında OTLP alır; metrikleri Prometheus'a (OTLP alıcısına), günlükleri Loki'ye ve
-izleri Tempo'ya iletir. Bu sayfada uç nokta olarak gRPC ile `http://<host>:4317` (veya HTTP ile `http://<host>:4318`) ayarlayın ve Grafana'yı
-`http://<host>:3000` adresinde açın (ilk oturum açma: `admin` / `admin`; parolayı değiştirin). Veriler adlandırılmış birimlerde tutulur. Grafana Alloy,
+izleri Tempo'ya iletir. Bu sayfada uç nokta olarak gRPC ile `http://<host>:4317` (veya HTTP ile `http://<host>:4318`) ayarla ve Grafana'yı
+`http://<host>:3000` adresinde aç (ilk oturum açma: `admin` / `admin`; parolayı değiştir). Veriler adlandırılmış birimlerde tutulur. Grafana Alloy,
 Collector'ın yerini alabilir (`deploy/grafana/alloy/config.alloy`).
 
 ### Docker olmadan {#without-docker}
 
-Windows x64 üzerinde aşağıdaki PowerShell betiklerini depo dizininden çalıştırın. Kurulum betiği arşivleri doğrular. Grafana 19300 numaralı bağlantı noktasını dinler, toplayıcı ise 14317 numaralı bağlantı noktasında gRPC bağlantılarını kabul eder. Her ikisi de 127.0.0.1 adresini kullanır. Yedekleme paneli, komut satırından oluşturulanlar dahil, denetim günlüğüne kaydedilmiş son doğrulanmış yedeklemeden bu yana geçen süreyi de gösterir.
+Windows x64 üzerinde aşağıdaki PowerShell betiklerini depo dizininden çalıştır. Kurulum betiği arşivleri doğrular. Grafana 19300 numaralı bağlantı noktasını dinler, toplayıcı ise 14317 numaralı bağlantı noktasında gRPC bağlantılarını kabul eder. Her ikisi de 127.0.0.1 adresini kullanır. Yedekleme paneli, komut satırından oluşturulanlar dahil, denetim günlüğüne kaydedilmiş son doğrulanmış yedeklemeden bu yana geçen süreyi de gösterir.
 
 ```powershell
 .\deploy\grafana\native\install.ps1
 .\deploy\grafana\native\start.ps1
 ```
 
-Hizmetleri durdurmak için şu komutu çalıştırın
+Hizmetleri durdurmak için şu komutu çalıştır
 
 ```powershell
 .\deploy\grafana\native\stop.ps1
 ```
 
 Prometheus, Loki, Tempo ve Grafana'yı `deploy/grafana` altındaki yapılandırma dosyalarıyla hizmet olarak (her projenin paketlerini veya
-sürüm arşivlerini kullanarak) kurun ve aşağıdakilerden birini çalıştırın:
+sürüm arşivlerini kullanarak) kur ve aşağıdakilerden birini çalıştır:
 
 ```bash
 otelcol-contrib --config deploy/grafana/otel-collector.yaml
 alloy run deploy/grafana/alloy/config.alloy
 ```
 
-Alloy kullanırken Tempo'nun, bu dosyanın beklediği gibi 14317 portunda OTLP almasını sağlayın; çünkü Alloy'un kendisi 4317 portunda dinler. Prometheus'u
-`--web.enable-otlp-receiver` seçeneğiyle başlatın.
+Alloy kullanırken Tempo'nun, bu dosyanın beklediği gibi 14317 portunda OTLP almasını sağla; çünkü Alloy'un kendisi 4317 portunda dinler. Prometheus'u
+`--web.enable-otlp-receiver` seçeneğiyle başlat.
 
 ContextIndex, Collector olmadan tek bir arka uca **doğrudan** da gönderebilir:
 
 | Arka uç | Uç nokta | Protokol | Sinyaller |
 |---|---|---|---|
-| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | yalnızca metrikler (izleri ve günlükleri kapatın) |
+| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | yalnızca metrikler (izleri ve günlükleri kapat) |
 | Loki | `http://loki:3100/otlp` | HTTP | yalnızca günlükler |
 
 ### Aspire panosu {#aspire}
@@ -352,7 +352,7 @@ panosu, bu sayfayı açmaya gerek kalmadan web sunucusunun izlerini, metriklerin
 ## Yerel günlük deposu {#local-log-store}
 
 <span class="ci-ui" data-key="ObsLogStoreHint">Sorunları incelemek için diskte yapılandırılmış günlükler (JSON Lines); Günlükler altında aranabilir. Dosyalar her gün veya
-belirli bir boyutta döndürülür ve sıkıştırılır. Aşağıda bir saklama süresi veya "En eski dosyaları sil" ayarlamadığınız sürece hiçbir şey otomatik olarak silinmez.</span>
+belirli bir boyutta döndürülür ve sıkıştırılır. Aşağıda bir saklama süresi veya "En eski dosyaları sil" ayarlamadığın sürece hiçbir şey otomatik olarak silinmez.</span>
 
 <Screenshot
   name="observability/log-store"
@@ -373,7 +373,7 @@ belirli bir boyutta döndürülür ve sıkıştırılır. Aşağıda bir saklama
    her durumda eskisi gibi almaya devam eder.</span>
 2. <span class="ci-ui" data-key="ObsLogFolder">Günlük klasörü</span>: <span class="ci-ui">Boş: veri dizinindeki günlük klasörü. Yerel bir klasör, eşlenmiş bir
    sürücü veya bir UNC paylaşımı (`\\server\logs\contextindex`). Klasöre yazılamıyorsa varsayılan klasör kullanılır ve bir uyarı
-   gösterilir.</span> Yol mutlak olmalıdır: <span class="ci-msg">Mutlak bir yol girin (örneğin `C:\logs`,
+   gösterilir.</span> Yol mutlak olmalıdır: <span class="ci-msg">Mutlak bir yol gir (örneğin `C:\logs`,
    `/var/log/contextindex` veya `\\server\logs`).</span>
 3. <span class="ci-ui" data-key="MinimumLevel">Minimum düzey</span> (varsayılan Bilgi): <span class="ci-ui" data-key="ObsStoreLevelHint">Bu düzeyin altındaki kayıtlar saklanmaz.
    Güvenlik kayıtları her zaman saklanır.</span>
@@ -400,13 +400,13 @@ Varsayılan olarak ContextIndex **bir günlük dosyasını asla kendiliğinden s
 veya *En eski dosyaları sil* seçeneği bu davranışı değiştirir: bölümde <span class="ci-msg" data-key="ObsAutoDeleteWarning">Günlük dosyaları otomatik olarak silinecek. Silinen
 günlükler geri yüklenemez ve bir incelemede eksik olabilir.</span> mesajı gösterilir ve kaydederken <span class="ci-ui" data-key="ObsAutoDeleteConfirmTitle">Günlükler otomatik olarak
 silinsin mi?</span> sorusu sorulur (<span class="ci-msg" data-key="ObsAutoDeleteConfirm">Bir saklama süresi veya "En eski dosyaları sil" ile günlük dosyaları sorulmadan silinir. Silinen günlükler
-geri yüklenemez. Değişiklik adınızla birlikte denetim günlüğüne kaydedilir.</span>). Yalnızca <span class="ci-ui" data-key="ObsConfirmAutoDelete">Otomatik olarak
+geri yüklenemez. Değişiklik adınla birlikte denetim günlüğüne kaydedilir.</span>). Yalnızca <span class="ci-ui" data-key="ObsConfirmAutoDelete">Otomatik olarak
 sil</span> seçeneği ayarı kaydeder; değişiklik denetim günlüğüne `logs.auto-delete-enabled` olarak kaydedilir.
 
 :::
 
 Dosyaların içeriği, nasıl adlandırıldıkları ve içlerinde nasıl arama yapılacağı: [Günlükler](./logs#the-log-store-on-disk). Günlüklerin saklanması gerekiyorsa günlük klasörünü
-yedeklemelerinize dahil edin ve klasör bir ağ paylaşımıysa hizmet hesabına yazma erişimi verin.
+yedeklemelerine dahil et ve klasör bir ağ paylaşımıysa hizmet hesabına yazma erişimi ver.
 
 ## Denetim {#audit}
 

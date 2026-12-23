@@ -1,6 +1,6 @@
 ---
 title: "contextindex service"
-description: "Registre el host web como servicio de Windows, servicio de systemd o demonio de launchd, elimínelo y consulte su estado: opciones, qué hace cada paso, la salida, las notas sobre el directorio de datos y los códigos de salida."
+description: "Registra el host web como servicio de Windows, servicio de systemd o demonio de launchd, elimínalo y consulta su estado: opciones, qué hace cada paso, la salida, las notas sobre el directorio de datos y los códigos de salida."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -33,14 +33,14 @@ valores predeterminados se explican en [Ejecución como servicio](../administrat
 | `--no-start` | Registra (y habilita) el servicio sin iniciarlo, por ejemplo, para cambiar primero su cuenta. | se inicia el servicio |
 
 `--data` es la opción global de todos los comandos; en `service install` indica el directorio de datos **del servicio**, no aquel sobre el que actúa esta
-invocación de la CLI. Cualquier otra opción provoca un error (consulte [Argumentos y opciones](./index.md#arguments-and-options)). `contextindex service`
+invocación de la CLI. Cualquier otra opción provoca un error (consulta [Argumentos y opciones](./index.md#arguments-and-options)). `contextindex service`
 sin `install`, `uninstall` ni `status` muestra las instrucciones de uso anteriores y termina con el código de salida `2`.
 
 ## Windows {#windows}
 
-Ejecútelo en un terminal **con privilegios elevados** (*Ejecutar como administrador*). Sin derechos de administrador, `install` y `uninstall` se detienen con
+Ejecútalo en un terminal **con privilegios elevados** (*Ejecutar como administrador*). Sin derechos de administrador, `install` y `uninstall` se detienen con
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
-administrator).</span> (o <span class="ci-msg">Removing a Windows service …</span>). Extraiga el archivo de versión en una
+administrator).</span> (o <span class="ci-msg">Removing a Windows service …</span>). Extrae el archivo de versión en una
 carpeta común para todo el equipo, como `C:\Program Files\ContextIndex`: la cuenta del servicio normalmente no puede leer las carpetas de un perfil de usuario, y el comando
 muestra una advertencia si el host web se encuentra en `C:\Users\`.
 
@@ -99,7 +99,7 @@ default)`.
 ## Linux (systemd) {#linux}
 
 Como **root**, el comando instala e inicia el servicio. Sin root, escribe el archivo de unidad en la carpeta actual y muestra los
-comandos que debe ejecutar con `sudo`:
+comandos que debes ejecutar con `sudo`:
 
 ```text
 Wrote /home/ada/contextindex.service. Installing a systemd service needs root; run:
@@ -112,7 +112,7 @@ Wrote /home/ada/contextindex.service. Installing a systemd service needs root; r
 Then: systemctl status contextindex.service; journalctl -u contextindex.service -f (the log shows the one-time setup token of a new installation).
 ```
 
-Indique `--web` con una ruta estable, por ejemplo, el enlace `current` de la [estructura recomendada](../administration/running-as-a-service.md#linux-systemd):
+Indica `--web` con una ruta estable, por ejemplo, el enlace `current` de la [estructura recomendada](../administration/running-as-a-service.md#linux-systemd):
 sin esta opción, la unidad apunta a la carpeta con número de versión desde la que se ejecuta la CLI, y una actualización requeriría una nueva unidad.
 
 ```bash
@@ -150,7 +150,7 @@ host web se encuentra en `/home` o `/root`, donde el usuario del servicio podrí
 
 Como root: `systemctl disable --now contextindex.service`, `rm -f /etc/systemd/system/contextindex.service` y
 `systemctl daemon-reload`. **Se conservan el usuario del servicio y el directorio de
-datos** (elimínelos con `userdel` y `rm -r` cuando ya no los necesite). Sin root, muestra los comandos para
+datos** (elimínalos con `userdel` y `rm -r` cuando ya no los necesites). Sin root, muestra los comandos para
 `sudo`.
 
 ### status {#linux-status}
@@ -169,11 +169,11 @@ Service contextindex.service: active (running)
 
 ## macOS (launchd) {#macos}
 
-El comando necesita **root**: ejecútelo con `sudo`. Sin root, `install` y `uninstall` se detienen con
+El comando necesita **root**: ejecútalo con `sudo`. Sin root, `install` y `uninstall` se detienen con
 <span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
-(o <span class="ci-msg">Removing a launchd daemon needs root. …</span>) y no escriben nada. Extraiga el archivo de versión en
-`/opt/contextindex` e indique `--web` con el enlace `current` de la [estructura recomendada](../administration/running-as-a-service.md#macos-launchd):
-el usuario del servicio no puede leer carpetas dentro de su carpeta personal, y el comando muestra una advertencia si el host web se encuentra en `/Users`.
+(o <span class="ci-msg">Removing a launchd daemon needs root. …</span>) y no escriben nada. Extrae el archivo de versión en
+`/opt/contextindex` e indica `--web` con el enlace `current` de la [estructura recomendada](../administration/running-as-a-service.md#macos-launchd):
+el usuario del servicio no puede leer carpetas dentro de tu carpeta personal, y el comando muestra una advertencia si el host web se encuentra en `/Users`.
 
 ```bash
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
@@ -207,8 +207,8 @@ y sugiere `launchctl print system/local.contextindex` y el archivo de registro).
 ### uninstall {#macos-uninstall}
 
 `launchctl bootout system/local.contextindex` (detiene el demonio de forma ordenada y espera a que termine) y
-`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **Se conservan el usuario del servicio, el directorio de datos y el registro** (elimínelos con
-`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` y `rm -r` cuando ya no los necesite).
+`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **Se conservan el usuario del servicio, el directorio de datos y el registro** (elimínalos con
+`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` y `rm -r` cuando ya no los necesites).
 
 ### status {#macos-status}
 
@@ -226,16 +226,16 @@ Service local.contextindex: running
 
 ## Qué instalación utiliza el servicio {#which-installation}
 
-El servicio nunca utiliza el directorio de datos de **su** cuenta de usuario. `install` indica qué encontrará el servicio en su directorio de datos:
+El servicio nunca utiliza el directorio de datos de **tu** cuenta de usuario. `install` indica qué encontrará el servicio en su directorio de datos:
 
 - <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> En Windows,
   añade que el anillo de claves de esa carpeta está cifrado con DPAPI para la cuenta que lo creó: si no es la cuenta del servicio,
   los usuarios deberán volver a iniciar sesión y las contraseñas guardadas de los conectores de bases de datos deberán introducirse de nuevo.
 - <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with its own
-  first-run setup.</span> Si su cuenta tiene una instalación en su directorio de datos predeterminado, la línea siguiente lo indica:
+  first-run setup.</span> Si tu cuenta tiene una instalación en tu directorio de datos predeterminado, la línea siguiente lo indica:
   <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
-Para utilizar la instalación que creó de forma interactiva, ejecute el servicio con su propia cuenta y su directorio de datos, o traslade la
+Para utilizar la instalación que creaste de forma interactiva, ejecuta el servicio con tu propia cuenta y tu directorio de datos, o traslada la
 instalación: [Instalación existente](../administration/running-as-a-service.md#existing-installation).
 
 ## Códigos de salida {#exit-codes}

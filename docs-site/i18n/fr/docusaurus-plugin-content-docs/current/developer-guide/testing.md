@@ -45,7 +45,7 @@ dotnet test --project tests/ContextIndex.E2ETests -- --filter-method "*Folders*"
 dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait "Category=Performance"
 ```
 
-Les tests de performances portent le trait `Category=Performance` ; excluez-les sur une machine très sollicitée.
+Les tests de performances portent le trait `Category=Performance` ; exclus-les sur une machine très sollicitée.
 
 ### Ce que la CI exécute {#what-ci-runs}
 
@@ -65,7 +65,7 @@ dépôt public ; jusque-là, la même vérification s'exécute localement ([Con
 
 Les tests qui nécessitent un élément absent de la machine par défaut sont **ignorés avec un motif** lorsque leur variable n'est pas définie (par exemple
 <span class="ci-msg">Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (with pgvector) connection string to run this test.</span>). Un
-test ignoré n'est pas un test réussi : indiquez dans la pull request quelles suites optionnelles ont été exécutées.
+test ignoré n'est pas un test réussi : indique dans la pull request quelles suites optionnelles ont été exécutées.
 
 ### Tests PostgreSQL {#postgresql-tests}
 
@@ -76,7 +76,7 @@ test ignoré n'est pas un test réussi : indiquez dans la pull request quelles 
 | `CONTEXTINDEX_TEST_POSTGRES_ROOT_CERT` | Facultatif : le certificat racine pour les vérifications TLS des tests du connecteur. |
 | `CONTEXTINDEX_TEST_EVAL_POSTGRES=1` | Exécute également l'évaluation de la qualité de récupération sur PostgreSQL (avec `CONTEXTINDEX_TEST_MODEL_DIR`). |
 
-Pour un serveur local : `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Ne faites jamais pointer ces variables vers une
+Pour un serveur local : `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Ne fais jamais pointer ces variables vers une
 base de données contenant des données réelles.
 
 ### Modèles d'embedding et pertinence {#embedding-models-and-relevance}
@@ -85,7 +85,7 @@ base de données contenant des données réelles.
 |---|---|
 | `CONTEXTINDEX_TEST_MODEL_DIR` | Un dossier contenant `model.onnx` et `tokenizer.json` de multilingual-e5-small. Exécute les tests du véritable modèle d'embedding, les vérifications des limites de qualité de récupération et, dans la suite E2E, le test de téléchargement du modèle (servi depuis un miroir local via `ContextIndex:Models:DownloadBaseUrl`, sans Internet). |
 | `CONTEXTINDEX_TEST_MODELS_ROOT` | Un dossier contenant un sous-dossier par identifiant de modèle du catalogue : identifiants de référence du tokenizer et vecteurs de référence des autres modèles du catalogue. |
-| `CONTEXTINDEX_TEST_COMPARE_MODELS` | Des identifiants de modèles du catalogue séparés par des virgules pour la comparaison des modèles (`EmbeddingModelComparisonTests`) ; nécessite `CONTEXTINDEX_TEST_MODELS_ROOT` et `CONTEXTINDEX_TEST_EFCORE_DIR`. Mesures uniquement, sans seuils ; écrit `eval-<id>.json` et `throughput.txt` dans `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` (par défaut : le répertoire temporaire). Exécutez chaque méthode de test séparément pour obtenir un débit représentatif. |
+| `CONTEXTINDEX_TEST_COMPARE_MODELS` | Des identifiants de modèles du catalogue séparés par des virgules pour la comparaison des modèles (`EmbeddingModelComparisonTests`) ; nécessite `CONTEXTINDEX_TEST_MODELS_ROOT` et `CONTEXTINDEX_TEST_EFCORE_DIR`. Mesures uniquement, sans seuils ; écrit `eval-<id>.json` et `throughput.txt` dans `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` (par défaut : le répertoire temporaire). Exécute chaque méthode de test séparément pour obtenir un débit représentatif. |
 | `CONTEXTINDEX_TEST_EFCORE_DIR` | Une copie de travail de `https://github.com/dotnet/efcore` (les chiffres ont été relevés au commit `f1dcd5a7bea8d821c39f3784fbd95e4e9a81a98c`) : le corpus du contrôle de qualité de récupération (`RetrievalQualityTests`, avec `CONTEXTINDEX_TEST_MODEL_DIR` ; Recall@10 et MRR@10 doivent rester à un point au maximum des valeurs de `TestData/retrieval-eval/baseline.json`) et de la comparaison des modèles. Son indexation prend quelques minutes. |
 | `CONTEXTINDEX_TEST_EVAL_REPORT` | Un fichier pour le rapport par requête de l'évaluation de la qualité de récupération. |
 | `CONTEXTINDEX_TEST_COMPARE_PRECISION=1` | Compare les précisions des modèles (avec `CONTEXTINDEX_TEST_FP16_MODEL_DIR` pour le modèle fp16). |
@@ -105,7 +105,7 @@ base de données contenant des données réelles.
 | `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | Un dossier contenant les fichiers Qwen3-VL 2B du catalogue (modèle et projecteur) ; avec `CONTEXTINDEX_TEST_VISION_IMAGE` (un PNG qui montre le nombre 4417) : un vrai modèle lit une image jointe. `CONTEXTINDEX_TEST_VISION_CPU=1` l'exécute sans le GPU. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | Les tests de progression du chargement des modèles (`CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS` pour les résultats). |
 
-Ces tests ne téléchargent rien : placez vous-même les fichiers des modèles dans ces dossiers (par exemple avec la CLI, [`contextindex models`](../cli/models.md), ou
+Ces tests ne téléchargent rien : place toi-même les fichiers des modèles dans ces dossiers (par exemple avec la CLI, [`contextindex models`](../cli/models.md), ou
 la page *Modèles d'IA locaux* d'une installation de test).
 
 ### Mesures, benchmarks et captures d'écran {#measurements-benchmarks-and-screenshots}
@@ -128,35 +128,35 @@ captures d'écran](./documentation.md)).
 ## Écrire des tests fiables {#writing-reliable-tests}
 
 - **Isolation.** Chaque test possède ses propres données : un répertoire de données temporaire, sa propre base de données PostgreSQL (`ci_test_<random>`), son propre serveur
-  dans la suite E2E. Ne dépendez jamais de l'ordre des tests ni du répertoire de données du développeur. Supprimez ce que vous créez (bases de données, rôles,
+  dans la suite E2E. Ne dépends jamais de l'ordre des tests ni du répertoire de données du développeur. Supprime ce que tu crées (bases de données, rôles,
   fichiers), même lorsque le test échoue.
-- **Aucun délai fixe.** Dans les tests dans le navigateur, attendez à l'aide des assertions Playwright (`Expect(…).ToHaveTextAsync`), jamais avec `Task.Delay`.
+- **Aucun délai fixe.** Dans les tests dans le navigateur, attends à l'aide des assertions Playwright (`Expect(…).ToHaveTextAsync`), jamais avec `Task.Delay`.
   La méthode `GotoAsync` de l'infrastructure E2E attend que Blazor soit interactif (`#ci-interactive[data-interactive=true]`). Dans les tests d'intégration,
-  attendez qu'une condition soit remplie, avec un délai d'expiration, plutôt que d'attendre une durée donnée.
-- **Sélecteurs.** Privilégiez les sélecteurs de rôle et de libellé (`GetByRole`, `GetByLabel`) avec les textes anglais de l'interface ; ajoutez des attributs `data-testid` aux
+  attends qu'une condition soit remplie, avec un délai d'expiration, plutôt que d'attendre une durée donnée.
+- **Sélecteurs.** Privilégie les sélecteurs de rôle et de libellé (`GetByRole`, `GetByLabel`) avec les textes anglais de l'interface ; ajoute des attributs `data-testid` aux
   éléments structurels qui n'ont pas de nom accessible.
-- **La suite E2E échoue en cas d'erreurs de console inattendues, de requêtes en échec ou d'affichage de la bannière d'erreur Blazor.** Corrigez la cause au lieu de filtrer
+- **La suite E2E échoue en cas d'erreurs de console inattendues, de requêtes en échec ou d'affichage de la bannière d'erreur Blazor.** Corrige la cause au lieu de filtrer
   le message.
 - **Embeddings déterministes.** Les tests E2E et la plupart des tests d'intégration utilisent des embeddings de test déterministes ; seuls les tests prévus pour le véritable modèle
   nécessitent `CONTEXTINDEX_TEST_MODEL_DIR`.
 - **Les limites des assertions de durée** sont généreuses (machines de CI sollicitées) ; les valeurs mesurées doivent être consignées via une variable de rapport, pas dans
   l'assertion.
-- **Les tests des analyseurs** vérifient les numéros de ligne exacts et le degré de certitude ; lorsqu'un analyseur change, incrémentez sa `Version` ([Analyseurs et
+- **Les tests des analyseurs** vérifient les numéros de ligne exacts et le degré de certitude ; lorsqu'un analyseur change, incrémente sa `Version` ([Analyseurs et
   langages](./analyzers.md#where-the-code-is)).
 - **En cas d'échec, les tests dans le navigateur** enregistrent une capture d'écran de la page entière et une trace Playwright dans
-  `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/` ; ouvrez une trace avec
+  `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/` ; ouvre une trace avec
   `pwsh tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright.ps1 show-trace <file>.trace.zip`.
 
 ## Tests instables {#flaky-tests}
 
 Un test qui échoue parfois sans modification du code révèle un bogue, dans le test ou dans le produit. La politique est la suivante :
 
-1. **Considérez d'abord chaque échec comme réel.** Lisez les détails de l'échec, examinez la capture d'écran et la trace avant de relancer quoi que ce soit.
-2. **Relancez le test en échec seul** (`--filter-class` / `--filter-method`). S'il réussit seul et n'échoue qu'avec d'autres tests ou
+1. **Considère d'abord chaque échec comme réel.** Lis les détails de l'échec, examine la capture d'écran et la trace avant de relancer quoi que ce soit.
+2. **Relance le test en échec seul** (`--filter-class` / `--filter-method`). S'il réussit seul et n'échoue qu'avec d'autres tests ou
    sous charge, il est instable : hypothèse sur les délais, état partagé ou attente manquante.
-3. **Signalez-le.** La description de la pull request recense les réexécutions des tests instables connus et leur nombre (le modèle le demande sous
-   *Vérification*). Ouvrez une issue pour tout nouveau test instable.
-4. **Corrigez la cause** (attente manquante, ressource partagée, condition de concurrence dans le produit). N'ajoutez pas de nouvelles tentatives automatiques, de délais fixes plus longs ni d'exclusions
+3. **Signale-le.* La description de la pull request recense les réexécutions des tests instables connus et leur nombre (le modèle le demande sous
+   *Vérification*). Ouvre une issue pour tout nouveau test instable.
+4. **Corrige la cause* (attente manquante, ressource partagée, condition de concurrence dans le produit). N'ajoute pas de nouvelles tentatives automatiques, de délais fixes plus longs ni d'exclusions
    systématiques ; un test qui ne peut pas être corrigé immédiatement ne peut être ignoré qu'avec un motif explicite indiquant l'issue.
 5. Un échec qui se reproduit lorsque le test est exécuté seul est un véritable échec : il bloque la fusion.
 

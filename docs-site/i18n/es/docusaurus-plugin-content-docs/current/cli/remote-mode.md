@@ -1,13 +1,13 @@
 ---
 title: "Modo remoto y claves de API"
-description: "Ejecute contextindex contra la API HTTP de un servidor en ejecución con una clave de API: --server, CONTEXTINDEX_API_KEY, ámbitos de las claves, emisión de claves en el servidor y qué comandos necesitan un servidor en ejecución."
+description: "Ejecuta contextindex contra la API HTTP de un servidor en ejecución con una clave de API: --server, CONTEXTINDEX_API_KEY, ámbitos de las claves, emisión de claves en el servidor y qué comandos necesitan un servidor en ejecución."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-En **modo remoto**, un comando llama a la API HTTP de un servidor de ContextIndex en ejecución en lugar de trabajar directamente sobre el directorio de datos. Utilícelo
+En **modo remoto**, un comando llama a la API HTTP de un servidor de ContextIndex en ejecución en lugar de trabajar directamente sobre el directorio de datos. Utilízalo
 desde otro equipo, desde canalizaciones de CI y scripts, y para todo lo que un servidor en ejecución mantiene en memoria: los dispositivos de los modelos
 cargados, el entorno de ejecución del chat, las ejecuciones de indexación, el almacén de registros, la directiva de inicio de sesión, los canales de notificación y la supervisión.
 
@@ -34,7 +34,7 @@ comando: [referencia de comandos](./reference.mdx).
 ## La clave de API {#the-api-key}
 
 La clave procede de **`CONTEXTINDEX_API_KEY`** o de un archivo indicado con **`--api-key-file <file>`** (el archivo contiene únicamente la clave). Deliberadamente
-no existe ninguna opción con la propia clave: quedaría en el historial del intérprete de comandos y en la lista de procesos. Haga que solo usted pueda leer el
+no existe ninguna opción con la propia clave: quedaría en el historial del intérprete de comandos y en la lista de procesos. Haz que solo tú puedas leer el
 archivo (`chmod 600`). La CLI la envía como `Authorization: Bearer cix_…`; las solicitudes con una clave no necesitan el encabezado CSRF.
 
 La clave determina lo que pueden hacer los comandos remotos, nunca más de lo que su propietario puede hacer en la interfaz web:
@@ -53,7 +53,7 @@ Los ámbitos se explican en [Autenticación](../http-api/authentication.md#key-s
 
 | Dónde | Cómo |
 |---|---|
-| Interfaz web | *Acceso a la API* (el menú de su cuenta): nombre, proyectos, caducidad y **Acceso**: solo lectura, lectura y escritura, o administración. |
+| Interfaz web | *Acceso a la API* (el menú de tu cuenta): nombre, proyectos, caducidad y **Acceso**: solo lectura, lectura y escritura, o administración. |
 | En el servidor (modo local) | `contextindex api-keys create --name ci --user alice --scope write --expires-in-days 90`. El modo local puede emitir una clave para cualquier usuario existente, igual que `reset-password` puede restablecer cualquier contraseña: quien puede ejecutar la CLI sobre el directorio de datos ya goza de plena confianza. Por eso el modo local exige las tres opciones: `--user`, `--scope` y `--expires-in-days` (o `--no-expiry`). |
 | Remoto | `contextindex api-keys create --name ci --scope write` crea una clave para el propietario de la propia clave; con el ámbito `admin`, también para otros usuarios (`--user`), nunca con más ámbitos que la clave que realiza la llamada. |
 

@@ -38,10 +38,10 @@ komutu `install`, `uninstall` veya `status` olmadan çalıştırıldığında yu
 
 ## Windows {#windows}
 
-Komutu **yönetici yetkileriyle** açılmış bir terminalde çalıştırın (*Yönetici olarak çalıştır*). Yönetici hakları olmadan `install` ve `uninstall` şu mesajla durur:
+Komutu **yönetici yetkileriyle** açılmış bir terminalde çalıştır (*Yönetici olarak çalıştır*). Yönetici hakları olmadan `install` ve `uninstall` şu mesajla durur:
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
 administrator).</span> (veya <span class="ci-msg">Removing a Windows service …</span>). Sürüm arşivini `C:\Program Files\ContextIndex` gibi makine genelinde erişilebilen
-bir klasöre çıkarın: hizmet hesabı genellikle kullanıcı profilinin içindeki klasörleri okuyamaz ve komut,
+bir klasöre çıkar: hizmet hesabı genellikle kullanıcı profilinin içindeki klasörleri okuyamaz ve komut,
 web sunucusu `C:\Users\` altında olduğunda uyarı verir.
 
 ```powershell
@@ -112,7 +112,7 @@ Wrote /home/ada/contextindex.service. Installing a systemd service needs root; r
 Then: systemctl status contextindex.service; journalctl -u contextindex.service -f (the log shows the one-time setup token of a new installation).
 ```
 
-`--web` ile sabit bir yol belirtin; örneğin [önerilen dizin düzenindeki](../administration/running-as-a-service.md#linux-systemd) `current` bağlantısını:
+`--web` ile sabit bir yol belirt; örneğin [önerilen dizin düzenindeki](../administration/running-as-a-service.md#linux-systemd) `current` bağlantısını:
 bu seçenek olmadan birim, CLI'nin çalıştığı sürüm numaralı klasörü gösterir ve güncelleme için yeni bir birim gerekir.
 
 ```bash
@@ -150,7 +150,7 @@ Web sunucusu `/home` veya `/root` altındaysa uyarı verir; hizmet kullanıcıs�
 
 root olarak: `systemctl disable --now contextindex.service`, `rm -f /etc/systemd/system/contextindex.service` ve
 `systemctl daemon-reload` çalıştırılır. **Hizmet kullanıcısı ve veri
-dizini korunur** (artık gerekmediğinde `userdel` ve `rm -r` ile kaldırın). root yetkileri olmadan
+dizini korunur** (artık gerekmediğinde `userdel` ve `rm -r` ile kaldır). root yetkileri olmadan
 `sudo` ile çalıştırılacak komutları yazdırır.
 
 ### status {#linux-status}
@@ -169,11 +169,11 @@ Service contextindex.service: active (running)
 
 ## macOS (launchd) {#macos}
 
-Komut **root** yetkisi gerektirir: `sudo` ile çalıştırın. root yetkisi olmadan `install` ve `uninstall` şu mesajla durur:
+Komut **root** yetkisi gerektirir: `sudo` ile çalıştır. root yetkisi olmadan `install` ve `uninstall` şu mesajla durur:
 <span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
 (veya <span class="ci-msg">Removing a launchd daemon needs root. …</span>) ve hiçbir şey yazmaz. Sürüm arşivini `/opt/contextindex`
-altına çıkarın ve `--web` seçeneğine [önerilen dizin düzenindeki](../administration/running-as-a-service.md#macos-launchd) `current` bağlantısını verin:
-hizmet kullanıcısı ev klasörünüzün içindeki klasörleri okuyamaz ve komut, web sunucusu `/Users` altında olduğunda uyarı verir.
+altına çıkar ve `--web` seçeneğine [önerilen dizin düzenindeki](../administration/running-as-a-service.md#macos-launchd) `current` bağlantısını ver:
+hizmet kullanıcısı ev klasörünün içindeki klasörleri okuyamaz ve komut, web sunucusu `/Users` altında olduğunda uyarı verir.
 
 ```bash
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
@@ -209,7 +209,7 @@ kodunu belirtir; `launchctl print system/local.contextindex` komutunu ve günlü
 
 `launchctl bootout system/local.contextindex` (arka plan hizmetini düzgün biçimde durdurur ve bitmesini bekler) ve
 `rm -f /Library/LaunchDaemons/local.contextindex.plist` çalıştırılır. **Hizmet kullanıcısı, veri dizini ve günlük korunur** (artık
-gerekmediğinde `dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` ve `rm -r` ile kaldırın).
+gerekmediğinde `dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` ve `rm -r` ile kaldır).
 
 ### status {#macos-status}
 
@@ -227,17 +227,17 @@ Service local.contextindex: running
 
 ## Hizmetin hangi kurulumu kullanıma sunduğu {#which-installation}
 
-Hizmet hiçbir zaman **sizin** kullanıcı hesabınızın veri dizinini kullanmaz. `install`, hizmetin veri dizininde ne bulacağını belirtir:
+Hizmet hiçbir zaman **senin** kullanıcı hesabının veri dizinini kullanmaz. `install`, hizmetin veri dizininde ne bulacağını belirtir:
 
 - <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> Windows'ta
   bu klasörün anahtar halkasının, onu oluşturan hesap için DPAPI ile şifrelendiği de belirtilir: bu hesap hizmet hesabı değilse
   kullanıcıların yeniden oturum açması ve kaydedilmiş veritabanı bağlayıcısı parolalarının yeniden girilmesi gerekir.
 - <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with
-  its own first-run setup.</span> Kendi hesabınızın varsayılan veri dizininde bir kurulum varsa sonraki satırda bu belirtilir:
+  its own first-run setup.</span> Kendi hesabının varsayılan veri dizininde bir kurulum varsa sonraki satırda bu belirtilir:
   <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
-Etkileşimli olarak oluşturduğunuz kurulumu kullanıma sunmak için hizmeti kendi hesabınız altında, kendi veri dizininizle çalıştırın veya
-kurulumu taşıyın: [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation).
+Etkileşimli olarak oluşturduğun kurulumu kullanıma sunmak için hizmeti kendi hesabın altında, kendi veri dizininle çalıştır veya
+kurulumu taşı: [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation).
 
 ## Çıkış kodları {#exit-codes}
 

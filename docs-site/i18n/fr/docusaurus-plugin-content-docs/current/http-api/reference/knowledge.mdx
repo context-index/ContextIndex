@@ -44,7 +44,7 @@ Pour comprendre cette page et les exemples `curl` : [Référence de l'API](../r
 
 Télécharger une pièce jointe avec un lien de téléchargement (sans autre identifiant).
 
-Le jeton de POST /api/v1/documents/\{id\}/download-link. 403 lorsque le jeton est invalide ou expiré ou que son utilisateur a perdu l'accès, 404 lorsque le fichier a été réindexé avec un autre contenu (demandez un nouveau lien).
+Le jeton de POST /api/v1/documents/\{id\}/download-link. 403 lorsque le jeton est invalide ou expiré ou que son utilisateur a perdu l'accès, 404 lorsque le fichier a été réindexé avec un autre contenu (demande un nouveau lien).
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ curl "http://127.0.0.1:5184/api/v1/attachments/download"
 
 Recherche hybride, par mots-clés ou sémantique dans un, plusieurs (project=a&project=b) ou tous les projets accessibles.
 
-Mode par défaut hybrid, 10 résultats par page (50 au maximum). Chaque projet est autorisé et interrogé dans sa propre base de données (SQLite ou PostgreSQL) ; les classements de bases différentes sont fusionnés sans comparer des scores incompatibles. Les résultats indiquent le projet, le stockage, la citation, le chemin, la plage de lignes et un extrait compact ; récupérez le texte intégral via /documents. failedProjects liste les projets dont la base de données n'a pas pu être interrogée (résultat partiel). collapseDuplicates=true fusionne les passages identiques de projets différents.
+Mode par défaut hybrid, 10 résultats par page (50 au maximum). Chaque projet est autorisé et interrogé dans sa propre base de données (SQLite ou PostgreSQL) ; les classements de bases différentes sont fusionnés sans comparer des scores incompatibles. Les résultats indiquent le projet, le stockage, la citation, le chemin, la plage de lignes et un extrait compact ; récupère le texte intégral via /documents. failedProjects liste les projets dont la base de données n'a pas pu être interrogée (résultat partiel). collapseDuplicates=true fusionne les passages identiques de projets différents.
 
 | | |
 |---|---|
@@ -88,8 +88,8 @@ Mode par défaut hybrid, 10 résultats par page (50 au maximum). Chaque projet e
 |---|---|---|---|---|---|
 | `q` | requête | chaîne | oui |  | Texte de recherche : des mots, une expression, un identifiant ou un code d'erreur. La recherche hybride combine les correspondances par mots-clés (plein texte) et sémantiques (embedding). |
 | `mode` | requête | chaîne, l'une des valeurs `hybrid`, `keyword`, `semantic` | non | `hybrid` | Mode de recherche des résultats.<br/>Valeurs autorisées :<br/>- `hybrid`: Recherche par mots-clés et sémantique combinée (reciprocal rank fusion) ; repli sur la recherche par mots-clés si aucun modèle d'embedding n'est disponible.<br/>- `keyword`: Recherche plein texte uniquement (mots exacts, identifiants, codes d'erreur) ; aucun modèle d'embedding requis.<br/>- `semantic`: Similarité d'embedding uniquement (sens, paraphrases, autres langues). |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
-| `kind` | requête | tableau de chaînes | non |  | Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml, ou un groupe : documentation (docs), code, schema, configuration. Le type vient du fichier, y compris dans les dossiers indexés comme code.<br/>Valeurs courantes :<br/>- `documentation`: Documentation de tous formats (markdown, text, html, svg, mermaid)<br/>- `code`: Code source de tous les langages sauf SQL<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répète pour plusieurs projets (project=a&project=b) ; omets-le pour tous les projets que tu peux lire. |
+| `kind` | requête | tableau de chaînes | non |  | Types de documents à inclure (répète pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml, ou un groupe : documentation (docs), code, schema, configuration. Le type vient du fichier, y compris dans les dossiers indexés comme code.<br/>Valeurs courantes :<br/>- `documentation`: Documentation de tous formats (markdown, text, html, svg, mermaid)<br/>- `code`: Code source de tous les langages sauf SQL<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
 | `pathPrefix` | requête | chaîne | non |  | Uniquement les documents dont le chemin (source/relative/path) commence par ce préfixe. |
 | `includeLinked` | requête | booléen | non | `false` | Rechercher aussi dans les projets liés aux projets demandés (dépendances de projet documentées). |
@@ -133,7 +133,7 @@ Lire un document (pagination par plages de lignes).
 |---|---|---|---|---|---|
 | `id` | chemin | entier (int64) | oui |  | Id du document (documentId dans les résultats de recherche).<br/>Plage : de 1 à la limite du serveur. |
 | `startLine` | requête | entier (int32) | non | `1` | Première ligne à renvoyer (à partir de 1).<br/>Plage : de 1 à la limite du serveur. |
-| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omettez-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
+| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omets-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
 | `maxLines` | requête | entier (int32) | non | `400` | Lignes par page lorsque endLine est omis (400 par défaut, 2000 au maximum).<br/>Plage : de 1 à 2000. |
 | `outline` | requête | booléen | non | `false` | Inclure le plan du document (titres avec numéros de ligne). |
 
@@ -172,7 +172,7 @@ Lire un document par projet et chemin.
 | `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
 | `path` | requête | chaîne | oui |  | Chemin du document : source/relative/path ou relative/path au sein du projet. |
 | `startLine` | requête | entier (int32) | non | `1` | Première ligne à renvoyer (à partir de 1).<br/>Plage : de 1 à la limite du serveur. |
-| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omettez-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
+| `endLine` | requête | entier (int32) | non |  | Dernière ligne à renvoyer (incluse). Omets-la pour lire maxLines lignes à partir de startLine.<br/>Plage : de 1 à la limite du serveur. |
 | `maxLines` | requête | entier (int32) | non | `400` | Lignes par page lorsque endLine est omis (400 par défaut, 2000 au maximum).<br/>Plage : de 1 à 2000. |
 | `outline` | requête | booléen | non | `false` | Inclure le plan du document (titres avec numéros de ligne). |
 
@@ -366,8 +366,8 @@ branch, approvedOnly et committedOnly ne conservent que les entités ayant au mo
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `name` | requête | chaîne | non |  | Nom d'entité ou partie de celui-ci (exact=true : le nom complet). |
-| `kind` | requête | tableau de chaînes | non |  | Types d'entités à inclure (répétez pour plusieurs), par exemple table, view, class, interface, method, endpoint, feature.<br/>Valeurs courantes :<br/>- `table`: Tables de base de données<br/>- `class`: Classes<br/>- `method`: Méthodes et fonctions<br/>- `endpoint`: Points de terminaison HTTP<br/>- `feature`: Fonctionnalités documentées |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `kind` | requête | tableau de chaînes | non |  | Types d'entités à inclure (répète pour plusieurs), par exemple table, view, class, interface, method, endpoint, feature.<br/>Valeurs courantes :<br/>- `table`: Tables de base de données<br/>- `class`: Classes<br/>- `method`: Méthodes et fonctions<br/>- `endpoint`: Points de terminaison HTTP<br/>- `feature`: Fonctionnalités documentées |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répète pour plusieurs projets (project=a&project=b) ; omets-le pour tous les projets que tu peux lire. |
 | `exact` | requête | booléen | non | `false` | Correspondance sur le nom complet plutôt que sur une partie. |
 | `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |
 | `pageSize` | requête | entier (int32) | non | `25` | Entités par page.<br/>Plage : de 1 à 100. |
@@ -410,7 +410,7 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `key` | requête | chaîne | oui |  | Clé d'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répète pour plusieurs projets (project=a&project=b) ; omets-le pour tous les projets que tu peux lire. |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `limit` | requête | entier (int32) | non | `50` | Nombre maximal de relations par sens.<br/>Plage : de 1 à la limite du serveur. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
@@ -453,7 +453,7 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `name` | chemin | chaîne | oui |  | Nom de la table ou de la vue, éventuellement avec le schéma. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répète pour plusieurs projets (project=a&project=b) ; omets-le pour tous les projets que tu peux lire. |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
@@ -497,11 +497,11 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | `key` | requête | chaîne | oui |  | Clé d'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
 | `direction` | requête | chaîne, l'une des valeurs `downstream`, `upstream`, `both` | non | `downstream` | Sens de parcours des relations.<br/>Valeurs autorisées :<br/>- `downstream`: Ce dont dépend l'entité (appels, lectures, références).<br/>- `upstream`: Ce qui dépend de l'entité (appelants, lecteurs).<br/>- `both`: Les deux sens. |
 | `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
-| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répétez), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
+| `relationKind` | requête | tableau de chaînes | non |  | Uniquement les relations de ces types (répète), par exemple calls, reads, writes, references, foreign_key, depends_on.<br/>Valeurs courantes :<br/>- `calls`: Appels de méthodes<br/>- `reads`: Lectures de tables ou de vues<br/>- `writes`: Écritures dans des tables<br/>- `references`: Références de types et de symboles<br/>- `foreign_key`: Clés étrangères entre tables<br/>- `depends_on`: Dépendances déclarées |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `includeUnresolved` | requête | booléen | non | `false` | Suivre aussi les relations dont la cible n'a pas pu être résolue en entité. |
 | `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répète pour plusieurs projets (project=a&project=b) ; omets-le pour tous les projets que tu peux lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
@@ -546,7 +546,7 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
 | `maxNodes` | requête | entier (int32) | non |  | Nombre maximal de nœuds dans le résultat. La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 1000. |
 | `diagram` | requête | booléen | non | `false` | Renvoyer aussi un diagramme Mermaid de l'impact. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répète pour plusieurs projets (project=a&project=b) ; omets-le pour tous les projets que tu peux lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
@@ -590,7 +590,7 @@ Par défaut, les faits vérifiés et documentés sont utilisés ; minimumCertai
 | `direction` | requête | chaîne, l'une des valeurs `upstream`, `downstream`, `both` | non | `upstream` | Sens de parcours des relations.<br/>Valeurs autorisées :<br/>- `upstream`: Ce qui dépend de l'entité (par défaut).<br/>- `downstream`: Ce dont dépend l'entité.<br/>- `both`: Les deux sens. |
 | `depth` | requête | entier (int32) | non |  | Niveaux de relations à suivre depuis le point de départ (3 par défaut pour les traces, 1-2 dans l'explorateur). La limite du serveur (paramètres système) s'applique ; les valeurs supérieures y sont ramenées.<br/>Plage : de 1 à 8. |
 | `includeInferred` | requête | booléen | non | `false` | Utiliser aussi les faits déduits (conventions de nommage, correspondances non résolues). Équivaut à minimumCertainty=inferred. |
-| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répétez pour plusieurs projets (project=a&project=b) ; omettez-le pour tous les projets que vous pouvez lire. |
+| `project` | requête | tableau de chaînes | non |  | Id du projet (slug en minuscules). Répète pour plusieurs projets (project=a&project=b) ; omets-le pour tous les projets que tu peux lire. |
 | `branch` | requête | chaîne | non |  | Uniquement le contenu indexé depuis cette branche Git (un fait est retenu si au moins un document de preuve provient de la branche). |
 | `approvedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de dossiers sources approuvés (gérés de façon centralisée) ; les copies de travail locales sont ignorées. |
 | `committedOnly` | requête | booléen | non | `false` | Uniquement les preuves issues de contenu Git commité ; les modifications non commitées des copies de travail sont ignorées. |
@@ -690,7 +690,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 
 **Réponses**
 
@@ -750,7 +750,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Le fichier original d'une pièce jointe (téléchargement, ou inline pour les images et les fichiers PDF).
 
-Transmet le fichier en flux depuis son dossier source (lecteur du projet ; session ou clé d'API). inline=true ouvre les images et les fichiers PDF dans le navigateur (ajoutez #page=N pour ouvrir un PDF à une page donnée) ; les autres formats sont toujours téléchargés. Les téléchargements sont audités (attachment.downloaded), les aperçus inline ne le sont pas. 404 lorsque le fichier ne se trouve plus dans son dossier.
+Transmet le fichier en flux depuis son dossier source (lecteur du projet ; session ou clé d'API). inline=true ouvre les images et les fichiers PDF dans le navigateur (ajoute #page=N pour ouvrir un PDF à une page donnée) ; les autres formats sont toujours téléchargés. Les téléchargements sont audités (attachment.downloaded), les aperçus inline ne le sont pas. 404 lorsque le fichier ne se trouve plus dans son dossier.
 
 | | |
 |---|---|

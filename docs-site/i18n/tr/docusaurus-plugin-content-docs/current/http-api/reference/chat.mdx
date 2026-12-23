@@ -6,7 +6,7 @@ toc_max_heading_level: 2
 
 Oturum açmış kullanıcının yapay zekâ sohbeti: sohbet durumu ve modeller, konuşmalar, sorular (yanıt, her olayda bir
 [`ChatStreamEvent`](#schema-chatstreamevent) olacak şekilde `text/event-stream` olarak aktarılır), yanıtı durdurma, değerlendirmeler, proje erişim onayı, bellek ve kendi sohbet
-kullanımınız. Konuşmalar özeldir: yöneticiler dahil diğer kullanıcılar `404` alır. Web arayüzünde:
+kullanımın. Konuşmalar özeldir: yöneticiler dahil diğer kullanıcılar `404` alır. Web arayüzünde:
 [Yapay zekâ sohbeti](../../user-guide/ai-chat) ve [Kullanımım](../../user-guide/my-usage); akışın hata kodları:
 [Hatalar](../errors#chat-stream-codes).
 
@@ -26,8 +26,8 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`DELETE /api/v1/chat/conversations/{id}`](#delete-chat-conversations-id) | Bir konuşmayı tüm mesajlarıyla birlikte sil. | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/messages`](#post-chat-conversations-id-messages) | Bir soru sor (veya regenerate=true: son yanıtı değiştir); yanıt server-sent events olarak akış hâlinde gelir (started, tool, evidence, web, queued, generating, reasoning, token, consent-required, done \| error). | Oturum |
 | [`GET /api/v1/chat/conversations/{id}/attachments`](#get-chat-conversations-id-attachments) | Bir konuşmanın ekleri, en eskiden başlayarak: sonraki soruyu bekleyenler (messageId null) veya bir soruyla gönderilenler. İçerikleri asla verilmez. | Oturum |
-| [`POST /api/v1/chat/conversations/{id}/attachments`](#post-chat-conversations-id-attachments) | Sonraki soruya bir görsel veya dosya ekleyin (multipart/form-data, tek dosya); tür içerikten belirlenir. chat-attachments uzantı noktasının etkin bir eklentisini gerektirir. | Oturum |
-| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](#delete-chat-conversations-id-attachments-attachmentid) | Henüz gönderilmemiş bir eki kaldırın (gönderilenler konuşmalarıyla birlikte silinir). | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/attachments`](#post-chat-conversations-id-attachments) | Sonraki soruya bir görsel veya dosya ekle (multipart/form-data, tek dosya); tür içerikten belirlenir. chat-attachments uzantı noktasının etkin bir eklentisini gerektirir. | Oturum |
+| [`DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}`](#delete-chat-conversations-id-attachments-attachmentid) | Henüz gönderilmemiş bir eki kaldır (gönderilenler konuşmalarıyla birlikte silinir). | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/stop`](#post-chat-conversations-id-stop) | Üretilmekte olan yanıtı durdur (kısmi yanıt stopped durumuyla kaydedilir). | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/viewed`](#post-chat-conversations-id-viewed) | Konuşmayı görüldü olarak işaretle: son yanıtı artık görülmemiş sayılmaz (konuşma listesi ve sohbet rozeti buna göre güncellenir). | Oturum |
 | [`GET /api/v1/chat/conversations/{id}/memory`](#get-chat-conversations-id-memory) | Konuşmanın hafıza notları (Markdown) ve bunların modele verilip verilmediği. | Oturum |
@@ -35,7 +35,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Konuşmanın hafızasını bir Markdown dosyası olarak dışa aktar. | Oturum |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Bir yanıtın hafıza için önerdiği notu kabul et ('şunu hatırla: ...' gibi bir sorudan sonra): not eklenir ve hafıza açılır. | Oturum |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Önerilen bir hafıza notunu reddet (hiçbir şey saklanmaz). | Oturum |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Açık bir erişim isteğine ('consent-required') izin ver (allow=true; projectIds: listelenen projelerden bazıları, null veya boş = okunabilir tüm projeler; once=true: yalnızca bu yanıt için, hatırlanmaz) ya da isteği reddet. İzin verildiğinde yetkiler yeniden denetlenir ve konuşma bu kapsamla 'Projelerim' moduna geçer (bir kez izin vermek konuşmanın kapsamını değiştirmez); ardından soruyu POST .../messages üzerinde consentMessageId ile yeniden yanıtlayın. | Oturum |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Açık bir erişim isteğine ('consent-required') izin ver (allow=true; projectIds: listelenen projelerden bazıları, null veya boş = okunabilir tüm projeler; once=true: yalnızca bu yanıt için, hatırlanmaz) ya da isteği reddet. İzin verildiğinde yetkiler yeniden denetlenir ve konuşma bu kapsamla 'Projelerim' moduna geçer (bir kez izin vermek konuşmanın kapsamını değiştirmez); ardından soruyu POST .../messages üzerinde consentMessageId ile yeniden yanıtla. | Oturum |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Bir yanıtı yararlı ('up') veya yararlı değil ('down') olarak derecelendir; boş değer derecelendirmeyi kaldırır. | Oturum |
 | [`GET /api/v1/chat/memory`](#get-chat-memory) | Çağıranın tüm konuşmalar için geçerli hafızası (yalnızca bir yönetici kullanıcı hafızasına izin verdiği sürece kullanılır). | Oturum |
 | [`PUT /api/v1/chat/memory`](#put-chat-memory) | Çağıranın tüm konuşmalar için geçerli hafızasını aç veya kapat ve/veya Markdown içeriğini değiştir (gizli değerler maskelenir, en fazla 20.000 karakter). | Oturum |
@@ -440,7 +440,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/chat/conversations/{id}/attachments` {#post-chat-conversations-id-attachments}
 
-Sonraki soruya bir görsel veya dosya ekleyin (multipart/form-data, tek dosya); tür içerikten belirlenir. chat-attachments uzantı noktasının etkin bir eklentisini gerektirir.
+Sonraki soruya bir görsel veya dosya ekle (multipart/form-data, tek dosya); tür içerikten belirlenir. chat-attachments uzantı noktasının etkin bir eklentisini gerektirir.
 
 | | |
 |---|---|
@@ -487,7 +487,7 @@ curl -X POST \
 
 ## `DELETE /api/v1/chat/conversations/{id}/attachments/{attachmentId}` {#delete-chat-conversations-id-attachments-attachmentid}
 
-Henüz gönderilmemiş bir eki kaldırın (gönderilenler konuşmalarıyla birlikte silinir).
+Henüz gönderilmemiş bir eki kaldır (gönderilenler konuşmalarıyla birlikte silinir).
 
 | | |
 |---|---|
@@ -805,7 +805,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
 
-Açık bir erişim isteğine ('consent-required') izin ver (allow=true; projectIds: listelenen projelerden bazıları, null veya boş = okunabilir tüm projeler; once=true: yalnızca bu yanıt için, hatırlanmaz) ya da isteği reddet. İzin verildiğinde yetkiler yeniden denetlenir ve konuşma bu kapsamla 'Projelerim' moduna geçer (bir kez izin vermek konuşmanın kapsamını değiştirmez); ardından soruyu POST .../messages üzerinde consentMessageId ile yeniden yanıtlayın.
+Açık bir erişim isteğine ('consent-required') izin ver (allow=true; projectIds: listelenen projelerden bazıları, null veya boş = okunabilir tüm projeler; once=true: yalnızca bu yanıt için, hatırlanmaz) ya da isteği reddet. İzin verildiğinde yetkiler yeniden denetlenir ve konuşma bu kapsamla 'Projelerim' moduna geçer (bir kez izin vermek konuşmanın kapsamını değiştirmez); ardından soruyu POST .../messages üzerinde consentMessageId ile yeniden yanıtla.
 
 | | |
 |---|---|
@@ -1043,7 +1043,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize | hayır | `30d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `1h`: Son bir saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl |
+| `range` | sorgu | dize | hayır | `30d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönder).<br/>Yaygın değerler:<br/>- `1h`: Son bir saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl |
 | `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
@@ -1080,7 +1080,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize | hayır | `30d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin).<br/>Yaygın değerler:<br/>- `1h`: Son bir saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl |
+| `range` | sorgu | dize | hayır | `30d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönder).<br/>Yaygın değerler:<br/>- `1h`: Son bir saat<br/>- `24h`: Son 24 saat<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl |
 | `model` | sorgu | dize | hayır |  | Yalnızca bu sohbet modeli (model kimliği). |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |

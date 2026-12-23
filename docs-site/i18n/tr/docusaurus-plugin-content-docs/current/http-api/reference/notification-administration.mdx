@@ -24,7 +24,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`PUT /api/v1/admin/notifications/webhooks/{id}`](#put-admin-notifications-webhooks-id) | Bir sistem webhook'unu değiştir (url null ise URL korunur; gizli değerler: null korur, "" kaldırır). | Yönetici |
 | [`DELETE /api/v1/admin/notifications/webhooks/{id}`](#delete-admin-notifications-webhooks-id) | Bir sistem webhook'unu kaldır. | Yönetici |
 | [`POST /api/v1/admin/notifications/webhooks/{id}/test`](#post-admin-notifications-webhooks-id-test) | Bir sistem webhook'una şimdi test mesajı gönder. | Yönetici |
-| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId> ile sayfalayın. | Yönetici |
+| [`GET /api/v1/admin/notifications/deliveries`](#get-admin-notifications-deliveries) | Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId> ile sayfala. | Yönetici |
 | [`POST /api/v1/admin/notifications/deliveries/{id}/retry`](#post-admin-notifications-deliveries-id-retry) | Başarısız veya engellenmiş bir teslimi yeniden kuyruğa al (denetim kaydına alınır). | Yönetici |
 | [`GET /api/v1/admin/notifications/telegram`](#get-admin-notifications-telegram) | Telegram sohbeti bağlı kullanıcılar. | Yönetici |
 | [`PUT /api/v1/admin/notifications/users/{userId}/telegram`](#put-admin-notifications-users-userid-telegram) | Bir kullanıcının Telegram sohbet kimliğini ayarla (veya null ile kaldır); kimlik yönetici tarafından doğrulanmış sayılır (denetim kaydına alınır). | Yönetici |
@@ -507,7 +507,7 @@ curl -X POST \
 
 ## `GET /api/v1/admin/notifications/deliveries` {#get-admin-notifications-deliveries}
 
-Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId> ile sayfalayın.
+Teslim günlüğü, en yenisi önce (durum, denemeler, arındırılmış hata; mesajlardaki gizli değerler asla yer almaz). ?before=&lt;nextBeforeId> ile sayfala.
 
 | | |
 |---|---|

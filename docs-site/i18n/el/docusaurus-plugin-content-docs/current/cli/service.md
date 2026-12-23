@@ -1,6 +1,6 @@
 ---
 title: "contextindex service"
-description: "Καταχωρίστε τον web host ως υπηρεσία Windows, υπηρεσία systemd ή δαίμονα launchd, αφαιρέστε την και εμφανίστε την κατάστασή της: επιλογές, ενέργειες κάθε βήματος, έξοδος, σημειώσεις για τον κατάλογο δεδομένων και κωδικοί εξόδου."
+description: "Καταχώρισε τον web host ως υπηρεσία Windows, υπηρεσία systemd ή δαίμονα launchd, αφαίρεσέ την και εμφάνισε την κατάστασή της: επιλογές, ενέργειες κάθε βήματος, έξοδος, σημειώσεις για τον κατάλογο δεδομένων και κωδικοί εξόδου."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -30,17 +30,17 @@ contextindex service status [--name <name>]
 | `--name <name>` | Το όνομα της υπηρεσίας. Η μονάδα systemd έχει το ίδιο όνομα με πεζά γράμματα, η ετικέτα launchd είναι το `local.` ακολουθούμενο από το όνομα με πεζά γράμματα. | `ContextIndex` (μονάδα `contextindex.service`, ετικέτα `local.contextindex`) |
 | `--account <account>` | Windows: ο λογαριασμός της υπηρεσίας, `LocalService`, `NetworkService` ή `LocalSystem`. | `LocalService` |
 | `--user <user>` | Linux και macOS: ο αποκλειστικός χρήστης συστήματος (δημιουργείται αν δεν υπάρχει). | Linux `contextindex`, macOS `_contextindex` |
-| `--no-start` | Καταχώριση (και ενεργοποίηση) της υπηρεσίας χωρίς εκκίνησή της, για παράδειγμα για να αλλάξετε πρώτα τον λογαριασμό της. | γίνεται εκκίνηση της υπηρεσίας |
+| `--no-start` | Καταχώριση (και ενεργοποίηση) της υπηρεσίας χωρίς εκκίνησή της, για παράδειγμα για να αλλάξεις πρώτα τον λογαριασμό της. | γίνεται εκκίνηση της υπηρεσίας |
 
 Η `--data` είναι η καθολική επιλογή κάθε εντολής· για την `service install` προσδιορίζει τον κατάλογο δεδομένων **της υπηρεσίας**, όχι εκείνον στον οποίο εκτελεί εργασίες αυτή η κλήση
-του CLI. Κάθε άλλη επιλογή αποτελεί σφάλμα (δείτε [Ορίσματα και επιλογές](./index.md#arguments-and-options)). Η `contextindex service`
+του CLI. Κάθε άλλη επιλογή αποτελεί σφάλμα (δες [Ορίσματα και επιλογές](./index.md#arguments-and-options)). Η `contextindex service`
 χωρίς `install`, `uninstall` ή `status` εμφανίζει τις παραπάνω οδηγίες χρήσης και τερματίζεται με κωδικό εξόδου `2`.
 
 ## Windows {#windows}
 
-Εκτελέστε την σε τερματικό **με αυξημένα δικαιώματα** (*Εκτέλεση ως διαχειριστής*). Χωρίς δικαιώματα διαχειριστή, οι `install` και `uninstall` σταματούν με το μήνυμα
+Εκτέλεσέ την σε τερματικό **με αυξημένα δικαιώματα** (*Εκτέλεση ως διαχειριστής*). Χωρίς δικαιώματα διαχειριστή, οι `install` και `uninstall` σταματούν με το μήνυμα
 <span class="ci-msg">error: Installing a Windows service requires administrator rights. Run this command in an elevated terminal (Run as
-administrator).</span> (ή <span class="ci-msg">Removing a Windows service …</span>). Αποσυμπιέστε το αρχείο διανομής έκδοσης σε έναν φάκελο προσβάσιμο σε επίπεδο
+administrator).</span> (ή <span class="ci-msg">Removing a Windows service …</span>). Αποσυμπίεσε το αρχείο διανομής έκδοσης σε έναν φάκελο προσβάσιμο σε επίπεδο
 συστήματος, όπως ο `C:\Program Files\ContextIndex`: ο λογαριασμός της υπηρεσίας συνήθως δεν μπορεί να διαβάσει φακέλους μέσα σε προφίλ χρήστη και η εντολή
 εμφανίζει προειδοποίηση όταν ο web host βρίσκεται κάτω από το `C:\Users\`.
 
@@ -73,8 +73,8 @@ Started. Open http://127.0.0.1:5184 (default address) to complete the first-run 
 
 Υπάρχει ήδη υπηρεσία με το ίδιο όνομα: <span class="ci-msg">error: A service named 'ContextIndex' already exists. Remove it first:
 contextindex service uninstall</span>. Μια υπηρεσία που καταχωρίστηκε αλλά δεν ξεκίνησε εμφανίζει το μήνυμα
-<span class="ci-msg">error: the service was installed but did not start: …</span> και τη συμβουλή να ελέγξετε το αρχείο καταγραφής *Εφαρμογή* (προελεύσεις
-`ContextIndex` και `.NET Runtime`) και να την εκκινήσετε με την `sc.exe start ContextIndex`.
+<span class="ci-msg">error: the service was installed but did not start: …</span> και τη συμβουλή να ελέγξεις το αρχείο καταγραφής *Εφαρμογή* (προελεύσεις
+`ContextIndex` και `.NET Runtime`) και να την εκκινήσεις με την `sc.exe start ContextIndex`.
 
 ### uninstall {#windows-uninstall}
 
@@ -99,7 +99,7 @@ default)`.
 ## Linux (systemd) {#linux}
 
 Ως **root**, η εντολή εγκαθιστά και εκκινεί την υπηρεσία. Χωρίς δικαιώματα root, γράφει το αρχείο μονάδας στον τρέχοντα φάκελο και εμφανίζει τις
-εντολές που πρέπει να εκτελέσετε με `sudo`:
+εντολές που πρέπει να εκτελέσεις με `sudo`:
 
 ```text
 Wrote /home/ada/contextindex.service. Installing a systemd service needs root; run:
@@ -112,7 +112,7 @@ Wrote /home/ada/contextindex.service. Installing a systemd service needs root; r
 Then: systemctl status contextindex.service; journalctl -u contextindex.service -f (the log shows the one-time setup token of a new installation).
 ```
 
-Δώστε την `--web` με μια σταθερή διαδρομή, για παράδειγμα τον σύνδεσμο `current` της [προτεινόμενης διάταξης](../administration/running-as-a-service.md#linux-systemd):
+Δώσε την `--web` με μια σταθερή διαδρομή, για παράδειγμα τον σύνδεσμο `current` της [προτεινόμενης διάταξης](../administration/running-as-a-service.md#linux-systemd):
 χωρίς αυτήν, η μονάδα παραπέμπει στον φάκελο της συγκεκριμένης έκδοσης από τον οποίο εκτελείται το CLI και μια ενημέρωση θα απαιτούσε νέα μονάδα.
 
 ```bash
@@ -150,7 +150,7 @@ web host βρίσκεται κάτω από το `/home` ή το `/root`, όπο
 
 Ως root: `systemctl disable --now contextindex.service`, `rm -f /etc/systemd/system/contextindex.service` και
 `systemctl daemon-reload`. **Ο χρήστης της υπηρεσίας και ο κατάλογος
-δεδομένων διατηρούνται** (αφαιρέστε τους με `userdel` και `rm -r` όταν δεν τους χρειάζεστε πλέον). Χωρίς δικαιώματα root, εμφανίζει τις εντολές για
+δεδομένων διατηρούνται** (αφαίρεσέ τους με `userdel` και `rm -r` όταν δεν τους χρειάζεσαι πλέον). Χωρίς δικαιώματα root, εμφανίζει τις εντολές για
 `sudo`.
 
 ### status {#linux-status}
@@ -169,11 +169,11 @@ Service contextindex.service: active (running)
 
 ## macOS (launchd) {#macos}
 
-Η εντολή απαιτεί δικαιώματα **root**: εκτελέστε την με `sudo`. Χωρίς δικαιώματα root, οι `install` και `uninstall` σταματούν με
+Η εντολή απαιτεί δικαιώματα **root**: εκτέλεσέ την με `sudo`. Χωρίς δικαιώματα root, οι `install` και `uninstall` σταματούν με
 <span class="ci-msg">error: Installing a launchd daemon needs root. Run: sudo contextindex service install (with the same options).</span>
-(ή <span class="ci-msg">Removing a launchd daemon needs root. …</span>) και δεν γράφουν τίποτα. Αποσυμπιέστε το αρχείο διανομής έκδοσης κάτω από το
-`/opt/contextindex` και δώστε την `--web` με τον σύνδεσμο `current` της [προτεινόμενης διάταξης](../administration/running-as-a-service.md#macos-launchd):
-ο χρήστης της υπηρεσίας δεν μπορεί να διαβάσει φακέλους μέσα στον προσωπικό σας φάκελο και η εντολή εμφανίζει προειδοποίηση όταν ο web host βρίσκεται κάτω από το `/Users`.
+(ή <span class="ci-msg">Removing a launchd daemon needs root. …</span>) και δεν γράφουν τίποτα. Αποσυμπίεσε το αρχείο διανομής έκδοσης κάτω από το
+`/opt/contextindex` και δώσε την `--web` με τον σύνδεσμο `current` της [προτεινόμενης διάταξης](../administration/running-as-a-service.md#macos-launchd):
+ο χρήστης της υπηρεσίας δεν μπορεί να διαβάσει φακέλους μέσα στον προσωπικό σου φάκελο και η εντολή εμφανίζει προειδοποίηση όταν ο web host βρίσκεται κάτω από το `/Users`.
 
 ```bash
 sudo /opt/contextindex/current/cli/contextindex service install --web /opt/contextindex/current/web/ContextIndex.Web
@@ -207,8 +207,8 @@ already exists. Remove the service first: contextindex service uninstall</span>)
 ### uninstall {#macos-uninstall}
 
 `launchctl bootout system/local.contextindex` (σταματά τον δαίμονα ομαλά και περιμένει τον τερματισμό του) και
-`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **Ο χρήστης της υπηρεσίας, ο κατάλογος δεδομένων και το αρχείο καταγραφής διατηρούνται** (αφαιρέστε τα με
-`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` και `rm -r` όταν δεν τα χρειάζεστε πλέον).
+`rm -f /Library/LaunchDaemons/local.contextindex.plist`. **Ο χρήστης της υπηρεσίας, ο κατάλογος δεδομένων και το αρχείο καταγραφής διατηρούνται** (αφαίρεσέ τα με
+`dscl . -delete /Users/_contextindex`, `dscl . -delete /Groups/_contextindex` και `rm -r` όταν δεν τα χρειάζεσαι πλέον).
 
 ### status {#macos-status}
 
@@ -226,16 +226,16 @@ Service local.contextindex: running
 
 ## Ποια εγκατάσταση εξυπηρετεί η υπηρεσία {#which-installation}
 
-Η υπηρεσία δεν χρησιμοποιεί ποτέ τον κατάλογο δεδομένων του **δικού σας** λογαριασμού χρήστη. Η `install` αναφέρει τι θα βρει η υπηρεσία στον κατάλογο δεδομένων της:
+Η υπηρεσία δεν χρησιμοποιεί ποτέ τον κατάλογο δεδομένων του **δικού σου** λογαριασμού χρήστη. Η `install` αναφέρει τι θα βρει η υπηρεσία στον κατάλογο δεδομένων της:
 
 - <span class="ci-msg">The data directory … already contains a ContextIndex installation; the service serves it.</span> Στα Windows
   προσθέτει ότι η κλειδοθήκη αυτού του φακέλου είναι κρυπτογραφημένη με DPAPI για τον λογαριασμό που τη δημιούργησε: αν αυτός δεν είναι ο λογαριασμός της υπηρεσίας,
   οι χρήστες συνδέονται ξανά και οι αποθηκευμένοι κωδικοί πρόσβασης των συνδέσεων βάσεων δεδομένων πρέπει να καταχωριστούν ξανά.
 - <span class="ci-msg">The service uses the data directory …. It contains no installation yet: the first start creates a new one with
-  its own first-run setup.</span> Όταν ο δικός σας λογαριασμός έχει εγκατάσταση στον προεπιλεγμένο κατάλογο δεδομένων του, η επόμενη γραμμή το αναφέρει:
+  its own first-run setup.</span> Όταν ο δικός σου λογαριασμός έχει εγκατάσταση στον προεπιλεγμένο κατάλογο δεδομένων του, η επόμενη γραμμή το αναφέρει:
   <span class="ci-msg">Your user account's installation in … is NOT used by the service.</span>
 
-Για να εξυπηρετείται η εγκατάσταση που δημιουργήσατε διαδραστικά, εκτελέστε την υπηρεσία με τον δικό σας λογαριασμό και τον δικό σας κατάλογο δεδομένων ή μετακινήστε την
+Για να εξυπηρετείται η εγκατάσταση που δημιούργησες διαδραστικά, εκτέλεσε την υπηρεσία με τον δικό σου λογαριασμό και τον δικό σου κατάλογο δεδομένων ή μετακίνησε την
 εγκατάσταση: [Υπάρχουσα εγκατάσταση](../administration/running-as-a-service.md#existing-installation).
 
 ## Κωδικοί εξόδου {#exit-codes}

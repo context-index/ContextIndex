@@ -1,6 +1,6 @@
 ---
 title: "Sorun giderme"
-description: "Mesaja, ekrana veya belirtiye göre çözümü bulun ve yardım istemeden önce gerekli bilgileri toplayın."
+description: "Mesaja, ekrana veya belirtiye göre çözümü bul ve yardım istemeden önce gerekli bilgileri topla."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -8,7 +8,7 @@ description: "Mesaja, ekrana veya belirtiye göre çözümü bulun ve yardım is
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 ContextIndex'in gösterdiği her mesajın bir nedeni ve bu belgelerde bir çözümü vardır. Sayfanın üst kısmındaki arama kutusunda
-mesajın tam metnini arayın veya aşağıdaki belirtilerden başlayın.
+mesajın tam metnini ara veya aşağıdaki belirtilerden başla.
 
 ## Belirtiye göre {#by-symptom}
 
@@ -41,16 +41,16 @@ mesajın tam metnini arayın veya aşağıdaki belirtilerden başlayın.
 3. **Kurulum**: sürüm arşivi, Docker veya kaynak koddan derleme; platform; Yerel veya Merkezi mod; SQLite veya PostgreSQL.
 4. Sorunun oluştuğu zamanın öncesini ve sonrasını kapsayan **günlük**: konsol, `journalctl -u contextindex` veya `docker compose logs contextindex`.
 5. **`contextindex info`**: JSON biçiminde sürüm, veri dizini, veritabanı ve modeller (bağlantı dizesi gizlenir).
-6. Dizinleme için: çalışmanın tanılama bilgileri (İzleme → Dizinleme İşleri bölümünde çalışmayı seçin). GPU için: GPU panelindeki neden ve teknik
+6. Dizinleme için: çalışmanın tanılama bilgileri (İzleme → Dizinleme İşleri bölümünde çalışmayı seç). GPU için: GPU panelindeki neden ve teknik
    ayrıntı.
 
 Yöneticiler ayrıca **Yönetim → Tanılama** bölümünden bir tanılama paketi indirebilir (bkz.
 [Tanılama](./administration/diagnostics)).
 
-:::danger[Gizli bilgileri asla paylaşmayın]
+:::danger[Gizli bilgileri asla paylaşma]
 
 Bir günlük, yapılandırma veya mesaj paylaşmadan önce parolaları, parola içeren bağlantı dizelerini, API anahtarlarını (`cix_…`), token'ları,
-kurulum token'ını ve özel ana bilgisayar adlarını kaldırın. Yedekler ve `keys` klasörü gizli bilgiler içerir: bunları asla eklemeyin.
+kurulum token'ını ve özel ana bilgisayar adlarını kaldır. Yedekler ve `keys` klasörü gizli bilgiler içerir: bunları asla ekleme.
 
 :::
 

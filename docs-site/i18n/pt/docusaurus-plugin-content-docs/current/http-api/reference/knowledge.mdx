@@ -44,7 +44,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 
 Transferir um anexo com uma ligação de transferência (sem outras credenciais).
 
-O token de POST /api/v1/documents/\{id\}/download-link. 403 quando o token é inválido ou expirou ou o respetivo utilizador perdeu o acesso, 404 quando o ficheiro foi novamente indexado com outro conteúdo (peça uma nova ligação).
+O token de POST /api/v1/documents/\{id\}/download-link. 403 quando o token é inválido ou expirou ou o respetivo utilizador perdeu o acesso, 404 quando o ficheiro foi novamente indexado com outro conteúdo (pede uma nova ligação).
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ curl "http://127.0.0.1:5184/api/v1/attachments/download"
 
 Pesquisa híbrida, por palavras-chave ou semântica num, em vários (project=a&project=b) ou em todos os projetos acessíveis.
 
-Modo predefinido hybrid, 10 resultados por página (máx. 50). Cada projeto é autorizado e pesquisado na sua própria base de dados (SQLite ou PostgreSQL); as classificações de bases de dados diferentes são combinadas sem comparar pontuações incompatíveis. Os resultados contêm projeto, armazenamento, citação, caminho, intervalo de linhas e um excerto compacto; obtenha o texto completo através de /documents. failedProjects lista os projetos cuja base de dados não pôde ser pesquisada (resultado parcial). collapseDuplicates=true funde passagens idênticas de projetos diferentes.
+Modo predefinido hybrid, 10 resultados por página (máx. 50). Cada projeto é autorizado e pesquisado na sua própria base de dados (SQLite ou PostgreSQL); as classificações de bases de dados diferentes são combinadas sem comparar pontuações incompatíveis. Os resultados contêm projeto, armazenamento, citação, caminho, intervalo de linhas e um excerto compacto; obtém o texto completo através de /documents. failedProjects lista os projetos cuja base de dados não pôde ser pesquisada (resultado parcial). collapseDuplicates=true funde passagens idênticas de projetos diferentes.
 
 | | |
 |---|---|
@@ -88,8 +88,8 @@ Modo predefinido hybrid, 10 resultados por página (máx. 50). Cada projeto é a
 |---|---|---|---|---|---|
 | `q` | consulta | cadeia de caracteres | sim |  | Texto de pesquisa: palavras, uma frase, um identificador ou um código de erro. A pesquisa híbrida combina correspondências por palavras-chave (texto integral) e semânticas (embedding). |
 | `mode` | consulta | cadeia de caracteres, um dos valores `hybrid`, `keyword`, `semantic` | não | `hybrid` | Como os resultados são encontrados.<br/>Valores permitidos:<br/>- `hybrid`: Pesquisa por palavras-chave e semântica combinadas (reciprocal rank fusion); recorre às palavras-chave quando não há nenhum modelo de embedding disponível.<br/>- `keyword`: Apenas pesquisa de texto integral (palavras exatas, identificadores, códigos de erro); não é necessário um modelo de embedding.<br/>- `semantic`: Apenas semelhança de embeddings (significado, paráfrases, outros idiomas). |
-| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
-| `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de documento a incluir (repita para vários), por exemplo markdown, csharp, sql, typescript, yaml, ou um grupo: documentation (docs), code, schema, configuration. O tipo vem do arquivo, também em pastas indexadas como código.<br/>Valores comuns:<br/>- `documentation`: Documentação em qualquer formato (markdown, text, html, svg, mermaid)<br/>- `code`: Código-fonte em qualquer linguagem exceto SQL<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repete para vários projetos (project=a&project=b); omite para todos os projetos que podes ler. |
+| `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de documento a incluir (repete para vários), por exemplo markdown, csharp, sql, typescript, yaml, ou um grupo: documentation (docs), code, schema, configuration. O tipo vem do arquivo, também em pastas indexadas como código.<br/>Valores comuns:<br/>- `documentation`: Documentação em qualquer formato (markdown, text, html, svg, mermaid)<br/>- `code`: Código-fonte em qualquer linguagem exceto SQL<br/>- `markdown`: Documentação Markdown<br/>- `csharp`: Ficheiros de código-fonte C#<br/>- `sql`: Scripts e esquemas SQL<br/>- `typescript`: Ficheiros de código-fonte TypeScript |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `pathPrefix` | consulta | cadeia de caracteres | não |  | Apenas documentos cujo caminho (source/relative/path) começa por este prefixo. |
 | `includeLinked` | consulta | booleano | não | `false` | Pesquisar também os projetos ligados a partir dos projetos pedidos (dependências de projeto documentadas). |
@@ -133,7 +133,7 @@ Ler um documento (paginação por intervalo de linhas).
 |---|---|---|---|---|---|
 | `id` | caminho | inteiro (int64) | sim |  | ID do documento (documentId nos resultados da pesquisa).<br/>Intervalo: de 1 até ao limite do servidor. |
 | `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (a contar de 1).<br/>Intervalo: de 1 até ao limite do servidor. |
-| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omite para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
 | `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (predefinição 400, no máximo 2000).<br/>Intervalo: de 1 até 2000. |
 | `outline` | consulta | booleano | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
 
@@ -172,7 +172,7 @@ Ler um documento por projeto e caminho.
 | `projectId` | caminho | cadeia de caracteres | sim |  | ID do projeto (slug em minúsculas, o ID mostrado em Projetos). |
 | `path` | consulta | cadeia de caracteres | sim |  | Caminho do documento: source/relative/path ou relative/path dentro do projeto. |
 | `startLine` | consulta | inteiro (int32) | não | `1` | Primeira linha a devolver (a contar de 1).<br/>Intervalo: de 1 até ao limite do servidor. |
-| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omita para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
+| `endLine` | consulta | inteiro (int32) | não |  | Última linha a devolver (inclusive). Omite para ler maxLines linhas a partir de startLine.<br/>Intervalo: de 1 até ao limite do servidor. |
 | `maxLines` | consulta | inteiro (int32) | não | `400` | Linhas por página quando endLine é omitido (predefinição 400, no máximo 2000).<br/>Intervalo: de 1 até 2000. |
 | `outline` | consulta | booleano | não | `false` | Incluir a estrutura do documento (títulos com números de linha). |
 
@@ -366,8 +366,8 @@ branch, approvedOnly e committedOnly mantêm apenas as entidades com pelo menos 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `name` | consulta | cadeia de caracteres | não |  | Nome da entidade ou parte dele (exact=true: o nome completo). |
-| `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de entidade a incluir (repita para vários), por exemplo table, view, class, interface, method, endpoint, feature.<br/>Valores comuns:<br/>- `table`: Tabelas da base de dados<br/>- `class`: Classes<br/>- `method`: Métodos e funções<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
-| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `kind` | consulta | array de cadeias de caracteres | não |  | Tipos de entidade a incluir (repete para vários), por exemplo table, view, class, interface, method, endpoint, feature.<br/>Valores comuns:<br/>- `table`: Tabelas da base de dados<br/>- `class`: Classes<br/>- `method`: Métodos e funções<br/>- `endpoint`: Endpoints HTTP<br/>- `feature`: Funcionalidades documentadas |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repete para vários projetos (project=a&project=b); omite para todos os projetos que podes ler. |
 | `exact` | consulta | booleano | não | `false` | Corresponder ao nome completo em vez de a uma parte dele. |
 | `page` | consulta | inteiro (int32) | não | `1` | Página de resultados, a começar em 1.<br/>Intervalo: de 1 até ao limite do servidor. |
 | `pageSize` | consulta | inteiro (int32) | não | `25` | Entidades por página.<br/>Intervalo: de 1 até 100. |
@@ -410,7 +410,7 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
-| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repete para vários projetos (project=a&project=b); omite para todos os projetos que podes ler. |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
 | `limit` | consulta | inteiro (int32) | não | `50` | Número máximo de relações por direção.<br/>Intervalo: de 1 até ao limite do servidor. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
@@ -453,7 +453,7 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `name` | caminho | cadeia de caracteres | sim |  | Nome da tabela ou vista, opcionalmente com o esquema. |
-| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repete para vários projetos (project=a&project=b); omite para todos os projetos que podes ler. |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
@@ -497,11 +497,11 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 | `key` | consulta | cadeia de caracteres | sim |  | Chave da entidade (key nos resultados de /entities, como table:sales.orders) ou um nome de entidade inequívoco. |
 | `direction` | consulta | cadeia de caracteres, um dos valores `downstream`, `upstream`, `both` | não | `downstream` | Em que direção percorrer as relações.<br/>Valores permitidos:<br/>- `downstream`: Aquilo de que a entidade depende (chamadas, leituras, referências).<br/>- `upstream`: O que depende da entidade (chamadores, leitores).<br/>- `both`: Ambas as direções. |
 | `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
-| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repita), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
+| `relationKind` | consulta | array de cadeias de caracteres | não |  | Apenas relações destes tipos (repete), por exemplo calls, reads, writes, references, foreign_key, depends_on.<br/>Valores comuns:<br/>- `calls`: Chamadas de métodos<br/>- `reads`: Leituras de tabelas ou vistas<br/>- `writes`: Escritas em tabelas<br/>- `references`: Referências de tipos e símbolos<br/>- `foreign_key`: Chaves estrangeiras entre tabelas<br/>- `depends_on`: Dependências declaradas |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
 | `includeUnresolved` | consulta | booleano | não | `false` | Seguir também as relações cujo destino não pôde ser resolvido para uma entidade. |
 | `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
-| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repete para vários projetos (project=a&project=b); omite para todos os projetos que podes ler. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
@@ -546,7 +546,7 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
 | `maxNodes` | consulta | inteiro (int32) | não |  | Número máximo de nós no resultado. Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 1000. |
 | `diagram` | consulta | booleano | não | `false` | Devolver também um diagrama Mermaid do impacto. |
-| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repete para vários projetos (project=a&project=b); omite para todos os projetos que podes ler. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
@@ -590,7 +590,7 @@ Por predefinição, são utilizados factos verificados e documentados; minimumCe
 | `direction` | consulta | cadeia de caracteres, um dos valores `upstream`, `downstream`, `both` | não | `upstream` | Em que direção percorrer as relações.<br/>Valores permitidos:<br/>- `upstream`: O que depende da entidade (predefinição).<br/>- `downstream`: Aquilo de que a entidade depende.<br/>- `both`: Ambas as direções. |
 | `depth` | consulta | inteiro (int32) | não |  | Níveis de relações a seguir a partir do início (predefinição 3 para rastreios, 1-2 no explorador). Aplica-se o limite do servidor (definições do sistema); valores maiores são reduzidos a esse limite.<br/>Intervalo: de 1 até 8. |
 | `includeInferred` | consulta | booleano | não | `false` | Utilizar também factos inferidos (convenções de nomenclatura, correspondências não resolvidas). Equivale a minimumCertainty=inferred. |
-| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repita para vários projetos (project=a&project=b); omita para todos os projetos que pode ler. |
+| `project` | consulta | array de cadeias de caracteres | não |  | ID do projeto (slug em minúsculas). Repete para vários projetos (project=a&project=b); omite para todos os projetos que podes ler. |
 | `branch` | consulta | cadeia de caracteres | não |  | Apenas conteúdo indexado a partir deste branch Git (os factos contam quando pelo menos um documento de evidência provém do branch). |
 | `approvedOnly` | consulta | booleano | não | `false` | Apenas evidências de pastas de origem aprovadas (geridas centralmente); as cópias de trabalho locais são ignoradas. |
 | `committedOnly` | consulta | booleano | não | `false` | Apenas evidências de conteúdo Git com commit; as alterações sem commit das cópias de trabalho são ignoradas. |
@@ -690,7 +690,7 @@ Estado da indexação e execuções recentes.
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 
 **Respostas**
 
@@ -750,7 +750,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 O ficheiro original de um anexo (transferência, ou no navegador para imagens e ficheiros PDF).
 
-Transmite o ficheiro a partir da respetiva pasta de origem (leitor do projeto; sessão ou chave de API). inline=true abre as imagens e os ficheiros PDF no navegador (acrescente #page=N para abrir um PDF numa página); os restantes formatos são sempre transferidos. As transferências são auditadas (attachment.downloaded), as pré-visualizações no navegador não. 404 quando o ficheiro já não está na respetiva pasta.
+Transmite o ficheiro a partir da respetiva pasta de origem (leitor do projeto; sessão ou chave de API). inline=true abre as imagens e os ficheiros PDF no navegador (acrescenta #page=N para abrir um PDF numa página); os restantes formatos são sempre transferidos. As transferências são auditadas (attachment.downloaded), as pré-visualizações no navegador não. 404 quando o ficheiro já não está na respetiva pasta.
 
 | | |
 |---|---|

@@ -4,7 +4,7 @@ description: Los endpoints de Gestión de proyectos de la API HTTP de ContextInd
 toc_max_heading_level: 2
 ---
 
-Cree, modifique y elimine proyectos, ponga en cola ejecuciones de indexación y consulte el estado de Git de las carpetas de un proyecto. Solo sesión del navegador: para crear
+Crea, modifica y elimina proyectos, pon en cola ejecuciones de indexación y consulta el estado de Git de las carpetas de un proyecto. Solo sesión del navegador: para crear
 y eliminar un proyecto se necesita el rol de administrador; para los demás endpoints, el permiso Administrar sobre el proyecto. Las mismas funciones están disponibles en la interfaz
 web: [Proyectos](../../user-guide/projects). Un script completo que pone en cola una ejecución: [Iniciar la indexación](../../http-api#example-indexing).
 
@@ -56,7 +56,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Crear un proyecto y su base de datos de conocimiento.
 
-storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la predeterminada de la instalación). Si PostgreSQL no puede aprovisionar la base de datos, no se crea nada y 409 storage-unavailable enumera los motivos; repita con storage=sqlite&fallbackConfirmed=true (y fallbackReason) para usar SQLite en su lugar. La alternativa se audita y se registra en el proyecto. Modelo de embeddings: embeddingProfileId en el cuerpo selecciona un perfil (null: el predeterminado del sistema); embeddingModel=&lt;catalog model id> selecciona en su lugar un modelo del catálogo instalado (su perfil predefinido se crea cuando todavía ningún perfil usa el modelo).
+storage=sqlite|postgresql|shared selecciona la base de datos (predeterminada: la predeterminada de la instalación). Si PostgreSQL no puede aprovisionar la base de datos, no se crea nada y 409 storage-unavailable enumera los motivos; repite con storage=sqlite&fallbackConfirmed=true (y fallbackReason) para usar SQLite en su lugar. La alternativa se audita y se registra en el proyecto. Modelo de embeddings: embeddingProfileId en el cuerpo selecciona un perfil (null: el predeterminado del sistema); embeddingModel=&lt;catalog model id> selecciona en su lugar un modelo del catálogo instalado (su perfil predefinido se crea cuando todavía ningún perfil usa el modelo).
 
 | | |
 |---|---|
@@ -255,7 +255,7 @@ curl -X PUT \
 
 Eliminar un proyecto, sus bases de datos y sus datos de índice (los archivos de código fuente nunca se tocan).
 
-La eliminación se ejecuta en segundo plano y la solicitud nunca la detiene: cancela las indexaciones del proyecto, quita sus bases de datos (archivos SQLite, bases de datos PostgreSQL) y después el proyecto. La solicitud espera hasta wait segundos (10 por defecto, 0-60): 204 cuando el proyecto ya no existe, 202 con el estado de la eliminación (Location: GET .../deletion) mientras se ejecuta, 409 con el código project-deletion-failed si ha fallado (repita el DELETE para reintentarlo). Repetir la solicitud durante la eliminación se une a ella; nada se hace dos veces. Auditada como project.deletion-requested y, al terminar, project.deleted.
+La eliminación se ejecuta en segundo plano y la solicitud nunca la detiene: cancela las indexaciones del proyecto, quita sus bases de datos (archivos SQLite, bases de datos PostgreSQL) y después el proyecto. La solicitud espera hasta wait segundos (10 por defecto, 0-60): 204 cuando el proyecto ya no existe, 202 con el estado de la eliminación (Location: GET .../deletion) mientras se ejecuta, 409 con el código project-deletion-failed si ha fallado (repite el DELETE para reintentarlo). Repetir la solicitud durante la eliminación se une a ella; nada se hace dos veces. Auditada como project.deletion-requested y, al terminar, project.deleted.
 
 | | |
 |---|---|

@@ -14,7 +14,7 @@ llaman, con qué frecuencia, con qué rapidez, con qué errores y cuánto texto 
 (`/mcp`, HTTP) y a los servidores MCP locales iniciados con `contextindex mcp` (stdio) que usan la misma base de datos. Solo se
 conservan datos agregados: nombres de herramientas, resultados de las llamadas, tiempos y tamaños; nunca los argumentos, los prompts ni los resultados devueltos.
 
-Abra la página desde la barra lateral, en **Supervisión → Análisis de MCP** (dirección `/monitoring/mcp`). Solo los administradores pueden verla. El
+Abre la página desde la barra lateral, en **Supervisión → Análisis de MCP** (dirección `/monitoring/mcp`). Solo los administradores pueden verla. El
 [Panel de operaciones](./operations-dashboard) enlaza a esta página desde su tarjeta *Llamadas MCP (1 h)*.
 
 ## La página {#the-page}
@@ -59,14 +59,14 @@ se actualiza automáticamente. Al abrirla, muestra las últimas 24 horas agrupad
 
 | # | Filtro | Valores | Efecto |
 |---|---|---|---|
-| 1 | <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span> | Intervalos predefinidos y <span class="ci-ui" data-key="RangeCustom">Personalizado</span> | Valor predeterminado: <span class="ci-ui" data-key="Range24h">24 h</span>. Consulte [El intervalo de tiempo](./api-analytics#the-time-range). |
+| 1 | <span class="ci-ui" data-key="TimeRange">Intervalo de tiempo</span> | Intervalos predefinidos y <span class="ci-ui" data-key="RangeCustom">Personalizado</span> | Valor predeterminado: <span class="ci-ui" data-key="Range24h">24 h</span>. Consulta [El intervalo de tiempo](./api-analytics#the-time-range). |
 | 2 | <span class="ci-ui" data-key="GroupBy">Agrupar por</span> | <span class="ci-ui" data-key="GroupBy_operation">Endpoint / herramienta</span> (valor predeterminado: la herramienta), <span class="ci-ui" data-key="GroupBy_transport">Transporte</span>, <span class="ci-ui" data-key="GroupBy_user">Usuario</span>, <span class="ci-ui" data-key="ApiKey">Clave de API</span>, <span class="ci-ui" data-key="GroupBy_client">Cliente OAuth</span>, <span class="ci-ui" data-key="GroupBy_clientLabel">Etiqueta del cliente (autodeclarada)</span>, <span class="ci-ui" data-key="GroupBy_caller">Llamador</span>, <span class="ci-ui" data-key="GroupBy_project">Proyecto</span>, <span class="ci-ui" data-key="GroupBy_status">Código de estado</span>, <span class="ci-ui" data-key="GroupBy_statusClass">Clase de estado</span>, <span class="ci-ui" data-key="AuthMethod">Método de autenticación</span> | La dimensión de la [tabla](#tools). |
 | 3 | <span class="ci-ui" data-key="GroupBy_transport">Transporte</span> | <span class="ci-ui" data-key="AllTransports">Todos los transportes</span>, <span class="ci-ui" data-key="TransportHttp">HTTP</span>, <span class="ci-ui" data-key="TransportStdio">stdio (local)</span> | El endpoint remoto o los servidores stdio locales. |
 | 4 | <span class="ci-ui" data-key="GroupBy_user">Usuario</span> | <span class="ci-ui" data-key="AllUsers">Todos los usuarios</span> o un usuario | |
 | 5 | <span class="ci-ui" data-key="GroupBy_project">Proyecto</span> | <span class="ci-ui" data-key="AllProjects">Todos los proyectos</span> o un id de proyecto | Llamadas que indicaron este proyecto. |
 | 6 | <span class="ci-ui" data-key="ApiKey">Clave de API</span> | <span class="ci-ui" data-key="AllApiKeys">Todas las claves de API</span> o una clave | |
 | 7 | <span class="ci-ui" data-key="AuthMethod">Método de autenticación</span> | <span class="ci-ui" data-key="AllAuthMethods">Todos los métodos</span>, <span class="ci-ui" data-key="ApiKey">Clave de API</span>, <span class="ci-ui" data-key="AuthMethodOAuth">Token OAuth</span>, <span class="ci-ui" data-key="AuthMethodCookie">Sesión del navegador</span>, <span class="ci-ui" data-key="AuthMethodLocal">Local (stdio)</span>, <span class="ci-ui" data-key="AuthMethodOther">Otro</span> | *Local (stdio)* corresponde a las llamadas de un servidor stdio local, que se ejecuta con la identidad del usuario local. |
-| 8 | <span class="ci-ui" data-key="OAuthClientFilter">Id de cliente OAuth</span> | Texto | El id exacto de un cliente OAuth (consulte [Clientes OAuth](../administration/oauth-clients)). |
+| 8 | <span class="ci-ui" data-key="OAuthClientFilter">Id de cliente OAuth</span> | Texto | El id exacto de un cliente OAuth (consulta [Clientes OAuth](../administration/oauth-clients)). |
 | 9 | <span class="ci-ui" data-key="ToolFilter">Herramienta MCP (nombre exacto)</span> | Texto, por ejemplo `search_knowledge` | Solo esta herramienta. La página [Herramientas MCP](../mcp/tools) las enumera. |
 | 10 | <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>, <span class="ci-ui" data-key="ClearFilters">Borrar filtros</span> | | Las listas se aplican de inmediato; los campos de texto, con <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span> o Intro. <span class="ci-ui" data-key="ClearFilters">Borrar filtros</span> restaura los valores predeterminados. |
 
@@ -152,7 +152,7 @@ Cinco tablas pequeñas de las mismas llamadas, cada una con <span class="ci-ui" 
    <span class="ci-ui">Usuario …</span>.
 3. <span class="ci-ui" data-key="ByClientLabel">Por etiqueta de cliente</span>: <span class="ci-ui" data-key="ByClientLabelHint">El nombre clientInfo que el cliente MCP declara sobre sí mismo; no se
    verifica.</span>, marcado como <span class="ci-ui" data-key="SelfReportedUntrusted">autodeclarado (no fiable)</span>. En la captura, dos clientes se identificaron como
-   `coding-agent` y `docs-assistant`. Cualquier cliente puede enviar cualquier nombre, por lo que nunca debe basar una decisión en él; su registro se puede
+   `coding-agent` y `docs-assistant`. Cualquier cliente puede enviar cualquier nombre, por lo que nunca debes basar una decisión en él; su registro se puede
    desactivar en la [configuración de supervisión](../administration/monitoring).
 4. <span class="ci-ui" data-key="ByUser">Por usuario</span>.
 5. <span class="ci-ui" data-key="ByProject">Por proyecto</span>: los proyectos que indicaron las llamadas; <span class="ci-ui" data-key="GroupNone">(ninguno)</span> para las llamadas que abarcan todos los
@@ -162,19 +162,19 @@ Cinco tablas pequeñas de las mismas llamadas, cada una con <span class="ci-ui" 
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; compruebe el registro del servidor. |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span>, <span class="ci-ui" data-key="NoData">No hay datos.</span> | No hay llamadas a herramientas en el intervalo o con estos filtros. | Seleccione un intervalo más amplio o <span class="ci-ui" data-key="ClearFilters">Borrar filtros</span>. Si las llamadas de un cliente nunca aparecen: compruebe que se conecta a este servidor (consulte [Conectar un cliente](../mcp/connect-a-client)) y que la supervisión está activada. |
-| Muchas <span class="ci-ui" data-key="RejectedRequests">Rechazadas (429, 401/403)</span> | Un cliente con una clave o un token incorrectos, caducados o revocados, o un cliente que supera el límite de solicitudes (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; de forma predeterminada, `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 solicitudes por minuto y clave de API, usuario o dirección). | Proporcione al cliente una clave ([Acceso a la API](./api-access)) o un token válidos; aumente el límite si las llamadas son legítimas. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">No se pudieron cargar los análisis.</span> | No se pudo leer la base de datos. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>; comprueba el registro del servidor. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">No hay solicitudes en este periodo.</span>, <span class="ci-ui" data-key="NoData">No hay datos.</span> | No hay llamadas a herramientas en el intervalo o con estos filtros. | Selecciona un intervalo más amplio o <span class="ci-ui" data-key="ClearFilters">Borrar filtros</span>. Si las llamadas de un cliente nunca aparecen: comprueba que se conecta a este servidor (consulta [Conectar un cliente](../mcp/connect-a-client)) y que la supervisión está activada. |
+| Muchas <span class="ci-ui" data-key="RejectedRequests">Rechazadas (429, 401/403)</span> | Un cliente con una clave o un token incorrectos, caducados o revocados, o un cliente que supera el límite de solicitudes (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; de forma predeterminada, `ContextIndex:RemoteMcp:RequestsPerMinute`, 240 solicitudes por minuto y clave de API, usuario o dirección). | Proporciona al cliente una clave ([Acceso a la API](./api-access)) o un token válidos; aumenta el límite si las llamadas son legítimas. |
 
 ## Casos de uso {#use-cases}
 
 - **¿Qué herramientas usan los agentes?** La vista predeterminada, con un intervalo de <span class="ci-ui" data-key="Range7d">7 días</span>: muchas llamadas a `search_knowledge` y
   pocas a `get_document` suelen indicar que los resultados de búsqueda ya responden a la pregunta.
-- **Un cliente que consume muchos tokens.** Ordene las herramientas por <span class="ci-ui" data-key="EstimatedTokens">Tokens estimados</span> y, después, filtre por su clave de API: el cliente
+- **Un cliente que consume muchos tokens.** Ordena las herramientas por <span class="ci-ui" data-key="EstimatedTokens">Tokens estimados</span> y, después, filtra por su clave de API: el cliente
   puede limitar los resultados extensos de `get_document` con `maxLines`.
 - **¿Quién sigue usando el servidor local?** <span class="ci-ui" data-key="GroupBy_transport">Transporte</span> <span class="ci-ui" data-key="TransportStdio">stdio (local)</span> y
   <span class="ci-ui" data-key="ActiveStdioSessions">Sesiones stdio activas</span>.
-- **Errores de una herramienta.** Introduzca la herramienta en <span class="ci-ui" data-key="ToolFilter">Herramienta MCP (nombre exacto)</span> y agrupe por
+- **Errores de una herramienta.** Introduce la herramienta en <span class="ci-ui" data-key="ToolFilter">Herramienta MCP (nombre exacto)</span> y agrupa por
   <span class="ci-ui" data-key="GroupBy_project">Proyecto</span>.
 
 ## Páginas relacionadas {#related-pages}

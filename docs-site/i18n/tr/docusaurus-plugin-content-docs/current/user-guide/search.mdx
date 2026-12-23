@@ -9,10 +9,10 @@ description: Arama sayfası. Üç mod, arama kapsamı, tüm filtreler, sonuç t�
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**Ara**, okuyabildiğiniz tüm projelerde, herhangi bir dilde kod ve dokümantasyon pasajlarını bulur ve her birinin dosyasını
-ve satırlarını kaynak olarak belirtir. Kenar çubuğunda <span class="ci-ui" data-key="ObsGroup_search">Arama</span> sayfasını açın (adres `/search`), [Genel Bakış](./overview#the-search-panel)
-sayfasındaki arama panelini kullanın veya [genel aramada](./interface#the-global-search)
-<span class="ci-ui">Tüm sonuçları göster: “…”</span> seçeneğini seçin.
+**Ara**, okuyabildiğin tüm projelerde, herhangi bir dilde kod ve dokümantasyon pasajlarını bulur ve her birinin dosyasını
+ve satırlarını kaynak olarak belirtir. Kenar çubuğunda <span class="ci-ui" data-key="ObsGroup_search">Arama</span> sayfasını aç (adres `/search`), [Genel Bakış](./overview#the-search-panel)
+sayfasındaki arama panelini kullan veya [genel aramada](./interface#the-global-search)
+<span class="ci-ui">Tüm sonuçları göster: “…”</span> seçeneğini seç.
 
 <Screenshot
   name="search/page"
@@ -30,7 +30,7 @@ sayfasındaki arama panelini kullanın veya [genel aramada](./interface#the-glob
 />
 
 1. **Sorgu** (<span class="ci-ui" data-key="SearchPlaceholder">ör. bir sipariş nasıl iptal edilir?</span>, en fazla 1000 karakter) ve <span class="ci-ui" data-key="ObsGroup_search">Arama</span>. Sözcüklerle
-   sorun, bir tanımlayıcı yapıştırın veya ikisini birlikte kullanın.
+   sor, bir tanımlayıcı yapıştır veya ikisini birlikte kullan.
 2. **Mod**: [Hibrit, Anahtar kelime veya Anlamsal](#search-modes); seçilen modun tek satırlık açıklamasıyla birlikte.
 3. <span class="ci-ui" data-key="ChatScope">Arama kapsamı</span>: [nerede aranacağı](#where-to-search).
 4. Etiketler hâlinde etkin [filtreler](#filters) ve tümünü açmak için <span class="ci-ui" data-key="AiHfFilters">Filtreler</span>.
@@ -41,8 +41,8 @@ sayfasındaki arama panelini kullanın veya [genel aramada](./interface#the-glob
 7. <span class="ci-ui" data-key="RelatedEntities">İlgili varlıklar</span>: <span class="ci-ui" data-key="RelatedEntitiesHint">Sonuçlarda tanımlanan veya sonuçlarca başvurulan varlıklar.</span>
 8. <span class="ci-ui" data-key="HowToReadResults">Sonuçlar nasıl okunur</span>: rozetlerin açıklamaları.
 
-Her arama bir bağlantıdır: adres, sorguyu ve tüm seçimleri içerir (`/search?q=…&mode=keyword&project=gin`). Yer imi olarak kaydedin, paylaşın
-veya önceki sonuçlara dönmek için tarayıcının geri düğmesini kullanın. Varsayılanlarla aynı olan değerler adrese eklenmez.
+Her arama bir bağlantıdır: adres, sorguyu ve tüm seçimleri içerir (`/search?q=…&mode=keyword&project=gin`). Yer imi olarak kaydet, paylaş
+veya önceki sonuçlara dönmek için tarayıcının geri düğmesini kullan. Varsayılanlarla aynı olan değerler adrese eklenmez.
 
 ## Arama modları {#search-modes}
 
@@ -144,7 +144,7 @@ Yöneticiler <span class="ci-ui" data-key="OpenEmbeddingModels">Modeller ve embe
 |---|---|
 | <span class="ci-ui">Geçerli proje (…)</span> | En son açılan proje (bkz. [proje seçici](./interface#the-project-switcher)); henüz bir proje yokken devre dışıdır |
 | <span class="ci-ui" data-key="ChatScopeProjects">Seçili projeler</span> | Filtrelerde işaretlenen projeler (filtreleri açar) |
-| <span class="ci-ui" data-key="ChatScopeAll">Tüm projelerim</span> | Okuyabildiğiniz tüm projeler |
+| <span class="ci-ui" data-key="ChatScopeAll">Tüm projelerim</span> | Okuyabildiğin tüm projeler |
 
 <span class="ci-ui">Projeler: …</span> düğmesi seçimi (<span class="ci-ui" data-key="AllProjects">Tüm projeler</span> veya adlar) gösterir; bağlantılı projeler dahil edildiğinde yanında <span
 class="ci-ui" data-key="PlusLinked">+ bağlantılı</span> görünür.
@@ -163,7 +163,7 @@ class="ci-ui" data-key="PlusLinked">+ bağlantılı</span> görünür.
   ]}
 />
 
-1. Her biri veritabanıyla birlikte <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Boş = okuyabildiğiniz tüm projeler</span>) ve <span
+1. Her biri veritabanıyla birlikte <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> (<span class="ci-ui" data-key="AllProjectsWhenEmpty">Boş = okuyabildiğin tüm projeler</span>) ve <span
    class="ci-ui" data-key="IncludeLinkedProjects">Bağlantılı projeleri dahil et</span>: seçilen projelere [bağlı](./projects#linked-projects) projeler de dahil edilir.
 2. <span class="ci-ui" data-key="DocumentKinds">Belge türleri</span> (<span class="ci-ui" data-key="AllKindsWhenEmpty">Boş = tüm türler</span>): `markdown`, `text`, `html`, `svg`, `mermaid` ve
    desteklenen tüm diller (`csharp`, `sql`, `go`, `python`, `java`, `typescript`, …).
@@ -231,7 +231,7 @@ Sonuçlar sayfalara ayrılır (<span class="ci-ui" data-key="SearchResultPages">
   ]}
 />
 
-Bir sonuç, dizinlenmiş belgeyi (`/documents/<id>`) açar; *Satırda aç* seçeneğini kullandığınızda pasajın bulunduğu yerde açılır.
+Bir sonuç, dizinlenmiş belgeyi (`/documents/<id>`) açar; *Satırda aç* seçeneğini kullandığında pasajın bulunduğu yerde açılır.
 
 1. Kaynak bilgisiyle (proje, `source/path`, commit, <span class="ci-ui" data-key="Uncommitted">commit edilmemiş</span>) birlikte dosya adı ve <span
    class="ci-ui" data-key="CopyPath">Yolu kopyala</span>, <span class="ci-ui" data-key="CopyCitation">Alıntıyı kopyala</span>, <span class="ci-ui" data-key="Hierarchy">Hiyerarşi</span> ([dokümantasyon
@@ -246,8 +246,8 @@ Bir sonuç, dizinlenmiş belgeyi (`/documents/<id>`) açar; *Satırda aç* seçe
 4. Bir dokümantasyon dosyasının <span class="ci-ui" data-key="Outline">Ana hat</span> bölümü: numaralandırma ve satır bilgisiyle birlikte başlıkları; tıklandığında oraya atlanır.
 
 İçerik, satır numaralarıyla gösterilir ve pasaj vurgulanır. Uzun dosyalar parçalar hâlinde yüklenir: sonda <span class="ci-ui" data-key="LoadMoreLines">Daha fazla yükle (… satır kaldı)</span>
-bulunur. Belge artık yoksa: <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span> — <span
-class="ci-msg" data-key="DocumentNotFoundHint">Belge daha sonraki bir dizinleme çalışmasıyla kaldırılmış olabilir veya projesine erişiminiz olmayabilir.</span>
+bulunur. Belge artık yoksa: <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişimin yok.</span> — <span
+class="ci-msg" data-key="DocumentNotFoundHint">Belge daha sonraki bir dizinleme çalışmasıyla kaldırılmış olabilir veya projesine erişimin olmayabilir.</span>
 
 Düğmeye her tıklama sonraki 400 satırı ekler.
 
@@ -268,23 +268,23 @@ Düğmeye her tıklama sonraki 400 satırı ekler.
 
 <Screenshot
   name="search/empty"
-  alt="Boş arama sayfası: Ne arıyorsunuz? ve eğik çizgi ipucu"
+  alt="Boş arama sayfası: Ne arıyorsun? ve eğik çizgi ipucu"
   marks={[
     {n: 1, region: 'panel'},
     {n: 2, region: 'hint'},
   ]}
 />
 
-İlk aramadan önce sayfada <span class="ci-ui" data-key="SearchEmptyTitle">Ne arıyorsunuz?</span> — <span class="ci-ui" data-key="SearchEmptyHint">Dokümantasyon ve kodda herhangi bir dilde arayın. Proje, tür, dal veya yola göre daraltmak için filtreleri kullanın.</span>
+İlk aramadan önce sayfada <span class="ci-ui" data-key="SearchEmptyTitle">Ne arıyorsun?</span> — <span class="ci-ui" data-key="SearchEmptyHint">Dokümantasyon ve kodda herhangi bir dilde ara. Proje, tür, dal veya yola göre daraltmak için filtreleri kullan.</span>
 (1) ve <kbd>/</kbd> ipucu (2) gösterilir.
 
 ## Mesajlar {#messages}
 
 | Mesaj | Neden | Yapılacaklar |
 |---|---|---|
-| <span class="ci-msg" data-key="NoResults">Sonuç yok.</span> · <span class="ci-msg" data-key="NoResultsHint">Daha az sözcük, başka bir arama modu veya daha az filtre deneyin.</span> | Hiçbir şey eşleşmedi. | Hemen orada sunulan <span class="ci-ui" data-key="LogsReset">Filtreleri sıfırla</span> veya <span class="ci-ui" data-key="TryHybrid">Hibrit aramayı deneyin</span> seçeneklerinden birini kullanın. |
-| <span class="ci-msg">… projenin … tanesinde arama yapılamadı – sonuçlar eksik</span> | Bir proje veritabanı yanıt vermedi (PostgreSQL çalışmıyor, bir dosya kilitli); neden, proje bazında listelenir. | Diğer projelerin sonuçları gösterilir. Projenin [bilgi veritabanını](./projects#knowledge-database) kontrol edin. |
-| <span class="ci-msg" data-key="SearchFailed">Arama tamamlanamadı</span> · <span class="ci-msg" data-key="SearchFailedHint">Yeniden deneyin. Sorun devam ederse dizinleme durumunu ve embedding modellerini kontrol edin.</span> | Aramanın tamamı başarısız oldu. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; ardından [Dizinleme İşleri](./indexing-jobs) ve [Modeller ve Embedding'ler](./models-and-embeddings). |
+| <span class="ci-msg" data-key="NoResults">Sonuç yok.</span> · <span class="ci-msg" data-key="NoResultsHint">Daha az sözcük, başka bir arama modu veya daha az filtre dene.</span> | Hiçbir şey eşleşmedi. | Hemen orada sunulan <span class="ci-ui" data-key="LogsReset">Filtreleri sıfırla</span> veya <span class="ci-ui" data-key="TryHybrid">Hibrit aramayı dene</span> seçeneklerinden birini kullan. |
+| <span class="ci-msg">… projenin … tanesinde arama yapılamadı – sonuçlar eksik</span> | Bir proje veritabanı yanıt vermedi (PostgreSQL çalışmıyor, bir dosya kilitli); neden, proje bazında listelenir. | Diğer projelerin sonuçları gösterilir. Projenin [bilgi veritabanını](./projects#knowledge-database) kontrol et. |
+| <span class="ci-msg" data-key="SearchFailed">Arama tamamlanamadı</span> · <span class="ci-msg" data-key="SearchFailedHint">Yeniden dene. Sorun devam ederse dizinleme durumunu ve embedding modellerini kontrol et.</span> | Aramanın tamamı başarısız oldu. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; ardından [Dizinleme İşleri](./indexing-jobs) ve [Modeller ve Embedding'ler](./models-and-embeddings). |
 | <span class="ci-msg" data-key="DegradedModeTitle">Yalnızca anahtar kelime sonuçları</span> | Kullanılabilir embedding modeli yok. | Bkz. [yukarıda](#search-modes). |
 
 Büyük bir SQLite projesindeki ilk anlamsal arama, vektörlerini belleğe yükler ve birkaç saniye sürebilir; sayfa hemen açılır
@@ -292,7 +292,7 @@ ve sonuçlar hazır olduğunda gösterilir. Büyük projeler [PostgreSQL](./proj
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Bu nerede uygulanmış?** Hibrit, kendi sözcüklerinizle bir soru: *Gin, yol parametreleri içeren bir rotayı nasıl eşleştirir?*
+- **Bu nerede uygulanmış?** Hibrit, kendi sözcüklerinle bir soru: *Gin, yol parametreleri içeren bir rotayı nasıl eşleştirir?*
 - **Bir tanımlayıcının tüm kullanımları.** Anahtar kelime, tam ad: `MudDataGrid`, `ERR_TIMEOUT`, `ConnectionStrings:Default`.
 - **Başka bir dildeki dokümantasyon.** Anlamsal: Almanca bir soru İngilizce dokümantasyonu bulur.
 - **Bir dalın yalnızca commit edilmiş durumu.** Dal `main` ve *Commit edilmemiş değişiklikleri hariç tut*.

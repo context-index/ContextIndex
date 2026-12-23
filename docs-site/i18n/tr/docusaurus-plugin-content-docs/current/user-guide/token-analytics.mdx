@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 okuyacağını gösterir. Bağlam döndüren her arama, MCP araç çağrısı, yapay zekâ sohbet yanıtı ve HTTP API çağrısı bir kez, **yalnızca
 sayılarla** kaydedilir: hiçbir sorgu, soru, yanıt, metin parçası, dosya adı veya yol saklanmaz.
 
-Kenar çubuğunda **İzleme → Token analizi** altında açın (adres `/monitoring/tokens`). Yalnızca yöneticiler görebilir ve kurulumun
+Kenar çubuğunda **İzleme → Token analizi** altında aç (adres `/monitoring/tokens`). Yalnızca yöneticiler görebilir ve kurulumun
 tamamını görürler. Her kullanıcı, kendi çağrıları için aynı özeti [Kullanımım](./my-usage#the-tokens-tab) sayfasında görür.
 
 Toplama ücretsiz çekirdeğin bir parçasıdır ve **varsayılan olarak açıktır**; böylece geçmiş kurulumla birlikte başlar.
@@ -52,7 +52,7 @@ Toplama ücretsiz çekirdeğin bir parçasıdır ve **varsayılan olarak açıkt
    Altında <span class="ci-ui" data-key="TokenAnalyticsByChannel">Kanala göre</span>: kanal başına aynı göstergeler.
 
 Toplama kapatıldığında sayfa, ayarlara bir bağlantıyla birlikte <span class="ci-ui" data-key="TokenAnalyticsOffTitle">Toplama kapalı</span> der; daha önce toplanan veriler
-siz silene kadar kalır.
+sen silene kadar kalır.
 
 ## Göstergeler {#the-figures}
 
@@ -83,9 +83,9 @@ yerine okuyacağı dosya" anlamlı değildir; bu nedenle bu çağrılar yalnızc
 
 ## Token'lar nasıl sayılır {#how-tokens-are-counted}
 
-Her şey sunucunuzda sayılır; hiçbir şey bir yere gönderilmez.
+Her şey sunucunda sayılır; hiçbir şey bir yere gönderilmez.
 
-- **Döndürülen token'lar** **karakter / 4** olarak sayılır ve tahmin olarak işaretlenir (`chars4`): yapay zekâ istemcinizin modeline
+- **Döndürülen token'lar** **karakter / 4** olarak sayılır ve tahmin olarak işaretlenir (`chars4`): yapay zekâ istemcinin modeline
   (örneğin Claude veya GPT) ait bir tokenizer çevrimdışı kullanılamaz. **Sohbet yanıtları**, sohbet modelinin istemi için bildirdiği token
   sayısını (`model`), yani gerçek bir sayımı kullanır. Her kayıt hangi yöntemin kullanıldığını saklar.
 - **Dizin olmadan tahmin** (yöntem `whole-files`, sürüm 1), döndürülen metin parçalarının geldiği her farklı belgenin boyutunu bir kez,
@@ -117,7 +117,7 @@ Her dışa aktarma; biçimi, türü, dönemi, filtreleri ve satır sayısıyla d
 />
 
 <span class="ci-ui" data-key="Delete">Sil</span>, <span class="ci-ui" data-key="TokenAnalyticsDeleteTitle">Token analizini sil</span> penceresini açar: <span class="ci-ui" data-key="Delete">Sil</span> (2)
-düğmesine bastığınızda seçilen dönemin ham kayıtlarını ve günlük toplamlarını ya da <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">Yalnızca seçilen dönemi değil, her şeyi sil</span>
+düğmesine bastığında seçilen dönemin ham kayıtlarını ve günlük toplamlarını ya da <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">Yalnızca seçilen dönemi değil, her şeyi sil</span>
 (1) ile kurulumdan bu yana toplanan her şeyi siler. Bu işlem geri alınamaz. Silme; dönemle ve kaldırılan kayıt ve günlük toplam sayısıyla
 denetlenir (`token-analytics.deleted`).
 
@@ -166,7 +166,7 @@ Günlük toplamlar (tablo `ci_token_usage_daily`) aynı alanları zaman olmadan,
 
 | Ayar | Varsayılan | Aralık | Etki |
 |---|---|---|---|
-| <span class="ci-ui" data-key="TokenAnalyticsEnabled">Token analizi topla</span> | açık | açık / kapalı | Kapalı: hemen itibaren yeni çağrı kaydedilmez; daha önce toplanan veriler siz silene kadar kalır. |
+| <span class="ci-ui" data-key="TokenAnalyticsEnabled">Token analizi topla</span> | açık | açık / kapalı | Kapalı: hemen itibaren yeni çağrı kaydedilmez; daha önce toplanan veriler sen silene kadar kalır. |
 | <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Token analizi ham kayıtları (gün)</span> | 90 | 7–3650 | Bundan eski ham kayıtlar silinir. Günlük toplamları bir yönetici silene kadar kalır; böylece kurulumdan bu yana geçmiş küçük kalır. |
 
 Her iki değişiklik de denetlenir (`settings.updated`). Bakım, tamamlanan günleri toplar ve saklama süresini altı saatte bir uygular; bir ham
@@ -179,7 +179,7 @@ kayıt, günü toplanmadan asla silinmez.
 | Özet (yöneticiler) | `GET /api/v1/admin/token-analytics/summary` | `contextindex token-analytics summary` |
 | Dışa aktarma (yöneticiler, denetlenir) | `GET /api/v1/admin/token-analytics/export?kind=records&format=csv` | `contextindex token-analytics export --kind daily --format json` |
 | Silme (yöneticiler, denetlenir) | `DELETE /api/v1/admin/token-analytics?from=2026-11-01&to=2026-11-30` | `contextindex token-analytics delete --from 2026-11-01 --to 2026-11-30` (veya `--all`) |
-| Kendi kullanımınız | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
+| Kendi kullanımın | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
 
 Dönemler `range` (`7d`, `30d`, `90d`, `365d` veya `all`) ya da `from` ve `to` (UTC günleri, ikisi de dahil) ile verilir; filtreler
 `projectId`, `userId`, `clientKind`, `clientId` ve `channel`'dır. Bkz. [HTTP API başvurusu](../http-api/reference/administration)
@@ -190,7 +190,7 @@ için kurulumun tamamını.
 
 ## İlgili sayfalar {#related-pages}
 
-- [Kullanımım](./my-usage): kendi token kullanımınız.
+- [Kullanımım](./my-usage): kendi token kullanımın.
 - [MCP analizi](./mcp-analytics): gecikme süresi ve hatalarıyla her MCP araç çağrısı.
 - [Yapay zekâ sohbet analizi](./chat-analytics): sohbetin token'ları, hızı ve değerlendirmeleri.
 - [Ayarlar](../administration/settings#privacy-and-retention): açma/kapama ve saklama süresi.

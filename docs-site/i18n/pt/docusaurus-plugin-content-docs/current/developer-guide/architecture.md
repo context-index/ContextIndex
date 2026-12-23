@@ -365,7 +365,7 @@ As ferramentas, os seus parâmetros e resultados: [Referência das ferramentas](
 `ContextIndex.Api` mapeia a API com versões em `/api/v1` como APIs mínimas (`ApiEndpoints.cs` e um ficheiro por área), valida
 parâmetros, devolve erros no formato de detalhes de problemas (`ApiProblems.cs`) e descreve-se num documento OpenAPI (`/openapi/v1.json`, a
 referência traduzida em `/api/docs`). A autenticação (cookie de sessão, chave de API, token bearer OAuth) e a regra CSRF são tratadas pelo anfitrião
-web (`src/ContextIndex.Web/Security`). Consulte [HTTP API](../http-api/index.md).
+web (`src/ContextIndex.Web/Security`). Consulta [HTTP API](../http-api/index.md).
 
 ## O anfitrião de plugins {#the-plugin-host}
 
@@ -384,7 +384,7 @@ O ContextIndex só aceita extensões assinadas pelo ContextIndex. Um administrad
 
 ## Notificações para programadores {#notifications-for-developers}
 
-Emita um evento através de `INotificationPublisher` (`ContextIndex.Core.Notifications`). Os novos tipos de evento são adicionados a
+Emite um evento através de `INotificationPublisher` (`ContextIndex.Core.Notifications`). Os novos tipos de evento são adicionados a
 `NotificationEventTypes`, `NotificationCatalog` e aos recursos `NtfType_` / `NtfTitle_` / `NtfBody_` nos nove idiomas
 ([Localização](./localization.md)). A publicação nunca lança exceções.
 
@@ -403,7 +403,7 @@ O ambiente de execução dos modelos de IA utiliza `IAiModelNotifications` (regi
 
 - Os métodos que têm em conta a instância colocam o identificador da instância do modelo em `NotificationEvent.Data` (`model`, `instance`). O núcleo tem uma instância por
   modelo (`0`); as réplicas de um plugin de colocação acrescentam «(instância N)» ao texto e são desduplicadas por instância.
-- Passe identificadores ou nomes a apresentar dos modelos, nomes de dispositivos e motivos curtos sem caminhos de ficheiros, prompts ou segredos; os textos são limitados a uma linha de
+- Passa identificadores ou nomes a apresentar dos modelos, nomes de dispositivos e motivos curtos sem caminhos de ficheiros, prompts ou segredos; os textos são limitados a uma linha de
   120 caracteres. A chave de desduplicação é tipo + modelo, pelo que um modelo que falhe repetidamente é comunicado uma vez por janela.
 - O ambiente de execução envia as suas notificações em segundo plano: uma notificação lenta ou com falhas nunca atrasa nem faz falhar um carregamento, um descarregamento da memória ou uma
   resposta. Os modelos de endpoint (Ollama, compatíveis com OpenAI) não ocupam memória no servidor e não originam notificações.

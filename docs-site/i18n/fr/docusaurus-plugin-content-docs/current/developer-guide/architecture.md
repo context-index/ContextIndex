@@ -365,7 +365,7 @@ Les outils, leurs paramètres et leurs résultats : [Référence des outils](..
 `ContextIndex.Api` expose l'API versionnée sous `/api/v1` sous forme d'API minimales (`ApiEndpoints.cs` et un fichier par domaine), valide les
 paramètres, renvoie les erreurs au format Problem Details (`ApiProblems.cs`) et se décrit dans un document OpenAPI (`/openapi/v1.json`, avec la
 référence localisée sous `/api/docs`). L'authentification (cookie de session, clé d'API, jeton porteur OAuth) et la règle CSRF sont gérées par l'hôte
-web (`src/ContextIndex.Web/Security`). Consultez [API HTTP](../http-api/index.md).
+web (`src/ContextIndex.Web/Security`). Consulte [API HTTP](../http-api/index.md).
 
 ## L'hôte des plugins {#the-plugin-host}
 
@@ -384,7 +384,7 @@ ContextIndex accepte uniquement les extensions signées par ContextIndex. Un adm
 
 ## Notifications pour les développeurs {#notifications-for-developers}
 
-Émettez un événement via `INotificationPublisher` (`ContextIndex.Core.Notifications`). Les nouveaux types d'événements sont ajoutés à
+Émets un événement via `INotificationPublisher` (`ContextIndex.Core.Notifications`). Les nouveaux types d'événements sont ajoutés à
 `NotificationEventTypes`, à `NotificationCatalog` et aux ressources `NtfType_` / `NtfTitle_` / `NtfBody_` dans les neuf langues
 ([Localisation](./localization.md)). La publication ne lève jamais d'exception.
 
@@ -403,7 +403,7 @@ L'environnement d'exécution des modèles d'IA utilise `IAiModelNotifications` (
 
 - Les méthodes qui prennent en compte les instances placent l'identifiant de l'instance du modèle dans `NotificationEvent.Data` (`model`, `instance`). Le cœur possède une instance par
   modèle (`0`) ; les réplicas d'un plugin de placement ajoutent « (instance N) » au texte et font l'objet d'une déduplication par instance.
-- Transmettez les identifiants ou les noms d'affichage des modèles, les noms des périphériques et des motifs courts, sans chemins de fichiers, prompts ni secrets ; les textes sont limités à une ligne de
+- Transmets les identifiants ou les noms d'affichage des modèles, les noms des périphériques et des motifs courts, sans chemins de fichiers, prompts ni secrets ; les textes sont limités à une ligne de
   120 caractères. La clé de déduplication est type + modèle, de sorte qu'un modèle dont les échecs se répètent n'est signalé qu'une fois par fenêtre.
 - L'environnement d'exécution envoie ses notifications en arrière-plan : une notification lente ou en échec ne retarde jamais ni ne fait échouer un chargement, un déchargement ou une
   réponse. Les modèles accessibles par point de terminaison (Ollama, compatibles OpenAI) n'occupent aucune mémoire sur le serveur et ne donnent lieu à aucune notification.

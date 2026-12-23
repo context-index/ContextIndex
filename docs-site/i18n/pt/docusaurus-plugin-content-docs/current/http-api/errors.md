@@ -28,14 +28,14 @@ do sistema de ficheiros do servidor, cabeçalhos de pedido ou cookies: os erros 
 | `type` | Uma ligação para o estado HTTP no RFC 9110 (para `429`: RFC 6585, `https://tools.ietf.org/html/rfc6585#section-4`; `about:blank` para um estado sem essa ligação). Descreve o estado, não o problema do ContextIndex. |
 | `title` | Um resumo breve e fixo do tipo de problema, por exemplo `Invalid request`, `Forbidden`, `Conflict`; nos restantes casos, a expressão descritiva do estado. |
 | `status` | O código de estado HTTP, repetido. |
-| `detail` | O que correu exatamente mal, em inglês. Apresente-o ao utilizador. Um problema sem mensagem própria recebe uma frase correspondente ao seu estado, por exemplo <span class="ci-msg">The request conflicts with the current state of the resource.</span> |
-| `traceId` | O identificador de rastreio W3C do pedido. Indique-o ao comunicar um problema: a entrada do pedido no registo do servidor contém o mesmo identificador. |
+| `detail` | O que correu exatamente mal, em inglês. Apresenta-o ao utilizador. Um problema sem mensagem própria recebe uma frase correspondente ao seu estado, por exemplo <span class="ci-msg">The request conflicts with the current state of the resource.</span> |
+| `traceId` | O identificador de rastreio W3C do pedido. Indica-o ao comunicar um problema: a entrada do pedido no registo do servidor contém o mesmo identificador. |
 | `errors` | Apenas nos problemas de validação: um objeto com uma entrada por campo inválido, cada uma com uma lista de mensagens. |
-| `code` | Apenas nos problemas que um cliente deve tratar no código: um identificador estável, consulte [Códigos de problema](#problem-codes). |
+| `code` | Apenas nos problemas que um cliente deve tratar no código: um identificador estável, consulta [Códigos de problema](#problem-codes). |
 | Outros membros | Alguns problemas acrescentam dados: `candidates`, `reasons`, `role`, `fix`, `fallbackProvider`, `projectId`, `releasesUrl`. |
 
 Cada problema escrito pelo servidor tem `type`, `title`, `status` e `detail`, mais `traceId`: o servidor preenche os membros em falta
-antes de enviar o problema. Escreva os clientes com base em `status` e, quando existir, `code`. `title` e `detail` destinam-se às pessoas: `detail` pode mudar entre versões.
+antes de enviar o problema. Escreve os clientes com base em `status` e, quando existir, `code`. `title` e `detail` destinam-se às pessoas: `detail` pode mudar entre versões.
 
 :::note[Mensagens em inglês]
 
@@ -61,27 +61,27 @@ primeiro como `field: message`:
 
 | Mensagem (em `errors`) | Causa | Solução |
 |---|---|---|
-| A mensagem do próprio parâmetro, por exemplo <span class="ci-msg">The search text is required.</span> (`q`); caso contrário, <span class="ci-msg">This parameter is required.</span> | Um parâmetro obrigatório está em falta ou vazio (`q`, `key`, `path`, `repository`, …) | Envie o parâmetro. |
-| <span class="ci-msg">'\{value}' is not allowed. Allowed values: \{list}.</span> | Um valor fora de um conjunto fechado (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …), comparado sem distinguir maiúsculas de minúsculas | Utilize um dos valores indicados. |
-| <span class="ci-msg">Must be at least \{n}.</span> | Um número inferior ao mínimo (`page=0`, `offset=-1`, `pageSize=0`) | Utilize um número igual ou superior ao mínimo. Os valores **acima** de um máximo não são um erro: são reduzidos ao limite. |
-| <span class="ci-msg">At most \{n} characters are allowed.</span> | Um texto que ultrapassa o comprimento máximo (por exemplo, `q` com mais de 1 000 caracteres) | Encurte o texto. |
-| <span class="ci-msg">'\{value}' is not valid here: expected \{what}.</span> | Um valor que não pode ser interpretado como o tipo do parâmetro: `page=abc` (<span class="ci-msg">expected a whole number</span>), `sourceId=not-a-guid` (<span class="ci-msg">expected a GUID such as 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), uma data (<span class="ci-msg">expected a date and time such as 2026-11-22T08:30:00Z</span>), `true`/`false` | Envie o valor no formato esperado. Para conjuntos fechados, a mensagem indica os valores permitidos. |
+| A mensagem do próprio parâmetro, por exemplo <span class="ci-msg">The search text is required.</span> (`q`); caso contrário, <span class="ci-msg">This parameter is required.</span> | Um parâmetro obrigatório está em falta ou vazio (`q`, `key`, `path`, `repository`, …) | Envia o parâmetro. |
+| <span class="ci-msg">'\{value}' is not allowed. Allowed values: \{list}.</span> | Um valor fora de um conjunto fechado (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …), comparado sem distinguir maiúsculas de minúsculas | Utiliza um dos valores indicados. |
+| <span class="ci-msg">Must be at least \{n}.</span> | Um número inferior ao mínimo (`page=0`, `offset=-1`, `pageSize=0`) | Utiliza um número igual ou superior ao mínimo. Os valores **acima** de um máximo não são um erro: são reduzidos ao limite. |
+| <span class="ci-msg">At most \{n} characters are allowed.</span> | Um texto que ultrapassa o comprimento máximo (por exemplo, `q` com mais de 1 000 caracteres) | Encurta o texto. |
+| <span class="ci-msg">'\{value}' is not valid here: expected \{what}.</span> | Um valor que não pode ser interpretado como o tipo do parâmetro: `page=abc` (<span class="ci-msg">expected a whole number</span>), `sourceId=not-a-guid` (<span class="ci-msg">expected a GUID such as 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), uma data (<span class="ci-msg">expected a date and time such as 2026-11-22T08:30:00Z</span>), `true`/`false` | Envia o valor no formato esperado. Para conjuntos fechados, a mensagem indica os valores permitidos. |
 
 Um `400` diferente, sem `errors`, com o título `Invalid request`:
 
 | Detalhe | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">At most 50 values are allowed for '\{name}'.</span> | Um parâmetro repetido (`project`, `kind`, `relationKind`, …) foi enviado mais de 50 vezes | Envie no máximo 50 valores ou omita o filtro para utilizar todos. |
+| <span class="ci-msg">At most 50 values are allowed for '\{name}'.</span> | Um parâmetro repetido (`project`, `kind`, `relationKind`, …) foi enviado mais de 50 vezes | Envia no máximo 50 valores ou omite o filtro para utilizar todos. |
 
 ### Corpos dos pedidos {#request-bodies}
 
 | Estado | Mensagem | Causa | Solução |
 |---|---|---|---|
-| 400 | <span class="ci-msg">body: The request body is not valid JSON (line 1, position 14).</span> | Erro de sintaxe JSON; a posição indica onde se encontra | Corrija o JSON. |
-| 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Um valor de tipo incorreto; o campo é identificado (campos aninhados como `options.temperature`, elementos de listas como `folders[0].path`). O tipo esperado é um dos seguintes: um número inteiro, um número, verdadeiro ou falso, um valor de texto (cadeia de caracteres JSON), um GUID, uma data e hora, uma lista (array JSON), um objeto ou uma enumeração (<span class="ci-msg">one of: …</span>). | Envie o valor com o tipo JSON correto. |
-| 400 | <span class="ci-msg">This property is required.</span> (por propriedade em falta) | Faltam propriedades obrigatórias no corpo | Adicione-as. |
-| 400 | <span class="ci-msg">body: A JSON request body is required.</span> | O endpoint precisa de um corpo e não foi enviado nenhum | Envie um corpo JSON (`{}` quando tudo for opcional). |
-| 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (título `Unsupported media type`) | O corpo foi enviado com outro tipo de conteúdo | Defina `Content-Type: application/json`. |
+| 400 | <span class="ci-msg">body: The request body is not valid JSON (line 1, position 14).</span> | Erro de sintaxe JSON; a posição indica onde se encontra | Corrige o JSON. |
+| 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Um valor de tipo incorreto; o campo é identificado (campos aninhados como `options.temperature`, elementos de listas como `folders[0].path`). O tipo esperado é um dos seguintes: um número inteiro, um número, verdadeiro ou falso, um valor de texto (cadeia de caracteres JSON), um GUID, uma data e hora, uma lista (array JSON), um objeto ou uma enumeração (<span class="ci-msg">one of: …</span>). | Envia o valor com o tipo JSON correto. |
+| 400 | <span class="ci-msg">This property is required.</span> (por propriedade em falta) | Faltam propriedades obrigatórias no corpo | Adiciona-as. |
+| 400 | <span class="ci-msg">body: A JSON request body is required.</span> | O endpoint precisa de um corpo e não foi enviado nenhum | Envia um corpo JSON (`{}` quando tudo for opcional). |
+| 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (título `Unsupported media type`) | O corpo foi enviado com outro tipo de conteúdo | Define `Content-Type: application/json`. |
 
 ### Regras verificadas pelos serviços {#service-validation}
 
@@ -108,12 +108,12 @@ desse parâmetro (título `Invalid request`).
 
 | Estado | Título | Detalhe | Causa | Solução |
 |---|---|---|---|---|
-| 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Nenhuma credencial, uma chave de API desconhecida, expirada ou revogada, o proprietário da chave está desativado ou um token OAuth inválido | Envie uma chave válida; crie uma nova se tiver expirado. |
-| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.</span> | Uma chave de API sem o âmbito necessário, ou um token OAuth, num endpoint de gestão, chat, monitorização ou administração, ou uma função em falta | Utilize uma chave com o [âmbito](./authentication.md#key-scopes) necessário ou uma sessão de navegador com a função necessária, consulte [Quem pode chamar cada endpoint](./authentication.md#who-may-call-what). |
-| 403 | `Forbidden` | <span class="ci-msg" data-key="AdministratorRequired">É necessária permissão de administrador.</span> | Um endpoint de administração chamado por alguém que não é administrador (verificado novamente na base de dados em cada pedido) | Peça a um administrador. |
-| 403 | `Forbidden` | <span class="ci-msg" data-key="CannotManageProject">Não pode gerir este projeto.</span> ou <span class="ci-msg">You cannot manage project '\{0}'.</span> | Alterar, indexar ou cancelar execuções de um projeto sem a permissão de gestão | Peça a permissão Gerir no projeto. |
-| 403 | `Forbidden` | <span class="ci-msg" data-key="Svc_ProjectCreateAdminOnly">Só os administradores podem criar projetos.</span> | Criar um projeto sem a função de administrador | Peça a um administrador. |
-| 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Um pedido que altera o estado, com o cookie de sessão mas sem o cabeçalho CSRF | Adicione `X-Requested-With: ContextIndex`, consulte [o cabeçalho CSRF](./authentication.md#the-csrf-header). |
+| 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Nenhuma credencial, uma chave de API desconhecida, expirada ou revogada, o proprietário da chave está desativado ou um token OAuth inválido | Envia uma chave válida; cria uma nova se tiver expirado. |
+| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.</span> | Uma chave de API sem o âmbito necessário, ou um token OAuth, num endpoint de gestão, chat, monitorização ou administração, ou uma função em falta | Utiliza uma chave com o [âmbito](./authentication.md#key-scopes) necessário ou uma sessão de navegador com a função necessária, consulta [Quem pode chamar cada endpoint](./authentication.md#who-may-call-what). |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="AdministratorRequired">É necessária permissão de administrador.</span> | Um endpoint de administração chamado por alguém que não é administrador (verificado novamente na base de dados em cada pedido) | Pede a um administrador. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="CannotManageProject">Não podes gerir este projeto.</span> ou <span class="ci-msg">You cannot manage project '\{0}'.</span> | Alterar, indexar ou cancelar execuções de um projeto sem a permissão de gestão | Pede a permissão Gerir no projeto. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="Svc_ProjectCreateAdminOnly">Só os administradores podem criar projetos.</span> | Criar um projeto sem a função de administrador | Pede a um administrador. |
+| 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Um pedido que altera o estado, com o cookie de sessão mas sem o cabeçalho CSRF | Adiciona `X-Requested-With: ContextIndex`, consulta [o cabeçalho CSRF](./authentication.md#the-csrf-header). |
 
 Outras mensagens `403` vêm dos serviços, por exemplo as mensagens de chave de API em [Autenticação](./authentication.md#creating-a-key).
 
@@ -121,10 +121,10 @@ Outras mensagens `403` vêm dos serviços, por exemplo as mensagens de chave de 
 
 | Estado | Detalhe | Causa | Solução |
 |---|---|---|---|
-| 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | O caminho não existe (um erro de escrita, a ausência de `/v1` ou um endpoint de outra versão) | Verifique o caminho em `/api/docs`. |
-| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, ou uma mensagem específica como <span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tem acesso ao mesmo.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | O objeto não existe, **ou** não tem permissão para o ler (os dois casos são deliberadamente indistinguíveis) | Verifique o identificador ou a chave; peça acesso de leitura ao projeto. Os identificadores dos documentos mudam quando um projeto passa para outra base de dados. |
-| 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (título `Method not allowed`) | Método HTTP incorreto | Utilize um dos métodos permitidos. |
-| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (título `Method not allowed`, cabeçalho `Allow: POST`) | `GET /mcp` ou `DELETE /mcp` (consulte [MCP](../mcp/index.md#protocol-versions)) | Envie mensagens JSON-RPC com `POST`. |
+| 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | O caminho não existe (um erro de escrita, a ausência de `/v1` ou um endpoint de outra versão) | Verifica o caminho em `/api/docs`. |
+| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span>, ou uma mensagem específica como <span class="ci-msg" data-key="DocumentNotFound">O documento não foi encontrado ou não tens acesso ao mesmo.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> | O objeto não existe, **ou** não tens permissão para o ler (os dois casos são deliberadamente indistinguíveis) | Verifica o identificador ou a chave; pede acesso de leitura ao projeto. Os identificadores dos documentos mudam quando um projeto passa para outra base de dados. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (título `Method not allowed`) | Método HTTP incorreto | Utiliza um dos métodos permitidos. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (título `Method not allowed`, cabeçalho `Allow: POST`) | `GET /mcp` ou `DELETE /mcp` (consulta [MCP](../mcp/index.md#protocol-versions)) | Envia mensagens JSON-RPC com `POST`. |
 
 ## Conflitos (409) {#conflicts}
 
@@ -133,7 +133,7 @@ fazer, por exemplo <span class="ci-msg" data-key="RunNotPausable">A execução n
 <span class="ci-msg">No download is running.</span>, <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Os alertas estão desativados pela configuração.</span>, um modelo que está
 a responder, um perfil de ligação existente
 (<span class="ci-msg">A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed.</span>) ou um
-servidor que ainda é utilizado por projetos. Aguarde ou altere primeiro o estado, conforme indicado na mensagem.
+servidor que ainda é utilizado por projetos. Aguarda ou altera primeiro o estado, conforme indicado na mensagem.
 
 ### Entidade ambígua {#ambiguous-entity}
 
@@ -144,7 +144,7 @@ O problema inclui `candidates`, as entidades correspondentes com as respetivas c
 { "title": "Ambiguous entity", "status": 409, "detail": "…", "candidates": [ { "key": "table:sales.orders", "…": "…" }, { "key": "class:Shop.Orders", "…": "…" } ] }
 ```
 
-Repita o pedido com a `key` completa do candidato pretendido.
+Repete o pedido com a `key` completa do candidato pretendido.
 
 ## Códigos de problema {#problem-codes}
 
@@ -152,12 +152,12 @@ Os problemas aos quais um cliente deve reagir no código incluem um `code`. Esta
 
 | Código | Estado | Título | Onde | Significado e membros adicionais | Solução |
 |---|---|---|---|---|---|
-| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | A base de dados escolhida (PostgreSQL) não consegue aprovisionar a base de dados do novo projeto. Nada foi criado. `reasons`: os motivos; `fallbackProvider`: `"sqlite"` quando é possível utilizar SQLite em alternativa. | Corrija a ligação PostgreSQL ([Ligações de base de dados](../administration/database-connections.mdx)) ou repita com `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` para criar o projeto em SQLite (com registo de auditoria). |
-| `project-database-unavailable` | 503 | `Project database unavailable` | Qualquer endpoint que precise da base de dados de um projeto | Não é possível aceder à base de dados do projeto neste momento. `projectId`: o projeto. | Verifique o servidor de base de dados e a base de dados do projeto em [Base de dados](../administration/database.mdx); tente novamente. Uma pesquisa federada não falha: indica o projeto em `failedProjects`. |
-| `create-database-privilege-missing` | 409 | `Database creation privilege missing` | Guardar um perfil de ligação PostgreSQL, definir PostgreSQL como predefinição para novos projetos, selecionar uma base de dados de gestão PostgreSQL | A função PostgreSQL não pode criar bases de dados (CREATEDB), uma permissão necessária para cada base de dados de projeto. `role`: a função; `fix`: a instrução a executar, por exemplo `ALTER ROLE "contextindex" CREATEDB;`; `reasons`: os problemas que impedem a operação. O detalhe apresenta <span class="ci-msg">'\{role}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE "\{role}" CREATEDB;</span> após <span class="ci-msg">The PostgreSQL connection was not saved.</span> ou <span class="ci-msg">PostgreSQL cannot be the default for new projects.</span> | Um administrador de base de dados executa a instrução `fix`; depois, repita a operação. Consulte [O pgvector não está disponível](../troubleshooting/pgvector-not-available) para preparar o servidor. |
-| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Installing plugin packages is turned off on this server (ContextIndex:Plugins:PackageInstallAvailable).</span> `releasesUrl`: a página de versões, exceto se as ligações de apoio estiverem desativadas. | Um administrador desativou a instalação; volte a ativá-la com `ContextIndex:Plugins:PackageInstallAvailable = true` ([Plugins](../administration/plugins.mdx#installing-a-plugin)). |
-| `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Usage statistics are turned off.</span> | Ative primeiro as estatísticas de utilização ou não as envie. |
-| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Configure o recetor, consulte [Referência de configuração](../administration/configuration-reference.mdx). |
+| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | A base de dados escolhida (PostgreSQL) não consegue aprovisionar a base de dados do novo projeto. Nada foi criado. `reasons`: os motivos; `fallbackProvider`: `"sqlite"` quando é possível utilizar SQLite em alternativa. | Corrige a ligação PostgreSQL ([Ligações de base de dados](../administration/database-connections.mdx)) ou repete com `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` para criar o projeto em SQLite (com registo de auditoria). |
+| `project-database-unavailable` | 503 | `Project database unavailable` | Qualquer endpoint que precise da base de dados de um projeto | Não é possível aceder à base de dados do projeto neste momento. `projectId`: o projeto. | Verifica o servidor de base de dados e a base de dados do projeto em [Base de dados](../administration/database.mdx); tenta novamente. Uma pesquisa federada não falha: indica o projeto em `failedProjects`. |
+| `create-database-privilege-missing` | 409 | `Database creation privilege missing` | Guardar um perfil de ligação PostgreSQL, definir PostgreSQL como predefinição para novos projetos, selecionar uma base de dados de gestão PostgreSQL | A função PostgreSQL não pode criar bases de dados (CREATEDB), uma permissão necessária para cada base de dados de projeto. `role`: a função; `fix`: a instrução a executar, por exemplo `ALTER ROLE "contextindex" CREATEDB;`; `reasons`: os problemas que impedem a operação. O detalhe apresenta <span class="ci-msg">'\{role}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE "\{role}" CREATEDB;</span> após <span class="ci-msg">The PostgreSQL connection was not saved.</span> ou <span class="ci-msg">PostgreSQL cannot be the default for new projects.</span> | Um administrador de base de dados executa a instrução `fix`; depois, repete a operação. Consulta [O pgvector não está disponível](../troubleshooting/pgvector-not-available) para preparar o servidor. |
+| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Installing plugin packages is turned off on this server (ContextIndex:Plugins:PackageInstallAvailable).</span> `releasesUrl`: a página de versões, exceto se as ligações de apoio estiverem desativadas. | Um administrador desativou a instalação; volta a ativá-la com `ContextIndex:Plugins:PackageInstallAvailable = true` ([Plugins](../administration/plugins.mdx#installing-a-plugin)). |
+| `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Usage statistics are turned off.</span> | Ativa primeiro as estatísticas de utilização ou não as envies. |
+| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Configura o recetor, consulta [Referência de configuração](../administration/configuration-reference.mdx). |
 
 ### Códigos de erro no fluxo do chat {#chat-stream-codes}
 
@@ -176,17 +176,17 @@ respostas de problema normais (`400`, `404`, `409`). Os erros **durante** a resp
 | `model-ejected` | Um administrador descarregou o modelo da memória. |
 | `failed` | Qualquer outro erro (a mensagem é genérica; os detalhes estão no registo do servidor). |
 
-Para `model-not-loaded`, `model-no-room` e `model-load-failed`, o evento também indica `alternatives`: modelos que podem responder agora. Consulte
+Para `model-not-loaded`, `model-no-room` e `model-load-failed`, o evento também indica `alternatives`: modelos que podem responder agora. Consulta
 [Chat de IA](../user-guide/ai-chat.mdx).
 
 ## Demasiado grande (413) {#too-large}
 
 | Detalhe | Onde | Solução |
 |---|---|---|
-| <span class="ci-msg">The request body must not exceed 16384 bytes.</span> (título `Request too large`) | Administração de plugins (`/api/v1/admin/plugins`, corpos JSON) | Envie um corpo mais pequeno. |
-| <span class="ci-msg">The request body must not exceed 64 KB.</span> | Ficheiros de licença de plugins (`PUT /api/v1/admin/plugins/licenses/{pluginId}`) | Verifique se está a carregar o ficheiro de licença. |
-| <span class="ci-msg">The package must not exceed \{n} MB.</span> | Pacotes de plugins (`ContextIndex:Plugins:MaxPackageSizeMegabytes`, predefinição 64) | Utilize um pacote mais pequeno ou aumente o limite. |
-| <span class="ci-msg">The request body is too large.</span> (título `Payload too large`) | Qualquer outro endpoint, acima do limite geral de tamanho dos pedidos do servidor | Envie menos dados por pedido. |
+| <span class="ci-msg">The request body must not exceed 16384 bytes.</span> (título `Request too large`) | Administração de plugins (`/api/v1/admin/plugins`, corpos JSON) | Envia um corpo mais pequeno. |
+| <span class="ci-msg">The request body must not exceed 64 KB.</span> | Ficheiros de licença de plugins (`PUT /api/v1/admin/plugins/licenses/{pluginId}`) | Verifica se estás a carregar o ficheiro de licença. |
+| <span class="ci-msg">The package must not exceed \{n} MB.</span> | Pacotes de plugins (`ContextIndex:Plugins:MaxPackageSizeMegabytes`, predefinição 64) | Utiliza um pacote mais pequeno ou aumenta o limite. |
+| <span class="ci-msg">The request body is too large.</span> (título `Payload too large`) | Qualquer outro endpoint, acima do limite geral de tamanho dos pedidos do servidor | Envia menos dados por pedido. |
 
 Todos os limites: [Versionamento e limites](./versioning.md#request-size-limits).
 
@@ -200,7 +200,7 @@ Content-Type: application/problem+json
 {"type":"https://tools.ietf.org/html/rfc6585#section-4","title":"Too many requests","status":429,"detail":"Too many requests. Wait before retrying.","traceId":"00-…"}
 ```
 
-O cliente esgotou o seu limite de pedidos. `Retry-After` é o número de segundos a aguardar. Aguarde esse tempo e tente novamente; não repita os pedidos em ciclo.
+O cliente esgotou o seu limite de pedidos. `Retry-After` é o número de segundos a aguardar. Aguarda esse tempo e tenta novamente; não repitas os pedidos em ciclo.
 Os clientes da API, do MCP e do OAuth recebem este corpo de problema; um formulário de início de sessão rejeitado apresenta a página de erro. Os limites e como os alterar:
 [Limites de pedidos](./versioning.md#rate-limits).
 
@@ -208,14 +208,14 @@ Os clientes da API, do MCP e do OAuth recebem este corpo de problema; um formul�
 
 | Estado | Detalhe | Causa | Solução |
 |---|---|---|---|
-| 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (título `Unexpected error`) | Um erro inesperado no servidor. Os detalhes encontram-se apenas no registo do servidor. | Tente novamente uma vez. Se o erro se repetir, procure o `traceId` no registo do servidor ou no pacote de [Diagnóstico](../administration/diagnostics.mdx) e comunique o problema. |
-| 503 | consulte `project-database-unavailable` | Não é possível aceder à base de dados de um projeto | Consulte [Códigos de problema](#problem-codes). |
+| 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (título `Unexpected error`) | Um erro inesperado no servidor. Os detalhes encontram-se apenas no registo do servidor. | Tenta novamente uma vez. Se o erro se repetir, procura o `traceId` no registo do servidor ou no pacote de [Diagnóstico](../administration/diagnostics.mdx) e comunica o problema. |
+| 503 | consulta `project-database-unavailable` | Não é possível aceder à base de dados de um projeto | Consulta [Códigos de problema](#problem-codes). |
 
 ## Erros fora do formato de problema {#other-errors}
 
 - **`400 Bad Request` para um nome de anfitrião desconhecido.** No modo Local, o servidor só responde a pedidos dirigidos a `localhost`, `127.0.0.1`
-  ou `[::1]` (proteção contra DNS rebinding). Um pedido para outro nome (por exemplo, o nome da máquina) recebe um simples `400`. Configure
-  `AllowedHosts` com os nomes que utiliza ou utilize o modo Central: consulte [Modos de implementação](../administration/deployment-modes.mdx).
+  ou `[::1]` (proteção contra DNS rebinding). Um pedido para outro nome (por exemplo, o nome da máquina) recebe um simples `400`. Configura
+  `AllowedHosts` com os nomes que utilizas ou utiliza o modo Central: consulta [Modos de implementação](../administration/deployment-modes.mdx).
 - **Os endpoints OAuth** (`/connect/token`, `/connect/authorize`) respondem com respostas de erro OAuth (`error`, `error_description`), conforme
   exigido pelas especificações OAuth.
 

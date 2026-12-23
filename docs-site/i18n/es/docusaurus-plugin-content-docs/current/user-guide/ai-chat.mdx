@@ -1,6 +1,6 @@
 ---
 title: Chat de IA
-description: Haga preguntas sobre sus proyectos o cualquier otro tema y obtenga respuestas de un modelo local con citas. Conversaciones, el cuadro de redacción, General / Mis proyectos / Web, el ámbito de búsqueda, el selector de modelos y sus estados en tiempo real, Pensar, datos del proyecto, citas y orígenes, notas de memoria, solicitudes de acceso, opciones, respuestas que continúan en segundo plano, copiar, regenerar, exportar y todos los errores con su solución.
+description: Haz preguntas sobre tus proyectos o cualquier otro tema y obtén respuestas de un modelo local con citas. Conversaciones, el cuadro de redacción, General / Mis proyectos / Web, el ámbito de búsqueda, el selector de modelos y sus estados en tiempo real, Pensar, datos del proyecto, citas y orígenes, notas de memoria, solicitudes de acceso, opciones, respuestas que continúan en segundo plano, copiar, regenerar, exportar y todos los errores con su solución.
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,12 +9,12 @@ description: Haga preguntas sobre sus proyectos o cualquier otro tema y obtenga 
 
 import Screenshot from '@site/src/components/Screenshot';
 
-El **chat de IA** responde a preguntas en lenguaje natural. Pregunte sobre su propio código y documentación, y la respuesta se redactará a partir de los
-pasajes que ContextIndex encuentre en sus proyectos, con una cita para cada afirmación. Pregunte sobre cualquier otro tema y responderá como cualquier asistente.
-El modelo se ejecuta **en su servidor** con llama.cpp: las preguntas, las fuentes y las respuestas nunca salen del equipo (salvo que un administrador añada un
+El **chat de IA** responde a preguntas en lenguaje natural. Pregunta sobre tu propio código y documentación, y la respuesta se redactará a partir de los
+pasajes que ContextIndex encuentre en tus proyectos, con una cita para cada afirmación. Pregunta sobre cualquier otro tema y responderá como cualquier asistente.
+El modelo se ejecuta **en tu servidor** con llama.cpp: las preguntas, las fuentes y las respuestas nunca salen del equipo (salvo que un administrador añada un
 modelo externo o búsqueda web; ambos se indican claramente).
 
-Abra <span class="ci-ui" data-key="MyUsageChat">Chat de IA</span> en la barra lateral (dirección `/chat`, una conversación en `/chat/<id>`).
+Abre <span class="ci-ui" data-key="MyUsageChat">Chat de IA</span> en la barra lateral (dirección `/chat`, una conversación en `/chat/<id>`).
 
 :::info[Antes de la primera pregunta]
 
@@ -23,9 +23,9 @@ el chat lo indica en la parte superior:
 
 | Mensaje | Qué hacer |
 |---|---|
-| <span class="ci-msg" data-key="Svc_ChatDisabled">El chat de IA está deshabilitado. Un administrador puede habilitarlo en Administración > Modelos de IA locales.</span> | Pídaselo a su administrador (administradores: <span class="ci-ui" data-key="ChatIssueOpenModels">Abrir Modelos de IA locales</span>). |
+| <span class="ci-msg" data-key="Svc_ChatDisabled">El chat de IA está deshabilitado. Un administrador puede habilitarlo en Administración > Modelos de IA locales.</span> | Pídeselo a tu administrador (administradores: <span class="ci-ui" data-key="ChatIssueOpenModels">Abrir Modelos de IA locales</span>). |
 | <span class="ci-msg" data-key="Svc_ChatDisabledByConfiguration">El chat de IA está deshabilitado por la configuración del servidor (ContextIndex:Chat:Allowed=false).</span> | Solo se puede permitir mediante la configuración del servidor. |
-| <span class="ci-msg" data-key="Svc_ChatNoModel">No hay ningún modelo de chat seleccionado. Un administrador puede instalar un modelo y elegir uno predeterminado en Administración > Modelos de IA locales.</span> | Elija un modelo predeterminado. |
+| <span class="ci-msg" data-key="Svc_ChatNoModel">No hay ningún modelo de chat seleccionado. Un administrador puede instalar un modelo y elegir uno predeterminado en Administración > Modelos de IA locales.</span> | Elige un modelo predeterminado. |
 
 :::
 
@@ -41,33 +41,33 @@ el chat lo indica en la parte superior:
   ]}
 />
 
-1. Sus [conversaciones](#conversations).
+1. Tus [conversaciones](#conversations).
 2. El [encabezado](#the-header) de la conversación abierta.
-3. Su pregunta, con su hora.
+3. Tu pregunta, con su hora.
 4. La [respuesta](#reading-an-answer), con sus citas y fuentes.
-5. El [cuadro de redacción](#the-composer): de dónde procede la respuesta, Pensar, el modelo y su pregunta.
+5. El [cuadro de redacción](#the-composer): de dónde procede la respuesta, Pensar, el modelo y tu pregunta.
 
 ## Hacer una pregunta {#asking}
 
-Escriba la pregunta y pulse <kbd>Enter</kbd> (<kbd>Shift</kbd> + <kbd>Enter</kbd> añade una línea: <span class="ci-ui" data-key="ChatComposerHint">Enter envía, Shift+Enter añade una línea.</span>).
+Escribe la pregunta y pulsa <kbd>Enter</kbd> (<kbd>Shift</kbd> + <kbd>Enter</kbd> añade una línea: <span class="ci-ui" data-key="ChatComposerHint">Enter envía, Shift+Enter añade una línea.</span>).
 Una pregunta tiene entre 1 y 4000 caracteres. Una conversación nueva recibe el nombre de su primera pregunta.
 
 Mientras se redacta la respuesta, el asistente muestra qué está haciendo y la respuesta aparece palabra por palabra:
 
 | Fase | Significado |
 |---|---|
-| <span class="ci-ui">Esperando un hueco de chat libre en … (posición …)</span> | Todos los chats del modelo están ocupados; su pregunta espera en la cola. Consulte [la espera](#waiting-for-a-slot). |
+| <span class="ci-ui">Esperando un hueco de chat libre en … (posición …)</span> | Todos los chats del modelo están ocupados; tu pregunta espera en la cola. Consulta [la espera](#waiting-for-a-slot). |
 | <span class="ci-ui" data-key="ChatPhaseLoadingModel">Cargando el modelo …</span> | El modelo no estaba cargado y se está cargando ahora, con indicación del progreso ([más abajo](#model-warm-up)). <span class="ci-ui">Cargando el modelo … se había descargado de memoria para ahorrar energía tras … min sin uso</span> o <span class="ci-ui">Cargando el modelo … se había descargado de memoria para ahorrar energía (…)</span> indica por qué se descargó de memoria. |
 | <span class="ci-ui" data-key="ChatPhaseTools">Consultando datos del proyecto</span> | Las herramientas de solo lectura consultan datos exactos (recuentos, listas, archivos). |
 | <span class="ci-ui" data-key="ChatPhaseRetrieving">Buscando en los orígenes indexados</span> | Se ejecuta la búsqueda en los proyectos. |
 | <span class="ci-ui" data-key="ChatPhaseWeb">Buscando en la web</span> | Búsqueda web, cuando está activada. |
 | <span class="ci-ui">Leyendo … fuentes</span> | El modelo lee los pasajes. |
-| <span class="ci-ui" data-key="ChatPhaseThinking">Pensando</span> | Un modelo que puede pensar razona primero (consulte [Pensar](#think)). |
+| <span class="ci-ui" data-key="ChatPhaseThinking">Pensando</span> | Un modelo que puede pensar razona primero (consulta [Pensar](#think)). |
 | <span class="ci-ui" data-key="ChatPhaseGenerating">Redactando la respuesta</span> | Se está redactando la respuesta. |
 
 Cada fase tiene su propia animación: un brillo que recorre *Pensando*, una tarjeta por fuente que entra en movimiento mientras se buscan y leen las fuentes, y un
 cursor luminoso con las palabras nuevas que aparecen gradualmente mientras se redacta la respuesta. Una respuesta que utiliza herramientas de proyecto durante más de 8 segundos recibe un
-anillo tenue a su alrededor. Si tiene activada la opción *reducir movimiento* en su sistema operativo, las animaciones quedan estáticas: texto sin efectos, las tarjetas aparecen directamente, un
+anillo tenue a su alrededor. Si tienes activada la opción *reducir movimiento* en tu sistema operativo, las animaciones quedan estáticas: texto sin efectos, las tarjetas aparecen directamente, un
 cursor inmóvil y un anillo sin brillo ([Animaciones y movimiento reducido](./interface#reduced-motion)).
 
 ### Mientras se carga el modelo {#model-warm-up}
@@ -131,14 +131,14 @@ Una conversación nueva pregunta <span class="ci-ui" data-key="ChatWelcomeTitle"
 
    | Opción | Significado |
    |---|---|
-   | <span class="ci-ui" data-key="ChatModeGeneral">General</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Un asistente normal: responde con el conocimiento propio del modelo, sin buscar en sus proyectos.</span> |
-   | <span class="ci-ui" data-key="ChatModeProjects">Mis proyectos</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Busca en su código y su documentación indexados y responde con citas; el conocimiento general cubre lo que falte.</span> Está deshabilitado mientras no pueda leer ningún proyecto indexado: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Todavía no hay proyectos indexados que pueda leer.</span> |
-   | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">También busca en la web con …; solo se envía su pregunta, nunca el contenido de los proyectos.</span> Solo está disponible cuando un administrador ha configurado la búsqueda web. Se puede combinar con General o Mis proyectos. |
-   | <span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Responde solo con la documentación de ContextIndex, con enlaces a sus páginas.</span> Funciona por sí sola: al elegirla se desactivan Mis proyectos y Web, y al elegir una de ellas termina. Consulte [Preguntas sobre ContextIndex](#documentation). |
+   | <span class="ci-ui" data-key="ChatModeGeneral">General</span> | <span class="ci-ui" data-key="ChatModeGeneralHint">Un asistente normal: responde con el conocimiento propio del modelo, sin buscar en tus proyectos.</span> |
+   | <span class="ci-ui" data-key="ChatModeProjects">Mis proyectos</span> | <span class="ci-ui" data-key="ChatModeProjectsHint">Busca en tu código y tu documentación indexados y responde con citas; el conocimiento general cubre lo que falte.</span> Está deshabilitado mientras no pueda leer ningún proyecto indexado: <span class="ci-ui" data-key="ChatModeProjectsEmpty">Todavía no hay proyectos indexados que puedas leer.</span> |
+   | <span class="ci-ui" data-key="ChatModeWeb">Web</span> | <span class="ci-ui">También busca en la web con …; solo se envía tu pregunta, nunca el contenido de los proyectos.</span> Solo está disponible cuando un administrador ha configurado la búsqueda web. Se puede combinar con General o Mis proyectos. |
+   | <span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span> | <span class="ci-ui" data-key="ChatModeDocumentationHint">Responde solo con la documentación de ContextIndex, con enlaces a sus páginas.</span> Funciona por sí sola: al elegirla se desactivan Mis proyectos y Web, y al elegir una de ellas termina. Consulta [Preguntas sobre ContextIndex](#documentation). |
 
    General y Mis proyectos se excluyen mutuamente; Web se añade a cualquiera de los dos. La elección se conserva por conversación. Las conversaciones nuevas empiezan con
    la opción predeterminada del administrador (Mis proyectos activado o desactivado).
-2. **Sugerencias**: hasta cuatro preguntas de ejemplo (por ejemplo, <span class="ci-ui">Dame una visión general de …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">¿Dónde se implementa la gestión de errores?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Explica async y await en C#</span>). Haga clic para enviar la pregunta. Con <span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span> elegida, las sugerencias son preguntas sobre ContextIndex (por ejemplo, <span class="ci-ui" data-key="ChatSuggestDocProject">¿Cómo añado un proyecto?</span>).
+2. **Sugerencias**: hasta cuatro preguntas de ejemplo (por ejemplo, <span class="ci-ui">Dame una visión general de …</span>, <span class="ci-ui" data-key="ChatSuggestErrors">¿Dónde se implementa la gestión de errores?</span>, <span class="ci-ui" data-key="ChatSuggestAsync">Explica async y await en C#</span>). Haz clic para enviar la pregunta. Con <span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span> elegida, las sugerencias son preguntas sobre ContextIndex (por ejemplo, <span class="ci-ui" data-key="ChatSuggestDocProject">¿Cómo añado un proyecto?</span>).
 3. El cuadro de redacción.
 
 Los administradores ven <span class="ci-ui" data-key="ChatModeWeb">Web</span> deshabilitado con <span class="ci-ui" data-key="ChatWebSetup">Configurar búsqueda web</span> mientras la búsqueda web no esté configurada
@@ -147,9 +147,9 @@ no ven la opción Web.
 
 El encabezado y el cuadro de redacción siempre indican de dónde procede la respuesta: <span class="ci-ui">Respuesta basada en: proyectos (…) + conocimiento del modelo</span>, <span class="ci-ui">Respuesta basada en: web + conocimiento del modelo</span> o <span class="ci-ui">Respuesta basada en: conocimiento del modelo</span>.
 
-:::info[La búsqueda web envía su pregunta al proveedor]
+:::info[La búsqueda web envía tu pregunta al proveedor]
 
-Con Web activado, el cuadro de redacción se lo recuerda: <span class="ci-ui">La búsqueda web está activada: su pregunta se envía a … (…).</span> <span
+Con Web activado, el cuadro de redacción te lo recuerda: <span class="ci-ui">La búsqueda web está activada: su pregunta se envía a … (…).</span> <span
 class="ci-ui">El contenido de los proyectos nunca se envía.</span> El proveedor de búsqueda es una instancia de SearXNG elegida por el administrador. Los resultados web se
 citan como las fuentes de los proyectos, con el título y el dominio de la página.
 
@@ -176,12 +176,12 @@ citan como las fuentes de los proyectos, con el título y el dominio de la pági
 2. El [ámbito de búsqueda](#search-scope) de Mis proyectos.
 3. [Pensar](#think).
 4. El [selector de modelos](#the-model-picker).
-5. La pregunta: el texto de ejemplo indica dónde se buscará (<span class="ci-ui" data-key="ChatPlaceholderGeneral">Pregunte lo que quiera</span>, <span class="ci-ui" data-key="ChatPlaceholderProjects">Pregunte sobre sus proyectos o sobre cualquier otra cosa</span>, <span class="ci-ui" data-key="ChatPlaceholderWeb">Pregunte lo que quiera: también se busca en la web</span>, <span class="ci-ui" data-key="ChatPlaceholderAll">Pregunte sobre sus proyectos, la web o cualquier otra cosa</span>). El campo crece con el texto.
+5. La pregunta: el texto de ejemplo indica dónde se buscará (<span class="ci-ui" data-key="ChatPlaceholderGeneral">Pregunta lo que quieras</span>, <span class="ci-ui" data-key="ChatPlaceholderProjects">Pregunta sobre tus proyectos o sobre cualquier otra cosa</span>, <span class="ci-ui" data-key="ChatPlaceholderWeb">Pregunta lo que quieras: también se busca en la web</span>, <span class="ci-ui" data-key="ChatPlaceholderAll">Pregunta sobre tus proyectos, la web o cualquier otra cosa</span>). El campo crece con el texto.
 6. <span class="ci-ui" data-key="ChatSend">Enviar</span> (deshabilitado mientras el campo esté vacío, se esté redactando una respuesta o el ámbito no contenga ningún proyecto).
 7. De dónde procede la respuesta, el modelo y su estado.
 8. <span class="ci-ui" data-key="ChatComposerHint">Enter envía, Shift+Enter añade una línea.</span>
 
-Cuando cambia el idioma, una pregunta sin enviar se conserva y vuelve a aparecer en el campo.
+Cuando cambias el idioma, una pregunta sin enviar se conserva y vuelve a aparecer en el campo.
 
 ### Ámbito de búsqueda {#search-scope}
 
@@ -195,15 +195,15 @@ Cuando cambia el idioma, una pregunta sin enviar se conserva y vuelve a aparecer
   ]}
 />
 
-Con Mis proyectos activado, el botón situado a su lado muestra el ámbito (<span class="ci-ui" data-key="ChatScopeAll">Todos mis proyectos</span>, el nombre de un proyecto o <span class="ci-ui">… proyectos</span>); haga clic para abrirlo:
+Con Mis proyectos activado, el botón situado a su lado muestra el ámbito (<span class="ci-ui" data-key="ChatScopeAll">Todos mis proyectos</span>, el nombre de un proyecto o <span class="ci-ui">… proyectos</span>); haz clic para abrirlo:
 
 1. <span class="ci-ui" data-key="ChatScopeAll">Todos mis proyectos</span> (<span class="ci-ui">… proyectos legibles; el acceso se comprueba en cada pregunta.</span>), <span
    class="ci-ui" data-key="ChatScopeProject">Un proyecto</span> o <span class="ci-ui" data-key="ChatScopeProjects">Proyectos seleccionados</span>.
-2. El proyecto (<span class="ci-ui" data-key="ChatChooseProject">Elija un proyecto</span>) o los proyectos que debe marcar.
+2. El proyecto (<span class="ci-ui" data-key="ChatChooseProject">Elige un proyecto</span>) o los proyectos que debes marcar.
 3. <span class="ci-ui" data-key="ChatDone">Listo</span>. Cierra el panel, que también se cierra al enviar una pregunta.
 
-Sus permisos se vuelven a comprobar en **cada** pregunta: no se busca en un proyecto al que haya perdido el acceso y las respuestas anteriores que lo utilizaron se
-ocultan (<span class="ci-ui" data-key="ChatAnswerHidden">Esta respuesta usó orígenes de proyectos a los que ya no tiene acceso; está oculta.</span>).
+Tus permisos se vuelven a comprobar en **cada** pregunta: no se busca en un proyecto al que hayas perdido el acceso y las respuestas anteriores que lo utilizaron se
+ocultan (<span class="ci-ui" data-key="ChatAnswerHidden">Esta respuesta usó orígenes de proyectos a los que ya no tienes acceso; está oculta.</span>).
 
 ### El selector de modelos {#the-model-picker}
 
@@ -220,7 +220,7 @@ El selector muestra el modelo de la conversación con un punto de color que indi
   ]}
 />
 
-<span class="ci-ui" data-key="ModelPickerChoose">Elija un modelo</span>:
+<span class="ci-ui" data-key="ModelPickerChoose">Elige un modelo</span>:
 
 1. El **modelo predeterminado** con la etiqueta <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span>. Elegirlo significa *seguir el modelo predeterminado* (<span class="ci-ui" data-key="ModelPickerFollowsDefault">Sigue el modelo predeterminado</span>): cuando el administrador cambia el modelo predeterminado, la conversación adopta ese cambio. Debajo del nombre se indica dónde se ejecuta y cuánta
    memoria utiliza, por ejemplo `NVIDIA GeForce RTX 5080 Laptop GPU · 2.6 GB`.
@@ -239,11 +239,11 @@ El selector muestra el modelo de la conversación con un punto de color que indi
 
    | Texto | Significado |
    |---|---|
-   | <span class="ci-ui">… de … chats libres — las respuestas empiezan de inmediato</span>, <span class="ci-ui" data-key="ModelPickerSingleFree">Libre — las respuestas empiezan de inmediato (1 chat a la vez)</span> | Su respuesta empieza de inmediato. |
+   | <span class="ci-ui">… de … chats libres — las respuestas empiezan de inmediato</span>, <span class="ci-ui" data-key="ModelPickerSingleFree">Libre — las respuestas empiezan de inmediato (1 chat a la vez)</span> | Tu respuesta empieza de inmediato. |
    | <span class="ci-ui">1 de … chats libre — el último, las respuestas empiezan de inmediato</span> | |
-   | <span class="ci-ui">Los … chats están ocupados — tendría que esperar (… en cola, posición …)</span>, <span class="ci-ui">Ocupado (1 chat a la vez) — tendría que esperar (posición …)</span> | Su pregunta quedaría en espera (un icono de reloj). |
-   | <span class="ci-ui">Se alcanzó el límite del servidor de … respuesta(s) a la vez — tendría que esperar</span> | El modelo tiene un chat libre, pero el servidor está generando su número máximo de respuestas (un icono de servidor). |
-   | <span class="ci-ui">Primero se carga (unos … s) y luego responde</span> · <span class="ci-ui">… chats a la vez una vez cargado</span> | No está cargado; se carga para responder a su pregunta. |
+   | <span class="ci-ui">Los … chats están ocupados — tendrías que esperar (… en cola, posición …)</span>, <span class="ci-ui">Ocupado (1 chat a la vez) — tendrías que esperar (posición …)</span> | Tu pregunta quedaría en espera (un icono de reloj). |
+   | <span class="ci-ui">Se alcanzó el límite del servidor de … respuesta(s) a la vez — tendrías que esperar</span> | El modelo tiene un chat libre, pero el servidor está generando su número máximo de respuestas (un icono de servidor). |
+   | <span class="ci-ui">Primero se carga (unos … s) y luego responde</span> · <span class="ci-ui">… chats a la vez una vez cargado</span> | No está cargado; se carga para responder a tu pregunta. |
    | <span class="ci-ui" data-key="ModelPickerManual">Un administrador tiene que cargarlo primero</span> | No está cargado y la carga automática está desactivada. |
    | <span class="ci-ui" data-key="ModelPickerLoadingWait">Las respuestas empiezan cuando termine de cargarse</span> | Cargando. |
 
@@ -252,7 +252,7 @@ El selector muestra el modelo de la conversación con un punto de color que indi
    class="ci-ui" data-key="ModelPickerThinksAlways">Piensa siempre</span>; sin icono: <span class="ci-ui" data-key="ModelIconNoThink">No piensa paso a paso</span>) y <span class="ci-ui" data-key="ModelPickerTools">Puede usar los datos del proyecto</span> para los modelos que llaman por sí mismos a las herramientas de proyecto.
 
    Los modelos que leen imágenes muestran el icono de imagen; su información emergente indica de dónde procede el dato, por ejemplo
-   <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Acepta imágenes según Ollama (las capacidades del modelo).</span> (consulte [Modelos que leen imágenes](./local-ai-models#models-that-read-images)).
+   <span class="ci-ui" data-key="ModelReadsImagesHint_ollama">Acepta imágenes según Ollama (las capacidades del modelo).</span> (consulta [Modelos que leen imágenes](./local-ai-models#models-that-read-images)).
 
 Cuando al menos un modelo lee imágenes, <span class="ci-ui" data-key="ModelPickerFilterVision">Lee imágenes</span>, en la parte superior de la lista, muestra solo esos
 modelos. El modelo que eligió se queda en el botón.
@@ -275,14 +275,14 @@ Cuando el modelo seleccionado está ocupado, el selector ofrece un modelo que re
 1. El modelo ocupado, con la posición que ocuparía si preguntara ahora.
 2. <span class="ci-ui">Libre ahora: …</span> (<span class="ci-ui" data-key="ModelPickerFreeNowHint">Este modelo responde de inmediato — cambie a él</span>).
 
-Pueden aparecer otros dos avisos encima de la conversación: <span class="ci-msg" data-key="ChatRemoteModelWarning">Este modelo se ejecuta en otro equipo: su pregunta y los extractos de código fuente recuperados se envían allí.</span> para un endpoint externo, y una advertencia de recursos cuando el modelo no cabría en la memoria libre.
+Pueden aparecer otros dos avisos encima de la conversación: <span class="ci-msg" data-key="ChatRemoteModelWarning">Este modelo se ejecuta en otro equipo: tu pregunta y los extractos de código fuente recuperados se envían allí.</span> para un endpoint externo, y una advertencia de recursos cuando el modelo no cabría en la memoria libre.
 Cuando se ha quitado el modelo de una conversación: <span class="ci-msg">El modelo … de esta conversación ya no está disponible. Las respuestas usan ahora el modelo predeterminado (…).</span>
 
 ### Pensar {#think}
 
-**Pensar** permite que un modelo capaz de razonar piense paso a paso antes de responder: <span class="ci-ui" data-key="ChatThinkHint">El modelo piensa paso a paso antes de responder: mejor para preguntas difíciles, más lento. Solo modelos que admiten pensar. Se recuerda para sus próximas conversaciones.</span> El pensamiento
+**Pensar** permite que un modelo capaz de razonar piense paso a paso antes de responder: <span class="ci-ui" data-key="ChatThinkHint">El modelo piensa paso a paso antes de responder: mejor para preguntas difíciles, más lento. Solo modelos que admiten pensar. Se recuerda para tus próximas conversaciones.</span> El pensamiento
 aparece en su propio panel encima de la respuesta, nunca en la respuesta en sí: <span class="ci-ui" data-key="ChatReasoningThinking">Pensando…</span> mientras piensa y después se contrae como
-<span class="ci-ui">Pensó durante …</span>. Un modelo que siempre piensa primero indica <span class="ci-ui" data-key="ChatThinkAlwaysHint">Este modelo siempre piensa primero; Pensar muestra su razonamiento. Se recuerda para sus próximas conversaciones.</span>
+<span class="ci-ui">Pensó durante …</span>. Un modelo que siempre piensa primero indica <span class="ci-ui" data-key="ChatThinkAlwaysHint">Este modelo siempre piensa primero; Pensar muestra su razonamiento. Se recuerda para tus próximas conversaciones.</span>
 
 Para un modelo que no puede pensar, Pensar aparece atenuado. Al pulsarlo, se explica el motivo y cómo obtener uno:
 
@@ -296,16 +296,16 @@ Para un modelo que no puede pensar, Pensar aparece atenuado. Al pulsarlo, se exp
 />
 
 1. Pensar, atenuado.
-2. <span class="ci-ui" data-key="ChatThinkUnsupported">Este modelo no piensa paso a paso: elija un modelo que pueda pensar.</span> Con <span class="ci-ui">Usar …</span> cuando
+2. <span class="ci-ui" data-key="ChatThinkUnsupported">Este modelo no piensa paso a paso: elige un modelo que pueda pensar.</span> Con <span class="ci-ui">Usar …</span> cuando
    otro modelo activado puede pensar; para los administradores, <span class="ci-ui" data-key="ChatThinkGetModel">Obtener un modelo que piensa (Qwen3)</span> (el catálogo de modelos); para
-   los demás, <span class="ci-ui" data-key="ChatThinkAskAdmin">Pida a un administrador que añada uno, por ejemplo Qwen3.</span>
+   los demás, <span class="ci-ui" data-key="ChatThinkAskAdmin">Pide a un administrador que añada uno, por ejemplo Qwen3.</span>
 
 Los modelos de las capturas de pantalla (Granite 3.3 2B, Qwen2.5 0.5B) no piensan; los modelos Qwen3 sí. El pensamiento consume hasta el presupuesto de razonamiento (2048 tokens
 de forma predeterminada), además de la longitud de la respuesta.
 
 ### Archivos e imágenes {#attachments}
 
-<span class="ci-ui" data-key="ChatAddImage">Añadir imagen</span> y <span class="ci-ui" data-key="ChatAddFile">Añadir archivo</span>, encima del campo de la pregunta, adjuntan imágenes y documentos a su siguiente pregunta. También puede pegarlos en el campo de la pregunta (Ctrl+V) o arrastrarlos y soltarlos sobre el chat.
+<span class="ci-ui" data-key="ChatAddImage">Añadir imagen</span> y <span class="ci-ui" data-key="ChatAddFile">Añadir archivo</span>, encima del campo de la pregunta, adjuntan imágenes y documentos a tu siguiente pregunta. También puedes pegarlos en el campo de la pregunta (Ctrl+V) o arrastrarlos y soltarlos sobre el chat.
 
 Los adjuntos necesitan el plugin **Chat attachments**, instalado y activo. Sin él, los dos botones abren un cuadro de diálogo que lo nombra; los administradores pueden abrir desde ahí la tienda de plugins.
 
@@ -315,7 +315,7 @@ Los adjuntos necesitan el plugin **Chat attachments**, instalado y activo. Sin �
 - Hasta 5 adjuntos por pregunta. Un archivo puede tener como máximo 20 MB y todos los adjuntos de un usuario como máximo 500 MB; quien administra el servidor puede cambiar ambos límites en la [configuración](../administration/configuration-reference).
 - El modelo recibe el texto leído de un documento o la propia imagen. Lo que no cabe en la ventana de contexto se omite, y la respuesta lo dice.
 - Las imágenes necesitan un modelo que lea imágenes: un modelo local con su proyector de imágenes (los modelos Qwen3-VL del catálogo lo incluyen) o un modelo de un servidor Ollama o compatible con OpenAI. Los modelos locales leen PNG, JPEG, GIF y BMP.
-- Los adjuntos se guardan en el servidor de ContextIndex, solo usted puede usarlos y se eliminan junto con su conversación. Uno que todavía no se ha enviado se quita junto a su nombre.
+- Los adjuntos se guardan en el servidor de ContextIndex, solo tú puedes usarlos y se eliminan junto con su conversación. Uno que todavía no se ha enviado se quita junto a su nombre.
 - Lo mismo se puede hacer con la [HTTP API](../http-api/reference/chat#get-chat-conversations-id-attachments) y la [CLI](../cli/reference): `contextindex chat attachments add <conversation> <file>`, `list`, `remove`. La siguiente pregunta envía los adjuntos pendientes.
 
 ## Leer una respuesta {#reading-an-answer}
@@ -349,7 +349,7 @@ Los adjuntos necesitan el plugin **Chat attachments**, instalado y activo. Sin �
 5. <span class="ci-ui" data-key="ChatSourcesButton">Fuentes (…)</span> muestra u oculta las tarjetas.
 6. <span class="ci-ui" data-key="ChatCopyAnswer">Copiar respuesta</span>: la respuesta en Markdown, con los identificadores de sus citas.
 7. <span class="ci-ui" data-key="ChatRegenerate">Regenerar</span> (solo la última respuesta): se vuelve a responder a la misma pregunta; la respuesta nueva sustituye a la anterior.
-8. <span class="ci-ui" data-key="ChatFeedbackUp">Útil</span> / <span class="ci-ui" data-key="ChatFeedbackDown">No útil</span>: su valoración (<span class="ci-ui" data-key="ChatFeedbackThanks">Gracias por sus comentarios.</span>), un segundo clic la retira. Se utiliza en la [Analítica del chat de IA](./chat-analytics).
+8. <span class="ci-ui" data-key="ChatFeedbackUp">Útil</span> / <span class="ci-ui" data-key="ChatFeedbackDown">No útil</span>: tu valoración (<span class="ci-ui" data-key="ChatFeedbackThanks">Gracias por tus comentarios.</span>), un segundo clic la retira. Se utiliza en la [Analítica del chat de IA](./chat-analytics).
 9. Las mediciones: la duración, <span class="ci-ui">… tokens de prompt / … de respuesta</span>, la velocidad de redacción en <span
    class="ci-ui" data-key="ChatTokensPerSecond">tokens/s</span> y dónde se ha procesado (<span class="ci-ui">GPU · …</span> o <span class="ci-ui" data-key="AiDevDefaultCpu">CPU</span>).
 
@@ -357,13 +357,13 @@ Debajo de las mediciones, <span class="ci-ui">… observaciones</span> despliega
 
 | Nota | Significado |
 |---|---|
-| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">La ventana de contexto del modelo es demasiado pequeña para todos los pasajes recuperados; se han omitido los de menor clasificación.</span> | La pregunta, las fuentes y el historial no cabían en el contexto del modelo; consulte [contexto demasiado pequeño](#problems). |
-| <span class="ci-msg" data-key="Svc_ChatAnswerTruncated">La respuesta alcanzó la longitud máxima y puede estar cortada; pida que continúe o aumente la longitud de respuesta en las opciones del chat.</span> | Aumente *Longitud máxima de respuesta* en las [opciones](#options). |
-| <span class="ci-msg" data-key="Svc_ChatNoCitationsWarning">La respuesta no cita ninguna de las fuentes recuperadas; compruébela con las evidencias antes de confiar en ella.</span> | Los modelos pequeños a veces olvidan incluir citas. |
+| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">La ventana de contexto del modelo es demasiado pequeña para todos los pasajes recuperados; se han omitido los de menor clasificación.</span> | La pregunta, las fuentes y el historial no cabían en el contexto del modelo; consulta [contexto demasiado pequeño](#problems). |
+| <span class="ci-msg" data-key="Svc_ChatAnswerTruncated">La respuesta alcanzó la longitud máxima y puede estar cortada; pide que continúe o aumenta la longitud de respuesta en las opciones del chat.</span> | Aumenta *Longitud máxima de respuesta* en las [opciones](#options). |
+| <span class="ci-msg" data-key="Svc_ChatNoCitationsWarning">La respuesta no cita ninguna de las fuentes recuperadas; compruébala con las evidencias antes de confiar en ella.</span> | Los modelos pequeños a veces olvidan incluir citas. |
 | <span class="ci-msg">La respuesta menciona archivos que no forman parte de las evidencias recuperadas: ….</span> | El modelo ha mencionado archivos que no se le habían proporcionado. |
 | <span class="ci-msg" data-key="Svc_ChatNoProjectEvidence">No se encontró nada relevante en los proyectos seleccionados; la respuesta se basa en el conocimiento general del modelo.</span> | También se muestra debajo de la respuesta: <span class="ci-ui" data-key="ChatNoProjectEvidenceNote">No se encontró nada relevante en los proyectos seleccionados: esta respuesta procede del conocimiento general del modelo.</span> |
-| <span class="ci-msg" data-key="Svc_ChatMemoryShortened">Las notas de memoria no cabían en el presupuesto de memoria y se han acortado para esta respuesta.</span> | Acorte la [memoria](#memory). |
-| <span class="ci-msg" data-key="Svc_ChatToolRoundsExhausted">El modelo pidió más datos del proyecto de los que permite una respuesta; la respuesta usa los datos consultados hasta ahora.</span> | Haga una pregunta más concreta. |
+| <span class="ci-msg" data-key="Svc_ChatMemoryShortened">Las notas de memoria no cabían en el presupuesto de memoria y se han acortado para esta respuesta.</span> | Acorta la [memoria](#memory). |
+| <span class="ci-msg" data-key="Svc_ChatToolRoundsExhausted">El modelo pidió más datos del proyecto de los que permite una respuesta; la respuesta usa los datos consultados hasta ahora.</span> | Haz una pregunta más concreta. |
 | <span class="ci-msg">El modelo '…' de esta conversación ya no está disponible; esta respuesta la ha generado '…'.</span> | |
 | <span class="ci-msg" data-key="Svc_ChatWebSearchSkipped">La búsqueda web está activada en esta conversación, pero un administrador la ha deshabilitado; la respuesta no usa la web.</span> | |
 
@@ -371,23 +371,23 @@ Cuando una respuesta cita identificadores que no figuraban entre sus fuentes: <s
 
 ### Datos del proyecto {#project-data}
 
-Para preguntas sobre datos concretos de sus proyectos (*¿cuántas clases hay en eShop?*, *enumere las tablas de PetClinic*, *¿dónde está OrderService.cs?*,
-*muestre docs/setup.md*), ContextIndex consulta los datos con **herramientas de solo lectura** antes de que el modelo responda, con todos los modelos. Los modelos que pueden
+Para preguntas sobre datos concretos de tus proyectos (*¿cuántas clases hay en eShop?*, *enumera las tablas de PetClinic*, *¿dónde está OrderService.cs?*,
+*muestra docs/setup.md*), ContextIndex consulta los datos con **herramientas de solo lectura** antes de que el modelo responda, con todos los modelos. Los modelos que pueden
 llamar a herramientas (<span class="ci-ui" data-key="ModelPickerTools">Puede usar los datos del proyecto</span>) también pueden solicitarlas. Encima de la respuesta, una línea por consulta indica qué se ha hecho, por
-ejemplo, <span class="ci-ui">Se consultaron las estadísticas de …</span>, <span class="ci-ui">Se listaron sus proyectos (…)</span>, <span class="ci-ui">Se consultaron … en …</span>, <span class="ci-ui">Se buscaron archivos «…» en …</span>, <span class="ci-ui">Se leyó … en …</span>, <span class="ci-ui">Se consultó la estructura de …</span> o <span class="ci-ui" data-key="ChatToolReleaseNotes">Se consultaron las notas de la versión</span>; <span class="ci-ui">· con errores</span> cuando falla. Haga clic para ver
+ejemplo, <span class="ci-ui">Se consultaron las estadísticas de …</span>, <span class="ci-ui">Se listaron tus proyectos (…)</span>, <span class="ci-ui">Se consultaron … en …</span>, <span class="ci-ui">Se buscaron archivos «…» en …</span>, <span class="ci-ui">Se leyó … en …</span>, <span class="ci-ui">Se consultó la estructura de …</span> o <span class="ci-ui" data-key="ChatToolReleaseNotes">Se consultaron las notas de la versión</span>; <span class="ci-ui">· con errores</span> cuando falla. Haz clic para ver
 los datos exactos. Las preguntas sobre el propio ContextIndex utilizan [su documentación](#documentation); las preguntas sobre las novedades utilizan las notas de la versión instalada.
 
 ### Preguntas sobre ContextIndex {#documentation}
 
-Una pregunta sobre ContextIndex o su panel de control (*¿cómo añado un proyecto en el panel de control?*, *¿dónde está el monitor del sistema?*) se responde primero con **esta documentación**. Está incluida en la versión instalada, en los nueve idiomas: no hay que añadir ni indexar nada, y para encontrar las páginas no se necesita ningún modelo de embeddings ni red. Funciona en todos los modos, también en <span class="ci-ui" data-key="ChatModeGeneral">General</span>, y para cualquier usuario con sesión iniciada. Las preguntas sobre su propio código y sus documentos nunca se responden con ella.
+Una pregunta sobre ContextIndex o su panel de control (*¿cómo añado un proyecto en el panel de control?*, *¿dónde está el monitor del sistema?*) se responde primero con **esta documentación**. Está incluida en la versión instalada, en los nueve idiomas: no hay que añadir ni indexar nada, y para encontrar las páginas no se necesita ningún modelo de embeddings ni red. Funciona en todos los modos, también en <span class="ci-ui" data-key="ChatModeGeneral">General</span>, y para cualquier usuario con sesión iniciada. Las preguntas sobre tu propio código y tus documentos nunca se responden con ella.
 
 - Una línea sobre la respuesta indica <span class="ci-ui" data-key="ChatToolDocumentation">Se consultó la documentación</span>, y la respuesta se marca como <span class="ci-ui" data-key="ChatOriginDocumentation">Documentación</span>.
-- Debajo de la respuesta, <span class="ci-ui" data-key="ChatDocumentationPages">Páginas de la documentación</span> enlaza las páginas del sitio de documentación en su idioma.
+- Debajo de la respuesta, <span class="ci-ui" data-key="ChatDocumentationPages">Páginas de la documentación</span> enlaza las páginas del sitio de documentación en tu idioma.
 - Cuando las páginas no tratan la pregunta, el asistente lo dice en lugar de inventar una página o una función.
 
-La pregunta se reconoce por el nombre del producto, por palabras como *panel de control* o *página de ajustes*, o por el nombre de una página o un ajuste del panel. Si la suya no se reconoce, mencione ContextIndex o elija <span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span>. Los agentes de programación consultan las mismas páginas con la herramienta MCP [`search_documentation`](../mcp/tools.md#search_documentation). Las preguntas sobre las novedades se responden con las notas de la versión.
+La pregunta se reconoce por el nombre del producto, por palabras como *panel de control* o *página de ajustes*, o por el nombre de una página o un ajuste del panel. Si la tuya no se reconoce, menciona ContextIndex o elige <span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span>. Los agentes de programación consultan las mismas páginas con la herramienta MCP [`search_documentation`](../mcp/tools.md#search_documentation). Las preguntas sobre las novedades se responden con las notas de la versión.
 
-**<span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span>** es también un modo propio: la tarjeta de una conversación nueva o el botón bajo la pregunta, junto a las demás fuentes de respuesta. En este modo cada pregunta se responde solo con la documentación: no se busca en sus proyectos ni en la web, el asistente no pide acceso a proyectos y no se usan las notas de memoria. Cuando la documentación no tiene ninguna página sobre una pregunta, la respuesta lleva el aviso <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">La documentación de ContextIndex no tiene ninguna página sobre esta pregunta.</span> Una pregunta de seguimiento se busca por sus propias palabras, así que vuelva a nombrar el tema. Desde la línea de comandos: `contextindex chat create --documentation-only true`; con la API REST: `documentationOnly`.
+**<span class="ci-ui" data-key="ChatModeDocumentation">Ayuda sobre ContextIndex</span>** es también un modo propio: la tarjeta de una conversación nueva o el botón bajo la pregunta, junto a las demás fuentes de respuesta. En este modo cada pregunta se responde solo con la documentación: no se busca en tus proyectos ni en la web, el asistente no pide acceso a proyectos y no se usan las notas de memoria. Cuando la documentación no tiene ninguna página sobre una pregunta, la respuesta lleva el aviso <span class="ci-msg" data-key="Svc_ChatDocumentationNotCovered">La documentación de ContextIndex no tiene ninguna página sobre esta pregunta.</span> Una pregunta de seguimiento se busca por sus propias palabras, así que vuelve a nombrar el tema. Desde la línea de comandos: `contextindex chat create --documentation-only true`; con la API REST: `documentationOnly`.
 
 <Screenshot
   name="chat/welcome-documentation"
@@ -439,8 +439,8 @@ Las fuentes web muestran el título de la página, la dirección (se abre en una
 />
 
 1. <span class="ci-ui" data-key="ChatNew">Nuevo chat</span>.
-2. <span class="ci-ui" data-key="ChatSearchConversations">Buscar chats</span>: por título (<span class="ci-ui" data-key="ChatNoMatches">Ningún chat coincide con su búsqueda.</span>). La [búsqueda
-   global](./interface#the-global-search) también encuentra sus conversaciones.
+2. <span class="ci-ui" data-key="ChatSearchConversations">Buscar chats</span>: por título (<span class="ci-ui" data-key="ChatNoMatches">Ningún chat coincide con tu búsqueda.</span>). La [búsqueda
+   global](./interface#the-global-search) también encuentra tus conversaciones.
 3. Los grupos <span class="ci-ui" data-key="ChatToday">Hoy</span>, <span class="ci-ui" data-key="ChatYesterday">Ayer</span>, <span class="ci-ui" data-key="ChatLast7Days">Últimos 7 días</span> y <span
    class="ci-ui" data-key="ChatOlder">Anteriores</span>, según la última actividad.
 4. Una conversación con su icono (carpeta: Mis proyectos, globo: web, bocadillo: general) y su [estado](#answers-in-the-background). La información emergente
@@ -449,9 +449,9 @@ Las fuentes web muestran el título de la página, la dirección (se abre en una
    conversación?</span> — <span class="ci-ui">'…' y todos sus mensajes, evidencias y citas se eliminan de forma permanente.</span>).
 6. <span class="ci-ui" data-key="ChatDeleteAll">Eliminar todas las conversaciones</span> (a partir de dos conversaciones: <span class="ci-ui">Sus … conversaciones se eliminan de forma
    permanente.</span>) y <span class="ci-ui">Las conversaciones sin actividad durante … días se eliminan automáticamente.</span>
-   (solo cuando un administrador ha activado la eliminación automática en la [configuración del chat](./local-ai-models#memory-settings); de forma predeterminada, una conversación se conserva hasta que usted la elimine o se elimine su cuenta).
+   (solo cuando un administrador ha activado la eliminación automática en la [configuración del chat](./local-ai-models#memory-settings); de forma predeterminada, una conversación se conserva hasta que la elimines o se elimine tu cuenta).
 
-Las conversaciones son privadas: nadie más las ve, ni siquiera los administradores. Si no hay ninguna: <span class="ci-ui" data-key="ChatNoConversations">Aún no hay conversaciones. Haga una
+Las conversaciones son privadas: nadie más las ve, ni siquiera los administradores. Si no hay ninguna: <span class="ci-ui" data-key="ChatNoConversations">Aún no hay conversaciones. Haz una
 pregunta para iniciar una.</span>
 
 El botón ☰ del encabezado (<span class="ci-ui" data-key="ChatHideSidebar">Ocultar conversaciones</span> / <span class="ci-ui" data-key="ChatShowSidebar">Mostrar conversaciones</span>) oculta la lista; esta
@@ -485,7 +485,7 @@ preferencia se recuerda en el navegador. En pantallas de menos de 860 píxeles d
 
 ## Respuestas en segundo plano {#answers-in-the-background}
 
-Una respuesta no depende de la página abierta. Si abre otra conversación, inicia un nuevo chat, va a otra página o cierra la pestaña del
+Una respuesta no depende de la página abierta. Si abres otra conversación, inicias un nuevo chat, vas a otra página o cierras la pestaña del
 navegador mientras se escribe una respuesta, **la respuesta continúa en el servidor y se guarda**. No se pierde nada.
 
 <Screenshot
@@ -500,7 +500,7 @@ navegador mientras se escribe una respuesta, **la respuesta continúa en el serv
 1. <span class="ci-ui" data-key="ChatStateAnswering">Respondiendo…</span> (tres puntos en movimiento): se está escribiendo la respuesta.
 2. <span class="ci-ui">Esperando un hueco libre (posición …)</span> (un reloj): la pregunta está a la espera del modelo.
 
-Cuando termina, la conversación muestra el estado hasta que usted la abre:
+Cuando termina, la conversación muestra el estado hasta que la abres:
 
 <Screenshot
   name="chat/unseen"
@@ -514,18 +514,17 @@ Cuando termina, la conversación muestra el estado hasta que usted la abre:
    class="ci-ui" data-key="ChatStateStopped">Detenido</span> con sus respectivos iconos.
 
 La barra lateral de ContextIndex cuenta estas respuestas en <span class="ci-ui" data-key="MyUsageChat">Chat de IA</span> (<span class="ci-ui">… nueva(s)</span>), y los lectores de pantalla
-anuncian <span class="ci-ui">Respuesta lista en …</span> o <span class="ci-ui">La respuesta falló en …</span>. Los estados se actualizan en tiempo real, también en sus otras
+anuncian <span class="ci-ui">Respuesta lista en …</span> o <span class="ci-ui">La respuesta falló en …</span>. Los estados se actualizan en tiempo real, también en tus otras
 pestañas y dispositivos.
 
-**Al volver.** Si abre de nuevo la conversación mientras aún se está escribiendo la respuesta, verá todo lo escrito hasta ese momento y el resto
+**Al volver.** Si abres de nuevo la conversación mientras aún se está escribiendo la respuesta, verás todo lo escrito hasta ese momento y el resto
 llegará en tiempo real, como si nunca se hubiera ido. <span class="ci-ui" data-key="ChatStop">Detener</span> funciona desde cualquier pestaña. Una pregunta formulada en otra pestaña de la misma
 conversación también aparece aquí.
 
 Límites: una respuesta por conversación a la vez (<span class="ci-msg" data-key="Svc_ChatGenerationRunning">Ya se está generando una respuesta en esta conversación.</span>) y,
-de forma predeterminada, tres respuestas por usuario a la vez (<span class="ci-msg">Ya tiene … respuesta(s) escribiéndose. Espere a que termine una o
-detenga una y vuelva a preguntar.</span>). Si el servidor se reinicia mientras se escribe una respuesta, se conserva lo escrito hasta ese momento y la respuesta se marca como
+de forma predeterminada, tres respuestas por usuario a la vez (<span class="ci-msg">Ya tienes … respuesta(s) escribiéndose. Espera a que termine una o detén una y vuelve a preguntar.</span>). Si el servidor se reinicia mientras se escribe una respuesta, se conserva lo escrito hasta ese momento y la respuesta se marca como
 <span class="ci-ui" data-key="RunStatus_Interrupted">Interrumpido</span>: <span class="ci-msg" data-key="Svc_ChatAnswerInterrupted">El servidor se reinició mientras se escribía esta respuesta. Se conserva la parte escrita hasta
-entonces; regenere la respuesta para obtener una completa.</span>
+entonces; regenera la respuesta para obtener una completa.</span>
 
 ### Espera de un espacio {#waiting-for-a-slot}
 
@@ -543,20 +542,20 @@ cola del modelo:
 
 1. <span class="ci-ui">Esperando un hueco de chat libre en … (posición …)</span>; la posición avanza en tiempo real.
 2. <span class="ci-ui" data-key="ChatQueueOneAtATime">Este modelo responde a un solo chat a la vez.</span> Los administradores disponen de <span class="ci-ui" data-key="AiRtIncreaseParallel">Aumentar los chats paralelos</span> (el
-   campo correspondiente en [Modelos de IA locales](./local-ai-models)); los demás usuarios ven <span class="ci-ui" data-key="ChatQueueAskAdmin">Pida a su administrador que permita más chats
+   campo correspondiente en [Modelos de IA locales](./local-ai-models)); los demás usuarios ven <span class="ci-ui" data-key="ChatQueueAskAdmin">Pide a tu administrador que permita más chats
    paralelos.</span>
 
 Cambiar a un modelo libre en el [selector](#the-model-picker) evita la espera.
 
-## Acceso a sus proyectos {#access-requests}
+## Acceso a tus proyectos {#access-requests}
 
-En una conversación **General**, el modelo no ve sus proyectos. Si aun así pregunta sobre ellos (*¿qué proyectos tengo?*, *¿cuántas
-clases hay en eShop?*), el asistente no responde «No puedo ver sus proyectos»: primero solicita acceso, y no se consulta al modelo
-hasta que usted decida.
+En una conversación **General**, el modelo no ve tus proyectos. Si aun así preguntas sobre ellos (*¿qué proyectos tengo?*, *¿cuántas
+clases hay en eShop?*), el asistente no responde «No puedo ver tus proyectos»: primero solicita acceso, y no se consulta al modelo
+hasta que decidas.
 
 <Screenshot
   name="chat/consent"
-  alt="La solicitud de acceso: ¿Permitir el acceso a sus proyectos?, con lo que se leería, los proyectos y los botones"
+  alt="La solicitud de acceso: ¿Permitir el acceso a tus proyectos?, con lo que se leería, los proyectos y los botones"
   marks={[
     {n: 1, region: 'title'},
     {n: 2, region: 'reason'},
@@ -567,33 +566,33 @@ hasta que usted decida.
   ]}
 />
 
-1. <span class="ci-ui" data-key="ChatConsentTitle">¿Permitir el acceso a sus proyectos?</span>
-2. Motivo: <span class="ci-ui" data-key="ChatConsentReasonQuestion">Para responder, necesito consultar sus proyectos. Esta conversación aún no los incluye.</span> (o, si el
-   modelo respondió que carece de acceso: <span class="ci-ui" data-key="ChatConsentReasonModel">No pude responder sin sus proyectos. Puedo consultarlos si lo
-   permite.</span>)
+1. <span class="ci-ui" data-key="ChatConsentTitle">¿Permitir el acceso a tus proyectos?</span>
+2. Motivo: <span class="ci-ui" data-key="ChatConsentReasonQuestion">Para responder, necesito consultar tus proyectos. Esta conversación aún no los incluye.</span> (o, si el
+   modelo respondió que carece de acceso: <span class="ci-ui" data-key="ChatConsentReasonModel">No pude responder sin tus proyectos. Puedo consultarlos si lo
+   permites.</span>)
 3. <span class="ci-ui" data-key="ChatConsentWhatTitle">Lo que voy a leer</span>: <span class="ci-ui" data-key="ChatConsentReadNames">Nombres de los proyectos</span>, <span class="ci-ui" data-key="ChatConsentReadStats">Recuentos y estadísticas</span>, <span
    class="ci-ui" data-key="ChatConsentReadSearch">Búsqueda en los archivos y documentos indexados</span>, <span class="ci-ui" data-key="ChatConsentReadExcerpts">Fragmentos breves de archivos, solo lectura</span>.
-4. <span class="ci-ui">Todos sus proyectos (…)</span>.
+4. <span class="ci-ui">Todos tus proyectos (…)</span>.
 5. <span class="ci-ui" data-key="ChatConsentSafe">No se cambia nada. Los archivos secretos nunca se leen.</span>
-6. Las tres opciones. <span class="ci-ui" data-key="ChatConsentChoose">Elegir proyectos</span> limita primero el acceso a los proyectos que marque (<span
-   class="ci-ui" data-key="ChatConsentChooseNone">Elija al menos un proyecto.</span>); en caso contrario, abarca todos los proyectos para los que tenga permiso de lectura.
+6. Las tres opciones. <span class="ci-ui" data-key="ChatConsentChoose">Elegir proyectos</span> limita primero el acceso a los proyectos que marques (<span
+   class="ci-ui" data-key="ChatConsentChooseNone">Elige al menos un proyecto.</span>); en caso contrario, abarca todos los proyectos para los que tengas permiso de lectura.
 
-| Opción | Qué ocurre | Siguiente pregunta sobre sus proyectos |
+| Opción | Qué ocurre | Siguiente pregunta sobre tus proyectos |
 |---|---|---|
 | <span class="ci-ui" data-key="ChatConsentAllow">Permitir en esta conversación</span> | La conversación cambia a Mis proyectos con ese ámbito y se vuelve a responder a la misma pregunta con los datos de los proyectos (no se guarda ninguna pregunta nueva). El encabezado pasa a mostrar «Respondiendo desde: proyectos (…)». | Se responde a partir de los proyectos, sin solicitar acceso. |
 | <span class="ci-ui" data-key="ChatConsentAllowOnce">Permitir una vez</span> (información emergente: <span class="ci-ui" data-key="ChatConsentAllowOnceHint">Solo para esta respuesta. La conversación sigue igual y volveré a preguntar la próxima vez.</span>) | Los permisos se comprueban del mismo modo y se responde a la misma pregunta con los proyectos elegidos (herramientas y pasajes de los proyectos). La conversación conserva su ámbito (sigue siendo una conversación General) y no se recuerda nada. | Se vuelve a solicitar acceso. |
-| <span class="ci-ui" data-key="Cancel">Cancelar</span> (también <kbd>Esc</kbd>) | Se responde a la pregunta a partir de conocimientos generales; el modelo indica en una frase que no puede ver sus proyectos. | Se vuelve a solicitar acceso. |
+| <span class="ci-ui" data-key="Cancel">Cancelar</span> (también <kbd>Esc</kbd>) | Se responde a la pregunta a partir de conocimientos generales; el modelo indica en una frase que no puede ver tus proyectos. | Se vuelve a solicitar acceso. |
 
 La solicitud permanece en la conversación con su resultado: <span class="ci-ui">Acceso permitido · Mis proyectos (…)</span>, <span
 class="ci-ui">Acceso permitido una vez · Proyectos (…)</span>, <span class="ci-ui" data-key="ChatConsentDeclined">Acceso denegado</span> o <span class="ci-ui" data-key="ChatConsentSkipped">Sin
-respuesta</span> si, en su lugar, formuló otra pregunta; la exportación en Markdown también lo muestra. Cada decisión se guarda con la solicitud
+respuesta</span> si, en su lugar, formulaste otra pregunta; la exportación en Markdown también lo muestra. Cada decisión se guarda con la solicitud
 (en el caso de *Permitir una vez*: el estado `allowed-once`, los proyectos y la hora) y se escribe en el
 [registro de auditoría](../administration/security-and-audit): `chat.consent-granted` con la decisión (`allowed` o `allowed-once`) y los proyectos,
-o `chat.consent-declined`. *Permitir una vez* es la opción para una sola pregunta sobre sus proyectos dentro de una conversación que, por lo demás, es general: la
+o `chat.consent-declined`. *Permitir una vez* es la opción para una sola pregunta sobre tus proyectos dentro de una conversación que, por lo demás, es general: la
 respuesta los utiliza, la conversación no, y la siguiente pregunta de este tipo vuelve a solicitar acceso. A través de la API HTTP, las
 opciones son `POST …/messages/{messageId}/consent` con `{"allow": true}` (opcionalmente `projectIds`), `{"allow": true, "once": true}` o
 `{"allow": false}` ([API de chat](../http-api/reference/chat#post-chat-conversations-id-messages-messageid-consent)). Solo se puede decidir sobre la última solicitud. Un usuario
-sin ningún proyecto ve <span class="ci-ui" data-key="ChatConsentNoProjectsTitle">Todavía no tiene acceso a ningún proyecto</span> con <span class="ci-ui" data-key="ChatConsentOpenProjects">Abrir Proyectos</span> y
+sin ningún proyecto ve <span class="ci-ui" data-key="ChatConsentNoProjectsTitle">Todavía no tienes acceso a ningún proyecto</span> con <span class="ci-ui" data-key="ChatConsentOpenProjects">Abrir Proyectos</span> y
 <span class="ci-ui" data-key="ChatConsentAnswerWithout">Responder sin los proyectos</span>.
 
 ## Memoria {#memory}
@@ -606,10 +605,10 @@ sin ningún proyecto ve <span class="ci-ui" data-key="ChatConsentNoProjectsTitle
 Las **notas de memoria** son notas breves en Markdown que se proporcionan al modelo con cada pregunta, por ejemplo: *Prefiero respuestas breves con
 ejemplos de código en C#.*
 
-- <span class="ci-ui" data-key="ChatMemoryConversationScope">Esta conversación</span>: <span class="ci-ui" data-key="ChatMemoryConversationHint">Notas solo para esta conversación. No se añade nada sin usted: cuando pide que se
-  recuerde algo, la respuesta propone una nota que usted acepta o descarta.</span>
+- <span class="ci-ui" data-key="ChatMemoryConversationScope">Esta conversación</span>: <span class="ci-ui" data-key="ChatMemoryConversationHint">Notas solo para esta conversación. No se añade nada sin ti: cuando pides que se
+  recuerde algo, la respuesta propone una nota que aceptas o descartas.</span>
 - <span class="ci-ui" data-key="ChatMemoryUserScope">Todas mis conversaciones</span> (si un administrador lo permite): <span class="ci-ui" data-key="ChatMemoryUserHint">Notas personales que se proporcionan al modelo en todas
-  sus conversaciones mientras estén activadas.</span>
+  tus conversaciones mientras estén activadas.</span>
 
 Cada una dispone de <span class="ci-ui" data-key="ChatMemoryUse">Usar estas notas en las respuestas</span> (<span class="ci-ui" data-key="ChatMemoryUseHint">Las notas se proporcionan al modelo con cada pregunta (dentro
 del presupuesto de memoria) y se muestran como «Memoria» donde una respuesta las usa.</span>), las <span class="ci-ui" data-key="ChatMemoryText">Notas (Markdown)</span>, <span
@@ -617,7 +616,7 @@ class="ci-ui">… de … caracteres. Los valores con aspecto de secreto (contras
 class="ci-ui">Última modificación: ….</span>, <span class="ci-ui" data-key="PluginCredentialSave">Guardar</span> (<span class="ci-ui" data-key="ChatMemorySaved">Memoria guardada.</span>), <span class="ci-ui" data-key="ChatMemoryExport">Exportar como
 .md</span> y <span class="ci-ui" data-key="ChatMemoryClear">Vaciar memoria</span> (<span class="ci-ui" data-key="ChatMemoryClearMessage">Se eliminan todas las notas de esta memoria. Esta acción no se puede deshacer.</span>).
 
-Cuando pide al asistente que recuerde algo, la respuesta termina con <span class="ci-ui" data-key="ChatMemoryProposalTitle">¿Recordar esto?</span> y la nota propuesta: <span
+Cuando pides al asistente que recuerde algo, la respuesta termina con <span class="ci-ui" data-key="ChatMemoryProposalTitle">¿Recordar esto?</span> y la nota propuesta: <span
 class="ci-ui" data-key="ChatMemoryAccept">Añadir a la memoria</span> (<span class="ci-ui" data-key="ChatMemoryAdded">Añadido a la memoria.</span>) o <span class="ci-ui" data-key="ChatMemoryDismiss">Descartar</span>. Una nota guardada con una
 contraseña o un token se modifica: <span class="ci-msg" data-key="Svc_ChatMemoryRedacted">Se sustituyeron valores con aspecto de secreto en la memoria antes de guardarla.</span>
 
@@ -628,8 +627,8 @@ contraseña o un token se modifica: <span class="ci-msg" data-key="Svc_ChatMemor
   alt="El panel lateral Opciones: temperatura, longitud máxima de la respuesta, presupuesto de evidencias, pasajes de evidencia y turnos anteriores"
 />
 
-<span class="ci-ui" data-key="ChatOptionsEffectiveHint">Estos valores se aplican ahora a esta conversación. Los valores «Predeterminado» siguen la configuración del administrador; cambie un valor para usar el
-suyo, dentro de los límites del administrador.</span> Cada fila muestra <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span> o <span class="ci-ui" data-key="ChatOptionCustom">Personalizado</span>, el
+<span class="ci-ui" data-key="ChatOptionsEffectiveHint">Estos valores se aplican ahora a esta conversación. Los valores «Predeterminado» siguen la configuración del administrador; cambia un valor para usar el
+tuyo, dentro de los límites del administrador.</span> Cada fila muestra <span class="ci-ui" data-key="AiIsDefault">Predeterminado</span> o <span class="ci-ui" data-key="ChatOptionCustom">Personalizado</span>, el
 valor actual, <span class="ci-ui">Predeterminado: …</span>, el límite (<span class="ci-ui">límite: …</span>) y <span class="ci-ui" data-key="ChatOptionReset">Restablecer el
 predeterminado</span>.
 
@@ -649,12 +648,12 @@ guardadas para esta conversación.</span>).
 | Mensaje | Qué hacer |
 |---|---|
 | <span class="ci-msg" data-key="Svc_ChatTemperatureRange">La temperatura debe estar entre 0 y 2.</span> | |
-| <span class="ci-msg">El valor debe estar entre … y ….</span> | Manténgase dentro de los límites. |
-| <span class="ci-msg" data-key="Svc_ChatBudgetExceedsContext">El presupuesto de evidencias más la longitud máxima de la respuesta (y 512 tokens para instrucciones) debe caber en la longitud de contexto.</span> | Reduzca uno de los dos valores. |
+| <span class="ci-msg">El valor debe estar entre … y ….</span> | Mantente dentro de los límites. |
+| <span class="ci-msg" data-key="Svc_ChatBudgetExceedsContext">El presupuesto de evidencias más la longitud máxima de la respuesta (y 512 tokens para instrucciones) debe caber en la longitud de contexto.</span> | Reduce uno de los dos valores. |
 
 ## Problemas y mensajes {#problems}
 
-Cuando un modelo no puede responder, la respuesta fallida muestra el motivo y, debajo, los modelos que puede utilizar en su lugar:
+Cuando un modelo no puede responder, la respuesta fallida muestra el motivo y, debajo, los modelos que puedes utilizar en su lugar:
 
 <Screenshot
   name="chat/model-issue"
@@ -669,39 +668,39 @@ Cuando un modelo no puede responder, la respuesta fallida muestra el motivo y, d
 />
 
 1. <span class="ci-ui" data-key="AccelerationState_failed">Error</span>.
-2. El motivo, en este caso <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacte con su administrador.</span>
+2. El motivo, en este caso <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacta con tu administrador.</span>
 3. <span class="ci-ui" data-key="ChatIssueNotLoadedTitle">Este modelo no está cargado</span> con las instrucciones correspondientes (administradores: <span class="ci-ui" data-key="ChatIssueNotLoadedAdmin">La carga automática está desactivada para este
-   modelo. Cárguelo en Modelos de IA locales o cambie a otro modelo.</span>).
-4. <span class="ci-ui" data-key="ChatIssueSwitch">Modelos que puede usar ahora</span>, primero los cargados con su estado: <span class="ci-ui" data-key="ChatIssueUse">Usar …</span> cambia la
-   conversación a ese modelo y vuelve a responder a la pregunta. Si no hay ninguno: <span class="ci-ui" data-key="ChatIssueNoAlternative">Ahora mismo no hay otro modelo disponible. Inténtelo más
+   modelo. Cárgalo en Modelos de IA locales o cambia a otro modelo.</span>).
+4. <span class="ci-ui" data-key="ChatIssueSwitch">Modelos que puedes usar ahora</span>, primero los cargados con su estado: <span class="ci-ui" data-key="ChatIssueUse">Usar …</span> cambia la
+   conversación a ese modelo y vuelve a responder a la pregunta. Si no hay ninguno: <span class="ci-ui" data-key="ChatIssueNoAlternative">Ahora mismo no hay otro modelo disponible. Inténtalo más
    tarde.</span>
 5. <span class="ci-ui" data-key="ChatIssueOpenModels">Abrir Modelos de IA locales</span> (administradores).
 
 | Mensaje | Causa | Solución |
 |---|---|---|
-| <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacte con su administrador.</span> | El administrador desactivó la carga automática para este modelo. | Cambie de modelo o pida a un administrador que lo cargue. |
-| <span class="ci-msg">No hay memoria suficiente para cargar el modelo '…': necesita unos …, pero solo quedan libres … del presupuesto de memoria para modelos. Elija otro modelo o inténtelo más tarde.</span> (<span class="ci-ui" data-key="ChatIssueNoRoomTitle">No hay memoria suficiente para este modelo</span>) | Otros modelos cargados utilizan el presupuesto de memoria. | Cambie a un modelo cargado. Los administradores pueden activar *Descargar de memoria los modelos inactivos para hacer sitio* (<span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Activarlo</span>). |
-| <span class="ci-msg">El modelo '…' no se puede cargar ahora: hay … modelos cargados (el límite) y ninguno está inactivo. Elija otro modelo o inténtelo más tarde.</span> | Se ha alcanzado el límite de modelos cargados. | Espere o cambie a un modelo cargado. |
-| <span class="ci-msg">No se pudo cargar el modelo '…': …</span> (<span class="ci-ui" data-key="ChatIssueLoadFailedTitle">No se pudo cargar el modelo</span>) | Se produjo un fallo en el archivo del modelo, la memoria o la GPU. | Cambie de modelo; los administradores pueden ver los detalles en los [eventos del modelo](./local-ai-models#model-events). |
-| <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Inténtelo de nuevo en un momento.</span> | La **cola está llena**: de forma predeterminada, pueden esperar 8 preguntas por modelo. | Vuelva a intentarlo en breve o elija un modelo libre. |
-| <span class="ci-msg">La respuesta tardó más de … segundos y se detuvo.</span> | El límite de tiempo de una respuesta (300 segundos de forma predeterminada). | Formule una pregunta más concreta, reduzca la longitud de la respuesta o utilice un modelo más rápido. |
-| <span class="ci-msg">Un administrador descargó de memoria el modelo '…' durante esta respuesta.</span> | El modelo se descargó de memoria. | Regenere la respuesta. |
-| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">La ventana de contexto del modelo es demasiado pequeña para todos los pasajes recuperados; se han omitido los de menor clasificación.</span> | **Contexto demasiado largo**: la pregunta, el historial y las fuentes no caben en la ventana de contexto (8192 tokens de forma predeterminada). Primero se descartan los turnos anteriores y después los pasajes de menor clasificación. | Reduzca *Pasajes de evidencia*, *Presupuesto de evidencias* o *Turnos anteriores*, inicie una conversación nueva o pida al administrador un contexto más largo. |
-| <span class="ci-msg">La respuesta alcanzó la longitud máxima y puede estar incompleta; …</span> | La respuesta alcanzó el límite de longitud. | Pida «continúe» o aumente la longitud de la respuesta. |
-| <span class="ci-msg" data-key="Svc_ChatQuestionLength">La pregunta debe contener entre 1 y 4000 caracteres.</span> | | Acorte la pregunta. |
-| <span class="ci-msg">La búsqueda en los proyectos ha fallado: …</span> | Una base de datos de proyecto no respondió. | Consulte la [base de datos de conocimiento](./projects#knowledge-database) del proyecto. |
-| <span class="ci-msg">La búsqueda web ha fallado: …</span>, <span class="ci-msg" data-key="Svc_ChatNoWebResults">La búsqueda web no ha devuelto resultados utilizables.</span> | La instancia de SearXNG no respondió o no encontró nada. | Vuelva a intentarlo; los administradores pueden probar la instancia en la configuración del chat. |
-| <span class="ci-ui" data-key="ChatWebJsonDisabledTitle">La instancia de SearXNG bloquea el formato JSON.</span> | <span class="ci-ui" data-key="ChatWebJsonDisabledNote">La mayoría de las instancias públicas lo bloquean. Ejecute un SearXNG local con search.formats: [html, json] (consulte la guía de configuración en la configuración del chat) e introduzca su URL.</span> | Administradores: <span class="ci-ui" data-key="ChatWebSetup">Configurar búsqueda web</span>. |
+| <span class="ci-msg">El modelo '…' no está cargado y la carga automática está desactivada. Contacta con tu administrador.</span> | El administrador desactivó la carga automática para este modelo. | Cambia de modelo o pide a un administrador que lo cargue. |
+| <span class="ci-msg">No hay memoria suficiente para cargar el modelo '…': necesita unos …, pero solo quedan libres … del presupuesto de memoria para modelos. Elige otro modelo o inténtalo más tarde.</span> (<span class="ci-ui" data-key="ChatIssueNoRoomTitle">No hay memoria suficiente para este modelo</span>) | Otros modelos cargados utilizan el presupuesto de memoria. | Cambia a un modelo cargado. Los administradores pueden activar *Descargar de memoria los modelos inactivos para hacer sitio* (<span class="ci-ui" data-key="AiRtMakeRoomTurnOn">Activarlo</span>). |
+| <span class="ci-msg">El modelo '…' no se puede cargar ahora: hay … modelos cargados (el límite) y ninguno está inactivo. Elige otro modelo o inténtalo más tarde.</span> | Se ha alcanzado el límite de modelos cargados. | Espera o cambia a un modelo cargado. |
+| <span class="ci-msg">No se pudo cargar el modelo '…': …</span> (<span class="ci-ui" data-key="ChatIssueLoadFailedTitle">No se pudo cargar el modelo</span>) | Se produjo un fallo en el archivo del modelo, la memoria o la GPU. | Cambia de modelo; los administradores pueden ver los detalles en los [eventos del modelo](./local-ai-models#model-events). |
+| <span class="ci-msg">El modelo está ocupado: ya hay … pregunta(s) en espera. Inténtalo de nuevo en un momento.</span> | La **cola está llena**: de forma predeterminada, pueden esperar 8 preguntas por modelo. | Vuelve a intentarlo en breve o elige un modelo libre. |
+| <span class="ci-msg">La respuesta tardó más de … segundos y se detuvo.</span> | El límite de tiempo de una respuesta (300 segundos de forma predeterminada). | Formula una pregunta más concreta, reduce la longitud de la respuesta o utiliza un modelo más rápido. |
+| <span class="ci-msg">Un administrador descargó de memoria el modelo '…' durante esta respuesta.</span> | El modelo se descargó de memoria. | Regenera la respuesta. |
+| <span class="ci-msg" data-key="Svc_ChatContextTooSmall">La ventana de contexto del modelo es demasiado pequeña para todos los pasajes recuperados; se han omitido los de menor clasificación.</span> | **Contexto demasiado largo**: la pregunta, el historial y las fuentes no caben en la ventana de contexto (8192 tokens de forma predeterminada). Primero se descartan los turnos anteriores y después los pasajes de menor clasificación. | Reduce *Pasajes de evidencia*, *Presupuesto de evidencias* o *Turnos anteriores*, inicia una conversación nueva o pide al administrador un contexto más largo. |
+| <span class="ci-msg">La respuesta alcanzó la longitud máxima y puede estar incompleta; …</span> | La respuesta alcanzó el límite de longitud. | Pide «continúa» o aumenta la longitud de la respuesta. |
+| <span class="ci-msg" data-key="Svc_ChatQuestionLength">La pregunta debe contener entre 1 y 4000 caracteres.</span> | | Acorta la pregunta. |
+| <span class="ci-msg">La búsqueda en los proyectos ha fallado: …</span> | Una base de datos de proyecto no respondió. | Consulta la [base de datos de conocimiento](./projects#knowledge-database) del proyecto. |
+| <span class="ci-msg">La búsqueda web ha fallado: …</span>, <span class="ci-msg" data-key="Svc_ChatNoWebResults">La búsqueda web no ha devuelto resultados utilizables.</span> | La instancia de SearXNG no respondió o no encontró nada. | Vuelve a intentarlo; los administradores pueden probar la instancia en la configuración del chat. |
+| <span class="ci-ui" data-key="ChatWebJsonDisabledTitle">La instancia de SearXNG bloquea el formato JSON.</span> | <span class="ci-ui" data-key="ChatWebJsonDisabledNote">La mayoría de las instancias públicas lo bloquean. Ejecuta un SearXNG local con search.formats: [html, json] (consulta la guía de configuración en la configuración del chat) e introduce su URL.</span> | Administradores: <span class="ci-ui" data-key="ChatWebSetup">Configurar búsqueda web</span>. |
 | <span class="ci-msg" data-key="ChatLoadFailed">No se pudo cargar el chat.</span> | La base de datos no respondió. | <span class="ci-ui" data-key="AiRetry">Reintentar</span>. |
 
 ## Casos de uso {#use-cases}
 
-- **Comprender código desconocido.** Mis proyectos, ámbito *Un proyecto*: *¿Cómo asocia Gin la ruta de una solicitud con una ruta con parámetros de ruta? Cite
-  los archivos.* Siga las citas hasta el código.
+- **Comprender código desconocido.** Mis proyectos, ámbito *Un proyecto*: *¿Cómo asocia Gin la ruta de una solicitud con una ruta con parámetros de ruta? Cita
+  los archivos.* Sigue las citas hasta el código.
 - **Datos en lugar de suposiciones.** *¿Cuántos endpoints tiene eShop y en qué archivos?* Datos del proyecto consulta las cifras; la respuesta
   las cita como `D1`.
 - **Una pregunta general entre medias.** General: *Explica async y await en C#.* No se realiza ninguna búsqueda en los proyectos.
-- **Una respuesta larga mientras sigue trabajando.** Pregunte y abra otra página; el indicador del chat de IA le avisa cuando termina.
+- **Una respuesta larga mientras sigues trabajando.** Pregunta y abre otra página; el indicador del chat de IA te avisa cuando termina.
 - **Compartir el resultado.** *Exportar el chat como Markdown* y adjuntarlo a un ticket; las citas indican el archivo y la línea.
 
 ## Páginas relacionadas {#related}

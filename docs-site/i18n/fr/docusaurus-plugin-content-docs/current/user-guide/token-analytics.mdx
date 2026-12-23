@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 sans l'index. Chaque recherche, appel d'outil MCP, réponse du Chat IA et appel de l'API HTTP qui renvoie du contexte est enregistré une seule fois, avec
 **uniquement des décomptes** : aucune requête, question, réponse, aucun passage, nom de fichier ni chemin n'est enregistré.
 
-Ouvrez cette page dans la barre latérale sous **Supervision → Analyse des jetons** (adresse `/monitoring/tokens`). Seuls les administrateurs y ont accès ; ils
+Ouvre cette page dans la barre latérale sous **Supervision → Analyse des jetons** (adresse `/monitoring/tokens`). Seuls les administrateurs y ont accès ; ils
 voient l'ensemble de l'installation. Chaque utilisateur retrouve le même résumé pour ses propres appels sur [Mon utilisation](./my-usage#the-tokens-tab).
 
 La collecte fait partie du cœur gratuit et est **activée par défaut**, si bien que l'historique commence avec l'installation.
@@ -52,7 +52,7 @@ La collecte fait partie du cœur gratuit et est **activée par défaut**, si bie
    jour. En dessous, <span class="ci-ui" data-key="TokenAnalyticsByChannel">Par canal</span> : les mêmes chiffres par canal.
 
 Lorsque la collecte est désactivée, la page affiche <span class="ci-ui" data-key="TokenAnalyticsOffTitle">La collecte est désactivée</span> avec un lien vers les paramètres ; les
-données collectées auparavant restent jusqu'à ce que vous les supprimiez.
+données collectées auparavant restent jusqu'à ce que tu les supprimes.
 
 ## Les chiffres {#the-figures}
 
@@ -83,9 +83,9 @@ colonnes de <span class="ci-ui" data-key="TokenAnalyticsByChannel">Par canal</sp
 
 ## Comment les jetons sont comptés {#how-tokens-are-counted}
 
-Tout est compté sur votre serveur ; rien n'est envoyé nulle part.
+Tout est compté sur ton serveur ; rien n'est envoyé nulle part.
 
-- **Les jetons renvoyés** sont comptés en **caractères / 4** et signalés comme une estimation (`chars4`) : aucun tokeniseur du modèle de votre client IA
+- **Les jetons renvoyés** sont comptés en **caractères / 4** et signalés comme une estimation (`chars4`) : aucun tokeniseur du modèle de ton client IA
   (par exemple Claude ou GPT) n'est disponible hors ligne. **Les réponses du chat** utilisent le nombre de jetons que le modèle de chat a indiqué pour son prompt
   (`model`), un décompte réel. Chaque enregistrement conserve la méthode utilisée.
 - **L'estimation sans l'index** (méthode `whole-files`, version 1) additionne la taille de chaque document distinct dont proviennent les
@@ -119,7 +119,7 @@ qui commence par `=`, `+`, `-` ou `@` est précédée de `'`, afin qu'un tableur
 
 <span class="ci-ui" data-key="Delete">Supprimer</span> ouvre <span class="ci-ui" data-key="TokenAnalyticsDeleteTitle">Supprimer l'analyse des jetons</span> : la boîte de dialogue supprime les enregistrements bruts et les totaux
 journaliers de la période sélectionnée, ou, avec <span class="ci-ui" data-key="TokenAnalyticsDeleteAll">Tout supprimer, pas seulement la période sélectionnée</span> (1), tout ce qui a été
-collecté depuis l'installation, lorsque vous appuyez sur <span class="ci-ui" data-key="Delete">Supprimer</span> (2). Cette action est irréversible. La suppression est consignée dans le journal d'audit (`token-analytics.deleted`) avec la période et le
+collecté depuis l'installation, lorsque tu appuies sur <span class="ci-ui" data-key="Delete">Supprimer</span> (2). Cette action est irréversible. La suppression est consignée dans le journal d'audit (`token-analytics.deleted`) avec la période et le
 nombre d'enregistrements et de totaux journaliers supprimés.
 
 ## Collecte {#collection}
@@ -167,7 +167,7 @@ Dans les [paramètres](../administration/settings#privacy-and-retention), sous <
 
 | Paramètre | Valeur par défaut | Plage | Effet |
 |---|---|---|---|
-| <span class="ci-ui" data-key="TokenAnalyticsEnabled">Collecter l'analyse des jetons</span> | activé | activé / désactivé | Désactivé : plus aucun nouvel appel n'est enregistré, immédiatement ; les données collectées auparavant restent jusqu'à ce que vous les supprimiez. |
+| <span class="ci-ui" data-key="TokenAnalyticsEnabled">Collecter l'analyse des jetons</span> | activé | activé / désactivé | Désactivé : plus aucun nouvel appel n'est enregistré, immédiatement ; les données collectées auparavant restent jusqu'à ce que tu les supprimes. |
 | <span class="ci-ui" data-key="TokenAnalyticsRawRetentionDays">Enregistrements bruts de l'analyse des jetons (jours)</span> | 90 | 7–3650 | Les enregistrements bruts plus anciens que cette durée sont supprimés. Leurs totaux journaliers restent jusqu'à ce qu'un administrateur les supprime, si bien que l'historique depuis l'installation reste petit. |
 
 Les deux modifications sont consignées dans le journal d'audit (`settings.updated`). La maintenance agrège les jours terminés et applique la rétention toutes les six heures ; un
@@ -180,7 +180,7 @@ enregistrement brut n'est jamais supprimé avant que son jour ait été agrégé
 | Résumé (administrateurs) | `GET /api/v1/admin/token-analytics/summary` | `contextindex token-analytics summary` |
 | Export (administrateurs, audité) | `GET /api/v1/admin/token-analytics/export?kind=records&format=csv` | `contextindex token-analytics export --kind daily --format json` |
 | Suppression (administrateurs, auditée) | `DELETE /api/v1/admin/token-analytics?from=2026-11-01&to=2026-11-30` | `contextindex token-analytics delete --from 2026-11-01 --to 2026-11-30` (ou `--all`) |
-| Votre propre utilisation | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
+| Ta propre utilisation | `GET /api/v1/account/usage/tokens` | `contextindex account token-usage` |
 
 Les périodes sont `range` (`7d`, `30d`, `90d`, `365d` ou `all`) ou `from` et `to` (jours UTC, tous deux inclus) ; les filtres sont
 `projectId`, `userId`, `clientKind`, `clientId` et `channel`. Voir la [référence de l'API HTTP](../http-api/reference/administration)
@@ -191,7 +191,7 @@ les administrateurs.
 
 ## Pages connexes {#related-pages}
 
-- [Mon utilisation](./my-usage) : votre propre utilisation des jetons.
+- [Mon utilisation](./my-usage) : ta propre utilisation des jetons.
 - [Analyse MCP](./mcp-analytics) : chaque appel d'outil MCP avec sa latence et ses erreurs.
 - [Analyse du chat IA](./chat-analytics) : les jetons, la vitesse et les évaluations du chat.
 - [Paramètres](../administration/settings#privacy-and-retention) : l'activation et la rétention.

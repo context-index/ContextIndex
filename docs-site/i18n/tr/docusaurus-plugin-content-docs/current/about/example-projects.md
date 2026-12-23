@@ -28,4 +28,4 @@ görüntülerini açık temada (Dark Mode sayfasında koyu temada da) ve her dil
 geçici bir klondan okunur ve ekran görüntüleri yalnızca ContextIndex'in bu projeler hakkında gösterdiklerini içerir (dosya
 adları, kısa alıntılar, sayısal veriler).
 
-Ekran görüntülerini yeniden oluşturmak için [Belgeler ve ekran görüntüleri](../developer-guide/documentation) sayfasına bakın.
+Ekran görüntülerini yeniden oluşturmak için [Belgeler ve ekran görüntüleri](../developer-guide/documentation) sayfasına bak.

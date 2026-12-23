@@ -4,7 +4,7 @@ description: Les points de terminaison Bases de données des projets de l'API HT
 toc_max_heading_level: 2
 ---
 
-La base de données de chaque projet. Avec l'autorisation Gérer sur un projet, vous consultez l'état de sa base de données et vérifiez la connexion ;
+La base de données de chaque projet. Avec l'autorisation Gérer sur un projet, tu consultes l'état de sa base de données et vérifies la connexion ;
 le déplacement d'un projet vers une autre base de données (planification, changement, retour à la base précédente, suppression de la copie laissée dans la base de données partagée) nécessite le rôle
 d'administrateur. Les points de terminaison sous `/api/v1/admin/storage` répertorient toutes les bases de données des projets, les connexions, la base de données des nouveaux projets et les
 tâches de migration. Dans l'interface web : [Connexions aux bases de données](../../administration/database-connections).
@@ -167,7 +167,7 @@ Bases de données de projet (actives, retirées après une migration, en échec)
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 
 **Réponses**
 
@@ -334,7 +334,7 @@ Migrations de bases de données et tâches de réindexation (les plus récentes 
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `limit` | requête | entier (int32) | non |  | Nombre maximal d'éléments à renvoyer.<br/>Plage : de 1 à la limite du serveur. |
 
 **Réponses**

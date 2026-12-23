@@ -1,6 +1,6 @@
 ---
 title: "PostgreSQL avec pgvector"
-description: "Utilisez un serveur PostgreSQL pour la base de données de gestion et les bases de données de projet : prérequis du serveur, rôle de provisionnement avec CREATEDB, rôle d'exécution facultatif, pgvector dans template1, TLS, budget de connexions et connexion de ContextIndex."
+description: "Utilise un serveur PostgreSQL pour la base de données de gestion et les bases de données de projet : prérequis du serveur, rôle de provisionnement avec CREATEDB, rôle d'exécution facultatif, pgvector dans template1, TLS, budget de connexions et connexion de ContextIndex."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -19,7 +19,7 @@ PostgreSQL est utilisé à deux endroits indépendants :
 | **Base de données de gestion** (utilisateurs, paramètres, projets, exécutions) | Dans la [configuration au premier démarrage](../getting-started/first-run-setup#postgresql), par configuration, ou ultérieurement sous Administration → Base de données | Une seule base de données, `contextindex` par défaut. La modifier ultérieurement fait repartir d'une base de données vide. |
 | **Bases de données de projet** (une par projet) | Le serveur enregistré sous **Administration → Connexions aux bases de données** ; pour chaque projet dans l'assistant de projet ou avec *Changer de base de données* | Chaque projet dispose de sa propre base de données `ci_<project-id>_<hash>` sur ce serveur. |
 
-Vous pouvez les combiner : une base de données de gestion SQLite avec des bases de données de projet PostgreSQL, ou l'inverse. La configuration au premier démarrage
+Tu peux les combiner : une base de données de gestion SQLite avec des bases de données de projet PostgreSQL, ou l'inverse. La configuration au premier démarrage
 enregistre également le serveur indiqué sous Connexions aux bases de données, afin que les nouveaux projets puissent l'utiliser immédiatement.
 
 ## Prérequis du serveur {#server-requirements}
@@ -41,16 +41,16 @@ L'installation de pgvector sur Windows, Debian/Ubuntu, Red Hat, macOS, Docker et
 |---|---|---|
 | Debian, Ubuntu | `sudo apt install postgresql-17` depuis le [dépôt APT de PostgreSQL](https://wiki.postgresql.org/wiki/Apt) | `sudo apt install postgresql-17-pgvector` |
 | Red Hat, Rocky, Alma, Fedora | Le [dépôt Yum de PostgreSQL](https://www.postgresql.org/download/linux/redhat/) | `sudo dnf install pgvector_17` |
-| Windows | Le programme d'installation EDB | Compilez-le avec les outils C++ de Visual Studio ([étapes](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
+| Windows | Le programme d'installation EDB | Compile-le avec les outils C++ de Visual Studio ([étapes](../troubleshooting/pgvector-not-available#windows-edb-installer)) |
 | macOS | Homebrew ou Postgres.app | `brew install pgvector` ; Postgres.app l'inclut |
 | Docker | L'image `pgvector/pgvector:pg17` (ou une autre version majeure) | Inclus ; la surcouche Compose de ContextIndex prépare tout ([Docker](./docker#postgresql-composereleasepostgresyaml)) |
-| Service cloud géré | PostgreSQL 13+ du fournisseur | Activez l'extension `vector` dans les paramètres du fournisseur |
+| Service cloud géré | PostgreSQL 13+ du fournisseur | Active l'extension `vector` dans les paramètres du fournisseur |
 
-Remplacez `17` par votre version majeure. Toutes les versions à partir de 13 fonctionnent ; utilisez une version récente.
+Remplace `17` par ta version majeure. Toutes les versions à partir de 13 fonctionnent ; utilise une version récente.
 
 ## 2. Créer les rôles {#2-create-the-roles}
 
-Connectez-vous en tant que superutilisateur (par exemple avec `sudo -u postgres psql`) et exécutez :
+Connecte-toi en tant que superutilisateur (par exemple avec `sudo -u postgres psql`) et exécute :
 
 ```sql
 -- The provisioning user: creates and owns the project databases and their schema. Not a superuser.
@@ -88,7 +88,7 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 ```
 
 `all` est nécessaire, car chaque projet crée une nouvelle base de données (`ci_…`), et les vérifications se connectent également à la base de données de maintenance
-`postgres` et à `template1`. Rechargez ensuite PostgreSQL (`SELECT pg_reload_conf();`).
+`postgres` et à `template1`. Recharge ensuite PostgreSQL (`SELECT pg_reload_conf();`).
 
 ## 4. TLS {#4-tls}
 
@@ -98,21 +98,21 @@ hostssl  all       contextindex,contextindex_runtime  10.0.0.20/32     scram-sha
 | <span class="ci-ui" data-key="TlsPrefer">Préférer (TLS lorsqu'il est proposé)</span> | Chiffré lorsque le serveur propose TLS ; le certificat n'est pas validé. |
 | <span class="ci-ui" data-key="TlsDisable">Désactiver (non chiffré)</span> | Sans TLS. Uniquement sur la même machine ou à l'intérieur d'un réseau Docker. |
 
-Pour un certificat de serveur issu de votre propre autorité de certification, placez le certificat racine (`.crt`, `.pem` ou `.cer`) dans le
-dossier `certificates` du [répertoire de données](../administration/data-directory) et sélectionnez-le comme <span class="ci-ui" data-key="RootCertificate">Certificat racine</span>. Sinon, le magasin de certificats de confiance du système d'exploitation est utilisé. La configuration au premier démarrage propose les trois modes avec une validation complète
+Pour un certificat de serveur issu de ta propre autorité de certification, place le certificat racine (`.crt`, `.pem` ou `.cer`) dans le
+dossier `certificates` du [répertoire de données](../administration/data-directory) et sélectionne-le comme <span class="ci-ui" data-key="RootCertificate">Certificat racine</span>. Sinon, le magasin de certificats de confiance du système d'exploitation est utilisé. La configuration au premier démarrage propose les trois modes avec une validation complète
 par rapport au magasin de certificats de confiance du système d'exploitation ; un certificat racine peut être choisi ultérieurement sous Connexions aux bases de données.
 
 ## 5. Connecter ContextIndex {#5-connect-contextindex}
 
 ### Dans la configuration au premier démarrage {#in-the-first-run-setup}
 
-Choisissez <span class="ci-ui" data-key="SetupUsePostgres">Utiliser PostgreSQL à la place</span>, saisissez l'hôte, le port, l'utilisateur de provisionnement, son mot de passe, le nom de la base de données
-de gestion et le mode TLS, puis sélectionnez <span class="ci-ui" data-key="SetupUsePostgresSubmit">Tester et utiliser PostgreSQL</span>. Chaque champ et chaque vérification sont expliqués sur la page
+Choisis <span class="ci-ui" data-key="SetupUsePostgres">Utiliser PostgreSQL à la place</span>, saisis l'hôte, le port, l'utilisateur de provisionnement, son mot de passe, le nom de la base de données
+de gestion et le mode TLS, puis sélectionne <span class="ci-ui" data-key="SetupUsePostgresSubmit">Tester et utiliser PostgreSQL</span>. Chaque champ et chaque vérification sont expliqués sur la page
 [Configuration au premier démarrage](../getting-started/first-run-setup#postgresql).
 
 ### Par configuration {#by-configuration}
 
-Pour les déploiements automatisés ou en conteneur, définissez la base de données de gestion dans l'environnement :
+Pour les déploiements automatisés ou en conteneur, définis la base de données de gestion dans l'environnement :
 
 ```bash
 ContextIndex__Database__Provider=PostgreSql
@@ -120,7 +120,7 @@ ContextIndex__Database__ConnectionString="Host=db.example.org;Port=5432;Database
 ```
 
 La chaîne de connexion utilise le format Npgsql. Si la base de données n'existe pas, les migrations la créent au premier démarrage.
-La configuration prend alors le pas sur la page de configuration au premier démarrage et sur Administration → Base de données. Conservez le mot de passe dans des variables d'environnement ou dans un
+La configuration prend alors le pas sur la page de configuration au premier démarrage et sur Administration → Base de données. Conserve le mot de passe dans des variables d'environnement ou dans un
 magasin de secrets, pas dans un fichier du dépôt. La CLI lit les mêmes variables d'environnement.
 
 ### Bases de données de projet : Connexions aux bases de données {#project-databases-database-connections}
@@ -135,7 +135,7 @@ Sous **Administration → Connexions aux bases de données**, l'unique connexion
 | <span class="ci-ui" data-key="Password">Mot de passe</span> | – | <span class="ci-ui" data-key="PasswordRequiredHint">Stocké chiffré ; n'est plus jamais affiché.</span> Vide lors de la modification : le mot de passe enregistré est conservé. |
 | <span class="ci-ui" data-key="RuntimeUser">Utilisateur d'exécution (recommandé)</span> | vide | <span class="ci-ui" data-key="RuntimeUserHint">Un rôle restreint sans CREATEDB pour toutes les lectures et écritures ; vide = l'utilisateur de provisionnement.</span> |
 | <span class="ci-ui" data-key="RuntimePassword">Mot de passe d'exécution</span> | – | Activé lorsqu'un utilisateur d'exécution est saisi |
-| <span class="ci-ui" data-key="TlsMode">Mode SSL/TLS</span> | Exiger | <span class="ci-ui" data-key="TlsModeHint">Exigez TLS pour les serveurs accessibles via un réseau.</span> |
+| <span class="ci-ui" data-key="TlsMode">Mode SSL/TLS</span> | Exiger | <span class="ci-ui" data-key="TlsModeHint">Exige TLS pour les serveurs accessibles via un réseau.</span> |
 | <span class="ci-ui" data-key="CertificateValidation">Validation du certificat</span> | Autorité de certification et nom d'hôte | Uniquement avec Exiger |
 | <span class="ci-ui" data-key="RootCertificate">Certificat racine</span> | Magasin de certificats de confiance du système d'exploitation | Fichiers du dossier `certificates` |
 | <span class="ci-ui" data-key="ConnectionTimeout">Délai de connexion</span> | 15 s | 1 à 300 s |
@@ -146,7 +146,7 @@ et supprime ensuite cette base. <span class="ci-ui" data-key="SaveChanges">Enreg
 Chaque vérification et chaque message avec sa solution : [Échec des vérifications de connexion à PostgreSQL](../troubleshooting/postgresql-connection). La page
 elle-même : [Connexions aux bases de données](../administration/database-connections).
 
-Choisissez ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets dans la section *Nouveaux projets* de la même page, ou pour chaque projet dans l'assistant
+Choisis ensuite PostgreSQL comme valeur par défaut pour les nouveaux projets dans la section *Nouveaux projets* de la même page, ou pour chaque projet dans l'assistant
 de projet (<span class="ci-ui" data-key="KnowledgeDatabase">Base de connaissances</span>).
 
 ## Le budget de connexions {#the-connection-budget}
@@ -159,24 +159,24 @@ Chaque processus ContextIndex (l'hôte web, chaque commande CLI et chaque serveu
 | Bases de données de projet | `PostgresMaxOpenDatabases` (14) × (`PostgresMaxPoolSizePerDatabase` (5) + 1 pour le propriétaire du schéma avec un utilisateur d'exécution) = **84** par processus (70 sans utilisateur d'exécution) |
 
 PostgreSQL accepte 100 connexions par défaut (`max_connections`), dont 3 réservées aux superutilisateurs. Plusieurs processus peuvent dépasser
-cette limite ; les nouvelles connexions échouent alors avec `sorry, too many clients already`. Connexions aux bases de données affiche le pire cas de votre configuration dans la
+cette limite ; les nouvelles connexions échouent alors avec `sorry, too many clients already`. Connexions aux bases de données affiche le pire cas de ta configuration dans la
 section *Connexions* (<span class="ci-ui" data-key="DbConnBudgetExceeded">Le serveur peut manquer de connexions</span>), avec les modifications à apporter :
 
-- définissez `Maximum Pool Size=20` (ou une valeur similaire) dans la chaîne de connexion de la base de données de gestion ;
-- réduisez `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `ContextIndex:Storage:PostgresMaxOpenDatabases` ;
-- augmentez `max_connections` sur le serveur (la surcouche Docker Compose le définit à 200), ou placez un gestionnaire de pools tel que PgBouncer en amont ;
-- exécutez moins de processus ContextIndex connectés au serveur en même temps.
+- définis `Maximum Pool Size=20` (ou une valeur similaire) dans la chaîne de connexion de la base de données de gestion ;
+- réduis `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` ou `ContextIndex:Storage:PostgresMaxOpenDatabases` ;
+- augmente `max_connections` sur le serveur (la surcouche Docker Compose le définit à 200), ou place un gestionnaire de pools tel que PgBouncer en amont ;
+- exécute moins de processus ContextIndex connectés au serveur en même temps.
 
 ## Mises à niveau et sauvegardes {#upgrades-and-backups}
 
-- ContextIndex **ne sauvegarde pas les bases de données PostgreSQL**. Sauvegardez-les avec `pg_dump` (ou les sauvegardes ou la restauration à un instant donné
-  de votre plateforme) : la base de données de gestion et chaque base de données de projet (`ci_…`).
-- Par défaut, l'hôte web **refuse** de mettre à niveau le schéma d'une base de données PostgreSQL. Effectuez une sauvegarde, puis exécutez
-  `contextindex migrate --confirm-backup` avec la nouvelle version. Consultez [Mise à niveau](./upgrading#postgresql-direct-installation-or-server).
+- ContextIndex **ne sauvegarde pas les bases de données PostgreSQL**. Sauvegarde-les avec `pg_dump` (ou les sauvegardes ou la restauration à un instant donné
+  de ta plateforme) : la base de données de gestion et chaque base de données de projet (`ci_…`).
+- Par défaut, l'hôte web **refuse** de mettre à niveau le schéma d'une base de données PostgreSQL. Effectue une sauvegarde, puis exécute
+  `contextindex migrate --confirm-backup` avec la nouvelle version. Consulte [Mise à niveau](./upgrading#postgresql-direct-installation-or-server).
 - La **version 2 du schéma de connaissances** (recherche par mots-clés qui trouve et classe les résultats exactement comme SQLite) nécessite également cette mise à niveau confirmée :
   `contextindex migrate --confirm-backup`. Cette étape ajoute seulement deux colonnes ; les fragments existants sont renseignés en arrière-plan, et
-  la recherche fonctionne pendant toute l'opération. Consultez [Recherche par mots-clés sur PostgreSQL](../administration/database#keyword-search-on-postgresql).
-- Le trousseau de clés du répertoire de données déchiffre les mots de passe enregistrés : sauvegardez-le avec les exports de base de données. Consultez
+  la recherche fonctionne pendant toute l'opération. Consulte [Recherche par mots-clés sur PostgreSQL](../administration/database#keyword-search-on-postgresql).
+- Le trousseau de clés du répertoire de données déchiffre les mots de passe enregistrés : sauvegarde-le avec les exports de base de données. Consulte
   [Sauvegarde et restauration](./backup-and-restore#postgresql).
 
 ## Pages connexes {#related-pages}

@@ -10,15 +10,15 @@ Les points de terminaison du groupe *Account*. Comment lire cette page : [Réf�
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
-| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Votre propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal. | Lecture |
+| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Ta propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal. | Lecture |
 | [`PUT /api/v1/account/language`](#put-account-language) | Définir la langue de l'interface et des notifications de l'appelant (audité). Le navigateur conserve son propre cookie de langue. | Session |
 | [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | Utilisation de MCP par l'appelant lui-même (outils, clients, erreurs, latence) sur une période, comme Mon utilisation (les clés d'API et les jetons OAuth comptent pour leur propriétaire). | Session |
 
 ## `GET /api/v1/account/usage/tokens` {#get-account-usage-tokens}
 
-Votre propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal.
+Ta propre utilisation des jetons sur une période : appels, jetons renvoyés, jetons estimés sans l'index et jetons économisés, par jour et par canal.
 
-range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indiquez from et to (yyyy-MM-dd, jours UTC, tous deux inclus) ; projectId la limite à un seul projet. Seuls vos propres appels sont comptés. Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.
+range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indique from et to (yyyy-MM-dd, jours UTC, tous deux inclus) ; projectId la limite à un seul projet. Seuls tes propres appels sont comptés. Uniquement des décomptes : aucune requête, aucun passage ni nom de fichier n'est enregistré.
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ range vaut 7d, 30d (par défaut), 90d, 365d ou all ; ou indiquez from et to (yy
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `range` | requête | chaîne, l'une des valeurs `7d`, `30d`, `90d`, `365d`, `all` | non | `30d` | Période se terminant aujourd'hui (jours UTC), ou indiquez from et to à la place.<br/>Valeurs autorisées :<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `365d`: Dernière année<br/>- `all`: Depuis le jour le plus ancien avec des données |
+| `range` | requête | chaîne, l'une des valeurs `7d`, `30d`, `90d`, `365d`, `all` | non | `30d` | Période se terminant aujourd'hui (jours UTC), ou indique from et to à la place.<br/>Valeurs autorisées :<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `365d`: Dernière année<br/>- `all`: Depuis le jour le plus ancien avec des données |
 | `from` | requête | chaîne | non |  | Premier jour UTC (yyyy-MM-dd, inclus), avec to. |
 | `to` | requête | chaîne | non |  | Dernier jour UTC (yyyy-MM-dd, inclus), avec from. |
 | `projectId` | requête | chaîne | non |  | Uniquement les appels concernant ce seul projet. |
@@ -122,7 +122,7 @@ range : 24h, 7d (par défaut), 30d ou 365d ; ou from et to.
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `range` | requête | chaîne | non | `7d` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place). |
+| `range` | requête | chaîne | non | `7d` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place). |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 

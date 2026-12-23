@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **İzleme ayarları**, yöneticinin yerleşik izlemeyi ayarladığı yerdir: nelerin kaydedileceğini, ne kadar süre tutulacağını ve ne zaman uyarı
 oluşturulacağını belirler. Ayrıca geçerli sınırları gösterir ve destek için tanılama paketini sunar. Kenar çubuğunda
-**Yönetim → İzleme ayarları** yolundan açın (adres: `/admin/monitoring`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Yerleşik izlemenin örnekleme, saklama ve uyarı eşikleri; geçerli bütçeler; tanılama paketi.</span>
+**Yönetim → İzleme ayarları** yolundan aç (adres: `/admin/monitoring`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui" data-key="MonitoringSettingsSubtitle">Yerleşik izlemenin örnekleme, saklama ve uyarı eşikleri; geçerli bütçeler; tanılama paketi.</span>
 
 İzleme yereldir: veriler uygulama veritabanında kalır ve [Gözlemlenebilirlik](./observability) sayfasında (veya `OTEL_EXPORTER_OTLP_ENDPOINT` ile)
 bir OpenTelemetry uç noktası yapılandırılmadıkça hiçbir şey makineden dışarı çıkmaz. Bu verileri gösteren sayfalar kullanıcı
@@ -38,7 +38,7 @@ Daha aşağıda: <span class="ci-ui" data-key="AlertThresholds">Uyarı eşikleri
 
 Alttaki çubukta bulunan <span class="ci-ui" data-key="PluginCredentialSave">Kaydet</span>, üç bölümü birlikte kaydeder (<span class="ci-ui" data-key="MonitoringSettingsSaved">İzleme ayarları kaydedildi.</span>);
 <span class="ci-ui" data-key="DiscardChanges">Değişiklikleri at</span> bunları yeniden yükler. Aralık dışındaki bir değer, ilgili alanda
-<span class="ci-msg">… ile … arasında bir değer girin.</span> mesajıyla işaretlenir ve <span class="ci-msg" data-key="ValidationFailedMessage">Lütfen vurgulanan alanları düzeltin.</span>
+<span class="ci-msg">… ile … arasında bir değer gir.</span> mesajıyla işaretlenir ve <span class="ci-msg" data-key="ValidationFailedMessage">Lütfen vurgulanan alanları düzelt.</span>
 bildirimi gösterilir; bu durumda hiçbir şey kaydedilmez. Kaydetme çubuğu o zaman ayrıca <span class="ci-ui" data-key="ValidationProblemsOne">1 sorunun giderilmesi gerekiyor</span> (veya
 <span class="ci-ui" data-key="ValidationProblemsMany">… sorunun giderilmesi gerekiyor</span>) gösterir ve sayfadaki bir özet bunları listeler. Her kaydetme işlemi denetim günlüğüne kaydedilir (`monitoring-settings.updated`, her değişiklik
 `Name: old → new` biçimindedir). Ayarlar okunamazsa sayfa, yeniden deneme düğmesiyle birlikte <span class="ci-msg" data-key="MonitoringSettingsLoadFailed">İzleme ayarları yüklenemedi.</span>
@@ -74,8 +74,8 @@ mesajını gösterir.
 2. <span class="ci-ui" data-key="RetentionRequestAnalytics">API ve MCP analizleri</span>: istek analizleri için aynı üç katman.
 3. <span class="ci-ui" data-key="RetentionRecords">Kayıtlar</span>: dizinleme çalışmaları, çözülmüş bildirimler ve kaydedilen sorgu metni.
 4. <span class="ci-ui" data-key="StorageEstimateTitle">Tahmini depolama</span>: veri türü başına <span class="ci-ui" data-key="StorageRowsPerDay">Günlük satır</span> (son günlerde ölçülen değer;
-   `~` işareti bir tahmini belirtir), <span class="ci-ui" data-key="PluginDataRetention">Saklama</span> ve <span class="ci-ui" data-key="StorageEstimated">Tahmini boyut</span>. Siz yazarken değişir.
-   <span class="ci-ui" data-key="StorageKept">Saklama</span> süresi başka bir yerde ayarlanan veriler için <span class="ci-ui" data-key="StorageEditElsewhere">Kendi ayarlarında değiştirin</span> bağlantısı ilgili ayara yönlendirir.
+   `~` işareti bir tahmini belirtir), <span class="ci-ui" data-key="PluginDataRetention">Saklama</span> ve <span class="ci-ui" data-key="StorageEstimated">Tahmini boyut</span>. Sen yazarken değişir.
+   <span class="ci-ui" data-key="StorageKept">Saklama</span> süresi başka bir yerde ayarlanan veriler için <span class="ci-ui" data-key="StorageEditElsewhere">Kendi ayarlarında değiştir</span> bağlantısı ilgili ayara yönlendirir.
 5. Toplam: <span class="ci-ui">Toplam yaklaşık … (…). Tahminler dizinleri içerir; silme sonrasında veritabanı dosyası yalnızca sıkıştırıldığında küçülür.</span>
 
 Her katman alanının altında <span class="ci-ui">Günde yaklaşık … satırla …</span>, tahmini boyutu gösterir.
@@ -92,8 +92,8 @@ Her katman alanının altında <span class="ci-ui">Günde yaklaşık … satırl
 | <span class="ci-ui" data-key="NotificationRetention">Çözülmüş bildirimler</span> | 90 gün | 1–3650 |
 | <span class="ci-ui" data-key="QueryTextRetention">Kaydedilen sorgu metni</span> | 7 gün | 1–365. Yalnızca sorgu metni kaydediliyorsa uygulanır ([Ayarlar](./settings)). |
 
-Altındaki katmandan daha kısa bir özet saklama süresi reddedilir: <span class="ci-msg" data-key="RollupRetentionError">En az dakikalık dilim saklama süresi kadar ve en fazla 3650 gün girin.</span>
-veya <span class="ci-msg" data-key="DayRollupRetentionError">En az saatlik özetlerin saklama süresini, en fazla 3650 gün girin.</span> En uzun saklama süresi,
+Altındaki katmandan daha kısa bir özet saklama süresi reddedilir: <span class="ci-msg" data-key="RollupRetentionError">En az dakikalık dilim saklama süresi kadar ve en fazla 3650 gün gir.</span>
+veya <span class="ci-msg" data-key="DayRollupRetentionError">En az saatlik özetlerin saklama süresini, en fazla 3650 gün gir.</span> En uzun saklama süresi,
 izleme sayfalarının özel bir aralıkta ne kadar geriye gidebileceğini de sınırlar.
 
 Depolama tahmini, diğer ayarlar tarafından tutulan verileri de listeler: kullanım olayları, denetim günlüğü, yapay zekâ sohbeti kullanımı ve konuşmalar.
@@ -145,7 +145,7 @@ e-posta, Telegram veya webhook'lar aracılığıyla iletilir (*Kaynaklar* ve *Ku
   ]}
 />
 
-1. <span class="ci-ui" data-key="RunRetentionNow">Saklamayı şimdi uygula</span>: <span class="ci-ui" data-key="RunRetentionHint">Günlük bakımı beklemek yerine saklama sürelerini şimdi uygulayın.</span>
+1. <span class="ci-ui" data-key="RunRetentionNow">Saklamayı şimdi uygula</span>: <span class="ci-ui" data-key="RunRetentionHint">Günlük bakımı beklemek yerine saklama sürelerini şimdi uygula.</span>
    <span class="ci-ui" data-key="RunRetentionConfirm">Saklama sürelerinden daha eski izleme verileri şimdi silinsin mi? Bu işlem geri alınamaz.</span> sorusunu sorar
    ve ardından <span class="ci-ui">… dakikalık dilim, … saatlik ve … günlük özet, … bildirim ve … dizinleme çalışması kaldırıldı; … sorgu metni temizlendi.</span>
    sonucunu bildirir (denetim eylemi: `monitoring.retention-completed`).
@@ -170,8 +170,8 @@ e-posta, Telegram veya webhook'lar aracılığıyla iletilir (*Kaynaklar* ve *Ku
 | <span class="ci-ui" data-key="BudgetSignIn">Zaman penceresi başına oturum açma denemesi</span> | her 5 dakika ve adres başına 10 | `ContextIndex:RateLimiting:AuthPermitLimit`, `AuthWindow` |
 | <span class="ci-ui" data-key="BudgetPluginAdmin">Eklenti yönetimi istekleri</span> | dakika ve kullanıcı başına 30 | `ContextIndex:RateLimiting:PluginAdminRequestsPerMinute` |
 
-Bunları yapılandırmada değiştirin ve yeniden başlatın; [yapılandırma başvurusuna](./configuration-reference) ve
-[Ayarlar](./settings) sayfasına bakın.
+Bunları yapılandırmada değiştir ve yeniden başlat; [yapılandırma başvurusuna](./configuration-reference) ve
+[Ayarlar](./settings) sayfasına bak.
 
 ## Tanılama paketi {#the-diagnostics-package}
 
@@ -190,7 +190,7 @@ sistem ve izleme ayarlarını, açık bildirimleri, kaynakların bir özetini ve
 `diagnostics.exported` olarak kaydedilir. Aynı paket `GET /api/v1/admin/monitoring/diagnostics-package?format=zip|html|pdf` adresinde de bulunur.
 Etiketleri, [dil seçicinin](../user-guide/interface#language) ayarladığı kültür çerezinin (`.AspNetCore.Culture`) arayüz dilindedir;
 bu çerez yoksa İngilizcedir. Önceki `?culture=` ve `?ui-culture=` parametreleri kaldırılmıştır: paketi API üzerinden başka bir dilde
-almak için çerezi gönderin; örneğin `curl` ile `-b ".AspNetCore.Culture=c=de|uic=de"` kullanın.
+almak için çerezi gönder; örneğin `curl` ile `-b ".AspNetCore.Culture=c=de|uic=de"` kullan.
 
 ## Yapılandırma {#configuration}
 
@@ -201,17 +201,17 @@ Bu sayfadaki ayarlar izlemeyi çalışma zamanında ayarlar. Nelerin toplanacağ
 | `ContextIndex:Monitoring:Enabled` | `true` | `false`: örnekleme, istek analizi ve uyarı yoktur. |
 | `ContextIndex:Monitoring:InstanceName` | bilgisayar adı | Bu örneğin metriklerdeki adı. |
 | `ContextIndex:Monitoring:MaxSeriesPerMinute` | `5000` | İstek analizlerinde dakika başına farklı birleşimler; fazlası `(other)` altında birleştirilir. |
-| `ContextIndex:Monitoring:SystemMonitor:*` | | Sistem izleyicisinin GPU, sensör ve ağ arayüzleri; [yapılandırma başvurusuna](./configuration-reference) bakın. |
+| `ContextIndex:Monitoring:SystemMonitor:*` | | Sistem izleyicisinin GPU, sensör ve ağ arayüzleri; [yapılandırma başvurusuna](./configuration-reference) bak. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | ayarlanmamış | [Gözlemlenebilirlik](./observability#where-the-settings-come-from) sayfasında bir uç nokta kaydedilmediğinde metriklerin, izlerin ve günlüklerin dışa aktarımı için kullanılan OTLP uç noktasıdır; bu sayfa dışa aktarımı çalışma zamanında yapılandırır (yeniden başlatma gerekmez). Prometheus metrikleri OTLP üzerinden alır; `/metrics` uç noktası yoktur. |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Küçük bir disk.** Saatlik ve günlük özetlerin saklama sürelerini azaltın ve *Tahmini depolama* toplamını izleyin; ardından *Saklamayı şimdi uygula* seçeneğini kullanın.
-- **Yoğun bir GPU sunucusu.** *GPU belleği uyarısı* seçeneğini yalnızca modellerin GPU belleğini doldurmaması gerekiyorsa açın; *Sıcaklık uyarısı* değerini yaklaşık
-  85 °C olarak ayarlayın.
-- **Dizinleme sunucuyu yavaşlatıyor.** `IndexingCpuLimitPercent` değerini ayarlayın (örneğin 50) ve bütçeler
-  açıklamasında kaynak sınırlaması nedeniyle oluşan duraklamaları denetleyin.
-- **Bir destek talebi.** HTML raporunu indirin ve ekleyin; gizli bilgi veya yol içermez.
+- **Küçük bir disk.** Saatlik ve günlük özetlerin saklama sürelerini azalt ve *Tahmini depolama* toplamını izle; ardından *Saklamayı şimdi uygula* seçeneğini kullan.
+- **Yoğun bir GPU sunucusu.** *GPU belleği uyarısı* seçeneğini yalnızca modellerin GPU belleğini doldurmaması gerekiyorsa aç; *Sıcaklık uyarısı* değerini yaklaşık
+  85 °C olarak ayarla.
+- **Dizinleme sunucuyu yavaşlatıyor.** `IndexingCpuLimitPercent` değerini ayarla (örneğin 50) ve bütçeler
+  açıklamasında kaynak sınırlaması nedeniyle oluşan duraklamaları denetle.
+- **Bir destek talebi.** HTML raporunu indir ve ekle; gizli bilgi veya yol içermez.
 
 ## İlgili sayfalar {#related-pages}
 

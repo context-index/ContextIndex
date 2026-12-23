@@ -180,11 +180,28 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
 - **German**: the informal address ("du", "dein", "dir"; imperatives such as "Wähle", "Speichere"; "du" in lower case) and Swiss
   spelling: never "ß" ("Grösse", "schliessen"). Capitalised "Sie", "Ihr" and "Ihnen" are not allowed anywhere: a sentence that starts
   with "Sie" meaning "they" names its subject instead ("Diese Ordner werden …"), so it cannot read as formal.
-- **Italian** addresses the user with "tu" (imperatives such as "Seleziona", "puoi", "tuo"); labels and instructions on
-  administration pages may use the impersonal infinitive.
-- **French, Spanish, Portuguese, Greek and Turkish** use the formal register (vous, usted, the third person "Selecione"/"pode",
-  εσείς, siz). **Arabic** is Modern Standard Arabic in the masculine singular second person (buttons as verbal nouns: حذف، حفظ).
-  `pt` uses European Portuguese vocabulary. **Turkish**: never attach a case suffix to a placeholder; rephrase instead.
+- **Every language addresses the user informally**, in the dashboard, the API and CLI reference, the documentation, the website,
+  the store and the e-mails: German "du", Italian "tu", French "tu", Spanish "tú", Portuguese "tu", Greek "εσύ", Turkish "sen"; Arabic
+  stays Modern Standard Arabic in the masculine singular second person. The approved forms are in the glossary entry `you`:
+  - **Italian**: "tu" (imperatives such as "Seleziona", "puoi", "tuo"); labels and instructions on administration pages may use the
+    impersonal infinitive. Never "Lei", "Suo" or the formal imperative ("Selezioni").
+  - **Spanish**: "tú" (imperatives "Elige", "Introduce", "Haz clic", "Consulta"; "puedes", "tu proyecto"; negative "No cierres";
+    "¿Quieres…?", "Asegúrate", "Inténtalo"). Never "usted", "Elija", "Haga clic", "¿Desea…?", "Asegúrese". "Su" stays where it means
+    "its", "his" or "their".
+  - **French**: "tu" ("Sélectionne", "tu peux", "ton projet"), never "vous", "votre" or "-ez" imperatives.
+  - **Portuguese** (European): "tu" ("Seleciona", "podes", "o teu projeto", "Tens a certeza?"), never "você", "o seu"
+    meaning "your" or the third-person imperative ("Selecione").
+  - **Greek**: "εσύ" ("Επίλεξε", "μπορείς", "το έργο σου"), never "εσείς", "σας" or "Επιλέξτε".
+  - **Turkish**: "sen" ("Seç", "seçebilirsin", "projen"), never "siz", "-iniz" or "-in" imperatives. Never attach a
+    case suffix to a placeholder; rephrase instead.
+  - **Arabic**: buttons as verbal nouns (حذف، حفظ). `pt` uses European Portuguese vocabulary.
+
+  Every language is converted and uses one register in every text, so that no page mixes both. `FormOfAddressTests` fails on a formal
+  marker in every UI text, API and CLI reference text and documentation page of every language in `FormOfAddressTests.Converted` (de, it,
+  es, fr, el, pt, tr; a new language joins the list with its conversion, and `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` checks it while it is
+  being converted) and counts the markers left per language (`Formal_markers_left_per_language`, also written to the file named by
+  `CONTEXTINDEX_ADDRESS_REPORT`). Words that are also the third person ("puede", "su", "pode") are not markers: check them by reading
+  the sentence.
 - Texts the user sends to an AI assistant (suggested chat prompts, the generated pgvector prompt) may address the assistant
   informally.
 - Punctuation of the language: Spanish `¿…?`, Greek `;` as question mark, Arabic `؟ ؛ ،`, French non-breaking space before
@@ -233,7 +250,8 @@ The Arabic interface must read as if it was written in Arabic, not translated wo
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Use the text in the component through `L["Key"]` or `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Never
    write English text into markup: `LocalizationTests` fails on it (product and protocol names are on a short allow-list). `TranslationStyleTests`
-   fails when a translation keeps English prose, a language mixes forms of address, Spanish, Greek or Arabic miss their own
+   fails when a translation keeps English prose, a language mixes forms of address (`FormOfAddressTests`: a converted language uses a
+   formal form), Spanish, Greek or Arabic miss their own
    question marks (Arabic also its comma and semicolon), or Arabic uses "شيفرة" instead of "الكود" (see
    [Arabic style](#arabic-style)).
 4. Run the resource checks:
@@ -283,6 +301,7 @@ The API reference at `/api/docs` (Scalar) follows the UI language of the request
 | Test class | Suite | Checks |
 |---|---|---|
 | `LanguageTests` | Web (bUnit) | Nine languages with flags, native names and one resource file each; for every language no key that English lacks (a key the language lacks is pending), no empty values and the same placeholders; every format string renders with sample arguments (no `FormatException`; plural texts also with the counts 0, 1, 2, 3, 11, 100 and 1234); every plural text gives exactly the categories of its language; every service message is translated; German uses "du" and Swiss spelling; missing keys fall back to English; Arabic formats with Latin digits and the Gregorian calendar; the picker lists every language and shows the current one; `<html>` has the language and direction; directional icons mirror; the fonts cover Greek and Arabic |
+| `FormOfAddressTests` | Web (bUnit) | Every converted language (`Converted`, plus `CONTEXTINDEX_ADDRESS_LANGUAGES`) uses no formal marker in its UI texts, API and CLI reference texts and documentation pages; the markers of each language find the formal forms and leave the informal ones; the markers left per language are counted |
 | `LocalizationTests` | Web (bUnit) | Service messages have resources with the same placeholders and are shown in the UI culture; component markup contains no hard-coded English |
 | `PageAndResourceTests` | Web (bUnit) | Every key used in a component exists in English (in another language a missing one is pending) |
 | `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in all nine languages without leftover keys (a missing one is pending), code spans, placeholders and Markdown lines; Swiss spelling in German; Scalar's interface built in or supplied for every language |

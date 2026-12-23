@@ -14,7 +14,7 @@ fournisseur sous licence ; voir [Outils des plugins](#plugin-tools).
 Cette page décrit chaque argument et chaque champ de résultat tels qu'ils sont implémentés par le serveur. Les descriptions des outils entre guillemets sont celles
 que les agents reçoivent dans `tools/list`.
 
-Lorsqu’un analyseur désigne un projet lié, `get_entity_relationships` inclut `otherProjectId` dans la relation résolue et les arêtes du graphe incluent `targetProjectId`. Ces champs identifient le projet lorsqu’une même clé existe dans plusieurs projets. L’explorateur du graphe et `get_cross_project_map` affichent la cible résolue si vous avez accès en lecture aux deux projets.
+Lorsqu’un analyseur désigne un projet lié, `get_entity_relationships` inclut `otherProjectId` dans la relation résolue et les arêtes du graphe incluent `targetProjectId`. Ces champs identifient le projet lorsqu’une même clé existe dans plusieurs projets. L’explorateur du graphe et `get_cross_project_map` affichent la cible résolue si tu as accès en lecture aux deux projets.
 
 ## Vue d'ensemble {#at-a-glance}
 
@@ -22,7 +22,7 @@ Lorsqu’un analyseur désigne un projet lié, `get_entity_relationships` inclut
 |---|---|---|
 | [`search_documentation`](#search_documentation) | Des sections de la documentation de ContextIndex, avec des liens vers les pages | « Comment ajouter un projet dans le tableau de bord ? » |
 | [`search_knowledge`](#search_knowledge) | Passages de documentation et de code, avec citations | « Où le statut de la commande est-il modifié ? » |
-| [`get_document`](#get_document) | Le texte d'un document, par plages de lignes | « Affichez les lignes 40–80 de schema.sql. » |
+| [`get_document`](#get_document) | Le texte d'un document, par plages de lignes | « Affiche les lignes 40–80 de schema.sql. » |
 | [`get_json_value`](#get_json_value) | Une valeur d'un document JSON par JSON Pointer, sans lire le fichier | « Quel est le résultat du cas 12 dans evidence.json ? » |
 | [`get_document_hierarchy`](#get_document_hierarchy) | L'arborescence numérotée de la documentation (1, 1.1, 1.1.2 …) | « Que contient le chapitre 1.2 ? » |
 | [`get_table_details`](#get_table_details) | Colonnes, clés, index, déclencheurs et utilisations d'une table ou d'une vue | « Quelle est la structure de la table Orders et quels éléments y écrivent ? » |
@@ -30,18 +30,18 @@ Lorsqu’un analyseur désigne un projet lié, `get_entity_relationships` inclut
 | [`get_entity_relationships`](#get_entity_relationships) | Les définitions et les relations directes d'une entité | « Qu'appelle OrderService et quels éléments l'appellent ? » |
 | [`trace_dependencies`](#trace_dependencies) | Un graphe de dépendances sur plusieurs niveaux | « De quoi dépend le passage en caisse, sur trois niveaux ? » |
 | [`analyze_impact`](#analyze_impact) | Les éléments qu'une modification peut affecter, regroupés par nature | « Qu'est-ce qui cesse de fonctionner si je modifie la table Orders ? » |
-| [`get_impact_diagram`](#get_impact_diagram) | Un diagramme de flux Mermaid des relations | « Représentez les éléments qui utilisent Orders. » |
+| [`get_impact_diagram`](#get_impact_diagram) | Un diagramme de flux Mermaid des relations | « Représente les éléments qui utilisent Orders. » |
 | [`get_project_structure`](#get_project_structure) | Sous-projets, solutions, dépendances, points d'entrée, tests, arborescence des dossiers | « Quels projets figurent dans la solution ? » |
 | [`get_project_information`](#get_project_information) | Projets, dossiers sources, état Git, liens, statistiques | « Quels projets sont indexés ? » |
 | [`get_indexing_status`](#get_indexing_status) | Si l'index est à jour, l'exécution en cours par étape et par processus avec l'estimation du temps restant, les exécutions en pause et récentes, l'état de l'index vectoriel, les problèmes | « L'index est-il à jour ? » |
-| [`get_architecture_map`](#get_architecture_map) | Modules, services, contrôleurs, accès aux données et leurs communications | « Affichez l'architecture du backend. » |
+| [`get_architecture_map`](#get_architecture_map) | Modules, services, contrôleurs, accès aux données et leurs communications | « Affiche l'architecture du backend. » |
 | [`get_file_dependencies`](#get_file_dependencies) | Les éléments dont dépend un fichier et ceux qui en dépendent | « Quels éléments utilisent Orders.cs ? » |
 | [`get_cross_project_map`](#get_cross_project_map) | Relations entre projets | « Comment l'application mobile et l'API sont-elles reliées ? » |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Les jetons renvoyés par l'index et les jetons qu'un client aurait lus sans lui, par jour et par canal | « Combien de jetons l'index a-t-il économisés ce mois-ci ? » |
 | [`get_build_state`](#get_build_state) | Si cet hôte est un build officiel, un build de développement ou un build modifié | « S'agit-il d'un build officiel ? » |
 | [`list_ui_contributions`](#list_ui_contributions) | Les pages, sections, cartes et paramètres que les plugins ajoutent à l'interface | « Quelles pages le plugin d'analyses ajoute-t-il ? » |
 | [`list_plugin_data`](#list_plugin_data) | Ce que les plugins ont stocké dans leur magasin de données, par plugin ou entrée par entrée | « Quelle quantité de données chaque plugin a-t-il stockée ? » |
-| [`export_plugin_data`](#export_plugin_data) | Les entrées stockées d'un plugin avec leurs valeurs | « Exportez ce que le plugin de revue a stocké pour ce projet. » |
+| [`export_plugin_data`](#export_plugin_data) | Les entrées stockées d'un plugin avec leurs valeurs | « Exporte ce que le plugin de revue a stocké pour ce projet. » |
 
 ## Prompt et ressources {#prompt-and-resources}
 
@@ -92,7 +92,7 @@ Les outils de graphe acceptent une valeur `entity` (ou `table`) : soit une **cl
 Les documents et les sections ne sont pas résolus par nom. Lorsqu'un nom correspond à plusieurs entités et qu'aucune ne constitue clairement la définition la plus solide,
 l'appel échoue en indiquant les candidats, par exemple :
 <span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
-(25 candidats au maximum). Relancez l'appel avec l'une des clés, ou restreignez `projectIds`. Une clé ou un nom d'entité doit comporter de 1 à 512 caractères.
+(25 candidats au maximum). Relance l'appel avec l'une des clés, ou restreins `projectIds`. Une clé ou un nom d'entité doit comporter de 1 à 512 caractères.
 
 ### Certitude {#certainty}
 
@@ -157,7 +157,7 @@ connaissances révisées transmettent `approvedOnly=true` et/ou `committedOnly=t
 | Champ | Contenu |
 |---|---|
 | `view` | `architecture`, `files` ou `cross-project` |
-| `nodes[]` | `id` (stable au sein de la vue, par exemple `m:shop/backend` ; transmettez-le dans `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (membres par nature), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `nodes[]` | `id` (stable au sein de la vue, par exemple `m:shop/backend` ; transmets-le dans `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (membres par nature), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
 | `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (relations agrégées dans l'arête), `aggregated`, `crossProject`, `crossBoundary` (entre modules ou projets), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
 | `focusId` | Le nœud du fichier ou du projet ciblé |
 | `cycles` | Listes d'identifiants de nœuds formant un cycle |
@@ -219,10 +219,10 @@ administrateurs (voir [Paramètres](../administration/settings.mdx)).
 | `documentKinds` | chaîne[] | – | Types de documents tels que `markdown`, `text`, `html`, `csharp`, `sql`, `typescript`, `yaml`, ou un groupe : `documentation` (également `docs` : Markdown, texte, HTML, SVG, Mermaid), `code` (tous les langages de programmation sauf SQL), `schema` (`sql`), `configuration` (également `config`). Sans distinction de casse. Le type dépend du fichier, pas du dossier : un fichier Markdown placé dans un dossier indexé comme code est `markdown` et appartient à `documentation`. |
 | `branch` | chaîne | – | Uniquement les documents indexés depuis cette branche Git. |
 | `pathPrefix` | chaîne | – | Uniquement les chemins commençant par ce préfixe (`docs/` ou `source/docs/` ; les barres obliques inverses sont acceptées). |
-| `includeLinkedProjects` | booléen | `false` | Recherchez aussi dans les projets liés depuis les projets sélectionnés. |
+| `includeLinkedProjects` | booléen | `false` | Recherche aussi dans les projets liés depuis les projets sélectionnés. |
 | `approvedOnly` | booléen | `false` | Uniquement les sources approuvées (centrales). |
-| `committedOnly` | booléen | `false` | Excluez les documents comportant des modifications locales non commitées. |
-| `collapseDuplicates` | booléen | `false` | Fusionnez en un seul résultat les passages identiques trouvés dans plusieurs projets ; les autres emplacements sont répertoriés dans `alsoFoundIn`. |
+| `committedOnly` | booléen | `false` | Exclus les documents comportant des modifications locales non commitées. |
+| `collapseDuplicates` | booléen | `false` | Fusionne en un seul résultat les passages identiques trouvés dans plusieurs projets ; les autres emplacements sont répertoriés dans `alsoFoundIn`. |
 
 **Résultat.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status` : `searched` ou `failed`, `error`),
@@ -267,13 +267,13 @@ the request.</span>
 
 | Argument | Type | Valeur par défaut | Règles |
 |---|---|---|---|
-| `documentId` | entier | – | Issu d'un résultat de recherche. Fournissez soit cet argument, soit `projectId` avec `path`. |
+| `documentId` | entier | – | Issu d'un résultat de recherche. Fournis soit cet argument, soit `projectId` avec `path`. |
 | `projectId` | chaîne | – | Avec `path`. |
 | `path` | chaîne | – | Relatif au dossier source, éventuellement préfixé par le nom de la source (`docs/orders.md`). |
 | `startLine` | entier | `1` | Première ligne (numérotation à partir de 1). |
 | `endLine` | entier | – | Dernière ligne. |
 | `maxLines` | entier | `400` | Valeur ramenée dans l'intervalle 1–2000. |
-| `includeOutline` | booléen | `false` | Ajoutez le plan des titres. |
+| `includeOutline` | booléen | `false` | Ajoute le plan des titres. |
 
 **Résultat.** `document` (`documentId`, `projectId`, `source`, `path`, `title`, `kind`, `numbering`, `language`, `lineCount`, `sizeBytes`,
 `branch`, `commit`, `uncommitted`, `scope`, `indexedAt`, `modifiedAt`, `analysisStatus`), `startLine`, `endLine`, `totalLines`,
@@ -285,7 +285,7 @@ the request.</span>
 pour les images et fichiers qu'un passage Markdown ou HTML affiche ou vers lesquels il renvoie.
 
 Erreurs : <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou vous n'y avez pas accès.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou tu n'y as pas accès.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -297,7 +297,7 @@ Erreurs : <span class="ci-msg">Specify a documentId, or a projectId together wi
 | Argument | Type | Valeur par défaut | Règles |
 |---|---|---|---|
 | `pointer` | chaîne | `""` | `/cases/12/result` ; dans une clé, `~1` représente une barre oblique et `~0` un tilde ; vide : le document entier. |
-| `documentId` | entier | – | Issu d'un résultat de recherche. Fournissez soit cet argument, soit `projectId` avec `path`. |
+| `documentId` | entier | – | Issu d'un résultat de recherche. Fournis soit cet argument, soit `projectId` avec `path`. |
 | `projectId` | chaîne | – | Avec `path`. |
 | `path` | chaîne | – | Relatif au dossier source, éventuellement préfixé par le nom de la source (`docs/evidence.json`). |
 | `maxCharacters` | entier | `20000` | Valeur ramenée dans l'intervalle 100–200000. |
@@ -309,7 +309,7 @@ Erreurs : <span class="ci-msg">Specify a documentId, or a projectId together wi
 n'est pas valide avant lui). La valeur est lue dans l'index sous forme de flux : un fichier JSON de 45 Mo n'est jamais chargé d'un seul coup. Lecture seule.
 
 Erreurs : <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou vous n'y avez pas accès.</span>
+<span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou tu n'y as pas accès.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -321,7 +321,7 @@ Erreurs : <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g.
 | `projectId` | chaîne | **obligatoire** | |
 | `documentId` | entier | – | Un seul document (les titres non numérotés sont alors également inclus). |
 | `numberingPrefix` | chaîne | – | Uniquement le sous-arbre correspondant à cette numérotation, par exemple `1.2`. |
-| `includeUnnumbered` | booléen | `false` | Incluez les titres non numérotés. |
+| `includeUnnumbered` | booléen | `false` | Inclus les titres non numérotés. |
 | `maxDepth` | entier | `6` | Valeur ramenée dans l'intervalle 1–20. |
 | `maxNodes` | entier | `300` | Valeur ramenée dans l'intervalle 1–5000. |
 
@@ -341,7 +341,7 @@ exemple `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span cl
 |---|---|---|---|
 | `table` | chaîne | **obligatoire** | Nom ou clé : `Orders`, `dbo.Orders`, `table:dbo.orders`. |
 | `projectIds` | chaîne[] | tous les projets accessibles en lecture | |
-| `includeInferred` | booléen | `false` | Incluez les utilisations potentielles telles que les mentions textuelles. |
+| `includeInferred` | booléen | `false` | Inclus les utilisations potentielles telles que les mentions textuelles. |
 | `minimumCertainty` | chaîne | – | Voir [Certitude](#certainty). |
 | `branch`, `approvedOnly`, `committedOnly` | | | Voir [Filtres de preuves](#common-filters). |
 
@@ -450,7 +450,7 @@ source-backed evidence only. Absence of a result does not prove absence of a dep
 | Argument | Type | Valeur par défaut | Règles |
 |---|---|---|---|
 | `entity` | chaîne | **obligatoire** | Clé ou nom. |
-| `direction` | chaîne | `upstream` | `upstream`, `downstream` ou `both` (notez la valeur par défaut différente). |
+| `direction` | chaîne | `upstream` | `upstream`, `downstream` ou `both` (note la valeur par défaut différente). |
 | `depth` | entier | `3` | Bornée à 1–8. |
 | `includeInferred` | booléen | `false` | |
 | `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Voir ci-dessus. |
@@ -699,7 +699,7 @@ Les arguments invalides et les connaissances manquantes sont renvoyés sous form
 | <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction doit valoir both, outgoing ou incoming.</span> | `direction` invalide (`get_file_dependencies`). |
 | <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">minimumCertainty doit valoir verified, documented ou inferred.</span> | `minimumCertainty` invalide. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` sans document. |
-| <span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou vous n'y avez pas accès.</span> | Document inconnu ou inaccessible en lecture. |
+| <span class="ci-msg" data-key="DocumentNotFound">Le document est introuvable ou tu n'y as pas accès.</span> | Document inconnu ou inaccessible en lecture. |
 | <span class="ci-msg">Authentication is required.</span> | Le compte de l'appelant est devenu inutilisable (par exemple verrouillé) alors que l'identifiant d'authentification était toujours accepté. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Erreur serveur inattendue ; les détails figurent uniquement dans le journal du serveur. |
 
@@ -721,10 +721,10 @@ Les agents ou les prompts écrits pour le serveur stdio du prototype, écrit à 
 |---|---|
 | `trace_relations` (`entityId` ; relations candidates directes et documentées) | `get_entity_relationships` (relations directes avec degré de certitude et preuves) ou `trace_dependencies` (plusieurs niveaux) |
 | `get_index_statistics` | `get_project_information` (statistiques) et `get_indexing_status` (exécutions, embeddings en attente, problèmes) |
-| `allProjects=true` sur `search_knowledge` | Omettez `projectIds` : la recherche porte sur chaque projet accessible en lecture |
+| `allProjects=true` sur `search_knowledge` | Omets `projectIds` : la recherche porte sur chaque projet accessible en lecture |
 | `projectId` sur `search_knowledge` / `find_entities`, projets liés ajoutés automatiquement | `projectIds` (tableau) ; projets liés uniquement avec `includeLinkedProjects=true` |
 | `includeCandidates` sur `analyze_impact` / `get_impact_diagram` | `includeInferred` |
-| `entityId` (`<project>:table:<name>`) | `entity` : une clé (`table:sales.orders`) ou un nom ; limitez les projets avec `projectIds` |
+| `entityId` (`<project>:table:<name>`) | `entity` : une clé (`table:sales.orders`) ou un nom ; limite les projets avec `projectIds` |
 | `limit` | `pageSize` + `page` (recherche, `find_entities`), `maxNodes` (outils de graphe), `limit` (`get_entity_relationships`) |
 | `get_document` avec `id` / `full` | `documentId` ou `projectId` + `path`, avec `startLine` / `endLine` / `maxLines` |
 | Erreurs sous la forme `{ "error": … }` avec `isError: false` | Erreurs sous forme de résultats d'outil avec `isError: true` |

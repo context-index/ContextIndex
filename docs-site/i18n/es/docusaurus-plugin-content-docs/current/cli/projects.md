@@ -1,6 +1,6 @@
 ---
 title: "contextindex projects"
-description: "Cree, muestre, actualice y quite proyectos desde la línea de comandos: la especificación de carpetas y la detección de su tipo, las carpetas, los enlaces, las programaciones, los mensajes de validación y los ejemplos."
+description: "Crea, muestra, actualiza y quita proyectos desde la línea de comandos: la especificación de carpetas y la detección de su tipo, las carpetas, los enlaces, las programaciones, los mensajes de validación y los ejemplos."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -48,8 +48,8 @@ Crea un proyecto en el almacenamiento de proyectos predeterminado de la instalac
 |---|---|---|
 | `<id>` | obligatorio | El id del proyecto: de 1 a 63 letras minúsculas, dígitos, `-` o `_`, empezando por una letra o un dígito. Las mayúsculas se convierten en minúsculas (`Shop` pasa a ser `shop`). No se puede cambiar más adelante. |
 | `--name <name>` | el id | El nombre para mostrar, de 1 a 120 caracteres. |
-| `--schedule <mode>` | `Inherit` | `Inherit` (la programación predeterminada de la configuración), `Manual`, `Interval` o `Watch`. No distingue entre mayúsculas y minúsculas; un valor desconocido se convierte en `Inherit` sin mostrar ningún mensaje. Con `Interval`, el intervalo es el intervalo predeterminado de la configuración; cámbielo en la aplicación web. |
-| `--folder <spec>` | ninguna | Una carpeta de origen; repita la opción para añadir más carpetas (64 como máximo). Puede crear un proyecto sin carpetas y completarlo en la aplicación web. |
+| `--schedule <mode>` | `Inherit` | `Inherit` (la programación predeterminada de la configuración), `Manual`, `Interval` o `Watch`. No distingue entre mayúsculas y minúsculas; un valor desconocido se convierte en `Inherit` sin mostrar ningún mensaje. Con `Interval`, el intervalo es el intervalo predeterminado de la configuración; cámbialo en la aplicación web. |
+| `--folder <spec>` | ninguna | Una carpeta de origen; repite la opción para añadir más carpetas (64 como máximo). Puedes crear un proyecto sin carpetas y completarlo en la aplicación web. |
 
 ### La especificación de carpetas {#the-folder-specification}
 
@@ -59,12 +59,12 @@ name=path[;kind=documentation|code|mixed][;ref=branch][;remote=url][;scope=local
 
 | Parte | Valor predeterminado | Significado |
 |---|---|---|
-| `name=path` | obligatoria, en primer lugar | El nombre de la carpeta (de 1 a 63 letras minúsculas, dígitos, `-` o `_`, único en el proyecto; las mayúsculas se convierten en minúsculas) y su ruta **absoluta** tal como la ve este equipo (o el contenedor). Para una réplica remota, deje la ruta vacía: `mirror=`. |
-| `kind=` | según los archivos, véase más abajo | `documentation`, `code` o `mixed`. |
+| `name=path` | obligatoria, en primer lugar | El nombre de la carpeta (de 1 a 63 letras minúsculas, dígitos, `-` o `_`, único en el proyecto; las mayúsculas se convierten en minúsculas) y su ruta **absoluta** tal como la ve este equipo (o el contenedor). Para una réplica remota, deja la ruta vacía: `mirror=`. |
+| `kind=` | según los archivos, consulta más abajo | `documentation`, `code` o `mixed`. |
 | `ref=` | – | Una rama, una etiqueta o un commit: indexa esa referencia a partir de los objetos de Git (modo Git `Ref`), nunca el árbol de trabajo. |
 | `remote=` | – | Una URL de repositorio remoto (`https://`, `ssh://` o `git@host:path`, sin credenciales): ContextIndex mantiene una réplica privada en el directorio de datos e indexa la referencia (modo Git `RemoteMirror`). Requiere un `ref=` (antes o después). |
 | `scope=` | `local` | `local` o `approved`. Los orígenes aprobados son los que obtienen los agentes con `approvedOnly=true`. |
-| `git=` | derivado, véase más abajo | El modo Git indicado explícitamente: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` o `None` (sistema de archivos simple incluso dentro de un repositorio). |
+| `git=` | derivado, consulta más abajo | El modo Git indicado explícitamente: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror` o `None` (sistema de archivos simple incluso dentro de un repositorio). |
 
 Las partes se separan con `;`, se eliminan los espacios que las rodean y los valores no distinguen entre mayúsculas y minúsculas (excepto los nombres, las rutas, las referencias y las
 URL). `name=path` va en primer lugar; **las demás partes pueden aparecer en cualquier orden**, cada una como máximo una vez. El modo Git se determina a partir de las partes, no
@@ -77,10 +77,10 @@ de su orden:
 
 Por tanto, `ref=main;remote=<url>` y `remote=<url>;ref=main` corresponden a la misma réplica remota. (Las versiones anteriores aplicaban las partes de izquierda a
 derecha, y el último de `ref=` y `remote=` determinaba el modo). Los patrones de inclusión y exclusión, el tamaño máximo de archivo y el tratamiento de `.gitignore`
-conservan sus valores predeterminados; cámbielos en la aplicación web.
+conservan sus valores predeterminados; cámbialos en la aplicación web.
 
-Si se completa correctamente: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> El proyecto aún no está indexado: ejecute
-[`contextindex index <id>`](./index-command.md), o deje que su programación lo haga en la aplicación web.
+Si se completa correctamente: <span class="ci-msg">Project '&lt;id&gt;' created with &lt;n&gt; folder(s).</span> El proyecto aún no está indexado: ejecuta
+[`contextindex index <id>`](./index-command.md), o deja que su programación lo haga en la aplicación web.
 
 ### El tipo de carpeta {#the-folder-kind}
 
@@ -131,7 +131,7 @@ Otros errores:
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;key&gt;=' is given twice.</span> | Una parte aparece dos veces. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': unknown part '&lt;key&gt;='. Use kind=, ref=, remote=, scope= or git= (…).</span> | Una parte mal escrita. |
 | <span class="ci-msg">error: Folder '&lt;spec&gt;': '&lt;value&gt;' is not a valid kind= value. Use one of: documentation, code, mixed.</span> | Un valor desconocido de `kind=`; lo mismo ocurre con `scope=` (`local, approved`) y `git=` (`Auto, WorkingTree, Ref, RemoteMirror, None`). |
-| Un mensaje de la directiva de orígenes, por ejemplo <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | La ruta está fuera de las raíces de origen permitidas (`ContextIndex__AllowedSourceRoots__*`), es una ruta de dispositivo, un enlace roto o el propio directorio de datos, o el host remoto no está permitido (`ContextIndex__Git__AllowedRemoteHosts__*`). El mensaje indica la entrada de configuración que lo permitiría. Consulte [Refuerzo de la seguridad](../administration/security-hardening.md). |
+| Un mensaje de la directiva de orígenes, por ejemplo <span class="ci-msg">Network (UNC) paths are only accepted under an explicitly allowed UNC root. …</span> | La ruta está fuera de las raíces de origen permitidas (`ContextIndex__AllowedSourceRoots__*`), es una ruta de dispositivo, un enlace roto o el propio directorio de datos, o el host remoto no está permitido (`ContextIndex__Git__AllowedRemoteHosts__*`). El mensaje indica la entrada de configuración que lo permitiría. Consulta [Refuerzo de la seguridad](../administration/security-hardening.md). |
 
 ## projects remove {#projects-remove}
 

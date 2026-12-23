@@ -181,11 +181,28 @@ Andere Schriftsysteme greifen auf die Systemschriftarten zurück. Text, der wede
 - **Deutsch**: die informelle Anrede („du“, „dein“, „dir“; Imperative wie „Wähle“, „Speichere“; „du“ kleingeschrieben) und Schweizer
   Rechtschreibung: niemals Eszett („Grösse“, „schliessen“). Die grossgeschriebenen Anredeformen „Sie“, „Ihr“ und „Ihnen“ sind nirgends zulässig: Ein Satz, der
   mit „Sie“ im Sinn von „they“ beginnt, nennt stattdessen sein Subjekt („Diese Ordner werden …“), damit er nicht als formelle Anrede gelesen werden kann.
-- **Italienisch** spricht den Benutzer mit „tu“ an (Imperative wie „Seleziona“, „puoi“, „tuo“); Beschriftungen und Anweisungen auf
-  Administrationsseiten dürfen den unpersönlichen Infinitiv verwenden.
-- **Französisch, Spanisch, Portugiesisch, Griechisch und Türkisch** verwenden die formelle Anrede (vous, usted, die dritte Person „Selecione“/„pode“,
-  εσείς, siz). **Arabisch** verwendet modernes Hocharabisch in der männlichen zweiten Person Singular (Schaltflächen als Verbalsubstantive: حذف، حفظ).
-  `pt` verwendet europäisch-portugiesischen Wortschatz. **Türkisch**: Hänge niemals ein Kasussuffix an einen Platzhalter an; formuliere stattdessen um.
+- **Jede Sprache spricht den Benutzer informell an**, im Dashboard, in der API- und CLI-Referenz, in der Dokumentation, auf der Website,
+  im Store und in den E-Mails: Deutsch „du“, Italienisch „tu“, Französisch „tu“, Spanisch „tú“, Portugiesisch „tu“, Griechisch „εσύ“, Türkisch „sen“; Arabisch
+  bleibt modernes Hocharabisch in der männlichen zweiten Person Singular. Die zulässigen Formen stehen im Glossareintrag `you`:
+  - **Italienisch**: „tu“ (Imperative wie „Seleziona“, „puoi“, „tuo“); Beschriftungen und Anweisungen auf Administrationsseiten dürfen den
+    unpersönlichen Infinitiv verwenden. Niemals „Lei“, „Suo“ oder der formelle Imperativ („Selezioni“).
+  - **Spanisch**: „tú“ (Imperative „Elige“, „Introduce“, „Haz clic“, „Consulta“; „puedes“, „tu proyecto“; verneint „No cierres“;
+    „¿Quieres…?“, „Asegúrate“, „Inténtalo“). Niemals „usted“, „Elija“, „Haga clic“, „¿Desea…?“, „Asegúrese“. „Su“ bleibt, wo es
+    „its“, „his“ oder „their“ bedeutet.
+  - **Französisch**: „tu“ („Sélectionne“, „tu peux“, „ton projet“), niemals „vous“, „votre“ oder Imperative auf „-ez“.
+  - **Portugiesisch** (europäisch): „tu“ („Seleciona“, „podes“, „o teu projeto“, „Tens a certeza?“), niemals „você“, „o seu“
+    im Sinn von „dein“ oder der Imperativ der dritten Person („Selecione“).
+  - **Griechisch**: „εσύ“ („Επίλεξε“, „μπορείς“, „το έργο σου“), niemals „εσείς“, „σας“ oder „Επιλέξτε“.
+  - **Türkisch**: „sen“ („Seç“, „seçebilirsin“, „projen“), niemals „siz“, „-iniz“ oder Imperative auf „-in“. Hänge niemals ein
+    Kasussuffix an einen Platzhalter an; formuliere stattdessen um.
+  - **Arabisch**: Schaltflächen als Verbalsubstantive (حذف، حفظ). `pt` verwendet europäisch-portugiesischen Wortschatz.
+
+  Alle Sprachen sind umgestellt und verwenden in jedem Text dieselbe Anrede, damit keine Seite beide mischt. `FormOfAddressTests` schlägt bei
+  einem Merkmal der formellen Anrede in jedem UI-Text, jedem Text der API- und CLI-Referenz und jeder Dokumentationsseite jeder Sprache in
+  `FormOfAddressTests.Converted` fehl (de, it, es, fr, el, pt, tr; eine neue Sprache kommt mit ihrer Umstellung in die Liste, und
+  `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` prüft sie schon während der Umstellung) und zählt die verbleibenden Merkmale pro Sprache
+  (`Formal_markers_left_per_language`, zusätzlich in die Datei geschrieben, die `CONTEXTINDEX_ADDRESS_REPORT` angibt). Wörter, die auch die
+  dritte Person sind („puede“, „su“, „pode“), sind keine Merkmale: Prüfe sie, indem du den Satz liest.
 - Texte, die der Benutzer an einen KI-Assistenten sendet (vorgeschlagene Chat-Prompts, der generierte pgvector-Prompt), dürfen den Assistenten
   informell ansprechen.
 - Sprachspezifische Zeichensetzung: Spanisch `¿…?`, Griechisch `;` als Fragezeichen, Arabisch `؟ ؛ ،`, Französisch mit geschütztem Leerzeichen vor
@@ -234,7 +251,8 @@ Die arabische Oberfläche muss sich lesen, als wäre sie auf Arabisch geschriebe
    `PendingTranslations.SkipIfUiTextPending(code, "Key")` (`tests/Shared/PendingTranslations.cs`).
 3. Verwende den Text in der Komponente über `L["Key"]` oder `L["Key", argument]` (`@inject IStringLocalizer<SharedResource> L`). Schreibe niemals
    englischen Text direkt ins Markup: `LocalizationTests` schlägt dabei fehl (Produkt- und Protokollnamen stehen auf einer kurzen Ausnahmeliste). `TranslationStyleTests`
-   schlägt fehl, wenn eine Übersetzung englischen Fliesstext beibehält, eine Sprache Anredeformen mischt, im Spanischen, Griechischen oder Arabischen die eigenen
+   schlägt fehl, wenn eine Übersetzung englischen Fliesstext beibehält, eine Sprache Anredeformen mischt (`FormOfAddressTests`: eine umgestellte Sprache
+   verwendet eine formelle Form), im Spanischen, Griechischen oder Arabischen die eigenen
    Fragezeichen fehlen (im Arabischen auch Komma und Semikolon) oder das Arabische „شيفرة“ statt „الكود“ verwendet (siehe
    [Arabischer Stil](#arabic-style)).
 4. Führe die Ressourcenprüfungen aus:
@@ -284,6 +302,7 @@ Die API-Referenz unter `/api/docs` (Scalar) richtet sich nach der UI-Sprache der
 | Testklasse | Testsuite | Prüfungen |
 |---|---|---|
 | `LanguageTests` | Web (bUnit) | Neun Sprachen mit Flaggen, Eigenbezeichnungen und je einer Ressourcendatei; für jede Sprache kein Schlüssel, den das Englische nicht hat (ein Schlüssel, der der Sprache fehlt, ist ausstehend), keine leeren Werte und dieselben Platzhalter; jede Formatzeichenfolge wird mit Beispielargumenten gerendert (keine `FormatException`; Pluraltexte auch mit den Anzahlen 0, 1, 2, 3, 11, 100 und 1234); jeder Pluraltext enthält genau die Kategorien seiner Sprache; jede Dienstmeldung ist übersetzt; Deutsch verwendet „du“ und Schweizer Rechtschreibung; fehlende Schlüssel fallen auf Englisch zurück; Arabisch formatiert mit lateinischen Ziffern und dem gregorianischen Kalender; die Auswahl listet jede Sprache auf und zeigt die aktuelle an; `<html>` hat die Sprache und Richtung; richtungsabhängige Symbole werden gespiegelt; die Schriftarten decken Griechisch und Arabisch ab |
+| `FormOfAddressTests` | Web (bUnit) | Jede umgestellte Sprache (`Converted` sowie `CONTEXTINDEX_ADDRESS_LANGUAGES`) verwendet in ihren UI-Texten, den Texten der API- und CLI-Referenz und ihren Dokumentationsseiten kein Merkmal der formellen Anrede; die Merkmale jeder Sprache finden die formellen Formen und lassen die informellen unberührt; die verbleibenden Merkmale pro Sprache werden gezählt |
 | `LocalizationTests` | Web (bUnit) | Dienstmeldungen haben Ressourcen mit denselben Platzhaltern und werden in der UI-Kultur angezeigt; das Komponenten-Markup enthält kein fest codiertes Englisch |
 | `PageAndResourceTests` | Web (bUnit) | Jeder in einer Komponente verwendete Schlüssel existiert im Englischen (in einer anderen Sprache ist ein fehlender ausstehend) |
 | `ApiDocsResourceTests` | Web (bUnit) | `ApiDocs.*.resx` in allen neun Sprachen ohne übrig gebliebene Schlüssel (ein fehlender ist ausstehend), Code-Spans, Platzhaltern und Markdown-Zeilen; Schweizer Rechtschreibung im Deutschen; die Oberfläche von Scalar ist für jede Sprache integriert oder wird bereitgestellt |

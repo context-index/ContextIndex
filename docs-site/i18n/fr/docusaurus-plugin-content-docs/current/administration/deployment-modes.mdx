@@ -75,7 +75,7 @@ Les budgets d'utilisation et de ressources dans **Administration → Paramètres
 | En-têtes du proxy inverse | Ignorés. | `X-Forwarded-For`, `X-Forwarded-Proto` et `X-Forwarded-Host` provenant de proxies de confiance (voir ci-dessous). |
 | Dossiers sources | Sans `AllowedSourceRoots` : tout dossier sur un disque local fixe de la machine (sauf le répertoire de données). | Uniquement les dossiers sous `AllowedSourceRoots`. Sans racines, aucun dossier local ne peut être indexé. |
 | Mélange de worktrees Git dans un même projet ("Automatique") | Autorisé avec un avertissement. | Bloqué. Voir [Paramètres](./settings). |
-| Assistant de création de projet | <span class="ci-ui" data-key="LocalPathsTitle">Mode local : dossiers sur cette machine</span> | <span class="ci-ui" data-key="CentralPathsTitle">Mode central : chemins serveur</span> (<span class="ci-ui" data-key="CentralPathsText">Les chemins désignent des dossiers sur le serveur ContextIndex, pas sur votre ordinateur. Seuls les dossiers situés dans AllowedSourceRoots peuvent être ajoutés.</span>) |
+| Assistant de création de projet | <span class="ci-ui" data-key="LocalPathsTitle">Mode local : dossiers sur cette machine</span> | <span class="ci-ui" data-key="CentralPathsTitle">Mode central : chemins serveur</span> (<span class="ci-ui" data-key="CentralPathsText">Les chemins désignent des dossiers sur le serveur ContextIndex, pas sur ton ordinateur. Seuls les dossiers situés dans AllowedSourceRoots peuvent être ajoutés.</span>) |
 | Limites de débit de l'API et de MCP | <span class="ci-ui">Mode local : le serveur écoute uniquement sur l'interface de bouclage ; les limites de débit protègent contre les clients locaux qui s'emballent.</span> | <span class="ci-ui">Mode central : les limites de l'API et de MCP s'appliquent par clé d'API, puis par utilisateur, puis par adresse du client.</span> |
 | Serveur OAuth pour les clients MCP distants | Fonctionne sur l'interface de bouclage. | Nécessite `ContextIndex:PublicBaseUrl` (ou une liste `AllowedHosts` explicite), voir ci-dessous. |
 
@@ -141,8 +141,8 @@ s'appliquent alors au client réel, et non au proxy. Une entrée incorrecte emp�
 
 | Message (journal du serveur) | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Le mode Central écoute sur `http://` à une adresse réseau sans `AllowInsecureHttp`. | Utilisez HTTPS, ou placez un proxy TLS devant le serveur et définissez `AllowInsecureHttp=true`. |
-| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Le mode Central est utilisé avec le serveur OAuth activé, mais sans `PublicBaseUrl` ni liste `AllowedHosts` explicite. Les points de terminaison OAuth sont refusés. | Définissez `ContextIndex:PublicBaseUrl`. |
+| <span class="ci-msg">Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy (and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).</span> | Le mode Central écoute sur `http://` à une adresse réseau sans `AllowInsecureHttp`. | Utilise HTTPS, ou place un proxy TLS devant le serveur et définis `AllowInsecureHttp=true`. |
+| <span class="ci-msg">The OAuth authorization server is unavailable: in central mode its issuer and resource must not be taken from the request's Host header. Configure ContextIndex:PublicBaseUrl (or explicit AllowedHosts) and restart the server.</span> | Le mode Central est utilisé avec le serveur OAuth activé, mais sans `PublicBaseUrl` ni liste `AllowedHosts` explicite. Les points de terminaison OAuth sont refusés. | Définis `ContextIndex:PublicBaseUrl`. |
 
 Le [paquet de diagnostic](./monitoring#the-diagnostics-package) répertorie également les constats relatifs à la configuration, par exemple
 <span class="ci-msg">Central mode without AllowedSourceRoots: no local source folders can be registered.</span>,
@@ -151,14 +151,14 @@ Le [paquet de diagnostic](./monitoring#the-diagnostics-package) répertorie éga
 
 ## Cas d'utilisation {#use-cases}
 
-- **Un ordinateur portable de développement.** Conservez le mode par défaut. Rien à configurer ; le serveur est accessible uniquement depuis cette machine, et le chat IA,
+- **Un ordinateur portable de développement.** Conserve le mode par défaut. Rien à configurer ; le serveur est accessible uniquement depuis cette machine, et le chat IA,
   la recherche et les clients MCP sur la même machine fonctionnent directement.
-- **Une petite équipe sur un seul serveur.** Utilisez le mode Central, PostgreSQL, un proxy inverse avec HTTPS, `PublicBaseUrl` et
-  `AllowedSourceRoots` défini sur le dossier où les dépôts sont extraits. Ajoutez les utilisateurs dans
-  [Utilisateurs et accès](./users-and-access), ou connectez le fournisseur d'identité de l'entreprise avec l'[authentification unique](./single-sign-on).
+- **Une petite équipe sur un seul serveur.** Utilise le mode Central, PostgreSQL, un proxy inverse avec HTTPS, `PublicBaseUrl` et
+  `AllowedSourceRoots` défini sur le dossier où les dépôts sont extraits. Ajoute les utilisateurs dans
+  [Utilisateurs et accès](./users-and-access), ou connecte le fournisseur d'identité de l'entreprise avec l'[authentification unique](./single-sign-on).
 - **Docker.** L'image du conteneur s'exécute en mode Local et écoute sur le port 8080 du conteneur (`ASPNETCORE_URLS=http://+:8080`).
   Le premier administrateur a besoin du jeton de configuration figurant dans le journal du conteneur (`docker compose logs contextindex`), comme pour toute configuration
-  au premier démarrage. Pour une équipe, définissez `ContextIndex__DeploymentMode=Central`. Voir [Docker](../installation/docker).
+  au premier démarrage. Pour une équipe, définis `ContextIndex__DeploymentMode=Central`. Voir [Docker](../installation/docker).
 
 ## Pages connexes {#related-pages}
 

@@ -1,6 +1,6 @@
 ---
 title: "contextindex models"
-description: "Répertoriez, téléchargez, vérifiez et supprimez les modèles d'embedding locaux en ligne de commande, avec acceptation des licences, miroirs et installation hors ligne."
+description: "Répertorie, télécharge, vérifie et supprime les modèles d'embedding locaux en ligne de commande, avec acceptation des licences, miroirs et installation hors ligne."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -23,7 +23,7 @@ seul équivaut à `models list`.
 
 :::note[Modèles d'embedding uniquement]
 
-Les modèles du chat IA (fichiers GGUF pour llama.cpp) ne sont pas gérés par la CLI : téléchargez-les et attribuez-les dans l'application web sous
+Les modèles du chat IA (fichiers GGUF pour llama.cpp) ne sont pas gérés par la CLI : télécharge-les et attribue-les dans l'application web sous
 [Modèles d'IA locaux](../user-guide/local-ai-models).
 
 :::
@@ -42,7 +42,7 @@ snowflake-arctic-embed-l-v2.0  not installed  559 MB  Snowflake Arctic Embed L v
 Chaque ligne indique : l'identifiant, `installed` ou `not installed` (dans ce répertoire de données), la taille du téléchargement en Mo, le nom d'affichage et, entre crochets,
 la recommandation et la licence. Les recommandations sont `Fast` (le plus petit et le plus rapide, utilisé par défaut), `BestQuality` (meilleure qualité
 mesurée, y compris pour le code source), `Large` (qualité élevée, téléchargement volumineux et exécution lente sur le CPU) et `None`. Les modèles portant la mention
-`needs --accept-license` sont soumis à des conditions de licence qui doivent être acceptées avant le téléchargement. Pour savoir quel modèle convient à quel projet, consultez
+`needs --accept-license` sont soumis à des conditions de licence qui doivent être acceptées avant le téléchargement. Pour savoir quel modèle convient à quel projet, consulte
 [Modèles et embeddings](../user-guide/models-and-embeddings.mdx).
 
 ## models download {#models-download}
@@ -71,21 +71,21 @@ URL) avant le début du téléchargement.
 
 ### Miroirs et installation hors ligne {#mirrors-and-offline-installation}
 
-Par défaut, les fichiers proviennent du dépôt d'origine du modèle sur Hugging Face. Pour les réseaux d'entreprise, définissez
+Par défaut, les fichiers proviennent du dépôt d'origine du modèle sur Hugging Face. Pour les réseaux d'entreprise, définis
 `ContextIndex__Models__DownloadBaseUrl` sur un miroir compatible avec Hugging Face (même structure de chemins,
 `{base}/{organization}/{repository}/resolve/{revision}/{file}`). La vérification SHA-256 s'applique dans les deux cas.
 
-Sans aucun accès réseau, copiez les fichiers du modèle (pour le modèle par défaut, `model.onnx` et `tokenizer.json`) dans
-`<data>/models/<model>` et exécutez `contextindex models verify <model>`.
+Sans aucun accès réseau, copie les fichiers du modèle (pour le modèle par défaut, `model.onnx` et `tokenizer.json`) dans
+`<data>/models/<model>` et exécute `contextindex models verify <model>`.
 
 ### Erreurs {#download-errors}
 
 | Message | Code de sortie | Cause et solution |
 |---|---|---|
 | <span class="ci-msg">error: Unknown model '&lt;model&gt;'.</span> | `2` | L'identifiant ne figure pas dans le catalogue. `contextindex models list` affiche les identifiants disponibles. |
-| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Le téléchargement (ou le miroir) a fourni des octets différents de ceux attendus. Rien n'a été installé ; réessayez et vérifiez le miroir. |
+| <span class="ci-msg">error: Checksum mismatch for &lt;file&gt;: expected &lt;sha256&gt;, got &lt;sha256&gt;.</span> | `2` | Le téléchargement (ou le miroir) a fourni des octets différents de ceux attendus. Rien n'a été installé ; réessaie et vérifie le miroir. |
 | <span class="ci-msg">error: &lt;file&gt; is larger than expected (…).</span> | `2` | Le serveur a envoyé plus de données que le catalogue ne l'autorise. Rien n'a été installé. |
-| `Unhandled exception. System.Net.Http.HttpRequestException: …` | autre | Aucune connexion au serveur de téléchargement (hors ligne, proxy, pare-feu, URL du miroir incorrecte). Vérifiez le réseau ou utilisez un miroir ou l'installation hors ligne. |
+| `Unhandled exception. System.Net.Http.HttpRequestException: …` | autre | Aucune connexion au serveur de téléchargement (hors ligne, proxy, pare-feu, URL du miroir incorrecte). Vérifie le réseau ou utilise un miroir ou l'installation hors ligne. |
 
 ## models verify {#models-verify}
 

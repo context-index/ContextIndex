@@ -349,8 +349,8 @@ Séries temporelles des ressources : échantillons bruts jusqu'à 1 h (en mémo
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `metric` | requête | tableau de chaînes | non |  | Métriques à renvoyer (répétez), par exemple host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `metric` | requête | tableau de chaînes | non |  | Métriques à renvoyer (répète), par exemple host.cpu.percent, process.cpu.percent, host.memory.used_percent. |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `instance` | requête | chaîne | non |  | Uniquement cette instance d'hôte web (nom de la machine ; plusieurs en mode central). |
@@ -415,12 +415,12 @@ Statistiques des requêtes de l'API HTTP (et MCP) : totaux, débit, codes de st
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répétez).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répète).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `apiKeyId` | requête | chaîne | non |  | Uniquement cette clé d'API (id de la clé). |
 | `clientId` | requête | chaîne | non |  | Uniquement ce client OAuth/MCP (id du client). |
@@ -462,12 +462,12 @@ Exporter les statistiques agrégées des requêtes en CSV ou JSON (agrégats uni
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répétez).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `channel` | requête | tableau de chaînes | non |  | Canaux de requête à inclure (répète).<br/>Valeurs courantes :<br/>- `api`: API HTTP<br/>- `mcp-http`: MCP distant via HTTP<br/>- `mcp`: MCP local (stdio) |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `apiKeyId` | requête | chaîne | non |  | Uniquement cette clé d'API (id de la clé). |
 | `clientId` | requête | chaîne | non |  | Uniquement ce client OAuth/MCP (id du client). |
@@ -509,11 +509,11 @@ Statistiques MCP : appels d'outils par outil, transport (HTTP/stdio), client, u
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
+| `range` | requête | chaîne | non | `24h` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).<br/>Valeurs courantes :<br/>- `15m`: 15 dernières minutes<br/>- `1h`: Dernière heure<br/>- `6h`: 6 dernières heures<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `1y`: Dernière année |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `groupBy` | requête | chaîne | non | `operation` | Dimension de regroupement.<br/>Valeurs courantes :<br/>- `operation`: Point de terminaison (modèle de route) ou outil MCP<br/>- `status`: Code de statut HTTP<br/>- `statusClass`: 2xx, 4xx, 5xx<br/>- `channel`: api, mcp-http, mcp<br/>- `transport`: HTTP ou stdio<br/>- `user`: Utilisateur<br/>- `apiKey`: Clé d'API<br/>- `client`: Client OAuth/MCP<br/>- `clientLabel`: Nom du client<br/>- `caller`: Utilisateur, clé ou client<br/>- `project`: Projet<br/>- `authMethod`: cookie, api_key, oauth, anonymous<br/>- `instance`: Instance d'hôte web |
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `apiKeyId` | requête | chaîne | non |  | Uniquement cette clé d'API (id de la clé). |
 | `clientId` | requête | chaîne | non |  | Uniquement ce client OAuth/MCP (id du client). |

@@ -1038,7 +1038,7 @@ Statistiques du chat de tous les utilisateurs : totaux, par utilisateur, par mo
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `range` | requête | chaîne | non | `30d` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `1h`: Dernière heure<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `365d`: Dernière année |
+| `range` | requête | chaîne | non | `30d` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).<br/>Valeurs courantes :<br/>- `1h`: Dernière heure<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `365d`: Dernière année |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `model` | requête | chaîne | non |  | Uniquement ce modèle de chat (id du modèle). |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
@@ -1076,7 +1076,7 @@ Utilisation du chat par jour, utilisateur et modèle au format CSV.
 
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
-| `range` | requête | chaîne | non | `30d` | Fenêtre temporelle se terminant maintenant (ou indiquez from et to à la place).<br/>Valeurs courantes :<br/>- `1h`: Dernière heure<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `365d`: Dernière année |
+| `range` | requête | chaîne | non | `30d` | Fenêtre temporelle se terminant maintenant (ou indique from et to à la place).<br/>Valeurs courantes :<br/>- `1h`: Dernière heure<br/>- `24h`: 24 dernières heures<br/>- `7d`: 7 derniers jours<br/>- `30d`: 30 derniers jours<br/>- `90d`: 90 derniers jours<br/>- `365d`: Dernière année |
 | `userId` | requête | chaîne | non |  | Uniquement cet utilisateur (id de l'utilisateur). |
 | `model` | requête | chaîne | non |  | Uniquement ce modèle de chat (id du modèle). |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
@@ -1270,7 +1270,7 @@ Les événements enregistrés des modèles de chat (chargements, déchargements,
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `model` | requête | chaîne | non |  | Uniquement ce modèle de chat (id du modèle). |
-| `kind` | requête | chaîne | non |  | Types de documents à inclure (répétez pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml, ou un groupe : documentation (docs), code, schema, configuration. Le type vient du fichier, y compris dans les dossiers indexés comme code.<br/>Valeurs courantes :<br/>- `documentation`: Documentation de tous formats (markdown, text, html, svg, mermaid)<br/>- `code`: Code source de tous les langages sauf SQL<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
+| `kind` | requête | chaîne | non |  | Types de documents à inclure (répète pour plusieurs), par exemple markdown, csharp, sql, typescript, yaml, ou un groupe : documentation (docs), code, schema, configuration. Le type vient du fichier, y compris dans les dossiers indexés comme code.<br/>Valeurs courantes :<br/>- `documentation`: Documentation de tous formats (markdown, text, html, svg, mermaid)<br/>- `code`: Code source de tous les langages sauf SQL<br/>- `markdown`: Documentation Markdown<br/>- `csharp`: Fichiers source C#<br/>- `sql`: Scripts et schémas SQL<br/>- `typescript`: Fichiers source TypeScript |
 | `from` | requête | chaîne (date-time) | non |  | Début de la fenêtre temporelle (ISO 8601, UTC recommandé). |
 | `to` | requête | chaîne (date-time) | non |  | Fin de la fenêtre temporelle (ISO 8601) ; par défaut, maintenant. |
 | `page` | requête | entier (int32) | non | `1` | Page de résultats, à partir de 1.<br/>Plage : de 1 à la limite du serveur. |

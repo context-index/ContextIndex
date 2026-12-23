@@ -7,14 +7,14 @@ description: "Remover o ContextIndex: pará-lo, remover o programa e decidir o q
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-A desinstalação do ContextIndex tem duas partes independentes: remover o **programa** (uma pasta ou um contentor) e, se pretender, remover os
+A desinstalação do ContextIndex tem duas partes independentes: remover o **programa** (uma pasta ou um contentor) e, se pretenderes, remover os
 **dados** (o diretório de dados, as bases de dados PostgreSQL, os volumes Docker). O programa pode ser removido a qualquer momento sem perder dados: uma
-instalação posterior com o mesmo diretório de dados retoma o funcionamento a partir do ponto em que parou. **As suas pastas de origem nunca são alteradas**: o ContextIndex
+instalação posterior com o mesmo diretório de dados retoma o funcionamento a partir do ponto em que parou. **As tuas pastas de origem nunca são alteradas**: o ContextIndex
 apenas as leu.
 
-:::tip[Faça primeiro uma cópia de segurança se ponderar voltar a utilizar o ContextIndex]
+:::tip[Faz primeiro uma cópia de segurança se ponderares voltar a utilizar o ContextIndex]
 
-`contextindex backup` guarda os utilizadores, as definições, os projetos e o conjunto de chaves. Consulte [Cópia de segurança e restauro](./backup-and-restore).
+`contextindex backup` guarda os utilizadores, as definições, os projetos e o conjunto de chaves. Consulta [Cópia de segurança e restauro](./backup-and-restore).
 
 :::
 
@@ -22,21 +22,21 @@ apenas as leu.
 
 | Instalação | Parar e remover o arranque automático |
 |---|---|
-| Iniciado manualmente | Feche a janela da consola ou prima <kbd>Ctrl</kbd>+<kbd>C</kbd>. |
-| Tarefa agendada do Windows | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (e `'ContextIndex backup'` se a tiver criado) |
-| Serviço do Windows | `contextindex service uninstall` num terminal com privilégios de administrador (para e remove o serviço; o diretório de dados `C:\ProgramData\ContextIndex` é mantido). Um serviço configurado com um wrapper: remova-o com as ferramentas do wrapper. |
+| Iniciado manualmente | Fecha a janela da consola ou prime <kbd>Ctrl</kbd>+<kbd>C</kbd>. |
+| Tarefa agendada do Windows | `Stop-ScheduledTask ContextIndex; Unregister-ScheduledTask ContextIndex -Confirm:$false` (e `'ContextIndex backup'` se a tiveres criado) |
+| Serviço do Windows | `contextindex service uninstall` num terminal com privilégios de administrador (para e remove o serviço; o diretório de dados `C:\ProgramData\ContextIndex` é mantido). Um serviço configurado com um wrapper: remove-o com as ferramentas do wrapper. |
 | Serviço de utilizador do Linux | `systemctl --user disable --now contextindex; rm ~/.config/systemd/user/contextindex.service` |
-| Serviço de sistema do Linux | `sudo contextindex service uninstall`, ou manualmente `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. O utilizador do serviço `contextindex` e `/var/lib/contextindex` permanecem: `sudo userdel contextindex`, e elimine o diretório de dados conforme indicado abaixo. |
+| Serviço de sistema do Linux | `sudo contextindex service uninstall`, ou manualmente `sudo systemctl disable --now contextindex; sudo rm /etc/systemd/system/contextindex.service; sudo systemctl daemon-reload`. O utilizador do serviço `contextindex` e `/var/lib/contextindex` permanecem: `sudo userdel contextindex`, e elimina o diretório de dados conforme indicado abaixo. |
 | Agente de lançamento do macOS | `launchctl bootout gui/$(id -u)/org.contextindex.web; rm ~/Library/LaunchAgents/org.contextindex.web.plist` |
-| Daemon launchd do macOS | `sudo contextindex service uninstall`, ou manualmente `sudo launchctl bootout system/local.contextindex; sudo rm /Library/LaunchDaemons/local.contextindex.plist`. O utilizador do serviço `_contextindex`, `/Library/Application Support/ContextIndex` e `/Library/Logs/ContextIndex` permanecem: `sudo dscl . -delete /Users/_contextindex; sudo dscl . -delete /Groups/_contextindex`, e elimine o diretório de dados conforme indicado abaixo. |
-| Docker | `docker compose -f compose.release.yaml down` (adicione a sobreposição PostgreSQL se a utilizar) |
+| Daemon launchd do macOS | `sudo contextindex service uninstall`, ou manualmente `sudo launchctl bootout system/local.contextindex; sudo rm /Library/LaunchDaemons/local.contextindex.plist`. O utilizador do serviço `_contextindex`, `/Library/Application Support/ContextIndex` e `/Library/Logs/ContextIndex` permanecem: `sudo dscl . -delete /Users/_contextindex; sudo dscl . -delete /Groups/_contextindex`, e elimina o diretório de dados conforme indicado abaixo. |
+| Docker | `docker compose -f compose.release.yaml down` (adiciona a sobreposição PostgreSQL se a utilizares) |
 
-Remova também o ContextIndex da configuração MCP dos seus agentes de programação (para o Claude Code: `claude mcp remove contextindex`), caso contrário
+Remove também o ContextIndex da configuração MCP dos teus agentes de programação (para o Claude Code: `claude mcp remove contextindex`), caso contrário
 tentarão iniciar `contextindex mcp`.
 
 ## 2. Remover o programa {#2-remove-the-program}
 
-Elimine a pasta para a qual extraiu o arquivo (todas as versões):
+Elimina a pasta para a qual extraíste o arquivo (todas as versões):
 
 | Plataforma | Pasta habitual |
 |---|---|
@@ -44,11 +44,11 @@ Elimine a pasta para a qual extraiu o arquivo (todas as versões):
 | Linux | `~/.local/opt/contextindex-<version>-<platform>/`, ou `/opt/contextindex/` num servidor |
 | macOS | `~/Applications/ContextIndex/` |
 
-Em seguida, remova o que adicionou para o programa: a entrada no `PATH` da pasta `cli` (Windows: *Editar as variáveis de ambiente da sua conta*), a
+Em seguida, remove o que adicionaste para o programa: a entrada no `PATH` da pasta `cli` (Windows: *Editar as variáveis de ambiente da sua conta*), a
 ligação simbólica `~/.local/bin/contextindex`, as variáveis de ambiente `ContextIndex__*`, `/etc/contextindex/` e o utilizador do serviço
 (`sudo userdel contextindex`) num servidor.
 
-O ContextIndex não escreve entradas no registo, não instala controladores nem adiciona serviços de sistema por si só. Docker: remova a imagem com
+O ContextIndex não escreve entradas no registo, não instala controladores nem adiciona serviços de sistema por si só. Docker: remove a imagem com
 `docker image rm ghcr.io/context-index/contextindex:<version>`.
 
 ## 3. Remover os dados (opcional) {#3-remove-the-data-optional}
@@ -81,7 +81,7 @@ armazenadas, bem como o conjunto de chaves que as desencripta. As cópias de seg
 | `logs/` | O [arquivo de registos](../administration/observability#local-log-store): registo da aplicação e de segurança | cresce se não forem definidos limites |
 | `git-mirrors/`, `plugins/`, `plugin-data/`, `plugin-native/`, `reports/`, `updates/`, `certificates/`, `locks/` | Espelhos de repositórios remotos, plugins, relatórios, arquivos de atualizações transferidos, certificados, ficheiros de bloqueio | variável |
 
-Algumas localizações podem ser configuradas fora do diretório de dados; verifique na sua configuração os valores de `ContextIndex:Chat:ModelsDirectory`,
+Algumas localizações podem ser configuradas fora do diretório de dados; verifica na tua configuração os valores de `ContextIndex:Chat:ModelsDirectory`,
 `ContextIndex:Storage:SqliteDirectory`, `ContextIndex:Database:Migrations:BackupDirectory`, `ContextIndex:Updates:DownloadDirectory` e
 `ContextIndex:Plugins:Directory`.
 
@@ -96,20 +96,20 @@ rm -rf ~/.local/share/contextindex
 rm -rf ~/Library/Application\ Support/ContextIndex
 ```
 
-**Apenas os modelos:** para libertar espaço e manter tudo o resto, elimine os modelos em IA → Modelos e embeddings e IA → Modelos de IA locais
+**Apenas os modelos:** para libertar espaço e manter tudo o resto, elimina os modelos em IA → Modelos e embeddings e IA → Modelos de IA locais
 (ou `contextindex models delete <model>`); podem ser transferidos novamente.
 
 ### Bases de dados PostgreSQL {#postgresql-databases}
 
-Com PostgreSQL, os dados encontram-se no servidor, não no diretório de dados. Liste as bases de dados desta instalação:
+Com PostgreSQL, os dados encontram-se no servidor, não no diretório de dados. Lista as bases de dados desta instalação:
 
 ```sql
 SELECT datname FROM pg_database WHERE datname = 'contextindex' OR datname LIKE 'ci\_%';
 ```
 
-`contextindex` é o nome predefinido da base de dados de gestão (o seu pode ser diferente); `ci_<project>_<hash>` são as bases de dados dos projetos,
-incluindo as bases de dados de projetos eliminados, que o ContextIndex mantém até que um administrador as remova. Elimine-as como superutilizador ou
-como proprietário das mesmas, e elimine as funções se mais ninguém as utilizar:
+`contextindex` é o nome predefinido da base de dados de gestão (o teu pode ser diferente); `ci_<project>_<hash>` são as bases de dados dos projetos,
+incluindo as bases de dados de projetos eliminados, que o ContextIndex mantém até que um administrador as remova. Elimina-as como superutilizador ou
+como proprietário das mesmas, e elimina as funções se mais ninguém as utilizar:
 
 ```sql
 DROP DATABASE "ci_orders_3f2a9c1b07";     -- once per project database
@@ -118,7 +118,7 @@ DROP ROLE contextindex_runtime;           -- if you created a runtime role
 DROP ROLE contextindex;
 ```
 
-Verifique primeiro se as bases de dados `ci_` pertencem a esta instalação: várias instalações podem partilhar um servidor.
+Verifica primeiro se as bases de dados `ci_` pertencem a esta instalação: várias instalações podem partilhar um servidor.
 
 ### Volumes Docker {#docker-volumes}
 
@@ -134,10 +134,10 @@ Sem esta opção, `down` mantém-nos e um `up` posterior continua com os mesmos 
 
 | O quê | Onde | Remover |
 |---|---|---|
-| Os cookies e as definições guardadas no navegador para `127.0.0.1:5184` | O seu navegador | Elimine os dados do site no navegador, se pretender. |
-| Configuração do cliente MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, definições do Claude Code | Remova a entrada `contextindex`. |
-| Chaves de API e tokens OAuth fornecidos a agentes noutras máquinas | A configuração desses agentes | Remova-os; com o servidor removido, deixam de funcionar de qualquer forma. |
-| Registos | `<data>/logs/` (removido com o diretório de dados, a menos que se tenha escolhido outra pasta), a consola, o journal do systemd, `~/Library/Logs/ContextIndex.log` (se o tiver configurado), o registo do Docker | Elimine o ficheiro de registo se tiver criado um. |
+| Os cookies e as definições guardadas no navegador para `127.0.0.1:5184` | O teu navegador | Elimina os dados do site no navegador, se pretenderes. |
+| Configuração do cliente MCP | `.mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`, definições do Claude Code | Remove a entrada `contextindex`. |
+| Chaves de API e tokens OAuth fornecidos a agentes noutras máquinas | A configuração desses agentes | Remove-os; com o servidor removido, deixam de funcionar de qualquer forma. |
+| Registos | `<data>/logs/` (removido com o diretório de dados, a menos que se tenha escolhido outra pasta), a consola, o journal do systemd, `~/Library/Logs/ContextIndex.log` (se o tiveres configurado), o registo do Docker | Elimina o ficheiro de registo se tiveres criado um. |
 
 ## Páginas relacionadas {#related-pages}
 
