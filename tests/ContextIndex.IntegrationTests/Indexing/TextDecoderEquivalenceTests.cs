@@ -202,7 +202,7 @@ public sealed class TextDecoderEquivalenceTests(ITestOutputHelper output)
         Assert.IsAssignableFrom<UTF8Encoding>(TextDecoder.Utf8Strict);
         foreach (var damage in Damage)
         {
-            var bytes = (byte[])[.. "text "u8, .. damage, .. " text"u8];
+            byte[] bytes = [.. "text "u8, .. damage, .. " text"u8];
             Assert.Equal(Strict(PreviousTextDecoder.Utf8Strict, bytes), Strict(TextDecoder.Utf8Strict, bytes));
         }
     }
@@ -256,13 +256,13 @@ public sealed class TextDecoderEquivalenceTests(ITestOutputHelper output)
     {
         // Sources, samples, test data and the documentation in every language; not build output, packages or links.
         var options = new EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint };
-        var folders = new Stack<string>(new[] { "src", "samples", "examples", "tests", "docs", "docs-site", "tools", "scripts", "packaging" }.Select(f => Path.Combine(root, f)));
+        var folders = new Stack<string>(new[] { "src", "samples", "examples", "tests", "docs", "docs-site", "tools", "scripts", "packaging" }.Select(f => Path.Join(root, f)));
         while (folders.TryPop(out var folder))
         {
-            foreach (var child in Directory.EnumerateDirectories(folder, "*", options))
-                if (Path.GetFileName(child) is not ("bin" or "obj" or "node_modules" or "build" or ".docusaurus" or "TestResults")) folders.Push(child);
-            foreach (var file in Directory.EnumerateFiles(folder, "*", options))
-                if (new FileInfo(file).Length <= 8 * 1024 * 1024) yield return file;
+            var children = Directory.EnumerateDirectories(folder, "*", options)
+                .Where(child => Path.GetFileName(child) is not ("bin" or "obj" or "node_modules" or "build" or ".docusaurus" or "TestResults"));
+            foreach (var child in children) folders.Push(child);
+            foreach (var file in Directory.EnumerateFiles(folder, "*", options).Where(file => new FileInfo(file).Length <= 8 * 1024 * 1024)) yield return file;
         }
     }
 
