@@ -466,7 +466,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// The CPU path: one text per inference, <paramref name="threads"/> texts at once on one shared session (passages within the indexing CPU
     /// budget, one permit per text, at background priority).
     /// </summary>
-    private (float[][] Vectors, long Tokens) EmbedOnCpu(InferenceSession session, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
+    private (float[][] Vectors, long Tokens) EmbedOnCpu(CpuEmbeddingSession session, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
         int threads, CancellationToken cancellationToken, bool calibration = false)
     {
         var results = new float[inputs.Count][];
@@ -482,14 +482,14 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     {
                         var ids = tokenizer!.Encode(prefix + inputs[i], maxTokens);
                         tokens += ids.Length;
-                        results[i] = Embed(session, [ids], stop: calibration ? cancellationToken : default)[0];
+                        results[i] = EmbedOne(session, ids, stop: calibration ? cancellationToken : default);
                     }
                 }
                 else
                 {
                     var ids = tokenizer!.Encode(prefix + inputs[i], maxTokens);
                     tokens += ids.Length;
-                    results[i] = Embed(session, [ids], stop: calibration ? cancellationToken : default)[0];
+                    results[i] = EmbedOne(session, ids, stop: calibration ? cancellationToken : default);
                 }
             }
             return (results, tokens);
@@ -518,11 +518,11 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     if (passage)
                     {
                         // One permit per text: concurrent indexing runs together never exceed the budget.
-                        using (IndexingCpuBudget.Acquire(cancellationToken)) results[index] = Embed(session, [encoded[index]], stop: calibration ? cancellationToken : default)[0];
+                        using (IndexingCpuBudget.Acquire(cancellationToken)) results[index] = EmbedOne(session, encoded[index], stop: calibration ? cancellationToken : default);
                     }
                     else
                     {
-                        results[index] = Embed(session, [encoded[index]], stop: calibration ? cancellationToken : default)[0];
+                        results[index] = EmbedOne(session, encoded[index], stop: calibration ? cancellationToken : default);
                     }
                 }
             }
@@ -914,7 +914,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         catch (ObjectDisposedException) { }
     }
 
-    /// <summary>Throws when the load that runs now was abandoned (between the steps of a load; ONNX Runtime cannot stop a session's creation).</summary>
+    /// <summary>Throws when the load that runs now was abandoned (between the steps of a load; the creation of a GPU session cannot be stopped).</summary>
     private void LoadStep() => this.loadToken.Value.ThrowIfCancellationRequested();
 
     /// <summary>
@@ -992,7 +992,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         try
         {
             LoadStep();
-            tokenizer = EmbeddingTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName));
+            tokenizer = EmbeddingTokenizer.Load(Path.Combine(modelDirectory, ModelCatalog.TokenizerFileName), options.EngineInference);
             var modelPath = Path.Combine(modelDirectory, ModelCatalog.ModelFileName);
             sessions = new LoadedSessions(EffectivePlacement(placement));
             var planned = placement;
@@ -1097,9 +1097,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         sessions.Pool?.Dispose();
         sessions.Pool = null;
         if (sessions.Cpu is not null) return;
-        var cpu = CreateCpuSession(modelPath);
-        sessions.Cpu = cpu;
-        this.metadata.GetValue(cpu, this.ReadMetadata);
+        sessions.Cpu = CreateCpuSession(modelPath);
     }
 
     /// <summary>Why the model does not run on the planned GPU (null: it does, or the CPU was planned for a reason that is no fallback).</summary>
@@ -1237,7 +1235,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     var ids = ProbeIds();
                     var vectors = new float[ids.Length][];
                     RunParallel(() => Parallel.For(0, ids.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(parallelism, 8) },
-                        i => vectors[i] = Embed(cpu, [ids[i]], probe: true, stop: this.loadToken.Value)[0]));
+                        i => vectors[i] = EmbedOne(cpu, ids[i], probe: true, stop: this.loadToken.Value)));
                     return Probe(EmbeddingDevices.Cpu, null, vectors, null);
                 }
                 finally
@@ -1299,10 +1297,48 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     }
 
     /// <summary>
+    /// The CPU session: the one of ContextIndex Engine, or the previous one when that is configured or the engine cannot describe the model.
+    /// </summary>
+    private CpuEmbeddingSession CreateCpuSession(string modelPath)
+    {
+        if (options.EngineInference && CpuEmbeddingSession.EngineSupports(catalogModel))
+        {
+            try
+            {
+                return CpuEmbeddingSession.OpenEngine(catalogModel!, modelDirectory, tokenizer!, this.loadToken.Value);
+            }
+            catch (InvalidDataException ex)
+            {
+                // For example an output with an unusual name. When the model itself is wrong, the previous session says so.
+                logger.LogInformation("Embedding model {Model}: the engine does not know this model format ({Reason}); using the previous CPU session.", profile.Model, ex.Message);
+            }
+        }
+        var previous = CreatePreviousCpuSession(modelPath);
+        try
+        {
+            this.metadata.GetValue(previous, this.ReadMetadata);
+            return new CpuEmbeddingSession(previous);
+        }
+        catch
+        {
+            previous.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>One text on the CPU: the pooled, L2-normalized vector. <paramref name="probe"/> keeps the model's full vector size.</summary>
+    private float[] EmbedOne(CpuEmbeddingSession session, int[] ids, bool probe = false, CancellationToken stop = default)
+    {
+        if (session.Previous is { } previous) return Embed(previous, [ids], probe, stop: stop)[0];
+        var pooled = session.Pooled(ids, stop);
+        return EmbeddingPoolingMath.Finish(pooled, probe ? pooled.Length : TargetDimensions(pooled.Length));
+    }
+
+    /// <summary>
     /// CPU session with all graph optimizations. Some ONNX Runtime versions fail to apply the layer-norm fusions to fp16
     /// graphs on the CPU (DirectML build 1.24); such models are loaded with basic optimizations instead.
     /// </summary>
-    private InferenceSession CreateCpuSession(string modelPath)
+    private InferenceSession CreatePreviousCpuSession(string modelPath)
     {
         foreach (var level in new[] { GraphOptimizationLevel.ORT_ENABLE_ALL, GraphOptimizationLevel.ORT_ENABLE_BASIC })
         {
@@ -1778,7 +1814,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     private sealed class LoadedSessions(string placement)
     {
         public string Placement { get; } = placement;
-        public InferenceSession? Cpu { get; set; }
+        public CpuEmbeddingSession? Cpu { get; set; }
         /// <summary>The GPU sessions (null on the CPU).</summary>
         public EmbeddingSessionPool? Pool { get; set; }
         /// <summary>The vector-space guard's decision for these sessions (null without a guard).</summary>

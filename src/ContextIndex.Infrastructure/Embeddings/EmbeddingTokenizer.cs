@@ -2,7 +2,10 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
+using EngineEmbeddings = ContextIndex.Engine.Embeddings;
+using EngineOnnx = ContextIndex.Engine.Embeddings.Onnx;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
@@ -32,8 +35,11 @@ public static class EmbeddingTokenizer
     /// multilingual-e5, bge-m3, snowflake-arctic-embed-l-v2.0), <c>BPE</c> (SentencePiece BPE with byte fallback such as
     /// Gemma, or byte-level BPE such as Qwen) or <c>WordPiece</c> (BERT family: bge, MiniLM, gte, MPNet).
     /// </summary>
-    public static IEmbeddingTokenizer Load(string tokenizerJsonPath)
+    /// <param name="tokenizerJsonPath">The file.</param>
+    /// <param name="useEngine">The tokenizers of ContextIndex Engine; false: the previous ones (<c>ContextIndex:Embeddings:EngineInference</c>). The ids are the same.</param>
+    public static IEmbeddingTokenizer Load(string tokenizerJsonPath, bool useEngine = true)
     {
+        if (useEngine) return EngineTokenizer.Load(tokenizerJsonPath);
         using var stream = File.OpenRead(tokenizerJsonPath);
         using var document = JsonDocument.Parse(stream, new JsonDocumentOptions { MaxDepth = 256 });
         var root = document.RootElement;
@@ -45,5 +51,27 @@ public static class EmbeddingTokenizer
             "WordPiece" => WordPieceTokenizer.FromJson(root),
             _ => throw new InvalidDataException($"Unsupported tokenizer model type '{type ?? "(none)"}' in {Path.GetFileName(tokenizerJsonPath)}."),
         };
+    }
+
+    /// <summary>A tokenizer of the engine behind the interface of this product.</summary>
+    private sealed class EngineTokenizer(EngineOnnx.IEmbeddingTokenizer tokenizer) : IEmbeddingTokenizer
+    {
+        public int PadId => tokenizer.PadId;
+
+        public int[] Encode(string text, int maxTokens) => tokenizer.Encode(text, maxTokens);
+
+        public static EngineTokenizer Load(string path)
+        {
+            try
+            {
+                return new EngineTokenizer(EngineOnnx.EmbeddingTokenizer.Load(path));
+            }
+            catch (EngineEmbeddings.EmbeddingException exception) when (exception.InnerException is { } cause)
+            {
+                // The callers know the cause (a missing file, damaged JSON, an unsupported type), and its message says more.
+                ExceptionDispatchInfo.Throw(cause);
+                throw;
+            }
+        }
     }
 }

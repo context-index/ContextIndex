@@ -18,7 +18,7 @@ public sealed class TokenizerAndPoolingTests
     }
 
     /// <summary>Byte-level BPE (GPT-2/Qwen style): " ab" is Ġ a b → merges (a,b) then (Ġ,ab); a trailing end-of-text token.</summary>
-    private const string ByteLevelJson = """
+    internal const string ByteLevelJson = """
         {
           "added_tokens": [ { "id": 9, "content": "<|endoftext|>", "special": true } ],
           "normalizer": { "type": "NFC" },
@@ -35,7 +35,7 @@ public sealed class TokenizerAndPoolingTests
         """;
 
     /// <summary>SentencePiece BPE with byte fallback (Gemma style): spaces become ▁, unknown characters become byte tokens.</summary>
-    private const string SentencePieceJson = """
+    internal const string SentencePieceJson = """
         {
           "added_tokens": [ { "id": 0, "content": "<bos>", "special": true }, { "id": 1, "content": "<eos>", "special": true },
                             { "id": 2, "content": "<pad>", "special": true }, { "id": 3, "content": "\n\n", "special": false } ],
@@ -51,14 +51,16 @@ public sealed class TokenizerAndPoolingTests
         }
         """;
 
-    [Fact]
-    public void Byte_level_bpe_applies_merges_by_rank_and_appends_the_end_token()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Byte_level_bpe_applies_merges_by_rank_and_appends_the_end_token(bool useEngine)
     {
         var path = Write(ByteLevelJson);
         try
         {
-            var tokenizer = EmbeddingTokenizer.Load(path);
-            Assert.IsType<BpeTokenizer>(tokenizer);
+            var tokenizer = EmbeddingTokenizer.Load(path, useEngine);
+            Assert.Equal(!useEngine, tokenizer is BpeTokenizer);
             Assert.Equal(9, tokenizer.PadId);
             Assert.Equal([3, 4, 5, 9], tokenizer.Encode("ab abc", 64));
             // Truncation keeps the special token.
@@ -72,13 +74,15 @@ public sealed class TokenizerAndPoolingTests
         }
     }
 
-    [Fact]
-    public void SentencePiece_bpe_uses_metaspace_byte_fallback_and_added_tokens()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SentencePiece_bpe_uses_metaspace_byte_fallback_and_added_tokens(bool useEngine)
     {
         var path = Write(SentencePieceJson);
         try
         {
-            var tokenizer = EmbeddingTokenizer.Load(path);
+            var tokenizer = EmbeddingTokenizer.Load(path, useEngine);
             Assert.Equal(2, tokenizer.PadId);
             Assert.Equal([0, 8, 9, 1], tokenizer.Encode("hi hi", 64));
             // é is not in the vocabulary: its UTF-8 bytes C3 A9 become byte tokens; "\n\n" is an added token.

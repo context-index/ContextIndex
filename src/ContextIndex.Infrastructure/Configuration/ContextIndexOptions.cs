@@ -432,6 +432,11 @@ public sealed class EmbeddingOptions
     /// two never take each other into account.
     /// </summary>
     public bool ShareGpuWithChat { get; set; } = true;
+    /// <summary>
+    /// Local models are tokenized, and computed on the CPU, by ContextIndex Engine (the same vectors as before). <c>false</c> brings back the
+    /// previous code; it is kept for one release and then removed together with this setting.
+    /// </summary>
+    public bool EngineInference { get; set; } = true;
 }
 
 /// <summary>The limits of the idle unload of local embedding models (<see cref="EmbeddingOptions.IdleUnloadMinutes"/>).</summary>
