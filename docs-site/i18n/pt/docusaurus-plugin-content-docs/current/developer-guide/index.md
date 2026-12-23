@@ -23,17 +23,17 @@ administradores encontram os seus temas no [guia do utilizador](../user-guide/in
 
 ## As páginas deste guia {#pages}
 
-| Página | Leia-a quando … |
+| Página | Lê-a quando … |
 |---|---|
 | [Executar a partir do Visual Studio](developer-guide/visual-studio) | configurar a solução, iniciar a aplicação web, o Aspire AppHost, a CLI ou o fornecedor de identidade de teste. |
-| [Arquitetura](./architecture.md) | precisar do mapa do código: módulos, anfitriões, serviços em segundo plano, armazenamento, pipeline, pesquisa e grafo, chat, MCP, plugins, notificações. |
-| [Analisadores e linguagens](./analyzers.md) | trabalhar num analisador ou precisar de saber o que o ContextIndex extrai de uma linguagem. |
+| [Arquitetura](./architecture.md) | precisares do mapa do código: módulos, anfitriões, serviços em segundo plano, armazenamento, pipeline, pesquisa e grafo, chat, MCP, plugins, notificações. |
+| [Analisadores e linguagens](./analyzers.md) | trabalhares num analisador ou precisares de saber o que o ContextIndex extrai de uma linguagem. |
 | [Testes](./testing.md) | executar, escrever ou depurar testes, ou configurar PostgreSQL, modelos ou a GPU para os conjuntos de testes opcionais. |
 | [Migrações da base de dados](./database-migrations.md) | alterar o esquema de gestão (EF Core, ambos os fornecedores) ou o esquema de conhecimento. |
-| [Protocolo de sincronização do agente cliente](./client-agent-protocol.md) | trabalhar no agente cliente ou no seu lado do servidor: sessões, manifestos, pacotes, envios retomáveis, transferência, quotas, limpeza. |
+| [Protocolo de sincronização do agente cliente](./client-agent-protocol.md) | trabalhares no agente cliente ou no seu lado do servidor: sessões, manifestos, pacotes, envios retomáveis, transferência, quotas, limpeza. |
 | [Localização](./localization.md) | adicionar ou alterar um texto da interface, uma língua ou o comportamento da direita para a esquerda. |
 | [Sistema de design](./design-system.md) | criar ou alterar componentes da interface: tokens, componentes, temas, a Política de Segurança de Conteúdo. |
-| [Documentação e capturas de ecrã](./documentation.md) | escrever páginas deste site ou voltar a gerar as suas capturas de ecrã e as imagens do README. |
+| [Documentação e capturas de ecrã](./documentation.md) | escreveres páginas deste site ou voltares a gerar as suas capturas de ecrã e as imagens do README. |
 | [Contribuições e versões](./contributing.md) | abrir um pull request, assinar o acordo de contribuição ou preparar uma versão beta ou estável. |
 
 ## Para onde foram as antigas notas em `docs/` {#former-notes}

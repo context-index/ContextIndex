@@ -1,6 +1,6 @@
 ---
 title: "Observabilité"
-description: "Envoyez les métriques, traces et journaux vers Grafana, Prometheus, Loki, Tempo ou tout backend OpenTelemetry, choisissez les éléments à exporter, testez la connexion et configurez le stockage local des journaux."
+description: "Envoie les métriques, traces et journaux vers Grafana, Prometheus, Loki, Tempo ou tout backend OpenTelemetry, choisis les éléments à exporter, teste la connexion et configure le stockage local des journaux."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -11,13 +11,13 @@ import Screenshot from '@site/src/components/Screenshot';
 
 L’état indique le fonctionnement de l’exportateur et du stockage local des journaux. L’export permet de régler OTLP et de sélectionner les signaux. Le récapitulatif présente les signaux effectivement exportés et les réglages de confidentialité. **Configurer Grafana** couvre les installations locales et dans le cloud.
 
-L'**observabilité** relie ContextIndex aux outils de supervision que vous utilisez déjà. Elle envoie des **métriques**, des **traces** et des **journaux** via
+L'**observabilité** relie ContextIndex aux outils de supervision que tu utilises déjà. Elle envoie des **métriques**, des **traces** et des **journaux** via
 OTLP (le protocole OpenTelemetry, gRPC ou HTTP) vers tout backend OpenTelemetry : Grafana Cloud, un OpenTelemetry Collector ou Grafana
 Alloy en amont de Prometheus, Loki et Tempo, le tableau de bord .NET Aspire, Seq et d'autres. La même page configure le **stockage local des
 journaux**, les fichiers journaux sur disque dans lesquels la page [Journaux](./logs) effectue ses recherches.
 
-Ouvrez cette page dans la barre latérale sous **Administration → Observabilité** (adresse `/admin/observability`). Seuls les administrateurs y ont accès.
-Sous-titre : <span class="ci-ui" data-key="ObsSubtitle">Envoyez les métriques, traces et journaux vers Grafana, Prometheus, Loki, Tempo ou tout backend OpenTelemetry, et conservez
+Ouvre cette page dans la barre latérale sous **Administration → Observabilité** (adresse `/admin/observability`). Seuls les administrateurs y ont accès.
+Sous-titre : <span class="ci-ui" data-key="ObsSubtitle">Envoie les métriques, traces et journaux vers Grafana, Prometheus, Loki, Tempo ou tout backend OpenTelemetry, et conserve
 un stockage local des journaux pour les investigations. Les modifications s'appliquent immédiatement, sans redémarrage.</span> Le bouton
 <span class="ci-ui" data-key="ObsOpenLogs">Ouvrir les journaux</span> ouvre la page [Journaux](./logs).
 
@@ -98,9 +98,9 @@ l'<span class="ci-ui" data-key="ObsFreeSpace">Espace libre</span>. Avertissement
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">Le dossier … n'est pas accessible en écriture : les journaux sont écrits dans le dossier par défaut jusqu'à ce qu'il soit de nouveau accessible.</span> | Le dossier configuré (par exemple un partage) n'est pas accessible en écriture. Une nouvelle tentative d'accès au dossier a lieu toutes les minutes. | Vérifiez que le partage est accessible et que le compte de service est autorisé à y écrire ; *Vérifier le dossier* permet de le tester. |
-| <span class="ci-msg" data-key="ObsCapReached">La taille maximale est atteinte : les nouvelles entrées ne sont pas stockées (elles parviennent toujours à la console ou au journal du service).</span> | Un journal a atteint sa *Taille maximale* avec l'option *Arrêter et avertir*. | Augmentez la limite, supprimez les anciens fichiers dans [Journaux](./logs) ou choisissez *Supprimer les fichiers les plus anciens*. |
-| <span class="ci-msg" data-key="ObsDiskLow">Peu d'espace disque libre sur le volume du dossier des journaux.</span> | L'espace libre est inférieur au seuil *Avertir en dessous de*. | Libérez de l'espace sur le volume ou déplacez le dossier des journaux. |
+| <span class="ci-msg">Le dossier … n'est pas accessible en écriture : les journaux sont écrits dans le dossier par défaut jusqu'à ce qu'il soit de nouveau accessible.</span> | Le dossier configuré (par exemple un partage) n'est pas accessible en écriture. Une nouvelle tentative d'accès au dossier a lieu toutes les minutes. | Vérifie que le partage est accessible et que le compte de service est autorisé à y écrire ; *Vérifier le dossier* permet de le tester. |
+| <span class="ci-msg" data-key="ObsCapReached">La taille maximale est atteinte : les nouvelles entrées ne sont pas stockées (elles parviennent toujours à la console ou au journal du service).</span> | Un journal a atteint sa *Taille maximale* avec l'option *Arrêter et avertir*. | Augmente la limite, supprime les anciens fichiers dans [Journaux](./logs) ou choisis *Supprimer les fichiers les plus anciens*. |
+| <span class="ci-msg" data-key="ObsDiskLow">Peu d'espace disque libre sur le volume du dossier des journaux.</span> | L'espace libre est inférieur au seuil *Avertir en dessous de*. | Libère de l'espace sur le volume ou déplace le dossier des journaux. |
 
 ## Export vers OpenTelemetry {#export-to-opentelemetry}
 
@@ -125,20 +125,20 @@ rien ne quitte le serveur.</span>
    concerné.</span> (activé par défaut ; sans point de terminaison, rien n'est envoyé dans tous les cas).
 2. <span class="ci-ui" data-key="ObsEndpoint">Point de terminaison OTLP</span> : pour gRPC, `http://collector:4317` ; pour HTTP, l'URL de base (`http://collector:4318`, l'URL
    OTLP de Grafana Cloud) à laquelle sont ajoutés `/v1/metrics`, `/v1/traces` et `/v1/logs`. Si le champ est vide : la valeur de `OTEL_EXPORTER_OTLP_ENDPOINT`, que le
-   champ indique alors. Une adresse contenant des identifiants ou une chaîne de requête est refusée : <span class="ci-msg" data-key="ObsEndpointError">Saisissez une URL http:// ou https://
+   champ indique alors. Une adresse contenant des identifiants ou une chaîne de requête est refusée : <span class="ci-msg" data-key="ObsEndpointError">Saisis une URL http:// ou https://
    sans identifiants ni chaîne de requête.</span>
 3. <span class="ci-ui" data-key="ObsProtocol">Protocole</span> : <span class="ci-ui" data-key="ObsProtocolAutomatic">Automatique (OTEL_EXPORTER_OTLP_PROTOCOL ou gRPC)</span>,
    <span class="ci-ui" data-key="ObsProtocolGrpc">gRPC</span> ou <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>. <span class="ci-ui" data-key="ObsProtocolHint">Grafana Cloud utilise HTTP ; les collecteurs
    et Alloy acceptent les deux.</span>
 4. <span class="ci-ui" data-key="ObsInterval">Intervalle d'export</span> : de 1 à 60 secondes, 10 par défaut ([Tableaux de bord en direct](#live-dashboards)).
-5. <span class="ci-ui" data-key="ObsHeaders">En-têtes</span> pour les clés d'API et les jetons, par exemple `Authorization=Basic …` pour Grafana Cloud. Saisissez-les sous
-   <span class="ci-ui" data-key="ObsNewHeaders">Nouveaux en-têtes</span>, un par ligne ou séparés par des virgules sous la forme `name=value` ; laissez le champ vide pour conserver les en-têtes enregistrés,
+5. <span class="ci-ui" data-key="ObsHeaders">En-têtes</span> pour les clés d'API et les jetons, par exemple `Authorization=Basic …` pour Grafana Cloud. Saisis-les sous
+   <span class="ci-ui" data-key="ObsNewHeaders">Nouveaux en-têtes</span>, un par ligne ou séparés par des virgules sous la forme `name=value` ; laisse le champ vide pour conserver les en-têtes enregistrés,
    <span class="ci-ui" data-key="ObsRemoveHeaders">Supprimer les en-têtes enregistrés</span> les supprime. Les en-têtes sont stockés chiffrés avec le trousseau de clés de l'installation et
    ne sont **jamais réaffichés ni renvoyés** : la page ne répertorie que leurs noms (`Authorization: ••••••`). Si un en-tête est mal formé :
-   <span class="ci-msg" data-key="ObsHeadersError">Écrivez chaque en-tête sous la forme name=value (lettres, chiffres, - _ . dans les noms ; pas de saut de ligne dans les valeurs).</span>
+   <span class="ci-msg" data-key="ObsHeadersError">Écris chaque en-tête sous la forme name=value (lettres, chiffres, - _ . dans les noms ; pas de saut de ligne dans les valeurs).</span>
 6. <span class="ci-ui" data-key="ObsTestConnection">Tester la connexion</span> : <span class="ci-ui" data-key="ObsTestHint">Envoie un signal de test par signal sélectionné avec les valeurs de ce
    formulaire (pas encore enregistrées).</span> (une jauge `contextindex.connection_test`, un span et une entrée de journal). Sans point de terminaison :
-   <span class="ci-msg" data-key="ObsTestNoEndpoint">Saisissez d'abord un point de terminaison (ou définissez OTEL_EXPORTER_OTLP_ENDPOINT).</span>
+   <span class="ci-msg" data-key="ObsTestNoEndpoint">Saisis d'abord un point de terminaison (ou définis OTEL_EXPORTER_OTLP_ENDPOINT).</span>
 7. Le résultat : <span class="ci-msg" data-key="ObsTestOk">Le point de terminaison a accepté les signaux de test.</span> ou <span class="ci-msg" data-key="ObsTestFailed">Le test a échoué.</span>,
    avec la mention *accepté* ou *échec* et l'erreur de l'exportateur pour chacun des signaux Métriques, Traces et Journaux.
 
@@ -180,7 +180,7 @@ Autres protections des données :
 
 ## Métriques {#metrics}
 
-<span class="ci-ui" data-key="ObsMetricsHint">Choisissez ce qui est envoyé. Chaque groupe peut être activé en bloc ou déplié pour en choisir les éléments. Les étiquettes ont une
+<span class="ci-ui" data-key="ObsMetricsHint">Choisis ce qui est envoyé. Chaque groupe peut être activé en bloc ou déplié pour en choisir les éléments. Les étiquettes ont une
 faible cardinalité : ID de projet, modèles, canaux ; jamais de textes de requête, de prompts, de contenus de fichiers ni de secrets.</span>
 
 <Screenshot
@@ -288,19 +288,19 @@ Le dépôt contient une configuration Grafana prête à l'emploi dans `deploy/gr
 | `otel-collector.yaml`, `prometheus.yaml`, `loki.yaml`, `tempo.yaml` | Leurs fichiers de configuration (Loki peut conserver ses données sur S3 ou MinIO, voir `loki.yaml`). |
 | `alloy/config.alloy` | Une configuration Grafana Alloy qui remplace le Collector. |
 
-Importez le tableau de bord dans n'importe quelle instance Grafana via **Tableaux de bord → Nouveau → Importer** et choisissez les sources de données.
+Importe le tableau de bord dans n'importe quelle instance Grafana via **Tableaux de bord → Nouveau → Importer** et choisis les sources de données.
 
 ### Grafana Cloud (offre gratuite) {#grafana-cloud}
 
-1. Dans le portail Grafana Cloud, ouvrez votre stack → **OpenTelemetry** → *Configure* : relevez le point de terminaison OTLP
-   (`https://otlp-gateway-<region>.grafana.net/otlp`) et l'identifiant de l'instance, puis créez un jeton d'accès.
+1. Dans le portail Grafana Cloud, ouvre ta stack → **OpenTelemetry** → *Configure* : relève le point de terminaison OTLP
+   (`https://otlp-gateway-<region>.grafana.net/otlp`) et l'identifiant de l'instance, puis crée un jeton d'accès.
 2. Dans **Administration → Observabilité** : <span class="ci-ui" data-key="ObsEndpoint">Point de terminaison OTLP</span> = cette URL, <span class="ci-ui" data-key="ObsProtocol">Protocole</span>
    <span class="ci-ui" data-key="ObsProtocolHttp">HTTP (protobuf)</span>, <span class="ci-ui" data-key="ObsNewHeaders">Nouveaux en-têtes</span> `Authorization=Basic <base64 of "instanceId:token">`,
-   les signaux souhaités. Cliquez sur <span class="ci-ui" data-key="ObsTestConnection">Tester la connexion</span>, puis sur <span class="ci-ui" data-key="PluginCredentialSave">Enregistrer</span>.
-3. Importez `contextindex-dashboard.json` et choisissez les sources de données Prometheus et Loki de la stack.
+   les signaux souhaités. Clique sur <span class="ci-ui" data-key="ObsTestConnection">Tester la connexion</span>, puis sur <span class="ci-ui" data-key="PluginCredentialSave">Enregistrer</span>.
+3. Importe `contextindex-dashboard.json` et choisis les sources de données Prometheus et Loki de la stack.
 
-L'offre gratuite limite les séries actives et le volume de journaux : laissez <span class="ci-ui" data-key="ObsSet_api_keys">Par clé d'API</span> et <span class="ci-ui" data-key="ObsIncludeUserNames">Noms d'utilisateur dans
-les étiquettes des métriques</span> désactivés et réglez l'intervalle sur 10 s ou plus.
+L'offre gratuite limite les séries actives et le volume de journaux : laisse <span class="ci-ui" data-key="ObsSet_api_keys">Par clé d'API</span> et <span class="ci-ui" data-key="ObsIncludeUserNames">Noms d'utilisateur dans
+les étiquettes des métriques</span> désactivés et règle l'intervalle sur 10 s ou plus.
 
 ### Auto-hébergement avec Docker {#self-hosted}
 
@@ -309,8 +309,8 @@ docker compose -f deploy/grafana/docker-compose.yaml up -d
 ```
 
 Le Collector reçoit les données OTLP sur 4317 (gRPC) et 4318 (HTTP) et transmet les métriques à Prometheus (son récepteur OTLP), les journaux à Loki et
-les traces à Tempo. Définissez le point de terminaison `http://<host>:4317` avec gRPC (ou `http://<host>:4318` avec HTTP) sur cette page et ouvrez Grafana à l'adresse
-`http://<host>:3000` (première connexion `admin` / `admin` ; changez le mot de passe). Les données sont conservées dans des volumes nommés. Grafana Alloy peut
+les traces à Tempo. Définis le point de terminaison `http://<host>:4317` avec gRPC (ou `http://<host>:4318` avec HTTP) sur cette page et ouvre Grafana à l'adresse
+`http://<host>:3000` (première connexion `admin` / `admin` ; change le mot de passe). Les données sont conservées dans des volumes nommés. Grafana Alloy peut
 remplacer le Collector (`deploy/grafana/alloy/config.alloy`).
 
 ### Sans Docker {#without-docker}
@@ -328,22 +328,22 @@ Pour arrêter les services, exécute
 .\deploy\grafana\native\stop.ps1
 ```
 
-Installez Prometheus, Loki, Tempo et Grafana en tant que services (paquets ou archives de version de chaque projet) avec les fichiers de configuration
-de `deploy/grafana`, puis exécutez l'une des commandes suivantes :
+Installe Prometheus, Loki, Tempo et Grafana en tant que services (paquets ou archives de version de chaque projet) avec les fichiers de configuration
+de `deploy/grafana`, puis exécute l'une des commandes suivantes :
 
 ```bash
 otelcol-contrib --config deploy/grafana/otel-collector.yaml
 alloy run deploy/grafana/alloy/config.alloy
 ```
 
-Avec Alloy, configurez Tempo pour recevoir les données OTLP sur 14317, comme le prévoit ce fichier, car Alloy lui-même écoute sur 4317. Démarrez Prometheus avec
+Avec Alloy, configure Tempo pour recevoir les données OTLP sur 14317, comme le prévoit ce fichier, car Alloy lui-même écoute sur 4317. Démarre Prometheus avec
 `--web.enable-otlp-receiver`.
 
 ContextIndex peut aussi envoyer les données **directement** à un backend, sans Collector :
 
 | Backend | Point de terminaison | Protocole | Signaux |
 |---|---|---|---|
-| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | métriques uniquement (désactivez les traces et les journaux) |
+| Prometheus | `http://prometheus:9090/api/v1/otlp` | HTTP | métriques uniquement (désactive les traces et les journaux) |
 | Loki | `http://loki:3100/otlp` | HTTP | journaux uniquement |
 
 ### Le tableau de bord Aspire {#aspire}
@@ -355,7 +355,7 @@ tableau de bord affiche les traces, métriques et journaux de l'hôte web sans a
 ## Stockage local des journaux {#local-log-store}
 
 <span class="ci-ui" data-key="ObsLogStoreHint">Journaux structurés (JSON Lines) sur disque pour analyser les incidents, consultables sous Journaux. Les fichiers font l'objet d'une rotation quotidienne ou
-à partir d'une certaine taille, puis sont compressés. Rien n'est supprimé automatiquement, sauf si vous définissez ci-dessous une rétention ou « Supprimer les fichiers les plus anciens ».</span>
+à partir d'une certaine taille, puis sont compressés. Rien n'est supprimé automatiquement, sauf si tu définis ci-dessous une rétention ou « Supprimer les fichiers les plus anciens ».</span>
 
 <Screenshot
   name="observability/log-store"
@@ -376,7 +376,7 @@ tableau de bord affiche les traces, métriques et journaux de l'hôte web sans a
    comme avant dans tous les cas.</span>
 2. <span class="ci-ui" data-key="ObsLogFolder">Dossier des journaux</span> : <span class="ci-ui">Vide : le dossier des journaux du répertoire de données. Un dossier local, un lecteur
    mappé ou un partage UNC (`\\server\logs\contextindex`). S'il n'est pas accessible en écriture, le dossier par défaut est utilisé et un avertissement
-   s'affiche.</span> Le chemin doit être absolu : <span class="ci-msg">Saisissez un chemin absolu (par exemple `C:\logs`,
+   s'affiche.</span> Le chemin doit être absolu : <span class="ci-msg">Saisis un chemin absolu (par exemple `C:\logs`,
    `/var/log/contextindex` ou `\\server\logs`).</span>
 3. <span class="ci-ui" data-key="MinimumLevel">Niveau minimal</span> (Information par défaut) : <span class="ci-ui" data-key="ObsStoreLevelHint">Les entrées inférieures à ce niveau ne sont pas stockées.
    Les entrées de sécurité sont toujours stockées.</span>
@@ -403,13 +403,13 @@ Par défaut, ContextIndex **ne supprime jamais de fichier journal de lui-même**
 jours ou *Supprimer les fichiers les plus anciens* modifie ce comportement : la section affiche <span class="ci-msg" data-key="ObsAutoDeleteWarning">Les fichiers journaux seront supprimés automatiquement. Les journaux
 supprimés ne peuvent pas être restaurés et risquent de manquer lors d'une investigation.</span>, et l'enregistrement demande <span class="ci-ui" data-key="ObsAutoDeleteConfirmTitle">Supprimer les journaux
 automatiquement ?</span> (<span class="ci-msg" data-key="ObsAutoDeleteConfirm">Avec une rétention ou « Supprimer les fichiers les plus anciens », les fichiers journaux sont supprimés sans confirmation. Les journaux supprimés
-ne peuvent pas être restaurés. La modification est consignée dans le journal d'audit avec votre nom.</span>). Seul <span class="ci-ui" data-key="ObsConfirmAutoDelete">Supprimer
+ne peuvent pas être restaurés. La modification est consignée dans le journal d'audit avec ton nom.</span>). Seul <span class="ci-ui" data-key="ObsConfirmAutoDelete">Supprimer
 automatiquement</span> enregistre ce paramètre ; la modification est consignée dans le journal d'audit sous `logs.auto-delete-enabled`.
 
 :::
 
-Pour connaître le contenu des fichiers, leur nommage et la façon d'y effectuer des recherches : [Journaux](./logs#the-log-store-on-disk). Incluez le dossier des journaux dans
-vos sauvegardes lorsque les journaux doivent être conservés, et accordez au compte de service un accès en écriture lorsque le dossier est un partage réseau.
+Pour connaître le contenu des fichiers, leur nommage et la façon d'y effectuer des recherches : [Journaux](./logs#the-log-store-on-disk). Inclus le dossier des journaux dans
+tes sauvegardes lorsque les journaux doivent être conservés, et accorde au compte de service un accès en écriture lorsque le dossier est un partage réseau.
 
 ## Audit {#audit}
 
@@ -429,7 +429,7 @@ L'API HTTP utilise `GET` et `PUT /api/v1/admin/observability` et `POST /api/v1/a
 
 ## Pages connexes {#related-pages}
 
-- [Journaux](./logs) : recherchez, exportez, envoyez par e-mail et supprimez les journaux stockés ; le journal de sécurité.
+- [Journaux](./logs) : recherche, exporte, envoie par e-mail et supprime les journaux stockés ; le journal de sécurité.
 - [Paramètres de supervision](./monitoring) : la supervision intégrée, sa rétention et ses alertes.
 - [Moniteur système](../user-guide/system-monitor) et [Tableau de bord d'exploitation](../user-guide/operations-dashboard).
 - [Référence de configuration](./configuration-reference) : les clés `ContextIndex:Observability`.

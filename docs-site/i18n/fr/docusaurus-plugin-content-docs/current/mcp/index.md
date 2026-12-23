@@ -34,8 +34,8 @@ Les deux transports proposent les mêmes outils avec les mêmes arguments et ré
 
 :::tip[Lequel choisir ?]
 
-Si ContextIndex s'exécute sur votre ordinateur, utilisez le **transport local (stdio)** : aucune clé, aucun réseau, rien à configurer hormis la commande. Si
-ContextIndex s'exécute sur un serveur, dans Docker ou pour une équipe, utilisez le **transport distant (HTTP)** avec une clé d'API, ou OAuth si votre client le prend en charge.
+Si ContextIndex s'exécute sur ton ordinateur, utilise le **transport local (stdio)** : aucune clé, aucun réseau, rien à configurer hormis la commande. Si
+ContextIndex s'exécute sur un serveur, dans Docker ou pour une équipe, utilise le **transport distant (HTTP)** avec une clé d'API, ou OAuth si ton client le prend en charge.
 La page [Connecter un agent de programmation](./connect-a-client.md) fournit une configuration prête à l'emploi pour chaque client.
 
 :::
@@ -88,7 +88,7 @@ Les clients utilisant `initialize` peuvent ouvrir une session HTTP pour les doss
   to it.</span>
 - **Aucun argument conservé.** L'analyse MCP enregistre le nom de l'outil, la durée, le résultat de l'appel et les tailles, jamais les arguments ni les résultats renvoyés.
 - **Le serveur local ne modifie jamais une base de données.** `contextindex mcp` refuse de démarrer lorsque la base de données est absente ou plus ancienne que le
-  programme ; consultez [contextindex mcp](../cli/mcp.md).
+  programme ; consulte [contextindex mcp](../cli/mcp.md).
 
 ## Certitude et connaissances locales en bref {#certainty}
 
@@ -98,7 +98,7 @@ Chaque entité et chaque relation d'un résultat porte un **niveau de certitude*
 |---|---|---|
 | `verified` | Prouvé par un analyseur ou un compilateur à partir d'un artefact source (une contrainte DDL, un symbole C# résolu, un manifeste de compilation) | Oui |
 | `documented` | Énoncé explicitement dans la documentation (tableaux structurés, diagrammes, métadonnées d'en-tête, liens) | Oui |
-| `inferred` | Déduit par heuristique (correspondances de noms, mentions dans le texte, conventions de nommage) : une relation potentielle uniquement | Non : passez `includeInferred=true` ou `minimumCertainty=inferred` |
+| `inferred` | Déduit par heuristique (correspondances de noms, mentions dans le texte, conventions de nommage) : une relation potentielle uniquement | Non : passe `includeInferred=true` ou `minimumCertainty=inferred` |
 | `unknown` | La cible n'a pas pu être déterminée (une référence non résolue ou ambiguë) | Non : signalé sous forme de références non résolues |
 
 Les preuves indiquent également l'origine d'un fait : `scope` (une copie de travail `local` ou une source `approved`), les valeurs Git `branch` et `commit`,

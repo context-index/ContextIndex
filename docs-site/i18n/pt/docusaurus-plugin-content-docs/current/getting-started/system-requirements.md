@@ -54,7 +54,7 @@ neste sistema e que os modelos são executados na CPU. O Windows em ARM também 
 
 Os **Macs Intel** recebem apenas o agente cliente. O ONNX Runtime, que calcula os embeddings, não tem nenhuma compilação para Macs Intel posterior à
 versão 1.23.2, e o ContextIndex não distribui um ONNX Runtime antigo sem atualizações de segurança. O agente não precisa do ONNX Runtime: apenas
-carrega ficheiros, e é o servidor que os indexa. Execute o servidor noutro computador (Windows, Linux, um Mac com Apple Silicon ou Docker) e ligue o
+carrega ficheiros, e é o servidor que os indexa. Executa o servidor noutro computador (Windows, Linux, um Mac com Apple Silicon ou Docker) e liga o
 Mac Intel com o [agente cliente](../installation/client-agent.md).
 
 Os arquivos da versão são **autónomos**: contêm o runtime do .NET 11. Uma compilação a partir do código-fonte que não seja autónoma requer
@@ -72,7 +72,7 @@ No Linux, são utilizadas algumas bibliotecas do sistema:
 | Git | Indexação com suporte para Git: branches, commits, alterações sem commit, refs Git e espelhos remotos (opcional, recomendado) | `git` |
 
 O Git também é opcional no Windows e no macOS. Sem ele, as pastas são lidas como pastas simples: a página apresenta
-<span class="ci-ui" data-key="GitNotAvailableHint">Instale o Git e torne-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span>
+<span class="ci-ui" data-key="GitNotAvailableHint">Instala o Git e torna-o disponível no PATH para indexar refs Git e mostrar informações do repositório.</span>
 
 ## Processador {#processor}
 
@@ -102,7 +102,7 @@ Medições com um repositório grande (dotnet/efcore: 6 386 ficheiros, 5 530 ind
 | Geração de embeddings com o modelo predefinido (multilingual-e5-small int8) na CPU | ≈ 56 fragmentos/s | 0,8 GB |
 
 Como ponto de partida para um servidor: **2 vCPU e 4 GB de RAM** para dezenas de milhares de documentos e cerca de 20 utilizadores em simultâneo. Trata-se de uma
-estimativa, não de uma medição a essa escala; faça medições com as suas próprias origens antes de dimensionar um servidor de equipa.
+estimativa, não de uma medição a essa escala; faz medições com as tuas próprias origens antes de dimensionar um servidor de equipa.
 
 No SQLite, os vetores de um projeto são carregados para a memória na primeira pesquisa semântica: cerca de um quarto do seu tamanho em float (int8),
 por exemplo, ≈ 90 MB para 117 000 vetores de 768 dimensões. São libertados após 15 minutos sem pesquisas semânticas, ou após um
@@ -152,14 +152,14 @@ Medições com um portátil de referência (AMD Ryzen AI 9 HX 370, 32 GB, NVIDIA
 | Qwen3 4B Q4_K_M | 21 a 23 tokens/s | 116 tokens/s | 3,3 GB |
 | Qwen3 8B Q4_K_M | 12 a 13 tokens/s | 61 a 63 tokens/s | 5,4 GB |
 
-- As **GPU integradas** partilham a memória do sistema. Só são utilizadas quando nenhuma GPU dedicada pode ser utilizada, ou quando as seleciona, e apenas
+- As **GPU integradas** partilham a memória do sistema. Só são utilizadas quando nenhuma GPU dedicada pode ser utilizada, ou quando as selecionas, e apenas
   se um breve autoteste mostrar que atingem pelo menos 90 % da velocidade da CPU. Algumas GPU integradas são mais lentas do que a CPU ou falham devido ao
   controlador; nesse caso, o ContextIndex continua a utilizar a CPU e indica o motivo.
 - As **GPU pequenas** (2 a 4 GB) executam parte de um modelo quando pelo menos metade das suas camadas cabe na memória de vídeo livre.
 - A primeira resposta após instalar o ContextIndex ou um novo controlador é mais lenta uma única vez (cerca de 13 s medidos), enquanto o controlador compila os seus
   shaders.
 
-Quando a GPU não é utilizada apesar de estar instalada, consulte [A GPU não é utilizada](../troubleshooting/gpu-not-used).
+Quando a GPU não é utilizada apesar de estar instalada, consulta [A GPU não é utilizada](../troubleshooting/gpu-not-used).
 
 ## Disco {#disk}
 
@@ -172,7 +172,7 @@ Quando a GPU não é utilizada apesar de estar instalada, consulte [A GPU não �
 | Índice de um projeto | Depende das origens e do modelo de embedding. Medições: dotnet/efcore com 5 530 documentos e 72 340 fragmentos (vetores de 384 dimensões) = base de dados SQLite de **853 MB**; um projeto com 16 000 documentos e 117 000 fragmentos (vetores de 768 dimensões) = **1,4 GB** |
 | Cópias de segurança | Uma cópia de segurança antes de cada atualização da base de dados e a cada `contextindex backup`: uma cópia completa das bases de dados SQLite. As cópias de segurança nunca são eliminadas automaticamente. |
 
-Tudo é guardado no [diretório de dados](../administration/data-directory). Certifique-se de que a unidade tem espaço para os índices, os
+Tudo é guardado no [diretório de dados](../administration/data-directory). Certifica-te de que a unidade tem espaço para os índices, os
 modelos e pelo menos mais uma cópia das bases de dados: uma atualização não é executada sem uma cópia de segurança verificada, e a mensagem indica quanto
 espaço falta.
 
@@ -185,7 +185,7 @@ espaço falta.
 | Adequado para | Uma máquina; projetos até cerca de 50 000 fragmentos ou 1 GB por base de dados de projeto | Servidores de equipa, muitos utilizadores, projetos muito grandes |
 
 O ContextIndex recomenda PostgreSQL para um projeto SQLite que ultrapasse 50 000 fragmentos ou 1 GB (apresenta esta recomendação na página do projeto e
-notifica os administradores uma vez). Consulte [SQLite](../installation/sqlite) e [PostgreSQL com pgvector](../installation/postgresql).
+notifica os administradores uma vez). Consulta [SQLite](../installation/sqlite) e [PostgreSQL com pgvector](../installation/postgresql).
 
 ## Rede {#network}
 

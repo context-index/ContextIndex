@@ -13,7 +13,7 @@ O **Painel de operações** é a vista geral do administrador: os projetos estã
 a máquina está sob carga, há erros ou alertas em aberto e quanto espaço está a ser utilizado. Cada parte tem uma ligação para a página com os
 detalhes.
 
-Abra-o na barra lateral em **Monitorização → Painel de operações** (endereço `/operations`). Só os administradores o veem. Atualiza-se
+Abre-o na barra lateral em **Monitorização → Painel de operações** (endereço `/operations`). Só os administradores o veem. Atualiza-se
 automaticamente a cada 30 segundos enquanto o separador do navegador estiver visível; <span class="ci-ui" data-key="Refresh">Atualizar</span> obtém os dados de imediato e
 <span class="ci-ui" data-key="NavOverview">Vista geral</span> volta à [Vista geral](./overview).
 
@@ -37,7 +37,7 @@ automaticamente a cada 30 segundos enquanto o separador do navegador estiver vis
 1. Os [cartões](#tiles).
 2. <span class="ci-ui" data-key="ResourceUsage">Utilização de recursos</span> (<span class="ci-ui" data-key="LastHour">Última hora</span>): <span class="ci-ui" data-key="HostCpu">CPU do anfitrião</span>,
    <span class="ci-ui" data-key="MonProcessCpuChart">CPU do ContextIndex</span> e <span class="ci-ui" data-key="HostMemory">Memória do anfitrião</span> em percentagem. <span class="ci-ui" data-key="NavSystemMonitor">Monitor do sistema</span> abre o [Monitor do sistema](./system-monitor).
-3. <span class="ci-ui" data-key="IndexingActivity">Atividade de indexação</span> (<span class="ci-ui">Ficheiros alterados por execução · últimas … execuções com alterações · todos os projetos que pode ler</span>): uma barra por execução das últimas 24 execuções que alteraram ficheiros, com os ficheiros <span class="ci-ui" data-key="FilesChangedShort">Alterados</span> (ficheiros adicionados, alterados, eliminados e com o nome mudado)
+3. <span class="ci-ui" data-key="IndexingActivity">Atividade de indexação</span> (<span class="ci-ui">Ficheiros alterados por execução · últimas … execuções com alterações · todos os projetos que podes ler</span>): uma barra por execução das últimas 24 execuções que alteraram ficheiros, com os ficheiros <span class="ci-ui" data-key="FilesChangedShort">Alterados</span> (ficheiros adicionados, alterados, eliminados e com o nome mudado)
    e <span class="ci-ui" data-key="AccelerationState_failed">Falhou</span>; uma execução em curso fica destacada. <span class="ci-ui" data-key="NavIndexingJobs">Tarefas de indexação</span> abre
    [Tarefas de indexação](./indexing-jobs).
 4. <span class="ci-ui" data-key="McpApiTrends">Tendências da API e do MCP</span> (<span class="ci-ui" data-key="Last24Hours">Últimas 24 horas</span>): <span class="ci-ui" data-key="RequestsPerBucket">Pedidos por hora</span> da <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> e das <span class="ci-ui" data-key="ChannelMcpTools">Chamadas de ferramentas MCP</span>, e as respetivas
@@ -55,7 +55,7 @@ automaticamente a cada 30 segundos enquanto o separador do navegador estiver vis
 A linha sob o título indica <span class="ci-ui">Versão … · modo … · ativo há … · atualizado …</span>: a versão do ContextIndex, o
 [modo de implementação](../administration/deployment-modes) (Local ou Central), há quanto tempo o processo está em execução e quando os dados do
 painel foram obtidos. Quando a recolha está desativada nas [Definições de monitorização](../administration/monitoring), uma nota indica
-<span class="ci-ui" data-key="MonitoringDisabledTitle">A monitorização está desativada</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Não são registadas novas métricas. Ative a recolha nas definições de monitorização.</span>
+<span class="ci-ui" data-key="MonitoringDisabledTitle">A monitorização está desativada</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Não são registadas novas métricas. Ativa a recolha nas definições de monitorização.</span>
 
 ## Cartões {#tiles}
 
@@ -90,7 +90,7 @@ O que significam as contagens de projetos:
 | com falhas | A sua última execução falhou. |
 
 Os *embeddings pendentes* correspondem a fragmentos que estão armazenados mas para os quais ainda não foram calculados embeddings: a pesquisa semântica não os encontra até esse cálculo estar
-concluído. Os *erros de ficheiro* correspondem a ficheiros que não foi possível indexar (consulte [Tarefas de indexação](./indexing-jobs)).
+concluído. Os *erros de ficheiro* correspondem a ficheiros que não foi possível indexar (consulta [Tarefas de indexação](./indexing-jobs)).
 
 ## Estado dos serviços {#service-health}
 
@@ -113,19 +113,19 @@ na barra superior.
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg" data-key="OperationsLoadFailed">Não foi possível carregar o painel de operações.</span> | Não foi possível ler a base de dados. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifique o registo do servidor e o [Diagnóstico](../administration/diagnostics). Se uma atualização automática falhar, mantém os últimos dados do painel e tenta novamente 30 segundos depois. |
-| <span class="ci-ui" data-key="HistoryEmpty">Ainda não há amostras neste período.</span> | Não há amostras de recursos na última hora (a monitorização acabou de iniciar ou está desativada). | Aguarde um minuto; verifique se a monitorização está ativada. |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span> | Não há pedidos à API nem chamadas MCP nas últimas 24 horas. | É o esperado até um cliente se ligar: consulte [Ligar um cliente](../mcp/connect-a-client). |
+| <span class="ci-msg" data-key="OperationsLoadFailed">Não foi possível carregar o painel de operações.</span> | Não foi possível ler a base de dados. | <span class="ci-ui" data-key="AiRetry">Tentar novamente</span>; verifica o registo do servidor e o [Diagnóstico](../administration/diagnostics). Se uma atualização automática falhar, mantém os últimos dados do painel e tenta novamente 30 segundos depois. |
+| <span class="ci-ui" data-key="HistoryEmpty">Ainda não há amostras neste período.</span> | Não há amostras de recursos na última hora (a monitorização acabou de iniciar ou está desativada). | Aguarda um minuto; verifica se a monitorização está ativada. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Sem pedidos neste período.</span> | Não há pedidos à API nem chamadas MCP nas últimas 24 horas. | É o esperado até um cliente se ligar: consulta [Ligar um cliente](../mcp/connect-a-client). |
 
 ## Casos de utilização {#use-cases}
 
 - **A verificação matinal.** *Estado do índice* com <span class="ci-ui">0 com falha</span>, *Atualidade do índice* <span class="ci-ui" data-key="Fresh">Atualizado</span>,
   *Alertas em aberto* <span class="ci-ui" data-key="NoneOpen">Nenhum em aberto</span>: nada a fazer.
-- **Um projeto está com falhas.** Clique em *Projetos* ou na linha *Execuções de indexação*, abra a execução que falhou e leia o respetivo diagnóstico (consulte
+- **Um projeto está com falhas.** Clica em *Projetos* ou na linha *Execuções de indexação*, abre a execução que falhou e lê o respetivo diagnóstico (consulta
   [Problemas de indexação](../troubleshooting/indexing-problems)).
-- **A pesquisa não encontra documentos novos.** *Pendentes de embedding* não está vazio: os embeddings ainda estão a ser calculados; acompanhe o progresso em [Desempenho dos modelos](./model-performance).
-- **Os agentes dizem que o ContextIndex está lento.** Compare *Tendências da API e do MCP* com *Utilização de recursos* e abra [Análise de MCP](./mcp-analytics).
-- **Espaço.** *Livre no volume de dados* e *Tamanho da base de dados e do índice*: consulte [O diretório de dados](../administration/data-directory).
+- **A pesquisa não encontra documentos novos.** *Pendentes de embedding* não está vazio: os embeddings ainda estão a ser calculados; acompanha o progresso em [Desempenho dos modelos](./model-performance).
+- **Os agentes dizem que o ContextIndex está lento.** Compara *Tendências da API e do MCP* com *Utilização de recursos* e abre [Análise de MCP](./mcp-analytics).
+- **Espaço.** *Livre no volume de dados* e *Tamanho da base de dados e do índice*: consulta [O diretório de dados](../administration/data-directory).
 
 ## Páginas relacionadas {#related-pages}
 

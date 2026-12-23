@@ -58,16 +58,16 @@ The backup contains the Data Protection key ring (secrets): store it as securely
 
 :::danger[Ένα αντίγραφο ασφαλείας είναι εξίσου ευαίσθητο με τον κατάλογο δεδομένων]
 
-Το σύνολο κλειδιών αποκρυπτογραφεί αποθηκευμένα μυστικά. Διατηρείτε τα αντίγραφα ασφαλείας εξίσου προστατευμένα με τον ίδιο τον κατάλογο δεδομένων και πάντα μαζί με τα αντίγραφα
+Το σύνολο κλειδιών αποκρυπτογραφεί αποθηκευμένα μυστικά. Να διατηρείς τα αντίγραφα ασφαλείας εξίσου προστατευμένα με τον ίδιο τον κατάλογο δεδομένων και πάντα μαζί με τα αντίγραφα
 των βάσεων δεδομένων: μια βάση δεδομένων χωρίς το αντίστοιχο `keys/` δεν μπορεί να αποκρυπτογραφήσει το `database.json`, τους κωδικούς πρόσβασης των συνδέσεων ή τα κλειδιά OAuth. Τα αντίγραφα ασφαλείας
-δεν διαγράφονται ποτέ αυτόματα· αφαιρέστε εσείς τα παλιά (`<data>/backups`, `<data>/projects/backups`).
+δεν διαγράφονται ποτέ αυτόματα· αφαίρεσε εσύ τα παλιά (`<data>/backups`, `<data>/projects/backups`).
 
 :::
 
 ### Με το PostgreSQL {#with-postgresql}
 
-Το ContextIndex δεν μπορεί να δημιουργήσει από μόνο του αντίγραφα ασφαλείας του PostgreSQL. Χρησιμοποιήστε το `pg_dump` (ή τα αντίγραφα ασφαλείας και την ανάκτηση σε συγκεκριμένη χρονική στιγμή της πλατφόρμας σας) για τη
-βάση δεδομένων διαχείρισης και κάθε βάση δεδομένων έργου και εκτελέστε το `contextindex backup --management-only` για το `keys/` και το `database.json`:
+Το ContextIndex δεν μπορεί να δημιουργήσει από μόνο του αντίγραφα ασφαλείας του PostgreSQL. Χρησιμοποίησε το `pg_dump` (ή τα αντίγραφα ασφαλείας και την ανάκτηση σε συγκεκριμένη χρονική στιγμή της πλατφόρμας σου) για τη
+βάση δεδομένων διαχείρισης και κάθε βάση δεδομένων έργου και εκτέλεσε το `contextindex backup --management-only` για το `keys/` και το `database.json`:
 
 ```bash
 pg_dump -Fc -f contextindex.dump contextindex
@@ -78,7 +78,7 @@ contextindex backup --management-only
 
 Ελέγχει ένα αντίγραφο ασφαλείας σε σχέση με το αρχείο καταγραφής περιεχομένων του: ότι κάθε αρχείο υπάρχει και έχει το καταγεγραμμένο SHA-256, ότι κάθε αντίγραφο SQLite περνά τον έλεγχο
 ακεραιότητας και ότι το αντίγραφο της βάσης δεδομένων διαχείρισης έχει το ιστορικό μετεγκαταστάσεων που έχει καταγραφεί στο αρχείο καταγραφής περιεχομένων. Λειτουργεί με την έκδοση που δημιούργησε το
-αντίγραφο ασφαλείας και με νεότερες εκδόσεις, ώστε να μπορείτε να ελέγξετε ένα αντίγραφο ασφαλείας πριν το επαναφέρετε.
+αντίγραφο ασφαλείας και με νεότερες εκδόσεις, ώστε να μπορείς να ελέγξεις ένα αντίγραφο ασφαλείας πριν το επαναφέρεις.
 
 ```text
 Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (manual).
@@ -87,7 +87,7 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 | Μήνυμα | Κωδικός εξόδου | Αιτία |
 |---|---|---|
 | <span class="ci-msg">error: Usage: contextindex backup verify &lt;backup-directory&gt;</span> | `2` | Δεν δόθηκε φάκελος. |
-| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Λανθασμένος φάκελος (καθορίστε τον ίδιο τον φάκελο του αντιγράφου ασφαλείας, όχι το `backups/`) ή ημιτελής φάκελος `.partial`. |
+| <span class="ci-msg">error: &lt;dir&gt; is not a ContextIndex backup (no manifest.json).</span> | `2` | Λανθασμένος φάκελος (καθόρισε τον ίδιο τον φάκελο του αντιγράφου ασφαλείας, όχι το `backups/`) ή ημιτελής φάκελος `.partial`. |
 | <span class="ci-msg">error: The backup manifest is empty.</span> | `2` | Κατεστραμμένο αρχείο καταγραφής περιεχομένων. |
 | <span class="ci-msg">error: The backup is incomplete: &lt;file&gt; is missing.</span> | `2` | Ένα αρχείο διαγράφηκε. |
 | <span class="ci-msg">error: &lt;file&gt; was modified after the backup was made.</span> | `2` | Η τιμή κατακερματισμού διαφέρει. |
@@ -97,8 +97,8 @@ Backup verified: 3 file(s), created 2026-11-22 21:19:56Z by ContextIndex 0.9.0 (
 
 | Μήνυμα | Λύση |
 |---|---|
-| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Ελευθερώστε χώρο ή χρησιμοποιήστε το `--output` σε άλλον δίσκο. |
-| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | Δεν ήταν δυνατή η επαλήθευση του αντιγράφου· δεν διατηρήθηκε τίποτα. Εκτελέστε ξανά την εντολή· ελέγξτε τον δίσκο. |
+| <span class="ci-msg">error: Not enough free disk space for the backup in &lt;dir&gt;: &lt;n&gt; MB needed, &lt;m&gt; MB available. Free space or set ContextIndex:Database:Migrations:BackupDirectory.</span> | Ελευθέρωσε χώρο ή χρησιμοποίησε το `--output` σε άλλον δίσκο. |
+| <span class="ci-msg">error: The backup copy does not contain the same migration history as the database.</span> | Δεν ήταν δυνατή η επαλήθευση του αντιγράφου· δεν διατηρήθηκε τίποτα. Εκτέλεσε ξανά την εντολή· έλεγξε τον δίσκο. |
 
 ## Παραδείγματα {#examples}
 

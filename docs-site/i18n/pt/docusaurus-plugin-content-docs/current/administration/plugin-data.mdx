@@ -14,7 +14,7 @@ notas de um agente, referências de regras, resultados de análise. As entradas 
 pelo que são copiadas, restauradas e mudadas com ela. Cada entrada pertence a **um plugin** e ao **plugin inteiro** ou a **um projeto**; um
 plugin nunca vê as entradas de outro plugin.
 
-Abra-o em **Programadores → Plugins**, secção <span class="ci-ui" data-key="PluginDataTitle">Dados dos plugins</span> (endereço
+Abre-o em **Programadores → Plugins**, secção <span class="ci-ui" data-key="PluginDataTitle">Dados dos plugins</span> (endereço
 `/admin/plugins#plugin-data`). Só os administradores a veem.
 
 <Screenshot
@@ -112,7 +112,7 @@ tamanho, SHA-256, datas, quem a criou e alterou por último, e o seu valor: os v
 
 <span class="ci-ui" data-key="PluginDataDelete">Eliminar dados</span> elimina, após uma confirmação, todos os dados de um plugin, ou os de
 um projeto a partir da sua linha. Funciona independentemente do que diga a licença e de o plugin estar instalado ou não. Não é possível
-anular, por isso exporte primeiro os dados. Cada eliminação é auditada com o número de entradas e o tamanho (`plugin.data.purged`).
+anular, por isso exporta primeiro os dados. Cada eliminação é auditada com o número de entradas e o tamanho (`plugin.data.purged`).
 
 A partir da versão 1.7 da API de plugins, um plugin pode eliminar uma entrada passando o `ETag` que leu a `IPluginDataStore.DeleteAsync`.
 A base de dados só elimina a entrada se a versão ainda corresponder. A chamada devolve `true` se a eliminação for bem-sucedida e `false` se a

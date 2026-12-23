@@ -71,7 +71,7 @@ Azaltılmış hareket (`prefers-reduced-motion`, `ci-rm`) ve zorunlu renkler (`f
 | Boşluk, yarıçap, hareket | `space-1` … `space-8`, `radius-sm` … `radius-xl`, `radius-pill`, `duration`, `ease`; `motion-shine` (iskelet parıltısı, temaya uyarlanır) ve `motion-glow` (uzun görev halesinin parlama gücü) |
 | Yerleşim | `sidebar-w`, `sidebar-w-collapsed`, `topbar-h`, `content-max`, `control-h` (`-sm`, `-lg`) |
 
-Bileşen stillerinde doğrudan renk değerleri yerine daima token'ları kullanın.
+Bileşen stillerinde doğrudan renk değerleri yerine daima token'ları kullan.
 
 ### Kontrast (WCAG 2.2 AA) {#contrast}
 
@@ -82,19 +82,19 @@ işaretleri) ise bulundukları yüzeylere karşı (3:1) denetlenir: 122 çift, h
 |---|---|---|
 | Açık | `surface-3` üzerinde `text-dim` / `line-number`: 4,77 | `surface` üzerinde `chart-1`: 3,30 |
 
-Bir token değiştiğinde çiftleri yeniden denetleyin. Bir eklenti teması kendi eklentisi tarafından denetlenir (Dark Mode eklentisi aynı
+Bir token değiştiğinde çiftleri yeniden denetle. Bir eklenti teması kendi eklentisi tarafından denetlenir (Dark Mode eklentisi aynı
 çiftleri denetler).
 
 ## Marka {#brand}
 
 Amblem, logo düzenlemeleri ve simgeler `docs/brand` içindedir (buradaki `README.md` marka kılavuzudur: dosyalar, renkler, yazı logosu, boş alan ve
-minimum boyutlar). Dosyaları oldukları gibi kullanın; yeniden çizmeyin, renklendirmeyin veya oranlarını değiştirmeyin. Arayüzde marka renkleri
+minimum boyutlar). Dosyaları oldukları gibi kullan; yeniden çizme, renklendirme veya oranlarını değiştirme. Arayüzde marka renkleri
 `--ci-brand-*` token'larıdır; böylece açık temada amblemin açık varyantı, koyu bir eklenti temasında koyu varyantı kullanılır. Yazı logosu
 Space Grotesk SemiBold'dur ve Arapça sayfalarda da daima Latin harfleriyle yazılır.
 
 Web uygulamasının sunduğu raster dosyalar (`wwwroot` içindeki `favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
 `site.webmanifest`), `favicon.svg` ve `app-icon.svg` dosyalarından üretilir: bir kaynak değiştiğinde bunları tam
-piksel boyutlarında yeniden oluşturun. Belge sitesi, `docs-site/static/img/brand` içindeki logo düzenlemesi kopyalarını kullanır.
+piksel boyutlarında yeniden oluştur. Belge sitesi, `docs-site/static/img/brand` içindeki logo düzenlemesi kopyalarını kullanır.
 
 ## Bileşenler {#components}
 
@@ -114,7 +114,7 @@ piksel boyutlarında yeniden oluşturun. Belge sitesi, `docs-site/static/img/bra
 | Durumlar | `EmptyState`, `ErrorState`, `AccessDenied`, `StaleIndexNotice`, `DegradedModeNotice` |
 | Canlı veri | `PageVisibility` (`ci.visibility` aracılığıyla Page Visibility API) ve `Poller` (sekme gizliyken duraklayan ve yeniden görünür olduğunda bir kez yenilenen aralıklı yenileme) |
 
-Asla başka bir iletişim kutusunun üzerine iletişim kutusu açmayın: sonraki adımı mevcut kutunun içinde gösterin.
+Asla başka bir iletişim kutusunun üzerine iletişim kutusu açma: sonraki adımı mevcut kutunun içinde göster.
 
 ### Grafikler {#charts}
 
@@ -224,7 +224,7 @@ Eylemler ve bilgiler asla birbirine benzememelidir:
   onu değiştiren eylemlerin yanında belirtirler (varsayılan model "Varsayılan" rozeti gösterir, diğer her model "Varsayılan yap" düğmesi gösterir). Düğmelerin yanında
   rozetler soft veya outline varyantlarını kullanır.
 - **Filtre etiketleri yalnızca filtredir.** `FilterChip`, ya bir filtre açma/kapatma düğmesidir (`Pressed`) ya da kaldırma düğmesi
-  (`OnRemove`) içeren uygulanmış bir filtredir; ikisi de olmayan bir etiket hata fırlatır. Bağlantıları veya düğmeleri hap ya da etiket biçiminde stillendirmeyin.
+  (`OnRemove`) içeren uygulanmış bir filtredir; ikisi de olmayan bir etiket hata fırlatır. Bağlantıları veya düğmeleri hap ya da etiket biçiminde stillendirme.
 - Yapay zekâ sohbetinin paragraf kaynak etiketleri (`.ci-origin`) bilgi amaçlıdır ve asla odaklanılabilir değildir; metindeki atıf işaretleri (`P1`,
   `W1`) bağlantılardır.
 
@@ -233,7 +233,7 @@ Eylemler ve bilgiler asla birbirine benzememelidir:
 Her doğrulama sorunu bulunduğu yerde gösterilir ve hiçbir şey yalnızca renge dayanmaz:
 
 - **Alan:** `TextField`, `NumberField`, `Select` ve `PathInput`, `Error` (veya hata belirten bir `State`) alır: hata kenarlığı, alanın
-  altında simgeli mesaj, `aria-invalid="true"` ve mesajı işaret eden `aria-describedby`. Doğrulanan alanlara sabit bir `Id` verin.
+  altında simgeli mesaj, `aria-invalid="true"` ve mesajı işaret eden `aria-describedby`. Doğrulanan alanlara sabit bir `Id` ver.
 - **Bölüm:** `Section ErrorCount="n"`, hata kenarlığını ve başlangıç kenarında (Arapçada sağda) bir işaret çizer ve başlığa "n
   sorun" etiketi ekler (bkz. [Yerelleştirme: Sayılar ve çoğullar](./localization.md#counts-and-plurals)).
 - **Sihirbaz:** `Stepper Invalid`, sorun içeren adımları işaretler (onay işareti yerine "!" ve "Kontrol edilmeli").
@@ -326,7 +326,7 @@ başka hiçbir şeye izin vermez ve `sandbox` ile sunulur (betik yok, aynı kök
   içinde kaydırma son çaredir.
 - **Kenarlara kadar uzanan sayfalar.** Kök öğesinde `ci-page-fullbleed` bulunan bir sayfa (yapay zekâ sohbeti), üst çubuğun
   altındaki içerik alanını iç boşluk bırakmadan doldurur ve kendi bölgeleri içinde kayar; görsel olarak gizlenen metinlerin
-  kaydırma kapsayıcılarının içinde kalması için bu kapsayıcılara `position: relative` verin.
+  kaydırma kapsayıcılarının içinde kalması için bu kapsayıcılara `position: relative` ver.
 
 ## Duyarlı tablolar {#responsive-tables}
 
@@ -335,7 +335,7 @@ değerler ve satır eylemleri pencerenin değil, tablonun kutusunun genişliğin
 bir bölüme, 1440 px genişlikte yarım genişlikte bir karta ve bir telefona sığar. `ResponsiveTableTests` (E2E), tablo içeren her sayfayı
 1200 ve 1440 px genişlikte kontrol eder.
 
-- **Sütun önceliği.** Daha az önemli sütunları başlıkta ve satır hücresinde `ci-col-{tier}` ile işaretleyin: sütun, yalnızca
+- **Sütun önceliği.** Daha az önemli sütunları başlıkta ve satır hücresinde `ci-col-{tier}` ile işaretle: sütun, yalnızca
   kutu en az belirtilen genişlikteyken gösterilir: `sm` 480 px, `md` 640 px, `lg` 860 px (1200 px genişlikte tam genişlikte bir
   tablo), `xl` 1060 px (1440 px genişlikte tam genişlikte bir tablo), `xxl` 1240 px. İşaretlenmemiş sütunlar her zaman gösterilir.
 - **Birleştirilmiş değerler.** `ci-merge-{tier}`, bir öğeyi yalnızca `ci-col-{tier}` sütunları gizliyken gösterir; böylece gizli
@@ -346,7 +346,7 @@ bir bölüme, 1440 px genişlikte yarım genişlikte bir karta ve bir telefona s
   eşiğinin altında yalnızca simgeleri (etiket erişilebilir ad olarak kalır ve araç ipucuna dönüşür; `Labels="false"`: her zaman
   simgeler), `MenuBelow` eşiğinin altında tek bir *Eylemler* menüsü gösterilir. Ek öznitelikler (`data-testid`) yalnızca satırdaki düğmeye gider.
 - **MinWidth.** `DataTable MinWidth`, masaüstü genişliği değil, telefonlar için yedek çözümdür (bu genişliğin altında tablo kendi
-  bölgesi içinde kayar): değeri küçük tutun (320 px) ve önceliklerin tabloyu sığdırmasına izin verin.
+  bölgesi içinde kayar): değeri küçük tut (320 px) ve önceliklerin tabloyu sığdırmasına izin ver.
 
 ## Testler {#tests}
 

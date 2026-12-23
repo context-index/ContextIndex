@@ -1,6 +1,6 @@
 ---
 title: "İstemci aracı"
-description: "Bilgisayarınızı istemci aracıyla bağlayın: aracı indirin, tek kullanımlık bir kayıt kodu oluşturun, cihazlarınızı görün ve iptal edin, klasörlerinizin kişisel projelerinize eşitlenmesini izleyin."
+description: "Bilgisayarını istemci aracıyla bağla: aracı indir, tek kullanımlık bir kayıt kodu oluştur, cihazlarını gör ve iptal et, klasörlerinin kişisel projelerine eşitlenmesini izle."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -9,14 +9,14 @@ description: "Bilgisayarınızı istemci aracıyla bağlayın: aracı indirin, t
 
 import Screenshot from '@site/src/components/Screenshot';
 
-**İstemci aracı**, bilgisayarınız için küçük bir programdır. Seçtiğiniz klasörleri ContextIndex sunucusundaki **kişisel projelere**
-yükler; böylece bunlarda arama yapabilir, bunları sohbette ve MCP istemcileriyle kullanabilirsiniz. Kişisel projelerinizi yalnızca
-siz görebilir ve bunlarda yalnızca siz arama yapabilirsiniz; yöneticiler sayıları ve depolama alanını görür, adları, yolları veya
+**İstemci aracı**, bilgisayarın için küçük bir programdır. Seçtiğin klasörleri ContextIndex sunucusundaki **kişisel projelere**
+yükler; böylece bunlarda arama yapabilir, bunları sohbette ve MCP istemcileriyle kullanabilirsin. Kişisel projelerini yalnızca
+sen görebilir ve bunlarda yalnızca sen arama yapabilirsin; yöneticiler sayıları ve depolama alanını görür, adları, yolları veya
 içeriği asla görmez.
 
 İstemci aracı yalnızca bir ekip sunucusunda (Central modu) ve yalnızca bir yönetici onu açtıktan sonra kullanılabilir
-([İstemci araçları](../administration/client-agents)). Kenar çubuğunda <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> ile açın (adres `/account/agent`); bu
-giriş yalnızca aracı kullanmanıza izin verildiği sürece gösterilir.
+([İstemci araçları](../administration/client-agents)). Kenar çubuğunda <span class="ci-ui" data-key="NavClientAgent">İstemci aracı</span> ile aç (adres `/account/agent`); bu
+giriş yalnızca aracı kullanmana izin verildiği sürece gösterilir.
 
 ## Sayfa {#the-page}
 
@@ -31,31 +31,31 @@ giriş yalnızca aracı kullanmanıza izin verildiği sürece gösterilir.
   ]}
 />
 
-1. [İndirme](#download): işletim sisteminize uygun istemci aracı.
+1. [İndirme](#download): işletim sistemine uygun istemci aracı.
 2. [Bilgisayar bağlama](#connect-a-computer): tek kullanımlık bir kayıt kodu.
-3. [Cihazlarım](#my-devices): hesabınıza bağlı bilgisayarlar.
-4. [Eşitlenen klasörler](#synced-folders), kişisel projeleriniz ve kullandığınız depolama alanı.
+3. [Cihazlarım](#my-devices): hesabına bağlı bilgisayarlar.
+4. [Eşitlenen klasörler](#synced-folders), kişisel projelerin ve kullandığın depolama alanı.
 
-İstemci aracı kapalıysa veya hesabınıza izin verilmiyorsa sayfa bunu en üstte belirtir; cihazlarınız ve klasörleriniz listelenmeye
-devam eder, böylece bir cihazı yine de iptal edebilirsiniz.
+İstemci aracı kapalıysa veya hesabına izin verilmiyorsa sayfa bunu en üstte belirtir; cihazların ve klasörlerin listelenmeye
+devam eder, böylece bir cihazı yine de iptal edebilirsin.
 
 ## İndirme {#download}
 
-Sayfa önce tarayıcınızın işletim sistemine uygun arşivi sunar; diğer platformlar (Windows x64, Apple Silicon üzerinde macOS, Linux x64
+Sayfa önce tarayıcının işletim sistemine uygun arşivi sunar; diğer platformlar (Windows x64, Apple Silicon üzerinde macOS, Linux x64
 ve ARM64) **Diğer platformlar** altında yer alır. Arşivler, GitHub'daki ContextIndex sürümünün dosyalarıdır ve yanlarında bir sağlama
-toplamı dosyası (`SHA256SUMS.txt`) bulunur. Arşivi açın ve `contextindex-agent` komutunu bir terminalden çalıştırın; adım adım
+toplamı dosyası (`SHA256SUMS.txt`) bulunur. Arşivi aç ve `contextindex-agent` komutunu bir terminalden çalıştır; adım adım
 açıklama: [İstemci aracını kurma](../installation/client-agent).
 
 ### Bu sunucudan {#download-from-server}
 
-Yöneticiniz araç paketlerini sunucuda depoladığında sayfa bunları GitHub yerine **sunucudan** sunar: sisteminize uygun yükleyici
+Yöneticin araç paketlerini sunucuda depoladığında sayfa bunları GitHub yerine **sunucudan** sunar: sistemine uygun yükleyici
 (Windows'ta `.msi`, macOS'ta `.pkg`) veya arşiv, SHA-256 değeri ve bir kopyalama düğmesiyle birlikte; diğer platformlar (Linux için
 `.deb` ve `.rpm` dahil) ve sunucunun `SHA256SUMS.txt` dosyası. Bir rozet, sunucunun sağlama toplamı dosyasındaki sahibin imzasını
 doğrulayıp doğrulamadığını gösterir. Sunucudan yapılan indirmeler denetlenir (`agent.package-downloaded`).
 
 **Yükleyici için ayar dosyası.** <span class="ci-ui" data-key="AgentSettingsFileDownload">contextindex-agent.json dosyasını indir</span>, sunucu adresini içeren küçük
-bir dosya kaydeder. Bu dosyayı yükleyicinin yanına koyun: yükleyici onu okur, böylece araç önceden yapılandırılmış olur. Tek
-kullanımlık bir kayıt kodu ekleme seçeneğini yalnızca bilgisayarın siz olmadan bağlanması gerekiyorsa işaretleyin (kod birkaç gün
+bir dosya kaydeder. Bu dosyayı yükleyicinin yanına koy: yükleyici onu okur, böylece araç önceden yapılandırılmış olur. Tek
+kullanımlık bir kayıt kodu ekleme seçeneğini yalnızca bilgisayarın sen olmadan bağlanması gerekiyorsa işaretle (kod birkaç gün
 geçerlidir ve bir kez çalışır).
 
 ## Bilgisayar bağlama {#connect-a-computer}
@@ -70,21 +70,21 @@ geçerlidir ve bir kez çalışır).
   ]}
 />
 
-1. <span class="ci-ui" data-key="AgentCreateCode">Kayıt kodu oluştur</span> seçeneğini seçin. Kod **yalnızca şimdi** gösterilir; kopyalama düğmesiyle kopyalayın.
-2. Gösterilen komutu bilgisayarınızda çalıştırın, örneğin
+1. <span class="ci-ui" data-key="AgentCreateCode">Kayıt kodu oluştur</span> seçeneğini seç. Kod **yalnızca şimdi** gösterilir; kopyalama düğmesiyle kopyala.
+2. Gösterilen komutu bilgisayarında çalıştır, örneğin
    `contextindex-agent enroll https://contextindex.example.org --code XXXX-XXXX-XXXX`.
-3. Kod, sayfada gösterilen dakikalar boyunca geçerlidir (varsayılan 15; süre sizin saat diliminizde gösterilir) ve **yalnızca bir
+3. Kod, sayfada gösterilen dakikalar boyunca geçerlidir (varsayılan 15; süre senin saat diliminde gösterilir) ve **yalnızca bir
    kez** çalışır.
 
-Bilgisayar bağlandığında <span class="ci-ui" data-key="AgentCodeDone">Tamam</span> seçeneğini, koda artık ihtiyacınız yoksa <span class="ci-ui" data-key="AgentWithdrawCode">Kodu geri &#231;ek</span> seçeneğini seçin.
-Sunucu kodun yalnızca karmasını saklar, bu nedenle kodu yeniden gösteremez. İlkenin izin verdiği sayıda cihaza kadar bağlayabilirsiniz
-(varsayılan 5); bu sayıya ulaştığınızda sayfa bunu belirtir.
+Bilgisayar bağlandığında <span class="ci-ui" data-key="AgentCodeDone">Tamam</span> seçeneğini, koda artık ihtiyacın yoksa <span class="ci-ui" data-key="AgentWithdrawCode">Kodu geri &#231;ek</span> seçeneğini seç.
+Sunucu kodun yalnızca karmasını saklar, bu nedenle kodu yeniden gösteremez. İlkenin izin verdiği sayıda cihaza kadar bağlayabilirsin
+(varsayılan 5); bu sayıya ulaştığında sayfa bunu belirtir.
 
 ## Tarayıcıda bağlama {#connect-in-the-browser}
 
-Kod gerekmez: bilgisayarda `contextindex-agent enroll https://contextindex.example.org` komutunu çalıştırın. Araç kısa bir kod
-(`XXXX-XXXX`) gösterir ve tarayıcınızda **Bilgisayarı onayla** sayfasını (`/account/agent/connect`) açar; açamazsa yazdırdığı adresi
-açın veya istemci aracı sayfasında <span class="ci-ui" data-key="AgentConnectEnterCode">İstemci aracından bir kod girin</span> seçeneğini seçin.
+Kod gerekmez: bilgisayarda `contextindex-agent enroll https://contextindex.example.org` komutunu çalıştır. Araç kısa bir kod
+(`XXXX-XXXX`) gösterir ve tarayıcında **Bilgisayarı onayla** sayfasını (`/account/agent/connect`) açar; açamazsa yazdırdığı adresi
+aç veya istemci aracı sayfasında <span class="ci-ui" data-key="AgentConnectEnterCode">İstemci aracından bir kod gir</span> seçeneğini seç.
 
 <Screenshot
   name="client-agents/account-approve"
@@ -96,32 +96,32 @@ açın veya istemci aracı sayfasında <span class="ci-ui" data-key="AgentConnec
   ]}
 />
 
-1. Her zamanki gibi oturum açın (tek oturum açma, geçiş anahtarı veya iki adımlı doğrulama) ve kodun bilgisayarınızdakiyle
-   eşleştiğini kontrol edin.
+1. Her zamanki gibi oturum aç (tek oturum açma, geçiş anahtarı veya iki adımlı doğrulama) ve kodun bilgisayarındakiyle
+   eşleştiğini kontrol et.
 2. Sayfa, bilgisayarın bildirdiği bilgileri gösterir: adı, platformu, araç sürümü ve adresi.
-3. <span class="ci-ui" data-key="AgentApproveApprove">Onayla</span>, bir onay sorusundan sonra bilgisayarı hesabınıza bağlar; araç
+3. <span class="ci-ui" data-key="AgentApproveApprove">Onayla</span>, bir onay sorusundan sonra bilgisayarı hesabına bağlar; araç
    cihaz belirtecini saniyeler içinde alır. <span class="ci-ui" data-key="AgentApproveDeny">Reddet</span> isteği belirteç vermeden durdurur.
 
-Yalnızca kendi bilgisayarınızın gösterdiği bir kodu onaylayın. Bir istek, kayıt kodunun geçerlilik dakikaları (varsayılan 15) sonunda
+Yalnızca kendi bilgisayarının gösterdiği bir kodu onayla. Bir istek, kayıt kodunun geçerlilik dakikaları (varsayılan 15) sonunda
 geçerliliğini yitirir ve yalnızca bir kez karara bağlanabilir; karar denetlenir (`agent.connect-approved`, `agent.connect-denied`).
 
 ## Cihazlarım {#my-devices}
 
 Bağlı her bilgisayar adı, platformu, araç sürümü ve en son ne zaman görüldüğüyle birlikte listelenir. **Yeniden adlandır** ile
-bilgisayara daha anlaşılır bir ad verebilirsiniz; **İptal et** bağlantısını hemen keser: bilgisayardaki istemci aracı bir sonraki
+bilgisayara daha anlaşılır bir ad verebilirsin; **İptal et** bağlantısını hemen keser: bilgisayardaki istemci aracı bir sonraki
 isteğinde eşitlemeyi durdurur ve yeniden bağlamak için yeni bir kayıt kodu gerekir. <span class="ci-ui" data-key="AgentShowRevoked">İptal edilenleri g&#246;ster</span> iptal edilen cihazları
-da listeler. Hesabınıza yeni bir cihaz bağlandığında bir bildirim alırsınız ([Bildirimlerim](./my-notifications)).
+da listeler. Hesabına yeni bir cihaz bağlandığında bir bildirim alırsın ([Bildirimlerim](./my-notifications)).
 
-Bir yönetici kişisel alanınızı askıya aldığında veya hesabınız devre dışı olduğu sürece sayfada
-<span class="ci-ui" data-key="AgentAreaSuspendedTitle">Eşitleme askıya alındı</span> yazar: alan sürdürülene kadar cihazlarınız
-hiçbir değişiklik yüklemez ve kişisel projeleriniz aranabilir kalır.
+Bir yönetici kişisel alanını askıya aldığında veya hesabın devre dışı olduğu sürece sayfada
+<span class="ci-ui" data-key="AgentAreaSuspendedTitle">Eşitleme askıya alındı</span> yazar: alan sürdürülene kadar cihazların
+hiçbir değişiklik yüklemez ve kişisel projelerin aranabilir kalır.
 
 ## Eşitlenen klasörler {#synced-folders}
 
 İstemci aracının eşitlediği her klasör; kişisel projesi, geldiği cihaz, eşitleme durumu (etkin, duraklatıldı, kota aşıldı, tam
 eşitleme gerekli veya askıya alındı), dosya sayısı, son eşitleme ve son dizinleme çalıştırmasının durumuyla birlikte listelenir.
-Bilgisayarınızda `contextindex-agent add <folder>` komutuyla klasör ekleyin. Eşitlenen klasörü olmayan kişisel projeler tablonun
-altında listelenir; depolama çubuğu kotanızın ne kadarını kullandığınızı gösterir.
+Bilgisayarında `contextindex-agent add <folder>` komutuyla klasör ekle. Eşitlenen klasörü olmayan kişisel projeler tablonun
+altında listelenir; depolama çubuğu kotanın ne kadarını kullandığını gösterir.
 
 Komut satırından: `contextindex agents devices list`, `contextindex agents devices rename <id> --name <name>` ve
 `contextindex agents devices revoke <id>` ([CLI başvurusu](../cli/reference)).
@@ -137,6 +137,6 @@ Komut satırından: `contextindex agents devices list`, `contextindex agents dev
   ]}
 />
 
-<span class="ci-ui" data-key="AgentUsageTitle">Kullanımınız</span>, bilgisayarlarınızın son 7, 30 veya 90 günde ne yaptığını gösterir: eşitlemeler ve başarısız
-eşitlemeler, eşitlenen dosyalar, yüklenen baytlar, kişisel projelerinizin dizinleme çalıştırmaları ve süreleri. Yalnızca sayılar. Komut
+<span class="ci-ui" data-key="AgentUsageTitle">Kullanımın</span>, bilgisayarlarının son 7, 30 veya 90 günde ne yaptığını gösterir: eşitlemeler ve başarısız
+eşitlemeler, eşitlenen dosyalar, yüklenen baytlar, kişisel projelerinin dizinleme çalıştırmaları ve süreleri. Yalnızca sayılar. Komut
 satırından: `contextindex agents usage show --days 90`.

@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 El **registro de auditoría** registra **cada acción que modifica el estado**, independientemente de quién la realice (usuarios, administradores, el sistema y su
 programador de tareas) y de cómo llegue (interfaz web, API HTTP, MCP, línea de comandos), además de las lecturas relevantes para la seguridad: exportaciones y descargas
-de datos. Ábralo en la barra lateral, en **Administración → Seguridad y auditoría** (dirección `/admin/audit`). Solo los administradores pueden verlo. La
+de datos. Ábrelo en la barra lateral, en **Administración → Seguridad y auditoría** (dirección `/admin/audit`). Solo los administradores pueden verlo. La
 página se titula <span class="ci-ui" data-key="Audit">Registro de auditoría</span>: <span class="ci-ui" data-key="AuditSubtitle">Cada cambio y cada exportación: quién, cuándo, cómo, qué cambió
 (anterior → nuevo) y el resultado.</span>
 
@@ -78,7 +78,7 @@ Debajo de la tabla: el número de entradas que coinciden con los filtros (<span 
 />
 
 1. <span class="ci-ui" data-key="Action">Acción</span>: parte del identificador de la acción, por ejemplo `login`, `project.` o `apikey.` (como máximo, 100 caracteres). El
-   campo sugiere todas las acciones conocidas con su descripción a medida que escribe.
+   campo sugiere todas las acciones conocidas con su descripción a medida que escribes.
 2. <span class="ci-ui" data-key="Actor">Actor</span>: parte del nombre del actor.
 3. <span class="ci-ui" data-key="FailuresOnly">Solo errores</span>: solo las entradas con el resultado Error.
 4. <span class="ci-ui" data-key="ApplyFilters">Aplicar filtros</span>: los aplica (también con Intro) y vuelve a la primera página.
@@ -144,19 +144,19 @@ creación de una base de datos de gestión nueva y vacía (la configuración pos
 
 ## Investigar {#investigate}
 
-- **«No puedo iniciar sesión».** Filtre por el área `login` y el nombre de usuario del actor. `login.failed` con `unknown or disabled user` significa que el
+- **«No puedo iniciar sesión».** Filtra por el área `login` y el nombre de usuario del actor. `login.failed` con `unknown or disabled user` significa que el
   nombre es incorrecto o que la cuenta está deshabilitada; `login.locked-out` significa que se han introducido 5 contraseñas incorrectas (la cuenta se bloquea durante 15 minutos);
   `login.second-factor-failed` apunta al segundo paso. Los errores de inicio de sesión único se explican en
   [Inicio de sesión único](./single-sign-on#messages-and-solutions), y los demás casos en [Problemas de inicio de sesión](../troubleshooting/sign-in-problems).
-- **«¿Quién dio acceso a este usuario?»** Filtre por el área `permission` y busque al usuario en *Destino*.
-- **«¿Quién cambió este ajuste?»** Filtre por la acción `settings.updated` (o por el área de la página, como `observability` o
+- **«¿Quién dio acceso a este usuario?»** Filtra por el área `permission` y busca al usuario en *Destino*.
+- **«¿Quién cambió este ajuste?»** Filtra por la acción `settings.updated` (o por el área de la página, como `observability` o
   `notifications`); *Detalles* muestra los valores anterior y nuevo.
-- **«¿De dónde viene esta clave de API?»** Filtre por `apikey.created`; el actor es el propietario.
-- **«¿Qué hizo este agente?»** Filtre por el canal <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> o <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>; la credencial
+- **«¿De dónde viene esta clave de API?»** Filtra por `apikey.created`; el actor es el propietario.
+- **«¿Qué hizo este agente?»** Filtra por el canal <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> o <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>; la credencial
   del actor (`apikey:…`, `oauth:…`) identifica la clave o el cliente.
-- **Intentos de acceso desde el exterior.** Active *Solo errores*: muchas entradas `login.failed`, `setup.token-rejected` u `oauth.token-rejected` desde
+- **Intentos de acceso desde el exterior.** Activa *Solo errores*: muchas entradas `login.failed`, `setup.token-rejected` u `oauth.token-rejected` desde
   una misma dirección IP apuntan a intentos de adivinación. Los límites de solicitudes del inicio de sesión (10 intentos cada 5 minutos y por dirección de cliente de forma predeterminada) y el bloqueo
-  los detienen; consulte [Refuerzo de la seguridad](./security-hardening). <span class="ci-ui" data-key="ToDate">Hasta</span> obtener el contexto de una solicitud, busque su hora en la página [Registros](./logs).
+  los detienen; consulta [Refuerzo de la seguridad](./security-hardening). <span class="ci-ui" data-key="ToDate">Hasta</span> obtener el contexto de una solicitud, busca su hora en la página [Registros](./logs).
 
 ## Acciones auditadas {#audited-actions}
 

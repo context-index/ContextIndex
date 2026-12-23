@@ -389,7 +389,7 @@ ContextIndex yalnızca ContextIndex tarafından imzalanmış eklentileri kabul e
 
 ## Geliştiriciler için bildirimler {#notifications-for-developers}
 
-`INotificationPublisher` üzerinden bir olay yayımlayın (`ContextIndex.Core.Notifications`). Yeni olay türleri, `NotificationEventTypes`,
+`INotificationPublisher` üzerinden bir olay yayımla (`ContextIndex.Core.Notifications`). Yeni olay türleri, `NotificationEventTypes`,
 `NotificationCatalog` ve dokuz dilin tamamındaki `NtfType_` / `NtfTitle_` / `NtfBody_` kaynaklarına eklenir
 ([Yerelleştirme](./localization.md)). Yayımlama hiçbir zaman özel durum fırlatmaz.
 
@@ -408,7 +408,7 @@ Yapay zekâ modeli çalışma zamanı, `IAiModelNotifications` arayüzünü kull
 
 - Örnekleri dikkate alan metotlar, modelin örnek kimliğini `NotificationEvent.Data` içine yerleştirir (`model`, `instance`). Çekirdekte model
   başına bir örnek bulunur (`0`); yerleşim eklentisinin replikaları metne "(instance N)" ekler ve yinelenen bildirimler örnek başına elenir.
-- Dosya yolları, istemler veya gizli bilgiler içermeyen model kimlikleri ya da görünen adlar, cihaz adları ve kısa gerekçeler iletin;
+- Dosya yolları, istemler veya gizli bilgiler içermeyen model kimlikleri ya da görünen adlar, cihaz adları ve kısa gerekçeler ilet;
   metinler 120 karakterlik tek satıra kısaltılır. Yinelenenleri eleme anahtarı tür + modeldir; dolayısıyla tekrar tekrar başarısız olan
   bir model, her zaman aralığında bir kez bildirilir.
 - Çalışma zamanı bildirimlerini arka planda gönderir: yavaş veya başarısız bir bildirim; yüklemeyi, bellekten kaldırmayı ya da yanıtı

@@ -13,7 +13,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ne kadar hızlı yanıtlandıklarını ve hangi uç noktaların, kullanıcıların, API anahtarlarının veya OAuth istemcilerinin bu isteklere neden olduğunu. Yalnızca toplu veriler saklanır: sorgu dizeleriyle birlikte URL'ler,
 istek veya yanıt gövdeleri, gizli bilgiler, token'lar, IP adresleri veya kullanıcı aracıları saklanmaz.
 
-Kenar çubuğunda **İzleme → API analizi** altında açın (adres `/monitoring/api`). Yalnızca yöneticiler görebilir.
+Kenar çubuğunda **İzleme → API analizi** altında aç (adres `/monitoring/api`). Yalnızca yöneticiler görebilir.
 
 Bu sayfa, diğer izleme sayfalarının da kullandığı iki bölümü açıklar: [zaman aralığı seçici](#the-time-range) ve
 filtrelerin altındaki [istek analizi](#the-request-analytics) ([MCP analizi](./mcp-analytics) sayfasında da kullanılır).
@@ -94,7 +94,7 @@ olayları](./local-ai-models#model-events).
 
 1. Hazır seçenekler: <span class="ci-ui" data-key="Range1h">1 sa</span>, <span class="ci-ui" data-key="Range24h">24 sa</span>, <span class="ci-ui" data-key="Range7d">7 gün</span>,
    <span class="ci-ui" data-key="Range30d">30 gün</span>, <span class="ci-ui" data-key="Range90d">90 gün</span>, <span class="ci-ui" data-key="AiEventKeep1Year">1 yıl</span> ve
-   <span class="ci-ui" data-key="RangeCustom">Özel</span> (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seçin (tarih ve saat)</span>). Bir sayfa daha az
+   <span class="ci-ui" data-key="RangeCustom">Özel</span> (<span class="ci-ui" data-key="RangeCustomDescription">Başlangıç ve bitiş seç (tarih ve saat)</span>). Bir sayfa daha az
    hazır seçenek sunabilir ([Arama kalitesi](./search-quality) 24 saatten başlar) veya en başa <span class="ci-ui" data-key="RangeLive5m">Canlı (5 dk)</span> seçeneğini ekleyebilir
    ([Sistem izleyicisi](./system-monitor)). Sayfanın verilerinin saklama süresinden daha uzun bir hazır seçenek devre dışı bırakılır ve
    <span class="ci-ui">… günlük saklama süresinden uzun</span> araç ipucu gösterilir.
@@ -114,11 +114,11 @@ varsayılanına döner.
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg" data-key="RangeErrorDate">Tarih ve saat girin.</span> | Bir alan boş veya geçerli bir tarih ve saat içermiyor. | Her iki alanı da doldurun. |
-| <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span> | *Bitiş*, *Başlangıç* değerinden sonra değil. | İkisinden birini düzeltin. |
-| <span class="ci-msg">Aralık en fazla … gün olabilir.</span> | Aralık, verilerin saklama süresinden uzun. | Daha kısa bir aralık seçin. |
-| <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seçin.</span> | *Başlangıç*, saklanan en eski veriden önce. | Daha geç bir başlangıç seçin veya [izleme ayarlarında](../administration/monitoring) verilerin saklama süresini uzatın. |
-| <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span> | *Başlangıç*, şu anki zamandan sonra. | Daha erken bir başlangıç seçin. |
+| <span class="ci-msg" data-key="RangeErrorDate">Tarih ve saat gir.</span> | Bir alan boş veya geçerli bir tarih ve saat içermiyor. | Her iki alanı da doldur. |
+| <span class="ci-msg" data-key="RangeErrorOrder">Bitiş başlangıçtan sonra olmalıdır.</span> | *Bitiş*, *Başlangıç* değerinden sonra değil. | İkisinden birini düzelt. |
+| <span class="ci-msg">Aralık en fazla … gün olabilir.</span> | Aralık, verilerin saklama süresinden uzun. | Daha kısa bir aralık seç. |
+| <span class="ci-msg">Bu veriler … gün saklanır: daha geç bir başlangıç seç.</span> | *Başlangıç*, saklanan en eski veriden önce. | Daha geç bir başlangıç seç veya [izleme ayarlarında](../administration/monitoring) verilerin saklama süresini uzat. |
+| <span class="ci-msg" data-key="RangeErrorFuture">Başlangıç gelecekte olamaz.</span> | *Başlangıç*, şu anki zamandan sonra. | Daha erken bir başlangıç seç. |
 
 ### Çözünürlük {#resolution}
 
@@ -175,7 +175,7 @@ Göstergelerin üzerindeki uyarılar:
 |---|---|
 | <span class="ci-msg">Hata oranı (…) yapılandırılan eşiğin üzerinde.</span> | En az asgari istek sayısına (varsayılan 20) ulaşılması ve hata oranının [izleme ayarlarındaki](../administration/monitoring) eşiğe (varsayılan %10) eşit veya bu eşiğin üzerinde olması. |
 | <span class="ci-msg">P95 gecikmesi (…) yapılandırılan eşiğin üzerinde.</span> | 95. yüzdeliğin yavaş istek eşiğine (varsayılan 3000 ms) eşit veya bu eşiğin üzerinde olması. |
-| <span class="ci-msg" data-key="AnalyticsTruncated">Analiz edilebilecekten daha fazla zaman dilimi eşleşti; eksiksiz sonuçlar için zaman aralığını veya filtreleri daraltın.</span> | Aralıkta çok fazla uç nokta, çağıran ve proje birleşimi olması. Aralığı veya filtreleri daraltın. |
+| <span class="ci-msg" data-key="AnalyticsTruncated">Analiz edilebilecekten daha fazla zaman dilimi eşleşti; eksiksiz sonuçlar için zaman aralığını veya filtreleri daralt.</span> | Aralıkta çok fazla uç nokta, çağıran ve proje birleşimi olması. Aralığı veya filtreleri daralt. |
 
 ### Grafikler {#charts}
 
@@ -199,7 +199,7 @@ Göstergelerin üzerindeki uyarılar:
 4. <span class="ci-ui">… bazında en yavaşlar</span>: P95 değeri en yüksek sekiz grup (*Gruplandırma ölçütü* ile belirlenen), milisaniye cinsinden
    (<span class="ci-ui" data-key="SlowestGroupsHint">Histogramlardan tahmin edilen P95 gecikmesi.</span>).
 
-Değerini görmek için bir noktanın üzerine gelin. Veri içermeyen bir grafikte <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> yazısı gösterilir.
+Değerini görmek için bir noktanın üzerine gel. Veri içermeyen bir grafikte <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> yazısı gösterilir.
 
 ### Tablo {#the-table}
 
@@ -226,18 +226,18 @@ sayfayla aynı toplu verileri içerir; istek içeriklerini hiçbir zaman içerme
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol edin. |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> | Aralıkta hiçbir istek yapılmadı veya filtreler her şeyi dışlıyor. | Daha uzun bir aralık seçin veya <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> seçeneğini kullanın. Hiçbir zaman veri kaydedilmiyorsa izlemenin açık olduğunu kontrol edin (`ContextIndex:Monitoring:Enabled` ve [izleme ayarlarındaki](../administration/monitoring) toplama seçeneği). |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span>; sunucu günlüğünü ve [Tanılama](../administration/diagnostics) sayfasını kontrol et. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span> | Aralıkta hiçbir istek yapılmadı veya filtreler her şeyi dışlıyor. | Daha uzun bir aralık seç veya <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> seçeneğini kullan. Hiçbir zaman veri kaydedilmiyorsa izlemenin açık olduğunu kontrol et (`ContextIndex:Monitoring:Enabled` ve [izleme ayarlarındaki](../administration/monitoring) toplama seçeneği). |
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Bir entegrasyon hata bildiriyor.** API anahtarına göre filtreleyin ve <span class="ci-ui" data-key="GroupBy_status">Durum kodu</span> ile gruplandırın: `401` yanlış veya
+- **Bir entegrasyon hata bildiriyor.** API anahtarına göre filtrele ve <span class="ci-ui" data-key="GroupBy_status">Durum kodu</span> ile gruplandır: `401` yanlış veya
   iptal edilmiş bir anahtarı, `403` projeye erişimi olmayan bir anahtarı, `404` var olmayan bir projeyi veya belgeyi, `429` hız sınırını belirtir.
-- **Yavaş bir entegrasyon.** <span class="ci-ui" data-key="GroupBy_operation">Uç nokta / araç</span> ile gruplandırın ve *… bazında en yavaşlar* grafiğine bakın: yüksek
+- **Yavaş bir entegrasyon.** <span class="ci-ui" data-key="GroupBy_operation">Uç nokta / araç</span> ile gruplandır ve *… bazında en yavaşlar* grafiğine bak: yüksek
   P95 değerine sahip bir arama uç noktası genellikle büyük sonuç sayfalarına veya yoğun bir veritabanındaki bir projeye işaret eder.
-- **Hangi anahtarlar hâlâ kullanılıyor?** <span class="ci-ui" data-key="Range90d">90 gün</span> boyunca <span class="ci-ui" data-key="ApiKey">API anahtarı</span> ile gruplandırın: hiç istek
+- **Hangi anahtarlar hâlâ kullanılıyor?** <span class="ci-ui" data-key="Range90d">90 gün</span> boyunca <span class="ci-ui" data-key="ApiKey">API anahtarı</span> ile gruplandır: hiç istek
   yapılmamış bir anahtar [API Erişimi](./api-access) sayfasında iptal edilebilir.
-- **Dün geceki ani artış.** İlgili zamanı kapsayan bir *Özel* aralık seçin ve *İstekler ve hatalar* grafiğini *Gecikme eğilimi* ile karşılaştırın.
+- **Dün geceki ani artış.** İlgili zamanı kapsayan bir *Özel* aralık seç ve *İstekler ve hatalar* grafiğini *Gecikme eğilimi* ile karşılaştır.
 
 ## İlgili sayfalar {#related-pages}
 

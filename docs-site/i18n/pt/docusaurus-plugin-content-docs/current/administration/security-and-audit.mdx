@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 O **registo de auditoria** regista **cada ação que altera o estado**, independentemente de quem a realiza (utilizadores, administradores, o sistema e o seu
 agendador) e de como chega (interface web, HTTP API, MCP, linha de comandos), bem como as leituras relevantes para a segurança: exportações e transferências
-de dados. Abra-o na barra lateral em **Administração → Segurança e auditoria** (endereço `/admin/audit`). Apenas os administradores o veem. O
+de dados. Abre-o na barra lateral em **Administração → Segurança e auditoria** (endereço `/admin/audit`). Apenas os administradores o veem. O
 título da página é <span class="ci-ui" data-key="Audit">Registo de auditoria</span>: <span class="ci-ui" data-key="AuditSubtitle">Cada alteração e cada exportação: quem, quando, como, o que mudou
 (antigo → novo) e o resultado.</span>
 
@@ -143,19 +143,19 @@ criação de uma base de dados de gestão nova e vazia (a configuração que se 
 
 ## Investigar {#investigate}
 
-- **«Não consigo iniciar sessão.»** Filtre pela área `login` e pelo nome de utilizador do ator. `login.failed` com `unknown or disabled user` significa que o
+- **«Não consigo iniciar sessão.»** Filtra pela área `login` e pelo nome de utilizador do ator. `login.failed` com `unknown or disabled user` significa que o
   nome está errado ou que a conta está desativada; `login.locked-out` significa 5 palavras-passe erradas (a conta fica bloqueada durante 15 minutos);
   `login.second-factor-failed` aponta para o segundo passo. As falhas de início de sessão único são explicadas em
   [Início de sessão único](./single-sign-on#messages-and-solutions), os outros casos em [Problemas de início de sessão](../troubleshooting/sign-in-problems).
-- **«Quem deu acesso a este utilizador?»** Filtre pela área `permission` e procure o utilizador em *Alvo*.
-- **«Quem alterou esta definição?»** Filtre pela ação `settings.updated` (ou pela área da página, como `observability` ou
+- **«Quem deu acesso a este utilizador?»** Filtra pela área `permission` e procura o utilizador em *Alvo*.
+- **«Quem alterou esta definição?»** Filtra pela ação `settings.updated` (ou pela área da página, como `observability` ou
   `notifications`); *Detalhes* apresenta o valor antigo e o novo.
-- **«De onde vem esta chave de API?»** Filtre por `apikey.created`; o ator é o proprietário.
-- **«O que fez este agente?»** Filtre pelo canal <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> ou <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>; a credencial do ator
+- **«De onde vem esta chave de API?»** Filtra por `apikey.created`; o ator é o proprietário.
+- **«O que fez este agente?»** Filtra pelo canal <span class="ci-ui" data-key="AuditChannelMcp">MCP</span> ou <span class="ci-ui" data-key="AuditChannelApi">API HTTP</span>; a credencial do ator
   (`apikey:…`, `oauth:…`) identifica a chave ou o cliente.
-- **Tentativas de sondagem a partir do exterior.** Ative *Apenas falhas*: muitas entradas `login.failed`, `setup.token-rejected` ou `oauth.token-rejected` provenientes
+- **Tentativas de sondagem a partir do exterior.** Ativa *Apenas falhas*: muitas entradas `login.failed`, `setup.token-rejected` ou `oauth.token-rejected` provenientes
   de um único endereço IP indicam tentativas de adivinhação. Os limites de pedidos do início de sessão (por predefinição, 10 tentativas por 5 minutos e endereço do cliente) e o bloqueio
-  impedem-nas; consulte [Reforço da segurança](./security-hardening). <span class="ci-ui" data-key="ToDate">Até</span> obter o contexto de um pedido, procure a respetiva hora na página [Registos](./logs).
+  impedem-nas; consulta [Reforço da segurança](./security-hardening). <span class="ci-ui" data-key="ToDate">Até</span> obter o contexto de um pedido, procura a respetiva hora na página [Registos](./logs).
 
 ## Ações auditadas {#audited-actions}
 

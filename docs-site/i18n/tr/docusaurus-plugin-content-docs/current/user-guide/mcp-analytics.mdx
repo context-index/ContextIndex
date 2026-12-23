@@ -14,7 +14,7 @@ import Screenshot from '@site/src/components/Screenshot';
 (`/mcp`, HTTP) ve aynı veritabanını kullanan, `contextindex mcp` ile başlatılmış yerel MCP sunucularının (stdio) çağrılarını sayar. Yalnızca toplu veriler
 saklanır: araç adları, sonuç durumları, süreler ve boyutlar; bağımsız değişkenler, istemler veya sonuçlar hiçbir zaman saklanmaz.
 
-Kenar çubuğunda **İzleme → MCP analizi** altından açın (adres: `/monitoring/mcp`). Yalnızca yöneticiler görebilir.
+Kenar çubuğunda **İzleme → MCP analizi** altından aç (adres: `/monitoring/mcp`). Yalnızca yöneticiler görebilir.
 [İşlemler panosu](./operations-dashboard), *MCP çağrıları (1 sa)* kutucuğundan buraya bağlantı verir.
 
 ## Sayfa {#the-page}
@@ -152,7 +152,7 @@ Aynı çağrıları gösteren beş küçük tablo; her birinde <span class="ci-u
    <span class="ci-ui">Kullanıcı …</span> yazar.
 3. <span class="ci-ui" data-key="ByClientLabel">İstemci etiketine göre</span>: <span class="ci-ui" data-key="ByClientLabelHint">MCP istemcisinin kendisi hakkında bildirdiği clientInfo adı;
    doğrulanmaz.</span>, <span class="ci-ui" data-key="SelfReportedUntrusted">kendi bildirdiği (güvenilmez)</span> olarak işaretlenir. Ekran görüntüsünde iki istemci kendilerini
-   `coding-agent` ve `docs-assistant` olarak adlandırmıştır. Her istemci istediği adı gönderebilir; bu nedenle kararlarınızı hiçbir zaman bu ada dayandırmayın; bu adın kaydedilmesi
+   `coding-agent` ve `docs-assistant` olarak adlandırmıştır. Her istemci istediği adı gönderebilir; bu nedenle kararlarını hiçbir zaman bu ada dayandırma; bu adın kaydedilmesi
    [İzleme ayarları](../administration/monitoring) bölümünden kapatılabilir.
 4. <span class="ci-ui" data-key="ByUser">Kullanıcıya göre</span>.
 5. <span class="ci-ui" data-key="ByProject">Projeye göre</span>: çağrıların belirttiği projeler; tüm projeleri kapsayan çağrılar için
@@ -162,20 +162,20 @@ Aynı çağrıları gösteren beş küçük tablo; her birinde <span class="ci-u
 
 | Mesaj | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg" data-key="AnalyticsLoadFailed">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullanın; sunucu günlüğünü kontrol edin. |
-| <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span>, <span class="ci-ui" data-key="NoData">Veri yok.</span> | Aralık içinde veya bu filtrelerle eşleşen araç çağrısı yok. | Daha uzun bir aralık seçin veya <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> seçeneğini kullanın. Bir istemcinin çağrıları hiç görünmüyorsa bu sunucuya bağlandığını (bkz. [İstemci bağlama](../mcp/connect-a-client)) ve izlemenin açık olduğunu kontrol edin. |
-| Çok sayıda <span class="ci-ui" data-key="RejectedRequests">Reddedilen (429, 401/403)</span> | Yanlış, süresi dolmuş veya iptal edilmiş bir anahtar ya da token kullanan veya hız sınırını aşan bir istemci (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; varsayılan olarak `ContextIndex:RemoteMcp:RequestsPerMinute`, API anahtarı, kullanıcı veya adres başına dakikada 240 istek). | İstemciye geçerli bir anahtar ([API Erişimi](./api-access)) veya token verin; çağrılar meşruysa sınırı yükseltin. |
+| <span class="ci-msg" data-key="AnalyticsLoadFailed">Analiz verileri yüklenemedi.</span> | Veritabanı okunamadı. | <span class="ci-ui" data-key="AiRetry">Yeniden dene</span> seçeneğini kullan; sunucu günlüğünü kontrol et. |
+| <span class="ci-ui" data-key="NoRequestsInPeriod">Bu dönemde istek yok.</span>, <span class="ci-ui" data-key="NoData">Veri yok.</span> | Aralık içinde veya bu filtrelerle eşleşen araç çağrısı yok. | Daha uzun bir aralık seç veya <span class="ci-ui" data-key="ClearFilters">Filtreleri temizle</span> seçeneğini kullan. Bir istemcinin çağrıları hiç görünmüyorsa bu sunucuya bağlandığını (bkz. [İstemci bağlama](../mcp/connect-a-client)) ve izlemenin açık olduğunu kontrol et. |
+| Çok sayıda <span class="ci-ui" data-key="RejectedRequests">Reddedilen (429, 401/403)</span> | Yanlış, süresi dolmuş veya iptal edilmiş bir anahtar ya da token kullanan veya hız sınırını aşan bir istemci (`ContextIndex:RateLimiting:ApiRequestsPerMinute`; varsayılan olarak `ContextIndex:RemoteMcp:RequestsPerMinute`, API anahtarı, kullanıcı veya adres başına dakikada 240 istek). | İstemciye geçerli bir anahtar ([API Erişimi](./api-access)) veya token ver; çağrılar meşruysa sınırı yükselt. |
 
 ## Kullanım senaryoları {#use-cases}
 
 - **Ajanlar hangi araçları kullanıyor?** <span class="ci-ui" data-key="Range7d">7 gün</span> boyunca varsayılan görünüm: sık `search_knowledge` çağrılarıyla birlikte
   az sayıda `get_document` çağrısı olması, genellikle arama sonuçlarının soruyu zaten yanıtladığı anlamına gelir.
-- **Çok token tüketen bir istemci.** Araçları <span class="ci-ui" data-key="EstimatedTokens">Tahmini token sayısı</span> sütununa göre sıralayın, ardından istemcinin API anahtarına göre filtreleyin: büyük
+- **Çok token tüketen bir istemci.** Araçları <span class="ci-ui" data-key="EstimatedTokens">Tahmini token sayısı</span> sütununa göre sırala, ardından istemcinin API anahtarına göre filtrele: büyük
   `get_document` sonuçları, istemci tarafından `maxLines` ile sınırlandırılabilir.
 - **Yerel sunucuyu hâlâ kim kullanıyor?** <span class="ci-ui" data-key="GroupBy_transport">Aktarım</span> için <span class="ci-ui" data-key="TransportStdio">stdio (yerel)</span> ve
   <span class="ci-ui" data-key="ActiveStdioSessions">Etkin stdio oturumları</span>.
-- **Tek bir aracın hataları.** Aracı <span class="ci-ui" data-key="ToolFilter">MCP aracı (tam ad)</span> alanına girin ve
-  <span class="ci-ui" data-key="GroupBy_project">Proje</span> ölçütüne göre gruplandırın.
+- **Tek bir aracın hataları.** Aracı <span class="ci-ui" data-key="ToolFilter">MCP aracı (tam ad)</span> alanına gir ve
+  <span class="ci-ui" data-key="GroupBy_project">Proje</span> ölçütüne göre gruplandır.
 
 ## İlgili sayfalar {#related-pages}
 

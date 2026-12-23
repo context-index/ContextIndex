@@ -35,9 +35,9 @@ versión MINOR. Estos se señalan en el CHANGELOG (en la aplicación: <span clas
 
 ContextIndex no envía encabezados de obsolescencia ni de retirada. Para mantener la compatibilidad:
 
-- lea las notas de la versión antes de actualizar y compruebe la versión con `/api/v1/health`;
-- genere los clientes a partir del documento `/openapi/v1.json` de la versión que ejecute (se genera a partir del código de esa versión);
-- ignore las propiedades de respuesta que su cliente no reconozca: pueden aparecer nuevas propiedades en las versiones MINOR, y las propiedades cuyo valor sea
+- lee las notas de la versión antes de actualizar y comprueba la versión con `/api/v1/health`;
+- genera los clientes a partir del documento `/openapi/v1.json` de la versión que ejecutes (se genera a partir del código de esa versión);
+- ignora las propiedades de respuesta que tu cliente no reconozca: pueden aparecer nuevas propiedades en las versiones MINOR, y las propiedades cuyo valor sea
   `null` se omiten de las respuestas.
 
 ## Límites de frecuencia {#rate-limits}
@@ -56,7 +56,7 @@ Los límites de solicitudes protegen al servidor frente a scripts descontrolados
   sin clave se contabilizan por usuario; las solicitudes anónimas, por dirección del cliente. En modo central, detrás de un proxy inverso, la dirección del cliente se
   obtiene de `X-Forwarded-For` solo para los proxies de confianza (`ContextIndex:TrustedProxies`, `ContextIndex:TrustedNetworks`).
 - **Un minuto completo de una vez.** De forma predeterminada, quien realiza las llamadas puede enviar las 240 solicitudes de un minuto sin esperar. Las versiones anteriores establecían la capacidad de la cubeta
-  en la mitad del límite por minuto, por lo que las solicitudes se rechazaban tras 120 llamadas; establezca `ApiBurst` explícitamente si desea que las ráfagas breves sean
+  en la mitad del límite por minuto, por lo que las solicitudes se rechazaban tras 120 llamadas; establece `ApiBurst` explícitamente si quieres que las ráfagas breves sean
   menores que el límite por minuto.
 - **Las solicitudes en cola esperan.** Cuando la cubeta está vacía, hasta `ApiQueueLimit` solicitudes de quien realiza las llamadas esperan (las más antiguas primero) hasta la
   siguiente reposición, lo que puede tardar hasta un minuto. Los clientes con tiempos de espera cortos las perciben como tiempos de espera agotados, en lugar de como `429`.
@@ -65,12 +65,12 @@ Los límites de solicitudes protegen al servidor frente a scripts descontrolados
   (`InteractiveConcurrency`); las operaciones adicionales se ponen en cola y, cuando se supera la capacidad de la cola, la interfaz muestra
   <span class="ci-msg">Too many operations are running for your account. Please wait and try again.</span>
 - **Los cambios** en estos ajustes surten efecto tras reiniciar.
-- Las solicitudes rechazadas se contabilizan en el análisis de solicitudes (`rateLimited`); consulte [Análisis de la API](../user-guide/api-analytics.mdx).
+- Las solicitudes rechazadas se contabilizan en el análisis de solicitudes (`rateLimited`); consulta [Análisis de la API](../user-guide/api-analytics.mdx).
 
 :::tip[Muchas solicitudes desde un solo script]
 
-Asigne a cada script o trabajo de CI su propia clave de API: tendrá su propia cuota y el análisis mostrará cuál la ha utilizado. Lea `Retry-After` y espere
-el tiempo indicado; no vuelva a intentarlo inmediatamente. Cuando un único trabajo necesite realmente más solicitudes, aumente `ApiRequestsPerMinute`; `ApiBurst` adopta ese valor salvo que lo establezca explícitamente.
+Asigna a cada script o trabajo de CI su propia clave de API: tendrá su propia cuota y el análisis mostrará cuál la ha utilizado. Lee `Retry-After` y espera
+el tiempo indicado; no vuelvas a intentarlo inmediatamente. Cuando un único trabajo necesite realmente más solicitudes, aumenta `ApiRequestsPerMinute`; `ApiBurst` adopta ese valor salvo que lo establezcas explícitamente.
 
 :::
 
@@ -125,12 +125,12 @@ límites, también figuran en `/api/docs`.
 | Notas de memoria del chat | 20 000 caracteres |
 | Cualquier otro cuerpo de solicitud | El límite predeterminado del servidor web (30 000 000 bytes, aproximadamente 28.6 MB) |
 
-Las solicitudes de mayor tamaño reciben una respuesta `413`; consulte [Errores](./errors.md#too-large).
+Las solicitudes de mayor tamaño reciben una respuesta `413`; consulta [Errores](./errors.md#too-large).
 
 ## Operaciones de larga duración y tiempos de espera {#long-running-operations}
 
 La API no establece un tiempo de espera propio para las solicitudes. Las operaciones que tardan mucho no mantienen abierta la solicitud: inician un trabajo en segundo plano y responden
-con `202 Accepted` y el trabajo, cuyo estado puede consultar periódicamente a continuación.
+con `202 Accepted` y el trabajo, cuyo estado puedes consultar periódicamente a continuación.
 
 | Operación | Inicio | Seguimiento |
 |---|---|---|

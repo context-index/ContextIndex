@@ -8,11 +8,11 @@ title: Sources cliquables dans les assistants de programmation
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Dans Claude Code ou Codex CLI, demandez des sources numérotées et ouvrez le lien vers le fichier et la ligne dans la réponse du terminal. Dans Cursor ou VS Code Copilot, ouvrez le lien dans la conversation. Le terminal ou l’éditeur détermine comment ouvrir le fichier et si la ligne est sélectionnée. Un client qui affiche les ressources MCP peut ouvrir directement le passage indexé.
+Dans Claude Code ou Codex CLI, demande des sources numérotées et ouvre le lien vers le fichier et la ligne dans la réponse du terminal. Dans Cursor ou VS Code Copilot, ouvre le lien dans la conversation. Le terminal ou l’éditeur détermine comment ouvrir le fichier et si la ligne est sélectionnée. Un client qui affiche les ressources MCP peut ouvrir directement le passage indexé.
 
-Si le client communique ses dossiers de travail, ContextIndex associe la source à une copie locale. En l’absence de métadonnées du dépôt, un nom de dossier unique peut suffire. Sans correspondance, le lien du tableau de bord ouvre les lignes indexées. Pour obtenir ce lien avec stdio, définissez `ContextIndex:PublicBaseUrl`.
+Si le client communique ses dossiers de travail, ContextIndex associe la source à une copie locale. En l’absence de métadonnées du dépôt, un nom de dossier unique peut suffire. Sans correspondance, le lien du tableau de bord ouvre les lignes indexées. Pour obtenir ce lien avec stdio, définis `ContextIndex:PublicBaseUrl`.
 
-Sur votre profil, choisissez le fichier local, le tableau de bord ou les deux (par défaut). HTTP utilise le choix enregistré. Stdio propose les deux destinations. L’invite `cite_sources` demande des liens Markdown numérotés.
+Sur ton profil, choisis le fichier local, le tableau de bord ou les deux (par défaut). HTTP utilise le choix enregistré. Stdio propose les deux destinations. L’invite `cite_sources` demande des liens Markdown numérotés.
 
 <Screenshot name="profile/citation-links" alt="Liens vers les sources dans les assistants de programmation" />
 

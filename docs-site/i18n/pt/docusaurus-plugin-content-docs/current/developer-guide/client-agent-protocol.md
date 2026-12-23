@@ -54,7 +54,7 @@ as restantes.
 Cada utilizador tem a sua própria área, cujo nome é um HMAC do id do utilizador com um segredo do armazenamento (`v1/owner-key`), pelo que nem o
 nome nem o id do utilizador aparecem no disco. Todas as consultas incidem sobre a área do próprio chamador: nunca se revela se outro utilizador
 tem determinado conteúdo (não há oráculo de hashes), pelo que o mesmo ficheiro de dois utilizadores é enviado e guardado duas vezes. Uma sessão,
-um envio ou uma pasta de outro utilizador responde com `404`. Coloque o armazenamento num volume encriptado; contém o mesmo código-fonte que os índices.
+um envio ou uma pasta de outro utilizador responde com `404`. Coloca o armazenamento num volume encriptado; contém o mesmo código-fonte que os índices.
 
 ## Um dispositivo por pasta {#takeover}
 

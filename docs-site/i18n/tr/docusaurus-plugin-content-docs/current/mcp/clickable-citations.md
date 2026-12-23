@@ -8,11 +8,11 @@ title: Kodlama asistanlarında tıklanabilir kaynaklar
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Claude Code veya Codex CLI kullanırken numaralı kaynaklar isteyin ve terminal yanıtındaki dosya ve satır bağlantısını açın. Cursor veya VS Code Copilot kullanırken bağlantıyı sohbetten açın. Dosyanın nasıl açılacağını ve belirtilen satıra gidilip gidilmeyeceğini terminal veya düzenleyici belirler. MCP kaynaklarını gösteren bir istemcide dizine alınan bölümü doğrudan açabilirsiniz.
+Claude Code veya Codex CLI kullanırken numaralı kaynaklar iste ve terminal yanıtındaki dosya ve satır bağlantısını aç. Cursor veya VS Code Copilot kullanırken bağlantıyı sohbetten aç. Dosyanın nasıl açılacağını ve belirtilen satıra gidilip gidilmeyeceğini terminal veya düzenleyici belirler. MCP kaynaklarını gösteren bir istemcide dizine alınan bölümü doğrudan açabilirsin.
 
-İstemci çalışma klasörlerini bildirdiğinde ContextIndex kaynağı yerel kopyayla eşleştirir. Depo üst verileri yoksa benzersiz bir klasör adı yeterli olabilir. Eşleşme bulunamazsa kontrol paneli bağlantısı dizindeki satırları açar. Stdio ile kontrol paneli bağlantıları almak için `ContextIndex:PublicBaseUrl` değerini ayarlayın.
+İstemci çalışma klasörlerini bildirdiğinde ContextIndex kaynağı yerel kopyayla eşleştirir. Depo üst verileri yoksa benzersiz bir klasör adı yeterli olabilir. Eşleşme bulunamazsa kontrol paneli bağlantısı dizindeki satırları açar. Stdio ile kontrol paneli bağlantıları almak için `ContextIndex:PublicBaseUrl` değerini ayarla.
 
-Profilinizde yerel dosyayı, kontrol panelini veya ikisini birden (varsayılan) seçin. HTTP kaydedilen seçimi kullanır. Stdio her iki hedefi de sunar. `cite_sources` istemi numaralandırılmış Markdown bağlantıları ister.
+Profilinde yerel dosyayı, kontrol panelini veya ikisini birden (varsayılan) seç. HTTP kaydedilen seçimi kullanır. Stdio her iki hedefi de sunar. `cite_sources` istemi numaralandırılmış Markdown bağlantıları ister.
 
 <Screenshot name="profile/citation-links" alt="Kodlama asistanlarında kaynak bağlantıları" />
 

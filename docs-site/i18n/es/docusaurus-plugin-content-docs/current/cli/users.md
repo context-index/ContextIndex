@@ -1,6 +1,6 @@
 ---
 title: "Usuarios: setup-admin, setup-token, reset-password, reset-sign-in-methods, unlock"
-description: "Cree el primer administrador sin navegador, emita un nuevo token de configuración, restablezca una contraseña olvidada o los métodos de inicio de sesión perdidos y quite un bloqueo de inicio de sesión desde la línea de comandos."
+description: "Crea el primer administrador sin navegador, emite un nuevo token de configuración, restablece una contraseña olvidada o los métodos de inicio de sesión perdidos y quita un bloqueo de inicio de sesión desde la línea de comandos."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -22,7 +22,7 @@ contextindex unlock <user>
 `reset-password`, `unlock` y `reset-sign-in-methods` existen también como comandos `users …` ([referencia de comandos](./reference.mdx#users)), que
 además funcionan contra un servidor en ejecución.
 
-Como todos los comandos, aceptan `--data <folder>` para indicar el directorio de datos ([Referencia de la CLI](./index.md)). Ejecútelos con la cuenta que
+Como todos los comandos, aceptan `--data <folder>` para indicar el directorio de datos ([Referencia de la CLI](./index.md)). Ejecútalos con la cuenta que
 ejecuta el host web y con su directorio de datos: de lo contrario, modificarán otra instalación, que podría estar vacía.
 
 ## Contraseñas {#passwords}
@@ -31,16 +31,16 @@ ejecuta el host web y con su directorio de datos: de lo contrario, modificarán 
 definida; de lo contrario, la solicitan en el terminal sin mostrar lo que se escribe (la tecla Retroceso funciona e Intro finaliza la entrada).
 
 - Mensajes de solicitud: <span class="ci-msg">Administrator password (min. 12 characters):</span> y <span class="ci-msg">New password (min. 12
-  characters):</span>. La contraseña se solicita **una sola vez**; no hay confirmación, así que escríbala con cuidado.
+  characters):</span>. La contraseña se solicita **una sola vez**; no hay confirmación, así que escríbela con cuidado.
 - Cuando la entrada está redirigida (un script, una tubería, `docker compose exec -T`), no se solicita la contraseña y el comando se detiene con
   <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span>
 - Las reglas de contraseña son las mismas que en la aplicación web: al menos **12 caracteres** con al menos **4 caracteres diferentes**; no
-  se exige ningún tipo de carácter. Puede utilizar una frase de contraseña larga.
+  se exige ningún tipo de carácter. Puedes utilizar una frase de contraseña larga.
 
-:::warning[Evite que la contraseña quede en el historial y los registros]
+:::warning[Evita que la contraseña quede en el historial y los registros]
 
 Una variable de entorno definida en la línea de comandos queda en el historial del intérprete de comandos. En las sesiones interactivas, es preferible introducirla cuando se solicite; en los scripts,
-lea el valor de un almacén de secretos y elimine la variable después.
+lee el valor de un almacén de secretos y elimina la variable después.
 
 :::
 
@@ -73,21 +73,21 @@ If you forget your password, you can reset it only with one of these codes (each
 A reset link by e-mail exists only when e-mail (SMTP) is set up under Administration > Notifications.
 ```
 
-Después, la aplicación web muestra la página de inicio de sesión en lugar de la página de configuración inicial; el token de configuración ya no es necesario. En los scripts, guarde los códigos
-en su almacén de secretos en lugar de en un registro de compilación.
+Después, la aplicación web muestra la página de inicio de sesión en lugar de la página de configuración inicial; el token de configuración ya no es necesario. En los scripts, guarda los códigos
+en tu almacén de secretos en lugar de en un registro de compilación.
 
 :::info[Qué más se habría solicitado en la configuración desde el navegador]
 
 `setup-admin` solo crea la cuenta. Las demás opciones de la configuración inicial conservan sus valores predeterminados: la base de datos es la que la CLI
 [utiliza siempre](./index.md#the-database) (fijada por configuración; si no, guardada en `database.json`; si no, SQLite en el directorio de datos), y el resto de los ajustes se
-modifican más adelante en *Administración*. Para utilizar PostgreSQL desde el principio, defina `ContextIndex__Database__Provider` y
+modifican más adelante en *Administración*. Para utilizar PostgreSQL desde el principio, define `ContextIndex__Database__Provider` y
 `ContextIndex__Database__ConnectionString` tanto para la CLI como para la aplicación web antes de ejecutar `setup-admin`.
 
 :::
 
 | Mensaje | Código de salida | Causa y solución |
 |---|---|---|
-| <span class="ci-msg">error: An administrator already exists.</span> | `2` | La instalación ya tiene usuarios. Inicie sesión o utilice `reset-password`. |
+| <span class="ci-msg">error: An administrator already exists.</span> | `2` | La instalación ya tiene usuarios. Inicia sesión o utiliza `reset-password`. |
 | <span class="ci-msg">error: Validation failed: password: Passwords must be at least 12 characters.</span> | `2` | La contraseña es demasiado corta. Las demás reglas de contraseña se indican del mismo modo, por ejemplo, <span class="ci-msg">Passwords must use at least 4 different characters.</span> |
 | <span class="ci-msg">error: Set CONTEXTINDEX_ADMIN_PASSWORD when input is redirected.</span> | `2` | No hay un terminal en el que solicitar la contraseña. |
 
@@ -120,7 +120,7 @@ docker compose exec contextindex contextindex setup-token --new                 
 
 | Mensaje | Código de salida | Causa |
 |---|---|---|
-| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | La configuración inicial ya se ha completado; inicie sesión. |
+| <span class="ci-msg">error: Setup is complete: an administrator exists, so no setup token is needed or accepted.</span> | `2` | La configuración inicial ya se ha completado; inicia sesión. |
 
 ## reset-password {#reset-password}
 
@@ -129,7 +129,7 @@ cierran las sesiones existentes del usuario (cambia el sello de seguridad) y el 
 
 Salida: <span class="ci-msg">Password reset; the account is unlocked and existing sessions are signed out.</span> Para una cuenta local,
 también <span class="ci-msg">At the next sign-in the user saves a new set of recovery codes (the old ones no longer work).</span> Los segundos
-factores y las claves de acceso se conservan; consulte [reset-sign-in-methods](#reset-sign-in-methods).
+factores y las claves de acceso se conservan; consulta [reset-sign-in-methods](#reset-sign-in-methods).
 
 | Mensaje | Código de salida | Causa |
 |---|---|---|
@@ -185,7 +185,7 @@ Salida: <span class="ci-msg">User '&lt;user&gt;' unlocked.</span> El comando tam
 ## Quién puede ejecutar estos comandos {#who-may-run-these-commands}
 
 Cualquier persona que pueda ejecutar la CLI con acceso al directorio de datos y a la base de datos. Es una decisión de diseño: los comandos son la vía de recuperación
-cuando ningún administrador puede iniciar sesión. Proteja el directorio de datos (y las credenciales de PostgreSQL) en consecuencia; consulte
+cuando ningún administrador puede iniciar sesión. Protege el directorio de datos (y las credenciales de PostgreSQL) en consecuencia; consulta
 [Seguridad y auditoría](../administration/security-and-audit.mdx).
 
 ## Páginas relacionadas {#related-pages}

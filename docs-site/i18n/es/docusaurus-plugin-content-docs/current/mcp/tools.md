@@ -10,7 +10,7 @@ description: Todas las herramientas MCP de ContextIndex con sus argumentos (tipo
 ContextIndex registra las **herramientas integradas** que se enumeran a continuación; todas ellas son de solo lectura. Son las mismas en el servidor stdio local y
 en el endpoint remoto `/mcp`, y la página [Integraciones y MCP](./connect-a-client.md#the-integrations-mcp-page) las enumera en
 <span class="ci-ui" data-key="McpTools">Herramientas MCP</span>. Las herramientas de los plugins solo se enumeran junto a ellas mientras un administrador tenga habilitado un
-proveedor con licencia; consulte [Herramientas de plugins](#plugin-tools).
+proveedor con licencia; consulta [Herramientas de plugins](#plugin-tools).
 Esta página describe cada argumento y cada campo de resultado tal como los implementa el servidor. Las descripciones de las herramientas entre comillas son las que
 reciben los agentes en `tools/list`.
 
@@ -22,7 +22,7 @@ Cuando un analizador indica un proyecto vinculado, `get_entity_relationships` in
 |---|---|---|
 | [`search_documentation`](#search_documentation) | Secciones de la documentación de ContextIndex, con enlaces a las páginas | «¿Cómo añado un proyecto en el panel de control?» |
 | [`search_knowledge`](#search_knowledge) | Pasajes de documentación y código, con citas | «¿Dónde se cambia el estado del pedido?» |
-| [`get_document`](#get_document) | El texto de un documento, por intervalos de líneas | «Muestre las líneas 40–80 de schema.sql.» |
+| [`get_document`](#get_document) | El texto de un documento, por intervalos de líneas | «Muestra las líneas 40–80 de schema.sql.» |
 | [`get_json_value`](#get_json_value) | Un valor de un documento JSON mediante JSON Pointer, sin leer el archivo | «¿Cuál es el resultado del caso 12 en evidence.json?» |
 | [`get_document_hierarchy`](#get_document_hierarchy) | El árbol numerado de la documentación (1, 1.1, 1.1.2 …) | «¿Qué hay dentro del capítulo 1.2?» |
 | [`get_table_details`](#get_table_details) | Columnas, claves, índices, desencadenadores y usos de una tabla o vista | «¿Cómo es la tabla Orders y qué elementos escriben en ella?» |
@@ -34,19 +34,19 @@ Cuando un analizador indica un proyecto vinculado, `get_entity_relationships` in
 | [`get_project_structure`](#get_project_structure) | Subproyectos, soluciones, dependencias, puntos de entrada, pruebas y árbol de carpetas | «¿Qué proyectos contiene la solución?» |
 | [`get_project_information`](#get_project_information) | Proyectos, carpetas de origen, estado de Git, enlaces y estadísticas | «¿Qué proyectos están indexados?» |
 | [`get_indexing_status`](#get_indexing_status) | Si el índice está actualizado, la ejecución en curso por etapa y por trabajador con tiempo restante estimado, ejecuciones en pausa y recientes, estado del índice vectorial y problemas | «¿Está actualizado el índice?» |
-| [`get_architecture_map`](#get_architecture_map) | Módulos, servicios, controladores, acceso a datos y su comunicación | «Muestre la arquitectura del backend.» |
+| [`get_architecture_map`](#get_architecture_map) | Módulos, servicios, controladores, acceso a datos y su comunicación | «Muestra la arquitectura del backend.» |
 | [`get_file_dependencies`](#get_file_dependencies) | De qué depende un archivo y qué depende de él | «¿Qué elementos utilizan Orders.cs?» |
 | [`get_cross_project_map`](#get_cross_project_map) | Relaciones entre proyectos | «¿Cómo se conectan la aplicación móvil y la API?» |
 | [`get_token_usage_summary`](#get_token_usage_summary) | Los tokens que devolvió el índice y los tokens que un cliente habría leído sin él, por día y canal | «¿Cuántos tokens ahorró el índice este mes?» |
 | [`get_build_state`](#get_build_state) | Si este host es una compilación oficial, de desarrollo o modificada | «¿Es esta una compilación oficial?» |
 | [`list_ui_contributions`](#list_ui_contributions) | Las páginas, secciones, tarjetas y ajustes que los plugins añaden a la interfaz | «¿Qué páginas añade el plugin de análisis?» |
 | [`list_plugin_data`](#list_plugin_data) | Lo que los plugins han guardado en su almacén de datos, por plugin o entrada por entrada | «¿Cuántos datos ha guardado cada plugin?» |
-| [`export_plugin_data`](#export_plugin_data) | Las entradas guardadas de un plugin con sus valores | «Exporte lo que el plugin de revisión guardó para este proyecto.» |
+| [`export_plugin_data`](#export_plugin_data) | Las entradas guardadas de un plugin con sus valores | «Exporta lo que el plugin de revisión guardó para este proyecto.» |
 
 ## Prompt y recursos {#prompt-and-resources}
 
 Además de las herramientas, el servidor ofrece un **prompt** y **recursos** para los pasajes que cita. Ambos están siempre activos, en el servidor stdio
-y en `/mcp`; no hay ningún ajuste para ellos. Consulte [Fuentes con enlaces en asistentes de programación](./clickable-citations.md) para saber cómo los muestran
+y en `/mcp`; no hay ningún ajuste para ellos. Consulta [Fuentes con enlaces en asistentes de programación](./clickable-citations.md) para saber cómo los muestran
 los clientes.
 
 - **Prompt `cite_sources`** ("Answer with numbered, clickable sources.", sin argumentos). `prompts/list` lo enumera y `prompts/get`
@@ -58,7 +58,7 @@ los clientes.
   texto indexado de esas líneas (como máximo unos 4 MB; de lo contrario, <span class="ci-msg">This indexed passage is too large. Request a smaller line
   range.</span>). Los pasajes desconocidos, sin acceso de lectura o modificados responden con el error de protocolo <span class="ci-msg">Indexed file not found.</span> Se
   aplican los permisos de proyecto del solicitante, igual que en las herramientas. No hay una lista fija de recursos: las URI proceden de las citas.
-- **Citas en los resultados de las herramientas.** Consulte [Cómo se devuelven los resultados](#result-format).
+- **Citas en los resultados de las herramientas.** Consulta [Cómo se devuelven los resultados](#result-format).
 
 ## Cómo se devuelven los resultados {#result-format}
 
@@ -71,7 +71,7 @@ los clientes.
   `projectId`, `source`, `path`, `startLine`, `endLine`, `citation`, el `resourceUri` del pasaje y, cuando están disponibles, `dashboardUrl`,
   `localUri` (una copia local coincidente entre las carpetas de trabajo del cliente), `freshness`, `excerpt` y un enlace Markdown ya preparado
   (`markdown`). Las primeras 20 citas también siguen al texto como bloques `resource_link`. Los enlaces que aparecen dependen de la opción que el usuario
-  eligió en el perfil (archivo local, panel o ambos); consulte [Fuentes con enlaces](./clickable-citations.md). Las demás herramientas solo devuelven el
+  eligió en el perfil (archivo local, panel o ambos); consulta [Fuentes con enlaces](./clickable-citations.md). Las demás herramientas solo devuelven el
   texto JSON. No hay `outputSchema`.
 - Cada ubicación incluye el proyecto, la carpeta de origen (`source`), la ruta relativa a esa carpeta y las líneas numeradas a partir de 1. Los resultados de búsqueda
   también incluyen una `citation` ya preparada (`project/source/path:start-end`).
@@ -92,7 +92,7 @@ Las herramientas de grafo aceptan un argumento `entity` (o `table`): una **clave
 Los documentos y las secciones no se resuelven por nombre. Cuando un nombre coincide con varias entidades y ninguna constituye claramente una definición más sólida, la
 llamada falla e incluye los candidatos, por ejemplo:
 <span class="ci-msg">'Orders' matches 2 entities. Use one of the keys. Candidates: table:archive.orders (table, schema.sql:3), table:sales.orders (table, schema.sql:9)</span>
-(un máximo de 25 candidatos). Repita la llamada con una de las claves o restrinja `projectIds`. Una clave o un nombre de entidad debe tener entre 1 y 512 caracteres.
+(un máximo de 25 candidatos). Repite la llamada con una de las claves o restringe `projectIds`. Una clave o un nombre de entidad debe tener entre 1 y 512 caracteres.
 
 ### Certeza {#certainty}
 
@@ -157,7 +157,7 @@ conocimientos revisados pasan `approvedOnly=true` y/o `committedOnly=true`.
 | Campo | Contenido |
 |---|---|
 | `view` | `architecture`, `files` o `cross-project` |
-| `nodes[]` | `id` (estable dentro de la vista, por ejemplo, `m:shop/backend`; páselo en `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (miembros por tipo), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
+| `nodes[]` | `id` (estable dentro de la vista, por ejemplo, `m:shop/backend`; pásalo en `expand`), `kind`, `category`, `label`, `key`, `projectId`, `parent`, `isGroup`, `collapsed`, `memberCount`, `counts` (miembros por tipo), `summary`, `role`, `roleCertainty`, `certainty`, `location`, `resolved`, `focus`, `distance`, `expandable`, `storage`, `status`, `uncommittedOnly`, `localOnly`, `properties` |
 | `edges[]` | `id`, `source`, `target`, `kind`, `certainty`, `verified`, `inferredOnly`, `resolution`, `count` (relaciones agregadas en la arista), `aggregated`, `crossProject`, `crossBoundary` (entre módulos o proyectos), `inCycle`, `declared`, `uncommittedOnly`, `localOnly`, `evidence[]` (`location`, `fromKey`, `toKey`, `fromName`, `toName`, `kind`, `certainty`, `resolution`, `origin`, `description`) |
 | `focusId` | El nodo del archivo o proyecto en el que se centra la vista |
 | `cycles` | Listas de identificadores de nodos que forman un ciclo |
@@ -183,7 +183,7 @@ conocimientos revisados pasan `approvedOnly=true` y/o `committedOnly=true`.
 | Subproyectos y carpetas de `get_project_structure` | 200 | 1000 | – |
 
 Los valores superiores a un máximo se reducen hasta ese máximo (sin error); los valores inferiores a 1 se elevan a 1. Los ajustes pertenecen a la configuración del sistema de los
-administradores (consulte [Configuración](../administration/settings.mdx)).
+administradores (consulta [Configuración](../administration/settings.mdx)).
 
 ## search_documentation {#search_documentation}
 
@@ -227,7 +227,7 @@ administradores (consulte [Configuración](../administration/settings.mdx)).
 **Resultado.** `query`, `modeRequested`, `modeUsed`, `page`, `pageSize`, `totalResults`, `hasMore`, `projectsSearched`, `results[]`,
 `relatedEntities[]`, `warnings[]`, `elapsedMs`, `projects[]` (`id`, `name`, `storage`, `status`: `searched` o `failed`, `error`),
 `failedProjects[]` (`projectId`, `reason`), `partial` y, solo mientras hay un reordenador de búsqueda seleccionado para los proyectos,
-`reranking` (`status`: `applied`, `fallback` o `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; consulte
+`reranking` (`status`: `applied`, `fallback` o `skipped`; `reranker`, `name`, `candidates`, `durationMs`, `reason`; consulta
 [Reordenación](../user-guide/search#reranking)).
 
 Cada resultado: `documentId`, `chunkId`, `projectId`, `projectName`, `storage` (`sqlite`, `postgresql`, `shared-sqlite` o
@@ -280,12 +280,12 @@ request.</span>
 `truncated`, `nextStartLine` (cuando está truncado: la línea que debe solicitarse a continuación), `content` y, si se solicita, `outline[]` (`numbering`, `title`,
 `level`, `startLine`, `endLine`). Para los adjuntos, además, `attachment` (`documentId`, `format`, `type`, `mediaType`, `sizeBytes`, `title`,
 `parts`, `partKind`, `width`, `height`, `previewable`, `downloadUrl`, `previewUrl`) y `downloadLink` (`url`, `absoluteUrl`, `expiresAt`,
-`fileName`, `mediaType`, `sizeBytes`): consulte [Adjuntos](../user-guide/attachments.md#download-links). Cada enlace emitido se audita
+`fileName`, `mediaType`, `sizeBytes`): consulta [Adjuntos](../user-guide/attachments.md#download-links). Cada enlace emitido se audita
 (`attachment.download-link-issued`). Los resultados de búsqueda (`search_knowledge`) incluyen `attachment` para los pasajes de adjuntos y
 `attachments[]` para las imágenes y los archivos que un pasaje de Markdown o HTML muestra o enlaza.
 
 Errores: <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">No se encontró el documento o no tiene acceso a él.</span>
+<span class="ci-msg" data-key="DocumentNotFound">No se encontró el documento o no tienes acceso a él.</span>
 
 ## get_json_value {#get_json_value}
 
@@ -309,7 +309,7 @@ Errores: <span class="ci-msg">Specify a documentId, or a projectId together with
 no es válido antes de él). El valor se lee del índice como flujo: un archivo JSON de 45 MB nunca se carga de una vez. Solo lectura.
 
 Errores: <span class="ci-msg">A JSON Pointer is empty or starts with '/', e.g. /cases/12/result.</span> ·
-<span class="ci-msg" data-key="DocumentNotFound">No se encontró el documento o no tiene acceso a él.</span>
+<span class="ci-msg" data-key="DocumentNotFound">No se encontró el documento o no tienes acceso a él.</span>
 
 ## get_document_hierarchy {#get_document_hierarchy}
 
@@ -342,8 +342,8 @@ ejemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 | `table` | string | **obligatorio** | Nombre o clave: `Orders`, `dbo.Orders`, `table:dbo.orders`. |
 | `projectIds` | string[] | todos con permiso de lectura | |
 | `includeInferred` | boolean | `false` | Incluir usos potenciales, como menciones en el texto. |
-| `minimumCertainty` | string | – | Consulte [Certeza](#certainty). |
-| `branch`, `approvedOnly`, `committedOnly` | | | Consulte [Filtros de evidencias](#common-filters). |
+| `minimumCertainty` | string | – | Consulta [Certeza](#certainty). |
+| `branch`, `approvedOnly`, `committedOnly` | | | Consulta [Filtros de evidencias](#common-filters). |
 
 **Resultado.** `table` (resumen de entidad), `definitions[]`, `columns[]` (`name`, `dataType`, `nullable`, `primaryKey`, `foreignKey`,
 `references` – la clave de la columna referenciada, `description`, `sources` como `database/schema.sql:10 (verified, uncommitted)`),
@@ -364,7 +364,7 @@ ejemplo, `missing-parent`), `sectionId`, `path`, `numbering`, `message` (<span c
 | `exact` | boolean | `false` | Coincidencia exacta de nombre, sin distinguir entre mayúsculas y minúsculas. |
 | `page` | integer | `1` | |
 | `pageSize` | integer | `25` | Limitado al intervalo 1–100. |
-| `branch`, `approvedOnly`, `committedOnly` | | | Consulte [Filtros de evidencias](#common-filters). |
+| `branch`, `approvedOnly`, `committedOnly` | | | Consulta [Filtros de evidencias](#common-filters). |
 
 **Resultado.** `page`, `pageSize`, `hasMore` y `entities[]` (resúmenes de entidad). Si no hay coincidencias, se devuelve una lista vacía, no un error. El orden:
 
@@ -389,11 +389,11 @@ parcial) es una sola entrada; su `primaryLocation` es la definición más sólid
 
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
-| `entity` | string | **obligatorio** | Clave o nombre; consulte [Claves de entidad](#entity-keys). |
+| `entity` | string | **obligatorio** | Clave o nombre; consulta [Claves de entidad](#entity-keys). |
 | `projectIds` | string[] | todos con permiso de lectura | |
 | `includeInferred` | boolean | `false` | Con este argumento también se enumeran las referencias sin resolver. |
 | `limit` | integer | `50` | Relaciones por dirección, limitado al intervalo 1–500. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte más arriba. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |
 
 **Resultado.** `entity` (resumen), `definitions[]`, `outgoing[]`, `incoming[]` (relaciones), `children[]` (entidades contenidas, como las
 columnas de una tabla), `truncated` (más relaciones que `limit`) y `notes[]`.
@@ -413,7 +413,7 @@ columnas de una tabla), `truncated` (más relaciones que `limit`) y `notes[]`.
 | `includeInferred` | boolean | `false` | |
 | `includeUnresolved` | boolean | `false` | Añadir las referencias sin resolver como nodos. |
 | `maxNodes` | integer | `100` | Limitado al intervalo 1–1000. |
-| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte más arriba. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |
 
 **Resultado.** `root` (nodo), `direction`, `depth` (el valor aplicado), `nodes[]`, `edges[]`, `cycles[]` (listas de claves), `unresolvedEdges[]`
 (un máximo de 100), `completeness` e `includedCertainty`. `trace_dependencies` sobre `module:<name>` sigue `depends_on` entre subproyectos.
@@ -432,7 +432,7 @@ columnas de una tabla), `truncated` (más relaciones que `limit`) y `notes[]`.
 | `includeInferred` | boolean | `false` | |
 | `maxNodes` | integer | `100` | Entidades afectadas, limitado al intervalo 1–1000. |
 | `includeDiagram` | boolean | `false` | Devolver también un diagrama Mermaid en `mermaid`. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulte más arriba. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |
 
 Un cambio en una entidad también cambia sus partes: el análisis parte de la entidad **y** de las partes que contiene (las columnas de una tabla, los
 miembros de una clase), enumeradas en `includedParts`.
@@ -450,10 +450,10 @@ only. Absence of a result does not prove absence of a dependency.</span> Cada el
 | Argumento | Tipo | Predeterminado | Reglas |
 |---|---|---|---|
 | `entity` | string | **obligatorio** | Clave o nombre. |
-| `direction` | string | `upstream` | `upstream`, `downstream` o `both` (tenga en cuenta que el valor predeterminado es distinto). |
+| `direction` | string | `upstream` | `upstream`, `downstream` o `both` (ten en cuenta que el valor predeterminado es distinto). |
 | `depth` | integer | `3` | Se limita al intervalo 1–8. |
 | `includeInferred` | boolean | `false` | |
-| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Véase más arriba. |
+| `projectIds`, `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |
 
 **Resultado.** Texto del código fuente Mermaid (no JSON), por ejemplo:
 
@@ -558,7 +558,7 @@ fragmento tiene un vector), `progress` (la ejecución en curso: `phase`, `overal
 | `projectIds` | string[] | todos los que tienen acceso de lectura | |
 | `expand` | string[] | – | Ids de nodos de módulos o grupos que se deben abrir, obtenidos de un resultado anterior (por ejemplo, `m:shop/backend`). |
 | `maxNodes` | integer | `150` | Se limita al intervalo 1–1000. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Véase más arriba. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |
 
 **Resultado.** Un [grafo del explorador](#shared-objects) con `view: "architecture"`. Los nodos de módulos contienen `role`, `roleCertainty`
 (`verified`, `documented` o `inferred`) y `properties.boundary` (`folder` para las carpetas de nivel superior).
@@ -575,7 +575,7 @@ fragmento tiene un vector), `progress` (la ejecución en curso: `phase`, `overal
 | `path` | string | **obligatorio** | `source/path`, una ruta o una clave de documento. |
 | `direction` | string | `both` | `both`, `outgoing` (también `downstream`) o `incoming` (también `upstream`). En caso contrario: <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction debe ser both, outgoing o incoming.</span> |
 | `maxNodes` | integer | `150` | Se limita al intervalo 1–1000. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Véase más arriba. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |
 
 **Resultado.** Un [grafo del explorador](#shared-objects) con `view: "files"` y `focusId` (el nodo del archivo, por ejemplo,
 `f:shop/backend/Orders.cs`). Las carpetas de origen aparecen como nodos de grupo.
@@ -591,7 +591,7 @@ fragmento tiene un vector), `progress` (la ejecución en curso: `phase`, `overal
 |---|---|---|---|
 | `projectIds` | string[] | todos los que tienen acceso de lectura | |
 | `focusProjectId` | string | – | Enumera las relaciones de este proyecto con otros proyectos, entidad por entidad. |
-| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Véase más arriba. |
+| `minimumCertainty`, `branch`, `approvedOnly`, `committedOnly` | | | Consulta más arriba. |
 
 **Resultado.** Un [grafo del explorador](#shared-objects) con `view: "cross-project"`; los nodos de proyectos contienen `storage`, `status` y `counts`
 (`documents`, `entities`, `relations`). Si solo hay un proyecto con acceso de lectura, una nota indica <span class="ci-msg">Only one project is readable or selected:
@@ -613,7 +613,7 @@ there are no cross-project relations to show.</span>
 `totals` (`calls`, `returnedTokens`, `naiveTokens`, `naiveCalls`, `naiveReturnedTokens`, `savedTokens`, `savedPercent`, `results`,
 `durationMs`, `estimatedCalls`), `byDay[]` (`day`, `calls`, `returnedTokens`, `naiveTokens`, `savedTokens`), `byChannel[]` (`channel`,
 `totals`), `estimationMethod` y `estimationVersion`; para los administradores también `overhead` (el coste medido de la recopilación).
-`returnedTokens` son caracteres / 4 (una estimación), salvo en las respuestas del chat, que contó el modelo de chat. Consulte
+`returnedTokens` son caracteres / 4 (una estimación), salvo en las respuestas del chat, que contó el modelo de chat. Consulta
 [Analítica de tokens](../user-guide/token-analytics) para saber cómo se calculan las cifras y qué se almacena. Las llamadas a esta
 herramienta no se registran.
 
@@ -622,7 +622,7 @@ herramienta no se registran.
 > Read this ContextIndex host's build state (official, development or modified).
 
 Sin argumentos. **Resultado.** El texto `official`, `development` o `modified` (no JSON). El mismo estado lo muestran
-`GET /api/v1/admin/diagnostics` y `contextindex diagnostics`; los plugins pueden exigir una compilación oficial; consulte
+`GET /api/v1/admin/diagnostics` y `contextindex diagnostics`; los plugins pueden exigir una compilación oficial; consulta
 [Plugins](../administration/plugins.mdx).
 
 ## list_ui_contributions {#list_ui_contributions}
@@ -633,7 +633,7 @@ Sin argumentos. **Resultado.** El texto `official`, `development` o `modified` (
 > the API or the CLI. Empty without a selected, licensed plugin.
 
 Sin argumentos. **Resultado.** Una lista con `key`, `point`, `pluginId`, `pluginName`, `id`, `kind`, `title`, `description`, `slot`, `audience`,
-`icon`, `uiId`, `route`, `order`, `hidden`, `available` y `problem`. Consulte [Páginas, tarjetas y temas de plugins](../administration/plugin-ui.mdx).
+`icon`, `uiId`, `route`, `order`, `hidden`, `available` y `problem`. Consulta [Páginas, tarjetas y temas de plugins](../administration/plugin-ui.mdx).
 
 ## list_plugin_data {#list_plugin_data}
 
@@ -652,7 +652,7 @@ Sin argumentos. **Resultado.** Una lista con `key`, `point`, `pluginId`, `plugin
 | `limit` | integer | `50` | como máximo 500 entradas por página |
 | `after` | string | – | El valor `next` de la página anterior |
 
-Consulte [Datos de plugins](../administration/plugin-data.mdx).
+Consulta [Datos de plugins](../administration/plugin-data.mdx).
 
 ## export_plugin_data {#export_plugin_data}
 
@@ -678,7 +678,7 @@ el proveedor en [Puntos de extensión](../administration/plugins.mdx#extension-p
 herramienta integrada. Las herramientas de plugins que solo leen están disponibles para todos los solicitantes. Las herramientas de plugins que cambian datos solo se
 enumeran y se pueden llamar en `/mcp`, con una clave de API o un token OAuth que incluya el ámbito `mcp:write`, y actúan dentro de los proyectos que el usuario
 puede administrar; el servidor stdio local nunca las ofrece. Cada llamada a una herramienta de plugin se audita (`plugin.mcp-tool-called`, `plugin.mcp-tool-denied`).
-Consulte [Quién puede utilizarlo](./remote-mcp.md#authentication).
+Consulta [Quién puede utilizarlo](./remote-mcp.md#authentication).
 
 ## Errores {#errors}
 
@@ -689,7 +689,7 @@ Los argumentos no válidos y la ausencia de conocimiento se devuelven como **res
 | Mensaje | Causa |
 |---|---|
 | <span class="ci-msg">No indexed entity matches '…'.</span> | No hay ninguna entidad con esta clave o nombre (en los proyectos con acceso de lectura, tras aplicar los filtros). |
-| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nombre ambiguo; consulte [Claves de entidad](#entity-keys). |
+| <span class="ci-msg">'…' matches N entities. Use one of the keys. Candidates: …</span> | Nombre ambiguo; consulta [Claves de entidad](#entity-keys). |
 | <span class="ci-msg">An entity key or name of 1-512 characters is required.</span> | `entity` vacío o demasiado largo. |
 | <span class="ci-msg">Project '…' was not found or you do not have access to it.</span> | Proyecto desconocido, deshabilitado o sin acceso de lectura. |
 | <span class="ci-msg">The query must contain 1-1000 characters.</span> | `query` vacío o demasiado largo. |
@@ -699,7 +699,7 @@ Los argumentos no válidos y la ausencia de conocimiento se devuelven como **res
 | <span class="ci-msg" data-key="Svc_ExplorerDirectionInvalid">direction debe ser both, outgoing o incoming.</span> | `direction` no válido (`get_file_dependencies`). |
 | <span class="ci-msg" data-key="Svc_MinimumCertaintyInvalid">minimumCertainty debe ser verified, documented o inferred.</span> | `minimumCertainty` no válido. |
 | <span class="ci-msg">Specify a documentId, or a projectId together with a path (source/relative/path.md).</span> | `get_document` sin un documento. |
-| <span class="ci-msg" data-key="DocumentNotFound">No se encontró el documento o no tiene acceso a él.</span> | Documento desconocido o sin acceso de lectura. |
+| <span class="ci-msg" data-key="DocumentNotFound">No se encontró el documento o no tienes acceso a él.</span> | Documento desconocido o sin acceso de lectura. |
 | <span class="ci-msg">Authentication is required.</span> | La cuenta de quien realiza la llamada dejó de poder utilizarse (por ejemplo, por un bloqueo) mientras la credencial aún se aceptaba. |
 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> | Un error inesperado del servidor; los detalles solo figuran en el registro del servidor. |
 
@@ -721,10 +721,10 @@ Los agentes o prompts escritos para el servidor stdio del prototipo, implementad
 |---|---|
 | `trace_relations` (`entityId`; relaciones candidatas directas y documentadas) | `get_entity_relationships` (relaciones directas con certeza y evidencia) o `trace_dependencies` (varios niveles) |
 | `get_index_statistics` | `get_project_information` (estadísticas) y `get_indexing_status` (ejecuciones, embeddings pendientes, problemas) |
-| `allProjects=true` en `search_knowledge` | Omita `projectIds`: se busca en todos los proyectos con acceso de lectura |
+| `allProjects=true` en `search_knowledge` | Omite `projectIds`: se busca en todos los proyectos con acceso de lectura |
 | `projectId` en `search_knowledge` / `find_entities`, con los proyectos relacionados añadidos automáticamente | `projectIds` (array); los proyectos vinculados solo se incluyen con `includeLinkedProjects=true` |
 | `includeCandidates` en `analyze_impact` / `get_impact_diagram` | `includeInferred` |
-| `entityId` (`<project>:table:<name>`) | `entity`: una clave (`table:sales.orders`) o un nombre; restrinja los proyectos con `projectIds` |
+| `entityId` (`<project>:table:<name>`) | `entity`: una clave (`table:sales.orders`) o un nombre; restringe los proyectos con `projectIds` |
 | `limit` | `pageSize` + `page` (búsqueda, `find_entities`), `maxNodes` (herramientas de grafo), `limit` (`get_entity_relationships`) |
 | `get_document` con `id` / `full` | `documentId` o `projectId` + `path`, con `startLine` / `endLine` / `maxLines` |
 | Errores como `{ "error": … }` con `isError: false` | Errores como resultados de herramientas con `isError: true` |

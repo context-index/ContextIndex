@@ -1,13 +1,13 @@
 ---
 title: "Linux'ta kurulum"
-description: "ContextIndex'i Linux x64 veya ARM64 üzerinde sürüm arşivinden kurun: paketler, indirme ve doğrulama, kendi kullanıcısı olan bir systemd hizmeti, ters proxy, GPU sürücüleri ve veri dizini."
+description: "ContextIndex'i Linux x64 veya ARM64 üzerinde sürüm arşivinden kur: paketler, indirme ve doğrulama, kendi kullanıcısı olan bir systemd hizmeti, ters proxy, GPU sürücüleri ve veri dizini."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Bu sayfada sürüm arşivini **Linux x64 veya ARM64** üzerinde kuracaksınız: önce kişisel kullanımınız için, ardından bir sunucu için **systemd hizmeti** olarak.
+Bu sayfada sürüm arşivini **Linux x64 veya ARM64** üzerinde kuracaksın: önce kişisel kullanımın için, ardından bir sunucu için **systemd hizmeti** olarak.
 Komutlarda Debian ve Ubuntu paket adları kullanılır; diğer dağıtımlarda aynı paketler benzer adlarla bulunur.
 
 ## Gereksinimler {#requirements}
@@ -20,7 +20,7 @@ Komutlarda Debian ve Ubuntu paket adları kullanılır; diğer dağıtımlarda a
 | `libvulkan1` ve bir GPU sürücüsü | Yerel yapay zekâ sohbetinin GPU ile hızlandırılması, **yalnızca x64** (isteğe bağlı) | `sudo apt install libvulkan1 mesa-vulkan-drivers` (AMD, Intel) veya NVIDIA sürücüsü |
 
 Arşivler glibc tabanlı dağıtımlar için derlenmiştir. Sürüm arşivleri Alpine ve diğer musl tabanlı dağıtımları desteklemez
-(bu dağıtımlarda [Docker görüntüsünü](./docker) kullanın). ARM64 üzerinde yerel yapay zekâ sohbeti yalnızca CPU üzerinde çalışır.
+(bu dağıtımlarda [Docker görüntüsünü](./docker) kullan). ARM64 üzerinde yerel yapay zekâ sohbeti yalnızca CPU üzerinde çalışır.
 
 ```bash
 sudo apt update
@@ -41,14 +41,14 @@ Paketler systemd gerektirir ve kitaplıklarını bağımlılık olarak bildirir 
 önerilir. **Sınırlama:** `linux-arm64` üzerinde yerel yapay zekâ sohbeti glibc 2.38 gerektirir (llama.cpp kitaplıkları); Debian 12 veya RHEL 9 ve türevleri gibi
 daha eski bir glibc'de yalnızca yerel sohbet modelleri yüklenemez, geri kalan her şey çalışır.
 
-1. Dağıtımınıza ve mimarinize uygun paketi ve `SHA256SUMS.txt` dosyasını projenin GitHub Releases sayfasından indirin ve dosyayı
-   denetleyin ([İndirmeyi doğrulama](./verify-download)):
+1. Dağıtımına ve mimarine uygun paketi ve `SHA256SUMS.txt` dosyasını projenin GitHub Releases sayfasından indir ve dosyayı
+   denetle ([İndirmeyi doğrulama](./verify-download)):
 
    ```bash
    sha256sum -c SHA256SUMS.txt --ignore-missing
    ```
 
-2. Paket yöneticisiyle kurun. Debian ve Ubuntu:
+2. Paket yöneticisiyle kur. Debian ve Ubuntu:
 
    ```bash
    sudo apt install ./contextindex-0.9.0-beta.4-linux-x64.deb      # linux-arm64.deb on ARM64
@@ -60,14 +60,14 @@ daha eski bir glibc'de yalnızca yerel sohbet modelleri yüklenemez, geri kalan 
    sudo dnf install ./contextindex-0.9.0-beta.4-linux-x64.rpm      # linux-arm64.rpm on ARM64
    ```
 
-3. Hizmeti denetleyin ve yeni bir kurulumun tek kullanımlık kurulum belirtecini günlükten (journal) okuyun:
+3. Hizmeti denetle ve yeni bir kurulumun tek kullanımlık kurulum belirtecini günlükten (journal) oku:
 
    ```bash
    contextindex service status
    sudo journalctl -u contextindex -f
    ```
 
-4. **http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın.
+4. **http://127.0.0.1:5184** adresini aç ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamla.
 
 | Ne | Nerede |
 |---|---|
@@ -77,12 +77,12 @@ daha eski bir glibc'de yalnızca yerel sohbet modelleri yüklenemez, geri kalan 
 | Veri dizini | `/var/lib/contextindex` (kip `0700`), `~/.local/share/contextindex` değil |
 | Günlük ve kurulum belirteci | `journalctl -u contextindex` |
 
-systemd çalışmıyorsa (örneğin bir kapsayıcı imajı oluşturulurken) paket yalnızca dosyaları kurar ve web sunucusunu nasıl başlatacağınızı ya da daha sonra
-`sudo contextindex service install` komutunu nasıl çalıştıracağınızı yazar. Birim dosyası, sertleştirmesi ve GPU erişimi,
+systemd çalışmıyorsa (örneğin bir kapsayıcı imajı oluşturulurken) paket yalnızca dosyaları kurar ve web sunucusunu nasıl başlatacağını ya da daha sonra
+`sudo contextindex service install` komutunu nasıl çalıştıracağını yazar. Birim dosyası, sertleştirmesi ve GPU erişimi,
 [Sunucu olarak kurulum](#3-install-as-a-server-systemd-system-service) ve
 [Hizmet olarak çalıştırma](../administration/running-as-a-service.md#linux-systemd) bölümlerindekiyle aynıdır.
 
-**Yükseltme:** yeni sürümün paketini aynı komutla kurun; dosyalar değiştirilir ve hizmet yeniden başlar (durdurduğunuz veya devre dışı bıraktığınız
+**Yükseltme:** yeni sürümün paketini aynı komutla kur; dosyalar değiştirilir ve hizmet yeniden başlar (durdurduğun veya devre dışı bıraktığın
 bir hizmet Debian ve Ubuntu'da öyle kalır). [Yükseltme](./upgrading#installer-packages) adımları anlatır.
 
 **Kaldırma:**
@@ -93,11 +93,11 @@ sudo dnf remove contextindex      # Fedora, RHEL and compatible
 ```
 
 Bu işlem hizmeti ve programı durdurup kaldırır. `contextindex` sistem kullanıcısı ve `/var/lib/contextindex` veri dizini
-`apt purge` ile bile her zaman korunur: artık gerekmiyorsa kendiniz silin ([Kaldırma](./uninstall)).
+`apt purge` ile bile her zaman korunur: artık gerekmiyorsa kendin sil ([Kaldırma](./uninstall)).
 
-## 1. İndirin ve doğrulayın {#1-download-and-verify}
+## 1. İndir ve doğrula {#1-download-and-verify}
 
-Projenin GitHub Releases sayfasından `contextindex-<version>-linux-x64.tar.gz` (veya `linux-arm64`) ve `SHA256SUMS.txt` dosyalarını indirin, ardından:
+Projenin GitHub Releases sayfasından `contextindex-<version>-linux-x64.tar.gz` (veya `linux-arm64`) ve `SHA256SUMS.txt` dosyalarını indir, ardından:
 
 ```bash
 sha256sum -c SHA256SUMS.txt --ignore-missing
@@ -105,9 +105,9 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 gh attestation verify contextindex-<version>-linux-x64.tar.gz --repo context-index/ContextIndex   # optional: build provenance
 ```
 
-Önerilir: `SHA256SUMS.txt` dosyasının imzasını cosign ile denetleyin ([İndirilen bir dosyayı doğrulama](./verify-download#signature)).
+Önerilir: `SHA256SUMS.txt` dosyasının imzasını cosign ile denetle ([İndirilen bir dosyayı doğrulama](./verify-download#signature)).
 
-## 2. Kişisel kullanımınız için kurun {#2-install-for-your-own-use}
+## 2. Kişisel kullanımın için kur {#2-install-for-your-own-use}
 
 ```bash
 mkdir -p ~/.local/opt
@@ -124,10 +124,10 @@ info: Microsoft.Hosting.Lifetime[14]
       Now listening on: http://127.0.0.1:5184
 ```
 
-**http://127.0.0.1:5184** adresini açın ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamlayın. <kbd>Ctrl</kbd>+<kbd>C</kbd>
+**http://127.0.0.1:5184** adresini aç ve [ilk çalıştırma kurulumunu](../getting-started/first-run-setup) tamamla. <kbd>Ctrl</kbd>+<kbd>C</kbd>
 ContextIndex'i durdurur.
 
-Kodlama ajanları ve terminal için CLI aracını `PATH` ortam değişkeninde belirtilen bir konuma yerleştirin:
+Kodlama ajanları ve terminal için CLI aracını `PATH` ortam değişkeninde belirtilen bir konuma yerleştir:
 
 ```bash
 ln -sf ~/.local/opt/contextindex-<version>-linux-x64/cli/contextindex ~/.local/bin/contextindex
@@ -158,10 +158,10 @@ systemctl --user enable --now contextindex
 journalctl --user -u contextindex -f        # the log
 ```
 
-Kullanıcı hizmeti, hesabınız altında veri dizininizi (`~/.local/share/contextindex`) kullanarak çalışır ve
-lingering etkinleştirilmediği sürece (`loginctl enable-linger $USER`) oturumu kapattığınızda durur.
+Kullanıcı hizmeti, hesabın altında veri dizinini (`~/.local/share/contextindex`) kullanarak çalışır ve
+lingering etkinleştirilmediği sürece (`loginctl enable-linger $USER`) oturumu kapattığında durur.
 
-## 3. Sunucu olarak kurun (systemd sistem hizmeti) {#3-install-as-a-server-systemd-system-service}
+## 3. Sunucu olarak kur (systemd sistem hizmeti) {#3-install-as-a-server-systemd-system-service}
 
 Web barındırıcısı systemd ile bütünleşir (`Type=notify`: hazır olma ve kapanma durumlarını bildirir, günlükleri öncelikleriyle birlikte sistem günlüğüne yazar).
 [`contextindex service install`](../cli/service.md) komutu, arşivdeki güvenliği sıkılaştırılmış örnek birim dosyasını
@@ -196,9 +196,9 @@ GPU erişimi ve güncellemeler hakkında her şey: [Hizmet olarak çalıştırma
 
 :::warning[Hizmetin kendi veri dizini vardır]
 
-Hizmet, hesabınızın `~/.local/share/contextindex` dizini yerine `/var/lib/contextindex` dizinini kullanır: ilk başlatıldığında kendi
-ilk çalıştırma kurulumuna sahip **yeni bir kurulum** olur. Daha önce oluşturduğunuz bir kurulumu hizmet üzerinden sunmak için
-[Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bakın.
+Hizmet, hesabının `~/.local/share/contextindex` dizini yerine `/var/lib/contextindex` dizinini kullanır: ilk başlatıldığında kendi
+ilk çalıştırma kurulumuna sahip **yeni bir kurulum** olur. Daha önce oluşturduğun bir kurulumu hizmet üzerinden sunmak için
+[Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bak.
 
 :::
 
@@ -214,42 +214,42 @@ sudo systemctl restart contextindex
 ```
 
 Hizmet, `127.0.0.1:5184` adresinde dinler; başka bir bilgisayardan erişmek için bir SSH tüneli (`ssh -L 5184:127.0.0.1:5184 server`) ve
-tarayıcınızda `http://127.0.0.1:5184` adresini kullanın. İlk çalıştırma kurulumu için gereken kurulum token'ı sistem günlüğündedir
+tarayıcında `http://127.0.0.1:5184` adresini kullan. İlk çalıştırma kurulumu için gereken kurulum token'ı sistem günlüğündedir
 (`sudo journalctl -u contextindex | grep 'setup token'`); yenisini oluşturmak için:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex setup-token --new --data /var/lib/contextindex`. Alternatif olarak
-yöneticiyi tarayıcı kullanmadan oluşturun:
+yöneticiyi tarayıcı kullanmadan oluştur:
 
 ```bash
 sudo -u contextindex env CONTEXTINDEX_ADMIN_PASSWORD='<password>' \
   /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex setup-admin admin
 ```
 
-:::warning[CLI aracını hizmet kullanıcısı olarak çalıştırın]
+:::warning[CLI aracını hizmet kullanıcısı olarak çalıştır]
 
 CLI, hizmetle aynı veri dizinini, aynı veritabanını ve aynı anahtar halkasını kullanmalıdır. **Yalnızca ortam
 değişkenlerini** (ve `--data` seçeneğini) okur; `appsettings.json` dosyasını veya birim dosyasını okumaz. Hizmetin veri dizinini (ve
-kullanıyorsanız `contextindex.env` dosyasındaki değişkenleri) belirterek hizmet kullanıcısı olarak çalıştırın; örneğin:
+kullanıyorsan `contextindex.env` dosyasındaki değişkenleri) belirterek hizmet kullanıcısı olarak çalıştır; örneğin:
 `sudo -u contextindex /opt/contextindex/current/cli/contextindex --data /var/lib/contextindex info`.
 
 :::
 
-### Anahtar halkasını koruyun {#protect-the-key-ring}
+### Anahtar halkasını koru {#protect-the-key-ring}
 
 Linux'ta `<data>/keys` dizinindeki anahtar halkası (kaydedilmiş veritabanı parolalarını, `database.json` dosyasındaki PostgreSQL bağlantısını, OAuth
-anahtarlarını ve oturum açma çerezlerini şifreler), ContextIndex'e bir sertifika sağlamadığınız sürece **şifrelenmeden** saklanır. ContextIndex,
-veri dizininin ve `keys/` dizininin izinlerini `0700` olarak ayarlar. Sunucuda bir PFX sertifikası ekleyin:
+anahtarlarını ve oturum açma çerezlerini şifreler), ContextIndex'e bir sertifika sağlamadığın sürece **şifrelenmeden** saklanır. ContextIndex,
+veri dizininin ve `keys/` dizininin izinlerini `0700` olarak ayarlar. Sunucuda bir PFX sertifikası ekle:
 
 ```bash
 ContextIndex__DataProtection__CertificatePath=/etc/contextindex/dataprotection.pfx
 ContextIndex__DataProtection__CertificatePassword=<password>
 ```
 
-Sertifikayı yedeklerinizle birlikte saklayın: sertifika olmadan geri yüklenen anahtar halkası okunamaz.
+Sertifikayı yedeklerinle birlikte sakla: sertifika olmadan geri yüklenen anahtar halkası okunamaz.
 
 ### Ekip sunucusu: ters proxy arkasında Merkezi mod {#a-team-server-central-mode-behind-a-reverse-proxy}
 
 Ekip kullanımı için ContextIndex, HTTPS bağlantısını sonlandıran bir ters proxy arkasında **Merkezi modda** çalışır. `contextindex.env` dosyasına (veya
-birim dosyasına `Environment=` satırları olarak) ekleyin:
+birim dosyasına `Environment=` satırları olarak) ekle:
 
 ```bash
 ContextIndex__DeploymentMode=Central
@@ -262,7 +262,7 @@ ASPNETCORE_URLS=http://127.0.0.1:5184
 ```
 
 - **Merkezi mod**, yalnızca `AllowedSourceRoots` altında bulunan klasörleri dizinler ve kökler yapılandırılana kadar tüm yerel yolları reddeder.
-  Depoları, `contextindex` kullanıcısının okuyabileceği şekilde buraya yerleştirin.
+  Depoları, `contextindex` kullanıcısının okuyabileceği şekilde buraya yerleştir.
 - **Proxy**, WebSocket bağlantılarını iletmelidir (web arayüzü canlı bir bağlantıyı açık tutar). Bir nginx örneği:
 
 ```nginx
@@ -284,19 +284,19 @@ server {
 }
 ```
 
-Ardından PostgreSQL'i seçin ([pgvector ile PostgreSQL](./postgresql)), tek oturum açmayı ve proje izinlerini yapılandırın.
+Ardından PostgreSQL'i seç ([pgvector ile PostgreSQL](./postgresql)), tek oturum açmayı ve proje izinlerini yapılandır.
 Merkezi modun ayrıntıları [Dağıtım modları](../administration/deployment-modes) ve [Güvenliği sıkılaştırma](../administration/security-hardening) sayfalarındadır.
 
 ## Diğer kullanıcıların Git depoları {#git-repositories-of-other-users}
 
 Git, başka bir işletim sistemi kullanıcısına ait bir depoda çalışmayı reddeder (*dubious ownership*). Hizmet kullanıcısı
 kendisine ait olmayan depoları dizinlediğinde, bu depolar için Git bilgilerini kullanan dizinleme çalışmaz: çalışma ağacı klasörü bu durumda düz dosyalar olarak okunur (dal, commit ve commit edilmemiş değişiklik işaretleri olmadan) ve Git modu <span class="ci-ui" data-key="GitModeRef">Dal / etiket / commit</span> olan bir klasörün dizinlenmesi başarısız olur.
-Hizmet kullanıcısını depoların sahibi yapın (veya depoları bu kullanıcıyla klonlayın) ya da **yalnızca güvenilir depolar için** hizmette
-`CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` ayarını yapın (bu durumda Git'in sahiplik denetimi ContextIndex için devre dışı bırakılır).
+Hizmet kullanıcısını depoların sahibi yap (veya depoları bu kullanıcıyla klonla) ya da **yalnızca güvenilir depolar için** hizmette
+`CONTEXTINDEX_GIT_TRUST_ALL_REPOSITORIES=true` ayarını yap (bu durumda Git'in sahiplik denetimi ContextIndex için devre dışı bırakılır).
 
 ## GPU hızlandırması {#gpu-acceleration}
 
-NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekleyin. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seçin.
+NVIDIA Container Toolkit varsayılan olarak `compute,utility` kullanır. Bu yüzden NVIDIA Vulkan sürücüsü ve bildirim dosyası (ICD) eksik olsa bile `nvidia-smi` GPU’yu görebilir. Yerel sohbet ve WebGPU ile üretilen gömmeler bu sürücüyü gerektirir. Kapsayıcıyı oluştururken `docker run` komutuna `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics` seçeneklerini ekle. Kaggle’da veya sürücü yeteneklerini sabitleyen bir Kubernetes kümesinde, kullanılabiliyorsa NVIDIA hızlandırma paketini (CUDA) seç.
 
 **Linux x64** üzerinde yerel yapay zekâ sohbeti, Vulkan aracılığıyla NVIDIA, AMD ve Intel GPU'larını kullanabilir:
 
@@ -309,28 +309,28 @@ vulkaninfo --summary                                            # lists the devi
 Vulkan 1.2 veya üzerini destekleyen bir GPU gerekir; llvmpipe gibi yazılımsal işleyiciler kullanılmaz. Sistem hizmetinin GPU
 cihaz düğümlerine erişmesi gerekir: hizmet kullanıcısı, bunların sahibi olan grupta bulunmalıdır; bu grup genellikle `render` (eski sistemlerde: `video`) grubudur; `service install` komutu kullanıcıyı bu gruba ekler.
 Birim dosyası, GPU'yu gizleyecek ayarları (`PrivateDevices=`, `ProtectClock=`, `DevicePolicy=`) kullanmaz;
-[GPU erişimi](../administration/running-as-a-service.md#gpu-access) bölümüne bakın. ARM64 üzerinde
-sohbet CPU üzerinde çalışır. [GPU kullanılmıyor](../troubleshooting/gpu-not-used) sayfasına bakın.
+[GPU erişimi](../administration/running-as-a-service.md#gpu-access) bölümüne bak. ARM64 üzerinde
+sohbet CPU üzerinde çalışır. [GPU kullanılmıyor](../troubleshooting/gpu-not-used) sayfasına bak.
 
 ## Dosyalar ve klasörler {#files-and-folders}
 
 | Yol | İçerik |
 |---|---|
-| Arşivi çıkardığınız konum | Program |
+| Arşivi çıkardığın konum | Program |
 | `~/.local/share/contextindex` (veya `$XDG_DATA_HOME/contextindex` ya da `ContextIndex__DataDirectory`) | [Veri dizini](../administration/data-directory) |
-| Sistem günlüğü (`journalctl`) veya terminaliniz | Günlük: ContextIndex bunu yalnızca konsola yazar |
+| Sistem günlüğü (`journalctl`) veya terminalin | Günlük: ContextIndex bunu yalnızca konsola yazar |
 
 ## Sorun giderme {#troubleshooting}
 
 | Belirti | Neden | Çözüm |
 |---|---|---|
-| `Couldn't find a valid ICU package installed on the system.` | ICU eksik. | Dağıtımınızın ICU paketini (`libicu*`) kurun. |
-| Yapay zekâ sohbeti bir modeli yükleyemiyor: *the native llama.cpp runtime could not be loaded on this platform* | `libgomp1` eksik. | `sudo apt install libgomp1` komutunu çalıştırın, ContextIndex'i yeniden başlatın. |
-| *address already in use* | 5184 portu kullanımda. | Diğer işlemi durdurun veya `ASPNETCORE_URLS=http://127.0.0.1:<port>` ayarını yapın. |
-| Hizmet kullanıcısı bir kaynak klasörü okuyamıyor | Dosya izinleri. | `contextindex` kullanıcısına okuma erişimi (ve klasörlerde yürütme izni) verin veya kullanıcıyı sahip gruba ekleyin. |
-| İzleme modu büyük depolardaki değişikliklere tepki vermiyor | Çekirdeğin inotify sınırlarına ulaşıldı. Proje sayfası bir uyarı gösterir, yöneticiler `indexing.watch_failed` bildirimini alır ve mesajda `fs.inotify.max_user_watches` ve `fs.inotify.max_user_instances` adları belirtilir. | Her iki sınırı da yükseltin (`sysctl`, [İzleme modu durdu](../troubleshooting/indexing-problems#watch-failed) bölümüne bakın) veya *Aralık* modunu kullanın. |
-| Hizmet boş bir kurulumla başlıyor | Hesabınızın veri dizini yerine kendi veri dizinini, `/var/lib/contextindex`, kullanır. | [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bakın. |
-| Geri yükleme veya taşıma sonrasında herkesin yeniden oturum açması gerekiyor | Anahtar halkası eksik veya değiştirilmiş. | `keys/` dizinini veritabanlarıyla (ve kullanıyorsanız sertifikayla) birlikte geri yükleyin. |
+| `Couldn't find a valid ICU package installed on the system.` | ICU eksik. | Dağıtımının ICU paketini (`libicu*`) kur. |
+| Yapay zekâ sohbeti bir modeli yükleyemiyor: *the native llama.cpp runtime could not be loaded on this platform* | `libgomp1` eksik. | `sudo apt install libgomp1` komutunu çalıştır, ContextIndex'i yeniden başlat. |
+| *address already in use* | 5184 portu kullanımda. | Diğer işlemi durdur veya `ASPNETCORE_URLS=http://127.0.0.1:<port>` ayarını yap. |
+| Hizmet kullanıcısı bir kaynak klasörü okuyamıyor | Dosya izinleri. | `contextindex` kullanıcısına okuma erişimi (ve klasörlerde yürütme izni) ver veya kullanıcıyı sahip gruba ekle. |
+| İzleme modu büyük depolardaki değişikliklere tepki vermiyor | Çekirdeğin inotify sınırlarına ulaşıldı. Proje sayfası bir uyarı gösterir, yöneticiler `indexing.watch_failed` bildirimini alır ve mesajda `fs.inotify.max_user_watches` ve `fs.inotify.max_user_instances` adları belirtilir. | Her iki sınırı da yükselt (`sysctl`, [İzleme modu durdu](../troubleshooting/indexing-problems#watch-failed) bölümüne bak) veya *Aralık* modunu kullan. |
+| Hizmet boş bir kurulumla başlıyor | Hesabının veri dizini yerine kendi veri dizinini, `/var/lib/contextindex`, kullanır. | [Mevcut kurulum](../administration/running-as-a-service.md#existing-installation) bölümüne bak. |
+| Geri yükleme veya taşıma sonrasında herkesin yeniden oturum açması gerekiyor | Anahtar halkası eksik veya değiştirilmiş. | `keys/` dizinini veritabanlarıyla (ve kullanıyorsan sertifikayla) birlikte geri yükle. |
 
 Daha fazlası: [Sorun giderme](../troubleshooting/).
 

@@ -15,7 +15,7 @@ même ensemble d'outils que le point de terminaison distant `/mcp` de l'applicat
 contextindex mcp [--data <data-directory>]
 ```
 
-La commande n'a aucune option propre. En général, vous ne l'exécutez pas vous-même dans un terminal : l'agent la démarre et communique avec elle.
+La commande n'a aucune option propre. En général, tu ne l'exécutes pas toi-même dans un terminal : l'agent la démarre et communique avec elle.
 
 ## Fonctionnement {#what-it-does}
 
@@ -27,7 +27,7 @@ La commande n'a aucune option propre. En général, vous ne l'exécutez pas vous
 | Prompt et ressources | Le prompt `cite_sources` et le modèle de ressource des passages cités (`contextindex://project/{projectId}/file/{+path}`) ; voir [Prompt et ressources](../mcp/tools.md#prompt-and-resources). |
 | Accès | Un **lecteur local** : tous les projets de l'index sont lisibles. Les autorisations des comptes utilisateurs sur les projets ne s'appliquent pas, car toute personne pouvant démarrer le processus peut de toute façon lire le répertoire de données. |
 | Base de données | Ouverte **en lecture seule pour ce qui concerne le schéma** : le serveur ne crée, ne met à niveau ni ne migre jamais de base de données. |
-| Indexation | Aucune. Le serveur répond à partir de l'index existant. Maintenez l'index à jour avec les planifications de l'application web ou [`contextindex index`](./index-command.md). |
+| Indexation | Aucune. Le serveur répond à partir de l'index existant. Maintiens l'index à jour avec les planifications de l'application web ou [`contextindex index`](./index-command.md). |
 | Durée de vie | Jusqu'à ce que le client ferme stdin ou arrête le processus. |
 
 Le serveur envoie également des **instructions** au client au démarrage, qui indiquent à l'agent par où commencer :
@@ -48,7 +48,7 @@ Le serveur envoie également des **instructions** au client au démarrage, qui i
 - Un répertoire de données **initialisé** : l'application web l'a utilisé une première fois (configuration au premier démarrage), ou `contextindex migrate` a créé la
   base de données. Si le dossier est vide, le serveur s'arrête (voir [Messages](#messages)).
 - Les **mêmes répertoire de données et base de données** que l'installation qui effectue l'indexation : les [règles de configuration](./index.md#configuration) de
-  la CLI s'appliquent. L'environnement de l'agent détermine le dossier utilisé par le serveur ; définissez donc `ContextIndex__DataDirectory` dans la configuration
+  la CLI s'appliquent. L'environnement de l'agent détermine le dossier utilisé par le serveur ; définis donc `ContextIndex__DataDirectory` dans la configuration
   du client si l'index ne se trouve pas dans le dossier par défaut de cet utilisateur.
 - La **même version du schéma** : la commande `mcp` d'une version plus récente de ContextIndex refuse une base de données plus ancienne tant que l'application web ou `contextindex migrate`
   ne l'a pas mise à niveau, et toute version refuse une base de données provenant d'une version plus récente.
@@ -71,11 +71,11 @@ La forme habituelle, avec `command` et `args` :
 }
 ```
 
-- Avec une archive de version, utilisez le chemin complet de `cli/contextindex` (Windows : `cli\\contextindex.exe` en JSON), sauf si le dossier figure dans
-  le `PATH`. Omettez `env` si le répertoire de données par défaut convient.
+- Avec une archive de version, utilise le chemin complet de `cli/contextindex` (Windows : `cli\\contextindex.exe` en JSON), sauf si le dossier figure dans
+  le `PATH`. Omets `env` si le répertoire de données par défaut convient.
 - Depuis une copie de travail des sources : `"command": "dotnet"`, `"args": ["run", "--project", "<repo>/src/ContextIndex.Cli", "--", "mcp"]`. Le premier
-  démarrage compile le projet, ce qui peut dépasser le délai d'attente du client ; compilez-le une fois au préalable ou publiez la CLI.
-- Avec l'[outil .NET](./index.md#net-tool), `contextindex` figure dans le `PATH` après `dotnet tool install -g` ; conservez la même
+  démarrage compile le projet, ce qui peut dépasser le délai d'attente du client ; compile-le une fois au préalable ou publie la CLI.
+- Avec l'[outil .NET](./index.md#net-tool), `contextindex` figure dans le `PATH` après `dotnet tool install -g` ; conserve la même
   version que l'application web (un outil plus ancien ou plus récent refuse une base de données dont la version du schéma est différente).
 - Claude Code : `claude mcp add contextindex -- contextindex mcp`.
 - Codex CLI : `codex mcp add contextindex --env ContextIndex__DataDirectory=<data directory> -- contextindex mcp`, ou la
@@ -87,17 +87,17 @@ figurent dans [Connecter un agent de programmation](../mcp/connect-a-client.md).
 
 ## Essai manuel {#trying-it-by-hand}
 
-Le serveur attend des messages JSON-RPC sur stdin. Pour vérifier qu'il démarre, exécutez-le dans un terminal : il n'affiche rien sur stdout tant qu'un
-client n'envoie pas `initialize`, et s'arrête lorsque vous fermez stdin (Ctrl+Z puis Entrée sous Windows, Ctrl+D sous Linux et macOS) ou appuyez sur Ctrl+C.
-Pour effectuer de véritables tests, utilisez un client MCP ou MCP Inspector avec la commande `contextindex` et l'argument `mcp`.
+Le serveur attend des messages JSON-RPC sur stdin. Pour vérifier qu'il démarre, exécute-le dans un terminal : il n'affiche rien sur stdout tant qu'un
+client n'envoie pas `initialize`, et s'arrête lorsque tu fermes stdin (Ctrl+Z puis Entrée sous Windows, Ctrl+D sous Linux et macOS) ou appuies sur Ctrl+C.
+Pour effectuer de véritables tests, utilise un client MCP ou MCP Inspector avec la commande `contextindex` et l'argument `mcp`.
 
 ## Messages {#messages}
 
 | Message (stderr) | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg">error: ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Le répertoire de données (ou la base de données configurée) est vide. Souvent, le client démarre le serveur avec un autre utilisateur ou un autre répertoire de données que l'application web. | Vérifiez le dossier avec `contextindex info` dans le même environnement ; définissez `ContextIndex__DataDirectory` dans la configuration du client. Sur une nouvelle installation, exécutez une première fois l'application web ou `contextindex migrate`. |
-| <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | La CLI a été mise à jour avant la base de données. | Démarrez la nouvelle application web ou exécutez [`contextindex migrate`](./migrate.md). |
-| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | La CLI est plus ancienne que la base de données. | Utilisez la CLI de la version installée (mettez à jour le chemin dans la configuration du client). |
+| <span class="ci-msg">error: ContextIndex is not initialized in this data directory/database. Start the web host once or run 'contextindex migrate'; the stdio MCP server never creates or changes a database.</span> | Le répertoire de données (ou la base de données configurée) est vide. Souvent, le client démarre le serveur avec un autre utilisateur ou un autre répertoire de données que l'application web. | Vérifie le dossier avec `contextindex info` dans le même environnement ; définis `ContextIndex__DataDirectory` dans la configuration du client. Sur une nouvelle installation, exécute une première fois l'application web ou `contextindex migrate`. |
+| <span class="ci-msg">error: The database schema is older than this ContextIndex version (&lt;version&gt;; pending migrations: &lt;list&gt;). The stdio MCP server never upgrades databases: start the web host or run 'contextindex migrate'.</span> | La CLI a été mise à jour avant la base de données. | Démarre la nouvelle application web ou exécute [`contextindex migrate`](./migrate.md). |
+| <span class="ci-msg">error: The management database was upgraded by a newer ContextIndex version: …</span> | La CLI est plus ancienne que la base de données. | Utilise la CLI de la version installée (mets à jour le chemin dans la configuration du client). |
 
 Ces trois messages entraînent l'arrêt du processus avec le code de sortie `2` ; le client signale généralement que le serveur s'est arrêté ou n'a pas pu démarrer, et affiche les
 lignes de stderr dans son journal MCP.
@@ -105,7 +105,7 @@ lignes de stderr dans son journal MCP.
 :::tip[L'agent ne voit aucun projet]
 
 Le serveur lit uniquement les projets de **son** répertoire de données et de sa base de données. Si `get_project_information` n'en renvoie aucun, le serveur
-utilise un autre répertoire de données que l'application web : comparez `dataDirectory` et `database` de `contextindex info`, exécuté dans le même
+utilise un autre répertoire de données que l'application web : compare `dataDirectory` et `database` de `contextindex info`, exécuté dans le même
 environnement que le client, avec les valeurs de la page *Administration → Base de données* de l'application web.
 
 :::

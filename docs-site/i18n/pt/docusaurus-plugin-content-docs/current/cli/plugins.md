@@ -43,7 +43,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acm
 |---|---|
 | `blocked-by-configuration` | O carregamento de plugins está desativado (`ContextIndex:Plugins:Enabled = false`). |
 | `not-approved` | Instalado, a aguardar a aprovação de um administrador. |
-| `changed` | Um ficheiro difere do que foi aprovado: reveja e aprove novamente. |
+| `changed` | Um ficheiro difere do que foi aprovado: revê e aprova novamente. |
 | `approved` | Aprovado, mas ainda não carregado. |
 | `active` | Carregado e em execução. |
 | `failed` | O carregamento ou o registo falhou; a aplicação web mostra o motivo. |
@@ -94,11 +94,11 @@ Todos com código de saída `2`; um pacote rejeitado é registado no registo de 
 | Mensagem | Causa e solução |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Caminho de ficheiro incorreto. |
-| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | O pacote foi alterado ou está danificado. Obtenha-o novamente junto do editor. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | O pacote foi alterado ou está danificado. Obtém-no novamente junto do editor. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | O plugin necessita de outra versão da API de plugins ou do ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Um ficheiro danificado ou demasiado grande. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | O pacote não corresponde ao respetivo manifesto. |
-| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> e as restantes verificações de assemblies | Não é um pacote de plugin válido; contacte o editor. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> e as restantes verificações de assemblies | Não é um pacote de plugin válido; contacta o editor. |
 | <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Uma pasta alheia com o identificador do plugin está a impedir a instalação. |
 
 ## plugins uninstall {#plugins-uninstall}
@@ -109,7 +109,7 @@ mantidos, pelo que a reinstalação restaura um plugin licenciado.
 | Saída | Significado |
 |---|---|
 | <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Concluído. |
-| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Reinicie a aplicação web para o descarregar da memória. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Reinicia a aplicação web para o descarregar da memória. |
 
 | Erro (código de saída `2`) | Causa |
 |---|---|
@@ -135,14 +135,14 @@ contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--add
 | Comando | O que faz |
 |---|---|
 | `permissions` | Um bloco por plugin: o resumo (`none`, `granted`, `limited`, `pending`, `denied`) e, em seguida, uma linha por permissão com o estado, o id (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), os esquemas e portas ou o endereço do ponto de extremidade, se existe um valor guardado para uma credencial (nunca o valor) e a finalidade. |
-| `permission-grant` | Concede permissões; um ponto de extremidade de rede precisa do respetivo endereço (`--address http://search.internal:8080`; execute-o novamente com outro endereço para o mudar). Um plugin cujas permissões obrigatórias estejam agora todas concedidas é ativado se estiver aprovado. |
+| `permission-grant` | Concede permissões; um ponto de extremidade de rede precisa do respetivo endereço (`--address http://search.internal:8080`; executa-o novamente com outro endereço para o mudar). Um plugin cujas permissões obrigatórias estejam agora todas concedidas é ativado se estiver aprovado. |
 | `permission-deny` | Recusa permissões (pede confirmação primeiro); uma permissão obrigatória recusada mantém o plugin desativado. |
 | `credential-set` | Introduz ou substitui uma credencial: o valor vem de um pedido interativo (sem eco) ou de `CONTEXTINDEX_SECRET`, é cifrado no servidor e nunca é impresso. |
 | `credential-remove` | Remove uma credencial guardada (pede confirmação primeiro). |
 | `approve --grant/--deny/--address` | Decide as permissões em conjunto com a aprovação; cada permissão pendente precisa de uma decisão. |
 
 Os erros são apresentados como `error: …` com um código de saída diferente de zero, por exemplo `error: Grant or deny every permission the plugin asks for: …`
-ou `error: Enter the address of network:@search (Search service) to grant it.` Consulte [Extensões](../administration/plugins).
+ou `error: Enter the address of network:@search (Search service) to grant it.` Consulta [Extensões](../administration/plugins).
 
 ## Licenças e lugares {#licenses-and-seats}
 

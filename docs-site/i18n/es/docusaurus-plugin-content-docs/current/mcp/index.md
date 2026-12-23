@@ -13,7 +13,7 @@ documentos completos, tablas de bases de datos, relaciones entre entidades, rast
 
 Las mismas herramientas integradas (enumeradas en la [referencia de herramientas](./tools.md)) se ofrecen a través de dos transportes. Son de **solo lectura**: ninguna
 herramienta integrada puede modificar un archivo de origen, la documentación, el historial de Git, el índice ni la configuración de ContextIndex. Las herramientas de plugins
-que cambian datos solo son posibles en `/mcp`, después de que un administrador las haya habilitado y con el ámbito `mcp:write`; consulte
+que cambian datos solo son posibles en `/mcp`, después de que un administrador las haya habilitado y con el ámbito `mcp:write`; consulta
 [Herramientas de plugins](./tools.md#plugin-tools).
 
 ## Local o remoto {#local-or-remote}
@@ -34,8 +34,8 @@ utilizar al mismo tiempo: varios agentes pueden ejecutar su propio servidor stdi
 
 :::tip[¿Cuál debería utilizar?]
 
-Si ContextIndex se ejecuta en su propio equipo, utilice **local (stdio)**: sin clave, sin red y sin nada que configurar salvo el comando. Si
-ContextIndex se ejecuta en un servidor, en Docker o para un equipo, utilice **remoto (HTTP)** con una clave de API, u OAuth si su cliente lo admite.
+Si ContextIndex se ejecuta en tu propio equipo, utiliza **local (stdio)**: sin clave, sin red y sin nada que configurar salvo el comando. Si
+ContextIndex se ejecuta en un servidor, en Docker o para un equipo, utiliza **remoto (HTTP)** con una clave de API, u OAuth si tu cliente lo admite.
 [Conectar un agente de programación](./connect-a-client.md) contiene la configuración lista para usar de cada cliente.
 
 :::
@@ -48,7 +48,7 @@ Cuando un cliente se conecta (`initialize`), ContextIndex comunica:
 |---|---|
 | `serverInfo.name` | `contextindex` |
 | `serverInfo.version` | La versión del producto, la misma que muestran `contextindex --version` y la interfaz web (por ejemplo, `0.9.0-beta.1`) |
-| `capabilities` | `tools`, `prompts`, `resources` y `logging`: el prompt `cite_sources` y la plantilla de recurso de los pasajes citados; consulte [Prompt y recursos](./tools.md#prompt-and-resources). |
+| `capabilities` | `tools`, `prompts`, `resources` y `logging`: el prompt `cite_sources` y la plantilla de recurso de los pasajes citados; consulta [Prompt y recursos](./tools.md#prompt-and-resources). |
 | `instructions` | Las instrucciones del servidor que figuran a continuación. La mayoría de los agentes las añaden a su prompt del sistema. |
 
 Las instrucciones del servidor, palabra por palabra:
@@ -88,7 +88,7 @@ Los clientes que utilizan `initialize` pueden abrir una sesión HTTP para las ca
   it.</span>
 - **Ningún argumento almacenado.** Los análisis de MCP registran el nombre de la herramienta, la duración, el resultado de la ejecución y los tamaños, nunca los argumentos ni los resultados devueltos.
 - **El servidor local nunca modifica una base de datos.** `contextindex mcp` se niega a iniciarse si la base de datos no existe o es anterior al
-  programa; consulte [contextindex mcp](../cli/mcp.md).
+  programa; consulta [contextindex mcp](../cli/mcp.md).
 
 ## La certeza y el conocimiento local en pocas palabras {#certainty}
 
@@ -98,7 +98,7 @@ Cada entidad y relación de un resultado incluye una **certeza**:
 |---|---|---|
 | `verified` | Demostrado por un analizador sintáctico o compilador a partir de un artefacto de origen (una restricción DDL, un símbolo de C# resuelto, un manifiesto de compilación) | Sí |
 | `documented` | Indicado explícitamente en la documentación (tablas estructuradas, diagramas, metadatos iniciales, enlaces) | Sí |
-| `inferred` | Deducido mediante heurísticas (coincidencias de nombres, menciones en el texto, convenciones de nomenclatura): solo una relación potencial | No: pase `includeInferred=true` o `minimumCertainty=inferred` |
+| `inferred` | Deducido mediante heurísticas (coincidencias de nombres, menciones en el texto, convenciones de nomenclatura): solo una relación potencial | No: pasa `includeInferred=true` o `minimumCertainty=inferred` |
 | `unknown` | No se ha podido determinar el destino (una referencia sin resolver o ambigua) | No: se comunica como referencia sin resolver |
 
 La evidencia también indica de dónde procede un hecho: `scope` (una copia de trabajo `local` o un origen `approved`), la rama y el commit de Git (`branch` y `commit`),

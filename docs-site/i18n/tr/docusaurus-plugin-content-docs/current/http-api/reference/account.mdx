@@ -10,15 +10,15 @@ toc_max_heading_level: 2
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Bir dönemdeki kendi token kullanımınız: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar. | Okuma |
+| [`GET /api/v1/account/usage/tokens`](#get-account-usage-tokens) | Bir dönemdeki kendi token kullanımın: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar. | Okuma |
 | [`PUT /api/v1/account/language`](#put-account-language) | Çağıranın arayüz ve bildirim dilini ayarla (denetim kaydına alınır). Tarayıcı kendi dil çerezini korur. | Oturum |
 | [`GET /api/v1/account/usage/mcp`](#get-account-usage-mcp) | Çağıranın bir aralıktaki kendi MCP kullanımı (araçlar, istemciler, hatalar, gecikme); Kullanımım sayfasındaki gibi (API anahtarları ve OAuth token'ları sahiplerine sayılır). | Oturum |
 
 ## `GET /api/v1/account/usage/tokens` {#get-account-usage-tokens}
 
-Bir dönemdeki kendi token kullanımınız: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.
+Bir dönemdeki kendi token kullanımın: gün ve kanala göre çağrılar, döndürülen token'lar, dizin olmadan tahmini token'lar ve tasarruf edilen token'lar.
 
-range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to verin (yyyy-MM-dd, UTC günleri, ikisi de dahil); projectId sonucu tek bir projeyle sınırlar. Yalnızca kendi çağrılarınız sayılır. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.
+range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve to ver (yyyy-MM-dd, UTC günleri, ikisi de dahil); projectId sonucu tek bir projeyle sınırlar. Yalnızca kendi çağrıların sayılır. Yalnızca sayılar: hiçbir sorgu, metin parçası veya dosya adı saklanmaz.
 
 | | |
 |---|---|
@@ -30,7 +30,7 @@ range değeri 7d, 30d (varsayılan), 90d, 365d veya all olabilir; ya da from ve 
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize, şu değerlerden biri: `7d`, `30d`, `90d`, `365d`, `all` | hayır | `30d` | Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönderin.<br/>İzin verilen değerler:<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl<br/>- `all`: Verisi olan en eski günden bu yana |
+| `range` | sorgu | dize, şu değerlerden biri: `7d`, `30d`, `90d`, `365d`, `all` | hayır | `30d` | Bugün biten dönem (UTC günleri) veya bunun yerine from ve to gönder.<br/>İzin verilen değerler:<br/>- `7d`: Son 7 gün<br/>- `30d`: Son 30 gün<br/>- `90d`: Son 90 gün<br/>- `365d`: Son bir yıl<br/>- `all`: Verisi olan en eski günden bu yana |
 | `from` | sorgu | dize | hayır |  | İlk UTC günü (yyyy-MM-dd, dahil), to ile birlikte. |
 | `to` | sorgu | dize | hayır |  | Son UTC günü (yyyy-MM-dd, dahil), from ile birlikte. |
 | `projectId` | sorgu | dize | hayır |  | Yalnızca bu tek projeyle ilgili çağrılar. |
@@ -122,7 +122,7 @@ range: 24h, 7d (varsayılan), 30d veya 365d; ya da from ve to.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `range` | sorgu | dize | hayır | `7d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönderin). |
+| `range` | sorgu | dize | hayır | `7d` | Şu anda biten zaman aralığı (veya bunun yerine from ve to gönder). |
 | `from` | sorgu | dize (date-time) | hayır |  | Zaman aralığının başlangıcı (ISO 8601, UTC önerilir). |
 | `to` | sorgu | dize (date-time) | hayır |  | Zaman aralığının sonu (ISO 8601); varsayılan şu an. |
 

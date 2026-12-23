@@ -35,7 +35,7 @@ Cómo interpretar esta página y los ejemplos de `curl`: [referencia de la API](
 | [`GET /api/v1/chat/conversations/{id}/memory.md`](#get-chat-conversations-id-memory-md) | Exportar la memoria de la conversación como archivo Markdown. | Sesión |
 | [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#post-chat-conversations-id-messages-messageid-memory-proposal) | Aceptar la nota que una respuesta propone para la memoria (tras una pregunta como «recuerde que ...»): se añade al final y se activa la memoria. | Sesión |
 | [`DELETE /api/v1/chat/conversations/{id}/messages/{messageId}/memory-proposal`](#delete-chat-conversations-id-messages-messageid-memory-proposal) | Descartar una nota de memoria propuesta (no se almacena nada). | Sesión |
-| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responda de nuevo a la pregunta con consentMessageId en POST .../messages. | Sesión |
+| [`POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent`](#post-chat-conversations-id-messages-messageid-consent) | Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responde de nuevo a la pregunta con consentMessageId en POST .../messages. | Sesión |
 | [`PUT /api/v1/chat/conversations/{id}/messages/{messageId}/feedback`](#put-chat-conversations-id-messages-messageid-feedback) | Valorar una respuesta como útil ('up') o no útil ('down'); un valor vacío elimina la valoración. | Sesión |
 | [`GET /api/v1/chat/memory`](#get-chat-memory) | La memoria del autor de la llamada para todas las conversaciones (solo se usa mientras un administrador permita la memoria de usuario). | Sesión |
 | [`PUT /api/v1/chat/memory`](#put-chat-memory) | Activar o desactivar la memoria del autor de la llamada para todas las conversaciones y/o sustituir su Markdown (con datos ocultados, como máximo 20.000 caracteres). | Sesión |
@@ -805,7 +805,7 @@ curl -X DELETE \
 
 ## `POST /api/v1/chat/conversations/{id}/messages/{messageId}/consent` {#post-chat-conversations-id-messages-messageid-consent}
 
-Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responda de nuevo a la pregunta con consentMessageId en POST .../messages.
+Permitir (allow=true; projectIds: algunos de los proyectos de la lista, null o vacío = todos los proyectos legibles; once=true: solo para esta respuesta, sin recordarlo) o rechazar una solicitud de acceso abierta ('consent-required'). Al permitirla se vuelven a comprobar los permisos y la conversación pasa a «Mis proyectos» con ese ámbito (permitir una vez no cambia el ámbito de la conversación); después, responde de nuevo a la pregunta con consentMessageId en POST .../messages.
 
 | | |
 |---|---|
@@ -1043,7 +1043,7 @@ El uso propio del chat del autor de la llamada (conversaciones, preguntas, token
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `range` | consulta | cadena | no | `30d` | Intervalo de tiempo que termina ahora (o indique from y to en su lugar).<br/>Valores habituales:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año |
+| `range` | consulta | cadena | no | `30d` | Intervalo de tiempo que termina ahora (o indica from y to en su lugar).<br/>Valores habituales:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año |
 | `model` | consulta | cadena | no |  | Solo este modelo de chat (id del modelo). |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |
@@ -1080,7 +1080,7 @@ El uso propio del chat del autor de la llamada por día y modelo en CSV (sin el 
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `range` | consulta | cadena | no | `30d` | Intervalo de tiempo que termina ahora (o indique from y to en su lugar).<br/>Valores habituales:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año |
+| `range` | consulta | cadena | no | `30d` | Intervalo de tiempo que termina ahora (o indica from y to en su lugar).<br/>Valores habituales:<br/>- `1h`: Última hora<br/>- `24h`: Últimas 24 horas<br/>- `7d`: Últimos 7 días<br/>- `30d`: Últimos 30 días<br/>- `90d`: Últimos 90 días<br/>- `365d`: Último año |
 | `model` | consulta | cadena | no |  | Solo este modelo de chat (id del modelo). |
 | `from` | consulta | cadena (date-time) | no |  | Inicio del intervalo de tiempo (ISO 8601; se recomienda UTC). |
 | `to` | consulta | cadena (date-time) | no |  | Fin del intervalo de tiempo (ISO 8601); predeterminado: ahora. |

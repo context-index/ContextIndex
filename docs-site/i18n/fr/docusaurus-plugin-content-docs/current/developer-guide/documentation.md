@@ -35,7 +35,7 @@ npm run serve                     # serve the build with the language switcher a
 npm run typecheck                 # TypeScript check of the configuration and components
 ```
 
-Le serveur de développement affiche une seule langue à la fois ; le site compilé les contient toutes (l'allemand sous `/de/`, l'arabe sous `/ar/` …). Exécutez
+Le serveur de développement affiche une seule langue à la fois ; le site compilé les contient toutes (l'allemand sous `/de/`, l'arabe sous `/ar/` …). Exécute
 `npm run build -- --locale en` avant chaque commit et la commande complète `npm run build` avant une pull request.
 
 ### Configuration {#configuration}
@@ -60,7 +60,7 @@ Au début de `docs-site/docusaurus.config.ts` :
 | `src/components/` | `Screenshot` (captures d'écran adaptées au thème et à la langue, avec vérification des repères numérotés) et `MadeInSwitzerland` (la ligne du pied de page) |
 | `src/theme/` | Deux extensions du thème : `Navbar` (la barre supérieure du site web, les onglets de section qui restent visibles pendant le défilement, et la recherche) et `Footer` (le pied de page du site web) |
 | `src/pages/` | La page d'accueil ; `/docs` y redirige |
-| `src/data/screenshots.json` | Produit par le générateur de captures d'écran : dimensions, type et repères numérotés de chaque capture d'écran. Ne le modifiez jamais manuellement. |
+| `src/data/screenshots.json` | Produit par le générateur de captures d'écran : dimensions, type et repères numérotés de chaque capture d'écran. Ne le modifie jamais manuellement. |
 | `screenshots/` | Ignoré par Git, uniquement pour travailler sur les captures d'écran : les images du générateur, récupérées depuis la branche `docs-screenshots` (voir [Emplacement des images](#where-the-images-live)) |
 | `scripts/` | Entre autres les vérifications des captures d'écran, `check-screenshots.mjs` et `check-built-images.mjs`, ainsi que `fetch-screenshots.mjs` (voir [Emplacement des images](#where-the-images-live)) |
 | `static/img/brand/` | Copies des logos de `docs/brand` |
@@ -70,14 +70,14 @@ Au début de `docs-site/docusaurus.config.ts` :
 La documentation est rédigée comme le manuel d'un appareil : chaque écran, chaque commande, chaque paramètre et chaque message, avec sa
 cause et sa solution, dans un langage accessible aux utilisateurs et aux nouveaux développeurs.
 
-- **En-tête de métadonnées** : `title` et `description`. La description tient en une phrase ; elle sert aussi d'extrait dans les résultats de recherche. Utilisez `.mdx` lorsque la
+- **En-tête de métadonnées** : `title` et `description`. La description tient en une phrase ; elle sert aussi d'extrait dans les résultats de recherche. Utilise `.mdx` lorsque la
   page importe des composants (les captures d'écran), `.md` dans les autres cas.
 - **Une page par écran** dans le guide utilisateur, dans l'ordre de navigation du produit : l'utilité de l'écran et son emplacement, une
   capture d'écran avec des repères numérotés, une liste numérotée qui explique chaque numéro, puis les détails, les paramètres, les messages et les solutions, les cas
   d'utilisation et les pages associées. Les pages de référence (CLI, MCP, API HTTP) suivent le code : chaque commande, option, outil et erreur.
-- **Citez le produit à l'identique.** Les libellés proviennent de `src/ContextIndex.Web/Resources/SharedResource.resx` (les textes en anglais), les messages
-  du code (`ServiceMessages.cs`, les fichiers de ressources, les exceptions). Balisez les libellés de l'interface avec `<span class="ci-ui">…</span>`
-  et les messages cités avec `<span class="ci-msg">…</span>`. N'inventez jamais de comportements, de limites, de valeurs par défaut ou de messages : vérifiez chacun dans
+- **Cite le produit à l'identique.** Les libellés proviennent de `src/ContextIndex.Web/Resources/SharedResource.resx` (les textes en anglais), les messages
+  du code (`ServiceMessages.cs`, les fichiers de ressources, les exceptions). Balise les libellés de l'interface avec `<span class="ci-ui">…</span>`
+  et les messages cités avec `<span class="ci-msg">…</span>`. N'invente jamais de comportements, de limites, de valeurs par défaut ou de messages : vérifie chacun dans
   `src/` et `tests/`.
 - **Encadrés** : `:::tip`, `:::info`, `:::note`, `:::warning`, `:::danger`, avec un titre entre crochets : `:::warning[Choose now]`.
 - **Les titres** reçoivent des ancres explicites, `## The data directory {#the-data-directory}`, afin que les liens continuent de fonctionner lorsqu'un titre est
@@ -86,7 +86,7 @@ cause et sa solution, dans un langage accessible aux utilisateurs et aux nouveau
   en cas de liens ou d'ancres invalides.
 - **Les pages non rédigées** conservent l'encadré d'information « Cette page est en cours de rédaction » et la liste des sujets qu'elles couvriront, afin que la barre latérale affiche
   l'ensemble du plan.
-- **MDX** : les pages sont au format MDX ; les caractères `{` et `<` en dehors du code sont donc interprétés comme des expressions JavaScript et des balises. Placez les espaces réservés tels que `{0}`,
+- **MDX** : les pages sont au format MDX ; les caractères `{` et `<` en dehors du code sont donc interprétés comme des expressions JavaScript et des balises. Place les espaces réservés tels que `{0}`,
   `<path>` ou `<plugin>` dans des segments de code en ligne.
 
 ## Le composant Screenshot {#the-screenshot-component}
@@ -154,7 +154,7 @@ Ce qui est réel :
 - Plusieurs processus du générateur peuvent s'exécuter en même temps, chacun avec son propre dossier `--work` (et donc ses propres répertoires de données) et ses
   propres `--langs` : les hôtes utilisent des ports de bouclage libres, chaque processus dispose de son propre navigateur, le cache des modèles peut être partagé, les rôles
   PostgreSQL portent un suffixe dérivé du dossier de travail (qui n'apparaît pas dans les images) et `screenshots.json` est fusionné sous la protection d'un fichier de verrou.
-  Compilez l'outil une seule fois (`dotnet build tools/showcase -c Release`) et lancez les processus à partir de sa sortie, afin qu'ils ne compilent pas en même temps.
+  Compile l'outil une seule fois (`dotnet build tools/showcase -c Release`) et lance les processus à partir de sa sortie, afin qu'ils ne compilent pas en même temps.
 - Une capture d'écran qui montrerait le nom d'utilisateur Windows, le chemin du profil utilisateur ou le dossier de travail est **refusée**
   (`Screenshot … would show '…' (a local path or the user name).`). L'administrateur est `admin` / *Administrator*, comme le suggère la
   configuration initiale ; aucune personne fictive n'apparaît.
@@ -177,7 +177,7 @@ en construit toutes les adresses.
 | `npm run check-built-images` | Ouvre dans Chrome cinq pages de la compilation terminée, dont une en arabe et en thème sombre, et vérifie que leurs images se chargent. |
 | `npm run check-screenshots` | Compte les captures affichées par chaque version avant chaque compilation de production. |
 | `npm run fetch-screenshots` | Une copie des images du générateur (`img/docs` de la branche `docs-screenshots`) dans `docs-site/screenshots/`, pour examiner les nouvelles captures avant leur publication : tant que le dossier existe, le serveur de développement les affiche dans *À venir*. Utilise la branche locale lorsqu'elle est en avance. Options : `--remote`, `--branch`, `--depth 1`, `--ref <ref>`. |
-| `npm run fetch-screenshots -- --worktree` | Un worktree Git de la branche, pour le générateur : enregistrez-y les nouvelles images dans un commit. |
+| `npm run fetch-screenshots -- --worktree` | Un worktree Git de la branche, pour le générateur : enregistres-y les nouvelles images dans un commit. |
 
 Le workflow `.github/workflows/docs-site.yml` exécute les vérifications, compile toutes les langues et déploie le site sur GitHub Pages tant que le dépôt
 est public. Pour une pull request, il se limite à la compilation et aux vérifications.
@@ -195,17 +195,17 @@ l'ordre ; sans cette liste, chaque région est numérotée dans l'ordre indiqu�
 
 ### Ajout d'une capture d'écran {#adding-a-screenshot}
 
-1. Placez le code de capture dans le scénario : une méthode d'étape dans `Docs/DocsScenario.cs` ou dans son propre fichier dans `tools/showcase/Docs/`
-   (un fichier par domaine permet de séparer les travaux menés en parallèle), et enregistrez l'étape avec une ligne dans `RunAsync` :
+1. Place le code de capture dans le scénario : une méthode d'étape dans `Docs/DocsScenario.cs` ou dans son propre fichier dans `tools/showcase/Docs/`
+   (un fichier par domaine permet de séparer les travaux menés en parallèle), et enregistre l'étape avec une ligne dans `RunAsync` :
    `if (Runs("<step>")) await MyAreaAsync(browser);`.
-2. Dans l'étape, démarrez un hôte, parcourez `DocsVariant.All` (les langues de l'exécution, clair et sombre), ouvrez la page et appelez `PageAsync` ou
-   `DetailAsync` avec un nom `<area>/<shot>`, les régions et les repères. Utilisez des attributs `data-testid` ou des sélecteurs stables pour les
+2. Dans l'étape, démarre un hôte, parcours `DocsVariant.All` (les langues de l'exécution, clair et sombre), ouvre la page et appelle `PageAsync` ou
+   `DetailAsync` avec un nom `<area>/<shot>`, les régions et les repères. Utilise des attributs `data-testid` ou des sélecteurs stables pour les
    régions.
-3. Exécutez uniquement votre étape : `--docs-steps <step>`. Le générateur fusionne ses entrées dans `src/data/screenshots.json` et laisse les autres
+3. Exécute uniquement ton étape : `--docs-steps <step>`. Le générateur fusionne ses entrées dans `src/data/screenshots.json` et laisse les autres
    intactes.
-4. Utilisez l'image avec `<Screenshot name="<area>/<shot>" marks={…} />` et expliquez chaque numéro dans une liste numérotée en dessous.
-5. Examinez les variantes de chaque image (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) avant de les enregistrer dans un commit : les images dans
-   `docs-site/screenshots` (branche `docs-screenshots`), `screenshots.json` dans main ; poussez d'abord la branche.
+4. Utilise l'image avec `<Screenshot name="<area>/<shot>" marks={…} />` et explique chaque numéro dans une liste numérotée en dessous.
+5. Examine les variantes de chaque image (`screenshots/img/docs/<name>.<lang>.<theme>.webp`) avant de les enregistrer dans un commit : les images dans
+   `docs-site/screenshots` (branche `docs-screenshots`), `screenshots.json` dans main ; pousse d'abord la branche.
 
 Pour travailler sur les modèles de composition, `--compose-only --only <area>/` génère à nouveau les images à partir des captures en quelques secondes. Le modèle de composition est
 `tools/showcase/templates/docs/shot.html`, rendu par `Docs/DocsComposer.cs` et encodé en WebP
@@ -254,35 +254,36 @@ docs-site/i18n/de/docusaurus-plugin-content-docs/current/getting-started/first-r
 | `i18n/<locale>/code.json` | Les textes des composants React et des pages |
 
 Une page sans traduction s'affiche en anglais dans la langue concernée ; une langue peut donc être complétée page par page. Après avoir modifié les
-textes des composants, de la barre de navigation ou du pied de page, actualisez les fichiers JSON avec `npm run write-translations -- --locale de` (la commande conserve
+textes des composants, de la barre de navigation ou du pied de page, actualise les fichiers JSON avec `npm run write-translations -- --locale de` (la commande conserve
 les traductions existantes et ajoute les nouvelles clés avec le texte anglais).
 
 Conventions :
 
-- **Allemand** : tutoiement « du » et orthographe suisse (sans « ß »). **Arabe** : arabe standard moderne. Les autres langues suivent le ton de la
-  traduction du produit lui-même (voir [Localisation](./localization.md#translation-rules)).
-- **Les libellés de l'interface** sont écrits exactement comme le produit les affiche dans la langue concernée : reprenez-les dans
+- **Toutes les langues s'adressent au lecteur de manière informelle**, comme le produit (voir [Localisation](./localization.md#translation-rules)) :
+  allemand « du » et orthographe suisse (sans « ß »), italien « tu », espagnol « tú », français « tu », grec « εσύ », portugais « tu » et turc « sen ».
+  **Arabe** : arabe standard moderne.
+- **Les libellés de l'interface** sont écrits exactement comme le produit les affiche dans la langue concernée : reprends-les dans
   `SharedResource.<lang>.resx`, afin que la documentation corresponde à l'écran.
-- Conservez le code, les commandes, les identifiants, les clés de configuration, les noms de fichiers, les URL, les clés de l'en-tête de métadonnées, les propriétés des composants (`name`, `region`),
-  les ancres des titres, les types d'encadrés et la structure Markdown à l'identique. Traduisez `title`, `description`, `alt`, `caption`, les
+- Conserve le code, les commandes, les identifiants, les clés de configuration, les noms de fichiers, les URL, les clés de l'en-tête de métadonnées, les propriétés des composants (`name`, `region`),
+  les ancres des titres, les types d'encadrés et la structure Markdown à l'identique. Traduis `title`, `description`, `alt`, `caption`, les
   titres des encadrés et le texte.
-- Relisez chaque traduction : structure intacte, liens et ancres fonctionnels (`npm run build` les vérifie), aucun ajout ni omission.
+- Relis chaque traduction : structure intacte, liens et ancres fonctionnels (`npm run build` les vérifie), aucun ajout ni omission.
 
 ## Versions {#versions}
 
 Le site conserve une version de la documentation par version mineure (0.9, 0.10, …). `/docs/…` est la dernière publication, `/docs/0.9/…` une plus ancienne et `/docs/next/…` les pages de `main` (*À venir*). Le menu des versions, sous la barre supérieure, permet de passer de l'une à l'autre et reste sur la même page lorsque les deux versions la contiennent. Tant qu'aucune version n'est créée, le site n'a pas de versions et `/docs` correspond à `main`.
 
-- **Ce que vous modifiez** est toujours `main` : `docs/` et `i18n/<code>/docusaurus-plugin-content-docs/current/`. Une version créée est une copie figée ; ne la modifiez que pour corriger une erreur dans une publication déjà faite, puis modifiez aussi `main`.
+- **Ce que tu modifies* est toujours `main` : `docs/` et `i18n/<code>/docusaurus-plugin-content-docs/current/`. Une version créée est une copie figée ; ne la modifie que pour corriger une erreur dans une publication déjà faite, puis modifie aussi `main`.
 - **La création** a lieu une fois par publication, dans la pull request qui contient ses notes de version ([Créer la version de la documentation](./contributing.md#documentation-version)) : `npm run docs-version -- cut <release>` copie les pages, les traductions, les barres latérales et les captures d'écran que montrent les pages. Une publication ultérieure de la même version mineure (une bêta, la version stable, un correctif) met cette copie à jour.
-- **Les composants** (`src/components`, `src/theme`) sont partagés par toutes les versions, car une version créée n'est pas construite à partir de sa propre source : gardez leurs propriétés rétrocompatibles.
+- **Les composants** (`src/components`, `src/theme`) sont partagés par toutes les versions, car une version créée n'est pas construite à partir de sa propre source : garde leurs propriétés rétrocompatibles.
 - **Les captures d'écran** ne font pas partie du site : une version n'ajoute donc que ses pages. `docs-images.config.json` indique le tag du dépôt des images que chaque version affiche ; une version garde ses images lorsque celles de `main` changent.
-- **La taille.** GitHub Pages accepte un site jusqu'à 1 Go. Chaque build indique où se trouvent les octets et échoue au-delà de 950 Mo (`DOCS_MAX_SITE_MB`) ; construisez alors moins de versions (`DOCS_ONLY_VERSIONS`, liste séparée par des virgules ; `current` désigne *À venir*).
+- **La taille.** GitHub Pages accepte un site jusqu'à 1 Go. Chaque build indique où se trouvent les octets et échoue au-delà de 950 Mo (`DOCS_MAX_SITE_MB`) ; construis alors moins de versions (`DOCS_ONLY_VERSIONS`, liste séparée par des virgules ; `current` désigne *À venir*).
 - **L'application** ouvre les pages de sa propre version (`ContextIndex:Documentation:Version` modifie ce comportement ; [Référence de configuration](../administration/configuration-reference#documentation)).
 
 ## Mise à niveau de Docusaurus {#upgrading-docusaurus}
 
-Procédez aux mises à niveau de manière réfléchie : choisissez des versions publiées depuis au moins deux semaines, modifiez `package.json`, exécutez `npm install`, `npm run build`, puis
-vérifiez les pages en mode clair, en mode sombre et en arabe.
+Procède aux mises à niveau de manière réfléchie : choisis des versions publiées depuis au moins deux semaines, modifie `package.json`, exécute `npm install`, `npm run build`, puis
+vérifie les pages en mode clair, en mode sombre et en arabe.
 
 ## Pages connexes {#related-pages}
 

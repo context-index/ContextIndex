@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Tanılama**, "bu kurulum nedir ve sağlıklı mı?" sorusunu tek sayfada yanıtlar: sürüm ve çalışma zamanı, yapılandırılmış mod ve
 oturum açma, klasörler ve veritabanı, kaynak klasör politikası ve en son dizinleme hataları. Kenar çubuğunda
-**Yönetim → Tanılama** altında açın (adres `/admin/diagnostics`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui" data-key="DiagnosticsSubtitle">Sürüm,
+**Yönetim → Tanılama** altında aç (adres `/admin/diagnostics`). Yalnızca yöneticiler görebilir. Alt başlık: <span class="ci-ui" data-key="DiagnosticsSubtitle">Sürüm,
 ortam, depolama ve son hatalar.</span>
 
 <Screenshot
@@ -57,14 +57,14 @@ Başlık bölümünde <span class="ci-ui" data-key="Refresh">Yenile</span> (sayf
 
 | Bilgi | Gösterilen | Yanlış olduğunda |
 |---|---|---|
-| <span class="ci-ui" data-key="DataDirectory">Veri dizini</span> | Veritabanını, anahtarları ve modelleri içeren klasör ([Veri dizini](./data-directory)). | `ContextIndex:DataDirectory` veya `CONTEXTINDEX_DATA` ayarını belirleyin. |
+| <span class="ci-ui" data-key="DataDirectory">Veri dizini</span> | Veritabanını, anahtarları ve modelleri içeren klasör ([Veri dizini](./data-directory)). | `ContextIndex:DataDirectory` veya `CONTEXTINDEX_DATA` ayarını belirle. |
 | <span class="ci-ui" data-key="AiEndpointModels">Modeller</span> | Embedding modelleri (`<data>/models`). | |
 | <span class="ci-ui" data-key="DiagRptPlugins">Eklentiler</span> | Eklenti klasörü (yapılandırılmamışsa `<data>/plugins`). | |
 | <span class="ci-ui" data-key="GitMirrorsDirectory">Git yansıları</span> | Uzak depoların klonları (`<data>/git-mirrors`). | |
 | <span class="ci-ui" data-key="DatabaseProvider">Veritabanı sağlayıcısı</span> | `Sqlite` veya `PostgreSql` ve nerede yapılandırıldığı: `configuration`, ([Veritabanı](./database) sayfasında seçilen) `database.json` veya `default`. | |
 | <span class="ci-ui" data-key="ConnectionString">Bağlantı dizesi</span> | Parolası gizlenmiş yönetim veritabanı bağlantı dizesi. | |
 | <span class="ci-ui" data-key="DatabaseHealth">Veritabanı durumu</span> | Test sorgusunun süresiyle birlikte <span class="ci-ui" data-key="DatabaseHealthy">Sağlıklı</span> veya hatayla birlikte <span class="ci-ui" data-key="Unhealthy">Sağlıksız</span>. | Bkz. [PostgreSQL bağlantısı](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui" data-key="Available">Kullanılabilir</span> veya <span class="ci-ui" data-key="AccelerationState_unavailable">Kullanılamıyor</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükleyin ve PATH üzerinde kullanılabilir hale getirin.</span> | Git'i yükleyin; ContextIndex'i yeniden başlatın. |
+| Git | <span class="ci-ui" data-key="Available">Kullanılabilir</span> veya <span class="ci-ui" data-key="AccelerationState_unavailable">Kullanılamıyor</span>: <span class="ci-ui" data-key="GitNotAvailableHint">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükle ve PATH üzerinde kullanılabilir hale getir.</span> | Git'i yükle; ContextIndex'i yeniden başlat. |
 | <span class="ci-ui" data-key="RunningIndexRuns">Devam eden dizinleme çalışmaları</span> | Şu anda devam eden çalışmalar. | Bkz. [Dizinleme işleri](../user-guide/indexing-jobs). |
 
 ## Kaynak klasör politikası {#source-folder-policy}
@@ -78,25 +78,25 @@ Kayıtlı tüm klasörler uygun olduğunda: <span class="ci-ui" data-key="Source
 Aksi hâlde bir uyarı bunları listeler: <span class="ci-ui">Kayıtlı … klasör kaynak politikasını ihlal ediyor ve dizinlenmiyor</span> —
 <span class="ci-ui" data-key="SourcePolicyViolationsHint">Bu klasörler, geçerli politika uygulanmadan önce (örneğin 1.0 sürümüne yükseltmeden önce) kaydedildi veya
 yapılandırma değişti. Her dizinleme çalışması bunları atlar ve bir hata bildirir. Aşağıdaki kökleri yapılandırmaya ekleyip sunucuyu
-yeniden başlatın ya da klasörleri taşıyın veya kaldırın.</span> Tabloda <span class="ci-ui" data-key="GroupBy_project">Proje</span>, <span class="ci-ui" data-key="FolderName">Klasör
+yeniden başlat ya da klasörleri taşı veya kaldır.</span> Tabloda <span class="ci-ui" data-key="GroupBy_project">Proje</span>, <span class="ci-ui" data-key="FolderName">Klasör
 adı</span>, <span class="ci-ui" data-key="GxFact_path">Yol</span>, <span class="ci-ui" data-key="SourcePolicyReason">Neden ve çözüm</span> ve <span class="ci-ui" data-key="SourcePolicyLastReported">Dizinleme tarafından son
 bildirilme</span> (bir sonraki çalışmadan önce <span class="ci-ui" data-key="SourcePolicyNotReported">henüz çalışma yok</span>) gösterilir.
 
 Tablonun altında <span class="ci-ui" data-key="SourcePolicyFixTitle">Klasörlere izin veren yapılandırma</span>, eksiksiz listeleri `appsettings.json` ve
 <span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Ortam değişkenleri</span> biçiminde verir (<span class="ci-ui" data-key="SourcePolicyFixHint">Zaten yapılandırılmış kökler dahil eksiksiz listeler
-(yapılandırma dizileri indekse göre birleştirilir). Bir biçimi kullanın, ardından sunucuyu yeniden başlatın.</span>). Yapılandırmanın izin
-veremediği bir konum için <span class="ci-ui" data-key="SourcePolicyNotFixable">Yapılandırma bu konuma izin veremez: klasör yolunu değiştirin veya
-klasörü kaldırın.</span> yazılır.
+(yapılandırma dizileri indekse göre birleştirilir). Bir biçimi kullan, ardından sunucuyu yeniden başlat.</span>). Yapılandırmanın izin
+veremediği bir konum için <span class="ci-ui" data-key="SourcePolicyNotFixable">Yapılandırma bu konuma izin veremez: klasör yolunu değiştir veya
+klasörü kaldır.</span> yazılır.
 
 | Neden (alıntı) | Çözüm |
 |---|---|
-| <span class="ci-msg">Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. …</span> | `ContextIndex:AllowedSourceRoots` ayarına bir kök ekleyin veya klasörü taşıyın. |
-| <span class="ci-msg">Merkezi dağıtımlar yalnızca ContextIndex:AllowedSourceRoots altındaki klasörleri dizinler ve hiçbir kök yapılandırılmamış. …</span> | En az bir kök yapılandırın. |
-| <span class="ci-msg">Yapılandırılmış kaynak kökleri olmadan yalnızca yerel sabit sürücülerdeki klasörler kabul edilir; bu klasör bir ağ, optik veya bilinmeyen sürücüde. …</span> | Klasörü (veya paylaşımını) kök olarak ekleyin. |
-| <span class="ci-msg">Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. …</span> | Paylaşımı UNC kökü olarak ekleyin. |
-| <span class="ci-msg">Klasör, izin verilen kaynak köklerinin (…) dışında kalan … konumuna çözümlenen bir sembolik bağlantı veya junction. …</span> | Bir kök içindeki bir klasörü kaydedin veya bağlantı hedefine izin verin. |
-| <span class="ci-msg">Klasör, anahtarları, veritabanını ve Git yansılarını barındıran ContextIndex veri diziniyle (…) çakışıyor. …</span> | Veri dizininin dışında bir klasör seçin. |
-| <span class="ci-msg">Uzak ana bilgisayar …, bu sunucunun izin verilen uzak ana bilgisayarlar listesinde (…) değil. …</span> | Ana bilgisayarı `ContextIndex:Git:AllowedRemoteHosts` ayarına ekleyin. |
+| <span class="ci-msg">Klasör, bu sunucunun izin verilen bir kaynak kökü içinde değil. …</span> | `ContextIndex:AllowedSourceRoots` ayarına bir kök ekle veya klasörü taşı. |
+| <span class="ci-msg">Merkezi dağıtımlar yalnızca ContextIndex:AllowedSourceRoots altındaki klasörleri dizinler ve hiçbir kök yapılandırılmamış. …</span> | En az bir kök yapılandır. |
+| <span class="ci-msg">Yapılandırılmış kaynak kökleri olmadan yalnızca yerel sabit sürücülerdeki klasörler kabul edilir; bu klasör bir ağ, optik veya bilinmeyen sürücüde. …</span> | Klasörü (veya paylaşımını) kök olarak ekle. |
+| <span class="ci-msg">Ağ (UNC) yolları yalnızca açıkça izin verilmiş bir UNC kökü altında kabul edilir. …</span> | Paylaşımı UNC kökü olarak ekle. |
+| <span class="ci-msg">Klasör, izin verilen kaynak köklerinin (…) dışında kalan … konumuna çözümlenen bir sembolik bağlantı veya junction. …</span> | Bir kök içindeki bir klasörü kaydet veya bağlantı hedefine izin ver. |
+| <span class="ci-msg">Klasör, anahtarları, veritabanını ve Git yansılarını barındıran ContextIndex veri diziniyle (…) çakışıyor. …</span> | Veri dizininin dışında bir klasör seç. |
+| <span class="ci-msg">Uzak ana bilgisayar …, bu sunucunun izin verilen uzak ana bilgisayarlar listesinde (…) değil. …</span> | Ana bilgisayarı `ContextIndex:Git:AllowedRemoteHosts` ayarına ekle. |
 
 ## Son dizinleme hataları {#recent-indexing-errors}
 
@@ -113,11 +113,11 @@ Yük dengeleyiciler, Docker sağlık kontrolleri ve izleme sistemleri için tasa
 
 ## Kullanım senaryoları {#use-cases}
 
-- **Destek talebi.** Sürümü, işletim sistemini ve veritabanı sağlayıcısını not edin veya tüm bu bilgileri gizli bilgiler olmadan içeren
-  [tanılama paketini](./monitoring#the-diagnostics-package) indirin.
-- **Yükseltmeden sonra.** Sürümü, veritabanı durumunu ve kaynak klasör politikasını kontrol edin: 1.0 öncesinde kaydedilen klasörler
+- **Destek talebi.** Sürümü, işletim sistemini ve veritabanı sağlayıcısını not et veya tüm bu bilgileri gizli bilgiler olmadan içeren
+  [tanılama paketini](./monitoring#the-diagnostics-package) indir.
+- **Yükseltmeden sonra.** Sürümü, veritabanı durumunu ve kaynak klasör politikasını kontrol et: 1.0 öncesinde kaydedilen klasörler
   politikayı ihlal edebilir.
-- **"Git ref'leri dizinlenmiyor."** Git bilgisine bakın: <span class="ci-ui" data-key="AccelerationState_unavailable">Kullanılamıyor</span>, Git'in sunucunun PATH değişkeninde bulunmadığı anlamına gelir.
+- **"Git ref'leri dizinlenmiyor."** Git bilgisine bak: <span class="ci-ui" data-key="AccelerationState_unavailable">Kullanılamıyor</span>, Git'in sunucunun PATH değişkeninde bulunmadığı anlamına gelir.
 
 ## İlgili sayfalar {#related-pages}
 

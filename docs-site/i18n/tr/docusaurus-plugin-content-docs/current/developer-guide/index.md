@@ -1,6 +1,6 @@
 ---
 title: "Geliştirici kılavuzu"
-description: "ContextIndex'i derleyin, çalıştırın, test edin ve genişletin: yeni bir geliştirici olarak nereden başlayacağınız, bu kılavuzun sayfaları ve docs/ içindeki eski geliştirici notlarının nereye taşındığı."
+description: "ContextIndex'i derle, çalıştır, test et ve genişlet: yeni bir geliştirici olarak nereden başlayacağın, bu kılavuzun sayfaları ve docs/ içindeki eski geliştirici notlarının nereye taşındığı."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -22,11 +22,11 @@ yöneticiler, kendileriyle ilgili konuları [kullanıcı kılavuzunda](../user-g
 
 ## Bu kılavuzun sayfaları {#pages}
 
-| Sayfa | Şu durumlarda okuyun … |
+| Sayfa | Şu durumlarda oku … |
 |---|---|
 | [Visual Studio'dan çalıştırma](developer-guide/visual-studio) | çözümü kurarken, web uygulamasını, Aspire AppHost'u, CLI'ı veya test kimlik sağlayıcısını başlatırken. |
-| [Mimari](./architecture.md) | kodun yapısını anlamanız gerektiğinde: modüller, barındırıcılar, arka plan hizmetleri, depolama, işlem hattı, arama ve graf, sohbet, MCP, eklentiler, bildirimler. |
-| [Analizciler ve diller](./analyzers.md) | bir analizci üzerinde çalışırken veya ContextIndex'in bir dilden neleri çıkardığını öğrenmeniz gerektiğinde. |
+| [Mimari](./architecture.md) | kodun yapısını anlaman gerektiğinde: modüller, barındırıcılar, arka plan hizmetleri, depolama, işlem hattı, arama ve graf, sohbet, MCP, eklentiler, bildirimler. |
+| [Analizciler ve diller](./analyzers.md) | bir analizci üzerinde çalışırken veya ContextIndex'in bir dilden neleri çıkardığını öğrenmen gerektiğinde. |
 | [Testler](./testing.md) | testleri çalıştırırken, yazarken veya testlerde hata ayıklarken ya da isteğe bağlı test paketleri için PostgreSQL'i, modelleri veya GPU'yu yapılandırırken. |
 | [Veritabanı geçişleri](./database-migrations.md) | yönetim şemasını (EF Core, her iki sağlayıcı) veya bilgi şemasını değiştirirken. |
 | [İstemci aracı eşitleme protokolü](./client-agent-protocol.md) | istemci aracı veya sunucu tarafı üzerinde çalışırken: oturumlar, bildirimler, paketler, sürdürülebilir yüklemeler, devralma, kotalar, temizlik. |

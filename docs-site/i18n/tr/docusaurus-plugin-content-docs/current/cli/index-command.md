@@ -1,6 +1,6 @@
 ---
 title: "contextindex index"
-description: "Projeleri komut satırından dizinleyin: artımlı ve tam çalışmalar, web uygulamasıyla paylaşılan kilit, özet satırı ve çıkış kodları."
+description: "Projeleri komut satırından dizinle: artımlı ve tam çalışmalar, web uygulamasıyla paylaşılan kilit, özet satırı ve çıkış kodları."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -39,18 +39,18 @@ Her proje için:
 
 **Artımlı** çalışmalar (varsayılan), içerik özetlerini ve Git blob kimliklerini kullanır: değişmeyen dosyalar atlanır, yeniden adlandırılan ve silinen dosyalar
 tanınır ve değişmeyen metinler için asla yeniden embedding üretilmez. Bu nedenle, hiçbir değişiklik olmadan yapılan ikinci bir çalışma yalnızca `unchanged` durumundaki dosyaları raporlar.
-Analizcilerle ilgili ayarları değiştirdikten sonra veya bir projeyi sıfırdan yeniden oluşturmak istediğinizde `--full` seçeneğini kullanın.
+Analizcilerle ilgili ayarları değiştirdikten sonra veya bir projeyi sıfırdan yeniden oluşturmak istediğinde `--full` seçeneğini kullan.
 
 **Embedding'ler:** projenin embedding modeli veri dizininde yüklüyse çalışma, yeni parçalar için bu modelle embedding üretir.
 Aksi takdirde parçalar beklemede kalır (`… chunks embedded, N pending`) ve anahtar kelime araması bu aşamada da çalışır; modeli
-[`contextindex models download`](./models.md) ile yükleyin ve yeniden dizinleyin.
+[`contextindex models download`](./models.md) ile yükle ve yeniden dizinle.
 
-Projenin zamanlaması (*Manuel*, *Aralık*, *İzle*) burada önemli değildir: CLI, çağırdığınızda dizinler.
+Projenin zamanlaması (*Manuel*, *Aralık*, *İzle*) burada önemli değildir: CLI, çağırdığında dizinler.
 
 ## İptal etme {#cancelling}
 
 **Ctrl+C**, geçerli projenin dizinlenmesini düzgün biçimde iptal eder: çalışma `Cancelled` olarak kaydedilir, sonraki çalışma artımlı olarak devam eder.
-Aynı çağrıdaki kalan projeler yine de başlatılır; her biri için tekrar Ctrl+C tuşlarına basın veya işlemi durdurun.
+Aynı çağrıdaki kalan projeler yine de başlatılır; her biri için tekrar Ctrl+C tuşlarına bas veya işlemi durdur.
 
 ## Çıkış kodları {#exit-codes}
 
@@ -64,13 +64,13 @@ Aynı çağrıdaki kalan projeler yine de başlatılır; her biri için tekrar C
 
 | Çıktı | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | Web uygulaması (veya ikinci bir CLI) şu anda bu projeyi dizinliyor. | Bekleyip yeniden çalıştırın veya çalışmayı web uygulamasında izleyin. |
+| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | Web uygulaması (veya ikinci bir CLI) şu anda bu projeyi dizinliyor. | Bekleyip yeniden çalıştır veya çalışmayı web uygulamasında izle. |
 | <span class="ci-msg">nope: Failed — Project 'nope' no longer exists.</span> (bir `fail:` günlük kaydıyla birlikte) | Proje kimliği yanlış. | `contextindex projects list` komutu kimlikleri gösterir. |
-| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Projenin klasörleri, aynı deponun çalışma ağaçlarını veya dallarını bir araya getiriyor; sunucunun politikası bunu yasaklıyor. | Web uygulamasında klasörleri değiştirin (*Projeler → Düzenle*). |
-| Çalışmada bir <span class="ci-msg">The project has no enabled source folders.</span> tanılama kaydı | Projenin tüm klasörleri devre dışı. | Web uygulamasında bir klasörü etkinleştirin. |
+| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | Projenin klasörleri, aynı deponun çalışma ağaçlarını veya dallarını bir araya getiriyor; sunucunun politikası bunu yasaklıyor. | Web uygulamasında klasörleri değiştir (*Projeler → Düzenle*). |
+| Çalışmada bir <span class="ci-msg">The project has no enabled source folders.</span> tanılama kaydı | Projenin tüm klasörleri devre dışı. | Web uygulamasında bir klasörü etkinleştir. |
 
 Bir çalışmanın ayrıntıları (dosya bazındaki tanılama kayıtları, süreler), web uygulamasında ilgili projenin altında ve [Dizinleme işleri](../user-guide/indexing-jobs.mdx) sayfasında bulunur.
-Yavaş veya başarısız çalışmalar için [Dizinleme sorunları](../troubleshooting/indexing-problems.md) sayfasına bakın.
+Yavaş veya başarısız çalışmalar için [Dizinleme sorunları](../troubleshooting/indexing-problems.md) sayfasına bak.
 
 ## Örnekler {#examples}
 
@@ -96,13 +96,13 @@ if ($LASTEXITCODE -ne 0) { Write-Error "indexing failed" }
 :::tip[Büyük ilk dizinleme çalışmaları]
 
 Büyük bir deponun ilk dizinleme çalışmasında hızı CPU sınırlar. Çalışmayı CLI ile yürütmek, web uygulamasının yanıt vermeye devam etmesini sağlar ve düz metin biçiminde bir günlük sunar; her aşamanın
-süresini görmek için `Logging__LogLevel__ContextIndex=Information` ekleyin. Hata ayıklama oturumu yerine Release derlemesini tercih edin.
+süresini görmek için `Logging__LogLevel__ContextIndex=Information` ekle. Hata ayıklama oturumu yerine Release derlemesini tercih et.
 
 :::
 
 ## İlgili sayfalar {#related-pages}
 
-- [contextindex projects](./projects.md): dizinlenecek projeleri oluşturun.
+- [contextindex projects](./projects.md): dizinlenecek projeleri oluştur.
 - [contextindex models](./models.md): anlamsal arama için embedding modeli.
 - Kullanıcı kılavuzundaki [Dizinleme işleri](../user-guide/indexing-jobs.mdx) ve [Projeler](../user-guide/projects.mdx).
 - [CLI başvurusu](./index.md): yapılandırma, veri dizini, çıkış kodları.

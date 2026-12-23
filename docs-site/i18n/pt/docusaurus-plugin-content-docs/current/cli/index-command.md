@@ -40,20 +40,20 @@ Para cada projeto:
 
 As execuções **incrementais** (a predefinição) utilizam hashes de conteúdo e IDs de blobs do Git: os ficheiros sem alterações são
 ignorados, os ficheiros com nome alterado e os eliminados são reconhecidos, e nunca são gerados novamente embeddings para texto
-inalterado. Assim, uma segunda execução sem alterações indica apenas ficheiros `unchanged`. Utilize `--full` após alterar definições
-relacionadas com os analisadores ou quando pretender uma reconstrução de raiz de um projeto.
+inalterado. Assim, uma segunda execução sem alterações indica apenas ficheiros `unchanged`. Utiliza `--full` após alterar definições
+relacionadas com os analisadores ou quando pretenderes uma reconstrução de raiz de um projeto.
 
 **Embeddings:** a execução gera embeddings para os novos fragmentos com o modelo de embedding do projeto quando esse modelo está
 instalado no diretório de dados. Caso contrário, os fragmentos ficam pendentes (`… chunks embedded, N pending`) e a pesquisa por
-palavras-chave já funciona; instale o modelo com [`contextindex models download`](./models.md) e indexe novamente.
+palavras-chave já funciona; instala o modelo com [`contextindex models download`](./models.md) e indexa novamente.
 
 O agendamento de um projeto (*Manual*, *Intervalo*, *Monitorizar*) não tem influência aqui: a CLI indexa quando é invocada.
 
 ## Cancelamento {#cancelling}
 
 **Ctrl+C** cancela o projeto atual de forma controlada: a execução é registada como `Cancelled` e a execução seguinte prossegue de
-forma incremental. Os restantes projetos da mesma invocação continuam a ser iniciados; prima Ctrl+C novamente para cada um ou
-pare o processo.
+forma incremental. Os restantes projetos da mesma invocação continuam a ser iniciados; prime Ctrl+C novamente para cada um ou
+para o processo.
 
 ## Códigos de saída {#exit-codes}
 
@@ -67,13 +67,13 @@ pare o processo.
 
 | Saída | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | A aplicação web (ou uma segunda CLI) está a indexar este projeto neste momento. | Aguarde e execute novamente ou acompanhe a execução na aplicação web. |
+| <span class="ci-msg">&lt;project&gt;: the project is being indexed by another process (e.g. the ContextIndex web host); try again later.</span> | A aplicação web (ou uma segunda CLI) está a indexar este projeto neste momento. | Aguarda e executa novamente ou acompanha a execução na aplicação web. |
 | <span class="ci-msg">nope: Failed — Project 'nope' no longer exists.</span> (com uma entrada de registo `fail:`) | O ID do projeto está incorreto. | `contextindex projects list` apresenta os IDs. |
-| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | As pastas do projeto combinam worktrees ou branches de um mesmo repositório, o que a política do servidor proíbe. | Altere as pastas na aplicação web (*Projetos → Editar*). |
-| Um diagnóstico <span class="ci-msg">The project has no enabled source folders.</span> na execução | Todas as pastas do projeto estão desativadas. | Ative uma pasta na aplicação web. |
+| <span class="ci-msg">Failed — Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.</span> | As pastas do projeto combinam worktrees ou branches de um mesmo repositório, o que a política do servidor proíbe. | Altera as pastas na aplicação web (*Projetos → Editar*). |
+| Um diagnóstico <span class="ci-msg">The project has no enabled source folders.</span> na execução | Todas as pastas do projeto estão desativadas. | Ativa uma pasta na aplicação web. |
 
 Os detalhes de uma execução (diagnósticos por ficheiro, tempos) encontram-se na aplicação web, no projeto e em [Tarefas de indexação](../user-guide/indexing-jobs.mdx).
-Para execuções lentas ou com falhas, consulte [Problemas de indexação](../troubleshooting/indexing-problems.md).
+Para execuções lentas ou com falhas, consulta [Problemas de indexação](../troubleshooting/indexing-problems.md).
 
 ## Exemplos {#examples}
 
@@ -99,8 +99,8 @@ if ($LASTEXITCODE -ne 0) { Write-Error "indexing failed" }
 :::tip[Primeiras execuções de grande dimensão]
 
 A primeira execução de um repositório grande é limitada pela capacidade da CPU. Executá-la com a CLI mantém a aplicação web
-responsiva e fornece um registo simples; adicione `Logging__LogLevel__ContextIndex=Information` para ver o tempo de cada fase.
-Prefira uma compilação Release a uma sessão de depuração.
+responsiva e fornece um registo simples; adiciona `Logging__LogLevel__ContextIndex=Information` para ver o tempo de cada fase.
+Prefere uma compilação Release a uma sessão de depuração.
 
 :::
 

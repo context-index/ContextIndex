@@ -15,14 +15,14 @@ les appelants s'authentifient, quelles sont les limites et ce que signifie chaqu
 
 | | |
 |---|---|
-| Adresse | `<base URL>/mcp`, par exemple `https://contextindex.example.org/mcp`. Le <span class="ci-ui" data-key="Endpoint">Point de terminaison</span> de la page [Intégrations et MCP](./connect-a-client.md#remote-http-tab) affiche votre adresse. |
+| Adresse | `<base URL>/mcp`, par exemple `https://contextindex.example.org/mcp`. Le <span class="ci-ui" data-key="Endpoint">Point de terminaison</span> de la page [Intégrations et MCP](./connect-a-client.md#remote-http-tab) affiche ton adresse. |
 | Méthodes | `POST` · `GET` · `DELETE` |
 | En-têtes de requête | `Content-Type: application/json`, `Accept: application/json, text/event-stream` et les informations d'authentification |
 | Réponse | `text/event-stream` avec un événement `message` par requête |
 | Activation | `ContextIndex:RemoteMcp:Enabled` (`true` par défaut). Lorsque la valeur est `false`, `/mcp` n'existe pas et la page Développeurs affiche un avertissement. |
 
-L'URL de base est `ContextIndex:PublicBaseUrl` lorsque ce paramètre est défini, sinon elle utilise le schéma et l'hôte de la requête. Derrière un proxy inverse, définissez
-`PublicBaseUrl` (et les proxys de confiance) pour que les métadonnées OAuth et les extraits générés indiquent l'adresse publique ; consultez
+L'URL de base est `ContextIndex:PublicBaseUrl` lorsque ce paramètre est défini, sinon elle utilise le schéma et l'hôte de la requête. Derrière un proxy inverse, définis
+`PublicBaseUrl` (et les proxys de confiance) pour que les métadonnées OAuth et les extraits générés indiquent l'adresse publique ; consulte
 [Modes de déploiement](../administration/deployment-modes.mdx).
 
 ## Qui peut l'appeler {#authentication}
@@ -61,10 +61,10 @@ Les clés d'API sont le moyen d'authentification le plus simple pour les agents.
 Les deux formes d'en-tête sont équivalentes. `Authorization: Bearer` doit être écrit exactement ainsi, avec une clé commençant par `cix_` ;
 toute autre valeur dans `Authorization: Bearer` est traitée comme un jeton OAuth.
 
-:::warning[Ne conservez pas les clés dans les dépôts]
+:::warning[Ne conserve pas les clés dans les dépôts]
 
-Les fichiers de configuration tels que `.mcp.json` ou `.cursor/mcp.json` sont souvent inclus dans les commits. Référencez la clé au moyen d'une variable d'environnement
-(`${CONTEXTINDEX_API_KEY}` dans Claude Code, `${input:…}` dans VS Code) ou conservez le fichier hors du dépôt. En cas de fuite, révoquez la clé
+Les fichiers de configuration tels que `.mcp.json` ou `.cursor/mcp.json` sont souvent inclus dans les commits. Référence la clé au moyen d'une variable d'environnement
+(`${CONTEXTINDEX_API_KEY}` dans Claude Code, `${input:…}` dans VS Code) ou conserve le fichier hors du dépôt. En cas de fuite, révoque la clé
 sur la page Accès API ; rien d'autre ne doit être modifié.
 
 :::
@@ -120,10 +120,10 @@ navigateur et actualisent eux-mêmes leurs jetons. Aucune clé n'est copiée man
 
 | Portée | Libellé sur la page de consentement | Signification |
 |---|---|---|
-| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">rechercher et lire les connaissances de vos projets</span> | La portée de lecture. Toujours accordée, même si le client ne la demande pas. Requise dans chaque jeton. |
-| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">modifier des données dans les projets que vous gérez par les outils MCP des plugins</span> | Uniquement si elle est demandée et acceptée. Sur `/mcp` uniquement, pour les outils MCP des plugins qui modifient des données ; l'API HTTP reste en lecture seule. |
-| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">confirmer votre identité</span> | Connexion OpenID Connect |
-| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">votre nom d'utilisateur</span> | Le nom d'utilisateur dans le jeton d'identité |
+| `contextindex.read` | <span class="ci-ui" data-key="OAuthScopeRead">rechercher et lire les connaissances de tes projets</span> | La portée de lecture. Toujours accordée, même si le client ne la demande pas. Requise dans chaque jeton. |
+| `mcp:write` | <span class="ci-ui" data-key="OAuthScopeMcpWrite">modifier des données dans les projets que tu gères par les outils MCP des plugins</span> | Uniquement si elle est demandée et acceptée. Sur `/mcp` uniquement, pour les outils MCP des plugins qui modifient des données ; l'API HTTP reste en lecture seule. |
+| `openid` | <span class="ci-ui" data-key="OAuthScopeOpenId">confirmer ton identité</span> | Connexion OpenID Connect |
+| `profile` | <span class="ci-ui" data-key="OAuthScopeProfile">ton nom d'utilisateur</span> | Le nom d'utilisateur dans le jeton d'identité |
 | `offline_access` | <span class="ci-ui" data-key="OAuthScopeOffline">rester connecté jusqu'à révocation (jetons d'actualisation)</span> | Émet un jeton d'actualisation |
 
 Les autres portées demandées sont ignorées. Les clients enregistrés avant l'existence de `mcp:write` peuvent aussi la demander : ContextIndex ajoute la portée à
@@ -134,14 +134,14 @@ chaque client au démarrage (audité comme `oauth.client-updated`) ; l'utilisate
 Après s'être connecté, l'utilisateur voit <span class="ci-ui" data-key="OAuthConsentTitle">Autoriser l'application</span> :
 
 - <span class="ci-ui">&lt;client name&gt; demande l'accès à ContextIndex en tant que &lt;user&gt;.</span>
-- <span class="ci-ui">ID client &lt;id&gt; ; vous serez redirigé vers &lt;address&gt;.</span> : vérifiez que l'adresse est celle de votre
+- <span class="ci-ui">ID client &lt;id&gt; ; tu seras redirigé vers &lt;address&gt;.</span> : vérifie que l'adresse est celle de ton
   outil (pour un agent local, `http://127.0.0.1:…` ou `http://localhost:…`).
-- Pour les clients qui se sont enregistrés eux-mêmes, un avertissement : <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continuez que si vous avez vous-même lancé cette connexion.</span>
+- Pour les clients qui se sont enregistrés eux-mêmes, un avertissement : <span class="ci-ui" data-key="OAuthConsentDynamicWarning">Cette application s'est enregistrée elle-même et n'a pas été examinée par un administrateur. Ne continue que si tu as toi-même lancé cette connexion.</span>
 - Les portées demandées et leur signification (tableau ci-dessus).
-- <span class="ci-ui" data-key="OAuthConsentReadOnly">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels vous avez accès, mais ne peut jamais modifier de données ni administrer ContextIndex. Il prend fin lorsque vous changez votre mot de passe ou qu'un administrateur supprime l'application.</span>
+- <span class="ci-ui" data-key="OAuthConsentReadOnly">L'accès est en lecture seule : l'application peut rechercher et lire les projets auxquels tu as accès, mais ne peut jamais modifier de données ni administrer ContextIndex. Il prend fin lorsque tu changes ton mot de passe ou qu'un administrateur supprime l'application.</span>
   Lorsque le client demande `mcp:write`, un avertissement le remplace : <span class="ci-ui" data-key="OAuthConsentMcpWrite">L'application demande aussi à modifier des
-  données : les outils MCP des plugins peuvent créer, modifier ou supprimer du contenu en votre nom dans les projets que vous pouvez gérer.
-  Chaque appel est enregistré dans le journal d'audit. N'approuvez que les applications de confiance.</span>
+  données : les outils MCP des plugins peuvent créer, modifier ou supprimer du contenu en ton nom dans les projets que tu peux gérer.
+  Chaque appel est enregistré dans le journal d'audit. N'approuve que les applications de confiance.</span>
 - Les boutons <span class="ci-ui" data-key="OAuthConsentDeny">Refuser</span> et <span class="ci-ui" data-key="OAuthConsentApprove">Autoriser l'accès en lecture seule</span> (avec `mcp:write`: <span class="ci-ui" data-key="OAuthConsentApproveWrite">Autoriser l'accès</span>).
 
 La décision est mémorisée pour chaque utilisateur et chaque client : lors de la connexion suivante du même client, la page n'est pas affichée, sauf si le client la demande
@@ -173,7 +173,7 @@ page s'affiche de nouveau.
 #### Clients enregistrés {#registered-clients}
 
 Un administrateur enregistre les clients OAuth sous <span class="ci-ui" data-key="NavDevelopers">Développeurs</span> → <span class="ci-ui" data-key="OAuthClients">Clients OAuth</span>
-(`/admin/oauth-clients`, consultez [Clients OAuth](../administration/oauth-clients.mdx)) ou avec `POST /api/v1/admin/oauth-clients`. Les clients
+(`/admin/oauth-clients`, consulte [Clients OAuth](../administration/oauth-clients.mdx)) ou avec `POST /api/v1/admin/oauth-clients`. Les clients
 sont **publics** (sans secret), doivent utiliser PKCE et ne peuvent utiliser que les types d'octroi par code d'autorisation et par jeton d'actualisation.
 
 | Champ | Règle et message |
@@ -184,8 +184,8 @@ sont **publics** (sans secret), doivent utiliser PKCE et ne peuvent utiliser que
 
 :::tip[URI de redirection de bouclage sans port]
 
-Les agents en ligne de commande écoutent sur un port local aléatoire pour la redirection. Enregistrez l'adresse de bouclage **sans port**, par exemple
-`http://127.0.0.1/callback` ou `http://localhost/callback` : une telle URI accepte n'importe quel port (RFC 8252). Fournissez l'ID client à l'agent s'il
+Les agents en ligne de commande écoutent sur un port local aléatoire pour la redirection. Enregistre l'adresse de bouclage **sans port**, par exemple
+`http://127.0.0.1/callback` ou `http://localhost/callback` : une telle URI accepte n'importe quel port (RFC 8252). Fournis l'ID client à l'agent s'il
 ne peut pas s'enregistrer lui-même.
 
 :::
@@ -193,7 +193,7 @@ ne peut pas s'enregistrer lui-même.
 #### Enregistrement dynamique des clients {#dynamic-client-registration}
 
 De nombreux clients MCP s'enregistrent eux-mêmes (RFC 7591) au lieu de demander un ID client. Cette fonction est **désactivée par défaut** : les administrateurs enregistrent
-les clients explicitement. Activez-la avec `ContextIndex:RemoteMcp:AllowDynamicClientRegistration=true`. Dès lors :
+les clients explicitement. Active-la avec `ContextIndex:RemoteMcp:AllowDynamicClientRegistration=true`. Dès lors :
 
 - `POST /connect/register` accepte un document JSON de métadonnées client et renvoie `201` avec `client_id`, `client_id_issued_at`,
   `client_name`, `redirect_uris`, `grant_types`, `response_types`, `token_endpoint_auth_method: "none"` et `scope` ;
@@ -231,7 +231,7 @@ Les erreurs sont des documents d'erreur OAuth avec le statut `400` :
 
 Une requête rejetée reçoit `429 Too Many Requests` avec `Retry-After` (secondes) et un document de problème : titre
 <span class="ci-msg">Too many requests</span>, détail <span class="ci-msg">Too many requests. Wait before retrying.</span> Le serveur
-stdio local n'a pas de limite de débit. Consultez [Gestion des versions et limites](../http-api/versioning.md) pour l'API HTTP.
+stdio local n'a pas de limite de débit. Consulte [Gestion des versions et limites](../http-api/versioning.md) pour l'API HTTP.
 
 ## Analyse {#analytics}
 
@@ -249,10 +249,10 @@ Les clients MCP comme Claude Code et VS Code initialisent eux-mêmes leur sessio
 directement doit faire de même. `/mcp` fonctionne avec des sessions pour les clients qui s'initialisent : une requête qui porte l'en-tête
 `MCP-Protocol-Version` sans `Mcp-Session-Id` valide reçoit `400`, car seule une requête `initialize` peut ouvrir une session.
 
-1. **Envoyez d'abord `initialize`.** N'envoyez pas `Mcp-Session-Id` avec elle. La réponse contient un en-tête `Mcp-Session-Id` : conservez sa valeur.
-2. **Envoyez `notifications/initialized`** avec l'en-tête de session, puis vos requêtes.
-3. **Envoyez `Mcp-Session-Id` et `MCP-Protocol-Version` à chaque requête suivante.** Utilisez la version de protocole envoyée dans `initialize`.
-4. **Sur `404`, la session a expiré** (ou le serveur a redémarré) : relancez `initialize` et utilisez le nouvel identifiant de session.
+1. **Envoie d'abord `initialize`.** N'envoie pas `Mcp-Session-Id` avec elle. La réponse contient un en-tête `Mcp-Session-Id` : conserve sa valeur.
+2. **Envoie `notifications/initialized`** avec l'en-tête de session, puis tes requêtes.
+3. **Envoie `Mcp-Session-Id` et `MCP-Protocol-Version` à chaque requête suivante.** Utilise la version de protocole envoyée dans `initialize`.
+4. **Sur `404`, la session a expiré** (ou le serveur a redémarré) : relance `initialize` et utilise le nouvel identifiant de session.
 
 Une requête sans `MCP-Protocol-Version` et sans session est acceptée pour les appels `tools/list`, `tools/call` et `ping`, donc le `curl` d'une
 ligne de [Connecter un agent de programmation](./connect-a-client.md) fonctionne toujours. Les scripts qui envoient l'en-tête doivent s'initialiser.
@@ -311,25 +311,25 @@ post({"jsonrpc": "2.0", "method": "notifications/initialized"}, session)
 print(post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, session).text)  # an event stream
 ```
 
-La réponse est un flux d'événements, comme décrit dans [Connecter un agent de programmation](./connect-a-client.md). Fermez une session
-dont vous n'avez plus besoin avec `DELETE /mcp` et l'en-tête `Mcp-Session-Id`.
+La réponse est un flux d'événements, comme décrit dans [Connecter un agent de programmation](./connect-a-client.md). Ferme une session
+dont tu n'as plus besoin avec `DELETE /mcp` et l'en-tête `Mcp-Session-Id`.
 
 ## Erreurs {#errors}
 
-Les problèmes liés à la requête elle-même sont signalés par des statuts HTTP ; les problèmes survenant dans un appel d'outil sont des **résultats d'outil** avec `isError: true` (consultez la
+Les problèmes liés à la requête elle-même sont signalés par des statuts HTTP ; les problèmes survenant dans un appel d'outil sont des **résultats d'outil** avec `isError: true` (consulte la
 [référence des outils](./tools.md#errors)).
 
 | Statut | Circonstances | Action à effectuer |
 |---|---|---|
-| `401` avec `WWW-Authenticate: Bearer resource_metadata="…"` | Aucune information d'authentification | Envoyez une clé d'API ou laissez le client exécuter le flux OAuth. |
+| `401` avec `WWW-Authenticate: Bearer resource_metadata="…"` | Aucune information d'authentification | Envoie une clé d'API ou laisse le client exécuter le flux OAuth. |
 | `401` avec `error="invalid_token"`, `error_description="The access token is invalid, expired or revoked."` | Un jeton OAuth expiré, révoqué, émis pour une autre ressource, sans `contextindex.read` ou dont l'utilisateur a été modifié | Le client actualise le jeton ou se reconnecte. |
-| `401` avec `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Une clé d'API inconnue, expirée ou révoquée, ou un propriétaire de clé désactivé | Créez une nouvelle clé. |
-| `404` | `RemoteMcp:Enabled=false`, ou un proxy ne transmet pas `/mcp` | Activez le point de terminaison ou corrigez le proxy. |
-| `400` avec le texte `Bad Request: A new session can only be created by an initialize request.` | Une requête avec `MCP-Protocol-Version` mais sans `Mcp-Session-Id` valide, comme celle d'un script qui ne s'est pas initialisé | Envoyez d'abord `initialize` ; voir [Clients HTTP scriptés](#scripted-clients). |
-| `404` après l'émission d'une session | La session a expiré ou le serveur a redémarré | Initialisez à nouveau ; voir [Clients HTTP scriptés](#scripted-clients). |
-| `406` | L'en-tête `Accept` ne contient pas `application/json` ou `text/event-stream` | Envoyez les deux. |
-| `429` | Limite de débit | Attendez le nombre de secondes indiqué par `Retry-After`. |
-| `400` / `503` sur `/connect/*` | Exigence HTTPS ou `PublicBaseUrl` | Consultez [Exigences des points de terminaison OAuth](#oauth-requirements). |
+| `401` avec `WWW-Authenticate: Bearer realm="ContextIndex", error="invalid_token", error_description="The API key is invalid, expired or revoked."` | Une clé d'API inconnue, expirée ou révoquée, ou un propriétaire de clé désactivé | Crée une nouvelle clé. |
+| `404` | `RemoteMcp:Enabled=false`, ou un proxy ne transmet pas `/mcp` | Active le point de terminaison ou corrige le proxy. |
+| `400` avec le texte `Bad Request: A new session can only be created by an initialize request.` | Une requête avec `MCP-Protocol-Version` mais sans `Mcp-Session-Id` valide, comme celle d'un script qui ne s'est pas initialisé | Envoie d'abord `initialize` ; voir [Clients HTTP scriptés](#scripted-clients). |
+| `404` après l'émission d'une session | La session a expiré ou le serveur a redémarré | Initialise à nouveau ; voir [Clients HTTP scriptés](#scripted-clients). |
+| `406` | L'en-tête `Accept` ne contient pas `application/json` ou `text/event-stream` | Envoie les deux. |
+| `429` | Limite de débit | Attends le nombre de secondes indiqué par `Retry-After`. |
+| `400` / `503` sur `/connect/*` | Exigence HTTPS ou `PublicBaseUrl` | Consulte [Exigences des points de terminaison OAuth](#oauth-requirements). |
 
 ## Configuration {#configuration}
 

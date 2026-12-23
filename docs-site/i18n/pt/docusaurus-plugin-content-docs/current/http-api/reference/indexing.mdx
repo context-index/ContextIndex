@@ -4,7 +4,7 @@ description: Os endpoints de indexação da HTTP API do ContextIndex com acesso,
 toc_max_heading_level: 2
 ---
 
-As execuções de indexação recentes e os diagnósticos de indexação dos projetos que pode gerir, e o cancelamento de uma execução. A vista detalhada de uma execução
+As execuções de indexação recentes e os diagnósticos de indexação dos projetos que podes gerir, e o cancelamento de uma execução. A vista detalhada de uma execução
 com os seus tempos e o seu registo encontra-se no grupo [Monitorização](./monitoring); na interface web:
 [Tarefas de indexação](../../user-guide/indexing-jobs).
 
@@ -35,7 +35,7 @@ Execuções de indexação recentes dos projetos que o autor do pedido pode geri
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `limit` | consulta | inteiro (int32) | não |  | Número máximo de itens a devolver.<br/>Intervalo: de 1 até ao limite do servidor. |
 
 **Respostas**
@@ -189,7 +189,7 @@ Diagnósticos de indexação (por ficheiro e fase) dos projetos que o autor do p
 
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omita para todos os projetos a que pode aceder. |
+| `projectId` | consulta | cadeia de caracteres | não |  | Apenas este projeto (ID do projeto). Omite para todos os projetos a que podes aceder. |
 | `runId` | consulta | cadeia de caracteres (uuid) | não |  | ID da execução de indexação. |
 | `severity` | consulta | cadeia de caracteres | não |  | Gravidade mínima dos diagnósticos a devolver.<br/>Valores comuns:<br/>- `info`: Todos os diagnósticos.<br/>- `warning`: Avisos e erros.<br/>- `error`: Apenas erros. |
 | `offset` | consulta | inteiro (int32) | não | `0` | Número de itens a ignorar (paginação).<br/>Intervalo: de 0 até ao limite do servidor. |

@@ -10,7 +10,7 @@ description: La página con las formas de apoyar el proyecto ContextIndex (donac
 import Screenshot from '@site/src/components/Screenshot';
 
 **Apoyar ContextIndex** enumera las formas de apoyar el proyecto que desarrolla ContextIndex: enlaces de donación, patrocinadores y otras formas de
-ayudar. Abra <span class="ci-ui" data-key="NavSupport">Apoyar ContextIndex</span> en la barra lateral (dirección `/support`). Todos los usuarios que hayan iniciado sesión pueden verla, salvo que un
+ayudar. Abre <span class="ci-ui" data-key="NavSupport">Apoyar ContextIndex</span> en la barra lateral (dirección `/support`). Todos los usuarios que hayan iniciado sesión pueden verla, salvo que un
 administrador la haya desactivado.
 
 <Screenshot
@@ -28,11 +28,11 @@ El subtítulo dice <span class="ci-ui" data-key="SupportSubtitle">ContextIndex e
 activo e independiente.</span>
 
 1. <span class="ci-ui" data-key="SupportWaysTitle">Formas de apoyar</span>: los canales con un código QR, en tarjetas iguales una al lado de la otra (apiladas en un teléfono): <span
-   class="ci-ui" data-key="SupportBuyMeACoffee">Buy Me a Coffee</span> (<span class="ci-ui" data-key="SupportBuyMeACoffeeText">Invite a un café a los mantenedores.</span>) y <span class="ci-ui" data-key="SupportStripe">Pago con tarjeta
+   class="ci-ui" data-key="SupportBuyMeACoffee">Buy Me a Coffee</span> (<span class="ci-ui" data-key="SupportBuyMeACoffeeText">Invita a un café a los mantenedores.</span>) y <span class="ci-ui" data-key="SupportStripe">Pago con tarjeta
    (Stripe)</span> (<span class="ci-ui" data-key="SupportStripeText">Done con tarjeta a través de una página de pago segura de Stripe.</span>). Cada tarjeta tiene su código QR (<span
-   class="ci-ui" data-key="SupportScanQr">Escanéelo con su teléfono</span>) y un botón, <span class="ci-ui" data-key="SupportBuyMeACoffeeButton">Invíteme a un café</span> o <span class="ci-ui" data-key="SupportStripeButton">Donar con
+   class="ci-ui" data-key="SupportScanQr">Escanéalo con tu teléfono</span>) y un botón, <span class="ci-ui" data-key="SupportBuyMeACoffeeButton">Invítame a un café</span> o <span class="ci-ui" data-key="SupportStripeButton">Donar con
    tarjeta</span>. Junto a ellas, una tarjeta de <span class="ci-ui" data-key="SupportPayPal">PayPal</span> (<span class="ci-ui" data-key="SupportPayPalText">Una donación puntual con PayPal.</span>) muestra
-   el código QR de PayPal de los responsables de mantenimiento con <span class="ci-ui" data-key="SupportScanPayPal">Escanéelo con la app de PayPal en su teléfono</span>. **No tiene enlace ni botón**:
+   el código QR de PayPal de los responsables de mantenimiento con <span class="ci-ui" data-key="SupportScanPayPal">Escanéalo con la app de PayPal en tu teléfono</span>. **No tiene enlace ni botón**:
    el código QR de PayPal abre la aplicación de PayPal en un teléfono, mientras que en un navegador solo llevaría a la página de la cartera de PayPal.
 2. <span class="ci-ui" data-key="SupportMoreWaysTitle">Otras formas de apoyar</span>: los canales sin código QR, en una fila de botones iguales: <span class="ci-ui" data-key="SupportGitHubSponsorsButton">Patrocinar en
    GitHub</span> (<span class="ci-ui" data-key="SupportGitHubSponsorsText">Patrocinio mensual o puntual a través de GitHub.</span>) y, una vez configurado un enlace de PayPal, <span
@@ -42,8 +42,8 @@ activo e independiente.</span>
    class="ci-ui" data-key="SponsorTier_bronze">Patrocinadores bronce</span> y <span class="ci-ui" data-key="SponsorTier_backer">Colaboradores</span>, con cada nombre enlazado al sitio web del patrocinador cuando se haya indicado uno. Si no hay
    patrocinadores: <span class="ci-ui" data-key="SponsorsEmpty">Aún no hay patrocinadores: sea el primero.</span>
 
-Al final: <span class="ci-ui" data-key="SupportOtherWaysTitle">Otras formas de ayudar</span> — <span class="ci-ui" data-key="SupportOtherWaysText">Notifique errores, sugiera funcionalidades, mejore la documentación o
-hable de ContextIndex a otras personas.</span>
+Al final: <span class="ci-ui" data-key="SupportOtherWaysTitle">Otras formas de ayudar</span> — <span class="ci-ui" data-key="SupportOtherWaysText">Notifica errores, sugiere funcionalidades, mejora la documentación o
+habla de ContextIndex a otras personas.</span>
 
 Ningún contenido de la página se carga desde Internet. ContextIndex genera cada código QR a partir del enlace configurado y lo dibuja en la
 página, por lo que siempre lleva al enlace que aparece junto a él; no se utilizan los botones ni los widgets de GitHub.
@@ -64,8 +64,8 @@ La página lee `ContextIndex:Support` de la configuración (`appsettings.json` o
 | `Sponsors` | Una lista de `{ "Name": "…", "Url": "https://…", "Tier": "gold" }`; niveles `gold`, `silver`, `bronze`, `backer` (por defecto). |
 
 Un valor vacío oculta ese canal. Solo se aceptan direcciones `https` en el host del propio proveedor; cualquier otra se omite sin aviso. Si todos los enlaces están
-vacíos, la página dice <span class="ci-ui" data-key="SupportNoLinks">Pronto se publicarán aquí los enlaces de donación. ¡Gracias por su interés en apoyar el
-proyecto!</span> Consulte [Configuración](../administration/settings) y la [referencia de configuración](../administration/configuration-reference).
+vacíos, la página dice <span class="ci-ui" data-key="SupportNoLinks">Pronto se publicarán aquí los enlaces de donación. ¡Gracias por tu interés en apoyar el
+proyecto!</span> Consulta [Configuración](../administration/settings) y la [referencia de configuración](../administration/configuration-reference).
 
 ## Páginas relacionadas {#related}
 

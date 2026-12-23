@@ -13,7 +13,7 @@ Le **Tableau de bord d'exploitation** offre aux administrateurs une vue d'ensemb
 la machine est-elle sollicitée, y a-t-il des erreurs ou des alertes ouvertes, et quel espace est utilisé. Chaque élément mène à la page
 qui en donne les détails.
 
-Ouvrez-le dans la barre latérale sous **Supervision → Tableau de bord d'exploitation** (adresse `/operations`). Seuls les administrateurs le voient. Il s'actualise
+Ouvre-le dans la barre latérale sous **Supervision → Tableau de bord d'exploitation** (adresse `/operations`). Seuls les administrateurs le voient. Il s'actualise
 automatiquement toutes les 30 secondes lorsque l'onglet du navigateur est visible ; <span class="ci-ui" data-key="Refresh">Actualiser</span> recharge les données immédiatement et
 <span class="ci-ui" data-key="NavOverview">Vue d'ensemble</span> revient à la [Vue d'ensemble](./overview).
 
@@ -37,7 +37,7 @@ automatiquement toutes les 30 secondes lorsque l'onglet du navigateur est visibl
 1. Les [tuiles](#tiles).
 2. <span class="ci-ui" data-key="ResourceUsage">Utilisation des ressources</span> (<span class="ci-ui" data-key="LastHour">Dernière heure</span>) : <span class="ci-ui" data-key="HostCpu">CPU de l'hôte</span>,
    <span class="ci-ui" data-key="MonProcessCpuChart">Processeur de ContextIndex</span> et <span class="ci-ui" data-key="HostMemory">Mémoire de l'hôte</span> en pourcentage. <span class="ci-ui" data-key="NavSystemMonitor">Moniteur système</span> ouvre le [Moniteur système](./system-monitor).
-3. <span class="ci-ui" data-key="IndexingActivity">Activité d'indexation</span> (<span class="ci-ui">Fichiers modifiés par exécution · … dernières exécutions avec modifications · tous les projets que vous pouvez lire</span>) : une barre par exécution parmi les 24 dernières qui ont modifié des fichiers, avec les fichiers <span class="ci-ui" data-key="FilesChangedShort">Modifiés</span> (fichiers ajoutés, modifiés, supprimés et renommés)
+3. <span class="ci-ui" data-key="IndexingActivity">Activité d'indexation</span> (<span class="ci-ui">Fichiers modifiés par exécution · … dernières exécutions avec modifications · tous les projets que tu peux lire</span>) : une barre par exécution parmi les 24 dernières qui ont modifié des fichiers, avec les fichiers <span class="ci-ui" data-key="FilesChangedShort">Modifiés</span> (fichiers ajoutés, modifiés, supprimés et renommés)
    et <span class="ci-ui" data-key="AccelerationState_failed">Échec</span> ; une exécution en cours est mise en évidence. <span class="ci-ui" data-key="NavIndexingJobs">Tâches d'indexation</span> ouvre
    les [Tâches d'indexation](./indexing-jobs).
 4. <span class="ci-ui" data-key="McpApiTrends">Tendances de l'API et du MCP</span> (<span class="ci-ui" data-key="Last24Hours">Dernières 24 heures</span>) : <span class="ci-ui" data-key="RequestsPerBucket">Requêtes par heure</span> de l'<span class="ci-ui" data-key="AuditChannelApi">API HTTP</span> et des <span class="ci-ui" data-key="ChannelMcpTools">Appels d'outils MCP</span>, et leurs
@@ -55,7 +55,7 @@ automatiquement toutes les 30 secondes lorsque l'onglet du navigateur est visibl
 La ligne sous le titre indique <span class="ci-ui">Version … · mode … · en service depuis … · mis à jour à …</span> : la version de ContextIndex, le
 [mode de déploiement](../administration/deployment-modes) (Local ou Central), la durée de fonctionnement du processus et l'heure à laquelle les données du
 tableau de bord ont été lues. Lorsque la collecte est désactivée dans les [paramètres de supervision](../administration/monitoring), une note indique
-<span class="ci-ui" data-key="MonitoringDisabledTitle">La supervision est désactivée</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Aucune nouvelle métrique n'est enregistrée. Activez la collecte dans les paramètres de supervision.</span>
+<span class="ci-ui" data-key="MonitoringDisabledTitle">La supervision est désactivée</span> — <span class="ci-ui" data-key="MonitoringCollectionOffText">Aucune nouvelle métrique n'est enregistrée. Active la collecte dans les paramètres de supervision.</span>
 
 ## Tuiles {#tiles}
 
@@ -113,18 +113,18 @@ la barre supérieure.
 
 | Message | Cause | Solution |
 |---|---|---|
-| <span class="ci-msg" data-key="OperationsLoadFailed">Le tableau de bord d'exploitation n'a pas pu être chargé.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; consultez le journal du serveur et les [Diagnostics](../administration/diagnostics). Si une actualisation automatique échoue, le dernier tableau de bord reste affiché et une nouvelle tentative a lieu 30 secondes plus tard. |
-| <span class="ci-ui" data-key="HistoryEmpty">Aucun échantillon sur cette période pour l'instant.</span> | Aucun échantillon de ressources au cours de la dernière heure (la supervision vient de démarrer ou elle est désactivée). | Attendez une minute ; vérifiez que la supervision est activée. |
+| <span class="ci-msg" data-key="OperationsLoadFailed">Le tableau de bord d'exploitation n'a pas pu être chargé.</span> | La base de données n'a pas pu être lue. | <span class="ci-ui" data-key="AiRetry">Réessayer</span> ; consulte le journal du serveur et les [Diagnostics](../administration/diagnostics). Si une actualisation automatique échoue, le dernier tableau de bord reste affiché et une nouvelle tentative a lieu 30 secondes plus tard. |
+| <span class="ci-ui" data-key="HistoryEmpty">Aucun échantillon sur cette période pour l'instant.</span> | Aucun échantillon de ressources au cours de la dernière heure (la supervision vient de démarrer ou elle est désactivée). | Attends une minute ; vérifie que la supervision est activée. |
 | <span class="ci-ui" data-key="NoRequestsInPeriod">Aucune requête sur cette période.</span> | Aucune requête API ni aucun appel MCP au cours des 24 dernières heures. | C'est normal tant qu'aucun client ne se connecte : voir [Connecter un client](../mcp/connect-a-client). |
 
 ## Cas d'utilisation {#use-cases}
 
 - **La vérification du matin.** *Santé des index* à <span class="ci-ui">0 en échec</span>, *Fraîcheur des index* <span class="ci-ui" data-key="Fresh">À jour</span>,
   *Alertes ouvertes* <span class="ci-ui" data-key="NoneOpen">Aucune ouverte</span> : rien à faire.
-- **Un projet est en échec.** Cliquez sur *Projets* ou sur la ligne *Exécutions d'indexation*, ouvrez l'exécution en échec et consultez ses diagnostics (voir
+- **Un projet est en échec.** Clique sur *Projets* ou sur la ligne *Exécutions d'indexation*, ouvre l'exécution en échec et consulte ses diagnostics (voir
   [Problèmes d'indexation](../troubleshooting/indexing-problems)).
-- **La recherche ne trouve pas les nouveaux documents.** Une *File d'attente des embeddings* non vide indique que les embeddings sont encore en cours de calcul ; suivez leur progression sur la page [Performances des modèles](./model-performance).
-- **Les agents signalent que ContextIndex est lent.** Comparez les *Tendances de l'API et du MCP* à l'*Utilisation des ressources*, puis ouvrez la page [Analyse MCP](./mcp-analytics).
+- **La recherche ne trouve pas les nouveaux documents.** Une *File d'attente des embeddings* non vide indique que les embeddings sont encore en cours de calcul ; suis leur progression sur la page [Performances des modèles](./model-performance).
+- **Les agents signalent que ContextIndex est lent.** Compare les *Tendances de l'API et du MCP* à l'*Utilisation des ressources*, puis ouvre la page [Analyse MCP](./mcp-analytics).
 - **Espace.** *Espace libre sur le volume de données* et *Taille de la base de données et de l'index* : voir [Le répertoire de données](../administration/data-directory).
 
 ## Pages connexes {#related-pages}

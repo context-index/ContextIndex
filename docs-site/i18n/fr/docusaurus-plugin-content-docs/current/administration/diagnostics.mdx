@@ -10,7 +10,7 @@ description: "La version, l'environnement, les chemins de stockage, l'état de l
 import Screenshot from '@site/src/components/Screenshot';
 
 **Diagnostics** répond à la question « quelle est cette installation et fonctionne-t-elle correctement ? » sur une seule page : version et environnement d'exécution, mode et
-connexion configurés, dossiers et base de données, politique des dossiers sources et dernières erreurs d'indexation. Ouvrez cette page dans la barre latérale sous
+connexion configurés, dossiers et base de données, politique des dossiers sources et dernières erreurs d'indexation. Ouvre cette page dans la barre latérale sous
 **Administration → Diagnostics** (adresse `/admin/diagnostics`). Seuls les administrateurs y ont accès. Sous-titre : <span class="ci-ui" data-key="DiagnosticsSubtitle">Version,
 environnement, stockage et erreurs récentes.</span>
 
@@ -57,14 +57,14 @@ qui ouvre `/health` dans un nouvel onglet.
 
 | Information | Affiche | En cas de problème |
 |---|---|---|
-| <span class="ci-ui" data-key="DataDirectory">Répertoire de données</span> | Le dossier contenant la base de données, les clés et les modèles ([Le répertoire de données](./data-directory)). | Définissez `ContextIndex:DataDirectory` ou `CONTEXTINDEX_DATA`. |
+| <span class="ci-ui" data-key="DataDirectory">Répertoire de données</span> | Le dossier contenant la base de données, les clés et les modèles ([Le répertoire de données](./data-directory)). | Définis `ContextIndex:DataDirectory` ou `CONTEXTINDEX_DATA`. |
 | <span class="ci-ui" data-key="AiEndpointModels">Modèles</span> | Les modèles d'embedding (`<data>/models`). | |
 | <span class="ci-ui" data-key="DiagRptPlugins">Plugins</span> | Le dossier des plugins (`<data>/plugins` sauf configuration contraire). | |
 | <span class="ci-ui" data-key="GitMirrorsDirectory">Miroirs Git</span> | Les clones des dépôts distants (`<data>/git-mirrors`). | |
 | <span class="ci-ui" data-key="DatabaseProvider">Fournisseur de base de données</span> | `Sqlite` ou `PostgreSql` et l'origine de sa configuration : `configuration`, `database.json` (choisi sur [Base de données](./database)) ou `default`. | |
 | <span class="ci-ui" data-key="ConnectionString">Chaîne de connexion</span> | La chaîne de connexion de la base de données de gestion, dont le mot de passe est remplacé. | |
 | <span class="ci-ui" data-key="DatabaseHealth">État de la base de données</span> | <span class="ci-ui" data-key="DatabaseHealthy">Opérationnelle</span> avec la durée d'une requête de test, ou <span class="ci-ui" data-key="Unhealthy">Défaillant</span> avec l'erreur. | Voir [Connexion à PostgreSQL](../troubleshooting/postgresql-connection). |
-| Git | <span class="ci-ui" data-key="Available">Disponible</span> ou <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponible</span> : <span class="ci-ui" data-key="GitNotAvailableHint">Installez Git et rendez-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span> | Installez Git ; redémarrez ContextIndex. |
+| Git | <span class="ci-ui" data-key="Available">Disponible</span> ou <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponible</span> : <span class="ci-ui" data-key="GitNotAvailableHint">Installe Git et rends-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span> | Installe Git ; redémarre ContextIndex. |
 | <span class="ci-ui" data-key="RunningIndexRuns">Exécutions d'indexation en cours</span> | Les exécutions actuellement en cours. | Voir [Tâches d'indexation](../user-guide/indexing-jobs). |
 
 ## Politique des dossiers sources {#source-folder-policy}
@@ -77,26 +77,26 @@ Lorsque tous les dossiers enregistrés sont conformes : <span class="ci-ui" dat
 
 Sinon, un avertissement les énumère : <span class="ci-ui">… dossiers enregistrés enfreignent la politique de sources et ne sont pas indexés</span> —
 <span class="ci-ui" data-key="SourcePolicyViolationsHint">Ces dossiers ont été enregistrés avant l'application de la politique actuelle (par exemple avant la mise à niveau vers la version 1.0) ou la
-configuration a changé. Chaque exécution d'indexation les ignore et signale une erreur. Ajoutez les racines ci-dessous à la configuration et redémarrez le
-serveur, ou déplacez ou supprimez les dossiers.</span> Le tableau affiche <span class="ci-ui" data-key="GroupBy_project">Projet</span>, <span class="ci-ui" data-key="FolderName">Nom du
+configuration a changé. Chaque exécution d'indexation les ignore et signale une erreur. Ajoute les racines ci-dessous à la configuration et redémarre le
+serveur, ou déplace ou supprime les dossiers.</span> Le tableau affiche <span class="ci-ui" data-key="GroupBy_project">Projet</span>, <span class="ci-ui" data-key="FolderName">Nom du
 dossier</span>, <span class="ci-ui" data-key="GxFact_path">Chemin</span>, <span class="ci-ui" data-key="SourcePolicyReason">Raison et correction</span> et <span class="ci-ui" data-key="SourcePolicyLastReported">Dernier signalement par
 l'indexation</span> (<span class="ci-ui" data-key="SourcePolicyNotReported">aucune exécution pour l'instant</span> avant l'exécution suivante).
 
 Sous le tableau, <span class="ci-ui" data-key="SourcePolicyFixTitle">Configuration autorisant les dossiers</span> fournit les listes complètes au format `appsettings.json` et sous forme de
 <span class="ci-ui" data-key="SourcePolicyEnvironmentVariables">Variables d'environnement</span> (<span class="ci-ui" data-key="SourcePolicyFixHint">Listes complètes incluant les racines déjà configurées
-(les tableaux de configuration sont fusionnés par index). Utilisez l'une des formes, puis redémarrez le serveur.</span>). Pour un emplacement que la configuration ne peut pas
-autoriser, le message suivant s'affiche : <span class="ci-ui" data-key="SourcePolicyNotFixable">La configuration ne peut pas autoriser cet emplacement : modifiez le chemin du
-dossier ou supprimez le dossier.</span>
+(les tableaux de configuration sont fusionnés par index). Utilise l'une des formes, puis redémarre le serveur.</span>). Pour un emplacement que la configuration ne peut pas
+autoriser, le message suivant s'affiche : <span class="ci-ui" data-key="SourcePolicyNotFixable">La configuration ne peut pas autoriser cet emplacement : modifie le chemin du
+dossier ou supprime le dossier.</span>
 
 | Raison (extrait) | Correction |
 |---|---|
-| <span class="ci-msg">Le dossier ne se trouve dans aucune racine source autorisée de ce serveur. …</span> | Ajoutez une racine à `ContextIndex:AllowedSourceRoots`, ou déplacez le dossier. |
-| <span class="ci-msg">Les déploiements centraux n'indexent que les dossiers situés sous ContextIndex:AllowedSourceRoots, et aucune racine n'est configurée. …</span> | Configurez au moins une racine. |
-| <span class="ci-msg">Sans racine source configurée, seuls les dossiers situés sur des disques fixes locaux sont acceptés ; ce dossier se trouve sur un lecteur réseau, optique ou inconnu. …</span> | Ajoutez le dossier (ou son partage) comme racine. |
-| <span class="ci-msg">Les chemins réseau (UNC) ne sont acceptés que sous une racine UNC explicitement autorisée. …</span> | Ajoutez le partage comme racine UNC. |
-| <span class="ci-msg">Le dossier est un lien symbolique ou une jonction qui pointe vers …, en dehors des racines sources autorisées (…). …</span> | Enregistrez un dossier situé dans une racine, ou autorisez la cible du lien. |
-| <span class="ci-msg">Le dossier chevauche le répertoire de données de ContextIndex (…), qui contient les clés, la base de données et les miroirs Git. …</span> | Choisissez un dossier situé en dehors du répertoire de données. |
-| <span class="ci-msg">L'hôte distant … ne figure pas dans la liste des hôtes distants autorisés de ce serveur (…). …</span> | Ajoutez l'hôte à `ContextIndex:Git:AllowedRemoteHosts`. |
+| <span class="ci-msg">Le dossier ne se trouve dans aucune racine source autorisée de ce serveur. …</span> | Ajoute une racine à `ContextIndex:AllowedSourceRoots`, ou déplace le dossier. |
+| <span class="ci-msg">Les déploiements centraux n'indexent que les dossiers situés sous ContextIndex:AllowedSourceRoots, et aucune racine n'est configurée. …</span> | Configure au moins une racine. |
+| <span class="ci-msg">Sans racine source configurée, seuls les dossiers situés sur des disques fixes locaux sont acceptés ; ce dossier se trouve sur un lecteur réseau, optique ou inconnu. …</span> | Ajoute le dossier (ou son partage) comme racine. |
+| <span class="ci-msg">Les chemins réseau (UNC) ne sont acceptés que sous une racine UNC explicitement autorisée. …</span> | Ajoute le partage comme racine UNC. |
+| <span class="ci-msg">Le dossier est un lien symbolique ou une jonction qui pointe vers …, en dehors des racines sources autorisées (…). …</span> | Enregistre un dossier situé dans une racine, ou autorise la cible du lien. |
+| <span class="ci-msg">Le dossier chevauche le répertoire de données de ContextIndex (…), qui contient les clés, la base de données et les miroirs Git. …</span> | Choisis un dossier situé en dehors du répertoire de données. |
+| <span class="ci-msg">L'hôte distant … ne figure pas dans la liste des hôtes distants autorisés de ce serveur (…). …</span> | Ajoute l'hôte à `ContextIndex:Git:AllowedRemoteHosts`. |
 
 ## Erreurs d'indexation récentes {#recent-indexing-errors}
 
@@ -113,11 +113,11 @@ est destiné aux répartiteurs de charge, aux contrôles de santé Docker et aux
 
 ## Cas d'utilisation {#use-cases}
 
-- **Une demande d'assistance.** Notez la version, le système d'exploitation et le fournisseur de base de données, ou téléchargez le
+- **Une demande d'assistance.** Note la version, le système d'exploitation et le fournisseur de base de données, ou télécharge le
   [paquet de diagnostic](./monitoring#the-diagnostics-package), qui contient toutes ces informations sans secrets.
-- **Après une mise à niveau.** Vérifiez la version, l'état de la base de données et la politique des dossiers sources : les dossiers enregistrés avant la version 1.0 peuvent
+- **Après une mise à niveau.** Vérifie la version, l'état de la base de données et la politique des dossiers sources : les dossiers enregistrés avant la version 1.0 peuvent
   l'enfreindre.
-- **« Les refs Git ne sont pas indexées. »** Consultez Git : <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponible</span> signifie que Git est absent du PATH du serveur.
+- **« Les refs Git ne sont pas indexées. »** Consulte Git : <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponible</span> signifie que Git est absent du PATH du serveur.
 
 ## Pages connexes {#related-pages}
 

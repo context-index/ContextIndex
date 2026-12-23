@@ -4,7 +4,7 @@ description: Los endpoints de Bases de datos de proyecto de la API HTTP de Conte
 toc_max_heading_level: 2
 ---
 
-La base de datos de cada proyecto. Con el permiso Administrar sobre un proyecto puede consultar el estado de su base de datos y comprobar la conexión;
+La base de datos de cada proyecto. Con el permiso Administrar sobre un proyecto puedes consultar el estado de su base de datos y comprobar la conexión;
 trasladar un proyecto a otra base de datos (planificar, cambiar, revertir y eliminar la copia que queda en la base de datos compartida) requiere el rol de
 administrador. Los endpoints bajo `/api/v1/admin/storage` enumeran todas las bases de datos de proyecto, las conexiones, la base de datos de los proyectos nuevos y los
 trabajos de migración. En la interfaz web: [Conexiones de base de datos](../../administration/database-connections).
@@ -167,7 +167,7 @@ Bases de datos de proyectos (activas, retiradas tras una migración, con error) 
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 
 **Respuestas**
 
@@ -334,7 +334,7 @@ Migraciones de bases de datos y trabajos de reindexación (primero los más reci
 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
-| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítalo para todos los proyectos a los que tiene acceso. |
+| `projectId` | consulta | cadena | no |  | Solo este proyecto (id del proyecto). Omítelo para todos los proyectos a los que tienes acceso. |
 | `limit` | consulta | entero (int32) | no |  | Número máximo de elementos que se devuelven.<br/>Intervalo: de 1 hasta el límite del servidor. |
 
 **Respuestas**

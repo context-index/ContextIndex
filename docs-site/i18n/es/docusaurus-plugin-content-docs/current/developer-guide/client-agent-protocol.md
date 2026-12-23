@@ -54,7 +54,7 @@ ya están y envía las restantes.
 Cada usuario tiene su propia área, cuyo nombre es un HMAC del id del usuario con un secreto del almacén (`v1/owner-key`), de modo que ni el nombre
 ni el id del usuario aparecen en el disco. Todas las búsquedas se dirigen al área del propio llamador: nunca se revela si otro usuario tiene un
 determinado contenido (no hay oráculo de hashes), por lo que el mismo archivo de dos usuarios se sube y se almacena dos veces. Una sesión, una subida
-o una carpeta de otro usuario responde `404`. Coloque el almacén en un volumen cifrado: contiene el mismo código fuente que los índices.
+o una carpeta de otro usuario responde `404`. Coloca el almacén en un volumen cifrado: contiene el mismo código fuente que los índices.
 
 ## Un dispositivo por carpeta {#takeover}
 

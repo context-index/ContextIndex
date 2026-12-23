@@ -10,7 +10,7 @@ description: "Contas de utilizador, as três funções, métodos de início de s
 import Screenshot from '@site/src/components/Screenshot';
 
 **Utilizadores e acesso** é onde um administrador cria contas, lhes atribui uma função e decide que projetos podem ler ou gerir.
-Abra a página na barra lateral em **Administração → Utilizadores e acesso** (endereço `/admin/users`). Só os administradores a veem; o título da página
+Abre a página na barra lateral em **Administração → Utilizadores e acesso** (endereço `/admin/users`). Só os administradores a veem; o título da página
 é <span class="ci-ui" data-key="NavUsersAccess">Utilizadores e acesso</span>, com o subtítulo <span class="ci-ui" data-key="UsersSubtitle">Contas, funções e permissões de projeto.</span>
 
 <Screenshot
@@ -31,15 +31,15 @@ Abra a página na barra lateral em **Administração → Utilizadores e acesso**
 
 Quando os utilizadores não podem repor uma palavra-passe esquecida por e-mail, a página mostra um aviso acima das contas:
 <span class="ci-ui" data-key="EmailResetUnavailableAdmin">A reposição por e-mail não está disponível: o e-mail (SMTP) não está configurado, o último teste falhou ou a reposição está desativada. Os utilizadores podem continuar a usar códigos de recuperação.</span> com a ligação <span class="ci-ui" data-key="EmailResetSmtpSettings">Definições de e-mail</span>. Nesse caso, a página de início de sessão
-não apresenta a ligação <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span>. Falta cumprir uma destas condições:
+não apresenta a ligação <span class="ci-ui" data-key="ForgotPassword">Esqueceste-te da palavra-passe?</span>. Falta cumprir uma destas condições:
 
 | Causa | Solução |
 |---|---|
-| O canal de e-mail está desativado ou não tem servidor SMTP ou remetente. | [Notificações → E-mail](./notifications#e-mail-smtp): ative <span class="ci-ui" data-key="NtfEmailEnabled">Enviar e-mail</span>, introduza o servidor e o remetente e guarde. |
-| <span class="ci-ui" data-key="NtfEmailPasswordReset">Reposição da palavra-passe por e-mail</span> está desativada. | Ative-a na mesma secção. |
+| O canal de e-mail está desativado ou não tem servidor SMTP ou remetente. | [Notificações → E-mail](./notifications#e-mail-smtp): ativa <span class="ci-ui" data-key="NtfEmailEnabled">Enviar e-mail</span>, introduz o servidor e o remetente e guarda. |
+| <span class="ci-ui" data-key="NtfEmailPasswordReset">Reposição da palavra-passe por e-mail</span> está desativada. | Ativa-a na mesma secção. |
 | Não foi enviada nenhuma mensagem de teste com as definições atuais, ou alguma definição ou a palavra-passe SMTP mudou desde então. | <span class="ci-ui" data-key="NtfSendTestEmail">Enviar e-mail de teste</span>. |
-| O último teste falhou. | Corrija as definições e volte a testar. |
-| Não se conhece nenhum endereço público para a ligação (modo Central). | Defina `ContextIndex:PublicBaseUrl` ou o <span class="ci-ui" data-key="NtfPublicBaseUrl">Endereço público do ContextIndex</span> em Notificações → Geral. |
+| O último teste falhou. | Corrige as definições e volta a testar. |
+| Não se conhece nenhum endereço público para a ligação (modo Central). | Define `ContextIndex:PublicBaseUrl` ou o <span class="ci-ui" data-key="NtfPublicBaseUrl">Endereço público do ContextIndex</span> em Notificações → Geral. |
 
 Os códigos de recuperação, as reposições por administradores e a linha de comandos funcionam independentemente destas condições ([Recuperação da palavra-passe](./password-recovery)).
 
@@ -60,7 +60,7 @@ Um utilizador que não seja administrador não vê **nenhum projeto** até que u
 
 Os tokens OAuth de clientes MCP remotos são só de leitura, seja qual for a função do seu proprietário, tal como uma chave de API, a menos que o proprietário tenha escolhido para ela <span class="ci-ui" data-key="ApiKeyAccessWrite">Leitura e escrita</span>
 ou <span class="ci-ui" data-key="Administration">Administração</span> ([âmbitos das chaves](../http-api/authentication#key-scopes)); o âmbito `mcp:write` diz respeito apenas às ferramentas MCP de plugins. Uma chave de API limitada a
-alguns projetos lê apenas aqueles que o seu proprietário ainda pode ler. Consulte [Acesso à API](../user-guide/api-access).
+alguns projetos lê apenas aqueles que o seu proprietário ainda pode ler. Consulta [Acesso à API](../user-guide/api-access).
 
 :::
 
@@ -68,7 +68,7 @@ alguns projetos lê apenas aqueles que o seu proprietário ainda pode ler. Consu
 
 <Screenshot
   name="users/accounts"
-  alt="A tabela de contas de utilizador com o distintivo a sua conta, as funções, uma conta desativada, o último início de sessão e os botões de cada linha"
+  alt="A tabela de contas de utilizador com o distintivo a tua conta, as funções, uma conta desativada, o último início de sessão e os botões de cada linha"
   marks={[
     {n: 1, region: 'you'},
     {n: 2, region: 'role'},
@@ -78,7 +78,7 @@ alguns projetos lê apenas aqueles que o seu proprietário ainda pode ler. Consu
   ]}
 />
 
-1. <span class="ci-ui" data-key="UserName">Nome de utilizador</span> com o endereço de e-mail por baixo. A sua própria conta tem o distintivo <span class="ci-ui" data-key="You">a sua conta</span>.
+1. <span class="ci-ui" data-key="UserName">Nome de utilizador</span> com o endereço de e-mail por baixo. A tua própria conta tem o distintivo <span class="ci-ui" data-key="You">a tua conta</span>.
 2. <span class="ci-ui" data-key="PrincipalRole">Função</span>: Administrador (violeta, com um escudo), Responsável de manutenção ou Leitor.
 3. <span class="ci-ui" data-key="AiStatus">Estado</span>: <span class="ci-ui" data-key="Active">Ativo</span>, <span class="ci-ui" data-key="Disabled">Desativado</span> ou
    <span class="ci-ui" data-key="LockedOut">Bloqueado</span>. As contas criadas por [início de sessão único](./single-sign-on) também apresentam o distintivo
@@ -88,7 +88,7 @@ alguns projetos lê apenas aqueles que o seu proprietário ainda pode ler. Consu
 4. <span class="ci-ui" data-key="LastLogin">Último início de sessão</span> e <span class="ci-ui" data-key="Created">Criado</span>.
 5. Os botões de cada linha: <span class="ci-ui" data-key="UnlockUser">Desbloquear</span> (apenas numa conta bloqueada), <span class="ci-ui" data-key="Edit">Editar</span>,
    <span class="ci-ui" data-key="ResetPassword">Repor palavra-passe</span>, <span class="ci-ui" data-key="RegenerateRecoveryCodes">Regenerar os códigos de recuperação</span> e <span class="ci-ui" data-key="ResetSignInMethods">Repor os métodos de início de sessão</span> (apenas contas locais; o último apenas quando a conta tem um método), e <span class="ci-ui" data-key="Delete">Eliminar</span> (exceto para
-   a sua própria conta).
+   a tua própria conta).
 
 A coluna <span class="ci-ui" data-key="NavSignInMethods">Métodos de início de sessão</span> (entre <span class="ci-ui" data-key="AiStatus">Estado</span> e <span class="ci-ui" data-key="LastLogin">Último início de sessão</span>) mostra o que uma conta local tem para além da palavra-passe: distintivos com o número de chaves de acesso, aplicações de autenticação, endereços para códigos por e-mail
 e números para SMS, ou <span class="ci-ui" data-key="SignInMethodsPasswordOnly">Só palavra-passe</span>. As contas de início de sessão único mostram <span class="ci-ui" data-key="SignInMethodsAtProvider">No fornecedor de identidade</span>. Os métodos permitidos e obrigatórios são definidos em [Métodos de início de sessão](./sign-in-methods).
@@ -118,7 +118,7 @@ e números para SMS, ou <span class="ci-ui" data-key="SignInMethodsPasswordOnly"
 |---|---|---|
 | <span class="ci-ui" data-key="Active">Ativo</span> | A conta pode iniciar sessão. | |
 | <span class="ci-ui" data-key="Disabled">Desativado</span> | Um administrador desativou-a. Não pode iniciar sessão, as suas chaves de API deixam de funcionar e uma sessão aberta termina na verificação seguinte (no prazo de um minuto). | <span class="ci-ui" data-key="Edit">Editar</span> → <span class="ci-ui" data-key="Enabled">Ativado</span>. |
-| <span class="ci-ui" data-key="LockedOut">Bloqueado</span> | 5 palavras-passe erradas consecutivas; a conta fica bloqueada durante 15 minutos. No modo Local, os inícios de sessão a partir da mesma máquina nunca bloqueiam uma conta. | Aguarde 15 minutos ou selecione <span class="ci-ui" data-key="UnlockUser">Desbloquear</span> ([abaixo](#unlock-an-account)). No servidor, [`contextindex unlock <user>`](../cli/users) faz o mesmo (`contextindex reset-password` também desbloqueia). A reposição da palavra-passe nesta página também termina o bloqueio e repõe a contagem de inícios de sessão falhados. |
+| <span class="ci-ui" data-key="LockedOut">Bloqueado</span> | 5 palavras-passe erradas consecutivas; a conta fica bloqueada durante 15 minutos. No modo Local, os inícios de sessão a partir da mesma máquina nunca bloqueiam uma conta. | Aguarda 15 minutos ou seleciona <span class="ci-ui" data-key="UnlockUser">Desbloquear</span> ([abaixo](#unlock-an-account)). No servidor, [`contextindex unlock <user>`](../cli/users) faz o mesmo (`contextindex reset-password` também desbloqueia). A reposição da palavra-passe nesta página também termina o bloqueio e repõe a contagem de inícios de sessão falhados. |
 
 ## Desbloquear uma conta {#unlock-an-account}
 
@@ -179,29 +179,29 @@ Também é possível alterar <span class="ci-ui" data-key="DisplayName">Nome a a
 O botão com uma chave de uma conta local abre <span class="ci-ui">Repor a palavra-passe de …</span> com <span class="ci-ui" data-key="NewPassword">Nova palavra-passe</span>
 e <span class="ci-ui" data-key="ConfirmPassword">Confirmar palavra-passe</span> (as mesmas regras indicadas acima). Se os valores introduzidos forem diferentes, aparece <span class="ci-msg" data-key="PasswordMismatch">As palavras-passe não coincidem.</span> e <span class="ci-ui" data-key="ResetPassword">Repor palavra-passe</span> permanece desativado. Depois: <span class="ci-ui">A palavra-passe de … foi reposta.</span> As outras sessões do utilizador terminam na verificação seguinte. A reposição também termina um bloqueio e a lista mostra a conta como
 <span class="ci-ui" data-key="Active">Ativo</span> de imediato. Os códigos de recuperação do utilizador deixam de funcionar: no próximo início de sessão, o utilizador guarda um novo conjunto (a
-linha mostra <span class="ci-ui" data-key="RecoveryCodesPending">Códigos pendentes</span> até lá). Os segundos fatores mantêm-se; para os remover também, use
+linha mostra <span class="ci-ui" data-key="RecoveryCodesPending">Códigos pendentes</span> até lá). Os segundos fatores mantêm-se; para os remover também, usa
 [Repor os métodos de início de sessão](#reset-sign-in-methods).
 
 As contas de [início de sessão único](./single-sign-on) não têm palavra-passe no ContextIndex nem botão de reposição. Se o único administrador tiver
-perdido a palavra-passe, reponha-a no servidor com [`contextindex reset-password`](../cli/users).
+perdido a palavra-passe, repõe-a no servidor com [`contextindex reset-password`](../cli/users).
 
 ## Regenerar os códigos de recuperação {#regenerate-recovery-codes}
 
-O botão com um escudo <span class="ci-ui" data-key="RegenerateRecoveryCodes">Regenerar os códigos de recuperação</span> pergunta <span class="ci-ui">Os códigos de recuperação atuais de … deixam de funcionar de imediato. … verá e guardará um novo conjunto no próximo início de sessão.</span> Use-o quando os códigos de um utilizador possam ter sido vistos por outra pessoa.
+O botão com um escudo <span class="ci-ui" data-key="RegenerateRecoveryCodes">Regenerar os códigos de recuperação</span> pergunta <span class="ci-ui">Os códigos de recuperação atuais de … deixam de funcionar de imediato. … verá e guardará um novo conjunto no próximo início de sessão.</span> Usa-o quando os códigos de um utilizador possam ter sido vistos por outra pessoa.
 Depois: <span class="ci-ui">Os códigos de recuperação de … foram invalidados; os novos são mostrados no próximo início de sessão.</span> Os administradores
 nunca veem os novos códigos: só o utilizador os vê. A ação é registada como `user.recovery-codes-regenerated`.
 
 ## Repor os métodos de início de sessão {#reset-sign-in-methods}
 
-Para um utilizador que perdeu o telefone ou a chave de acesso **e** os códigos de recuperação. O botão com uma impressão digital <span class="ci-ui" data-key="ResetSignInMethods">Repor os métodos de início de sessão</span> pergunta <span class="ci-ui">Remover todas as chaves de acesso e segundos fatores de …? As respetivas sessões terminam; no próximo início de sessão, guarda novos códigos de recuperação e volta a configurar um segundo fator, se for exigido.</span> Depois: <span class="ci-ui">Os métodos de início de sessão de … foram repostos.</span> Os dispositivos memorizados também são esquecidos. A palavra-passe mantém-se; reponha-a separadamente, se necessário. A ação é registada como
-`user.sign-in-methods-reset` (métodos: anteriores → nenhum). Quando ninguém consegue iniciar sessão para o fazer, execute `contextindex reset-sign-in-methods <user>`
+Para um utilizador que perdeu o telefone ou a chave de acesso **e** os códigos de recuperação. O botão com uma impressão digital <span class="ci-ui" data-key="ResetSignInMethods">Repor os métodos de início de sessão</span> pergunta <span class="ci-ui">Remover todas as chaves de acesso e segundos fatores de …? As respetivas sessões terminam; no próximo início de sessão, guarda novos códigos de recuperação e volta a configurar um segundo fator, se for exigido.</span> Depois: <span class="ci-ui">Os métodos de início de sessão de … foram repostos.</span> Os dispositivos memorizados também são esquecidos. A palavra-passe mantém-se; repõe-a separadamente, se necessário. A ação é registada como
+`user.sign-in-methods-reset` (métodos: anteriores → nenhum). Quando ninguém consegue iniciar sessão para o fazer, executa `contextindex reset-sign-in-methods <user>`
 no servidor ([CLI](../cli/users#reset-sign-in-methods)).
 
 ## Eliminar um utilizador {#delete-a-user}
 
 O botão com um caixote do lixo pergunta <span class="ci-ui">Eliminar o utilizador "…"? As respetivas chaves de API são revogadas.</span> A eliminação revoga as chaves de API
 do utilizador, remove as suas permissões de projeto próprias e confirma com <span class="ci-ui">Utilizador … eliminado.</span> As entradas de auditoria do
-utilizador mantêm-se. Para preservar o histórico de uma conta e apenas impedir a sua utilização, desative-a.
+utilizador mantêm-se. Para preservar o histórico de uma conta e apenas impedir a sua utilização, desativa-a.
 
 A pergunta indica também quantas conversas do chat o utilizador tem (<span class="ci-ui" data-key="DeleteUserChatConversations">As respetivas conversas do chat são eliminadas com a conta: … conversas.</span>): eliminar a conta elimina-as todas com as respetivas mensagens, evidências, citações e notas de memória, bem como a memória de chat do próprio utilizador. O registo de auditoria regista `chat.account-conversations-deleted` apenas com o número. Desativar uma conta não elimina nada. A CLI (`users delete`) faz a mesma pergunta com o número; através da API HTTP, `GET /api/v1/admin/chat/users/{user}` devolve-o.
 
@@ -220,7 +220,7 @@ Uma **concessão** (uma permissão de projeto) dá a um **titular** acesso a um 
 Sem uma concessão, um utilizador que não seja administrador não vê nenhum projeto. As concessões são verificadas em cada acesso, pelo que uma concessão nova ou revogada
 se aplica em segundos, também às sessões abertas, às chaves de API e aos clientes MCP do utilizador.
 
-<span class="ci-ui" data-key="ProjectPermissionsHint">Conceda acesso de leitura ou de gestão por projeto (ou * para todos os projetos) a utilizadores, funções ou grupos do fornecedor de identidade. A função de um utilizador
+<span class="ci-ui" data-key="ProjectPermissionsHint">Concede acesso de leitura ou de gestão por projeto (ou * para todos os projetos) a utilizadores, funções ou grupos do fornecedor de identidade. A função de um utilizador
 limita cada concessão: Gerir só tem efeito para responsáveis de manutenção e conta como Ler para leitores, também através de grupos.</span>
 
 <Screenshot
@@ -241,14 +241,14 @@ limita cada concessão: Gerir só tem efeito para responsáveis de manutenção 
 | 1 | <span class="ci-ui" data-key="GroupBy_project">Projeto</span> | <span class="ci-ui" data-key="AllProjectsWildcard">Todos os projetos (*)</span> (predefinição) ou um projeto, apresentado como `Name (id)`. Todos os projetos inclui os projetos criados posteriormente. |
 | 2 | <span class="ci-ui" data-key="PrincipalType">Tipo de titular</span> | <span class="ci-ui" data-key="GroupBy_user">Utilizador</span>, <span class="ci-ui" data-key="PrincipalRole">Função</span> ou <span class="ci-ui" data-key="GxGroup">Grupo</span>. |
 | 3 | Titular | Utilizador: uma conta (`user name (display name)`). Função: Responsável de manutenção ou Leitor (os administradores não precisam de concessões). Grupo: o nome do grupo tal como é enviado pelo fornecedor de identidade, com a indicação <span class="ci-ui" data-key="GroupHint">Nome do grupo do fornecedor de identidade (claim groups).</span>, no máximo 256 caracteres. |
-| 4 | <span class="ci-ui" data-key="AccessLevel">Nível de acesso</span> | <span class="ci-ui" data-key="AccessRead">Ler</span> ou <span class="ci-ui" data-key="AccessManage">Gerir</span> (Gerir inclui Ler). Com Gerir, uma nota avisa quando a concessão não permitirá gerir: para um utilizador Leitor ou para a função Leitor, <span class="ci-ui">A função Leitor só permite ler, por isso esta concessão conta como Ler. Eleve a função a Responsável de manutenção para que possa gerir.</span>; para um grupo, <span class="ci-ui" data-key="GrantGroupManageByRole">Só permite gerir aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor só podem ler.</span> |
+| 4 | <span class="ci-ui" data-key="AccessLevel">Nível de acesso</span> | <span class="ci-ui" data-key="AccessRead">Ler</span> ou <span class="ci-ui" data-key="AccessManage">Gerir</span> (Gerir inclui Ler). Com Gerir, uma nota avisa quando a concessão não permitirá gerir: para um utilizador Leitor ou para a função Leitor, <span class="ci-ui">A função Leitor só permite ler, por isso esta concessão conta como Ler. Eleva a função a Responsável de manutenção para que possa gerir.</span>; para um grupo, <span class="ci-ui" data-key="GrantGroupManageByRole">Só permite gerir aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor só podem ler.</span> |
 | 5 | <span class="ci-ui" data-key="Grant">Conceder</span> | Ativado quando é escolhido um titular. Em seguida, <span class="ci-ui" data-key="PermissionGranted">Permissão concedida.</span> Conceder novamente o mesmo projeto ao mesmo titular altera o nível. |
 | 6 | A lista | <span class="ci-ui" data-key="GroupBy_project">Projeto</span>, <span class="ci-ui" data-key="PrincipalType">Tipo de titular</span>, <span class="ci-ui" data-key="Principal">Titular</span>, <span class="ci-ui" data-key="AccessLevel">Nível de acesso</span>, <span class="ci-ui" data-key="Created">Criado</span> e <span class="ci-ui" data-key="Revoke">Revogar</span>. Uma concessão limitada pela função apresenta o nível concedido a cinzento e o nível efetivo por baixo, por exemplo, <span class="ci-ui">Efetivo: Ler. A função Leitor não permite mais.</span>; uma concessão Gerir a um grupo apresenta <span class="ci-ui" data-key="GrantGroupManageByRole">Só permite gerir aos membros cuja função é Responsável de manutenção ou Administrador; os membros com a função Leitor só podem ler.</span> |
 
 <span class="ci-ui" data-key="Revoke">Revogar</span> pergunta <span class="ci-ui">Revogar a permissão de … em …?</span> e confirma com
 <span class="ci-ui" data-key="PermissionRevoked">Permissão revogada.</span> As alterações aplicam-se em segundos, também às sessões abertas. A revogação remove apenas essa concessão: um
 utilizador que também tenha acesso ao projeto através de outra concessão (própria, da sua função ou de um grupo) mantém o acesso dessa outra concessão.
-Para reduzir um nível, conceda novamente o mesmo projeto ao mesmo titular com o outro nível. Eliminar um projeto remove as respetivas concessões
+Para reduzir um nível, concede novamente o mesmo projeto ao mesmo titular com o outro nível. Eliminar um projeto remove as respetivas concessões
 (`project.access-removed`); eliminar um utilizador remove as concessões próprias desse utilizador. Cada concessão e revogação é registada como
 `permission.granted` (com nível antigo → novo) ou `permission.revoked`.
 
@@ -304,7 +304,7 @@ A página mostra isto onde é relevante:
 - **A indicação da função** Leitor no formulário do utilizador também o diz.
 - **A HTTP API**: `GET /api/v1/admin/permissions` devolve cada concessão com o seu `level`, o `effectiveLevel` após a aplicação do limite e
   `ceiling`: `None`, `Role` (com a função limitadora em `ceilingRole`) ou `MemberRole` (uma concessão Gerir a um grupo, que só permite gerir aos membros
-  cuja função o permite). Consulte a [referência da API](../http-api/reference/administration).
+  cuja função o permite). Consulta a [referência da API](../http-api/reference/administration).
 - **O registo de auditoria**: despromover um utilizador para Leitor regista quantas das suas concessões Gerir passam a estar limitadas a Ler (`user.updated`,
   `manage grants capped at read=…`).
 
@@ -316,11 +316,11 @@ normalmente, utilizadores que iniciam sessão através do início de sessão ún
 o acesso de **leitura** a esses projetos, mas deixam de poder alterar definições, pastas ou exclusões ou iniciar a indexação nesses projetos. Não é necessária qualquer migração de dados
 e nenhuma concessão é alterada: as permissões são calculadas em cada acesso.
 
-**Para restaurar a gestão** para um destes utilizadores, atribua-lhe a função **Responsável de manutenção** e mantenha a concessão Gerir (ao grupo ou diretamente ao
+**Para restaurar a gestão** para um destes utilizadores, atribui-lhe a função **Responsável de manutenção** e mantém a concessão Gerir (ao grupo ou diretamente ao
 utilizador); uma concessão por si só nunca permite a um Leitor gerir:
 
-- **As contas com início de sessão da empresa** obtêm a sua função a partir dos grupos do fornecedor de identidade em cada início de sessão. Adicione a pessoa a um grupo listado em
-  `ContextIndex:Oidc:MaintainerGroups`, ou inclua aí o seu grupo ([Início de sessão único](./single-sign-on)). Uma função alterada nesta página
+- **As contas com início de sessão da empresa** obtêm a sua função a partir dos grupos do fornecedor de identidade em cada início de sessão. Adiciona a pessoa a um grupo listado em
+  `ContextIndex:Oidc:MaintainerGroups`, ou inclui aí o seu grupo ([Início de sessão único](./single-sign-on)). Uma função alterada nesta página
   seria substituída no início de sessão seguinte.
 - **Contas locais**: <span class="ci-ui" data-key="Edit">Editar</span> → <span class="ci-ui" data-key="PrincipalRole">Função</span> → <span class="ci-ui" data-key="RoleMaintainer">Responsável de manutenção</span>.
 
@@ -331,26 +331,26 @@ fica sem alguém que o possa gerir.
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Não pode desativar nem despromover a sua própria conta.</span> | Editou a sua própria conta e desmarcou *Ativado* ou escolheu outra função. | Peça a outro administrador. |
-| <span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">É necessário, pelo menos, um administrador ativado.</span> | Com a alteração, deixaria de haver administradores ativados. | Torne primeiro outra conta administradora. |
-| <span class="ci-msg" data-key="Svc_UserCannotDeleteSelf">Não pode eliminar a sua própria conta.</span> | | Peça a outro administrador. |
-| <span class="ci-msg" data-key="Svc_UserLastAdministrator">É necessário, pelo menos, um administrador.</span> | Tentou eliminar o último administrador. | Crie primeiro outro administrador. |
-| `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | A palavra-passe não cumpre uma regra (apresentada no campo da palavra-passe). | Utilize uma palavra-passe mais longa. |
-| `Username '…' is already taken.` | O nome de utilizador já existe. | Escolha outro nome de utilizador. |
-| <span class="ci-msg" data-key="Svc_PermissionPrincipalRequired">É necessário um titular.</span> | Não foi escolhido nenhum utilizador, função ou grupo, ou o nome do grupo tem mais de 256 caracteres. | Escolha um titular. |
-| <span class="ci-msg" data-key="Svc_PermissionUnknownUser">Utilizador desconhecido.</span> / <span class="ci-msg" data-key="Svc_RoleUnknown">Função desconhecida.</span> | O utilizador foi entretanto eliminado, ou foi enviada uma função inválida (API). | Recarregue a página. |
-| <span class="ci-msg" data-key="AdministratorRequired">É necessária permissão de administrador.</span> | O pedido não provém de um administrador. | Inicie sessão como administrador. |
+| <span class="ci-msg" data-key="Svc_UserCannotDemoteSelf">Não podes desativar nem despromover a tua própria conta.</span> | Editaste a tua própria conta e desmarcaste *Ativado* ou escolheste outra função. | Pede a outro administrador. |
+| <span class="ci-msg" data-key="Svc_UserLastEnabledAdministrator">É necessário, pelo menos, um administrador ativado.</span> | Com a alteração, deixaria de haver administradores ativados. | Torna primeiro outra conta administradora. |
+| <span class="ci-msg" data-key="Svc_UserCannotDeleteSelf">Não podes eliminar a tua própria conta.</span> | | Pede a outro administrador. |
+| <span class="ci-msg" data-key="Svc_UserLastAdministrator">É necessário, pelo menos, um administrador.</span> | Tentaste eliminar o último administrador. | Cria primeiro outro administrador. |
+| `Passwords must be at least 12 characters.` / `Passwords must use at least 4 different characters.` | A palavra-passe não cumpre uma regra (apresentada no campo da palavra-passe). | Utiliza uma palavra-passe mais longa. |
+| `Username '…' is already taken.` | O nome de utilizador já existe. | Escolhe outro nome de utilizador. |
+| <span class="ci-msg" data-key="Svc_PermissionPrincipalRequired">É necessário um titular.</span> | Não foi escolhido nenhum utilizador, função ou grupo, ou o nome do grupo tem mais de 256 caracteres. | Escolhe um titular. |
+| <span class="ci-msg" data-key="Svc_PermissionUnknownUser">Utilizador desconhecido.</span> / <span class="ci-msg" data-key="Svc_RoleUnknown">Função desconhecida.</span> | O utilizador foi entretanto eliminado, ou foi enviada uma função inválida (API). | Recarrega a página. |
+| <span class="ci-msg" data-key="AdministratorRequired">É necessária permissão de administrador.</span> | O pedido não provém de um administrador. | Inicia sessão como administrador. |
 
 ## Casos de utilização {#use-cases}
 
-- **Um colega lê tudo.** Crie um Leitor e conceda <span class="ci-ui" data-key="AllProjectsWildcard">Todos os projetos (*)</span> com Ler.
-- **Um responsável de equipa faz a manutenção de dois projetos.** Crie um Responsável de manutenção e conceda cada projeto com Gerir.
-- **Uma tarefa de CI pesquisa num projeto.** Crie um Leitor, como `ci-service`, conceda o projeto com Ler, inicie sessão uma vez com esse utilizador e
-  crie uma [chave de API](../user-guide/api-access) limitada ao projeto.
-- **Um departamento inteiro.** Com o [início de sessão único](./single-sign-on), faça a concessão ao grupo do departamento no fornecedor de identidade em vez de a cada utilizador.
-  Para permitir que alguns deles façam a gestão, conceda Gerir ao grupo e adicione essas pessoas a um grupo de responsáveis de manutenção (`ContextIndex:Oidc:MaintainerGroups`);
+- **Um colega lê tudo.** Cria um Leitor e concede <span class="ci-ui" data-key="AllProjectsWildcard">Todos os projetos (*)</span> com Ler.
+- **Um responsável de equipa faz a manutenção de dois projetos.** Cria um Responsável de manutenção e concede cada projeto com Gerir.
+- **Uma tarefa de CI pesquisa num projeto.** Cria um Leitor, como `ci-service`, concede o projeto com Ler, inicia sessão uma vez com esse utilizador e
+  cria uma [chave de API](../user-guide/api-access) limitada ao projeto.
+- **Um departamento inteiro.** Com o [início de sessão único](./single-sign-on), faz a concessão ao grupo do departamento no fornecedor de identidade em vez de a cada utilizador.
+  Para permitir que alguns deles façam a gestão, concede Gerir ao grupo e adiciona essas pessoas a um grupo de responsáveis de manutenção (`ContextIndex:Oidc:MaintainerGroups`);
   os restantes leem.
-- **Alguém sai.** Desative a conta: as suas sessões e chaves de API deixam de funcionar imediatamente, e o histórico mantém-se.
+- **Alguém sai.** Desativa a conta: as suas sessões e chaves de API deixam de funcionar imediatamente, e o histórico mantém-se.
 
 ## Páginas relacionadas {#related-pages}
 

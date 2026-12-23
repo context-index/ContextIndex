@@ -1,6 +1,6 @@
 ---
 title: "contextindex plugins"
-description: "Enumere, instale, actualice y desinstale paquetes de plugins desde la línea de comandos, con la misma validación, política de firmas y registro de auditoría que Administración → Plugins."
+description: "Enumera, instala, actualiza y desinstala paquetes de plugins desde la línea de comandos, con la misma validación, política de firmas y registro de auditoría que Administración → Plugins."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
@@ -43,7 +43,7 @@ acme.proto  1.2.0  not-approved  publisher: trusted ContextIndex  acme.proto/Acm
 |---|---|
 | `blocked-by-configuration` | La carga de plugins está desactivada (`ContextIndex:Plugins:Enabled = false`). |
 | `not-approved` | Instalado, a la espera de la aprobación de un administrador. |
-| `changed` | Un archivo difiere del aprobado: revíselo y vuelva a aprobarlo. |
+| `changed` | Un archivo difiere del aprobado: revísalo y vuelve a aprobarlo. |
 | `approved` | Aprobado, pero aún no cargado. |
 | `active` | Cargado y en ejecución. |
 | `failed` | Se ha producido un error durante la carga o el registro; la aplicación web muestra el motivo. |
@@ -94,11 +94,11 @@ Todos tienen el código de salida `2`; el rechazo de un paquete queda registrado
 | Mensaje | Causa y solución |
 |---|---|
 | <span class="ci-msg">error: '&lt;path&gt;' does not exist.</span> | Ruta de archivo incorrecta. |
-| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | El paquete se ha modificado o está dañado. Obtenga otra copia del editor. |
+| <span class="ci-msg">… The package signature is invalid - the package was modified after it was signed or the signature is damaged: …</span> | El paquete se ha modificado o está dañado. Obtén otra copia del editor. |
 | <span class="ci-msg">… The plugin is not compatible with this ContextIndex: …</span> | El plugin necesita otra versión de la API de plugins o de ContextIndex. |
 | <span class="ci-msg">… The package is empty.</span> / <span class="ci-msg">The package is larger than &lt;n&gt; MB (ContextIndex:Plugins:MaxPackageSizeMegabytes).</span> | Archivo dañado o demasiado grande. |
 | <span class="ci-msg">… The manifest lists '&lt;file&gt;', which is not in the package.</span>, <span class="ci-msg">'&lt;file&gt;' does not match the SHA-256 in the manifest.</span>, <span class="ci-msg">'&lt;file&gt;' is in the package but not listed in the manifest's files.</span> | El paquete no coincide con su manifiesto. |
-| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> y las demás comprobaciones de ensamblados | No es un paquete de plugin válido; póngase en contacto con el editor. |
+| <span class="ci-msg">… The package contains no assembly with a public IContextIndexPlugin implementation.</span> y las demás comprobaciones de ensamblados | No es un paquete de plugin válido; ponte en contacto con el editor. |
 | <span class="ci-msg">… The folder for this plugin id already exists in the plugins directory and does not contain this plugin. Remove it first.</span> | Una carpeta ajena con el identificador del plugin impide la instalación. |
 
 ## plugins uninstall {#plugins-uninstall}
@@ -109,7 +109,7 @@ conservan, por lo que la reinstalación restaura un plugin con licencia.
 | Salida | Significado |
 |---|---|
 | <span class="ci-msg">The plugin was removed and deactivated without a restart. Its license and protected data are kept.</span> | Listo. |
-| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Reinicie la aplicación web para descargarlo de la memoria. |
+| <span class="ci-msg">The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted.</span> | Reinicia la aplicación web para descargarlo de la memoria. |
 
 | Error (código de salida `2`) | Causa |
 |---|---|
@@ -135,14 +135,14 @@ contextindex plugins approve <plugin-id> --grant <ids|all> [--deny <ids>] [--add
 | Comando | Qué hace |
 |---|---|
 | `permissions` | Un bloque por plugin: su resumen (`none`, `granted`, `limited`, `pending`, `denied`) y, a continuación, una línea por permiso con su estado, su id (`network:<host>`, `network:@<endpoint>`, `credential:<name>`, `capability:<name>`), los esquemas y puertos o la dirección del punto de conexión, si hay un valor guardado para una credencial (nunca el valor) y la finalidad. |
-| `permission-grant` | Concede permisos; un punto de conexión de red necesita su dirección (`--address http://search.internal:8080`; vuelva a ejecutarlo con otra dirección para trasladarlo). Un plugin cuyos permisos obligatorios están ahora todos concedidos se activa si está aprobado. |
+| `permission-grant` | Concede permisos; un punto de conexión de red necesita su dirección (`--address http://search.internal:8080`; vuelve a ejecutarlo con otra dirección para trasladarlo). Un plugin cuyos permisos obligatorios están ahora todos concedidos se activa si está aprobado. |
 | `permission-deny` | Deniega permisos (pide confirmación antes); un permiso obligatorio denegado mantiene el plugin deshabilitado. |
 | `credential-set` | Introduce o sustituye una credencial: el valor procede de una solicitud interactiva (sin eco) o de `CONTEXTINDEX_SECRET`, se cifra en el servidor y nunca se imprime. |
 | `credential-remove` | Elimina una credencial guardada (pide confirmación antes). |
 | `approve --grant/--deny/--address` | Decide los permisos junto con la aprobación; cada permiso pendiente necesita una decisión. |
 
 Los errores se muestran como `error: …` con un código de salida distinto de cero, por ejemplo `error: Grant or deny every permission the plugin asks for: …`
-o `error: Enter the address of network:@search (Search service) to grant it.` Consulte [Complementos](../administration/plugins).
+o `error: Enter the address of network:@search (Search service) to grant it.` Consulta [Complementos](../administration/plugins).
 
 ## Licencias y puestos {#licenses-and-seats}
 

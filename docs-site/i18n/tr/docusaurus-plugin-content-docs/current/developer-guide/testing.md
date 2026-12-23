@@ -45,7 +45,7 @@ dotnet test --project tests/ContextIndex.E2ETests -- --filter-method "*Folders*"
 dotnet test --project tests/ContextIndex.IntegrationTests -- --filter-not-trait "Category=Performance"
 ```
 
-Performans testleri `Category=Performance` özelliğini taşır; yoğun kullanılan bir makinede bunları kapsam dışında bırakın.
+Performans testleri `Category=Performance` özelliğini taşır; yoğun kullanılan bir makinede bunları kapsam dışında bırak.
 
 ### CI'ın çalıştırdıkları {#what-ci-runs}
 
@@ -65,7 +65,7 @@ depo herkese açık olduğunda çalışır; o zamana kadar aynı doğrulama yere
 
 Varsayılan makinede bulunmayan bir şeye ihtiyaç duyan testler, ilgili değişken ayarlanmadığında **gerekçesi belirtilerek atlanır** (örneğin
 <span class="ci-msg">Set CONTEXTINDEX_TEST_POSTGRES to a PostgreSQL (with pgvector) connection string to run this test.</span>). Atlanan
-bir test, başarılı bir test değildir: çekme isteğinde hangi isteğe bağlı test paketlerinin çalıştırıldığını belirtin.
+bir test, başarılı bir test değildir: çekme isteğinde hangi isteğe bağlı test paketlerinin çalıştırıldığını belirt.
 
 ### PostgreSQL testleri {#postgresql-tests}
 
@@ -77,7 +77,7 @@ bir test, başarılı bir test değildir: çekme isteğinde hangi isteğe bağl�
 | `CONTEXTINDEX_TEST_EVAL_POSTGRES=1` | Bilgi erişim kalitesi değerlendirmesini PostgreSQL üzerinde de çalıştırır (`CONTEXTINDEX_TEST_MODEL_DIR` ile). |
 
 Yerel bir sunucu: `docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=<password> pgvector/pgvector:pg17`. Bu değişkenleri asla
-gerçek veri içeren bir veritabanına yönlendirmeyin.
+gerçek veri içeren bir veritabanına yönlendirme.
 
 ### Embedding modelleri ve alaka düzeyi {#embedding-models-and-relevance}
 
@@ -85,7 +85,7 @@ gerçek veri içeren bir veritabanına yönlendirmeyin.
 |---|---|
 | `CONTEXTINDEX_TEST_MODEL_DIR` | multilingual-e5-small modeline ait `model.onnx` ve `tokenizer.json` dosyalarını içeren bir klasör. Gerçek embedding modeli testlerini, bilgi erişim kalitesi sınırı denetimlerini ve E2E paketinde model indirme testini çalıştırır (model, `ContextIndex:Models:DownloadBaseUrl` üzerinden yerel bir yansıdan sunulur, internet kullanılmaz). |
 | `CONTEXTINDEX_TEST_MODELS_ROOT` | Her katalog modeli kimliği için bir alt klasör içeren bir klasör: diğer katalog modellerinin referans tokenizer kimlikleri ve referans vektörleri. |
-| `CONTEXTINDEX_TEST_COMPARE_MODELS` | Model karşılaştırması (`EmbeddingModelComparisonTests`) için virgülle ayrılmış katalog modeli kimlikleri; `CONTEXTINDEX_TEST_MODELS_ROOT` ve `CONTEXTINDEX_TEST_EFCORE_DIR` gerektirir. Yalnızca ölçüm yapar, eşik uygulamaz; `eval-<id>.json` ve `throughput.txt` dosyalarını `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` ile belirtilen dizine yazar (varsayılan: geçici dizin). Anlamlı işlem hacmi ölçümleri için her test metodunu ayrı çalıştırın. |
+| `CONTEXTINDEX_TEST_COMPARE_MODELS` | Model karşılaştırması (`EmbeddingModelComparisonTests`) için virgülle ayrılmış katalog modeli kimlikleri; `CONTEXTINDEX_TEST_MODELS_ROOT` ve `CONTEXTINDEX_TEST_EFCORE_DIR` gerektirir. Yalnızca ölçüm yapar, eşik uygulamaz; `eval-<id>.json` ve `throughput.txt` dosyalarını `CONTEXTINDEX_TEST_EVAL_REPORT_DIR` ile belirtilen dizine yazar (varsayılan: geçici dizin). Anlamlı işlem hacmi ölçümleri için her test metodunu ayrı çalıştır. |
 | `CONTEXTINDEX_TEST_EFCORE_DIR` | `https://github.com/dotnet/efcore` deposunun bir çalışma kopyası (sayılar `f1dcd5a7bea8d821c39f3784fbd95e4e9a81a98c` commit'inde kaydedilmiştir): bilgi erişim kalitesi kontrolünün (`RetrievalQualityTests`, `CONTEXTINDEX_TEST_MODEL_DIR` ile; Recall@10 ve MRR@10, `TestData/retrieval-eval/baseline.json` değerlerinden en fazla bir puan sapmalıdır) ve model karşılaştırmasının veri kümesi. Dizinlenmesi birkaç dakika sürer. |
 | `CONTEXTINDEX_TEST_EVAL_REPORT` | Bilgi erişim kalitesi değerlendirmesinin sorgu başına raporu için bir dosya. |
 | `CONTEXTINDEX_TEST_COMPARE_PRECISION=1` | Modellerin sayısal hassasiyetlerini karşılaştırır (fp16 modeli için `CONTEXTINDEX_TEST_FP16_MODEL_DIR` ile). |
@@ -105,7 +105,7 @@ gerçek veri içeren bir veritabanına yönlendirmeyin.
 | `CONTEXTINDEX_TEST_VISION_MODELS_DIR` | Qwen3-VL 2B katalog dosyalarını (model ve projektör) içeren bir klasör; `CONTEXTINDEX_TEST_VISION_IMAGE` (4417 sayısını gösteren bir PNG) ile birlikte: gerçek bir model ekli bir görseli okur. `CONTEXTINDEX_TEST_VISION_CPU=1` testi GPU olmadan çalıştırır. |
 | `CONTEXTINDEX_TEST_LOAD_PROGRESS=1` | Model yükleme ilerlemesi testleri (sonuçlar için `CONTEXTINDEX_TEST_LOAD_PROGRESS_RESULTS`). |
 
-Bu testler hiçbir şey indirmez: model dosyalarını belirtilen konuma kendiniz yerleştirin (örneğin CLI ile, [`contextindex models`](../cli/models.md) veya
+Bu testler hiçbir şey indirmez: model dosyalarını belirtilen konuma kendin yerleştir (örneğin CLI ile, [`contextindex models`](../cli/models.md) veya
 deneme amaçlı bir kurulumun *Yerel yapay zekâ modelleri* sayfası üzerinden).
 
 ### Ölçümler, kıyaslamalar ve ekran görüntüleri {#measurements-benchmarks-and-screenshots}
@@ -127,35 +127,35 @@ Belge ekran görüntüleri test değildir: `tools/showcase` içindeki oluşturuc
 ## Güvenilir testler yazma {#writing-reliable-tests}
 
 - **Yalıtım.** Her test kendi verisine sahiptir: geçici bir veri dizini, kendi PostgreSQL veritabanı (`ci_test_<random>`), E2E paketinde
-  kendi sunucusu. Asla testlerin sırasına veya geliştiricinin veri dizinine bağımlı olmayın. Oluşturduğunuz kaynakları (veritabanları, roller,
-  dosyalar), test başarısız olduğunda da temizleyin.
-- **Sabit gecikmeler kullanmayın.** Tarayıcı testlerinde Playwright doğrulamalarıyla (`Expect(…).ToHaveTextAsync`) bekleyin, asla `Task.Delay` kullanmayın.
+  kendi sunucusu. Asla testlerin sırasına veya geliştiricinin veri dizinine bağımlı olma. Oluşturduğun kaynakları (veritabanları, roller,
+  dosyalar), test başarısız olduğunda da temizle.
+- **Sabit gecikmeler kullanma.** Tarayıcı testlerinde Playwright doğrulamalarıyla (`Expect(…).ToHaveTextAsync`) bekle, asla `Task.Delay` kullanma.
   E2E altyapısının `GotoAsync` metodu Blazor etkileşiminin hazır olmasını (`#ci-interactive[data-interactive=true]`) bekler. Entegrasyon testlerinde
-  belirli bir sürenin geçmesini değil, zaman aşımı sınırı içinde bir koşulun gerçekleşmesini bekleyin.
-- **Seçiciler.** İngilizce arayüz metinleriyle rol ve etiket seçicilerini (`GetByRole`, `GetByLabel`) tercih edin; erişilebilir adı
-  olmayan yapısal öğelere `data-testid` öznitelikleri ekleyin.
+  belirli bir sürenin geçmesini değil, zaman aşımı sınırı içinde bir koşulun gerçekleşmesini bekle.
+- **Seçiciler.** İngilizce arayüz metinleriyle rol ve etiket seçicilerini (`GetByRole`, `GetByLabel`) tercih et; erişilebilir adı
+  olmayan yapısal öğelere `data-testid` öznitelikleri ekle.
 - **E2E paketi, beklenmeyen konsol hatalarında, başarısız isteklerde veya Blazor hata bandı göründüğünde başarısız olur.** Mesajı filtrelemek yerine
-  nedenini düzeltin.
+  nedenini düzelt.
 - **Deterministik embedding'ler.** E2E testleri ve entegrasyon testlerinin çoğu deterministik test embedding'leri kullanır; yalnızca gerçek model
   için işaretlenmiş testler `CONTEXTINDEX_TEST_MODEL_DIR` gerektirir.
 - **Zamanlama doğrulamalarının sınırları** geniş tutulur (yük altındaki CI makineleri); ölçülen değerler doğrulamada değil,
   bir rapor değişkeninde yer almalıdır.
-- **Analizci testleri** tam satır numaralarını ve kesinliği doğrular; bir analizci değiştiğinde `Version` değerini artırın ([Analizciler ve
+- **Analizci testleri** tam satır numaralarını ve kesinliği doğrular; bir analizci değiştiğinde `Version` değerini artır ([Analizciler ve
   diller](./analyzers.md#where-the-code-is)).
 - **Tarayıcı testlerindeki başarısızlıklar**, tam sayfa ekran görüntüsünü ve Playwright iz kaydını
   `tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright-artifacts/` dizinine yazar; bir iz kaydını
-  `pwsh tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright.ps1 show-trace <file>.trace.zip` komutuyla açın.
+  `pwsh tests/ContextIndex.E2ETests/bin/<Configuration>/net11.0/playwright.ps1 show-trace <file>.trace.zip` komutuyla aç.
 
 ## Kararsız testler {#flaky-tests}
 
 Kod değişikliği olmadan bazen başarısız olan bir test, testte veya üründe bir hata olduğunu gösterir. Politika:
 
-1. **Önce her başarısızlığı gerçek kabul edin.** Herhangi bir şeyi yeniden çalıştırmadan önce hata ayrıntılarını, ekran görüntüsünü ve iz kaydını inceleyin.
-2. **Başarısız testi tek başına yeniden çalıştırın** (`--filter-class` / `--filter-method`). Tek başına başarılı olup yalnızca diğer testlerle birlikte veya
+1. **Önce her başarısızlığı gerçek kabul et.** Herhangi bir şeyi yeniden çalıştırmadan önce hata ayrıntılarını, ekran görüntüsünü ve iz kaydını incele.
+2. **Başarısız testi tek başına yeniden çalıştır** (`--filter-class` / `--filter-method`). Tek başına başarılı olup yalnızca diğer testlerle birlikte veya
    yük altında başarısız oluyorsa kararsızdır: zamanlama varsayımı, paylaşılan durum veya eksik bir bekleme söz konusudur.
-3. **Bildirin.** Çekme isteği açıklamasında, bilinen kararsız testlerin yeniden çalıştırılmalarını sayılarıyla birlikte listeleyin (şablon bunu *Verification* altında ister). Yeni bir kararsız test için bir sorun kaydı açın.
-4. **Nedeni düzeltin** (eksik bir bekleme, paylaşılan bir kaynak, üründe bir yarış durumu). Yeniden denemeler, daha uzun sabit gecikmeler veya toplu
-   atlamalar eklemeyin; hemen düzeltilemeyen bir test, yalnızca sorun kaydını belirten açık bir gerekçeyle atlanır.
+3. **Bildir.** Çekme isteği açıklamasında, bilinen kararsız testlerin yeniden çalıştırılmalarını sayılarıyla birlikte listele (şablon bunu *Verification* altında ister). Yeni bir kararsız test için bir sorun kaydı aç.
+4. **Nedeni düzelt** (eksik bir bekleme, paylaşılan bir kaynak, üründe bir yarış durumu). Yeniden denemeler, daha uzun sabit gecikmeler veya toplu
+   atlamalar ekleme; hemen düzeltilemeyen bir test, yalnızca sorun kaydını belirten açık bir gerekçeyle atlanır.
 5. Tek başına da tekrarlanabilen bir başarısızlık gerçek bir başarısızlıktır: birleştirmeyi engeller.
 
 ## Güvenlik regresyon testleri {#security-regression-tests}

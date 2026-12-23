@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 O **Explorador de arquitetura e grafos** representa o que o ContextIndex conhece como grafos interativos: como comunicam as partes de uma
 aplicação, que ficheiros importam outros ficheiros, a vizinhança de uma entidade e como os projetos se relacionam. Cada linha é sustentada por
-evidências nas origens. Abra <span class="ci-ui" data-key="NavGraphExplorer">Explorador de arquitetura e grafos</span> na barra lateral (endereço `/graph`).
+evidências nas origens. Abre <span class="ci-ui" data-key="NavGraphExplorer">Explorador de arquitetura e grafos</span> na barra lateral (endereço `/graph`).
 
 <Screenshot
   name="graph/landing"
@@ -24,7 +24,7 @@ evidências nas origens. Abra <span class="ci-ui" data-key="NavGraphExplorer">Ex
   ]}
 />
 
-<span class="ci-ui" data-key="GxLandingSubtitle">Explore ficheiros, arquitetura, conhecimento e relações entre projetos como grafos interativos, construídos apenas a partir de evidências indexadas
+<span class="ci-ui" data-key="GxLandingSubtitle">Explora ficheiros, arquitetura, conhecimento e relações entre projetos como grafos interativos, construídos apenas a partir de evidências indexadas
 e sustentadas pelas origens.</span> Cada cartão abre uma vista através de <span class="ci-ui" data-key="AiOpen">Abrir</span>:
 
 1. <span class="ci-ui" data-key="GxArchitectureTitle">Mapa de arquitetura</span>: <span class="ci-ui" data-key="GxArchitectureDescription">Projetos, módulos, serviços, endpoints, workers, pontos de entrada e
@@ -61,7 +61,7 @@ de forma diferente; a ausência de uma aresta não prova a ausência de uma depe
 4. Os **filtros** <span class="ci-ui" data-key="GxEntityKinds">Tipos</span> e <span class="ci-ui" data-key="DiagRptProjects">Projetos</span> (apresentado quando existe mais de um): um botão de filtro
    premido indica que esse tipo ou projeto é mostrado; um clique oculta-o.
 5. A [área do grafo](#canvas-controls).
-6. O [painel de evidências](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">Selecione um nó ou uma relação para ver as respetivas evidências.</span>
+6. O [painel de evidências](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">Seleciona um nó ou uma relação para ver as respetivas evidências.</span>
 7. A **legenda**: <span class="ci-ui" data-key="LegendVerified">Aresta verificada</span>, <span class="ci-ui" data-key="LegendDocumented">Apenas documentada</span>, <span class="ci-ui" data-key="LegendInferred">Inferida</span>,
    <span class="ci-ui" data-key="GxLegendDeclared">Ligação entre projetos configurada</span>, <span class="ci-ui" data-key="GxLegendCycle">Num ciclo</span>, <span class="ci-ui" data-key="GxCollapsedGroup">Grupo recolhido</span> e
    <span class="ci-ui">… nós · … relações mostradas</span> (<span class="ci-ui">… nós · … relações ocultas pelos filtros</span>).
@@ -146,8 +146,8 @@ O agrupamento, os filtros e a recolha de grupos ocorrem no navegador e são inst
 6. <span class="ci-ui" data-key="GxEdgeLabels">Etiquetas das arestas</span>: escreve a relação (*chama*, *importa*, *lê*, …) em cada linha.
 7. <span class="ci-ui" data-key="GxKeyboardHint">As teclas de seta selecionam, Enter expande, + / - aplicam zoom, 0 ajusta à vista.</span>
 
-Com o rato: arraste o fundo para mover o grafo, arraste um nó para o mover, clique num nó ou numa linha para o selecionar, faça duplo clique num nó para
-o expandir. Com o teclado (clique primeiro na área do grafo): as teclas de seta movem a seleção para o nó mais próximo nessa direção, <kbd>Enter</kbd>
+Com o rato: arrasta o fundo para mover o grafo, arrasta um nó para o mover, clica num nó ou numa linha para o selecionar, faz duplo clique num nó para
+o expandir. Com o teclado (clica primeiro na área do grafo): as teclas de seta movem a seleção para o nó mais próximo nessa direção, <kbd>Enter</kbd>
 expande o nó selecionado, <kbd>+</kbd> / <kbd>-</kbd> alteram o zoom, <kbd>0</kbd> ajusta à vista, <kbd>Esc</kbd> limpa a seleção.
 
 **Disposições.** Os grafos com grupos (o mapa de arquitetura, o grafo de ficheiros, o mapa entre projetos, um grafo de conhecimento com estrutura) utilizam uma
@@ -156,7 +156,7 @@ entidade-alvo. As posições são memorizadas por vista e projeto enquanto perma
 
 A área do grafo precisa de uma janela larga; numa janela estreita, apresenta <span class="ci-ui" data-key="GraphNarrowFallback">O grafo precisa de um ecrã mais largo; as mesmas relações são listadas
 abaixo.</span> com <span class="ci-ui" data-key="GxShowTable">Mostrar tabela</span>. Se não for possível iniciar a área do grafo no navegador: <span class="ci-ui" data-key="GxCanvasUnavailable">Não foi possível iniciar a área do grafo
-neste navegador; utilize a vista de tabela.</span>
+neste navegador; utiliza a vista de tabela.</span>
 
 ## A vista de tabela {#the-table-view}
 
@@ -192,7 +192,7 @@ class="ci-ui" data-key="GxProjectFailed">Base de dados indisponível</span> quan
 
 | Ação | O que faz |
 |---|---|
-| <span class="ci-ui" data-key="GxExpandOutgoing">Expandir de saída</span> / <span class="ci-ui" data-key="GxExpandIncoming">Expandir de entrada</span> | Carrega mais relações do nó para o grafo (no máximo 40 expansões: <span class="ci-ui">Só é possível expandir, no máximo, 40 nós. Reponha as expansões ou foque um nó.</span>) |
+| <span class="ci-ui" data-key="GxExpandOutgoing">Expandir de saída</span> / <span class="ci-ui" data-key="GxExpandIncoming">Expandir de entrada</span> | Carrega mais relações do nó para o grafo (no máximo 40 expansões: <span class="ci-ui">Só é possível expandir, no máximo, 40 nós. Repõe as expansões ou foca um nó.</span>) |
 | <span class="ci-ui" data-key="GxLoadMembers">Carregar conteúdo</span> | Carrega os membros de um grupo (os ficheiros de uma pasta, os membros de uma classe) |
 | <span class="ci-ui" data-key="GxCollapseGroup">Recolher grupo</span> / <span class="ci-ui" data-key="GxExpandGroup">Expandir grupo</span> | Recolhe ou abre este grupo |
 | <span class="ci-ui" data-key="GxFocusHere">Focar aqui</span> | Torna o nó o centro de um novo grafo |
@@ -214,7 +214,7 @@ As partes de uma aplicação e a forma como comunicam: projetos, módulos (em .N
 workers, pontos de entrada e bases de dados. As relações são agregadas: uma linha entre dois módulos representa todas as chamadas ou referências entre
 os respetivos membros (<span class="ci-ui" data-key="GxAggregated">Agregado</span>). A secção [Estrutura](./projects#structure) de um projeto abre-o através de <span
 class="ci-ui" data-key="GxArchitectureTitle">Mapa de arquitetura</span>. A certeza mínima predefinida é *inferida*, pelo que as ligações entre partes baseadas em nomes também são visíveis;
-escolha *verificada* para ver o que o código comprova.
+escolhe *verificada* para ver o que o código comprova.
 
 ### Grafo de ficheiros {#file-graph}
 
@@ -229,8 +229,8 @@ escolha *verificada* para ver o que o código comprova.
 />
 
 Diretórios e ficheiros de um projeto (começa pelo [projeto atual](./interface#the-project-switcher)): importações, referências, chamadas,
-utilização de bases de dados e ligações de documentação entre ficheiros. Introduza uma <span class="ci-ui" data-key="GxFolder">Pasta</span> para ver uma parte de um projeto grande, um
-<span class="ci-ui" data-key="AiFile">Ficheiro</span> para o colocar no centro. Sem nenhum projeto que possa ler: <span class="ci-msg" data-key="GxNoProjects">Não há nenhum projeto legível disponível para o
+utilização de bases de dados e ligações de documentação entre ficheiros. Introduz uma <span class="ci-ui" data-key="GxFolder">Pasta</span> para ver uma parte de um projeto grande, um
+<span class="ci-ui" data-key="AiFile">Ficheiro</span> para o colocar no centro. Sem nenhum projeto que possas ler: <span class="ci-msg" data-key="GxNoProjects">Não há nenhum projeto legível disponível para o
 grafo de ficheiros.</span>
 
 ### Grafo de conhecimento {#knowledge-graph}
@@ -246,13 +246,13 @@ grafo de ficheiros.</span>
   ]}
 />
 
-A vizinhança de uma entidade até à profundidade escolhida. Sem entidade-alvo: <span class="ci-ui" data-key="GxEmptyTitle">Ainda sem grafo</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Introduza a chave ou o nome de uma
+A vizinhança de uma entidade até à profundidade escolhida. Sem entidade-alvo: <span class="ci-ui" data-key="GxEmptyTitle">Ainda sem grafo</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Introduz a chave ou o nome de uma
 entidade (por exemplo table:sales.orders ou OrderService) para explorar a respetiva vizinhança.</span> Quando o nome corresponde a várias
-entidades, escolha uma da lista.
+entidades, escolhe uma da lista.
 
 ### Mapa entre projetos {#cross-project-map}
 
-Todos os seus projetos, as [ligações](./projects#linked-projects) configuradas por um administrador (a tracejado, <span class="ci-ui" data-key="GxLegendDeclared">Ligação entre projetos
+Todos os teus projetos, as [ligações](./projects#linked-projects) configuradas por um administrador (a tracejado, <span class="ci-ui" data-key="GxLegendDeclared">Ligação entre projetos
 configurada</span>) e as relações que o ContextIndex resolveu entre projetos (um cliente a chamar um endpoint de um backend, uma tabela partilhada). <span
 class="ci-ui" data-key="GxDetailsFor">Relações do projeto</span> lista em detalhe as relações entre projetos de um projeto.
 
@@ -262,20 +262,20 @@ Os grafos grandes são truncados nos limites, e o explorador indica-o por cima d
 
 | Nota | Significado |
 |---|---|
-| <span class="ci-msg">… nós foram omitidos no limite de nós de …. Expanda menos nós, filtre ou aumente o limite.</span> | *Máx. de nós* atingido. |
+| <span class="ci-msg">… nós foram omitidos no limite de nós de …. Expande menos nós, filtra ou aumenta o limite.</span> | *Máx. de nós* atingido. |
 | <span class="ci-msg">… relações foram omitidas (limite de arestas … ou nós omitidos).</span> | |
-| <span class="ci-msg" data-key="GxScanLimit">Foi atingido um limite de análise do lado do servidor para este projeto grande; abra uma pasta ou foque um ficheiro para ver mais.</span> | Utilize *Pasta* ou *Ficheiro*. |
+| <span class="ci-msg" data-key="GxScanLimit">Foi atingido um limite de análise do lado do servidor para este projeto grande; abre uma pasta ou foca um ficheiro para ver mais.</span> | Utiliza *Pasta* ou *Ficheiro*. |
 | <span class="ci-msg" data-key="GxDepthLimit">Foi atingido o limite de profundidade; podem existir relações mais distantes.</span> | |
 | <span class="ci-msg">Não foi possível resolver … referências para uma entidade indexada; não são mostradas.</span> | |
-| <span class="ci-msg">… relações inferidas (potenciais) estão excluídas; escolha Inferida como certeza mínima para as rever.</span> | |
+| <span class="ci-msg">… relações inferidas (potenciais) estão excluídas; escolhe Inferida como certeza mínima para as rever.</span> | |
 | <span class="ci-msg">… nós estão ocultos pelo filtro de tipo.</span> | |
 | <span class="ci-msg">Detetados … ciclos de dependências (destacados).</span> | Os ciclos são desenhados com uma cor própria. |
 | <span class="ci-msg">Não foi possível ler o projeto … (…); a respetiva parte do grafo está em falta.</span> | A base de dados de um projeto não respondeu. |
-| <span class="ci-ui" data-key="GxNoNodes">Nada para mostrar</span> · <span class="ci-ui" data-key="GxNoNodesHint">Os filtros ocultam todos os nós ou nada corresponde aos parâmetros.</span> | Torne os filtros menos restritivos. |
+| <span class="ci-ui" data-key="GxNoNodes">Nada para mostrar</span> · <span class="ci-ui" data-key="GxNoNodesHint">Os filtros ocultam todos os nós ou nada corresponde aos parâmetros.</span> | Torna os filtros menos restritivos. |
 | <span class="ci-ui" data-key="GxUnknownView">Esta vista do explorador não existe.</span> | Um endereço incorreto. |
 
-Quando não é possível calcular um grafo (um ficheiro, entidade ou projeto desconhecido), a mensagem é apresentada com <span class="ci-ui" data-key="GxErrorHint">Verifique o projeto, o ficheiro ou a
-entidade e tente novamente.</span>
+Quando não é possível calcular um grafo (um ficheiro, entidade ou projeto desconhecido), a mensagem é apresentada com <span class="ci-ui" data-key="GxErrorHint">Verifica o projeto, o ficheiro ou a
+entidade e tenta novamente.</span>
 
 ## Exportação Mermaid {#mermaid-export}
 
@@ -284,7 +284,7 @@ entidade e tente novamente.</span>
   alt="A caixa de diálogo de exportação Mermaid com o código-fonte do fluxograma, Copiar Mermaid e Transferir Mermaid"
 />
 
-<span class="ci-ui" data-key="GxMermaidHint">Fluxograma exatamente do que é mostrado (os grupos tornam-se subgrafos). Cole-o em Markdown ou num editor Mermaid.</span> <span
+<span class="ci-ui" data-key="GxMermaidHint">Fluxograma exatamente do que é mostrado (os grupos tornam-se subgrafos). Cola-o em Markdown ou num editor Mermaid.</span> <span
 class="ci-ui" data-key="CopyMermaid">Copiar Mermaid</span> copia-o, <span class="ci-ui" data-key="DownloadMermaid">Transferir Mermaid</span> guarda-o como ficheiro.
 
 ## Casos de utilização {#use-cases}

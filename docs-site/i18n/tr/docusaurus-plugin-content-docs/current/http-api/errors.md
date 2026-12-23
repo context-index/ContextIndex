@@ -27,14 +27,14 @@ ait iç ayrıntılar, istek üst bilgileri veya çerezler içermez: beklenmeyen 
 | `type` | RFC 9110 içindeki HTTP durumuna bir bağlantı (`429` için: RFC 6585, `https://tools.ietf.org/html/rfc6585#section-4`; böyle bir bağlantısı olmayan durumlar için `about:blank`). ContextIndex sorununu değil, durumu açıklar. |
 | `title` | Sorun türünün kısa ve sabit bir özeti; örneğin `Invalid request`, `Forbidden`, `Conflict`; aksi hâlde durumun açıklama ifadesi. |
 | `status` | Tekrarlanan HTTP durum kodu. |
-| `detail` | Tam olarak neyin yanlış gittiğini İngilizce olarak açıklar. Kullanıcıya gösterin. Kendine özgü mesajı olmayan bir soruna, durumuna uygun bir cümle atanır; örneğin <span class="ci-msg">The request conflicts with the current state of the resource.</span> |
-| `traceId` | İsteğin W3C iz kimliği. Bir sorunu bildirirken bu kimliği belirtin: isteğin sunucu günlüğündeki kaydı aynı kimliği taşır. |
+| `detail` | Tam olarak neyin yanlış gittiğini İngilizce olarak açıklar. Kullanıcıya göster. Kendine özgü mesajı olmayan bir soruna, durumuna uygun bir cümle atanır; örneğin <span class="ci-msg">The request conflicts with the current state of the resource.</span> |
+| `traceId` | İsteğin W3C iz kimliği. Bir sorunu bildirirken bu kimliği belirt: isteğin sunucu günlüğündeki kaydı aynı kimliği taşır. |
 | `errors` | Yalnızca doğrulama sorunlarında: hatalı her alan için bir kayıt içeren bir nesne; her kayıt bir mesaj listesidir. |
 | `code` | Yalnızca istemcinin kod içinde işlemesi gereken sorunlarda: sabit bir tanımlayıcı; bkz. [Sorun kodları](#problem-codes). |
 | Diğer üyeler | Bazı sorunlar ek veri içerir: `candidates`, `reasons`, `role`, `fix`, `fallbackProvider`, `projectId`, `releasesUrl`. |
 
 Sunucunun yazdığı her sorun `type`, `title`, `status` ve `detail` üyelerinin yanı sıra `traceId` içerir: sunucu, sorun gönderilmeden önce
-eksik üyeleri tamamlar. İstemcileri `status` ve varsa `code` değerlerini temel alarak yazın. `title` ve `detail` insanlar içindir: `detail` sürümler arasında değişebilir.
+eksik üyeleri tamamlar. İstemcileri `status` ve varsa `code` değerlerini temel alarak yaz. `title` ve `detail` insanlar içindir: `detail` sürümler arasında değişebilir.
 
 :::note[İngilizce mesajlar]
 
@@ -60,27 +60,27 @@ ilk hatayı `field: message` biçiminde tekrarlar:
 
 | Mesaj (`errors` içinde) | Neden | Çözüm |
 |---|---|---|
-| Parametrenin kendi mesajı; örneğin <span class="ci-msg">The search text is required.</span> (`q`); aksi hâlde <span class="ci-msg">This parameter is required.</span> | Zorunlu bir parametre eksik veya boş (`q`, `key`, `path`, `repository`, …) | Parametreyi gönderin. |
-| <span class="ci-msg">'\{value}' is not allowed. Allowed values: \{list}.</span> | Büyük/küçük harf ayrımı yapılmadan karşılaştırılan, kapalı bir kümenin dışındaki bir değer (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …) | Listelenen değerlerden birini kullanın. |
-| <span class="ci-msg">Must be at least \{n}.</span> | Alt sınırın altında bir sayı (`page=0`, `offset=-1`, `pageSize=0`) | Alt sınıra eşit veya bu sınırın üzerinde bir sayı kullanın. Üst sınırın **üzerindeki** değerler hata değildir: sınıra indirilirler. |
-| <span class="ci-msg">At most \{n} characters are allowed.</span> | Üst sınırdan uzun bir metin (örneğin 1.000 karakterden uzun bir `q` değeri) | Metni kısaltın. |
-| <span class="ci-msg">'\{value}' is not valid here: expected \{what}.</span> | Parametrenin türünde okunamayan bir değer: `page=abc` (<span class="ci-msg">expected a whole number</span>), `sourceId=not-a-guid` (<span class="ci-msg">expected a GUID such as 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), bir tarih (<span class="ci-msg">expected a date and time such as 2026-11-22T08:30:00Z</span>), `true`/`false` | Değeri beklenen biçimde gönderin. Kapalı kümeler için mesaj, izin verilen değerleri listeler. |
+| Parametrenin kendi mesajı; örneğin <span class="ci-msg">The search text is required.</span> (`q`); aksi hâlde <span class="ci-msg">This parameter is required.</span> | Zorunlu bir parametre eksik veya boş (`q`, `key`, `path`, `repository`, …) | Parametreyi gönder. |
+| <span class="ci-msg">'\{value}' is not allowed. Allowed values: \{list}.</span> | Büyük/küçük harf ayrımı yapılmadan karşılaştırılan, kapalı bir kümenin dışındaki bir değer (`mode`, `direction`, `minimumCertainty`, `storage`, `format`, `range`, `groupBy`, …) | Listelenen değerlerden birini kullan. |
+| <span class="ci-msg">Must be at least \{n}.</span> | Alt sınırın altında bir sayı (`page=0`, `offset=-1`, `pageSize=0`) | Alt sınıra eşit veya bu sınırın üzerinde bir sayı kullan. Üst sınırın **üzerindeki** değerler hata değildir: sınıra indirilirler. |
+| <span class="ci-msg">At most \{n} characters are allowed.</span> | Üst sınırdan uzun bir metin (örneğin 1.000 karakterden uzun bir `q` değeri) | Metni kısalt. |
+| <span class="ci-msg">'\{value}' is not valid here: expected \{what}.</span> | Parametrenin türünde okunamayan bir değer: `page=abc` (<span class="ci-msg">expected a whole number</span>), `sourceId=not-a-guid` (<span class="ci-msg">expected a GUID such as 3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90</span>), bir tarih (<span class="ci-msg">expected a date and time such as 2026-11-22T08:30:00Z</span>), `true`/`false` | Değeri beklenen biçimde gönder. Kapalı kümeler için mesaj, izin verilen değerleri listeler. |
 
 `errors` içermeyen ve başlığı `Invalid request` olan farklı bir `400` yanıtı:
 
 | Ayrıntı | Neden | Çözüm |
 |---|---|---|
-| <span class="ci-msg">At most 50 values are allowed for '\{name}'.</span> | Tekrarlanan bir parametre (`project`, `kind`, `relationKind`, …) 50 kereden fazla gönderilmiş | En fazla 50 değer gönderin veya tümünü kullanmak için filtreyi kaldırın. |
+| <span class="ci-msg">At most 50 values are allowed for '\{name}'.</span> | Tekrarlanan bir parametre (`project`, `kind`, `relationKind`, …) 50 kereden fazla gönderilmiş | En fazla 50 değer gönder veya tümünü kullanmak için filtreyi kaldır. |
 
 ### İstek gövdeleri {#request-bodies}
 
 | Durum | Mesaj | Neden | Çözüm |
 |---|---|---|---|
-| 400 | <span class="ci-msg">body: The request body is not valid JSON (line 1, position 14).</span> | JSON söz dizimi hatası; konum hatayı işaret eder | JSON içeriğini düzeltin. |
-| 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Yanlış türde bir değer; alanın adı belirtilir (iç içe alanlar `options.temperature`, liste öğeleri `folders[0].path` biçiminde). Beklenen tür şunlardan biridir: tam sayı, sayı, true veya false, metin değeri (JSON dizesi), GUID, tarih ve saat, liste (JSON dizisi), nesne veya enum (<span class="ci-msg">one of: …</span>). | Değeri doğru JSON türüyle gönderin. |
-| 400 | <span class="ci-msg">This property is required.</span> (eksik her özellik için) | Gövdenin zorunlu özellikleri eksik | Bunları ekleyin. |
-| 400 | <span class="ci-msg">body: A JSON request body is required.</span> | Uç nokta bir gövde gerektiriyor ancak gövde gönderilmemiş | Bir JSON gövdesi gönderin (her şey isteğe bağlıysa `{}`). |
-| 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (başlık `Unsupported media type`) | Gövde başka bir içerik türüyle gönderilmiş | `Content-Type: application/json` üst bilgisini ayarlayın. |
+| 400 | <span class="ci-msg">body: The request body is not valid JSON (line 1, position 14).</span> | JSON söz dizimi hatası; konum hatayı işaret eder | JSON içeriğini düzelt. |
+| 400 | <span class="ci-msg">expiresInDays: Expected a whole number (line 1, position 32).</span> | Yanlış türde bir değer; alanın adı belirtilir (iç içe alanlar `options.temperature`, liste öğeleri `folders[0].path` biçiminde). Beklenen tür şunlardan biridir: tam sayı, sayı, true veya false, metin değeri (JSON dizesi), GUID, tarih ve saat, liste (JSON dizisi), nesne veya enum (<span class="ci-msg">one of: …</span>). | Değeri doğru JSON türüyle gönder. |
+| 400 | <span class="ci-msg">This property is required.</span> (eksik her özellik için) | Gövdenin zorunlu özellikleri eksik | Bunları ekle. |
+| 400 | <span class="ci-msg">body: A JSON request body is required.</span> | Uç nokta bir gövde gerektiriyor ancak gövde gönderilmemiş | Bir JSON gövdesi gönder (her şey isteğe bağlıysa `{}`). |
+| 415 | <span class="ci-msg">Send the request body as JSON with the header Content-Type: application/json.</span> (başlık `Unsupported media type`) | Gövde başka bir içerik türüyle gönderilmiş | `Content-Type: application/json` üst bilgisini ayarla. |
 
 ### Servislerin denetlediği kurallar {#service-validation}
 
@@ -107,12 +107,12 @@ için bir doğrulama sorunudur (başlık `Invalid request`).
 
 | Durum | Başlık | Ayrıntı | Neden | Çözüm |
 |---|---|---|---|---|
-| 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Kimlik bilgisi yok; API anahtarı bilinmiyor, süresi dolmuş veya iptal edilmiş; anahtarın sahibi devre dışı bırakılmış; ya da OAuth token'ı geçersiz | Geçerli bir anahtar gönderin; süresi dolmuşsa yeni bir anahtar oluşturun. |
-| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.</span> | Bir proje yönetimi, sohbet, izleme veya sistem yönetimi uç noktasında gerekli kapsama sahip olmayan bir API anahtarı ya da bir OAuth token'ı kullanılması veya gerekli rolün eksik olması | Gerekli [kapsama](./authentication.md#key-scopes) sahip bir anahtar veya gerekli role sahip bir tarayıcı oturumu kullanın; bkz. [Kim hangi uç noktayı çağırabilir](./authentication.md#who-may-call-what). |
-| 403 | `Forbidden` | <span class="ci-msg" data-key="AdministratorRequired">Yönetici izni gereklidir.</span> | Bir sistem yönetimi uç noktasının yönetici olmayan biri tarafından çağrılması (her istekte veritabanında yeniden denetlenir) | Bir yöneticiye başvurun. |
-| 403 | `Forbidden` | <span class="ci-msg" data-key="CannotManageProject">Bu projeyi yönetemezsiniz.</span> veya <span class="ci-msg">You cannot manage project '\{0}'.</span> | Yönetme izni olmadan bir projeyi değiştirme, dizinleme veya projenin dizinleme çalışmalarını iptal etme | Projede Yönetme izni isteyin. |
-| 403 | `Forbidden` | <span class="ci-msg" data-key="Svc_ProjectCreateAdminOnly">Projeleri yalnızca yöneticiler oluşturabilir.</span> | Yönetici rolü olmadan proje oluşturma | Bir yöneticiye başvurun. |
-| 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Oturum çerezi içeren ancak CSRF üst bilgisi içermeyen, durumu değiştiren bir istek | `X-Requested-With: ContextIndex` üst bilgisini ekleyin; bkz. [CSRF üst bilgisi](./authentication.md#the-csrf-header). |
+| 401 | `Unauthorized` | <span class="ci-msg">Authentication is required: sign in to the web UI (browser session) or send an API key as 'Authorization: Bearer cix_...'.</span> | Kimlik bilgisi yok; API anahtarı bilinmiyor, süresi dolmuş veya iptal edilmiş; anahtarın sahibi devre dışı bırakılmış; ya da OAuth token'ı geçersiz | Geçerli bir anahtar gönder; süresi dolmuşsa yeni bir anahtar oluştur. |
+| 403 | `Forbidden` | <span class="ci-msg">You are authenticated but not allowed to do this: the endpoint needs another role or project permission, an API key with the write or admin scope (beyond knowledge reads), or a browser session.</span> | Bir proje yönetimi, sohbet, izleme veya sistem yönetimi uç noktasında gerekli kapsama sahip olmayan bir API anahtarı ya da bir OAuth token'ı kullanılması veya gerekli rolün eksik olması | Gerekli [kapsama](./authentication.md#key-scopes) sahip bir anahtar veya gerekli role sahip bir tarayıcı oturumu kullan; bkz. [Kim hangi uç noktayı çağırabilir](./authentication.md#who-may-call-what). |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="AdministratorRequired">Yönetici izni gereklidir.</span> | Bir sistem yönetimi uç noktasının yönetici olmayan biri tarafından çağrılması (her istekte veritabanında yeniden denetlenir) | Bir yöneticiye başvur. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="CannotManageProject">Bu projeyi yönetemezsin.</span> veya <span class="ci-msg">You cannot manage project '\{0}'.</span> | Yönetme izni olmadan bir projeyi değiştirme, dizinleme veya projenin dizinleme çalışmalarını iptal etme | Projede Yönetme izni iste. |
+| 403 | `Forbidden` | <span class="ci-msg" data-key="Svc_ProjectCreateAdminOnly">Projeleri yalnızca yöneticiler oluşturabilir.</span> | Yönetici rolü olmadan proje oluşturma | Bir yöneticiye başvur. |
+| 403 | `CSRF check failed` | <span class="ci-msg">Missing X-Requested-With: ContextIndex header.</span> | Oturum çerezi içeren ancak CSRF üst bilgisi içermeyen, durumu değiştiren bir istek | `X-Requested-With: ContextIndex` üst bilgisini ekle; bkz. [CSRF üst bilgisi](./authentication.md#the-csrf-header). |
 
 Diğer `403` mesajları servislerden gelir; örneğin [Kimlik doğrulama](./authentication.md#creating-a-key) sayfasındaki API anahtarı mesajları.
 
@@ -120,10 +120,10 @@ Diğer `403` mesajları servislerden gelir; örneğin [Kimlik doğrulama](./auth
 
 | Durum | Ayrıntı | Neden | Çözüm |
 |---|---|---|---|
-| 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | Yol mevcut değil (yazım hatası, eksik `/v1` veya başka bir sürüme ait uç nokta) | Yolu `/api/docs` sayfasında kontrol edin. |
-| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span> ya da <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişiminiz yok.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> gibi belirli bir mesaj | Nesne mevcut değil **veya** nesneyi okuma izniniz yok (bu iki durum kasıtlı olarak ayırt edilemez) | Kimliği veya anahtarı kontrol edin; projeye okuma erişimi isteyin. Proje başka bir veritabanına taşındığında belge kimlikleri değişir. |
-| 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (başlık `Method not allowed`) | Yanlış HTTP yöntemi | İzin verilen yöntemlerden birini kullanın. |
-| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (başlık `Method not allowed`, üst bilgi `Allow: POST`) | `GET /mcp` veya `DELETE /mcp` (bkz. [MCP](../mcp/index.md#protocol-versions)) | JSON-RPC mesajlarını `POST` yöntemiyle gönderin. |
+| 404 | <span class="ci-msg">No API endpoint matches \{METHOD} \{path}. See /api/docs for the available endpoints.</span> | Yol mevcut değil (yazım hatası, eksik `/v1` veya başka bir sürüme ait uç nokta) | Yolu `/api/docs` sayfasında kontrol et. |
+| 404 | <span class="ci-msg">The resource does not exist or is not accessible.</span> ya da <span class="ci-msg" data-key="DocumentNotFound">Belge bulunamadı veya belgeye erişimin yok.</span>, <span class="ci-msg">Project '\{id}' was not found.</span>, <span class="ci-msg">No indexed entity matches '\{key}'.</span> gibi belirli bir mesaj | Nesne mevcut değil **veya** nesneyi okuma iznin yok (bu iki durum kasıtlı olarak ayırt edilemez) | Kimliği veya anahtarı kontrol et; projeye okuma erişimi iste. Proje başka bir veritabanına taşındığında belge kimlikleri değişir. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported by \{path}. Allowed: \{methods}.</span> (başlık `Method not allowed`) | Yanlış HTTP yöntemi | İzin verilen yöntemlerden birini kullan. |
+| 405 | <span class="ci-msg">\{METHOD} is not supported: this MCP endpoint uses Streamable HTTP without sessions (no Mcp-Session-Id), so there is no server-initiated stream to open and no session to terminate. Send JSON-RPC messages with POST.</span> (başlık `Method not allowed`, üst bilgi `Allow: POST`) | `GET /mcp` veya `DELETE /mcp` (bkz. [MCP](../mcp/index.md#protocol-versions)) | JSON-RPC mesajlarını `POST` yöntemiyle gönder. |
 
 ## Çakışmalar (409) {#conflicts}
 
@@ -132,7 +132,7 @@ gerektiğini söyler; örneğin <span class="ci-msg" data-key="RunNotPausable">�
 <span class="ci-msg">No download is running.</span>, <span class="ci-msg" data-key="AlertsDisabledByConfiguration">Uyarılar yapılandırma ile devre dışı bırakılmış.</span>, yanıt vermekte olan bir model,
 mevcut bir bağlantı profili
 (<span class="ci-msg">A postgresql connection profile already exists. Edit or replace it; a second profile is not allowed.</span>) veya
-projeler tarafından hâlâ kullanılan bir sunucu. Mesajda belirtildiği gibi bekleyin veya önce durumu değiştirin.
+projeler tarafından hâlâ kullanılan bir sunucu. Mesajda belirtildiği gibi bekle veya önce durumu değiştir.
 
 ### Birden fazla varlıkla eşleşme {#ambiguous-entity}
 
@@ -143,7 +143,7 @@ Sorun, eşleşen varlıkları anahtarlarıyla birlikte `candidates` içinde taş
 { "title": "Ambiguous entity", "status": 409, "detail": "…", "candidates": [ { "key": "table:sales.orders", "…": "…" }, { "key": "class:Shop.Orders", "…": "…" } ] }
 ```
 
-İsteği, kastettiğiniz adayın tam `key` değeriyle tekrarlayın.
+İsteği, kastettiğin adayın tam `key` değeriyle tekrarla.
 
 ## Sorun kodları {#problem-codes}
 
@@ -151,12 +151,12 @@ Sorun, eşleşen varlıkları anahtarlarıyla birlikte `candidates` içinde taş
 
 | Kod | Durum | Başlık | Nerede | Anlamı ve ek üyeler | Çözüm |
 |---|---|---|---|---|---|
-| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | Seçilen veritabanı (PostgreSQL), yeni projenin veritabanını oluşturup kullanıma hazırlayamıyor. Hiçbir şey oluşturulmadı. `reasons`: nedeni; `fallbackProvider`: yerine SQLite kullanılabiliyorsa `"sqlite"`. | PostgreSQL bağlantısını düzeltin ([Veritabanı bağlantıları](../administration/database-connections.mdx)) veya projeyi SQLite üzerinde oluşturmak için isteği `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` ile tekrarlayın (denetim günlüğüne kaydedilir). |
-| `project-database-unavailable` | 503 | `Project database unavailable` | Bir projenin veritabanına ihtiyaç duyan tüm uç noktalar | Projenin veritabanına şu anda erişilemiyor. `projectId`: proje. | Veritabanı sunucusunu ve [Veritabanı](../administration/database.mdx) altındaki proje veritabanını kontrol edin; yeniden deneyin. Birleşik arama başarısız olmaz: projeyi `failedProjects` içinde bildirir. |
-| `create-database-privilege-missing` | 409 | `Database creation privilege missing` | PostgreSQL bağlantı profili kaydetme, PostgreSQL'i yeni projeler için varsayılan yapma, PostgreSQL yönetim veritabanı seçme | PostgreSQL rolü, her proje veritabanı için gereken veritabanı oluşturma yetkisine (CREATEDB) sahip değil. `role`: rol; `fix`: çalıştırılacak ifade, örneğin `ALTER ROLE "contextindex" CREATEDB;`; `reasons`: engelleyen sorunlar. Ayrıntıda <span class="ci-msg">The PostgreSQL connection was not saved.</span> veya <span class="ci-msg">PostgreSQL cannot be the default for new projects.</span> mesajından sonra <span class="ci-msg">'\{role}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE "\{role}" CREATEDB;</span> yazar | Bir veritabanı yöneticisi `fix` ifadesini çalıştırır; ardından isteği tekrarlayın. Sunucuyu hazırlamak için [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available) sayfasına bakın. |
-| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Installing plugin packages is turned off on this server (ContextIndex:Plugins:PackageInstallAvailable).</span> `releasesUrl`: destek bağlantıları kapalı değilse sürüm sayfası. | Bir yönetici kurulumu kapattı; `ContextIndex:Plugins:PackageInstallAvailable = true` ile yeniden açın ([Eklentiler](../administration/plugins.mdx#installing-a-plugin)). |
-| `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Usage statistics are turned off.</span> | Önce kullanım istatistiklerini açın veya göndermeyin. |
-| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Alıcıyı yapılandırın; bkz. [Yapılandırma başvurusu](../administration/configuration-reference.mdx). |
+| `storage-unavailable` | 409 | `Project database unavailable` | `POST /api/v1/manage/projects` | Seçilen veritabanı (PostgreSQL), yeni projenin veritabanını oluşturup kullanıma hazırlayamıyor. Hiçbir şey oluşturulmadı. `reasons`: nedeni; `fallbackProvider`: yerine SQLite kullanılabiliyorsa `"sqlite"`. | PostgreSQL bağlantısını düzelt ([Veritabanı bağlantıları](../administration/database-connections.mdx)) veya projeyi SQLite üzerinde oluşturmak için isteği `storage=sqlite&fallbackConfirmed=true&fallbackReason=…` ile tekrarla (denetim günlüğüne kaydedilir). |
+| `project-database-unavailable` | 503 | `Project database unavailable` | Bir projenin veritabanına ihtiyaç duyan tüm uç noktalar | Projenin veritabanına şu anda erişilemiyor. `projectId`: proje. | Veritabanı sunucusunu ve [Veritabanı](../administration/database.mdx) altındaki proje veritabanını kontrol et; yeniden dene. Birleşik arama başarısız olmaz: projeyi `failedProjects` içinde bildirir. |
+| `create-database-privilege-missing` | 409 | `Database creation privilege missing` | PostgreSQL bağlantı profili kaydetme, PostgreSQL'i yeni projeler için varsayılan yapma, PostgreSQL yönetim veritabanı seçme | PostgreSQL rolü, her proje veritabanı için gereken veritabanı oluşturma yetkisine (CREATEDB) sahip değil. `role`: rol; `fix`: çalıştırılacak ifade, örneğin `ALTER ROLE "contextindex" CREATEDB;`; `reasons`: engelleyen sorunlar. Ayrıntıda <span class="ci-msg">The PostgreSQL connection was not saved.</span> veya <span class="ci-msg">PostgreSQL cannot be the default for new projects.</span> mesajından sonra <span class="ci-msg">'\{role}' cannot create databases. Each project can get its own PostgreSQL database, so this role needs CREATEDB. Grant it with: ALTER ROLE "\{role}" CREATEDB;</span> yazar | Bir veritabanı yöneticisi `fix` ifadesini çalıştırır; ardından isteği tekrarla. Sunucuyu hazırlamak için [pgvector kullanılamıyor](../troubleshooting/pgvector-not-available) sayfasına bak. |
+| `plugin-install-unavailable` | 409 | `Plugin installation not available` | `POST /api/v1/admin/plugins/packages` | <span class="ci-msg">Installing plugin packages is turned off on this server (ContextIndex:Plugins:PackageInstallAvailable).</span> `releasesUrl`: destek bağlantıları kapalı değilse sürüm sayfası. | Bir yönetici kurulumu kapattı; `ContextIndex:Plugins:PackageInstallAvailable = true` ile yeniden aç ([Eklentiler](../administration/plugins.mdx#installing-a-plugin)). |
+| `usage-statistics-disabled` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">Usage statistics are turned off.</span> | Önce kullanım istatistiklerini aç veya gönderme. |
+| `usage-statistics-no-endpoint` | 409 | `Usage statistics cannot be sent` | `POST /api/v1/admin/usage-statistics/send` | <span class="ci-msg">No usage statistics receiver is configured (ContextIndex:UsageStatistics:Endpoint).</span> | Alıcıyı yapılandır; bkz. [Yapılandırma başvurusu](../administration/configuration-reference.mdx). |
 
 ### Sohbet akışındaki hata kodları {#chat-stream-codes}
 
@@ -182,10 +182,10 @@ normal sorun yanıtlarıdır (`400`, `404`, `409`). Yanıt **sırasındaki** hat
 
 | Ayrıntı | Nerede | Çözüm |
 |---|---|---|
-| <span class="ci-msg">The request body must not exceed 16384 bytes.</span> (başlık `Request too large`) | Eklenti yönetimi (`/api/v1/admin/plugins`, JSON gövdeleri) | Daha küçük bir gövde gönderin. |
-| <span class="ci-msg">The request body must not exceed 64 KB.</span> | Eklenti lisans dosyaları (`PUT /api/v1/admin/plugins/licenses/{pluginId}`) | Karşıya yüklediğiniz dosyanın lisans dosyası olduğunu kontrol edin. |
-| <span class="ci-msg">The package must not exceed \{n} MB.</span> | Eklenti paketleri (`ContextIndex:Plugins:MaxPackageSizeMegabytes`, varsayılan 64) | Daha küçük bir paket kullanın veya sınırı yükseltin. |
-| <span class="ci-msg">The request body is too large.</span> (başlık `Payload too large`) | Sunucunun genel istek boyutu sınırını aşan diğer tüm uç noktalar | İstek başına daha az veri gönderin. |
+| <span class="ci-msg">The request body must not exceed 16384 bytes.</span> (başlık `Request too large`) | Eklenti yönetimi (`/api/v1/admin/plugins`, JSON gövdeleri) | Daha küçük bir gövde gönder. |
+| <span class="ci-msg">The request body must not exceed 64 KB.</span> | Eklenti lisans dosyaları (`PUT /api/v1/admin/plugins/licenses/{pluginId}`) | Karşıya yüklediğin dosyanın lisans dosyası olduğunu kontrol et. |
+| <span class="ci-msg">The package must not exceed \{n} MB.</span> | Eklenti paketleri (`ContextIndex:Plugins:MaxPackageSizeMegabytes`, varsayılan 64) | Daha küçük bir paket kullan veya sınırı yükselt. |
+| <span class="ci-msg">The request body is too large.</span> (başlık `Payload too large`) | Sunucunun genel istek boyutu sınırını aşan diğer tüm uç noktalar | İstek başına daha az veri gönder. |
 
 Tüm sınırlar: [Sürümleme ve sınırlar](./versioning.md#request-size-limits).
 
@@ -199,7 +199,7 @@ Content-Type: application/problem+json
 {"type":"https://tools.ietf.org/html/rfc6585#section-4","title":"Too many requests","status":429,"detail":"Too many requests. Wait before retrying.","traceId":"00-…"}
 ```
 
-Çağrıyı yapan taraf hız sınırını tüketmiştir. `Retry-After`, beklenecek saniye sayısıdır. Bu süre kadar bekleyip yeniden deneyin; bir döngü içinde yeniden denemeyin.
+Çağrıyı yapan taraf hız sınırını tüketmiştir. `Retry-After`, beklenecek saniye sayısıdır. Bu süre kadar bekleyip yeniden dene; bir döngü içinde yeniden deneme.
 API, MCP ve OAuth çağrılarını yapanlar bu sorun gövdesini alır; reddedilen bir oturum açma formu hata sayfasını gösterir. Sınırlar ve bunların nasıl değiştirileceği:
 [Hız sınırları](./versioning.md#rate-limits).
 
@@ -207,14 +207,14 @@ API, MCP ve OAuth çağrılarını yapanlar bu sorun gövdesini alır; reddedile
 
 | Durum | Ayrıntı | Neden | Çözüm |
 |---|---|---|---|
-| 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (başlık `Unexpected error`) | Sunucuda beklenmeyen bir hata. Ayrıntıları yalnızca sunucu günlüğündedir. | Bir kez yeniden deneyin. Tekrarlanırsa sunucu günlüğünde veya [Tanılama](../administration/diagnostics.mdx) paketinde `traceId` değerini arayın ve sorunu bildirin. |
+| 500 | <span class="ci-msg">The request could not be completed. The error has been logged.</span> (başlık `Unexpected error`) | Sunucuda beklenmeyen bir hata. Ayrıntıları yalnızca sunucu günlüğündedir. | Bir kez yeniden dene. Tekrarlanırsa sunucu günlüğünde veya [Tanılama](../administration/diagnostics.mdx) paketinde `traceId` değerini ara ve sorunu bildir. |
 | 503 | bkz. `project-database-unavailable` | Bir projenin veritabanına erişilemiyor | Bkz. [Sorun kodları](#problem-codes). |
 
 ## Sorun biçimi dışındaki hatalar {#other-errors}
 
 - **Bilinmeyen ana bilgisayar adı için `400 Bad Request`.** Yerel modda sunucu yalnızca `localhost`, `127.0.0.1`
-  veya `[::1]` adreslerine yöneltilen isteklere yanıt verir (DNS yeniden bağlama saldırılarına karşı koruma). Başka bir ada (örneğin makine adına) gönderilen istek, düz bir `400` yanıtı alır. Kullandığınız adlarla
-  `AllowedHosts` ayarını yapılandırın veya Merkezi modu kullanın: bkz. [Dağıtım modları](../administration/deployment-modes.mdx).
+  veya `[::1]` adreslerine yöneltilen isteklere yanıt verir (DNS yeniden bağlama saldırılarına karşı koruma). Başka bir ada (örneğin makine adına) gönderilen istek, düz bir `400` yanıtı alır. Kullandığın adlarla
+  `AllowedHosts` ayarını yapılandır veya Merkezi modu kullan: bkz. [Dağıtım modları](../administration/deployment-modes.mdx).
 - **OAuth uç noktaları** (`/connect/token`, `/connect/authorize`), OAuth belirtimlerinin gerektirdiği şekilde OAuth hata yanıtlarıyla (`error`, `error_description`)
   yanıt verir.
 

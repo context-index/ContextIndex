@@ -1,14 +1,14 @@
 ---
 title: "Dépannage"
-description: "Trouvez la solution par message, par écran ou par symptôme, et rassemblez les informations nécessaires avant de demander de l'aide."
+description: "Trouve la solution par message, par écran ou par symptôme, et rassemble les informations nécessaires avant de demander de l'aide."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Chaque message affiché par ContextIndex a une cause et une solution dans cette documentation. Recherchez le texte exact du message dans le
-champ de recherche en haut de la page, ou partez d'un symptôme ci-dessous.
+Chaque message affiché par ContextIndex a une cause et une solution dans cette documentation. Recherche le texte exact du message dans le
+champ de recherche en haut de la page, ou pars d'un symptôme ci-dessous.
 
 ## Par symptôme {#by-symptom}
 
@@ -41,16 +41,16 @@ champ de recherche en haut de la page, ou partez d'un symptôme ci-dessous.
 3. **L'installation** : archive de version, Docker ou compilation à partir des sources ; la plateforme ; mode Local ou Central ; SQLite ou PostgreSQL.
 4. **Le journal** au moment du problème : la console, `journalctl -u contextindex` ou `docker compose logs contextindex`.
 5. **`contextindex info`** : version, répertoire de données, base de données et modèles au format JSON (la chaîne de connexion est masquée).
-6. Pour l'indexation : les diagnostics de l'exécution (Supervision → Tâches d'indexation, sélectionnez l'exécution). Pour le GPU : la raison et le détail technique
+6. Pour l'indexation : les diagnostics de l'exécution (Supervision → Tâches d'indexation, sélectionne l'exécution). Pour le GPU : la raison et le détail technique
    du panneau GPU.
 
 Les administrateurs peuvent également télécharger un paquet de diagnostic sous **Administration → Diagnostics** (voir
 [Diagnostics](./administration/diagnostics)).
 
-:::danger[Ne partagez jamais de secrets]
+:::danger[Ne partage jamais de secrets]
 
-Avant de publier un journal, une configuration ou un message, retirez les mots de passe, les chaînes de connexion contenant des mots de passe, les clés d'API (`cix_…`), les jetons,
-le jeton de configuration et les noms d'hôtes privés. Les sauvegardes et le dossier `keys` contiennent des secrets : ne les joignez jamais.
+Avant de publier un journal, une configuration ou un message, retire les mots de passe, les chaînes de connexion contenant des mots de passe, les clés d'API (`cix_…`), les jetons,
+le jeton de configuration et les noms d'hôtes privés. Les sauvegardes et le dossier `keys` contiennent des secrets : ne les joins jamais.
 
 :::
 

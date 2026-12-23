@@ -12,7 +12,7 @@ Les points de terminaison du groupe *Plugins*. Comment lire cette page : [Réf�
 |---|---|---|
 | [`GET /api/v1/ui-contributions`](#get-ui-contributions) | Les contributions des plugins à l'interface que l'appelant voit actuellement (pages, sections, cartes, éléments de la barre supérieure, sections de paramètres, thèmes). | Lecture |
 | [`GET /api/v1/ui-contributions/content`](#get-ui-contributions-content) | Le contenu d'une page, d'une section, d'une carte ou d'un élément de la barre supérieure : titres, textes, chiffres, tableaux, barres, encadrés, liens et boutons. | Lecture |
-| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Une section de paramètres d'un plugin : ses champs, options et valeurs enregistrées (les vôtres ou, pour les administrateurs, celles de l'installation). | Lecture |
+| [`GET /api/v1/ui-contributions/settings`](#get-ui-contributions-settings) | Une section de paramètres d'un plugin : ses champs, options et valeurs enregistrées (les tiennes ou, pour les administrateurs, celles de l'installation). | Lecture |
 | [`PUT /api/v1/ui-contributions/settings`](#put-ui-contributions-settings) | Modifier une section de paramètres d'un plugin (uniquement les valeurs proposées par son formulaire ; les champs omis gardent leurs valeurs). | Session |
 | [`GET /api/v1/ui-contributions/downloads/{token}`](#get-ui-contributions-downloads-token) | Télécharger le fichier qu'un bouton d'un plugin a généré (le lien du résultat de l'action). | Lecture |
 | [`POST /api/v1/ui-contributions/actions`](#post-ui-contributions-actions) | Appuyer sur un bouton du contenu d'une contribution (uniquement les boutons que son contenu propose actuellement). | Session |
@@ -64,7 +64,7 @@ key vaut '&lt;plugin id>/&lt;extension id>/&lt;contribution id>'. failed vaut tr
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `key` | requête | chaîne | oui |  | Clé d'entité (key dans les résultats de /entities, par exemple table:sales.orders) ou nom d'entité non ambigu. |
-| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omettez-le pour tous les projets auxquels vous avez accès. |
+| `projectId` | requête | chaîne | non |  | Uniquement ce projet (id du projet). Omets-le pour tous les projets auxquels tu as accès. |
 
 **Réponses**
 
@@ -86,7 +86,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `GET /api/v1/ui-contributions/settings` {#get-ui-contributions-settings}
 
-Une section de paramètres d'un plugin : ses champs, options et valeurs enregistrées (les vôtres ou, pour les administrateurs, celles de l'installation).
+Une section de paramètres d'un plugin : ses champs, options et valeurs enregistrées (les tiennes ou, pour les administrateurs, celles de l'installation).
 
 | | |
 |---|---|
@@ -289,7 +289,7 @@ Un champ de paramètres.
 | `step` | nombre (double), accepte null | non | Nombres : le pas entre les valeurs autorisées, compté depuis la plus petite valeur (ou 0) ; par ex. 1 pour les nombres entiers (null : toute valeur). |
 | `unit` | chaîne, accepte null | non | Nombres : l'unité affichée après le champ et lue avec lui par les lecteurs d'écran ("tokens", "%", "MB" ; au plus 24 caractères). |
 | `maxLength` | entier (int32), accepte null | non | Textes : la valeur la plus longue (de 1 à 2000 caractères ; 200 par défaut). |
-| `pattern` | chaîne, accepte null | non | Textes : une expression régulière .NET à laquelle toute la valeur doit correspondre, par ex. [A-Z]\{3\} (au plus 200 caractères ; décrivez le format dans l'aide). |
+| `pattern` | chaîne, accepte null | non | Textes : une expression régulière .NET à laquelle toute la valeur doit correspondre, par ex. [A-Z]\{3\} (au plus 200 caractères ; décris le format dans l'aide). |
 | `required` | booléen | non | Nombres et textes : une valeur vide est refusée. |
 
 ### `TopBarSettingOption` {#schema-topbarsettingoption}

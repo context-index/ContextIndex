@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Mimari ve graf gezgini**, ContextIndex'in bildiklerini etkileşimli graflar olarak çizer: bir uygulamanın parçalarının birbiriyle nasıl
 iletişim kurduğunu, hangi dosyaların hangilerini içe aktardığını, bir varlığın çevresini ve projelerin birbiriyle ilişkilerini gösterir.
-Her çizgi kaynaklardaki kanıtlara dayanır. Kenar çubuğunda <span class="ci-ui" data-key="NavGraphExplorer">Mimari ve graf gezgini</span> sayfasını açın (adres `/graph`).
+Her çizgi kaynaklardaki kanıtlara dayanır. Kenar çubuğunda <span class="ci-ui" data-key="NavGraphExplorer">Mimari ve graf gezgini</span> sayfasını aç (adres `/graph`).
 
 <Screenshot
   name="graph/landing"
@@ -25,7 +25,7 @@ Her çizgi kaynaklardaki kanıtlara dayanır. Kenar çubuğunda <span class="ci-
 />
 
 <span class="ci-ui" data-key="GxLandingSubtitle">Dosyaları, mimariyi, bilgiyi ve projeler arası ilişkileri, yalnızca dizinlenmiş ve kaynağa dayalı kanıtlardan oluşturulan
-etkileşimli graflar olarak keşfedin.</span> Her kartta <span class="ci-ui" data-key="AiOpen">Aç</span> düğmesi bir görünüm açar:
+etkileşimli graflar olarak keşfet.</span> Her kartta <span class="ci-ui" data-key="AiOpen">Aç</span> düğmesi bir görünüm açar:
 
 1. <span class="ci-ui" data-key="GxArchitectureTitle">Mimari haritası</span>: <span class="ci-ui" data-key="GxArchitectureDescription">Projeler, modüller, hizmetler, uç noktalar, arka plan çalışanları, giriş noktaları ve
    veritabanları ile bunların nasıl iletişim kurduğu.</span>
@@ -61,7 +61,7 @@ bir kenarın olmaması bir bağımlılığın olmadığını kanıtlamaz.</span>
 4. <span class="ci-ui" data-key="GxEntityKinds">Türler</span> ve <span class="ci-ui" data-key="DiagRptProjects">Projeler</span> **filtreleri** (birden fazla olduğunda gösterilir): basılı durumdaki etiketin
    temsil ettiği öğeler gösterilir; tıklamak o türü veya projeyi gizler.
 5. [Tuval](#canvas-controls).
-6. [Kanıt paneli](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">Kanıtını görmek için bir düğüm veya ilişki seçin.</span>
+6. [Kanıt paneli](#the-evidence-panel): <span class="ci-ui" data-key="GxEvidenceEmpty">Kanıtını görmek için bir düğüm veya ilişki seç.</span>
 7. **Gösterge**: <span class="ci-ui" data-key="LegendVerified">Doğrulanmış kenar</span>, <span class="ci-ui" data-key="LegendDocumented">Yalnızca belgelenmiş</span>, <span class="ci-ui" data-key="LegendInferred">Çıkarımsal</span>,
    <span class="ci-ui" data-key="GxLegendDeclared">Yapılandırılmış proje bağlantısı</span>, <span class="ci-ui" data-key="GxLegendCycle">Bir döngüde</span>, <span class="ci-ui" data-key="GxCollapsedGroup">Daraltılmış grup</span> ve
    <span class="ci-ui">… düğüm · … ilişki gösteriliyor</span> (<span class="ci-ui">… düğüm · … ilişki filtrelerle gizlendi</span>).
@@ -85,7 +85,7 @@ parametreleri içerir; böylece bir graf yer imlerine eklenebilir ve paylaşıla
 | <span class="ci-ui" data-key="GxIncludeStructure">Yapıyı dahil et</span> | Bilgi grafı | <span class="ci-ui" data-key="GxIncludeStructureHint">Kapsama ilişkilerini de izle: tablo → sütunlar, sınıf → üyeler.</span> |
 
 Graf hesaplanırken <span class="ci-ui" data-key="Cancel">İptal</span> düğmesi işlemi durdurur (<span class="ci-ui" data-key="GxLoadCancelled">Grafın yüklenmesi iptal edildi.</span>). Genişletmelerden
-sonra (aşağıya bakın), <span class="ci-ui" data-key="GxResetExpansions">Genişletmeleri sıfırla (…)</span> düğmesi hesaplanan grafa geri döner.
+sonra (aşağıya bak), <span class="ci-ui" data-key="GxResetExpansions">Genişletmeleri sıfırla (…)</span> düğmesi hesaplanan grafa geri döner.
 
 <Screenshot
   name="graph/reset-expansions"
@@ -119,7 +119,7 @@ sonra (aşağıya bakın), <span class="ci-ui" data-key="GxResetExpansions">Geni
 4. <span class="ci-ui" data-key="CollapseAll">Tümünü daralt</span>: her grup, ilişkileri birleştirilerek tek bir kutuya (<span class="ci-ui" data-key="GxCollapsedGroup">Daraltılmış grup</span>)
    dönüşür.
 5. <span class="ci-ui" data-key="ExpandAll">Tümünü genişlet</span>: daraltılmış tüm grupları açar.
-6. <span class="ci-ui" data-key="GxExportMermaid">Mermaid dışa aktarımı</span>: [aşağıya](#mermaid-export) bakın.
+6. <span class="ci-ui" data-key="GxExportMermaid">Mermaid dışa aktarımı</span>: [aşağıya](#mermaid-export) bak.
 7. <span class="ci-ui" data-key="GraphTab">Graf</span> veya <span class="ci-ui" data-key="GxTableTab">Tablo</span>.
 
 Gruplandırma, filtreleme ve daraltma tarayıcıda gerçekleşir ve anında uygulanır.
@@ -146,17 +146,17 @@ Gruplandırma, filtreleme ve daraltma tarayıcıda gerçekleşir ve anında uygu
 6. <span class="ci-ui" data-key="GxEdgeLabels">Kenar etiketleri</span>: ilişkiyi (*çağırır*, *içe aktarır*, *okur*, …) her çizginin üzerine yazar.
 7. <span class="ci-ui" data-key="GxKeyboardHint">Ok tuşları seçer, Enter genişletir, + / - yakınlaştırır/uzaklaştırır, 0 sığdırır.</span>
 
-Fareyle: grafı taşımak için arka planı, bir düğümü taşımak için düğümü sürükleyin; seçmek için bir düğüme veya çizgiye tıklayın; genişletmek
-için bir düğüme çift tıklayın. Klavyeyle (önce tuvale tıklayın): ok tuşları seçimi o yöndeki en yakın düğüme taşır, <kbd>Enter</kbd>
+Fareyle: grafı taşımak için arka planı, bir düğümü taşımak için düğümü sürükle; seçmek için bir düğüme veya çizgiye tıkla; genişletmek
+için bir düğüme çift tıkla. Klavyeyle (önce tuvale tıkla): ok tuşları seçimi o yöndeki en yakın düğüme taşır, <kbd>Enter</kbd>
 seçili düğümü genişletir, <kbd>+</kbd> / <kbd>-</kbd> yakınlaştırır/uzaklaştırır, <kbd>0</kbd> sığdırır, <kbd>Esc</kbd> seçimi temizler.
 
 **Yerleşimler.** Grup içeren graflar (mimari haritası, dosya grafı, projeler arası harita, yapı içeren bir bilgi grafı), bir grubun üyelerini
 bir arada tutan kuvvet yönlendirmeli bir yerleşim kullanır. Grup içermeyen bir bilgi grafı, hedef varlığın etrafında halkalar hâlinde
-yerleştirilir. Tarayıcı sekmesinde kaldığınız sürece konumlar her görünüm ve proje için hatırlanır; böylece bir görünüme döndüğünüzde aynı görüntüyü görürsünüz.
+yerleştirilir. Tarayıcı sekmesinde kaldığın sürece konumlar her görünüm ve proje için hatırlanır; böylece bir görünüme döndüğünde aynı görüntüyü görürsün.
 
 Tuval geniş bir pencere gerektirir; dar bir pencerede <span class="ci-ui" data-key="GraphNarrowFallback">Graf daha geniş bir ekran gerektiriyor; aynı ilişkiler aşağıda
 listelenmiştir.</span> mesajı ve <span class="ci-ui" data-key="GxShowTable">Tabloyu göster</span> düğmesi görüntülenir. Tuval tarayıcıda başlatılamazsa: <span class="ci-ui" data-key="GxCanvasUnavailable">Graf tuvali
-bu tarayıcıda başlatılamadı; tablo görünümünü kullanın.</span>
+bu tarayıcıda başlatılamadı; tablo görünümünü kullan.</span>
 
 ## Tablo görünümü {#the-table-view}
 
@@ -192,7 +192,7 @@ class="ci-ui" data-key="GxProjectFailed">Veritabanı kullanılamıyor</span>, bi
 
 | Eylem | İşlevi |
 |---|---|
-| <span class="ci-ui" data-key="GxExpandOutgoing">Gidenleri genişlet</span> / <span class="ci-ui" data-key="GxExpandIncoming">Gelenleri genişlet</span> | Düğümün diğer ilişkilerini grafa yükler (en fazla 40 genişletme: <span class="ci-ui">En fazla 40 düğüm genişletilebilir. Genişletmeleri sıfırlayın veya bir düğüme odaklanın.</span>) |
+| <span class="ci-ui" data-key="GxExpandOutgoing">Gidenleri genişlet</span> / <span class="ci-ui" data-key="GxExpandIncoming">Gelenleri genişlet</span> | Düğümün diğer ilişkilerini grafa yükler (en fazla 40 genişletme: <span class="ci-ui">En fazla 40 düğüm genişletilebilir. Genişletmeleri sıfırla veya bir düğüme odaklan.</span>) |
 | <span class="ci-ui" data-key="GxLoadMembers">İçeriği yükle</span> | Bir grubun üyelerini yükler (bir klasörün dosyaları, bir sınıfın üyeleri) |
 | <span class="ci-ui" data-key="GxCollapseGroup">Grubu daralt</span> / <span class="ci-ui" data-key="GxExpandGroup">Grubu genişlet</span> | Bu grubu daraltır veya açar |
 | <span class="ci-ui" data-key="GxFocusHere">Buraya odaklan</span> | Düğümü yeni bir grafın merkezi yapar |
@@ -214,7 +214,7 @@ Bir uygulamanın parçaları ve nasıl iletişim kurdukları: projeler, modülle
 arka plan çalışanları, giriş noktaları ve veritabanları. İlişkiler birleştirilir: iki modül arasındaki tek bir çizgi, üyeleri arasındaki
 tüm çağrıları veya başvuruları temsil eder (<span class="ci-ui" data-key="GxAggregated">Toplanmış</span>). Bir projenin [Yapı](./projects#structure) bölümü, <span
 class="ci-ui" data-key="StructureArchitectureMap">Mimari harita</span> ile bu görünümü açar. Varsayılan minimum kesinlik *çıkarımsal* olduğundan, parçalar arasındaki ada dayalı bağlantılar da görünür;
-kodun kanıtladıklarını görmek için *doğrulanmış* seçeneğini seçin.
+kodun kanıtladıklarını görmek için *doğrulanmış* seçeneğini seç.
 
 ### Dosya grafı {#file-graph}
 
@@ -230,7 +230,7 @@ kodun kanıtladıklarını görmek için *doğrulanmış* seçeneğini seçin.
 
 Tek bir projenin dizinleri ve dosyaları ([geçerli projeyle](./interface#the-project-switcher) başlar): dosyalar arasındaki içe aktarmalar, başvurular, çağrılar,
 veritabanı kullanımı ve dokümantasyon bağlantıları. Büyük bir projenin bir bölümüne bakmak için <span class="ci-ui" data-key="GxFolder">Klasör</span>, bir dosyayı merkeze almak için
-<span class="ci-ui" data-key="AiFile">Dosya</span> girin. Okunabilir proje yoksa: <span class="ci-msg" data-key="GxNoProjects">Dosya grafı için okunabilir proje yok.</span>
+<span class="ci-ui" data-key="AiFile">Dosya</span> gir. Okunabilir proje yoksa: <span class="ci-msg" data-key="GxNoProjects">Dosya grafı için okunabilir proje yok.</span>
 
 ### Bilgi grafı {#knowledge-graph}
 
@@ -246,12 +246,12 @@ veritabanı kullanımı ve dokümantasyon bağlantıları. Büyük bir projenin 
 />
 
 Seçilen derinliğe kadar bir varlığın çevresi. Hedef yoksa: <span class="ci-ui" data-key="GxEmptyTitle">Henüz graf yok</span> — <span class="ci-ui" data-key="GxEmptyKnowledgeHint">Çevresini keşfetmek için bir
-varlık anahtarı veya adı girin (örneğin table:sales.orders veya OrderService).</span> Ad birden fazla varlıkla eşleştiğinde,
-listeden birini seçin.
+varlık anahtarı veya adı gir (örneğin table:sales.orders veya OrderService).</span> Ad birden fazla varlıkla eşleştiğinde,
+listeden birini seç.
 
 ### Projeler arası harita {#cross-project-map}
 
-Tüm projeleriniz, bir yöneticinin yapılandırdığı [bağlantılar](./projects#linked-projects) (kesikli çizgiyle, <span class="ci-ui" data-key="GxLegendDeclared">Yapılandırılmış proje
+Tüm projelerin, bir yöneticinin yapılandırdığı [bağlantılar](./projects#linked-projects) (kesikli çizgiyle, <span class="ci-ui" data-key="GxLegendDeclared">Yapılandırılmış proje
 bağlantısı</span>) ve ContextIndex'in projeler arasında çözümlediği ilişkiler (bir istemcinin arka ucun uç noktasını çağırması, paylaşılan bir tablo). <span
 class="ci-ui" data-key="GxDetailsFor">İlişkileri gösterilecek proje</span> seçeneği, bir projenin projeler arası ilişkilerini ayrıntılı olarak listeler.
 
@@ -261,20 +261,20 @@ Büyük graflar sınırlara ulaşıldığında kesilir ve gezgin bunu grafın ü
 
 | Not | Anlamı |
 |---|---|
-| <span class="ci-msg">… düğüm sınırında … düğüm dışarıda bırakıldı. Daha az düğüm genişletin, filtreleyin veya sınırı yükseltin.</span> | *Maks. düğüm* sınırına ulaşıldı. |
+| <span class="ci-msg">… düğüm sınırında … düğüm dışarıda bırakıldı. Daha az düğüm genişlet, filtrele veya sınırı yükselt.</span> | *Maks. düğüm* sınırına ulaşıldı. |
 | <span class="ci-msg">… ilişki dışarıda bırakıldı (kenar sınırı … veya atlanan düğümler).</span> | |
-| <span class="ci-msg" data-key="GxScanLimit">Bu büyük proje için sunucu tarafı tarama sınırına ulaşıldı; daha fazlasını görmek için bir klasör açın veya bir dosyaya odaklanın.</span> | *Klasör* veya *Dosya* kullanın. |
+| <span class="ci-msg" data-key="GxScanLimit">Bu büyük proje için sunucu tarafı tarama sınırına ulaşıldı; daha fazlasını görmek için bir klasör aç veya bir dosyaya odaklan.</span> | *Klasör* veya *Dosya* kullan. |
 | <span class="ci-msg" data-key="GxDepthLimit">Derinlik sınırına ulaşıldı; daha uzak ilişkiler olabilir.</span> | |
 | <span class="ci-msg">… başvuru dizinlenmiş bir varlığa çözümlenemedi ve gösterilmiyor.</span> | |
-| <span class="ci-msg">… çıkarımsal (olası) ilişki hariç tutuldu; bunları incelemek için minimum kesinlik olarak Çıkarımsal'ı seçin.</span> | |
+| <span class="ci-msg">… çıkarımsal (olası) ilişki hariç tutuldu; bunları incelemek için minimum kesinlik olarak Çıkarımsal'ı seç.</span> | |
 | <span class="ci-msg">… düğüm tür filtresi tarafından gizlendi.</span> | |
 | <span class="ci-msg">… bağımlılık döngüsü algılandı (vurgulanmış).</span> | Döngüler kendilerine özgü bir renkle çizilir. |
 | <span class="ci-msg">'…' projesi okunamadı (…); grafın bu kısmı eksik.</span> | Bir proje veritabanı yanıt vermedi. |
-| <span class="ci-ui" data-key="GxNoNodes">Gösterilecek bir şey yok</span> · <span class="ci-ui" data-key="GxNoNodesHint">Filtreler tüm düğümleri gizliyor veya parametrelerle eşleşen bir şey yok.</span> | Filtreleri gevşetin. |
+| <span class="ci-ui" data-key="GxNoNodes">Gösterilecek bir şey yok</span> · <span class="ci-ui" data-key="GxNoNodesHint">Filtreler tüm düğümleri gizliyor veya parametrelerle eşleşen bir şey yok.</span> | Filtreleri gevşet. |
 | <span class="ci-ui" data-key="GxUnknownView">Bu gezgin görünümü mevcut değil.</span> | Yanlış bir adres. |
 
 Graf hesaplanamadığında (bilinmeyen bir dosya, varlık veya proje), mesaj <span class="ci-ui" data-key="GxErrorHint">Projeyi, dosyayı veya varlığı kontrol edip
-yeniden deneyin.</span> metniyle birlikte gösterilir.
+yeniden dene.</span> metniyle birlikte gösterilir.
 
 ## Mermaid dışa aktarımı {#mermaid-export}
 
@@ -283,7 +283,7 @@ yeniden deneyin.</span> metniyle birlikte gösterilir.
   alt="Akış şemasının kaynak metnini, Mermaid kopyala ve Mermaid indir düğmelerini içeren Mermaid dışa aktarım iletişim kutusu"
 />
 
-<span class="ci-ui" data-key="GxMermaidHint">Tam olarak gösterilenin akış şeması (gruplar alt graflara dönüşür). Markdown'a veya bir Mermaid düzenleyicisine yapıştırın.</span> <span
+<span class="ci-ui" data-key="GxMermaidHint">Tam olarak gösterilenin akış şeması (gruplar alt graflara dönüşür). Markdown'a veya bir Mermaid düzenleyicisine yapıştır.</span> <span
 class="ci-ui" data-key="CopyMermaid">Mermaid kopyala</span> metni kopyalar, <span class="ci-ui" data-key="DownloadMermaid">Mermaid indir</span> dosya olarak kaydeder.
 
 ## Kullanım senaryoları {#use-cases}

@@ -8,7 +8,7 @@ description: "Yerleşik veritabanı: dosyaların konumu, ne kadar büyüdükleri
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
 SQLite, ContextIndex'in varsayılan veritabanıdır. Yerleşiktir: kurulum, yapılandırma veya parola gerektirmez. [İlk çalıştırma kurulumunda](../getting-started/first-run-setup)
-PostgreSQL'i seçmediğiniz sürece her kurulum SQLite ile başlar.
+PostgreSQL'i seçmediğin sürece her kurulum SQLite ile başlar.
 
 ## Dosyalar {#the-files}
 
@@ -17,7 +17,7 @@ Tüm SQLite dosyaları [veri dizininde](../administration/data-directory) bulunu
 | Dosya | İçerik |
 |---|---|
 | `contextindex.db` | **Yönetim veritabanı**: kullanıcılar, roller, izinler, API anahtarları, ayarlar, projeler ve klasörler, dizinleme çalışmaları, bildirimler, izleme, denetim günlüğü |
-| `contextindex.db-wal`, `contextindex.db-shm` | SQLite'ın önceden yazma günlüğü ve bu günlüğün dizini. Veritabanına aittirler: ContextIndex çalışırken bunları asla silmeyin. |
+| `contextindex.db-wal`, `contextindex.db-shm` | SQLite'ın önceden yazma günlüğü ve bu günlüğün dizini. Veritabanına aittirler: ContextIndex çalışırken bunları asla silme. |
 | `projects/<project-id>-<hash>.db` | **Her proje için bir bilgi veritabanı**: belgeler, parçalar, vektörler, varlıklar ve ilişkiler (her birinin kendi `-wal` ve `-shm` dosyaları vardır) |
 | `projects/backups/` | Bir proje veritabanının kendi şeması yükseltilmeden önce alınan kopyası |
 | `backups/` | `contextindex backup` komutuyla ve yönetim veritabanının her yükseltmesinden önce alınan yedekler |
@@ -38,7 +38,7 @@ Proje veritabanlarının klasörü, `ContextIndex:Storage:SqliteDirectory` ayar�
 Başlatmadan sonraki ilk anlamsal arama, embedding modelini ve projenin vektörlerini yükler: büyük bir projede bu işlem birkaç saniye sürer;
 arama sayfası hemen açılır ve aramanın sürdüğünü gösterir. Makinede yeterli boş bellek olduğunda web sunucusu, başlatıldıktan hemen sonra
 her ikisini de arka planda hazırlar (`ContextIndex:Search:WarmUp`, varsayılan `Auto`; `Keyword`, ilk anlamsal aramaya kadar bunları belleğe
-yüklemez, `Off` ise ön yüklemeyi kapatır; [yapılandırma başvurusuna](../administration/configuration-reference#search) bakın). Bir dizinleme çalışmasından sonraki ilk anlamsal arama, bir filtre
+yüklemez, `Off` ise ön yüklemeyi kapatır; [yapılandırma başvurusuna](../administration/configuration-reference#search) bak). Bir dizinleme çalışmasından sonraki ilk anlamsal arama, bir filtre
 önbelleğini yeniden oluşturur (büyük bir dizinde yaklaşık 0,1 s).
 
 ## Ne kadar büyür {#how-large-it-grows}
@@ -50,7 +50,7 @@ Boyut, kaynaklara ve embedding modeline bağlıdır (daha fazla boyut, parça ba
 | dotnet/efcore | 5.530 | 72.340 | 384 boyut (multilingual-e5-small) | 853 MB |
 | Büyük, karma bir depo | 16.000 | 117.000 | 768 boyut (EmbeddingGemma) | 1,4 GB |
 
-Veritabanlarının en az bir kopyası daha için boş alan ayırın: bir SQLite veritabanının yükseltilmesi ancak doğrulanmış bir yedek alındıktan sonra başlar ve
+Veritabanlarının en az bir kopyası daha için boş alan ayır: bir SQLite veritabanının yükseltilmesi ancak doğrulanmış bir yedek alındıktan sonra başlar ve
 disk fazla doluysa reddedilir (mesaj, ne kadar alan gerektiğini belirtir).
 
 ## Bunun yerine ne zaman PostgreSQL kullanılmalı {#when-to-use-postgresql-instead}
@@ -85,28 +85,28 @@ Proje sayfasındaki <span class="ci-ui" data-key="KnowledgeDatabase">Bilgi verit
 
 Yönetim veritabanı, ilk çalıştırma kurulumunda bir kez seçilir. Daha sonra Yönetim → Veritabanı altında değiştirilebilir, ancak bu
 **bir taşıma işlemi değildir**: ContextIndex bu durumda **boş** bir yönetim veritabanıyla başlar (kullanıcılar, ayarlar ve projeler kopyalanmaz)
-ve tüm projelerin yeniden eklenip dizinlenmesi gerekir. Kararınızı erken verin.
+ve tüm projelerin yeniden eklenip dizinlenmesi gerekir. Kararını erken ver.
 
 ## ContextIndex çalışırken yedekleme {#backups-while-contextindex-runs}
 
-ContextIndex çalışırken `.db` dosyalarını kopyalamayın: WAL dosyası olmadan kopya eksik veya bozuk olabilir. Çalışan bir veritabanının
-tutarlı bir kopyasını oluşturan (`VACUUM INTO`) ve doğrulayan yerleşik yedekleme işlevini kullanın:
+ContextIndex çalışırken `.db` dosyalarını kopyalama: WAL dosyası olmadan kopya eksik veya bozuk olabilir. Çalışan bir veritabanının
+tutarlı bir kopyasını oluşturan (`VACUUM INTO`) ve doğrulayan yerleşik yedekleme işlevini kullan:
 
 ```bash
 contextindex backup
 ```
 
 Yönetim veritabanını, tüm SQLite proje veritabanlarını, anahtar halkasını ve `database.json` dosyasını kopyalar.
-[Yedekleme ve geri yükleme](./backup-and-restore) sayfasına bakın.
+[Yedekleme ve geri yükleme](./backup-and-restore) sayfasına bak.
 
 ## Sorunlar {#problems}
 
 | Mesaj veya belirti | Neden | Çözüm |
 |---|---|---|
-| Dizinleme tanılamasında `SQLite Error 13: 'database or disk is full'` | Veri dizininin bulunduğu sürücü doludur. | Alan boşaltın veya proje veritabanlarını taşıyın (`Storage:SqliteDirectory`). `backups/` ve `projects/backups/` klasörlerindeki eski yedekleri kaldırın (bunlar hiçbir zaman otomatik olarak silinmez). |
-| `SQLite Error 5: 'database is locked'` | Başka bir program dosyayı açık tutuyordur; örneğin veri dizini üzerinde çalışan bir yedekleme aracı, virüs tarayıcısı veya eşitleme istemcisi (OneDrive, Dropbox). | Veri dizinini eşitleme istemcilerinin ve gerçek zamanlı taramaların kapsamı dışında tutun; ContextIndex çalışırken dosyaları başka araçlarla açmayın. |
-| Ağ sürücüsünde yavaş aramalar | Ağ dosya sistemlerinde SQLite yavaştır ve kilitlemesi güvenilir değildir. | Veri dizinini yerel bir sürücüde tutun. |
-| İlk anlamsal arama saniyeler sürüyor | Model ve vektörler ihtiyaç duyulduğunda yüklenir. | Her başlatmada bir kez (ve boşta kalma süresinden sonra) beklenen bir durumdur. Çok büyük projeler için PostgreSQL kullanın. |
+| Dizinleme tanılamasında `SQLite Error 13: 'database or disk is full'` | Veri dizininin bulunduğu sürücü doludur. | Alan boşalt veya proje veritabanlarını taşı (`Storage:SqliteDirectory`). `backups/` ve `projects/backups/` klasörlerindeki eski yedekleri kaldır (bunlar hiçbir zaman otomatik olarak silinmez). |
+| `SQLite Error 5: 'database is locked'` | Başka bir program dosyayı açık tutuyordur; örneğin veri dizini üzerinde çalışan bir yedekleme aracı, virüs tarayıcısı veya eşitleme istemcisi (OneDrive, Dropbox). | Veri dizinini eşitleme istemcilerinin ve gerçek zamanlı taramaların kapsamı dışında tut; ContextIndex çalışırken dosyaları başka araçlarla açma. |
+| Ağ sürücüsünde yavaş aramalar | Ağ dosya sistemlerinde SQLite yavaştır ve kilitlemesi güvenilir değildir. | Veri dizinini yerel bir sürücüde tut. |
+| İlk anlamsal arama saniyeler sürüyor | Model ve vektörler ihtiyaç duyulduğunda yüklenir. | Her başlatmada bir kez (ve boşta kalma süresinden sonra) beklenen bir durumdur. Çok büyük projeler için PostgreSQL kullan. |
 
 ## İlgili sayfalar {#related-pages}
 

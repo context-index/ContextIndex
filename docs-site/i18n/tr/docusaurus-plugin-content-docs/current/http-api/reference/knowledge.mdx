@@ -44,7 +44,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 Bir eki indirme bağlantısıyla indir (başka kimlik bilgisi gerekmez).
 
-POST /api/v1/documents/\{id\}/download-link isteğinin token'ı. Token geçersiz veya süresi dolmuşsa ya da kullanıcısı erişimini kaybetmişse 403, dosya başka içerikle yeniden dizinlenmişse 404 (yeni bir bağlantı isteyin).
+POST /api/v1/documents/\{id\}/download-link isteğinin token'ı. Token geçersiz veya süresi dolmuşsa ya da kullanıcısı erişimini kaybetmişse 403, dosya başka içerikle yeniden dizinlenmişse 404 (yeni bir bağlantı iste).
 
 | | |
 |---|---|
@@ -74,7 +74,7 @@ curl "http://127.0.0.1:5184/api/v1/attachments/download"
 
 Bir, birkaç (project=a&project=b) veya erişilebilir tüm projelerde hibrit, anahtar kelime veya anlamsal arama.
 
-Varsayılan mod hybrid, sayfa başına 10 sonuç (en fazla 50). Her proje kendi veritabanında (SQLite veya PostgreSQL) yetkilendirilir ve aranır; farklı veritabanlarının sıralamaları, uyumsuz puanlar karşılaştırılmadan birleştirilir. Sonuçlar proje, depolama, atıf, yol, satır aralığı ve kısa bir alıntı içerir; tam metni /documents ile alın. failedProjects, veritabanında arama yapılamayan projeleri listeler (kısmi sonuç). collapseDuplicates=true farklı projelerdeki aynı pasajları birleştirir.
+Varsayılan mod hybrid, sayfa başına 10 sonuç (en fazla 50). Her proje kendi veritabanında (SQLite veya PostgreSQL) yetkilendirilir ve aranır; farklı veritabanlarının sıralamaları, uyumsuz puanlar karşılaştırılmadan birleştirilir. Sonuçlar proje, depolama, atıf, yol, satır aralığı ve kısa bir alıntı içerir; tam metni /documents ile al. failedProjects, veritabanında arama yapılamayan projeleri listeler (kısmi sonuç). collapseDuplicates=true farklı projelerdeki aynı pasajları birleştirir.
 
 | | |
 |---|---|
@@ -88,8 +88,8 @@ Varsayılan mod hybrid, sayfa başına 10 sonuç (en fazla 50). Her proje kendi 
 |---|---|---|---|---|---|
 | `q` | sorgu | dize | evet |  | Arama metni: kelimeler, bir ifade, bir tanımlayıcı veya bir hata kodu. Hibrit arama, anahtar kelime (tam metin) ve anlamsal (embedding) eşleşmeleri birleştirir. |
 | `mode` | sorgu | dize, şu değerlerden biri: `hybrid`, `keyword`, `semantic` | hayır | `hybrid` | Sonuçların nasıl bulunacağı.<br/>İzin verilen değerler:<br/>- `hybrid`: Birleştirilmiş anahtar kelime ve anlamsal arama (reciprocal rank fusion); embedding modeli yoksa anahtar kelime aramasına geri döner.<br/>- `keyword`: Yalnızca tam metin araması (tam kelimeler, tanımlayıcılar, hata kodları); embedding modeli gerekmez.<br/>- `semantic`: Yalnızca embedding benzerliği (anlam, farklı ifadeler, diğer diller). |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
-| `kind` | sorgu | dize dizisi | hayır |  | Dahil edilecek belge türleri (birden fazlası için tekrarlayın), örneğin markdown, csharp, sql, typescript, yaml veya bir grup: documentation (docs), code, schema, configuration. Tür, kod olarak dizinlenen klasörlerde de dosyanın kendisinden belirlenir.<br/>Yaygın değerler:<br/>- `documentation`: Her biçimdeki dokümantasyon (markdown, text, html, svg, mermaid)<br/>- `code`: SQL dışındaki tüm dillerde kaynak kod<br/>- `markdown`: Markdown dokümantasyonu<br/>- `csharp`: C# kaynak dosyaları<br/>- `sql`: SQL betikleri ve şemaları<br/>- `typescript`: TypeScript kaynak dosyaları |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarla (project=a&project=b); okuyabildiğin tüm projeler için boş bırak. |
+| `kind` | sorgu | dize dizisi | hayır |  | Dahil edilecek belge türleri (birden fazlası için tekrarla), örneğin markdown, csharp, sql, typescript, yaml veya bir grup: documentation (docs), code, schema, configuration. Tür, kod olarak dizinlenen klasörlerde de dosyanın kendisinden belirlenir.<br/>Yaygın değerler:<br/>- `documentation`: Her biçimdeki dokümantasyon (markdown, text, html, svg, mermaid)<br/>- `code`: SQL dışındaki tüm dillerde kaynak kod<br/>- `markdown`: Markdown dokümantasyonu<br/>- `csharp`: C# kaynak dosyaları<br/>- `sql`: SQL betikleri ve şemaları<br/>- `typescript`: TypeScript kaynak dosyaları |
 | `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
 | `pathPrefix` | sorgu | dize | hayır |  | Yalnızca yolu (source/relative/path) bu önekle başlayan belgeler. |
 | `includeLinked` | sorgu | mantıksal | hayır | `false` | İstenen projelerin bağlantı verdiği projelerde de ara (belgelenmiş proje bağımlılıkları). |
@@ -133,7 +133,7 @@ Bir belgeyi oku (satır aralığıyla sayfalama).
 |---|---|---|---|---|---|
 | `id` | yol | tam sayı (int64) | evet |  | Belge kimliği (arama sonuçlarındaki documentId).<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `startLine` | sorgu | tam sayı (int32) | hayır | `1` | Döndürülecek ilk satır (1 tabanlı).<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `endLine` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek son satır (dahil). startLine satırından itibaren maxLines kadar satır okumak için boş bırakın.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `endLine` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek son satır (dahil). startLine satırından itibaren maxLines kadar satır okumak için boş bırak.<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `maxLines` | sorgu | tam sayı (int32) | hayır | `400` | endLine belirtilmediğinde sayfa başına satır sayısı (varsayılan 400, en fazla 2000).<br/>Aralık: 1 ile 2000 arası. |
 | `outline` | sorgu | mantıksal | hayır | `false` | Belgenin ana hattını dahil et (satır numaralarıyla başlıklar). |
 
@@ -172,7 +172,7 @@ Bir belgeyi proje ve yola göre oku.
 | `projectId` | yol | dize | evet |  | Proje kimliği (küçük harfli slug, Projeler altında gösterilen kimlik). |
 | `path` | sorgu | dize | evet |  | Belge yolu: proje içinde source/relative/path veya relative/path. |
 | `startLine` | sorgu | tam sayı (int32) | hayır | `1` | Döndürülecek ilk satır (1 tabanlı).<br/>Aralık: 1 ile sunucu sınırı arası. |
-| `endLine` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek son satır (dahil). startLine satırından itibaren maxLines kadar satır okumak için boş bırakın.<br/>Aralık: 1 ile sunucu sınırı arası. |
+| `endLine` | sorgu | tam sayı (int32) | hayır |  | Döndürülecek son satır (dahil). startLine satırından itibaren maxLines kadar satır okumak için boş bırak.<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `maxLines` | sorgu | tam sayı (int32) | hayır | `400` | endLine belirtilmediğinde sayfa başına satır sayısı (varsayılan 400, en fazla 2000).<br/>Aralık: 1 ile 2000 arası. |
 | `outline` | sorgu | mantıksal | hayır | `false` | Belgenin ana hattını dahil et (satır numaralarıyla başlıklar). |
 
@@ -366,8 +366,8 @@ branch, approvedOnly ve committedOnly yalnızca eşleşen bir belgeden (Git dal�
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `name` | sorgu | dize | hayır |  | Varlık adı veya bir kısmı (exact=true: adın tamamı). |
-| `kind` | sorgu | dize dizisi | hayır |  | Dahil edilecek varlık türleri (birden fazlası için tekrarlayın), örneğin table, view, class, interface, method, endpoint, feature.<br/>Yaygın değerler:<br/>- `table`: Veritabanı tabloları<br/>- `class`: Sınıflar<br/>- `method`: Metotlar ve fonksiyonlar<br/>- `endpoint`: HTTP uç noktaları<br/>- `feature`: Belgelenmiş özellikler |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `kind` | sorgu | dize dizisi | hayır |  | Dahil edilecek varlık türleri (birden fazlası için tekrarla), örneğin table, view, class, interface, method, endpoint, feature.<br/>Yaygın değerler:<br/>- `table`: Veritabanı tabloları<br/>- `class`: Sınıflar<br/>- `method`: Metotlar ve fonksiyonlar<br/>- `endpoint`: HTTP uç noktaları<br/>- `feature`: Belgelenmiş özellikler |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarla (project=a&project=b); okuyabildiğin tüm projeler için boş bırak. |
 | `exact` | sorgu | mantıksal | hayır | `false` | Adın bir kısmı yerine tamamını eşleştir. |
 | `page` | sorgu | tam sayı (int32) | hayır | `1` | Sonuç sayfası (1 ile başlar).<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `pageSize` | sorgu | tam sayı (int32) | hayır | `25` | Sayfa başına varlık sayısı.<br/>Aralık: 1 ile 100 arası. |
@@ -410,7 +410,7 @@ Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumC
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarla (project=a&project=b); okuyabildiğin tüm projeler için boş bırak. |
 | `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
 | `limit` | sorgu | tam sayı (int32) | hayır | `50` | Yön başına en fazla ilişki sayısı.<br/>Aralık: 1 ile sunucu sınırı arası. |
 | `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
@@ -453,7 +453,7 @@ Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumC
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `name` | yol | dize | evet |  | Tablo veya görünüm adı, isteğe bağlı olarak şemayla birlikte. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarla (project=a&project=b); okuyabildiğin tüm projeler için boş bırak. |
 | `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
 | `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
 | `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
@@ -497,11 +497,11 @@ Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumC
 | `key` | sorgu | dize | evet |  | Varlık anahtarı (/entities sonuçlarındaki key, örneğin table:sales.orders) veya belirsiz olmayan bir varlık adı. |
 | `direction` | sorgu | dize, şu değerlerden biri: `downstream`, `upstream`, `both` | hayır | `downstream` | İlişkilerin hangi yönde gezileceği.<br/>İzin verilen değerler:<br/>- `downstream`: Varlığın bağımlı olduğu öğeler (çağrılar, okumalar, başvurular).<br/>- `upstream`: Varlığa bağımlı olanlar (çağıranlar, okuyanlar).<br/>- `both`: Her iki yön. |
 | `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
-| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarlayın), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
+| `relationKind` | sorgu | dize dizisi | hayır |  | Yalnızca bu türlerdeki ilişkiler (tekrarla), örneğin calls, reads, writes, references, foreign_key, depends_on.<br/>Yaygın değerler:<br/>- `calls`: Metot çağrıları<br/>- `reads`: Tablo veya görünüm okumaları<br/>- `writes`: Tablolara yazmalar<br/>- `references`: Tür ve sembol başvuruları<br/>- `foreign_key`: Tablolar arasındaki yabancı anahtarlar<br/>- `depends_on`: Bildirilmiş bağımlılıklar |
 | `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
 | `includeUnresolved` | sorgu | mantıksal | hayır | `false` | Hedefi bir varlığa çözümlenemeyen ilişkileri de izle. |
 | `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarla (project=a&project=b); okuyabildiğin tüm projeler için boş bırak. |
 | `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
 | `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
 | `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
@@ -546,7 +546,7 @@ Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumC
 | `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
 | `maxNodes` | sorgu | tam sayı (int32) | hayır |  | Sonuçtaki en fazla düğüm sayısı. Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 1000 arası. |
 | `diagram` | sorgu | mantıksal | hayır | `false` | Etkinin Mermaid diyagramını da döndür. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarla (project=a&project=b); okuyabildiğin tüm projeler için boş bırak. |
 | `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
 | `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
 | `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
@@ -590,7 +590,7 @@ Varsayılan olarak doğrulanmış ve belgelenmiş olgular kullanılır; minimumC
 | `direction` | sorgu | dize, şu değerlerden biri: `upstream`, `downstream`, `both` | hayır | `upstream` | İlişkilerin hangi yönde gezileceği.<br/>İzin verilen değerler:<br/>- `upstream`: Varlığa bağımlı olanlar (varsayılan).<br/>- `downstream`: Varlığın bağımlı olduğu öğeler.<br/>- `both`: Her iki yön. |
 | `depth` | sorgu | tam sayı (int32) | hayır |  | Başlangıçtan itibaren izlenecek ilişki düzeyi sayısı (izlerde varsayılan 3, gezginde 1-2). Sunucu sınırı (sistem ayarları) geçerlidir; daha büyük değerler bu sınıra düşürülür.<br/>Aralık: 1 ile 8 arası. |
 | `includeInferred` | sorgu | mantıksal | hayır | `false` | Çıkarımsal olguları da kullan (adlandırma kuralları, çözümlenmemiş eşleşmeler). minimumCertainty=inferred ile aynıdır. |
-| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarlayın (project=a&project=b); okuyabildiğiniz tüm projeler için boş bırakın. |
+| `project` | sorgu | dize dizisi | hayır |  | Proje kimliği (küçük harfli slug). Birden fazla proje için tekrarla (project=a&project=b); okuyabildiğin tüm projeler için boş bırak. |
 | `branch` | sorgu | dize | hayır |  | Yalnızca bu Git dalından dizinlenen içerik (en az bir kanıt belgesi bu daldan geliyorsa olgular sayılır). |
 | `approvedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca onaylı (merkezi olarak yönetilen) kaynak klasörlerden gelen kanıtlar; yerel çalışma kopyaları yok sayılır. |
 | `committedOnly` | sorgu | mantıksal | hayır | `false` | Yalnızca commit edilmiş Git içeriğinden gelen kanıtlar; çalışma kopyalarındaki commit edilmemiş değişiklikler yok sayılır. |
@@ -690,7 +690,7 @@ Dizinleme durumu ve son çalışmalar.
 
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
-| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğiniz tüm projeler için boş bırakın. |
+| `projectId` | sorgu | dize | hayır |  | Yalnızca bu proje (proje kimliği). Erişebildiğin tüm projeler için boş bırak. |
 
 **Yanıtlar**
 
@@ -750,7 +750,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Bir ekin özgün dosyası (indirme veya görseller ve PDF dosyaları için tarayıcıda görüntüleme).
 
-Dosyayı kaynak klasöründen aktarır (projeyi okuma yetkisi gerekir; oturum veya API anahtarı). inline=true görselleri ve PDF dosyalarını tarayıcıda açar (bir PDF dosyasını belirli bir sayfada açmak için #page=N ekleyin); diğer biçimler her zaman indirilir. İndirmeler denetim kaydına alınır (attachment.downloaded), satır içi önizlemeler alınmaz. Dosya artık klasöründe değilse 404.
+Dosyayı kaynak klasöründen aktarır (projeyi okuma yetkisi gerekir; oturum veya API anahtarı). inline=true görselleri ve PDF dosyalarını tarayıcıda açar (bir PDF dosyasını belirli bir sayfada açmak için #page=N ekle); diğer biçimler her zaman indirilir. İndirmeler denetim kaydına alınır (attachment.downloaded), satır içi önizlemeler alınmaz. Dosya artık klasöründe değilse 404.
 
 | | |
 |---|---|

@@ -9,10 +9,10 @@ description: "E-mail, Telegram e webhooks para alertas e eventos: os canais e os
 
 import Screenshot from '@site/src/components/Screenshot';
 
-Configure a entrega nos canais. As **Regras** definem os destinatários e os canais predefinidos por evento. O **Histórico de entregas** mostra as tentativas de envio. Pesquise em **Modelos** o texto dos eventos integrados e dos plugins.
+Configura a entrega nos canais. As **Regras** definem os destinatários e os canais predefinidos por evento. O **Histórico de entregas** mostra as tentativas de envio. Pesquisa em **Modelos** o texto dos eventos integrados e dos plugins.
 
 **Notificações** determina como o ContextIndex informa as pessoas sobre alertas e eventos: por e-mail (SMTP), Telegram, webhooks (Microsoft Teams,
-Slack, Mattermost, Discord, qualquer recetor de JSON) e como entradas pessoais no sino de notificações. Aceda à página na barra lateral, em
+Slack, Mattermost, Discord, qualquer recetor de JSON) e como entradas pessoais no sino de notificações. Acede à página na barra lateral, em
 **Administração → Notificações** (endereço `/admin/notifications`). Só os administradores a veem. Subtítulo: <span class="ci-ui" data-key="NtfAdminSubtitle">E-mail,
 Telegram e webhooks para alertas e eventos: canais, quem recebe o quê e o registo de entregas.</span>
 
@@ -28,7 +28,7 @@ Telegram e webhooks para alertas e eventos: canais, quem recebe o quê e o regis
   ]}
 />
 
-1. <span class="ci-ui" data-key="NavMyNotifications">As minhas notificações</span>: as suas subscrições e destinos ([As minhas notificações](../user-guide/my-notifications)).
+1. <span class="ci-ui" data-key="NavMyNotifications">As minhas notificações</span>: as tuas subscrições e destinos ([As minhas notificações](../user-guide/my-notifications)).
 2. <span class="ci-ui">… em fila</span> (entregas à espera de envio) e <span class="ci-ui">… falhadas em 24 h</span> (a vermelho quando diferente de 0).
 3. Os separadores <span class="ci-ui" data-key="NtfTabChannels">Canais</span>, <span class="ci-ui" data-key="NtfTabRules">Regras</span>, <span class="ci-ui" data-key="NtfTabHistory">Histórico de entregas</span> e
    <span class="ci-ui" data-key="NtfTabTemplates">Modelos</span>.
@@ -49,8 +49,8 @@ e guardada numa caixa de saída persistente, a partir da qual é enviada, reenvi
 
 O separador **Canais** contém as definições dos canais. Uma alteração faz aparecer em baixo a barra de gravação (<span class="ci-ui" data-key="UnsavedChanges">Alterações não guardadas</span>,
 <span class="ci-ui" data-key="DiscardChanges">Descartar alterações</span>, <span class="ci-ui" data-key="Save">Guardar</span>); guardar grava todas as definições
-(<span class="ci-ui" data-key="NtfSaved">As definições de notificações foram guardadas.</span>). Se sair da página com alterações não guardadas, é-lhe pedida confirmação. Os segredos (palavra-passe SMTP, token do bot, URLs e chaves de webhooks) são guardados
-de forma encriptada e são **apenas de escrita**: a página indica apenas <span class="ci-ui" data-key="NtfSecretStored">Guardado – deixe vazio para o manter</span>. Quando um valor não é válido, a barra de gravação mostra <span class="ci-ui" data-key="ValidationProblemsOne">1 problema a corrigir</span> ou <span class="ci-ui" data-key="ValidationProblemsMany">… problemas a corrigir</span>; um clique leva ao campo.
+(<span class="ci-ui" data-key="NtfSaved">As definições de notificações foram guardadas.</span>). Se saíres da página com alterações não guardadas, é-te pedida confirmação. Os segredos (palavra-passe SMTP, token do bot, URLs e chaves de webhooks) são guardados
+de forma encriptada e são **apenas de escrita**: a página indica apenas <span class="ci-ui" data-key="NtfSecretStored">Guardado – deixa vazio para o manter</span>. Quando um valor não é válido, a barra de gravação mostra <span class="ci-ui" data-key="ValidationProblemsOne">1 problema a corrigir</span> ou <span class="ci-ui" data-key="ValidationProblemsMany">… problemas a corrigir</span>; um clique leva ao campo.
 
 ### Geral {#general}
 
@@ -64,7 +64,7 @@ nem segredos.</span>
 
 ### E-mail (SMTP) {#e-mail-smtp}
 
-<span class="ci-ui" data-key="NtfEmailHint">As mensagens são enviadas através do seu servidor SMTP com uma parte HTML e uma parte de texto simples, no idioma de cada destinatário.</span>
+<span class="ci-ui" data-key="NtfEmailHint">As mensagens são enviadas através do teu servidor SMTP com uma parte HTML e uma parte de texto simples, no idioma de cada destinatário.</span>
 Todas utilizam uma [estrutura de e-mail](#e-mail-layout). O mesmo canal também envia os e-mails de segurança do ContextIndex: ligações de reposição
 da palavra-passe, códigos de início de sessão e ligações de início de sessão ([abaixo](#password-reset-by-e-mail)).
 
@@ -90,29 +90,29 @@ da palavra-passe, códigos de início de sessão e ligações de início de sess
 | 1 | <span class="ci-ui" data-key="NtfEmailEnabled">Enviar e-mail</span> | desativado | Requer um servidor e um remetente: <span class="ci-msg" data-key="Svc_NtfSmtpHostRequired">É necessário um servidor SMTP quando o e-mail está ativado.</span>, <span class="ci-msg" data-key="Svc_NtfSenderRequired">É necessário um endereço de remetente quando o e-mail está ativado.</span> |
 | 2 | <span class="ci-ui" data-key="NtfSmtpHost">Servidor SMTP</span> | | Nome ou endereço do anfitrião, no máximo 255 caracteres, sem espaços (<span class="ci-msg" data-key="Svc_NtfSmtpHostInvalid">O nome do servidor SMTP é inválido.</span>). |
 | 3 | <span class="ci-ui" data-key="NtfSmtpPort">Porta</span> | 587 | 1–65535 (<span class="ci-msg" data-key="Svc_ConnectorPortRange">A porta tem de estar entre 1 e 65535.</span>). |
-| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Segurança da ligação</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (obrigatório)</span> | Também <span class="ci-ui" data-key="NtfSmtpTls">TLS (implícito, SMTPS)</span> e <span class="ci-ui" data-key="NtfSmtpNone">Nenhuma (sem encriptação)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: normalmente a porta 587. TLS (implícito): normalmente a porta 465.</span> Com Nenhuma: <span class="ci-ui" data-key="NtfSmtpNoneWarning">Sem encriptação, a palavra-passe e as mensagens circulam em texto simples. Utilize esta opção apenas para um servidor de reencaminhamento na mesma máquina ou numa rede de confiança.</span> |
+| 4 | <span class="ci-ui" data-key="NtfSmtpSecurity">Segurança da ligação</span> | <span class="ci-ui" data-key="NtfSmtpStartTls">STARTTLS (obrigatório)</span> | Também <span class="ci-ui" data-key="NtfSmtpTls">TLS (implícito, SMTPS)</span> e <span class="ci-ui" data-key="NtfSmtpNone">Nenhuma (sem encriptação)</span>. <span class="ci-ui" data-key="NtfSmtpSecurityHint">STARTTLS: normalmente a porta 587. TLS (implícito): normalmente a porta 465.</span> Com Nenhuma: <span class="ci-ui" data-key="NtfSmtpNoneWarning">Sem encriptação, a palavra-passe e as mensagens circulam em texto simples. Utiliza esta opção apenas para um servidor de reencaminhamento na mesma máquina ou numa rede de confiança.</span> |
 | 5 | <span class="ci-ui" data-key="NtfSmtpUser">Nome de utilizador</span> | | Opcional (no máximo 256 caracteres); vazio para um servidor de reencaminhamento sem autenticação. |
 | 6 | <span class="ci-ui" data-key="NtfSmtpPassword">Palavra-passe</span> | | <span class="ci-ui" data-key="NtfSecretWriteOnly">Guardado de forma encriptada. Nunca volta a ser mostrado nem é devolvido pela API.</span> <span class="ci-ui" data-key="NtfRemoveSecret">Remover o segredo guardado</span> elimina-a. No máximo 512 caracteres. |
-| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Endereço do remetente</span> | | Por exemplo, `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Introduza um endereço de e-mail válido.</span>). |
+| 7 | <span class="ci-ui" data-key="NtfSmtpFrom">Endereço do remetente</span> | | Por exemplo, `contextindex@example.com` (<span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Introduz um endereço de e-mail válido.</span>). |
 | 8 | <span class="ci-ui" data-key="NtfSmtpFromName">Nome do remetente</span> | `ContextIndex` | No máximo 100 caracteres. |
-| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Destinatário de teste</span> e <span class="ci-ui" data-key="NtfSendTestEmail">Enviar e-mail de teste</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">O seu próprio endereço de e-mail</span> | Envia uma mensagem de teste com as definições **guardadas**. |
+| 9 | <span class="ci-ui" data-key="NtfTestRecipient">Destinatário de teste</span> e <span class="ci-ui" data-key="NtfSendTestEmail">Enviar e-mail de teste</span> | <span class="ci-ui" data-key="NtfTestRecipientDefault">O teu próprio endereço de e-mail</span> | Envia uma mensagem de teste com as definições **guardadas**. |
 | 10 | O resultado | | <span class="ci-ui" data-key="NtfTestSent">A mensagem de teste foi enviada.</span> ou <span class="ci-msg">Não foi possível enviar a mensagem de teste: …</span> |
 
 Os e-mails são enviados para o endereço do perfil de cada destinatário ([Utilizadores e acesso](./users-and-access)). Um destinatário sem endereço
-não recebe e-mail; nesse caso, o teste indica <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">O seu perfil não tem endereço de e-mail; peça a um administrador que adicione um.</span> O teste
+não recebe e-mail; nesse caso, o teste indica <span class="ci-msg" data-key="Svc_NtfNoEmailAddress">O teu perfil não tem endereço de e-mail; pede a um administrador que adicione um.</span> O teste
 também requer que o e-mail esteja ativado e que as definições estejam guardadas: <span class="ci-msg">O canal e-mail não está configurado por um administrador.</span>
 
 **O teste conta.** O ContextIndex guarda o resultado da última mensagem de teste juntamente com as definições utilizadas no envio (servidor,
 porta, segurança, utilizador e remetente). As funcionalidades que dependem de e-mail a funcionar (reposição da palavra-passe por e-mail, códigos por e-mail, ligações de início de sessão) só
 são disponibilizadas enquanto o último teste **tiver sido bem-sucedido com as definições atuais**: depois de alterar qualquer uma delas ou de guardar uma nova palavra-passe SMTP,
-envie um novo teste. Cada teste é registado no registo de auditoria como `notifications.email-tested`, com o respetivo resultado. O passo opcional de e-mail da
+envia um novo teste. Cada teste é registado no registo de auditoria como `notifications.email-tested`, com o respetivo resultado. O passo opcional de e-mail da
 [configuração inicial](../getting-started/first-run-setup#step-3--e-mail-optional) guarda as mesmas definições e envia o mesmo teste.
 
 #### Reposição da palavra-passe por e-mail {#password-reset-by-e-mail}
 
 O interruptor <span class="ci-ui" data-key="NtfEmailPasswordReset">Reposição da palavra-passe por e-mail</span> (ativado por predefinição) junto a <span class="ci-ui" data-key="NtfEmailEnabled">Enviar e-mail</span>:
-<span class="ci-ui" data-key="NtfEmailPasswordResetHint">«Esqueceu-se da palavra-passe?» na página de início de sessão envia uma ligação às contas locais com endereço de e-mail. Só é oferecido após uma
-mensagem de teste bem-sucedida com as definições atuais.</span> A página de início de sessão só mostra <span class="ci-ui" data-key="ForgotPassword">Esqueceu-se da palavra-passe?</span> enquanto
+<span class="ci-ui" data-key="NtfEmailPasswordResetHint">«Esqueceste-te da palavra-passe?» na página de início de sessão envia uma ligação às contas locais com endereço de e-mail. Só é oferecido após uma
+mensagem de teste bem-sucedida com as definições atuais.</span> A página de início de sessão só mostra <span class="ci-ui" data-key="ForgotPassword">Esqueceste-te da palavra-passe?</span> enquanto
 
 1. o canal de e-mail estiver ativado, com um servidor e um remetente;
 2. este interruptor estiver ativado;
@@ -127,10 +127,10 @@ caixa de saída, pelo que nunca aparecem no [registo de entregas](#delivery-log)
 
 | Erro de teste (excerto) | Causa | Solução |
 |---|---|---|
-| `The SMTP server is not reachable: …` | Nome do anfitrião ou porta incorretos, uma firewall ou o servidor está indisponível. A captura de ecrã mostra este erro para um nome de anfitrião que não é resolvido. | Verifique o anfitrião e a porta; teste a ligação a partir do servidor. A entrega é tentada novamente. |
-| Um erro de autenticação | Nome de utilizador ou palavra-passe incorretos, ou o servidor exige outro método. | Corrija as credenciais. |
+| `The SMTP server is not reachable: …` | Nome do anfitrião ou porta incorretos, uma firewall ou o servidor está indisponível. A captura de ecrã mostra este erro para um nome de anfitrião que não é resolvido. | Verifica o anfitrião e a porta; testa a ligação a partir do servidor. A entrega é tentada novamente. |
+| Um erro de autenticação | Nome de utilizador ou palavra-passe incorretos, ou o servidor exige outro método. | Corrige as credenciais. |
 | Um erro de TLS | O modo de segurança não corresponde à porta ou o certificado não é de confiança. | 587 com STARTTLS, 465 com TLS. |
-| `5.7.x` e outras respostas SMTP | O servidor recusa o remetente ou o destinatário (reencaminhamento não permitido, remetente não verificado). | Autorize o ContextIndex como remetente no servidor de correio. |
+| `5.7.x` e outras respostas SMTP | O servidor recusa o remetente ou o destinatário (reencaminhamento não permitido, remetente não verificado). | Autoriza o ContextIndex como remetente no servidor de correio. |
 
 ### Estrutura dos e-mails {#e-mail-layout}
 
@@ -164,9 +164,9 @@ utilizam uma única estrutura, com uma alternativa em texto simples para cliente
   um fragmento que o próprio código do modelo construiu a partir de valores codificados; um marcador de posição desconhecido constitui um erro. Só são inseridas ligações para
   endereços `http` e `https`.
 
-:::tip[Veja os e-mails sem um servidor de correio]
+:::tip[Vê os e-mails sem um servidor de correio]
 
-[Correio eletrónico durante o desenvolvimento](../developer-guide/visual-studio#development-mail-server-maildev). Selecione `capture` para a caixa de entrada local, `saved` para o servidor SMTP guardado ou `off` para desativar o envio.
+[Correio eletrónico durante o desenvolvimento](../developer-guide/visual-studio#development-mail-server-maildev). Seleciona `capture` para a caixa de entrada local, `saved` para o servidor SMTP guardado ou `off` para desativar o envio.
 
 <Screenshot name="notifications/mail-capture" alt="Correio eletrónico durante o desenvolvimento — MailDev" />
 
@@ -193,12 +193,12 @@ introduz o ID do chat.</span>
    <span class="ci-ui" data-key="NtfTelegramEnabled">Enviar mensagens do Telegram</span> requer um token (<span class="ci-msg" data-key="Svc_NtfTelegramTokenRequired">É necessário um token do bot quando o Telegram está
    ativado.</span>).
 2. <span class="ci-ui" data-key="NtfTestChatId">ID do chat de teste</span> e <span class="ci-ui" data-key="NtfSendTestTelegram">Verificar o bot e enviar teste</span>: verifica o token e mostra
-   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> com o nome do bot. Sem um ID de chat, utiliza o seu chat ligado; se não existir:
-   <span class="ci-ui">O bot … funciona. Ligue um chat para receber uma mensagem de teste.</span>
+   <span class="ci-ui" data-key="NtfTelegramBot">Bot:</span> com o nome do bot. Sem um ID de chat, utiliza o teu chat ligado; se não existir:
+   <span class="ci-ui">O bot … funciona. Liga um chat para receber uma mensagem de teste.</span>
 3. <span class="ci-ui" data-key="NtfTelegramRecipients">Chats ligados</span>: utilizadores e os respetivos IDs de chat, <span class="ci-ui" data-key="NtfVerifiedByCode">ligado com um código de utilização única</span> ou
    <span class="ci-ui">introduzido por …</span>. Se ainda não houver nenhum: <span class="ci-ui" data-key="NtfTelegramNoRecipients">Nenhum utilizador ligou ainda um chat do Telegram.</span>
 4. <span class="ci-ui" data-key="GroupBy_user">Utilizador</span>, <span class="ci-ui" data-key="NtfTelegramChatId">ID do chat</span> e <span class="ci-ui" data-key="NtfSetChatId">Definir ID do chat</span>:
-   <span class="ci-ui" data-key="NtfTelegramUserHint">Introduza um ID de chat para um utilizador que não consiga enviar o código. Deixe o ID do chat vazio para remover a
+   <span class="ci-ui" data-key="NtfTelegramUserHint">Introduz um ID de chat para um utilizador que não consiga enviar o código. Deixa o ID do chat vazio para remover a
    ligação.</span> Um ID de chat é um número (grupos e canais começam por `-`) ou o `@name` de um canal público
    (<span class="ci-msg" data-key="Svc_NtfTelegramChatIdInvalid">Um ID de chat do Telegram é um número (grupos e canais começam por -) ou o @nome de um canal público.</span>).
 
@@ -224,7 +224,7 @@ Discord.</span>
 
    | Definição | Predefinição | Efeito |
    |---|---|---|
-   | <span class="ci-ui" data-key="NtfAllowInternal">Permitir destinos de webhook internos</span> | desativado | <span class="ci-ui" data-key="NtfAllowInternalHint">Permite endereços de loopback, privados e link-local (Teams ou Mattermost em instalação local).</span> Quando ativado, a página avisa: <span class="ci-ui" data-key="NtfAllowInternalWarning">Os destinos de webhook podem agora ser serviços internos da sua rede. Só os administradores podem adicionar webhooks do sistema; os webhooks pessoais seguem a mesma regra.</span> Os webhooks pessoais dos utilizadores nunca acedem a endereços internos. |
+   | <span class="ci-ui" data-key="NtfAllowInternal">Permitir destinos de webhook internos</span> | desativado | <span class="ci-ui" data-key="NtfAllowInternalHint">Permite endereços de loopback, privados e link-local (Teams ou Mattermost em instalação local).</span> Quando ativado, a página avisa: <span class="ci-ui" data-key="NtfAllowInternalWarning">Os destinos de webhook podem agora ser serviços internos da tua rede. Só os administradores podem adicionar webhooks do sistema; os webhooks pessoais seguem a mesma regra.</span> Os webhooks pessoais dos utilizadores nunca acedem a endereços internos. |
    | <span class="ci-ui" data-key="NtfAllowHttp">Permitir http</span> | desativado | <span class="ci-ui" data-key="NtfAllowHttpHint">Caso contrário, só são aceites URLs https.</span> |
    | <span class="ci-ui" data-key="NtfAllowPersonal">Permitir webhooks pessoais</span> | desativado | <span class="ci-ui" data-key="NtfAllowPersonalHint">Os utilizadores podem adicionar um webhook próprio como destino de notificações.</span> |
    | <span class="ci-ui" data-key="NtfWebhookTimeout">Tempo limite</span> | 10 s | 2–60 s por pedido. |
@@ -261,8 +261,8 @@ Discord.</span>
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="DiagRptName">Nome</span> | Obrigatório, no máximo 100 caracteres (<span class="ci-msg" data-key="Svc_ApiKeyNameRequired">É necessário um nome com 1-100 caracteres.</span>). |
 | 2 | <span class="ci-ui" data-key="NtfWebhookFormat">Formato</span> | <span class="ci-ui" data-key="NtfFormat_generic">JSON genérico</span>, <span class="ci-ui" data-key="NtfFormat_teams">Microsoft Teams (Workflows)</span>, <span class="ci-ui" data-key="NtfFormat_slack">Compatível com Slack</span> (também Mattermost) ou <span class="ci-ui" data-key="NtfFormat_discord">Discord</span>. |
-| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">URL do webhook</span> | Obrigatório para um novo webhook. <span class="ci-ui" data-key="NtfWebhookUrlHint">Guardado de forma encriptada (os URLs de webhook contêm frequentemente um token). Verificado face às regras para destinos internos ao guardar e antes de cada pedido.</span> Ao editar: <span class="ci-ui">Guardado (…) – deixe vazio para o manter</span>. |
-| 4 | Indicação do Teams | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: no canal, crie um fluxo de trabalho a partir do modelo "Post to a channel when a webhook request is received" e cole aqui o respetivo URL. Os conectores do Office 365 descontinuados não são suportados.</span> |
+| 3 | <span class="ci-ui" data-key="NtfWebhookUrl">URL do webhook</span> | Obrigatório para um novo webhook. <span class="ci-ui" data-key="NtfWebhookUrlHint">Guardado de forma encriptada (os URLs de webhook contêm frequentemente um token). Verificado face às regras para destinos internos ao guardar e antes de cada pedido.</span> Ao editar: <span class="ci-ui">Guardado (…) – deixa vazio para o manter</span>. |
+| 4 | Indicação do Teams | <span class="ci-ui" data-key="NtfTeamsHint">Microsoft Teams: no canal, cria um fluxo de trabalho a partir do modelo "Post to a channel when a webhook request is received" e cola aqui o respetivo URL. Os conectores do Office 365 descontinuados não são suportados.</span> |
 | 5 | <span class="ci-ui" data-key="NtfSecretHeaderName">Nome do cabeçalho secreto</span> e <span class="ci-ui" data-key="NtfSecretHeaderValue">Valor do cabeçalho secreto</span> | Um cabeçalho adicional, por exemplo `X-Webhook-Token`, para recetores que verificam um segredo partilhado. |
 | 6 | <span class="ci-ui" data-key="NtfSigningKey">Chave de assinatura (HMAC-SHA256)</span> | <span class="ci-ui" data-key="NtfSigningKeyHint">Adiciona X-ContextIndex-Signature: sha256=… sobre "timestamp.body" e X-ContextIndex-Timestamp.</span> |
 | 7 | <span class="ci-ui" data-key="MinimumSeverity">Gravidade mínima</span> | <span class="ci-ui" data-key="SeverityInfo">Informação</span>, <span class="ci-ui" data-key="HfEmbLevelWarning">Aviso</span> (predefinição) ou <span class="ci-ui" data-key="LogLevel_Critical">Crítico</span>. |
@@ -274,11 +274,11 @@ guardados</span> elimina ambos os segredos. Ao guardar: <span class="ci-ui" data
 
 | Mensagem | Causa | Solução |
 |---|---|---|
-| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Introduza um URL https absoluto sem nome de utilizador nem palavra-passe.</span> | Não é um URL, ou contém `user:password@`. | Cole o URL completo. |
-| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Não são permitidos URLs de webhook em http simples; utilize https ou peça a um administrador que permita http.</span> | Um URL `http://` com *Permitir http* desativado. | Utilize https ou permita http. |
-| <span class="ci-msg">Não foi possível resolver o anfitrião ….</span> | O nome do anfitrião não é resolvido (verificado ao guardar, no prazo de 10 segundos). | Verifique o nome do anfitrião e o DNS do servidor. |
-| <span class="ci-msg">O anfitrião … resolve para um endereço interno e os destinos de webhook internos não são permitidos.</span> | Um destino de loopback, privado ou link-local. | Ative *Permitir destinos de webhook internos* para webhooks do sistema. |
-| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">O nome do cabeçalho só pode conter letras, dígitos e '-' e não pode ser um cabeçalho padrão.</span> | | Utilize um nome personalizado, como `X-Webhook-Token`. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookUrlInvalid">Introduz um URL https absoluto sem nome de utilizador nem palavra-passe.</span> | Não é um URL, ou contém `user:password@`. | Cola o URL completo. |
+| <span class="ci-msg" data-key="Svc_NtfWebhookHttpNotAllowed">Não são permitidos URLs de webhook em http simples; utiliza https ou pede a um administrador que permita http.</span> | Um URL `http://` com *Permitir http* desativado. | Utiliza https ou permite http. |
+| <span class="ci-msg">Não foi possível resolver o anfitrião ….</span> | O nome do anfitrião não é resolvido (verificado ao guardar, no prazo de 10 segundos). | Verifica o nome do anfitrião e o DNS do servidor. |
+| <span class="ci-msg">O anfitrião … resolve para um endereço interno e os destinos de webhook internos não são permitidos.</span> | Um destino de loopback, privado ou link-local. | Ativa *Permitir destinos de webhook internos* para webhooks do sistema. |
+| <span class="ci-msg" data-key="Svc_NtfHeaderNameInvalid">O nome do cabeçalho só pode conter letras, dígitos e '-' e não pode ser um cabeçalho padrão.</span> | | Utiliza um nome personalizado, como `X-Webhook-Token`. |
 | <span class="ci-msg" data-key="Svc_NtfHeaderValueInvalid">O valor do cabeçalho não pode conter quebras de linha nem caracteres de controlo.</span> | | |
 | <span class="ci-msg" data-key="Svc_NtfSecretTooLong">Os segredos estão limitados a 512 caracteres.</span> | | |
 
@@ -305,7 +305,7 @@ Fora do intervalo: <span class="ci-msg">O valor tem de estar entre … e ….</s
 ## Regras {#event-types}
 
 O separador **Regras** define quem pode receber o quê e em que canais por predefinição; <span class="ci-ui" data-key="Search">Pesquisar</span> filtra os tipos de evento. Tem
-a sua própria barra de gravação, separada das definições dos canais. <span class="ci-ui" data-key="NtfResetDefaults">Repor predefinições</span> restaura as predefinições do catálogo (guarde depois).
+a sua própria barra de gravação, separada das definições dos canais. <span class="ci-ui" data-key="NtfResetDefaults">Repor predefinições</span> restaura as predefinições do catálogo (guarda depois).
 
 <Screenshot
   name="notifications/channel-rules"
@@ -383,7 +383,7 @@ já apresenta não são adicionados uma segunda vez como entradas pessoais na ap
 
 ### Tipos de notificação de plugins {#plugin-types}
 
-Os plugins podem trazer os seus próprios tipos de notificação (ponto de extensão `notification-types`, consulte
+Os plugins podem trazer os seus próprios tipos de notificação (ponto de extensão `notification-types`, consulta
 [Extensões](./plugins)), por exemplo um resumo semanal dos tokens poupados.
 Aparecem na matriz no grupo que o plugin indica (normalmente <span class="ci-ui" data-key="NtfGroup_plugins">Plugins</span>) com o
 nome e a descrição do plugin, a linha <span class="ci-ui" data-key="PluginContributedBy" data-quote="partial">Do plugin</span> e
@@ -463,13 +463,13 @@ filtra a lista. Nada pode ser alterado aí.
 
 ## Casos de utilização {#use-cases}
 
-- **Alertas para o canal de operações.** Adicione um webhook do Teams (Workflows) ou do Slack com gravidade mínima *Aviso* e os grupos
+- **Alertas para o canal de operações.** Adiciona um webhook do Teams (Workflows) ou do Slack com gravidade mínima *Aviso* e os grupos
   *Sistema* e *Recursos*.
-- **Eventos críticos no telemóvel.** Configure o Telegram; a gravidade mínima do Telegram é *Aviso* por predefinição.
+- **Eventos críticos no telemóvel.** Configura o Telegram; a gravidade mínima do Telegram é *Aviso* por predefinição.
 - **Falhas de indexação para a equipa do projeto.** *Falha na indexação* está disponível para os leitores do projeto e é enviado por e-mail por predefinição:
-  atribua à equipa acesso de leitura e um endereço de e-mail.
-- **Auditoria por e-mail.** Ative o e-mail para *Alteração administrativa* nos tipos de evento, como na captura de ecrã.
-- **Demasiados e-mails.** Aumente a janela de eliminação de duplicados ou reduza *Mensagens por destinatário e hora*.
+  atribui à equipa acesso de leitura e um endereço de e-mail.
+- **Auditoria por e-mail.** Ativa o e-mail para *Alteração administrativa* nos tipos de evento, como na captura de ecrã.
+- **Demasiados e-mails.** Aumenta a janela de eliminação de duplicados ou reduz *Mensagens por destinatário e hora*.
 
 ## Páginas relacionadas {#related-pages}
 

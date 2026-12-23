@@ -11,7 +11,7 @@ import Screenshot from '@site/src/components/Screenshot';
 
 Κάθε έργο έχει τη δική του **βάση δεδομένων έργου** με το ευρετήριό του. Πρόκειται για ένα αρχείο SQLite στον κατάλογο δεδομένων ή για μια ξεχωριστή βάση δεδομένων σε
 διακομιστή PostgreSQL με pgvector. Η σελίδα **Συνδέσεις βάσεων δεδομένων** περιέχει τη μοναδική σύνδεση PostgreSQL που δημιουργεί και ανοίγει αυτές τις βάσεις δεδομένων,
-επιτρέπει την επιλογή της βάσης δεδομένων νέων έργων και παραθέτει όλες τις βάσεις δεδομένων έργων μαζί με την κατάσταση λειτουργίας τους. Ανοίξτε την από την πλαϊνή στήλη, στην ενότητα
+επιτρέπει την επιλογή της βάσης δεδομένων νέων έργων και παραθέτει όλες τις βάσεις δεδομένων έργων μαζί με την κατάσταση λειτουργίας τους. Άνοιξέ την από την πλαϊνή στήλη, στην ενότητα
 **Διαχείριση → Συνδέσεις βάσεων δεδομένων** (διεύθυνση `/admin/database-connections`). Είναι ορατή μόνο στους διαχειριστές. Υπότιτλος:
 <span class="ci-ui" data-key="DatabaseConnectionsSubtitle">Η σύνδεση PostgreSQL που παρέχει βάσεις δεδομένων έργων, η βάση δεδομένων των νέων έργων και όλες οι βάσεις δεδομένων έργων.</span>
 
@@ -37,7 +37,7 @@ import Screenshot from '@site/src/components/Screenshot';
 ## Η σύνδεση PostgreSQL {#the-postgresql-connection}
 
 <span class="ci-ui" data-key="PostgresConnectorHint">Διακομιστής, διαπιστευτήρια και ρυθμίσεις TLS που χρησιμοποιούνται για τη δημιουργία και την πρόσβαση σε βάσεις δεδομένων έργων.</span>
-<span class="ci-ui" data-key="OneProfilePerConnector">Το ContextIndex διατηρεί ακριβώς μία σύνδεση ανά τύπο βάσης δεδομένων. Επεξεργαστείτε ή αντικαταστήστε την εδώ· δεν μπορεί να δημιουργηθεί δεύτερη σύνδεση PostgreSQL.</span>
+<span class="ci-ui" data-key="OneProfilePerConnector">Το ContextIndex διατηρεί ακριβώς μία σύνδεση ανά τύπο βάσης δεδομένων. Επεξεργάσου ή αντικατάστησέ την εδώ· δεν μπορεί να δημιουργηθεί δεύτερη σύνδεση PostgreSQL.</span>
 
 Όταν μια τιμή δεν είναι έγκυρη, η γραμμή αποθήκευσης δείχνει <span class="ci-ui" data-key="ValidationProblemsOne">1 πρόβλημα χρειάζεται διόρθωση</span> ή <span class="ci-ui" data-key="ValidationProblemsMany">… προβλήματα χρειάζονται διόρθωση</span>· ένα κλικ μεταβαίνει στο πεδίο.
 
@@ -66,9 +66,9 @@ import Screenshot from '@site/src/components/Screenshot';
 | 1 | <span class="ci-ui" data-key="HostOrIp">Όνομα host ή διεύθυνση IP</span> | | Υποχρεωτικό, έως 253 χαρακτήρες. |
 | 2 | <span class="ci-ui" data-key="Port">Θύρα</span> | 5432 | 1–65535. |
 | 3 | <span class="ci-ui" data-key="ProvisioningUser">Χρήστης παροχής</span> | | <span class="ci-ui" data-key="ProvisioningUserHint">Χρειάζεται CREATEDB· είναι κάτοχος των βάσεων δεδομένων έργων και του σχήματός τους.</span> Ένας υπερχρήστης λειτουργεί, αλλά δεν συνιστάται. |
-| 4 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | | <span class="ci-ui" data-key="PasswordRequiredHint">Αποθηκεύεται κρυπτογραφημένος· δεν εμφανίζεται ποτέ ξανά.</span> Μετά την αποθήκευση: <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (αποθηκευμένος)</span> και <span class="ci-ui" data-key="PasswordKeepHint">Αφήστε το κενό για να διατηρηθεί ο αποθηκευμένος κωδικός πρόσβασης. Οι αποθηκευμένοι κωδικοί πρόσβασης δεν εμφανίζονται ποτέ ξανά.</span> |
+| 4 | <span class="ci-ui" data-key="Password">Κωδικός πρόσβασης</span> | | <span class="ci-ui" data-key="PasswordRequiredHint">Αποθηκεύεται κρυπτογραφημένος· δεν εμφανίζεται ποτέ ξανά.</span> Μετά την αποθήκευση: <span class="ci-ui" data-key="PasswordStoredPlaceholder">•••••• (αποθηκευμένος)</span> και <span class="ci-ui" data-key="PasswordKeepHint">Άφησέ το κενό για να διατηρηθεί ο αποθηκευμένος κωδικός πρόσβασης. Οι αποθηκευμένοι κωδικοί πρόσβασης δεν εμφανίζονται ποτέ ξανά.</span> |
 | 5 | <span class="ci-ui" data-key="RuntimeUser">Χρήστης εκτέλεσης (συνιστάται)</span> και <span class="ci-ui" data-key="RuntimePassword">Κωδικός πρόσβασης εκτέλεσης</span> | κενό | <span class="ci-ui" data-key="RuntimeUserHint">Περιορισμένος ρόλος χωρίς CREATEDB για όλες τις αναγνώσεις και εγγραφές· κενό = ο χρήστης παροχής.</span> Πρέπει να διαφέρει από τον χρήστη παροχής. |
-| 6 | <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | <span class="ci-ui" data-key="TlsRequire">Απαίτηση</span> | <span class="ci-ui" data-key="TlsPrefer">Προτίμηση (TLS όταν προσφέρεται)</span>, <span class="ci-ui" data-key="TlsDisable">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span>. <span class="ci-ui" data-key="TlsModeHint">Απαιτήστε TLS για διακομιστές που προσπελάζονται μέσω δικτύου.</span> |
+| 6 | <span class="ci-ui" data-key="TlsMode">Λειτουργία SSL/TLS</span> | <span class="ci-ui" data-key="TlsRequire">Απαίτηση</span> | <span class="ci-ui" data-key="TlsPrefer">Προτίμηση (TLS όταν προσφέρεται)</span>, <span class="ci-ui" data-key="TlsDisable">Απενεργοποίηση (χωρίς κρυπτογράφηση)</span>. <span class="ci-ui" data-key="TlsModeHint">Απαίτησε TLS για διακομιστές που προσπελάζονται μέσω δικτύου.</span> |
 | 7 | <span class="ci-ui" data-key="CertificateValidation">Επικύρωση πιστοποιητικού</span> | <span class="ci-ui" data-key="ValidateFull">Αρχή έκδοσης πιστοποιητικών και όνομα host</span> | <span class="ci-ui" data-key="ValidateCa">Αρχή έκδοσης πιστοποιητικών</span>, <span class="ci-ui" data-key="ValidateNone">Καμία (μόνο κρυπτογράφηση)</span>. Μόνο με την επιλογή «Απαίτηση». |
 | 8 | <span class="ci-ui" data-key="RootCertificate">Πιστοποιητικό ρίζας</span> | <span class="ci-ui" data-key="SystemTrustStore">Αποθήκη πιστοποιητικών του λειτουργικού συστήματος</span> | <span class="ci-ui" data-key="RootCertificateHint">Πιστοποιητικά (.crt, .pem, .cer) στον φάκελο certificates του καταλόγου δεδομένων.</span> |
 | 9 | <span class="ci-ui" data-key="ConnectionTimeout">Χρονικό όριο σύνδεσης</span> | 15 s | 1–300 s. |
@@ -80,11 +80,11 @@ import Screenshot from '@site/src/components/Screenshot';
 
 **Η αποθήκευση εκτελεί πρώτα δοκιμή.** Μια νέα σύνδεση αποθηκεύεται μόνο όταν ο χρήστης παροχής της μπορεί να δημιουργεί βάσεις δεδομένων· διαφορετικά εμφανίζεται το μήνυμα
 <span class="ci-msg">Η σύνδεση PostgreSQL δεν αποθηκεύτηκε. Ο '…' δεν μπορεί να δημιουργήσει βάσεις δεδομένων. Κάθε έργο μπορεί να έχει τη δική του βάση
-PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρήστε το με: ALTER ROLE … CREATEDB;</span> και οι έλεγχοι εμφανίζουν τον τρόπο διόρθωσης. Μετά την αποθήκευση:
+PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχώρησέ το με: ALTER ROLE … CREATEDB;</span> και οι έλεγχοι εμφανίζουν τον τρόπο διόρθωσης. Μετά την αποθήκευση:
 <span class="ci-ui" data-key="ConnectionSaved">Η σύνδεση PostgreSQL αποθηκεύτηκε.</span>
 
 Κάτω από τα κουμπιά: <span class="ci-ui">Τελευταίος έλεγχος … (…): ….</span>, για παράδειγμα *Τελευταίος έλεγχος πριν από 5 λεπ. (αυτόματος): έτοιμο για παροχή
-βάσεων έργων.* (<span class="ci-ui" data-key="ConnectorTriggerScheduled">αυτόματος</span>, <span class="ci-ui" data-key="ConnectorTriggerSave">κατά την αποθήκευση</span> ή <span class="ci-ui" data-key="ConnectorTriggerManual">χειροκίνητος έλεγχος</span>· <span class="ci-ui" data-key="ConnectorLastCheckPassed">έτοιμο για παροχή βάσεων έργων</span> ή <span class="ci-ui" data-key="ConnectorLastCheckFailed">δεν είναι έτοιμο (δείτε τους ελέγχους)</span>) και <span class="ci-ui">Ελέγχεται αυτόματα κάθε … λεπτά· οι διαχειριστές ειδοποιούνται όταν ένας έλεγχος αποτύχει.</span> Το διάστημα ορίζεται από το `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (προεπιλογή 60, τουλάχιστον 5)· με τιμή 0:
+βάσεων έργων.* (<span class="ci-ui" data-key="ConnectorTriggerScheduled">αυτόματος</span>, <span class="ci-ui" data-key="ConnectorTriggerSave">κατά την αποθήκευση</span> ή <span class="ci-ui" data-key="ConnectorTriggerManual">χειροκίνητος έλεγχος</span>· <span class="ci-ui" data-key="ConnectorLastCheckPassed">έτοιμο για παροχή βάσεων έργων</span> ή <span class="ci-ui" data-key="ConnectorLastCheckFailed">δεν είναι έτοιμο (δες τους ελέγχους)</span>) και <span class="ci-ui">Ελέγχεται αυτόματα κάθε … λεπτά· οι διαχειριστές ειδοποιούνται όταν ένας έλεγχος αποτύχει.</span> Το διάστημα ορίζεται από το `ContextIndex:Storage:ConnectorCheckIntervalMinutes` (προεπιλογή 60, τουλάχιστον 5)· με τιμή 0:
 <span class="ci-ui" data-key="ConnectorCheckScheduleOff">Οι αυτόματοι έλεγχοι είναι απενεργοποιημένοι (ContextIndex:Storage:ConnectorCheckIntervalMinutes = 0).</span> Ένας αποτυχημένος αυτόματος έλεγχος
 δημιουργεί την ειδοποίηση *Ο έλεγχος σύνδεσης PostgreSQL απέτυχε* ([Ειδοποιήσεις](./notifications#event-types)).
 
@@ -100,20 +100,20 @@ PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρή
 [Τι ελέγχει η Δοκιμή σύνδεσης](../getting-started/first-run-setup#what-test-connection-checks)· η απουσία του pgvector εξηγείται στη σελίδα
 [Το pgvector δεν είναι διαθέσιμο](../troubleshooting/pgvector-not-available).
 
-### Ο οδηγός «Πώς να το διορθώσετε» για το pgvector {#the-pgvector-how-to-fix-guide}
+### Ο οδηγός «Πώς να το διορθώσεις» για το pgvector {#the-pgvector-how-to-fix-guide}
 
 Όταν μια δοκιμή διαπιστώσει ότι το pgvector λείπει ή δεν μπορεί να ενεργοποιηθεί σε νέες βάσεις δεδομένων, εμφανίζεται ένας αναδιπλούμενος οδηγός <span class="ci-ui" data-key="PgvGuideTitle">Πώς να το
-διορθώσετε</span> κάτω από τον έλεγχο που αποτυγχάνει:
+διορθώσεις</span> κάτω από τον έλεγχο που αποτυγχάνει:
 
 1. <span class="ci-ui">Εντοπίστηκε: PostgreSQL … σε ….</span> μαζί με την ένδειξη αν ο συνδεδεμένος ρόλος είναι υπερχρήστης (τα στοιχεία που εντόπισε η δοκιμή
    για τον διακομιστή).
 2. <span class="ci-ui" data-key="PgvStepInstall">1. Εγκατάσταση του pgvector στον διακομιστή</span>, όταν το pgvector δεν είναι εγκατεστημένο: μία καρτέλα ανά μέθοδο — Windows,
    Debian/Ubuntu, RHEL/Fedora, macOS, Docker, διαχειριζόμενη υπηρεσία cloud και υποβολή ερωτήματος σε βοηθό AI — με την ένδειξη
    <span class="ci-ui">Προτείνεται για αυτόν τον διακομιστή: …</span> πρώτη και τις εντολές για την έκδοση PostgreSQL που εντοπίστηκε.
-   Η ένδειξη <span class="ci-ui" data-key="PgvOtherPlatforms">Άλλες πλατφόρμες (FreeBSD, Alpine, conda, μεταγλώττιση από τον πηγαίο κώδικα): δείτε τις σημειώσεις εγκατάστασης του pgvector:</span>
+   Η ένδειξη <span class="ci-ui" data-key="PgvOtherPlatforms">Άλλες πλατφόρμες (FreeBSD, Alpine, conda, μεταγλώττιση από τον πηγαίο κώδικα): δες τις σημειώσεις εγκατάστασης του pgvector:</span>
    παραπέμπει στο README του pgvector.
-3. <span class="ci-ui" data-key="PgvStepEnableNumbered">2. Ενεργοποίηση για νέες βάσεις δεδομένων έργων</span>: <span class="ci-ui" data-key="PgvEnableHint">Ως υπερχρήστης, δημιουργήστε μία φορά την επέκταση στη βάση δεδομένων template1. Κάθε νέα βάση δεδομένων αντιγράφεται από το template1 και την κληρονομεί:</span> μαζί με τον κώδικα SQL, την εντολή `psql` για
-   αυτόν τον διακομιστή και ένα ερώτημα για τον έλεγχο του αποτελέσματος (<span class="ci-ui" data-key="PgvVerify">Ελέγξτε το αποτέλεσμα στο template1:</span>). Όταν το pgvector είναι εγκατεστημένο
+3. <span class="ci-ui" data-key="PgvStepEnableNumbered">2. Ενεργοποίηση για νέες βάσεις δεδομένων έργων</span>: <span class="ci-ui" data-key="PgvEnableHint">Ως υπερχρήστης, δημιούργησε μία φορά την επέκταση στη βάση δεδομένων template1. Κάθε νέα βάση δεδομένων αντιγράφεται από το template1 και την κληρονομεί:</span> μαζί με τον κώδικα SQL, την εντολή `psql` για
+   αυτόν τον διακομιστή και ένα ερώτημα για τον έλεγχο του αποτελέσματος (<span class="ci-ui" data-key="PgvVerify">Έλεγξε το αποτέλεσμα στο template1:</span>). Όταν το pgvector είναι εγκατεστημένο
    αλλά δεν μπορεί να χρησιμοποιηθεί: <span class="ci-ui">Το pgvector … είναι εγκατεστημένο στον διακομιστή, αλλά οι νέες βάσεις δεδομένων έργων δεν μπορούν ακόμη να το ενεργοποιήσουν: δεν είναι αξιόπιστη επέκταση, ο ρόλος … δεν είναι υπερχρήστης και το template1 δεν το περιέχει.</span>
 4. Η επιλογή <span class="ci-ui" data-key="PgvRetest">Νέα δοκιμή</span> εκτελεί τη δοκιμή ακόμη μία φορά.
 
@@ -174,7 +174,7 @@ PostgreSQL, άρα ο ρόλος χρειάζεται CREATEDB. Παραχωρή
 | Τμήμα | Περιεχόμενο |
 |---|---|
 | <span class="ci-ui" data-key="UnfinishedDeletions">Μη ολοκληρωμένες διαγραφές</span> | Έργο, κατάσταση (<span class="ci-ui" data-key="DeletionPending">Σε αναμονή</span>, <span class="ci-ui" data-key="DeletionRunning">Σε εξέλιξη</span>, <span class="ci-ui" data-key="AccelerationState_failed">Απέτυχε</span> με την αιτία), ποιος τη ζήτησε και πότε. Η <span class="ci-ui" data-key="RetryDeletion">Επανάληψη διαγραφής</span> διαγράφει ξανά το έργο. |
-| <span class="ci-ui" data-key="OrphanedDatabases">Ορφανές βάσεις δεδομένων</span> | Βάσεις δεδομένων των οποίων το έργο δεν υπάρχει πλέον (από διακοπείσα διαγραφή προηγούμενης έκδοσης) και αρχεία SQLite ή βάσεις δεδομένων PostgreSQL αυτής της εγκατάστασης που δεν χρησιμοποιεί κανένα έργο. Επιλέξτε τες και πατήστε <span class="ci-ui" data-key="RemoveSelectedOrphans">Αφαίρεση επιλεγμένων (…)</span>· η επιβεβαίωση απαριθμεί ό,τι αφαιρείται. Κάθε αφαίρεση καταγράφεται (`project.storage.orphan-removed`). Ο διάλογος <span class="ci-ui" data-key="RemoveOrphansTitle">Αφαίρεση ορφανών βάσεων δεδομένων</span> ρωτά: <span class="ci-msg" data-key="RemoveOrphansConfirm">Οριστική αφαίρεση των επιλεγμένων ορφανών βάσεων δεδομένων (…); Η ενέργεια δεν αναιρείται.</span> Έπειτα ένα μήνυμα αναφέρει το αποτέλεσμα: <span class="ci-msg" data-key="OrphansRemoved">Αφαιρέθηκαν ορφανές βάσεις δεδομένων: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Αφαιρέθηκαν: …. Δεν αφαιρέθηκαν: … (…).</span> ή, για αρχείο που χρησιμοποιείται ακόμη και διαγράφεται στην επόμενη εκκίνηση του διακομιστή, <span class="ci-msg" data-key="OrphansRemoveScheduled">Αφαιρέθηκαν: …. Ακόμη σε χρήση, θα διαγραφούν στην επόμενη εκκίνηση του διακομιστή: … (…).</span> |
+| <span class="ci-ui" data-key="OrphanedDatabases">Ορφανές βάσεις δεδομένων</span> | Βάσεις δεδομένων των οποίων το έργο δεν υπάρχει πλέον (από διακοπείσα διαγραφή προηγούμενης έκδοσης) και αρχεία SQLite ή βάσεις δεδομένων PostgreSQL αυτής της εγκατάστασης που δεν χρησιμοποιεί κανένα έργο. Επίλεξέ τες και πάτησε <span class="ci-ui" data-key="RemoveSelectedOrphans">Αφαίρεση επιλεγμένων (…)</span>· η επιβεβαίωση απαριθμεί ό,τι αφαιρείται. Κάθε αφαίρεση καταγράφεται (`project.storage.orphan-removed`). Ο διάλογος <span class="ci-ui" data-key="RemoveOrphansTitle">Αφαίρεση ορφανών βάσεων δεδομένων</span> ρωτά: <span class="ci-msg" data-key="RemoveOrphansConfirm">Οριστική αφαίρεση των επιλεγμένων ορφανών βάσεων δεδομένων (…); Η ενέργεια δεν αναιρείται.</span> Έπειτα ένα μήνυμα αναφέρει το αποτέλεσμα: <span class="ci-msg" data-key="OrphansRemoved">Αφαιρέθηκαν ορφανές βάσεις δεδομένων: ….</span>, <span class="ci-msg" data-key="OrphansRemoveFailed">Αφαιρέθηκαν: …. Δεν αφαιρέθηκαν: … (…).</span> ή, για αρχείο που χρησιμοποιείται ακόμη και διαγράφεται στην επόμενη εκκίνηση του διακομιστή, <span class="ci-msg" data-key="OrphansRemoveScheduled">Αφαιρέθηκαν: …. Ακόμη σε χρήση, θα διαγραφούν στην επόμενη εκκίνηση του διακομιστή: … (…).</span> |
 
 Ένα αρχείο ή μια βάση δεδομένων ανήκει σε αυτή την εγκατάσταση μόνο όταν το όνομά του ταιριάζει ακριβώς με το όνομα που παράγει το
 ContextIndex για ένα από τα έργα του (το όνομα περιέχει hash του αναγνωριστικού της εγκατάστασης). Αρχεία άλλων εγκαταστάσεων ή
@@ -192,9 +192,9 @@ ContextIndex για ένα από τα έργα του (το όνομα περι
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg">Ένα προηγούμενο έργο με αναγνωριστικό '…' άφησε βάσεις δεδομένων που εξακολουθούν να είναι ενεργές (…).</span> | Μια διαγραφή προηγούμενης έκδοσης σταμάτησε στη μέση. | Αφαιρέστε εδώ τα υπολείμματα και έπειτα δημιουργήστε το έργο. |
-| <span class="ci-msg">Το αναγνωριστικό '…' θα μπορεί να χρησιμοποιηθεί ξανά όταν ολοκληρωθεί η διαγραφή του προηγούμενου έργου με αυτό το αναγνωριστικό.</span> | Το έργο με αυτό το αναγνωριστικό διαγράφεται ακόμη. | Περιμένετε ή επαναλάβετε μια αποτυχημένη διαγραφή. |
-| <span class="ci-msg">Η διαγραφή του έργου '…' απέτυχε: …</span> | Ένα αρχείο βάσης δεδομένων χρησιμοποιείται (π.χ. είναι ανοιχτό σε άλλο πρόγραμμα) ή ο διακομιστής PostgreSQL αρνήθηκε. | Κλείστε το άλλο πρόγραμμα και πατήστε <span class="ci-ui" data-key="RetryDeletion">Επανάληψη διαγραφής</span>. |
+| <span class="ci-msg">Ένα προηγούμενο έργο με αναγνωριστικό '…' άφησε βάσεις δεδομένων που εξακολουθούν να είναι ενεργές (…).</span> | Μια διαγραφή προηγούμενης έκδοσης σταμάτησε στη μέση. | Αφαίρεσε εδώ τα υπολείμματα και έπειτα δημιούργησε το έργο. |
+| <span class="ci-msg">Το αναγνωριστικό '…' θα μπορεί να χρησιμοποιηθεί ξανά όταν ολοκληρωθεί η διαγραφή του προηγούμενου έργου με αυτό το αναγνωριστικό.</span> | Το έργο με αυτό το αναγνωριστικό διαγράφεται ακόμη. | Περίμενε ή επανάλαβε μια αποτυχημένη διαγραφή. |
+| <span class="ci-msg">Η διαγραφή του έργου '…' απέτυχε: …</span> | Ένα αρχείο βάσης δεδομένων χρησιμοποιείται (π.χ. είναι ανοιχτό σε άλλο πρόγραμμα) ή ο διακομιστής PostgreSQL αρνήθηκε. | Κλείσε το άλλο πρόγραμμα και πάτησε <span class="ci-ui" data-key="RetryDeletion">Επανάληψη διαγραφής</span>. |
 
 ## Συνδέσεις {#connections}
 
@@ -220,17 +220,17 @@ ContextIndex για ένα από τα έργα του (το όνομα περι
 
 | Μέρος | Περιεχόμενο |
 |---|---|
-| <span class="ci-ui" data-key="DbConnProcesses">Διεργασίες ContextIndex</span> | <span class="ci-ui" data-key="DbConnProcessesHint">Web hosts, εντολές CLI και διακομιστές MCP stdio που συνδέονται ταυτόχρονα. Κάθε διεργασία έχει δικές της δεξαμενές· οι εργασίες παρασκηνίου της τις μοιράζονται.</span> Εισαγάγετε πόσες εκτελούνται ταυτόχρονα (1–1000)· ο παρακάτω υπολογισμός ορίων χρησιμοποιεί αυτή την τιμή. |
+| <span class="ci-ui" data-key="DbConnProcesses">Διεργασίες ContextIndex</span> | <span class="ci-ui" data-key="DbConnProcessesHint">Web hosts, εντολές CLI και διακομιστές MCP stdio που συνδέονται ταυτόχρονα. Κάθε διεργασία έχει δικές της δεξαμενές· οι εργασίες παρασκηνίου της τις μοιράζονται.</span> Εισάγαγε πόσες εκτελούνται ταυτόχρονα (1–1000)· ο παρακάτω υπολογισμός ορίων χρησιμοποιεί αυτή την τιμή. |
 | Πλακίδια | <span class="ci-ui" data-key="DbConnMaxConnections">Μέγιστες συνδέσεις</span> (`max_connections`), <span class="ci-ui" data-key="DbConnReserved">Δεσμευμένες συνδέσεις</span>, <span class="ci-ui" data-key="DbConnAvailable">Διαθέσιμες συνδέσεις</span>, <span class="ci-ui" data-key="DbConnServerNow">Σε χρήση στον διακομιστή</span> (<span class="ci-ui">… από αυτές από το ContextIndex</span>) και <span class="ci-ui" data-key="DbConnWorstCase">Χειρότερη περίπτωση ανά διεργασία</span>. |
 | <span class="ci-ui" data-key="DbConnPools">Δεξαμενές συνδέσεων</span> | Ανά δεξαμενή (<span class="ci-ui" data-key="ManagementDatabase">Βάση δεδομένων διαχείρισης</span>, <span class="ci-ui" data-key="DbPoolShared">Κοινόχρηστοι πίνακες γνώσης</span>, <span class="ci-ui" data-key="ProjectDatabases">Βάσεις δεδομένων έργων</span>, <span class="ci-ui" data-key="DbPoolSchemaOwner">Κάτοχος σχήματος (μόνο DDL)</span>): δεξαμενές, μέγεθος, χρονικά όρια, διάρκεια ζωής σε αδράνεια, πολυπλεξία, όνομα εφαρμογής, σε χρήση / σε αδράνεια και η χειρότερη περίπτωση. |
-| <span class="ci-ui" data-key="DbConnActivity">Συνεδρίες διακομιστή</span> | <span class="ci-ui" data-key="DbConnActivityHint">Συνεδρίες των βάσεων του ContextIndex ανά εφαρμογή και κατάσταση, από όλες τις διεργασίες (pg_stat_activity).</span> Χωρίς το δικαίωμα: <span class="ci-ui" data-key="DbConnStatesHidden">Αυτός ο ρόλος δεν βλέπει την κατάσταση των συνεδριών άλλων ρόλων. Παραχωρήστε του το pg_read_all_stats για να τη δει.</span> |
+| <span class="ci-ui" data-key="DbConnActivity">Συνεδρίες διακομιστή</span> | <span class="ci-ui" data-key="DbConnActivityHint">Συνεδρίες των βάσεων του ContextIndex ανά εφαρμογή και κατάσταση, από όλες τις διεργασίες (pg_stat_activity).</span> Χωρίς το δικαίωμα: <span class="ci-ui" data-key="DbConnStatesHidden">Αυτός ο ρόλος δεν βλέπει την κατάσταση των συνεδριών άλλων ρόλων. Παραχώρησέ του το pg_read_all_stats για να τη δει.</span> |
 
 | Μήνυμα | Λύση |
 |---|---|
 | <span class="ci-ui">Χειρότερη περίπτωση … συνδέσεις για … διεργασίες· ο διακομιστής δέχεται ….</span> | Δεν απαιτείται καμία ενέργεια. |
-| <span class="ci-ui" data-key="DbConnBudgetExceeded">Ο διακομιστής μπορεί να ξεμείνει από συνδέσεις</span> — <span class="ci-ui">Στη χειρότερη περίπτωση … διεργασίες χρειάζονται … συνδέσεις, αλλά ο διακομιστής δέχεται μόνο … (max_connections μείον τις δεσμευμένες συνδέσεις). Οι νέες συνδέσεις τότε αποτυγχάνουν με «too many clients».</span> | <span class="ci-ui" data-key="DbConnFixManagementPool">Μειώστε το Maximum Pool Size στη συμβολοσειρά σύνδεσης της βάσης διαχείρισης (για παράδειγμα Maximum Pool Size=20).</span> / <span class="ci-ui">Μειώστε το ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (τώρα …) ή το ContextIndex:Storage:PostgresMaxOpenDatabases (τώρα …).</span> / <span class="ci-ui">Αυξήστε το max_connections στον διακομιστή (τώρα …) ή βάλτε μπροστά του έναν pooler συνδέσεων όπως το PgBouncer.</span> / <span class="ci-ui" data-key="DbConnFixProcesses">Εκτελέστε λιγότερες διεργασίες ContextIndex ταυτόχρονα σε αυτόν τον διακομιστή.</span> |
-| <span class="ci-ui">… από τις … διαθέσιμες συνδέσεις του διακομιστή χρησιμοποιούνται αυτή τη στιγμή.</span> | Το 80 % ή περισσότερο είναι σε χρήση: ελέγξτε τους άλλους πελάτες του διακομιστή. |
-| <span class="ci-ui" data-key="DbConnServerUnavailable">Δεν ήταν δυνατή η ανάγνωση των στατιστικών συνδέσεων του διακομιστή. Οι λεπτομέρειες βρίσκονται στο αρχείο καταγραφής του διακομιστή.</span> | Ελέγξτε το αρχείο καταγραφής του διακομιστή. |
+| <span class="ci-ui" data-key="DbConnBudgetExceeded">Ο διακομιστής μπορεί να ξεμείνει από συνδέσεις</span> — <span class="ci-ui">Στη χειρότερη περίπτωση … διεργασίες χρειάζονται … συνδέσεις, αλλά ο διακομιστής δέχεται μόνο … (max_connections μείον τις δεσμευμένες συνδέσεις). Οι νέες συνδέσεις τότε αποτυγχάνουν με «too many clients».</span> | <span class="ci-ui" data-key="DbConnFixManagementPool">Μείωσε το Maximum Pool Size στη συμβολοσειρά σύνδεσης της βάσης διαχείρισης (για παράδειγμα Maximum Pool Size=20).</span> / <span class="ci-ui">Μείωσε το ContextIndex:Storage:PostgresMaxPoolSizePerDatabase (τώρα …) ή το ContextIndex:Storage:PostgresMaxOpenDatabases (τώρα …).</span> / <span class="ci-ui">Αύξησε το max_connections στον διακομιστή (τώρα …) ή βάλε μπροστά του έναν pooler συνδέσεων όπως το PgBouncer.</span> / <span class="ci-ui" data-key="DbConnFixProcesses">Εκτέλεσε λιγότερες διεργασίες ContextIndex ταυτόχρονα σε αυτόν τον διακομιστή.</span> |
+| <span class="ci-ui">… από τις … διαθέσιμες συνδέσεις του διακομιστή χρησιμοποιούνται αυτή τη στιγμή.</span> | Το 80 % ή περισσότερο είναι σε χρήση: έλεγξε τους άλλους πελάτες του διακομιστή. |
+| <span class="ci-ui" data-key="DbConnServerUnavailable">Δεν ήταν δυνατή η ανάγνωση των στατιστικών συνδέσεων του διακομιστή. Οι λεπτομέρειες βρίσκονται στο αρχείο καταγραφής του διακομιστή.</span> | Έλεγξε το αρχείο καταγραφής του διακομιστή. |
 
 Με τις προεπιλεγμένες τιμές, μία διεργασία χρησιμοποιεί το πολύ 14 βάσεις δεδομένων έργων × (5 συνδέσεις σε δεξαμενή + 1) = 84 συνδέσεις για βάσεις δεδομένων έργων
 (`ContextIndex:Storage:PostgresMaxOpenDatabases` = 14, `PostgresMaxPoolSizePerDatabase` = 5), κάτω από την προεπιλεγμένη τιμή
@@ -240,25 +240,25 @@ ContextIndex για ένα από τα έργα του (το όνομα περι
 
 | Μήνυμα | Αιτία | Λύση |
 |---|---|---|
-| <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισαγάγετε όνομα host ή διεύθυνση IP.</span> | Κενό ή μη έγκυρο όνομα host. | |
-| <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισαγάγετε έγκυρο όνομα ρόλου PostgreSQL.</span> | Μη έγκυρο όνομα χρήστη. | Έως 63 χαρακτήρες. |
+| <span class="ci-msg" data-key="Svc_ConnectorHostInvalid">Εισάγαγε όνομα host ή διεύθυνση IP.</span> | Κενό ή μη έγκυρο όνομα host. | |
+| <span class="ci-msg" data-key="Svc_ConnectorRoleInvalid">Εισάγαγε έγκυρο όνομα ρόλου PostgreSQL.</span> | Μη έγκυρο όνομα χρήστη. | Έως 63 χαρακτήρες. |
 | <span class="ci-msg" data-key="Svc_ConnectorPasswordRequired">Απαιτείται κωδικός πρόσβασης.</span> | Νέα σύνδεση χωρίς κωδικό πρόσβασης. | |
-| <span class="ci-msg" data-key="Svc_ConnectorRuntimeRoleSame">Ο ρόλος εκτέλεσης πρέπει να διαφέρει από τον ρόλο παροχής (ή να μείνει κενός).</span> | Οι δύο χρήστες είναι ίδιοι. | Αφήστε κενό τον χρήστη εκτέλεσης ή χρησιμοποιήστε άλλον ρόλο. |
-| <span class="ci-msg" data-key="Svc_ConnectorCertificateMissing">Επιλέξτε αρχείο πιστοποιητικού από τον φάκελο certificates του καταλόγου δεδομένων.</span> | Το αρχείο του πιστοποιητικού ρίζας δεν υπάρχει. | Τοποθετήστε το αρχείο στο `<data>/certificates` και επαναφορτώστε. |
+| <span class="ci-msg" data-key="Svc_ConnectorRuntimeRoleSame">Ο ρόλος εκτέλεσης πρέπει να διαφέρει από τον ρόλο παροχής (ή να μείνει κενός).</span> | Οι δύο χρήστες είναι ίδιοι. | Άφησε κενό τον χρήστη εκτέλεσης ή χρησιμοποίησε άλλον ρόλο. |
+| <span class="ci-msg" data-key="Svc_ConnectorCertificateMissing">Επίλεξε αρχείο πιστοποιητικού από τον φάκελο certificates του καταλόγου δεδομένων.</span> | Το αρχείο του πιστοποιητικού ρίζας δεν υπάρχει. | Τοποθέτησε το αρχείο στο `<data>/certificates` και επαναφόρτωσε. |
 | <span class="ci-msg" data-key="Svc_ConnectorConnectTimeoutRange">Το χρονικό όριο σύνδεσης πρέπει να είναι μεταξύ 1 και 300 δευτερολέπτων.</span> | | |
-| <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισαγάγετε έγκυρο όνομα βάσης δεδομένων.</span> | Μη έγκυρη βάση δεδομένων συντήρησης. | |
-| <span class="ci-msg">Υπάρχει ήδη προφίλ σύνδεσης …. Επεξεργαστείτε ή αντικαταστήστε το· δεν επιτρέπεται δεύτερο προφίλ.</span> | Δύο διαχειριστές δημιούργησαν από ένα ταυτόχρονα. | Επαναφορτώστε τη σελίδα. |
-| <span class="ci-msg" data-key="Svc_ConnectorChangedConcurrently">Το προφίλ σύνδεσης άλλαξε από κάποιον άλλο. Φορτώστε το ξανά και εφαρμόστε ξανά τις αλλαγές σας.</span> | Ταυτόχρονη αλλαγή. | Επαναφορτώστε. |
+| <span class="ci-msg" data-key="Svc_ConnectorDatabaseNameInvalid">Εισάγαγε έγκυρο όνομα βάσης δεδομένων.</span> | Μη έγκυρη βάση δεδομένων συντήρησης. | |
+| <span class="ci-msg">Υπάρχει ήδη προφίλ σύνδεσης …. Επεξεργάσου ή αντικατάστησέ το· δεν επιτρέπεται δεύτερο προφίλ.</span> | Δύο διαχειριστές δημιούργησαν από ένα ταυτόχρονα. | Επαναφόρτωσε τη σελίδα. |
+| <span class="ci-msg" data-key="Svc_ConnectorChangedConcurrently">Το προφίλ σύνδεσης άλλαξε από κάποιον άλλο. Φόρτωσέ το ξανά και εφάρμοσε ξανά τις αλλαγές σου.</span> | Ταυτόχρονη αλλαγή. | Επαναφόρτωσε. |
 | <span class="ci-msg" data-key="Svc_ConnectorAdministratorRequired">Απαιτείται δικαίωμα διαχειριστή για τη διαχείριση συνδέσεων βάσεων δεδομένων.</span> | Ο χρήστης δεν είναι διαχειριστής. | |
 
 ## Περιπτώσεις χρήσης {#use-cases}
 
-- **Μεγάλα έργα στο PostgreSQL, τα υπόλοιπα στο SQLite.** Αποθηκεύστε τη σύνδεση, διατηρήστε το SQLite ως προεπιλογή και μεταφέρετε τα μεγάλα έργα
+- **Μεγάλα έργα στο PostgreSQL, τα υπόλοιπα στο SQLite.** Αποθήκευσε τη σύνδεση, διατήρησε το SQLite ως προεπιλογή και μετάφερε τα μεγάλα έργα
   με την επιλογή *Αλλαγή βάσης δεδομένων*. Το ContextIndex το προτείνει: η ειδοποίηση *Μεγάλο έργο SQLite* εμφανίζεται από τα 50.000 τμήματα ή το 1 GB
   (`ContextIndex:Storage:LargeSqliteProjectChunks`, `LargeSqliteProjectSizeMb`).
-- **Ελάχιστα δικαιώματα.** Δημιουργήστε έναν ρόλο παροχής με `CREATEDB` (χωρίς δικαιώματα υπερχρήστη) και έναν ξεχωριστό ρόλο εκτέλεσης χωρίς αυτό.
+- **Ελάχιστα δικαιώματα.** Δημιούργησε έναν ρόλο παροχής με `CREATEDB` (χωρίς δικαιώματα υπερχρήστη) και έναν ξεχωριστό ρόλο εκτέλεσης χωρίς αυτό.
 - **Διαχειριζόμενο PostgreSQL στο cloud.** Λειτουργία TLS «Απαίτηση» με επικύρωση πιστοποιητικού, το πιστοποιητικό ρίζας του παρόχου στο
-  `<data>/certificates` και ενεργοποιημένο το pgvector· δείτε τη σελίδα [PostgreSQL](../installation/postgresql).
+  `<data>/certificates` και ενεργοποιημένο το pgvector· δες τη σελίδα [PostgreSQL](../installation/postgresql).
 
 ## Σχετικές σελίδες {#related-pages}
 
