@@ -41,11 +41,12 @@ public sealed class EngineGpuInferenceTests(ITestOutputHelper output)
             .Where(g => g.Backend == EmbeddingGpuBackend.DirectML && (!g.ResetRisk || id == ModelCatalog.DefaultModelId)).ToList();
         Assert.SkipWhen(gpus.Count == 0, "No GPU for this model.");
 
-        var texts = OnnxEmbeddingEquivalenceTests.Passages().Take(48).Concat(EmbeddingConsistency.ProbeTexts).ToList();
         var profiles = new List<EmbeddingProfile> { ModelCatalog.CreateProfile(model, "full", "full") };
         if (model.MatryoshkaDimensions.Count > 0) profiles.Add(ModelCatalog.CreateProfile(model, "short", "short", model.MatryoshkaDimensions[^1]));
         foreach (var gpu in gpus)
         {
+            // An integrated GPU computes the int8 model far slower than the CPU: only the probe texts of the device check there.
+            var texts = OnnxEmbeddingEquivalenceTests.Passages().Take(gpu.ResetRisk ? 0 : 48).Concat(EmbeddingConsistency.ProbeTexts).ToList();
             foreach (var profile in profiles)
             {
                 var previous = await EmbedAsync(profile, root!, gpu, engine: false, texts);
@@ -114,7 +115,7 @@ public sealed class EngineGpuInferenceTests(ITestOutputHelper output)
         IReadOnlyList<float[]> vectors = [];
         // A GPU without room for the model leaves the work to the CPU, which is slow for a large one and not what is measured here.
         if (!provider.UsesGpu) return new Run(first, false, provider.ExecutionStatus, 0);
-        for (var round = 0; round < 3; round++)
+        for (var round = 0; round < (gpu.ResetRisk ? 1 : 3); round++)
         {
             var watch = Stopwatch.StartNew();
             vectors = await provider.EmbedAsync(texts, EmbeddingPurpose.Passage, Ct);
