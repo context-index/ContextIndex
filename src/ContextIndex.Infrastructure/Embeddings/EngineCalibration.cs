@@ -37,20 +37,21 @@ internal static class EngineCalibration
 
     /// <summary>
     /// Blocks the calling thread, which must be a dedicated one. The arguments and the result are those of <see cref="EmbeddingCalibration.Measure"/>;
-    /// <paramref name="clock"/> measures the rounds and is replaced in tests.
+    /// <paramref name="clock"/> measures the rounds and <paramref name="budget"/>, and is replaced in tests.
     /// </summary>
     internal static EmbeddingCalibration Measure(string device, IReadOnlyList<string> texts, Action<CancellationToken> cpu, Action<CancellationToken> gpu,
         TimeSpan budget, CancellationToken stop, TimeProvider? clock = null)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(texts.Count, MaxTexts);
         stop.ThrowIfCancellationRequested();
-        using var run = new Run(budget, stop);
+        clock ??= TimeProvider.System;
+        using var run = new Run(budget, clock, stop);
         // The GPU first: the engine reverses the order in every second round, as the product does.
         var devices = new[] { new Device(GpuId, EngineEmbeddings.EmbeddingDeviceKind.Gpu, gpu, run), new Device(CpuId, EngineEmbeddings.EmbeddingDeviceKind.Cpu, cpu, run) };
         var options = new EngineEmbeddings.EmbeddingCalibrationOptions
         {
             Rounds = 3, MinLead = 0.05, MinRoundTime = TimeSpan.Zero, TimeLimit = EngineLimit, BatchTexts = Math.Max(1, texts.Count),
-            TimeProvider = clock ?? TimeProvider.System,
+            TimeProvider = clock,
         };
         EngineEmbeddings.EmbeddingCalibration compared;
         try
@@ -74,14 +75,16 @@ internal static class EngineCalibration
     {
         private readonly TimeSpan budget;
         private readonly CancellationToken stop;
+        private readonly CancellationTokenSource limit;
         private readonly CancellationTokenSource ended;
         private int calls;
 
-        public Run(TimeSpan budget, CancellationToken stop)
+        public Run(TimeSpan budget, TimeProvider clock, CancellationToken stop)
         {
             this.budget = budget;
             this.stop = stop;
-            this.ended = CancellationTokenSource.CreateLinkedTokenSource(stop);
+            this.limit = new CancellationTokenSource(Timeout.InfiniteTimeSpan, clock);
+            this.ended = CancellationTokenSource.CreateLinkedTokenSource(stop, this.limit.Token);
         }
 
         public CancellationToken Token => this.ended.Token;
@@ -94,7 +97,7 @@ internal static class EngineCalibration
         {
             this.calls++;
             if (this.calls <= WarmUpCalls) return this.stop;
-            if (this.calls == WarmUpCalls + 1) this.ended.CancelAfter(this.budget);
+            if (this.calls == WarmUpCalls + 1) this.limit.CancelAfter(this.budget);
             return this.ended.Token;
         }
 
@@ -106,7 +109,11 @@ internal static class EngineCalibration
             this.ended.Cancel();
         }
 
-        public void Dispose() => this.ended.Dispose();
+        public void Dispose()
+        {
+            this.ended.Dispose();
+            this.limit.Dispose();
+        }
     }
 
     private sealed class Device(string id, EngineEmbeddings.EmbeddingDeviceKind kind, Action<CancellationToken> batch, Run run) : EngineEmbeddings.IEmbeddingExecutor
