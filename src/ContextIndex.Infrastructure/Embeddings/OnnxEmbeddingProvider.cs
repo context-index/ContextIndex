@@ -659,7 +659,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     }
 
     /// <summary>Surfaces the first failure of a parallel loop as itself (callers report its message).</summary>
-    private static void RunParallel(Action loop)
+    internal static void RunParallel(Action loop)
     {
         try
         {
@@ -1232,11 +1232,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                 var cpu = sessions.Cpu ?? CreateCpuSession(modelPath);
                 try
                 {
-                    var ids = ProbeIds();
-                    var vectors = new float[ids.Length][];
-                    RunParallel(() => Parallel.For(0, ids.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(parallelism, 8) },
-                        i => vectors[i] = EmbedOne(cpu, ids[i], probe: true, stop: this.loadToken.Value)));
-                    return Probe(EmbeddingDevices.Cpu, null, vectors, null);
+                    return Probe(EmbeddingDevices.Cpu, null, CpuProbeVectors(cpu, Math.Min(parallelism, 8), this.loadToken.Value), null);
                 }
                 finally
                 {
@@ -1258,6 +1254,8 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         try
         {
             var session = replica.Sessions[0];
+            if (EngineChecks(session) && EngineDeviceCheck.AloneAndBatched(session, EmbeddingConsistency.ProbeTexts, MaxProbeTokens, replica.BatchTokens, this.loadToken.Value) is { } check)
+                return Probe(EmbeddingDevices.Of(replica.Gpu), replica.Gpu.Name, check.Vectors, check.BatchMinCosine);
             var ids = ProbeIds();
             if (replica.NpuShapes is { } shapes) ids = ids.Select(i => i.Length > shapes[^1].Sequence ? i[..shapes[^1].Sequence] : i).ToArray();
             var single = ids.Select(i => EmbedOn(replica, session, [i], probe: true, stop: this.loadToken.Value)[0]).ToArray();
@@ -1278,11 +1276,26 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         }
     }
 
-    private int[][] ProbeIds()
+    /// <summary>The probe texts on a CPU session, one text per call, <paramref name="degree"/> at the same time.</summary>
+    private float[][] CpuProbeVectors(LocalEmbeddingSession cpu, int degree, CancellationToken stop)
     {
-        var max = Math.Min(ProbeTokens, catalogModel?.MaxTokens ?? ProbeTokens);
-        return EmbeddingConsistency.ProbeTexts.Select(t => tokenizer!.Encode(t, max)).ToArray();
+        if (EngineChecks(cpu) && EngineDeviceCheck.Alone(cpu, EmbeddingConsistency.ProbeTexts, MaxProbeTokens, degree, stop) is { } checkedVectors) return checkedVectors;
+        var ids = ProbeIds();
+        var vectors = new float[ids.Length][];
+        RunParallel(() => Parallel.For(0, ids.Length, new ParallelOptions { MaxDegreeOfParallelism = degree },
+            i => vectors[i] = EmbedOne(cpu, ids[i], probe: true, stop: stop)));
+        return vectors;
     }
+
+    /// <summary>
+    /// Whether ContextIndex Engine measures the probe texts on this session (<see cref="EmbeddingOptions.EngineDeviceCheck"/>). Sessions of this
+    /// product (WebGPU, CoreML, NPUs, acceleration packs) are measured here.
+    /// </summary>
+    private bool EngineChecks(LocalEmbeddingSession session) => options.EngineDeviceCheck && session.Previous is null;
+
+    private int MaxProbeTokens => Math.Min(ProbeTokens, catalogModel?.MaxTokens ?? ProbeTokens);
+
+    private int[][] ProbeIds() => EmbeddingConsistency.ProbeTexts.Select(t => tokenizer!.Encode(t, MaxProbeTokens)).ToArray();
 
     private EmbeddingProbe Probe(string device, string? name, float[][] vectors, double? batchMin) => new()
     {
