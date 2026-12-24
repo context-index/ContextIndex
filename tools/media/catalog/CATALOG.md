@@ -743,7 +743,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Send questions to a web search provider? `admin.ai-models.web-consent` (dialog): 8 / 0 / 0
       - AiWebConsentCheck `admin.ai-models.web-consent.acknowledge` (setting): 8 / 0 / 0
   - Audit log `admin.audit` (page): 2 / 0 / 0 — **changed**
-    - What is audited `admin.audit.everything-audited` (behavior): 0 / 0 / 0
+    - What is audited `admin.audit.everything-audited` (behavior): 0 / 0 / 0 — **changed**
     - Export CSV `admin.audit.export` (action): 2 / 0 / 0 — **changed**
     - Filters `admin.audit.filters` (section): 2 / 0 / 0
       - Action `admin.audit.filters.action` (setting): 2 / 0 / 0 — **changed**
@@ -858,7 +858,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Discard changes `admin.database.change-database.save-bar.discard` (action): 2 / 0 / 0 — **changed**
       - Test connection `admin.database.change-database.test` (action): 7 / 0 / 0 — **changed**
       - Test result `admin.database.change-database.test-result` (element): 2 / 0 / 0 — **changed**
-    - Command line equivalents `admin.database.cli` (behavior): 0 / 0 / 0
+    - Command line equivalents `admin.database.cli` (behavior): 0 / 0 / 0 — **changed**
     - Current database `admin.database.current-database` (section): 7 / 0 / 0 — **changed**
       - {0} was selected on {1} by {2}; it takes effect after a restart. `admin.database.current-database.pending` (element): 0 / 0 / 0 — **changed**
     - How to fix `admin.database.pgvector-guide` (element): 0 / 0 / 0 — **changed**
@@ -2218,7 +2218,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Web search privacy `chat.answer-pipeline.web-search` (behavior): 0 / 0 / 0 — **changed**
   - Plugin needed for attachments `chat.attachments-plugin-dialog` (dialog): 13 / 0 / 0
     - Open the plugin store `chat.attachments-plugin-dialog.store` (action): 13 / 0 / 0
-  - Audit events `chat.audit` (behavior): 0 / 0 / 0
+  - Audit events `chat.audit` (behavior): 0 / 0 / 0 — **changed**
   - Answers continue in the background `chat.background-answers` (behavior): 3 / 0 / 0 — **changed**
   - Composer `chat.composer` (section): 20 / 0 / 0 — **changed**
     - Attachments `chat.composer.attachments` (section): 13 / 0 / 0 — **changed**
@@ -2272,7 +2272,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Rename conversation `chat.header.rename` (action): 1 / 0 / 0 — **changed**
     - Show conversations / Hide conversations `chat.header.sidebar-toggle` (action): 1 / 0 / 0 — **changed**
     - New conversation `chat.header.title` (element): 5 / 0 / 0 — **changed**
-  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0
+  - Restart recovery `chat.interrupted-recovery` (behavior): 0 / 0 / 0 — **changed**
   - The chat could not be loaded. `chat.load-error` (element): 1 / 0 / 0 — **changed**
   - Loading `chat.loading` (element): 3 / 0 / 0 — **changed**
   - Conversation `chat.log` (section): 1 / 0 / 0 — **changed**
@@ -2288,7 +2288,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Paragraph origin `chat.log.answer.body.origin-chips` (element): 0 / 0 / 0 — **changed**
       - Copy answer `chat.log.answer.copy` (action): 0 / 0 / 0 — **changed**
       - Documentation pages `chat.log.answer.documentation` (element): 15 / 0 / 0
-      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0
+      - Answer error `chat.log.answer.error` (element): 1 / 0 / 0 — **changed**
       - Helpful / Not helpful `chat.log.answer.feedback` (action): 1 / 0 / 0 — **changed**
       - Assistant `chat.log.answer.header` (element): 1 / 0 / 0 — **changed**
       - This answer used sources of projects you can no longer access; it is hidden. `chat.log.answer.hidden` (element): 0 / 0 / 0 — **changed**
@@ -2304,8 +2304,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Sources ({0}) `chat.log.answer.sources-toggle` (action): 0 / 0 / 0 — **changed**
       - Answer status `chat.log.answer.status` (element): 0 / 0 / 0
       - Project data looked up `chat.log.answer.tool-calls` (element): 1 / 0 / 0
-      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0
-      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0
+      - {0} notes `chat.log.answer.warnings` (element): 0 / 0 / 0 — **changed**
+      - The SearXNG instance blocks the JSON format. `chat.log.answer.web-json-disabled` (element): 0 / 0 / 0 — **changed**
     - Follows the answer `chat.log.auto-scroll` (behavior): 3 / 0 / 0 — **changed**
     - Allow access to your projects? `chat.log.consent` (section): 1 / 0 / 0
       - Allow for this conversation `chat.log.consent.allow` (action): 1 / 0 / 0 — **changed**
@@ -2338,7 +2338,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Export as .md `chat.memory-drawer.conversation.export` (action): 1 / 0 / 0 — **changed**
       - Save `chat.memory-drawer.conversation.save` (action): 1 / 0 / 0 — **changed**
       - Notes (Markdown) `chat.memory-drawer.conversation.text` (setting): 0 / 0 / 0
-    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0
+    - Memory notes are not enabled by an administrator. `chat.memory-drawer.not-allowed` (element): 0 / 0 / 0 — **changed**
     - All my conversations `chat.memory-drawer.user` (section): 1 / 0 / 0 — **changed**
       - Clear memory `chat.memory-drawer.user.clear` (action): 1 / 0 / 0
       - Use these notes in answers `chat.memory-drawer.user.enabled` (setting): 1 / 0 / 0
@@ -2875,13 +2875,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Project `indexing.diagnostics.project` (element): 2 / 0 / 0 — **changed**
     - Run {0} `indexing.diagnostics.run-filter` (element): 4 / 0 / 0 — **changed**
   - Indexing engine `indexing.engine` (section): 0 / 0 / 0
-    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0
+    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0 — **changed**
     - Auto-index after model download `indexing.engine.auto-index-after-download` (behavior): 0 / 0 / 0
     - Indexing from the command line `indexing.engine.cli` (behavior): 0 / 0 / 0
     - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
-    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0 — **changed**
+    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
     - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0 — **changed**
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
     - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
@@ -44593,13 +44593,13 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (2): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings
 - `user-guide/token-analytics` (4): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings; admin.client-agents.areas.delete: sources, strings; developers.credentials: strings
 
-### Pages with changed source files only (113)
+### Pages with changed source files only (109)
 
 - `about/accessibility`: 2 feature(s)
 - `administration/client-agents`: 6 feature(s)
 - `administration/data-directory`: 13 feature(s)
-- `administration/database`: 11 feature(s)
-- `administration/database-connections`: 54 feature(s)
+- `administration/database`: 13 feature(s)
+- `administration/database-connections`: 60 feature(s)
 - `administration/deployment-modes`: 21 feature(s)
 - `administration/diagnostics`: 57 feature(s)
 - `administration/index`: 3 feature(s)
@@ -44615,7 +44615,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugins`: 179 feature(s)
 - `administration/resource-limits`: 26 feature(s)
 - `administration/running-as-a-service`: 4 feature(s)
-- `administration/security-and-audit`: 14 feature(s)
 - `administration/security-hardening`: 26 feature(s)
 - `administration/settings`: 86 feature(s)
 - `administration/sign-in-methods`: 41 feature(s)
@@ -44631,7 +44630,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/models`: 2 feature(s)
 - `cli/plugins`: 4 feature(s)
 - `cli/projects`: 3 feature(s)
-- `cli/reference`: 2 feature(s)
 - `cli/remote-mode`: 2 feature(s)
 - `cli/service`: 2 feature(s)
 - `cli/users`: 5 feature(s)
@@ -44644,11 +44642,9 @@ English strings or settings of a feature the page describes changed after the pa
 - `getting-started/how-indexing-works`: 14 feature(s)
 - `getting-started/quick-start`: 40 feature(s)
 - `getting-started/system-requirements`: 5 feature(s)
-- `http-api/authentication`: 8 feature(s)
 - `http-api/errors`: 9 feature(s)
 - `http-api/index`: 5 feature(s)
 - `http-api/reference/administration`: 7 feature(s)
-- `http-api/reference/index`: 1 feature(s)
 - `http-api/versioning`: 5 feature(s)
 - `installation/backup-and-restore`: 5 feature(s)
 - `installation/client-agent`: 7 feature(s)
@@ -44699,7 +44695,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/my-usage`: 31 feature(s)
 - `user-guide/operations-dashboard`: 11 feature(s)
 - `user-guide/overview`: 13 feature(s)
-- `user-guide/projects`: 116 feature(s)
+- `user-guide/projects`: 121 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
 - `user-guide/reports`: 11 feature(s)
 - `user-guide/search`: 25 feature(s)
