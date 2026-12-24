@@ -852,6 +852,7 @@ Unigram, BPE ή WordPiece ή δεν διαθέτει `tokenizer.json`· χρησ
 | `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizer και υπολογισμός στη CPU από το ContextIndex Engine, με τα ίδια διανύσματα όπως πριν· `false`: ο προηγούμενος κώδικας (μόνο σε αυτή την έκδοση). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | Υπολογισμός σε GPU (DirectML) από το ContextIndex Engine, με τα ίδια διανύσματα όπως πριν· `false`: οι προηγούμενες συνεδρίες GPU (μόνο σε αυτή την έκδοση). |
 | `ContextIndex:Embeddings:EngineCalibration` | `true` | Το ContextIndex Engine μετρά αν είναι ταχύτερη η CPU ή η GPU (αυτόματη επιλογή συσκευής), με τους ίδιους κανόνες όπως πριν· `false`: η προηγούμενη μέτρηση (μόνο σε αυτή την έκδοση). |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | `true` | Το ContextIndex Engine υπολογίζει τις ενσωματώσεις των κειμένων δοκιμής για τον έλεγχο συσκευών (συνέπεια διανυσμάτων), με τα ίδια αποτελέσματα όπως πριν· `false`: η προηγούμενη μέτρηση (μόνο σε αυτή την έκδοση). |
 | `ContextIndex:Embeddings:EngineDispatcher` | `true` | Το ContextIndex Engine μοιράζει τις δέσμες μιας ευρετηρίασης στις συσκευές, με τα ίδια διανύσματα, πρόσθετα και ρυθμίσεις όπως πριν· `false`: η προηγούμενη κατανομή (μόνο σε αυτή την έκδοση). |
 
 Όλα τα κλειδιά: [Αναφορά διαμόρφωσης](../administration/configuration-reference).

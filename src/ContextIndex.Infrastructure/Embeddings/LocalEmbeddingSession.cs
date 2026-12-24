@@ -138,6 +138,30 @@ public sealed class LocalEmbeddingSession : IDisposable
         return Array.ConvertAll(texts, ids => (ids.Length > 0 ? computed[next++] : null) ?? Unusable());
     }
 
+    /// <summary>
+    /// Embeds <paramref name="texts"/> alone and, when <paramref name="maxBatchTokens"/> is above 1, again in padded batches (engine sessions only).
+    /// Nothing is compared with stored vectors: the vector-space guard does that with the probes it keeps.
+    /// </summary>
+    /// <exception cref="OnnxRuntimeException">An inference failed.</exception>
+    /// <exception cref="InvalidDataException">The tokenizer is damaged.</exception>
+    internal EngineOnnx.EmbeddingDeviceCheck CheckDevice(IReadOnlyList<string> texts, int maxTokens, int maxBatchTokens, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return engine!.CheckDevice(texts, stored: null, new EngineOnnx.EmbeddingDeviceCheckOptions { MaxTokens = maxTokens, MaxBatchTokens = maxBatchTokens },
+                cancellationToken);
+        }
+        catch (EngineEmbeddings.EmbeddingException exception) when (exception.InnerException is OnnxRuntimeException cause)
+        {
+            ExceptionDispatchInfo.Throw(cause);
+            throw;
+        }
+        catch (EngineEmbeddings.EmbeddingException exception)
+        {
+            throw new InvalidDataException(exception.Message, exception);
+        }
+    }
+
     private float[] Unusable()
     {
         var vector = new float[engine!.Model.ModelDimensions];

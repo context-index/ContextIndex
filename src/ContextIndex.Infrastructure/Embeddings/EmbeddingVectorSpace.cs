@@ -138,6 +138,23 @@ public static class EmbeddingConsistency
         return (min, sum / a.Count);
     }
 
+    /// <summary>
+    /// Minimum and mean cosine of two probes, compared by ContextIndex Engine (<see cref="EmbeddingProbeRecord.CompareWith"/>). The engine keeps no
+    /// record of a device with a vector that has no direction; such a probe is compared here, with the same arithmetic.
+    /// </summary>
+    public static (double Min, double Mean)? Compare(EmbeddingProbe a, EmbeddingProbe b)
+    {
+        var (first, second) = (a.Decode(), b.Decode());
+        if (a.Dimensions != b.Dimensions || Record(first) is not { } mine || Record(second) is not { } other) return Compare(first, second);
+        var cosines = mine.CompareWith(other);
+        return (Math.Min(1, cosines.Min), cosines.Mean);
+    }
+
+    /// <summary>The vectors with the texts they belong to; null for another number of vectors and for a vector that cannot be used.</summary>
+    private static EmbeddingProbeRecord? Record(float[][] vectors) =>
+        vectors.Length != ProbeTexts.Count || vectors.Any(v => !v.All(float.IsFinite) || v.All(x => x == 0)) ? null
+            : new EmbeddingProbeRecord(ProbeTexts, Array.ConvertAll(vectors, v => new ReadOnlyMemory<float>(v)));
+
     /// <summary>The cosine of two vectors of the same length, computed by ContextIndex Engine; 0 when one of them has no direction.</summary>
     public static double Cosine(ReadOnlySpan<float> a, ReadOnlySpan<float> b) => VectorPooling.CosineSimilarity(a, b);
 
@@ -695,7 +712,7 @@ public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<E
         if (a == b) return (1, 1);
         var first = Probe(model, a);
         var second = Probe(model, b);
-        return first is null || second is null ? null : EmbeddingConsistency.Compare(first.Decode(), second.Decode());
+        return first is null || second is null ? null : EmbeddingConsistency.Compare(first, second);
     }
 
     /// <summary>
@@ -707,7 +724,7 @@ public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<E
         var mine = Probe(space.Model, device);
         var reference = space.ReferenceProbe ?? Probe(space.Model, space.ReferenceDevice);
         if (mine is null || reference is null) return space.ReferenceDevice == device && space.ReferenceProbe is null ? (1, 1) : null;
-        return EmbeddingConsistency.Compare(mine.Decode(), reference.Decode());
+        return EmbeddingConsistency.Compare(mine, reference);
     }
 
     /// <summary>The space of a model key (in use or retired), else null.</summary>
@@ -765,7 +782,7 @@ public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<E
             if (space.ReferenceProbe is null && mine is not null) SetReference(space.ModelKey, mine);
             return verdict;
         }
-        var cosine = mine is null || reference is null ? null : EmbeddingConsistency.Compare(mine.Decode(), reference.Decode());
+        var cosine = mine is null || reference is null ? null : EmbeddingConsistency.Compare(mine, reference);
         var change = sameDevice || moved ? EmbeddingProbeChanges.Between(reference, mine) : stored is null ? EmbeddingProbeChanges.Between(previous, mine) : null;
         var trigger = remeasure ? EmbeddingVectorCheckTriggers.SpotCheck
             : stored is null && change is not null ? EmbeddingVectorCheckTriggers.Reprobe : EmbeddingVectorCheckTriggers.Load;
@@ -817,7 +834,7 @@ public sealed class EmbeddingVectorGuard(EmbeddingVectorSpaceStore store, Func<E
             return new EmbeddingGuardVerdict { Action = EmbeddingGuardAction.Proceed, Reason = EmbeddingGuardReasons.Established, ReferenceDevice = fresh.Device, Trigger = trigger };
         var reference = space.ReferenceProbe ?? Probe(profile.Model, space.ReferenceDevice);
         if (space.ReferenceProbe is null && space.ReferenceDevice == fresh.Device) SetReference(space.ModelKey, reference = stamped);
-        var cosine = reference is null ? null : EmbeddingConsistency.Compare(stamped.Decode(), reference.Decode());
+        var cosine = reference is null ? null : EmbeddingConsistency.Compare(stamped, reference);
         var consistent = cosine is { } value && value.Min >= Settings.Threshold;
         var sameDevice = space.ReferenceDevice == fresh.Device;
         var change = EmbeddingProbeChanges.Between(reference, stamped);

@@ -2874,21 +2874,21 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Diagnostics pages `indexing.diagnostics.pagination` (element): 0 / 0 / 0 — **changed**
     - Project `indexing.diagnostics.project` (element): 2 / 0 / 0 — **changed**
     - Run {0} `indexing.diagnostics.run-filter` (element): 4 / 0 / 0 — **changed**
-  - Indexing engine `indexing.engine` (section): 0 / 0 / 0 — **changed**
-    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0 — **changed**
+  - Indexing engine `indexing.engine` (section): 0 / 0 / 0
+    - Audit of runs `indexing.engine.audit` (behavior): 0 / 0 / 0
     - Auto-index after model download `indexing.engine.auto-index-after-download` (behavior): 0 / 0 / 0
     - Indexing from the command line `indexing.engine.cli` (behavior): 0 / 0 / 0
-    - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0 — **changed**
+    - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
-    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
+    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0 — **changed**
     - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0 — **changed**
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
-    - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0 — **changed**
+    - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
     - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0
     - Scheduler `indexing.engine.scheduler` (behavior): 0 / 0 / 0 — **changed**
     - Source policy at index time `indexing.engine.source-policy` (behavior): 0 / 0 / 0 — **changed**
-    - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0 — **changed**
+    - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0
     - File watcher `indexing.engine.watcher` (behavior): 0 / 0 / 0 — **changed**
   - Indexing now `indexing.indexing-now` (section): 9 / 0 / 0 — **changed**
     - Cancel run `indexing.indexing-now.cancel` (action): 10 / 0 / 0 — **changed**
@@ -2929,14 +2929,14 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Status `indexing.project-status.status` (element): 2 / 0 / 0 — **changed**
   - Refresh `indexing.refresh` (action): 8 / 0 / 0 — **changed**
   - Status `indexing.run-status` (element): 0 / 0 / 0
-    - Cancelled `indexing.run-status.cancelled` (element): 0 / 0 / 0 — **changed**
-    - Completed with errors `indexing.run-status.completed-with-errors` (element): 0 / 0 / 0 — **changed**
-    - Failed `indexing.run-status.failed` (element): 0 / 0 / 0 — **changed**
-    - Interrupted `indexing.run-status.interrupted` (element): 0 / 0 / 0 — **changed**
-    - Paused `indexing.run-status.paused` (element): 0 / 0 / 0 — **changed**
-    - Queued `indexing.run-status.queued` (element): 0 / 0 / 0 — **changed**
-    - Running `indexing.run-status.running` (element): 0 / 0 / 0 — **changed**
-    - Succeeded `indexing.run-status.succeeded` (element): 0 / 0 / 0 — **changed**
+    - Cancelled `indexing.run-status.cancelled` (element): 0 / 0 / 0
+    - Completed with errors `indexing.run-status.completed-with-errors` (element): 0 / 0 / 0
+    - Failed `indexing.run-status.failed` (element): 0 / 0 / 0
+    - Interrupted `indexing.run-status.interrupted` (element): 0 / 0 / 0
+    - Paused `indexing.run-status.paused` (element): 0 / 0 / 0
+    - Queued `indexing.run-status.queued` (element): 0 / 0 / 0
+    - Running `indexing.run-status.running` (element): 0 / 0 / 0
+    - Succeeded `indexing.run-status.succeeded` (element): 0 / 0 / 0
   - Queue and run history `indexing.runs` (section): 8 / 0 / 0 — **changed**
     - Run filters `indexing.runs.filters` (section): 0 / 0 / 0 — **changed**
       - Apply filters `indexing.runs.filters.apply` (action): 2 / 0 / 0 — **changed**
@@ -2958,7 +2958,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Indexing run · {0} `indexing.runs.run-id.header` (section): 2 / 0 / 0 — **changed**
         - Cancel run `indexing.runs.run-id.header.cancel` (action): 5 / 0 / 0 — **changed**
         - Pause run `indexing.runs.run-id.header.pause` (action): 5 / 0 / 0 — **changed**
-        - Resume run `indexing.runs.run-id.header.resume` (action): 5 / 0 / 0 — **changed**
+        - Resume run `indexing.runs.run-id.header.resume` (action): 5 / 0 / 0
         - Retry failed files `indexing.runs.run-id.header.retry-failed` (action): 0 / 0 / 0 — **changed**
         - Statistics & quality `indexing.runs.run-id.header.statistics` (action): 1 / 0 / 0
       - Live updates `indexing.runs.run-id.live-updates` (behavior): 1 / 0 / 0 — **changed**
@@ -2985,7 +2985,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Cancel run `indexing.runs.table.cancel` (action): 0 / 0 / 0 — **changed**
       - Log `indexing.runs.table.run-log` (action): 1 / 0 / 0
       - Diagnostics `indexing.runs.table.show-diagnostics` (action): 2 / 0 / 0 — **changed**
-  - Trigger `indexing.triggers` (element): 1 / 0 / 0 — **changed**
+  - Trigger `indexing.triggers` (element): 1 / 0 / 0
   - Visible runs `indexing.visibility` (behavior): 3 / 0 / 0 — **changed**
 - Workspace `layout` (section): 3 / 0 / 0
   - Access denied `layout.access-denied` (element): 0 / 0 / 0
@@ -3586,7 +3586,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Save changes `projects.id.save-bar` (section): 2 / 0 / 0 — **changed**
       - Discard changes `projects.id.save-bar.discard` (action): 2 / 0 / 0 — **changed**
       - Leave without saving `projects.id.save-bar.leave-guard` (behavior): 0 / 0 / 0 — **changed**
-      - Save `projects.id.save-bar.save` (action): 2 / 0 / 0 — **changed**
+      - Save `projects.id.save-bar.save` (action): 2 / 0 / 0
     - Statistics & quality `projects.id.statistics` (page): 9 / 0 / 0 — **changed**
       - Back to project `projects.id.statistics.back-to-project` (action): 1 / 0 / 0 — **changed**
       - Indexing `projects.id.statistics.indexing` (section): 0 / 0 / 0
@@ -3670,7 +3670,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Documents `projects.list.table.documents` (element): 1 / 0 / 0 — **changed**
       - Entities `projects.list.table.entities` (element): 1 / 0 / 0 — **changed**
       - Source folders `projects.list.table.folders` (element): 1 / 0 / 0 — **changed**
-      - Index now `projects.list.table.index-now` (action): 1 / 0 / 0 — **changed**
+      - Index now `projects.list.table.index-now` (action): 1 / 0 / 0
       - Last index `projects.list.table.last-index` (element): 1 / 0 / 0 — **changed**
       - Name `projects.list.table.name` (element): 1 / 0 / 0 — **changed**
       - Open `projects.list.table.open` (action): 1 / 0 / 0
@@ -3685,7 +3685,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Add folder `projects.new.code-folders.add-folder` (action): 4 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.code-folders.empty` (element): 3 / 0 / 0 — **changed**
     - Create and start indexing `projects.new.create-and-index` (action): 10 / 0 / 0 — **changed**
-    - Create project `projects.new.create-only` (action): 10 / 0 / 0 — **changed**
+    - Create project `projects.new.create-only` (action): 10 / 0 / 0
     - Database step `projects.new.database` (section): 9 / 0 / 0
       - Database provider `projects.new.database.provider` (setting): 4 / 0 / 0 — **changed**
     - Project details `projects.new.details` (section): 11 / 0 / 0 — **changed**

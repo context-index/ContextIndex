@@ -879,6 +879,7 @@ configuré avec `ContextIndex:Models:DownloadBaseUrl` ; les fichiers sont véri
 | `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizer et calcul sur CPU de ContextIndex Engine, avec les mêmes vecteurs qu'avant ; `false` : le code précédent (dans cette version uniquement). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | Calcul sur GPU (DirectML) de ContextIndex Engine, avec les mêmes vecteurs qu'avant ; `false` : les sessions GPU précédentes (dans cette version uniquement). |
 | `ContextIndex:Embeddings:EngineCalibration` | `true` | ContextIndex Engine mesure lequel est le plus rapide, le CPU ou le GPU (choix automatique de l'appareil), avec les mêmes règles qu'avant ; `false` : la mesure précédente (dans cette version uniquement). |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | `true` | ContextIndex Engine calcule les embeddings des textes de sonde du contrôle des appareils (cohérence des vecteurs), avec les mêmes résultats qu'avant ; `false` : la mesure précédente (dans cette version uniquement). |
 | `ContextIndex:Embeddings:EngineDispatcher` | `true` | ContextIndex Engine répartit les lots d'une indexation entre les appareils, avec les mêmes vecteurs, plugins et réglages qu'avant ; `false` : la répartition précédente (dans cette version uniquement). |
 
 Toutes les clés : [Référence de configuration](../administration/configuration-reference).

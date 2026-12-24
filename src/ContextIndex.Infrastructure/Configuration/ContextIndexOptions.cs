@@ -449,6 +449,12 @@ public sealed class EmbeddingOptions
     /// </summary>
     public bool EngineCalibration { get; set; } = true;
     /// <summary>
+    /// ContextIndex Engine embeds the probe texts of the device check, on the CPU and on DirectML GPUs (the same probes as before; stored ones stay
+    /// valid, and thresholds and policies do not change). <c>false</c> brings back the previous measurement; it is kept for one release and then
+    /// removed together with this setting. It has no effect on a device whose engine sessions are turned off.
+    /// </summary>
+    public bool EngineDeviceCheck { get; set; } = true;
+    /// <summary>
     /// The dispatcher of ContextIndex Engine gives the batches of an indexing run to the devices, also to those of a device pool (the same vectors,
     /// schedulers and settings as before). <c>false</c> brings back the previous dispatcher; it is kept for one release and then removed together
     /// with this setting.

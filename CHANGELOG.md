@@ -39,6 +39,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **ContextIndex Engine measures which device is faster for a local embedding model:** the automatic choice between the CPU and the GPU
   follows the same rules as before, and stored measurements stay valid. The configuration key
   `ContextIndex:Embeddings:EngineCalibration=false` brings the previous measurement back for this release.
+- **ContextIndex Engine checks whether two devices give the same vectors:** it embeds and compares the probe texts of the device check, on the CPU and
+  on GPUs with DirectML. Stored probes, thresholds and fallback policies stay as they are. The configuration key
+  `ContextIndex:Embeddings:EngineDeviceCheck=false` brings the previous measurement back for this release.
 - **ContextIndex Engine gives the texts of an indexing run to the devices that compute the embeddings**, also to several devices at once with a
   plugin for device pools. Plugins, batch settings, pauses and the figures per device work as before. A request to an embedding server that
   exceeds its time limit is now tried again and then reported as a failure; before, its texts could stay without a vector unnoticed. The
