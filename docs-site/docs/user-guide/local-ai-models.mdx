@@ -717,6 +717,7 @@ Server configuration (`appsettings.json` or environment variables) that affects 
 |---|---|---|
 | `ContextIndex:Chat:Allowed` | `true` | `false` disables the chat and every load. |
 | `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | Where the models are stored; the GPU self-test results are stored there too. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | `true` | ContextIndex Engine runs the local models for text on the CPU or on one GPU, with the same answers as before; `false`: always the previous runtime (in this release only). |
 | `ContextIndex:Monitoring:Enabled` | `true` | The *Machine load* tile needs it. |
 | `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | The GPU figure of *Machine load*. |
 | `GGML_VK_VISIBLE_DEVICES` (environment) | unset | When set, it decides which GPUs llama.cpp sees, instead of ContextIndex. |

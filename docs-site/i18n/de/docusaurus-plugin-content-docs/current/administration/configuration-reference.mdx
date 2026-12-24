@@ -220,6 +220,7 @@ Vorgaben für den KI-Chat; alles Weitere dazu (Modelle, Energiesparen, GPU) wird
 | `ContextIndex:Chat:MaxAttachmentBytes` | Ganzzahl | 20971520 | Grösstes Bild oder grösste Datei, die angehängt werden darf (Bytes; 20 MB). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | Ganzzahl | 524288000 | Was die Anhänge eines Benutzers auf der Platte belegen dürfen (Bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | boolesch | `true` | `false` entfernt die Websuche vollständig aus dem Chat; Administratoren können sie nicht aktivieren. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | boolesch | `true` | ContextIndex Engine führt die lokalen Chat-Modelle aus, für Text auf der CPU oder auf einer GPU. Antworten, Wahl des Geräts, Selbsttest der GPU und Modelleinstellungen sind dieselben wie bisher. Modelle, die Bilder lesen, die auf mehrere GPUs aufgeteilt sind oder deren Format die Engine nicht gleich ausführen kann, nutzen von selbst die bisherige Laufzeit. `false`: immer die bisherige Laufzeit; sie ist in dieser Version verfügbar und wird danach entfernt. |
 
 ## Zusätzliche Chat-Katalogeinträge {#chat-catalog}
 

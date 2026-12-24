@@ -218,6 +218,7 @@ Política del chat de IA; todo lo demás relacionado con él (modelos, ahorro de
 | `ContextIndex:Chat:MaxAttachmentBytes` | entero | 20971520 | Tamaño máximo de una imagen o un archivo que se puede adjuntar (bytes; 20 MB). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | entero | 524288000 | Espacio en disco que pueden ocupar los adjuntos de un usuario (bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | booleano | `true` | `false` elimina por completo la búsqueda web del chat; los administradores no pueden habilitarla. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | booleano | `true` | ContextIndex Engine ejecuta los modelos de chat locales, para texto en la CPU o en una GPU. Las respuestas, la elección del dispositivo, la autoprueba de la GPU y los ajustes de los modelos son los mismos que antes. Los modelos que leen imágenes, que se reparten entre varias GPU o cuyo formato el motor no puede ejecutar de la misma manera usan por sí solos el entorno de ejecución anterior. `false`: siempre el entorno de ejecución anterior; está disponible en esta versión y después se elimina. |
 
 ## Entradas adicionales del catálogo de chat {#chat-catalog}
 

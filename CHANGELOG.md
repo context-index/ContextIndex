@@ -46,6 +46,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   plugin for device pools. Plugins, batch settings, pauses and the figures per device work as before. A request to an embedding server that
   exceeds its time limit is now tried again and then reported as a failure; before, its texts could stay without a vector unnoticed. The
   configuration key `ContextIndex:Embeddings:EngineDispatcher=false` brings the previous distribution back for this release.
+- **ContextIndex Engine runs the local chat models** for text on the CPU or on one GPU: the answers are the same as before, and with a GPU the
+  first words appear sooner. Devices, plugins, the self-test of the GPU and the model settings work as before. Models that read images, that are
+  split across several GPUs or whose format the engine cannot run in the same way use the previous runtime by themselves. The configuration key
+  `ContextIndex:Chat:EngineLlamaCppRuntime=false` brings the previous runtime back for this release.
 - **Search index of ContextIndex Engine (in testing, off by default):** with `ContextIndex:Storage:EngineIndex=true`, an administrator can build
   a second search index for a project from its stored content, without reading files or computing vectors again. It is compared with the
   project's own tables before searches use it, and one command switches back. The project's own tables stay as they are. Commands:

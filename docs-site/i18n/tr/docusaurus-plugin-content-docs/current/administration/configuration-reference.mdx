@@ -218,6 +218,7 @@ Yapay zekâ sohbetinin politikası; bununla ilgili diğer her şey (modeller, en
 | `ContextIndex:Chat:MaxAttachmentBytes` | tam sayı | 20971520 | Eklenebilecek en büyük resim veya dosya (bayt; 20 MB). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | tam sayı | 524288000 | Bir kullanıcının eklerinin diskte kaplayabileceği alan (bayt; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | mantıksal | `true` | `false`, web aramasını sohbetten tamamen kaldırır; yöneticiler etkinleştiremez. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | mantıksal | `true` | ContextIndex Engine, yerel sohbet modellerini metin için CPU'da veya tek bir GPU'da çalıştırır. Yanıtlar, cihaz seçimi, GPU'nun kendi kendini sınaması ve model ayarları öncekilerle aynıdır. Görüntü okuyan, birden çok GPU'ya bölünen veya biçimini motorun aynı şekilde çalıştıramadığı modeller kendiliğinden önceki çalışma ortamını kullanır. `false`: her zaman önceki çalışma ortamı; bu sürümde kullanılabilir, sonra kaldırılır. |
 
 ## Ek sohbet kataloğu girdileri {#chat-catalog}
 

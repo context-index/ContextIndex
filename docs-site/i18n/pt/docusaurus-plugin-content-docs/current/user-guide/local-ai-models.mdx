@@ -715,6 +715,7 @@ Configuração do servidor (`appsettings.json` ou variáveis de ambiente) que af
 |---|---|---|
 | `ContextIndex:Chat:Allowed` | `true` | `false` desativa o Chat de IA e todos os carregamentos. |
 | `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | Onde os modelos são guardados; os resultados do autoteste da GPU também são guardados aí. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | `true` | O ContextIndex Engine executa os modelos locais para texto no CPU ou numa única GPU, com as mesmas respostas de antes; `false`: sempre o ambiente de execução anterior (apenas nesta versão). |
 | `ContextIndex:Monitoring:Enabled` | `true` | O bloco *Carga da máquina* depende desta definição. |
 | `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | O valor da GPU em *Carga da máquina*. |
 | `GGML_VK_VISIBLE_DEVICES` (ambiente) | não definida | Quando definida, determina que GPU o llama.cpp vê, em vez do ContextIndex. |

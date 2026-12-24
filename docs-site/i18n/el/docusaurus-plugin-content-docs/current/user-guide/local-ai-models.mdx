@@ -705,6 +705,7 @@ status`, `contextindex chat models list`) επιστρέφουν την ίδια
 |---|---|---|
 | `ContextIndex:Chat:Allowed` | `true` | Η τιμή `false` απενεργοποιεί τη συνομιλία και κάθε φόρτωση. |
 | `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | Η θέση αποθήκευσης των μοντέλων· εκεί αποθηκεύονται και τα αποτελέσματα του αυτοελέγχου GPU. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | `true` | Το ContextIndex Engine εκτελεί τα τοπικά μοντέλα για κείμενο στη CPU ή σε μία GPU, με τις ίδιες απαντήσεις όπως πριν· `false`: πάντα το προηγούμενο περιβάλλον εκτέλεσης (μόνο σε αυτή την έκδοση). |
 | `ContextIndex:Monitoring:Enabled` | `true` | Το πλακίδιο *Φόρτος μηχανήματος* απαιτεί αυτή τη ρύθμιση. |
 | `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | Η ένδειξη GPU στο πλακίδιο *Φόρτος μηχανήματος*. |
 | `GGML_VK_VISIBLE_DEVICES` (περιβάλλον) | δεν έχει οριστεί | Όταν οριστεί, καθορίζει ποιες GPU βλέπει το llama.cpp, αντί για το ContextIndex. |

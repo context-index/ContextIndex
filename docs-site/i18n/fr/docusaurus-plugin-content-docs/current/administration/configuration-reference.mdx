@@ -218,6 +218,7 @@ Règles du chat IA ; tous ses autres paramètres (modèles, économie d'énergi
 | `ContextIndex:Chat:MaxAttachmentBytes` | entier | 20971520 | Taille maximale d'une image ou d'un fichier pouvant être joint (octets ; 20 Mo). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | entier | 524288000 | Espace disque que les pièces jointes d'un utilisateur peuvent occuper (octets ; 500 Mo). |
 | `ContextIndex:Chat:WebSearchAllowed` | booléen | `true` | `false` retire entièrement la recherche web du chat ; les administrateurs ne peuvent pas l'activer. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | booléen | `true` | ContextIndex Engine exécute les modèles de chat locaux, pour le texte sur le CPU ou sur un seul GPU. Les réponses, le choix de l'appareil, l'autotest du GPU et les réglages des modèles sont les mêmes qu'avant. Les modèles qui lisent des images, qui sont répartis sur plusieurs GPU ou dont le moteur ne peut pas exécuter le format de la même façon utilisent d'eux-mêmes l'environnement d'exécution précédent. `false` : toujours l'environnement d'exécution précédent ; il est disponible dans cette version, puis supprimé. |
 
 ## Entrées supplémentaires du catalogue de chat {#chat-catalog}
 

@@ -218,6 +218,7 @@ Criteri della Chat IA; tutti gli altri aspetti (modelli, risparmio energetico, G
 | `ContextIndex:Chat:MaxAttachmentBytes` | intero | 20971520 | Dimensione massima di un'immagine o di un file che si può allegare (byte; 20 MB). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | intero | 524288000 | Spazio su disco che gli allegati di un utente possono occupare (byte; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | booleano | `true` | `false` rimuove completamente la ricerca web dalla chat; gli amministratori non possono abilitarla. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | booleano | `true` | ContextIndex Engine esegue i modelli di chat locali, per il testo sulla CPU o su una sola GPU. Le risposte, la scelta del dispositivo, l'autotest della GPU e le impostazioni dei modelli sono gli stessi di prima. I modelli che leggono immagini, che sono suddivisi tra più GPU o il cui formato il motore non può eseguire allo stesso modo usano da soli il runtime precedente. `false`: sempre il runtime precedente; è disponibile in questa versione e poi viene rimosso. |
 
 ## Voci aggiuntive del catalogo della chat {#chat-catalog}
 

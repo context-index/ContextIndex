@@ -702,6 +702,7 @@ Configurazione del server (`appsettings.json` o variabili d'ambiente) che influi
 |---|---|---|
 | `ContextIndex:Chat:Allowed` | `true` | `false` disabilita la chat e qualsiasi caricamento. |
 | `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | Dove sono memorizzati i modelli; vi vengono memorizzati anche i risultati dell'autotest della GPU. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | `true` | ContextIndex Engine esegue i modelli locali per il testo sulla CPU o su una sola GPU, con le stesse risposte di prima; `false`: sempre il runtime precedente (solo in questa versione). |
 | `ContextIndex:Monitoring:Enabled` | `true` | Necessario per il riquadro *Carico della macchina*. |
 | `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | Il dato sulla GPU in *Carico della macchina*. |
 | `GGML_VK_VISIBLE_DEVICES` (ambiente) | non impostata | Quando è impostata, determina quali GPU vede llama.cpp, al posto di ContextIndex. |
