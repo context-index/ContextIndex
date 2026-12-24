@@ -333,6 +333,33 @@ public sealed class CloudServiceTests
         Assert.Equal("system", (await setup.AuditAsync("cloud.catalog-refreshed")).Last().Actor);
     }
 
+    /// <summary>A new installation whose first download failed: the next visit of the store (a minute later) downloads it, without a click.</summary>
+    [Fact]
+    public async Task A_new_installation_whose_first_download_failed_gets_the_catalog_on_a_later_visit()
+    {
+        await using var setup = await CreateAsync();
+        int Fetches() => setup.Cloud.Calls.Count(c => c.Path.EndsWith("/index.json", StringComparison.Ordinal));
+
+        setup.Cloud.Offline = true;
+        var offline = await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Empty(offline.Plugins);
+        Assert.NotNull(offline.Error);
+        setup.Cloud.Offline = false;
+        await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(1, Fetches());
+
+        setup.Time.Now += CloudService.EmptyStoreRetryAge;
+        var online = await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Null(online.Error);
+        Assert.Equal(3, online.Plugins.Count);
+        Assert.Equal(2, Fetches());
+
+        // With a catalog to list, the hour applies again.
+        setup.Time.Now += CloudService.EmptyStoreRetryAge;
+        await setup.RunAsync(s => s.OpenStoreAsync(TestEnvironment.Admin, Ct));
+        Assert.Equal(2, Fetches());
+    }
+
     /// <summary>The administrator can switch the automatic check off: no automatic request, Check the catalog still works; audited old → new.</summary>
     [Fact]
     public async Task The_automatic_catalog_check_can_be_switched_off()

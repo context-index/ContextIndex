@@ -60,6 +60,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **Plugin store looked empty on a new installation:** while the first download of the signed catalog was still running, the store said
+  that nothing was there (the plugin catalog is off) and offered to set it up. It now shows that it is loading and lists the plugins when
+  the download ends; if the ContextIndex Cloud cannot be reached, the first visit says so and offers Retry. A failed first download is
+  also tried again when the store is opened a minute or more later, instead of only after an hour.
 - **Arrow keys on page tabs right after opening a page:** on a slow connection or a busy server the page heading or the
   linked section could take the focus from a tab you were already on, and the next arrow key, Home or End did nothing. The tab now keeps the focus.
 - **Watch mode indexed projects although nothing had changed:** builds, Git commands, a mere listing of the folder (also by the indexing

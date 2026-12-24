@@ -28,7 +28,7 @@
     </PageHeader>
 
     <PluginStoreBrowse @ref="storeBrowse" PluginsEnabled="@pluginsEnabled" @bind-Highlight="Plugin" Cloud="cloudState" OnInstalled="InstalledAsync"
-                       OnCloudAction="CloudActionAsync" OnRetry="RetryAsync" />
+                       CloudLoading="@(ProductOptions.Commerce.Enabled && cloudState is null)" OnCloudAction="CloudActionAsync" OnRetry="RetryAsync" />
     <PluginCloudSection @ref="cloudSection" OnChanged="ChangedAsync" OnStoreChanged="state => cloudState = state" />
 </div>
 

@@ -103,6 +103,8 @@ public sealed class FakeCloud : HttpMessageHandler
     public DateTimeOffset Now => Time.GetUtcNow();
     public List<Call> Calls { get; } = [];
     public bool Offline { get; set; }
+    /// <summary>While set and not completed, the catalog index is not answered (a slow first download).</summary>
+    public Task? CatalogHold { get; set; }
     public bool SalesOpen { get; set; }
     /// <summary>The status field <c>deployment</c> (null: production; <c>staging</c> for the test deployment).</summary>
     public string? Deployment { get; set; }
@@ -292,6 +294,7 @@ public sealed class FakeCloud : HttpMessageHandler
         var uri = request.RequestUri!;
         lock (gate) Calls.Add(new Call(request.Method.Method, uri.AbsolutePath, uri.Query, headers, body));
         if (Offline) throw new HttpRequestException("No such host is known. (cloud.example.test:443)");
+        if (CatalogHold is { } hold && uri.AbsolutePath.EndsWith("/index.json", StringComparison.Ordinal)) await hold.WaitAsync(cancellationToken);
         if (uri.Scheme != Uri.UriSchemeHttps) return Problem(400, "request-invalid", "HTTPS only.");
         if (uri.Host == new Uri(StorageOrigin).Host) lock (gate) return Storage(uri, request.Headers.Range);
         var path = uri.AbsolutePath;
