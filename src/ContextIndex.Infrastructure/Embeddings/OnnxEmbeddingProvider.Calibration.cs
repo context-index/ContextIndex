@@ -125,7 +125,9 @@ public sealed partial class OnnxEmbeddingProvider
             void Cpu(CancellationToken ct) => this.EmbedOnCpu(serving.Cpu ?? alternate.Cpu!, texts, prefix, tokens,
                 EmbeddingPurpose.Passage, this.parallelism, ct, calibration: true);
             void Gpu(CancellationToken ct) => this.EmbedOnGpu(pool, texts, prefix, tokens, EmbeddingPurpose.Passage, ct, calibration: true);
-            result ??= EmbeddingCalibration.Measure(gpu.Gpu.Name, texts.Length, Cpu, Gpu, TimeSpan.FromSeconds(90), stop);
+            var limit = TimeSpan.FromSeconds(90);
+            result ??= this.options.EngineCalibration ? EngineCalibration.Measure(gpu.Gpu.Name, texts, Cpu, Gpu, limit, stop)
+                : EmbeddingCalibration.Measure(gpu.Gpu.Name, texts.Length, Cpu, Gpu, limit, stop);
             stop.ThrowIfCancellationRequested();
             if (!result.Complete)
             {

@@ -442,6 +442,12 @@ public sealed class EmbeddingOptions
     /// code; it is kept for one release and then removed together with this setting. Acceleration packs, WebGPU, CoreML and NPUs are not affected.
     /// </summary>
     public bool EngineGpuInference { get; set; } = true;
+    /// <summary>
+    /// ContextIndex Engine measures whether a local model is faster on the CPU or on the GPU when the device is chosen automatically (the same
+    /// rules as before; stored measurements stay valid). <c>false</c> brings back the previous measurement; it is kept for one release and then
+    /// removed together with this setting.
+    /// </summary>
+    public bool EngineCalibration { get; set; } = true;
 }
 
 /// <summary>The limits of the idle unload of local embedding models (<see cref="EmbeddingOptions.IdleUnloadMinutes"/>).</summary>
