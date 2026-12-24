@@ -298,6 +298,11 @@ import Screenshot from '@site/src/components/Screenshot';
 | `project.storage.reverted` | أُعيد مشروع إلى قاعدة بياناته السابقة. |
 | `project.storage.database-deleted` | حُذفت قاعدة بيانات مشروع متقاعدة. |
 | `project.storage.shared-copy-removed` | أُزيلت نسخة مشروع من قاعدة البيانات المشتركة. |
+| `project.storage.engine-index-rebuild-started` | بدأت إعادة بناء فهرس البحث الخاص بمشروع (ContextIndex Engine). |
+| `project.storage.engine-index-built` | بُني فهرس بحث وقورن بجداول المشروع الخاصة؛ وهو ينتظر التأكيد. |
+| `project.storage.engine-index-failed` | فشلت إعادة بناء فهرس بحث؛ حُذف الفهرس الجديد وتبقى عمليات البحث كما كانت. |
+| `project.storage.engine-index-confirmed` | حُوِّل البحث في مشروع إلى فهرس البحث المعاد بناؤه. |
+| `project.storage.engine-index-reverted` | أُعيد البحث في مشروع إلى جداوله الخاصة وحُذف فهرس البحث. |
 | `project.storage.orphan-removed` | أزال تنظيف التخزين قاعدة بيانات مشروع متبقية (ملفًا أو قاعدة بيانات دون مشروع، أو صفًّا دون مشروعه). |
 | `project.storage.deletion-scheduled` | كان ملف قاعدة بيانات مشروع SQLite لا يزال قيد الاستخدام عندما أزاله تنظيف التخزين أو حذف مشروع؛ فوُضعت عليه علامة وهو يُحذف عند بدء تشغيل الخادم في المرة القادمة. |
 | `project.storage.pending-deletion-completed` | حذف فحص بدء التشغيل ملف قاعدة بيانات مشروع SQLite المُعلَّم للحذف (أو لم يتمكن من حذفه بعد). |

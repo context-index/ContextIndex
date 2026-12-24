@@ -95,6 +95,8 @@ public static class SqliteDatabaseFiles
         }
         if (remaining.Count == 0)
         {
+            // Its search indexes are derived data. One still in use goes at the next start (EngineIndexFiles.DeleteOrphans).
+            await EngineIndex.EngineIndexFiles.DeleteAllAsync(file);
             DeletePending(file);
             return DatabaseRemovalOutcome.Removed;
         }

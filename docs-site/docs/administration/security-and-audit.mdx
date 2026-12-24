@@ -302,6 +302,11 @@ reads (exports and downloads).
 | `project.storage.reverted` | A project was switched back to its previous database. |
 | `project.storage.database-deleted` | A retired project database was deleted. |
 | `project.storage.shared-copy-removed` | The copy of a project in the shared database was removed. |
+| `project.storage.engine-index-rebuild-started` | The rebuild of a project's search index (ContextIndex Engine) was started. |
+| `project.storage.engine-index-built` | A search index was built and compared with the project's own tables; it waits for the confirmation. |
+| `project.storage.engine-index-failed` | The rebuild of a search index failed; the new index was deleted and searches stay as they were. |
+| `project.storage.engine-index-confirmed` | The search of a project was switched to its rebuilt search index. |
+| `project.storage.engine-index-reverted` | The search of a project was switched back to its own tables and the search index was deleted. |
 | `project.storage.orphan-removed` | A leftover project database (a file or database without a project, or a row without its project) was removed by the storage cleanup. |
 | `project.storage.deletion-scheduled` | A SQLite project database file was still in use when the storage cleanup or a project deletion removed it; it was marked and is deleted at the next start of the server. |
 | `project.storage.pending-deletion-completed` | The startup check deleted (or could not yet delete) a SQLite project database file marked for deletion. |

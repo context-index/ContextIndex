@@ -91,6 +91,11 @@ public sealed class ChatOptions
     public long MaxAttachmentBytes { get; set; } = 20L * 1024 * 1024;
     /// <summary>What one user's attachments may use on disk (default 500 MB).</summary>
     public long AttachmentQuotaBytes { get; set; } = 500L * 1024 * 1024;
+    /// <summary>
+    /// Local models that ContextIndex Engine can run like the previous runtime are run by it (text on the CPU or on one GPU); false: always the
+    /// previous runtime, available for this release.
+    /// </summary>
+    public bool EngineLlamaCppRuntime { get; set; } = true;
     /// <summary>Additional catalog entries maintained by the operator (e.g. internally mirrored models), same fields as the built-in catalog.</summary>
     public List<ChatCatalogModel> AdditionalCatalog { get; set; } = [];
 }

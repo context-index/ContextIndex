@@ -93,7 +93,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Graf gezgini](./reference/graph-explorer) | 5 | Okuma |
 | [Proje yönetimi](./reference/project-management) | 9 | Oturum, Yönetici |
 | [Dizinleme](./reference/indexing) | 6 | Okuma, Oturum |
-| [Proje veritabanları](./reference/project-databases) | 15 | Oturum, Yönetici |
+| [Proje veritabanları](./reference/project-databases) | 19 | Oturum, Yönetici |
 | [API anahtarları](./reference/api-keys) | 3 | Oturum |
 | [Raporlar](./reference/reports) | 3 | Oturum |
 | [Sohbet](./reference/chat) | 26 | Oturum |
@@ -113,7 +113,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 431 uç nokta.
+24 grupta 435 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -178,6 +178,10 @@ ve diğer araçlar da bunları okuyabilir:
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](./reference/project-databases#post-manage-projects-projectid-storage-change) | Projeyi yeni bir veritabanına taşı: copy (verileri taşı) veya reindex (kaynaklardan yeniden oluştur); arka plan işi olarak çalışır. | Proje veritabanları | Yönetici |
 | [`POST /api/v1/manage/projects/{projectId}/storage/revert`](./reference/project-databases#post-manage-projects-projectid-storage-revert) | Projenin kullanımdan kaldırılmış bir veritabanına (veya storageId null ise paylaşılan veritabanına) geri dön; ardından bir dizinleme çalışması aradaki farkı kapatır. | Proje veritabanları | Yönetici |
 | [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](./reference/project-databases#post-manage-projects-projectid-storage-purge-shared-copy) | Bir projenin kendi veritabanına taşındıktan sonra paylaşılan veritabanında bıraktığı satırları kaldır. | Proje veritabanları | Yönetici |
+| [`GET /api/v1/manage/projects/{projectId}/storage/engine-index`](./reference/project-databases#get-manage-projects-projectid-storage-engine-index) | Projenin ContextIndex Engine arama dizini: durum, oluşturulan sürümler ve denetimleriyle son yeniden oluşturma. | Proje veritabanları | Yönetici |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-rebuild) | ContextIndex Engine arama dizinini kayıtlı içerikten bir arka plan işi olarak oluştur. | Proje veritabanları | Yönetici |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-confirm) | Projenin aramalarının yeniden oluşturulan arama dizinini kullanmasını sağla. | Proje veritabanları | Yönetici |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-revert) | Aramaların yeniden projenin kendi tablolarını kullanmasını sağla ve arama dizinini sil. | Proje veritabanları | Yönetici |
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Çağıranın API anahtarlarını listele (yöneticiler: all=true ile tüm anahtarlar). | API anahtarları | Oturum |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Bir API anahtarı oluştur (varsayılan olarak salt okunur; write ve admin kapsamları). Gizli değer bir kez döndürülür. | API anahtarları | Oturum |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Bir API anahtarını hemen iptal et. | API anahtarları | Oturum |

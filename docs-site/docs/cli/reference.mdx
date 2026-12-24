@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-433 commands in 52 groups.
+437 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -57,6 +57,10 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`projects storage change`](#projects-storage-change) | Local or remote | Move the project to another database (copy or re-index); you type the project id to confirm. |
 | [`projects storage revert`](#projects-storage-revert) | Local or remote | Switch the project back to its previous database. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Local or remote | Remove the project's copy in the shared database. |
+| [`projects storage engine-index show`](#projects-storage-engine-index-show) | Local or remote | The project's search index of ContextIndex Engine: state, builds, last rebuild. |
+| [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Local or remote | Build the search index from the stored content and check it (searches do not change yet). |
+| [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Local or remote | Let searches of the project use the rebuilt search index. |
+| [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Local or remote | Let searches use the project's own tables again and delete the search index. |
 | [`indexing status`](#indexing-status) | Remote | Indexing status of the projects with the live progress of running runs. |
 | [`indexing watch`](#indexing-watch) | Remote | Whether Git is available on the server and which projects are watched, with the folders that are not watched now. |
 | [`runs list`](#runs-list) | Remote | Indexing runs, newest first, with filters. |
@@ -1245,6 +1249,70 @@ contextindex projects storage purge-shared-copy <id>
 | Mode | Local or remote |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` |
 | Audited | `project.storage.shared-copy-removed` |
+
+### `contextindex projects storage engine-index show` {#projects-storage-engine-index-show}
+
+The project's search index of ContextIndex Engine: state, builds, last rebuild.
+
+Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index show <id>
+```
+
+| | |
+|---|---|
+| Mode | Local or remote |
+| HTTP API | `GET /api/v1/manage/projects/{projectId}/storage/engine-index` |
+| Audited | None |
+
+### `contextindex projects storage engine-index rebuild` {#projects-storage-engine-index-rebuild}
+
+Build the search index from the stored content and check it (searches do not change yet).
+
+Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index rebuild <id>
+```
+
+| | |
+|---|---|
+| Mode | Local or remote |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` |
+| Audited | `project.storage.engine-index-rebuild-started` |
+
+### `contextindex projects storage engine-index confirm` {#projects-storage-engine-index-confirm}
+
+Let searches of the project use the rebuilt search index.
+
+Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index confirm <id>
+```
+
+| | |
+|---|---|
+| Mode | Local or remote |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` |
+| Audited | `project.storage.engine-index-confirmed` |
+
+### `contextindex projects storage engine-index revert` {#projects-storage-engine-index-revert}
+
+Let searches use the project's own tables again and delete the search index.
+
+Locally (on the server) it works without an API key; with --server it needs an admin key and ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index revert <id>
+```
+
+| | |
+|---|---|
+| Mode | Local or remote |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
+| Audited | `project.storage.engine-index-reverted` |
 
 ### `contextindex projects features` {#projects-features}
 

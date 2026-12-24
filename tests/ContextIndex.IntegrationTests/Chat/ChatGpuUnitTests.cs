@@ -65,6 +65,7 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
     /// <summary>The options of every generation (CPU or GPU, threads), in order.</summary>
     public List<LlamaGenerateOptions> Generations { get; } = [];
     public Func<LlamaLoadOptions, Exception?> LoadFailure { get; set; } = _ => null;
+    public Func<LlamaLoadOptions, bool> ReadsImages { get; set; } = _ => true;
     /// <summary>(token index, on the GPU) → exception to throw instead of the token.</summary>
     public Func<int, bool, Exception?> TokenFailure { get; set; } = (_, _) => null;
     public TimeSpan GpuTokenDelay { get; set; } = TimeSpan.FromMilliseconds(1);
@@ -174,6 +175,7 @@ public sealed class FakeLlamaRuntime : ILlamaRuntime
         public string Path => options.Path;
         public int GpuLayers => options.GpuLayers;
         public string? Device => options.Device;
+        public bool ReadsImages => runtime.ReadsImages(options);
         public int LayerCount => 36;
         public bool Disposed { get; private set; }
         public int CountTokens(string text) => TokenEstimator.Estimate(text);
@@ -867,6 +869,12 @@ public sealed class ChatGpuUnitTests : IDisposable
                     writer.Write(8u);
                     writer.Write((ulong)array.Length);
                     foreach (var item in array) Text(item);
+                    break;
+                case int[] numbers:
+                    writer.Write(9u);
+                    writer.Write(5u);
+                    writer.Write((ulong)numbers.Length);
+                    foreach (var number in numbers) writer.Write(number);
                     break;
             }
         }

@@ -698,6 +698,7 @@ status`، `contextindex chat models list`) المعلومة نفسها: `vision`
 |---|---|---|
 | `ContextIndex:Chat:Allowed` | `true` | تعطل القيمة `false` المحادثة وجميع عمليات التحميل. |
 | `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | مكان تخزين النماذج؛ وتُخزَّن فيه أيضًا نتائج الاختبار الذاتي لوحدات GPU. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | `true` | يشغّل ContextIndex Engine النماذج المحلية للنصوص على المعالج المركزي CPU أو على وحدة GPU واحدة، بالإجابات نفسها كما في السابق؛ `false`: بيئة التشغيل السابقة دائمًا (في هذا الإصدار فقط). |
 | `ContextIndex:Monitoring:Enabled` | `true` | تحتاج إليه لوحة *حِمل الجهاز*. |
 | `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | بيانات GPU في *حِمل الجهاز*. |
 | `GGML_VK_VISIBLE_DEVICES` (متغير بيئة) | غير معيّن | عند تعيينه، يحدد وحدات GPU التي يراها llama.cpp بدلًا من ContextIndex. |

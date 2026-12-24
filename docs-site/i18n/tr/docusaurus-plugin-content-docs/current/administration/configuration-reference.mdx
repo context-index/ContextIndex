@@ -94,6 +94,7 @@ Her projenin kendi veritabanı vardır: bir SQLite dosyası veya [Veritabanı ba
 | `ContextIndex:Storage:VectorCacheIdleMinutes` | tam sayı | 15 | Bir SQLite projesinin vektörleri, ilk anlamsal aramasından (veya başlangıçtaki ön hazırlıktan, `ContextIndex:Search:WarmUp`) sonra bellekte tutulur ve bu kadar dakika boyunca anlamsal arama yapılmazsa bellekten kaldırılır (bellek baskısı altında bir dakika sonra). `0`: veritabanı açıkken tutulur. |
 | `ContextIndex:Storage:LargeSqliteProjectChunks` | tam sayı | 50000 | En az bu kadar parçası olan bir SQLite projesi "büyük" sayılır: pgvector ile PostgreSQL önerilir. `0`: kapalı. |
 | `ContextIndex:Storage:LargeSqliteProjectSizeMb` | tam sayı | 1024 | MB cinsinden en az bu boyuttaki bir SQLite proje veritabanı "büyük" sayılır. `0`: kapalı. |
+| `ContextIndex:Storage:EngineIndex` | mantıksal | `false` | Deneme aşamasında. `true`: bir yönetici `contextindex projects storage engine-index` ile bir proje için ContextIndex Engine arama dizini oluşturabilir, onaylayabilir ve kaldırabilir. Projenin kendi tabloları korunur; dizin eksikse veya güncel değilse aramalar hemen onları kullanır. `false`: aramalar yalnızca bu tabloları kullanır. |
 | `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` | tam sayı | 5 | PostgreSQL proje veritabanı başına havuzdaki bağlantılar (bir hibrit arama üç bağlantı kullanır). Boştaki bağlantılar 15 saniye sonra kapanır. |
 | `ContextIndex:Storage:PostgresMaxOpenDatabases` | tam sayı | 14 | Aynı anda bağlantı kurulan PostgreSQL proje veritabanları. Havuz boyutuyla birlikte sunucu bağlantılarını sınırlar: süreç başına en fazla bu değer × (havuz boyutu + 1) (14 × 6 = 84). Tüm süreçlerin toplamını sunucunun `max_connections` değerinin altında tut. |
 | `ContextIndex:Storage:FederatedQueryConcurrency` | tam sayı | 32 | Projeler arası tek bir aramada paralel sorgulanan proje veritabanları. |
@@ -173,6 +174,12 @@ Saklanan gizli bilgileri şifreleyen anahtar halkası ve uzak Git yansıları.
 | `ContextIndex:DataProtection:CertificatePath` | metin | (yok) | Data Protection anahtar halkasını diskte şifreleyen bir PFX sertifikası (Linux ve macOS'ta önerilir; Windows DPAPI kullanır). |
 | `ContextIndex:DataProtection:CertificatePassword` | metin | (yok) | Sertifikanın parolası. |
 
+## İndeksleme {#indexing}
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | boolean | `true` | ContextIndex Engine, bir indekslemenin işini yürütür: indekslemenin tamamlandığını, başarısız olduğunu veya iptal edildiğini belirler ve okuma, analiz ve kaydetmenin ne kadar sürdüğünü ölçer. İndekslenen içerik, çözümleyiciler ve eklentiler öncekilerle aynıdır. `false`: önceki kod; bu sürümde kullanılabilir, sonra kaldırılır. |
+
 ## Arama {#search}
 
 | Anahtar | Tür | Varsayılan | Etki |
@@ -196,6 +203,11 @@ Embedding modellerinin indirmeleri ve donanımı ([Modeller ve Embedding'ler](..
 | `ContextIndex:Embeddings:Npu:ProviderLibraries` | eşleme | (yok) | Sağlayıcı adına göre kaydedilecek ONNX Runtime eklenti yürütme sağlayıcısı kitaplıkları, ör. `OpenVINOExecutionProvider` = Linux'ta Intel NPU'ları için OpenVINO eklenti kitaplığının yolu. |
 | `ContextIndex:Embeddings:IdleUnloadMinutes` | integer | 15 | Yüklü bir yerel (ONNX) embedding modeli, bu kadar dakika embedding çağrısı almazsa bellekten kaldırılır ve bir sonraki kullanımda yeniden yüklenir; çalışan çağrılar önce tamamlanır. `0`: hiçbir zaman; en fazla 10080 (bir hafta). [Modeller ve Embedding'ler → Donanım](../user-guide/models-and-embeddings#idle-unload) altında ayarlanan değer (veritabanında saklanır) önceliklidir. |
 | `ContextIndex:Embeddings:ShareGpuWithChat` | boolean | `true` | Yerel embedding modelleri bir GPU'yu yerel sohbet modelleriyle paylaşır: bir sohbet modeli o GPU'nun belleğine ihtiyaç duyduğunda boştaki bir embedding modeli bellekten kaldırılır ve sohbet modelleri bu belleğe ihtiyaç duyduğu sürece embedding modeli CPU'ya yüklenir. `false`: birbirlerini asla hesaba katmazlar. |
+| `ContextIndex:Embeddings:EngineInference` | boolean | `true` | ContextIndex Engine, yerel (ONNX) embedding modellerine verilen metinleri token'lara ayırır ve modelleri CPU'da hesaplar. Vektörler öncekilerle aynıdır; bu nedenle hiçbir embedding yeniden hesaplanmaz. `false`: önceki kod; bu sürümde kullanılabilir, sonra kaldırılır. GPU ve NPU'lardaki hesaplamalar etkilenmez. |
+| `ContextIndex:Embeddings:EngineGpuInference` | boolean | `true` | ContextIndex Engine, yerel (ONNX) embedding modellerini DirectML ile GPU'larda da hesaplar. Vektörler öncekilerle aynıdır; bu nedenle hiçbir embedding yeniden hesaplanmaz. `false`: önceki GPU oturumları; bu sürümde kullanılabilir, sonra kaldırılır. Hızlandırma eklentileri, WebGPU, CoreML ve NPU'lar etkilenmez. |
+| `ContextIndex:Embeddings:EngineCalibration` | boolean | `true` | Cihaz otomatik seçildiğinde ContextIndex Engine, yerel (ONNX) bir embedding modelinin CPU'da mı yoksa GPU'da mı daha hızlı olduğunu ölçer. Kurallar öncekilerle aynıdır ve kayıtlı ölçümler geçerli kalır. `false`: önceki ölçüm; bu sürümde kullanılabilir, sonra kaldırılır. |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | boolean | `true` | ContextIndex Engine, yerel (ONNX) embedding modelleri için cihaz denetiminin sınama metinlerinin embedding'lerini CPU'da ve DirectML ile GPU'larda hesaplar. Sonuçlar öncekilerle aynıdır: kayıtlı ölçümler, eşikler ve ilkeler geçerli kalır. `false`: önceki ölçüm; bu sürümde kullanılabilir, sonra kaldırılır. Hızlandırma eklentileri, WebGPU, CoreML ve NPU'lar etkilenmez. |
+| `ContextIndex:Embeddings:EngineDispatcher` | boolean | `true` | ContextIndex Engine, bir indekslemenin gruplarını embedding'leri hesaplayan cihazlara dağıtır; cihaz havuzu eklentisiyle aynı anda birden çok cihaza da dağıtır. Vektörler, eklentiler ve grup ayarları öncekilerle aynıdır. `false`: önceki dağıtım; bu sürümde kullanılabilir, sonra kaldırılır. |
 
 ## Yapay zekâ sohbeti ve yerel modeller {#chat}
 
@@ -212,6 +224,7 @@ Yapay zekâ sohbetinin politikası; bununla ilgili diğer her şey (modeller, en
 | `ContextIndex:Chat:MaxAttachmentBytes` | tam sayı | 20971520 | Eklenebilecek en büyük resim veya dosya (bayt; 20 MB). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | tam sayı | 524288000 | Bir kullanıcının eklerinin diskte kaplayabileceği alan (bayt; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | mantıksal | `true` | `false`, web aramasını sohbetten tamamen kaldırır; yöneticiler etkinleştiremez. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | mantıksal | `true` | ContextIndex Engine, yerel sohbet modellerini metin için CPU'da veya tek bir GPU'da çalıştırır. Yanıtlar, cihaz seçimi, GPU'nun kendi kendini sınaması ve model ayarları öncekilerle aynıdır. Görüntü okuyan, birden çok GPU'ya bölünen veya biçimini motorun aynı şekilde çalıştıramadığı modeller kendiliğinden önceki çalışma ortamını kullanır. `false`: her zaman önceki çalışma ortamı; bu sürümde kullanılabilir, sonra kaldırılır. |
 
 ## Ek sohbet kataloğu girdileri {#chat-catalog}
 

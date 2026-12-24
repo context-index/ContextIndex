@@ -12,6 +12,7 @@ using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Events;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
+using ContextIndex.Infrastructure.Storage.EngineIndex;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ContextIndex.Cli.Commands;
@@ -143,6 +144,26 @@ public static class InfrastructureCommands
             await sp.GetRequiredService<StorageJobService>().PurgeSharedCopyAsync(Admin, project, ProjectCommands.TypedConfirmation(c, project), default);
             Signal(c, "shared-copy-removed");
             return null;
+        },
+        ["projects storage engine-index show"] = async (c, sp) => await sp.GetRequiredService<EngineIndexService>().GetAsync(Admin, c.Argument(0, "project id"), default),
+        ["projects storage engine-index rebuild"] = async (c, sp) =>
+        {
+            var job = await sp.GetRequiredService<EngineIndexService>().RebuildAsync(Admin, c.Argument(0, "project id"), default);
+            ExternalChangeSignals.TryWrite(c.Services.GetRequiredService<IDataPaths>(), "storage-job", job.Id.ToString(), "queued");
+            c.Error.WriteLine("note: the rebuild runs on the server; follow it with 'contextindex storage job " + job.Id + "'.");
+            return job;
+        },
+        ["projects storage engine-index confirm"] = async (c, sp) =>
+        {
+            var project = c.Argument(0, "project id");
+            c.Confirm($"Let searches of project {project} use the rebuilt search index?");
+            return await sp.GetRequiredService<EngineIndexService>().ConfirmAsync(Admin, project, default);
+        },
+        ["projects storage engine-index revert"] = async (c, sp) =>
+        {
+            var project = c.Argument(0, "project id");
+            c.Confirm($"Delete the search index of project {project} and search its own tables again?");
+            return await sp.GetRequiredService<EngineIndexService>().RevertAsync(Admin, project, default);
         },
     };
 

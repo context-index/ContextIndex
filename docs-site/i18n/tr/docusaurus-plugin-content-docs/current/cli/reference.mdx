@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 433 komut.
+52 grupta 437 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -57,6 +57,10 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`projects storage change`](#projects-storage-change) | Yerel veya uzak | Projeyi başka bir veritabanına taşır (kopyalama veya yeniden dizinleme); onaylamak için proje kimliğini yazarsın. |
 | [`projects storage revert`](#projects-storage-revert) | Yerel veya uzak | Projeyi önceki veritabanına geri döndürür. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Yerel veya uzak | Projenin paylaşılan veritabanındaki kopyasını kaldırır. |
+| [`projects storage engine-index show`](#projects-storage-engine-index-show) | Yerel veya uzak | Projenin ContextIndex Engine arama dizini: durum, oluşturulan sürümler, son yeniden oluşturma. |
+| [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Yerel veya uzak | Arama dizinini kayıtlı içerikten oluştur ve denetle (aramalar henüz değişmez). |
+| [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Yerel veya uzak | Projenin aramalarının yeniden oluşturulan arama dizinini kullanmasını sağla. |
+| [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Yerel veya uzak | Aramaların yeniden projenin kendi tablolarını kullanmasını sağla ve arama dizinini sil. |
 | [`indexing status`](#indexing-status) | Uzak | Projelerin dizinleme durumu; süren çalışmaların canlı ilerlemesiyle birlikte. |
 | [`indexing watch`](#indexing-watch) | Uzak | Git'in sunucuda kullanılabilir olup olmadığı ve hangi projelerin izlendiği; şu anda izlenmeyen klasörlerle birlikte. |
 | [`runs list`](#runs-list) | Uzak | Dizinleme çalışmaları, en yenisi önce, filtrelerle. |
@@ -1245,6 +1249,70 @@ contextindex projects storage purge-shared-copy <id>
 | Mod | Yerel veya uzak |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` |
 | Denetim kaydı | `project.storage.shared-copy-removed` |
+
+### `contextindex projects storage engine-index show` {#projects-storage-engine-index-show}
+
+Projenin ContextIndex Engine arama dizini: durum, oluşturulan sürümler, son yeniden oluşturma.
+
+Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir.
+
+```text
+contextindex projects storage engine-index show <id>
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `GET /api/v1/manage/projects/{projectId}/storage/engine-index` |
+| Denetim kaydı | Yok |
+
+### `contextindex projects storage engine-index rebuild` {#projects-storage-engine-index-rebuild}
+
+Arama dizinini kayıtlı içerikten oluştur ve denetle (aramalar henüz değişmez).
+
+Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir.
+
+```text
+contextindex projects storage engine-index rebuild <id>
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` |
+| Denetim kaydı | `project.storage.engine-index-rebuild-started` |
+
+### `contextindex projects storage engine-index confirm` {#projects-storage-engine-index-confirm}
+
+Projenin aramalarının yeniden oluşturulan arama dizinini kullanmasını sağla.
+
+Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir.
+
+```text
+contextindex projects storage engine-index confirm <id>
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` |
+| Denetim kaydı | `project.storage.engine-index-confirmed` |
+
+### `contextindex projects storage engine-index revert` {#projects-storage-engine-index-revert}
+
+Aramaların yeniden projenin kendi tablolarını kullanmasını sağla ve arama dizinini sil.
+
+Yerelde (sunucuda) API anahtarı olmadan çalışır; --server ile bir admin anahtarı ve ContextIndex:Api:AllowInfrastructureWithApiKeys gerekir.
+
+```text
+contextindex projects storage engine-index revert <id>
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
+| Denetim kaydı | `project.storage.engine-index-reverted` |
 
 ### `contextindex projects features` {#projects-features}
 

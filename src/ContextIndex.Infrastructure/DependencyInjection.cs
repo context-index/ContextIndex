@@ -223,6 +223,12 @@ public static class DependencyInjection
         services.AddSingleton<KnowledgeStorePool>();
         services.AddSingleton<KeyDigestCache>(_ => new KeyDigestCache());
         services.TryAddSingleton<KnowledgeWriteMeter>();
+        // The search index of ContextIndex Engine (off by default). Only the server copies later changes into it.
+        services.AddSingleton(sp => new Storage.EngineIndex.EngineIndexes(sp.GetRequiredService<KnowledgeStorePool>(), sp.GetRequiredService<ContextIndexOptions>(),
+            sp.GetRequiredService<ILogger<Storage.EngineIndex.EngineIndexes>>(), catchUp: host == ContextIndexHostKind.Web));
+        services.AddScoped<Storage.EngineIndex.EngineIndexService>();
+        if (host == ContextIndexHostKind.Web)
+            services.AddSingleton<ContextIndex.Core.Events.IDomainEventHandler<ContextIndex.Core.Events.IndexRunCompleted>, Storage.EngineIndex.EngineIndexRunHandler>();
         services.AddSingleton<KnowledgeStoreRouter>();
         services.AddSingleton<IKnowledgeIndexWriter>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
         services.AddSingleton<IKnowledgeIndexReader>(sp => sp.GetRequiredService<KnowledgeStoreRouter>());
@@ -415,6 +421,8 @@ public static class DependencyInjection
         services.TryAddScoped<ProjectService>();
         services.AddIndexingModule(o =>
         {
+            o.EngineDispatcher = options.Embeddings.EngineDispatcher;
+            o.EnginePipeline = options.Indexing.EnginePipeline;
             // Watch mode on folders mounted from a Windows host: their changes are found by checking the files (no change notifications).
             if (sourcePathPolicy.Options.HostFolders.Any(f => f.PollForChanges)) o.PollForChanges = sourcePathPolicy.NeedsPolling;
             o.MaxConcurrentRuns = options.Monitoring.Budgets.MaxConcurrentIndexingRuns is > 0 and var configured

@@ -77,7 +77,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [مستكشف الرسم البياني](./reference/graph-explorer) | 5 | قراءة |
 | [إدارة المشاريع](./reference/project-management) | 9 | جلسة، مسؤول |
 | [الفهرسة](./reference/indexing) | 6 | قراءة، جلسة |
-| [قواعد بيانات المشاريع](./reference/project-databases) | 15 | جلسة، مسؤول |
+| [قواعد بيانات المشاريع](./reference/project-databases) | 19 | جلسة، مسؤول |
 | [مفاتيح API](./reference/api-keys) | 3 | جلسة |
 | [التقارير](./reference/reports) | 3 | جلسة |
 | [المحادثة](./reference/chat) | 26 | جلسة |
@@ -97,7 +97,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
-431 نقطة نهاية في 24 مجموعة.
+435 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -162,6 +162,10 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](./reference/project-databases#post-manage-projects-projectid-storage-change) | نقل المشروع إلى قاعدة بيانات جديدة: copy (ترحيل البيانات) أو reindex (إعادة البناء من المصادر)، كمهمة في الخلفية. | قواعد بيانات المشاريع | مسؤول |
 | [`POST /api/v1/manage/projects/{projectId}/storage/revert`](./reference/project-databases#post-manage-projects-projectid-storage-revert) | التراجع إلى قاعدة بيانات متقاعدة للمشروع (أو إلى قاعدة البيانات المشتركة إذا كانت قيمة storageId هي null)؛ ويستدرك تشغيل فهرسة ما فات. | قواعد بيانات المشاريع | مسؤول |
 | [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](./reference/project-databases#post-manage-projects-projectid-storage-purge-shared-copy) | إزالة الصفوف التي تركها مشروع في قاعدة البيانات المشتركة بعد انتقاله إلى قاعدة بيانات مستقلة. | قواعد بيانات المشاريع | مسؤول |
+| [`GET /api/v1/manage/projects/{projectId}/storage/engine-index`](./reference/project-databases#get-manage-projects-projectid-storage-engine-index) | فهرس البحث من ContextIndex Engine الخاص بالمشروع: الحالة والنسخ المبنية وآخر إعادة بناء مع عمليات التحقق الخاصة بها. | قواعد بيانات المشاريع | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-rebuild) | بناء فهرس البحث من ContextIndex Engine من المحتوى المخزَّن، كمهمة في الخلفية. | قواعد بيانات المشاريع | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-confirm) | جعل عمليات البحث في المشروع تستخدم فهرس البحث المعاد بناؤه. | قواعد بيانات المشاريع | مسؤول |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-revert) | جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث. | قواعد بيانات المشاريع | مسؤول |
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | سرد مفاتيح API الخاصة بالمستدعي (المسؤولون: كل المفاتيح مع all=true). | مفاتيح API | جلسة |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | إنشاء مفتاح API (للقراءة فقط افتراضيًا؛ والنطاقان write وadmin). يُعاد السر مرة واحدة. | مفاتيح API | جلسة |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | إبطال مفتاح API فورًا. | مفاتيح API | جلسة |

@@ -11,7 +11,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 
 **Τοπική**: σε αυτή τη διεργασία, στον κατάλογο δεδομένων (χωρίς διακομιστή, χωρίς κλειδί API). **Απομακρυσμένη**: το HTTP API ενός διακομιστή που εκτελείται (`--server` ή `CONTEXTINDEX_SERVER` και ένα κλειδί API). Κάθε εντολή δέχεται επίσης `--json` (έξοδος JSON), `--help` και, στην τοπική λειτουργία, `--data`· οι απομακρυσμένες εντολές δέχονται `--server` και `--api-key-file`· οι εντολές που αλλάζουν κάτι δέχονται `--yes` (επιβεβαίωση χωρίς ερώτηση).
 
-433 εντολές σε 52 ομάδες.
+437 εντολές σε 52 ομάδες.
 
 | Εντολή | Λειτουργία | Σύνοψη |
 |---|---|---|
@@ -57,6 +57,10 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`projects storage change`](#projects-storage-change) | Τοπική ή απομακρυσμένη | Μεταφορά του έργου σε άλλη βάση δεδομένων (αντιγραφή ή νέα ευρετηρίαση)· πληκτρολογείς το id του έργου για επιβεβαίωση. |
 | [`projects storage revert`](#projects-storage-revert) | Τοπική ή απομακρυσμένη | Επιστροφή του έργου στην προηγούμενη βάση δεδομένων του. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Τοπική ή απομακρυσμένη | Αφαίρεση του αντιγράφου του έργου στην κοινόχρηστη βάση δεδομένων. |
+| [`projects storage engine-index show`](#projects-storage-engine-index-show) | Τοπική ή απομακρυσμένη | Το ευρετήριο αναζήτησης του ContextIndex Engine του έργου: κατάσταση, εκδόσεις που δημιουργήθηκαν, τελευταία αναδημιουργία. |
+| [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Τοπική ή απομακρυσμένη | Δημιουργία του ευρετηρίου αναζήτησης από το αποθηκευμένο περιεχόμενο και έλεγχός του (οι αναζητήσεις δεν αλλάζουν ακόμη). |
+| [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Τοπική ή απομακρυσμένη | Οι αναζητήσεις του έργου να χρησιμοποιούν το αναδημιουργημένο ευρετήριο αναζήτησης. |
+| [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Τοπική ή απομακρυσμένη | Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί. |
 | [`indexing status`](#indexing-status) | Απομακρυσμένη | Κατάσταση ευρετηρίασης των έργων με τη ζωντανή πρόοδο των εκτελέσεων σε εξέλιξη. |
 | [`indexing watch`](#indexing-watch) | Απομακρυσμένη | Αν το Git είναι διαθέσιμο στον διακομιστή και ποια έργα παρακολουθούνται, με τους φακέλους που δεν παρακολουθούνται τώρα. |
 | [`runs list`](#runs-list) | Απομακρυσμένη | Εκτελέσεις ευρετηρίασης, νεότερες πρώτα, με φίλτρα. |
@@ -1245,6 +1249,70 @@ contextindex projects storage purge-shared-copy <id>
 | Λειτουργία | Τοπική ή απομακρυσμένη |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` |
 | Καταγραφή ελέγχου | `project.storage.shared-copy-removed` |
+
+### `contextindex projects storage engine-index show` {#projects-storage-engine-index-show}
+
+Το ευρετήριο αναζήτησης του ContextIndex Engine του έργου: κατάσταση, εκδόσεις που δημιουργήθηκαν, τελευταία αναδημιουργία.
+
+Τοπικά (στον διακομιστή) λειτουργεί χωρίς κλειδί API· με --server χρειάζεται κλειδί admin και ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index show <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Τοπική ή απομακρυσμένη |
+| HTTP API | `GET /api/v1/manage/projects/{projectId}/storage/engine-index` |
+| Καταγραφή ελέγχου | Κανένα |
+
+### `contextindex projects storage engine-index rebuild` {#projects-storage-engine-index-rebuild}
+
+Δημιουργία του ευρετηρίου αναζήτησης από το αποθηκευμένο περιεχόμενο και έλεγχός του (οι αναζητήσεις δεν αλλάζουν ακόμη).
+
+Τοπικά (στον διακομιστή) λειτουργεί χωρίς κλειδί API· με --server χρειάζεται κλειδί admin και ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index rebuild <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Τοπική ή απομακρυσμένη |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` |
+| Καταγραφή ελέγχου | `project.storage.engine-index-rebuild-started` |
+
+### `contextindex projects storage engine-index confirm` {#projects-storage-engine-index-confirm}
+
+Οι αναζητήσεις του έργου να χρησιμοποιούν το αναδημιουργημένο ευρετήριο αναζήτησης.
+
+Τοπικά (στον διακομιστή) λειτουργεί χωρίς κλειδί API· με --server χρειάζεται κλειδί admin και ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index confirm <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Τοπική ή απομακρυσμένη |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` |
+| Καταγραφή ελέγχου | `project.storage.engine-index-confirmed` |
+
+### `contextindex projects storage engine-index revert` {#projects-storage-engine-index-revert}
+
+Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί.
+
+Τοπικά (στον διακομιστή) λειτουργεί χωρίς κλειδί API· με --server χρειάζεται κλειδί admin και ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index revert <id>
+```
+
+| | |
+|---|---|
+| Λειτουργία | Τοπική ή απομακρυσμένη |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
+| Καταγραφή ελέγχου | `project.storage.engine-index-reverted` |
 
 ### `contextindex projects features` {#projects-features}
 

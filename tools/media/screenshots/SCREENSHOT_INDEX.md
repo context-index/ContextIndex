@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 3533 |
-| outdated | 5449 |
+| valid | 3213 |
+| outdated | 5769 |
 | missing | 108 |
 | failed | 0 |
 
@@ -19,11 +19,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `ai-models/accelerators` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 8/18 |  |
-| `ai-models/card-generating` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 81 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 8/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
+| `ai-models/accelerators` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 0/18 |  |
+| `ai-models/card-generating` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 81 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 0/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
 | `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 0/18 | user-guide/local-ai-models.mdx |
@@ -34,15 +34,15 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/endpoints-private-http` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 0/18 | user-guide/local-ai-models.mdx |
-| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 8/18 | user-guide/local-ai-models.mdx |
-| `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 18/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
+| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 0/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
 | `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 0/18 |  |
 | `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 0/18 | user-guide/local-ai-models.mdx |
-| `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 8/18 |  |
+| `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 0/18 |  |
 | `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/private-http-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 0/18 | user-guide/local-ai-models.mdx |
@@ -54,8 +54,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 111 | 241 | models | 0/18 |  |
 | `ai-models/tab-loaded` | page | `/admin/ai-models?tab=loaded` | AiModelsPage | 111 | 302 | models | 0/18 |  |
 | `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 111 | 423 | models | 0/18 |  |
-| `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 18/18 | user-guide/local-ai-models.mdx |
-| `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 8/18 |  |
+| `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 0/18 | user-guide/local-ai-models.mdx |
+| `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 0/18 |  |
 | `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 0/18 | user-guide/local-ai-models.mdx |
 | `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 0/18 | user-guide/local-ai-models.mdx |
 
@@ -655,25 +655,25 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 31 | 39 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 245 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/central-database` | detail | `/account/setup` | SetupWizard | 28 | 10 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 69 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 8/18 | troubleshooting/pgvector-not-available.mdx |
-| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 28 | 9 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/email` | page | `/account/setup/email` | SetupEmail | 35 | 45 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/models` | detail | `/account/setup?step=models` | SetupWizard | 28 | 227 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/page` | page | `/account/setup` | Setup | 34 | 65 | setup | 8/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
-| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 36 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 1 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 98 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 36 | 36 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/token` | detail | `/account/setup` | SetupWizard | 28 | 15 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/token-error` | detail | `/account/setup` | SetupWizard | 28 | 227 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 28 | 227 | setup | 8/18 | getting-started/first-run-setup.mdx |
-| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 26 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 31 | 39 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 245 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/central-database` | detail | `/account/setup` | SetupWizard | 28 | 10 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 69 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 0/18 | troubleshooting/pgvector-not-available.mdx |
+| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 28 | 9 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/email` | page | `/account/setup/email` | SetupEmail | 35 | 45 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/models` | detail | `/account/setup?step=models` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/page` | page | `/account/setup` | Setup | 34 | 65 | setup | 0/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
+| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 1 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 98 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 36 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/token` | detail | `/account/setup` | SetupWizard | 28 | 15 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/token-error` | detail | `/account/setup` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 26 | setup | 0/18 | getting-started/first-run-setup.mdx |
 
 ### sign-in
 
@@ -1285,11 +1285,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `ai-models/accelerators` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `ai-models/card-pinned` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/accelerators` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `ai-models/accelerators` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `ai-models/card-generating` | all | outdated | changed: capture |
+| `ai-models/card-idle` | all | outdated | changed: capture |
+| `ai-models/card-loading` | all | outdated | changed: capture |
+| `ai-models/card-pinned` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `ai-models/card-pinned` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
 | `ai-models/catalog-activate` | all | outdated | changed: code |
-| `ai-models/catalog-entry` | all | outdated | changed: code |
-| `ai-models/catalog-vision` | all | outdated | changed: code |
+| `ai-models/catalog-entry` | all | outdated | changed: code, capture |
+| `ai-models/catalog-vision` | all | outdated | changed: code, capture |
 | `ai-models/chat-defaults` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `ai-models/chat-defaults` | tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/device-pool` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
@@ -1298,15 +1303,19 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/endpoints` | all | outdated | changed: code |
 | `ai-models/endpoints-private-http` | all | outdated | changed: code, text |
 | `ai-models/energy-schedules` | all | outdated | changed: code |
-| `ai-models/events` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/events` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `ai-models/events` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `ai-models/gpu-panel` | all | outdated | changed: capture |
 | `ai-models/hf-license` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `ai-models/hf-license` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/hf-search` | all | outdated | changed: code |
-| `ai-models/installed-licences` | all | outdated | changed: code |
+| `ai-models/installed-licences` | all | outdated | changed: code, capture |
 | `ai-models/license-dialog` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `ai-models/license-dialog` | el.dark, el.light, es.dark, es.light, tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/memory-settings` | all | outdated | changed: code |
-| `ai-models/nvidia-vulkan` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/model-editor` | all | outdated | changed: capture |
+| `ai-models/nvidia-vulkan` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `ai-models/nvidia-vulkan` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
 | `ai-models/offline` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `ai-models/offline` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/private-http-consent` | all | outdated | changed: code, text |
@@ -1314,18 +1323,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/remote-consent` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `ai-models/remote-consent` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/search-filters` | all | outdated | changed: code |
-| `ai-models/settings-save-bar` | all | outdated | changed: code |
-| `ai-models/status` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `ai-models/status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `ai-models/tab-find` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `ai-models/tab-find` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `ai-models/tab-installed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `ai-models/tab-installed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `ai-models/tab-loaded` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `ai-models/tab-loaded` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `ai-models/tab-settings` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `ai-models/tab-settings` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `ai-models/vulkan-driver` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `ai-models/settings-save-bar` | all | outdated | changed: code, capture |
+| `ai-models/status` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
+| `ai-models/status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `ai-models/tab-find` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
+| `ai-models/tab-find` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `ai-models/tab-installed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
+| `ai-models/tab-installed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `ai-models/tab-loaded` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
+| `ai-models/tab-loaded` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `ai-models/tab-settings` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
+| `ai-models/tab-settings` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `ai-models/totals` | all | outdated | changed: capture |
+| `ai-models/vulkan-driver` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `ai-models/vulkan-driver` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
 | `ai-models/web-consent` | all | outdated | changed: code |
 | `ai-models/web-search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `ai-models/web-search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
@@ -1722,23 +1733,42 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `settings/token-analytics` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `settings/validation` | all | outdated | changed: code, capture |
 | `settings/validation-summary` | all | outdated | changed: capture |
-| `setup/administrator` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/administrator-error` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/checks-no-createdb` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/checks-no-pgvector` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/database-sqlite` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/email` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/models` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/postgres-docker-hint` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/postgres-form` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/postgres-invalid-name` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/postgres-refused` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/postgres-test-failed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/recovery-codes` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/token` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/token-error` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `setup/usage` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
+| `setup/administrator` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/administrator` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/administrator-error` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/administrator-error` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/central-database` | all | outdated | changed: capture |
+| `setup/checks-no-createdb` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/checks-no-createdb` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/checks-no-pgvector` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/checks-no-pgvector` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/database-sqlite` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/database-sqlite` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/email` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/email` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/models` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/models` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/postgres-docker-hint` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/postgres-docker-hint` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/postgres-form` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/postgres-form` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/postgres-invalid-name` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/postgres-invalid-name` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/postgres-refused` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/postgres-refused` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/postgres-test-failed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/postgres-test-failed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/recovery-codes` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/recovery-codes` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/token` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/token` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/token-error` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/token-error` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/usage` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
+| `setup/usage` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
+| `setup/usage-statistics-preview` | all | outdated | changed: capture |
 | `sign-in-methods/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `sign-in-methods/sms` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `sign-in/forgot-password` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |

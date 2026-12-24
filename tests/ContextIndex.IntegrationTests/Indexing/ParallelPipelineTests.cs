@@ -146,8 +146,13 @@ public sealed class SlowMarkdownAnalyzer(TimeSpan delay) : IContentAnalyzer
 /// checkpoints are picked up, per-stage and per-worker progress is reported and persisted, and the indexing-engine extension points
 /// (executor factories, plugin schedulers) are used and fall back safely.
 /// </summary>
-public sealed class ParallelPipelineTests
+public class ParallelPipelineTests
 {
+    /// <summary>The run lifecycle under test: ContextIndex Engine's, or the previous one (<see cref="PreviousPipelineTests"/>).</summary>
+    protected virtual bool EnginePipeline => true;
+
+    private Dictionary<string, string?> Lifecycle => new() { ["ContextIndex:Indexing:EnginePipeline"] = EnginePipeline ? "true" : "false" };
+
     private static readonly TimeSpan Generous = TimeSpan.FromSeconds(120);
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -188,7 +193,7 @@ public sealed class ParallelPipelineTests
         Directory.GetFiles(env.DataDirectory, projectId + "-*.db", SearchOption.AllDirectories).Single();
 
     /// <summary>The whole index of a project database without project ids (rows in id order).</summary>
-    private static async Task<string> DumpAsync(TestEnvironment env, string projectId)
+    internal static async Task<string> DumpAsync(TestEnvironment env, string projectId)
     {
         SqliteConnection.ClearAllPools();
         await using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = DatabaseFile(env, projectId), Mode = SqliteOpenMode.ReadOnly }.ToString());
@@ -270,7 +275,7 @@ public sealed class ParallelPipelineTests
     [Fact]
     public async Task Parallel_parse_workers_give_the_same_index_as_a_sequential_run()
     {
-        await using var env = await TestEnvironment.CreateAsync();
+        await using var env = await TestEnvironment.CreateAsync(settingsOverrides: Lifecycle);
         var folder = env.CopyExamples("shop-system");
         await DocsAsync(env, "shop-system", files: 40);
         // Duplicate content in several files: rename detection and shared chunks must not depend on the order workers finish.
@@ -304,7 +309,7 @@ public sealed class ParallelPipelineTests
     {
         var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(20) };
         var slow = new SlowMarkdownAnalyzer(TimeSpan.FromMilliseconds(25));
-        await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false, configureServices: s =>
+        await using var env = await TestEnvironment.CreateAsync(settingsOverrides: Lifecycle, fakeEmbeddings: false, configureServices: s =>
         {
             s.AddSingleton<IEmbeddingProviderFactory>(embeddings);
             s.AddSingleton<IContentAnalyzer>(slow);
@@ -420,7 +425,7 @@ public sealed class ParallelPipelineTests
         };
         var scheduler = new RecordingScheduler();
         var source = new TestEngineSource(scheduler);
-        await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false, configureServices: s =>
+        await using var env = await TestEnvironment.CreateAsync(settingsOverrides: Lifecycle, fakeEmbeddings: false, configureServices: s =>
         {
             s.AddSingleton<IEmbeddingProviderFactory>(embeddings);
             s.Replace(ServiceDescriptor.Singleton<IEmbeddingGpuDetector>(detector));
@@ -504,7 +509,7 @@ public sealed class ParallelPipelineTests
     public async Task A_provider_pause_stops_the_embedding_stage_without_failing_the_run()
     {
         var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(5), PauseAfterCalls = 2, Sessions = 1 };
-        await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false, configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(embeddings));
+        await using var env = await TestEnvironment.CreateAsync(settingsOverrides: Lifecycle, fakeEmbeddings: false, configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(embeddings));
         await CountingEmbeddingProviderFactory.UseAsync(env);
         await SettingsAsync(env, s => s.EmbeddingOverlap = EmbeddingOverlapMode.AfterFiles);
         await ProjectAsync(env, "pa", await DocsAsync(env, "pa", files: 30));
@@ -584,7 +589,7 @@ public sealed class ParallelPipelineTests
         // The stage stops after a few batches until the test lets it go on: the pause always comes while it embeds (on a busy runner the whole
         // run could otherwise end before the pause, and a run that has ended is not paused).
         var embeddings = new CountingEmbeddingProviderFactory { Delay = TimeSpan.FromMilliseconds(150), HoldAfterCalls = 4 };
-        await using var env = await TestEnvironment.CreateAsync(fakeEmbeddings: false, configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(embeddings));
+        await using var env = await TestEnvironment.CreateAsync(settingsOverrides: Lifecycle, fakeEmbeddings: false, configureServices: s => s.AddSingleton<IEmbeddingProviderFactory>(embeddings));
         await CountingEmbeddingProviderFactory.UseAsync(env);
         await SettingsAsync(env, s =>
         {
@@ -663,7 +668,7 @@ public sealed class ParallelPipelineTests
     public async Task A_crashed_run_leaves_checkpoints_that_the_next_run_continues_from()
     {
         var slow = new SlowMarkdownAnalyzer(TimeSpan.FromMilliseconds(15));
-        await using var env = await TestEnvironment.CreateAsync(configureServices: s => s.AddSingleton<IContentAnalyzer>(slow));
+        await using var env = await TestEnvironment.CreateAsync(settingsOverrides: Lifecycle, configureServices: s => s.AddSingleton<IContentAnalyzer>(slow));
         await SettingsAsync(env, s =>
         {
             s.IndexingParseWorkers = 2;
@@ -791,4 +796,10 @@ public sealed class ParallelPipelineTests
             }
         }
     }
+}
+
+/// <summary>The same rules with the previous run lifecycle (<c>ContextIndex:Indexing:EnginePipeline</c> = <c>false</c>), as long as it is there.</summary>
+public sealed class PreviousPipelineTests : ParallelPipelineTests
+{
+    protected override bool EnginePipeline => false;
 }

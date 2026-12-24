@@ -13,7 +13,9 @@
                 <IndexScan Block="true" Size="40" />
             </Authorizing>
         </AuthorizeRouteView>
-        <FocusOnNavigate RouteData="routeData" Selector="body:not(:has(#ci-sidebar :focus)) h1" />
+        @* The heading gets the focus after a navigation, but the call can arrive late (slow connection, busy server): it must not take the
+           focus from the side navigation or from a page tab the user is already on, or the next arrow key does nothing. *@
+        <FocusOnNavigate RouteData="routeData" Selector="body:not(:has(#ci-sidebar :focus, [data-ci-page-tabs] :focus)) h1" />
         <FeatureUsageTracker RouteData="routeData" />
     </Found>
     <NotFound>

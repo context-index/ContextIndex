@@ -19,7 +19,11 @@ public sealed partial class KnowledgeStoreRouter : IEmbeddingVectorRepair
             try
             {
                 using var handle = await OpenAsync(database, cancellationToken);
-                if (handle.Store is IEmbeddingVectorRepair repair) removed += await repair.DeleteEmbeddingsAsync(modelKey, textHashes, cancellationToken);
+                if (handle.Store is not IEmbeddingVectorRepair repair) continue;
+                // A search index of the database copied these vectors. Marked first, so that it never counts as up to date with the old ones.
+                if (handle.Store is IKnowledgeIndexSource source && (await source.GetIndexHeadAsync(cancellationToken)).State is { Length: > 0 })
+                    await handle.Store.SetMetaAsync(database.ProjectId, KnowledgeIndexMeta.VectorRepair, Guid.NewGuid().ToString("N"), cancellationToken);
+                removed += await repair.DeleteEmbeddingsAsync(modelKey, textHashes, cancellationToken);
             }
             catch (ProjectStorageUnavailableException ex)
             {

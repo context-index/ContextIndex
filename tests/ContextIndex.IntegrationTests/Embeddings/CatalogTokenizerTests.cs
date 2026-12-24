@@ -23,12 +23,12 @@ public sealed class CatalogTokenizerTests
     public void Tokenizer_matches_the_reference_ids(string model)
     {
         var path = TokenizerPath(model);
-        var tokenizer = EmbeddingTokenizer.Load(path);
+        IEmbeddingTokenizer[] tokenizers = [EmbeddingTokenizer.Load(path), EmbeddingTokenizer.Load(path, useEngine: false)];
         var golden = JsonSerializer.Deserialize<List<GoldenCase>>(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "TestData", "tokenizers", model + ".json")),
             new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
         Assert.True(golden.Count >= 20);
-        foreach (var item in golden)
+        foreach (var (tokenizer, item) in tokenizers.SelectMany(t => golden.Select(g => (t, g))))
         {
             var actual = tokenizer.Encode(item.Text, item.MaxTokens);
             Assert.True(item.Ids.SequenceEqual(actual),
@@ -39,9 +39,9 @@ public sealed class CatalogTokenizerTests
     [Fact]
     public void Tokenizer_type_is_detected_from_tokenizer_json()
     {
-        Assert.IsType<BpeTokenizer>(EmbeddingTokenizer.Load(TokenizerPath("qwen3-embedding-0.6b")));
-        Assert.IsType<BpeTokenizer>(EmbeddingTokenizer.Load(TokenizerPath("embeddinggemma-300m")));
-        Assert.IsType<UnigramTokenizer>(EmbeddingTokenizer.Load(TokenizerPath("snowflake-arctic-embed-l-v2.0")));
+        Assert.IsType<BpeTokenizer>(EmbeddingTokenizer.Load(TokenizerPath("qwen3-embedding-0.6b"), useEngine: false));
+        Assert.IsType<BpeTokenizer>(EmbeddingTokenizer.Load(TokenizerPath("embeddinggemma-300m"), useEngine: false));
+        Assert.IsType<UnigramTokenizer>(EmbeddingTokenizer.Load(TokenizerPath("snowflake-arctic-embed-l-v2.0"), useEngine: false));
     }
 
     internal static string TokenizerPath(string model)

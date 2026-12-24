@@ -20,6 +20,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="LLamaSharp" />
+    <!-- Managed only; it uses the native libraries below (EngineLlamaModel). -->
+    <PackageReference Include="ContextIndex.Engine.Chat.LlamaCpp" />
     <!-- The packages' build props would copy the native libraries of every platform (about 110 MB for the CPU backend, 110 MB for Vulkan) into
          every output folder that references this project. They are excluded; the items below copy only the target runtime's files (or the
          build machine's runtime when no RuntimeIdentifier is set). -p:ContextIndexLlamaAllRuntimes=true copies all of them (portable folder). -->

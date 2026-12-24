@@ -715,6 +715,7 @@ Sayfanın bu bölümünü etkileyen sunucu yapılandırması (`appsettings.json`
 |---|---|---|
 | `ContextIndex:Chat:Allowed` | `true` | `false` değeri sohbeti ve tüm yükleme işlemlerini devre dışı bırakır. |
 | `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | Modellerin saklandığı yer; GPU öz test sonuçları da burada saklanır. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | `true` | ContextIndex Engine, yerel modelleri metin için CPU'da veya tek bir GPU'da öncekilerle aynı yanıtlarla çalıştırır; `false`: her zaman önceki çalışma ortamı (yalnızca bu sürümde). |
 | `ContextIndex:Monitoring:Enabled` | `true` | *Makinenin yükü* kutucuğu bunu gerektirir. |
 | `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | *Makinenin yükü* kutucuğundaki GPU değeri. |
 | `GGML_VK_VISIBLE_DEVICES` (ortam) | ayarlanmamış | Ayarlandığında, llama.cpp tarafından görülen GPU'ları ContextIndex yerine bu değişken belirler. |

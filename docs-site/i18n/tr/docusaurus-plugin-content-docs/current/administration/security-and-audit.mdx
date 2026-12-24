@@ -302,6 +302,11 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `project.storage.reverted` | Bir proje önceki veritabanına geri geçirildi. |
 | `project.storage.database-deleted` | Kullanımdan kaldırılmış bir proje veritabanı silindi. |
 | `project.storage.shared-copy-removed` | Bir projenin paylaşılan veritabanındaki kopyası kaldırıldı. |
+| `project.storage.engine-index-rebuild-started` | Bir projenin arama dizininin (ContextIndex Engine) yeniden oluşturulması başlatıldı. |
+| `project.storage.engine-index-built` | Bir arama dizini oluşturuldu ve projenin kendi tablolarıyla karşılaştırıldı; onay bekliyor. |
+| `project.storage.engine-index-failed` | Bir arama dizininin yeniden oluşturulması başarısız oldu; yeni dizin silindi ve aramalar olduğu gibi kaldı. |
+| `project.storage.engine-index-confirmed` | Bir projenin araması yeniden oluşturulan arama dizinine geçirildi. |
+| `project.storage.engine-index-reverted` | Bir projenin araması kendi tablolarına geri alındı ve arama dizini silindi. |
 | `project.storage.orphan-removed` | Sahipsiz bir proje veritabanı (projesi olmayan bir dosya veya veritabanı ya da projesi olmayan bir satır) depolama temizliği tarafından kaldırıldı. |
 | `project.storage.deletion-scheduled` | Depolama temizliği veya bir proje silme işlemi onu kaldırdığında bir SQLite proje veritabanı dosyası hâlâ kullanımdaydı; işaretlendi ve sunucunun bir sonraki başlatılmasında silinir. |
 | `project.storage.pending-deletion-completed` | Başlatma denetimi, silinmek üzere işaretlenmiş bir SQLite proje veritabanı dosyasını sildi (veya henüz silemedi). |

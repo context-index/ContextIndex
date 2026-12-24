@@ -8,6 +8,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using ContextIndex.IntegrationTests.Sqlite;
+using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Embedding;
 using ContextIndex.Modules.Indexing.Engine;
 using ContextIndex.Modules.Indexing.Pipeline;
@@ -21,8 +22,11 @@ namespace ContextIndex.IntegrationTests.Indexing;
 /// failing device out and reroutes its batches, holds a batch for a faster busy device when the scheduler asks, reports every device's
 /// throughput and share, and keeps the provider's own placement without a (licensed, contract 2) pool scheduler.
 /// </summary>
-public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : IClassFixture<SqliteTestDatabase>
+public class EmbeddingDevicePoolTests(SqliteTestDatabase database) : IClassFixture<SqliteTestDatabase>
 {
+    /// <summary>The dispatcher of ContextIndex Engine, or the previous one (<see cref="PreviousDispatcherDevicePoolTests"/>).</summary>
+    protected virtual bool EngineDispatcher => true;
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     private const string Model = "test:pool@1";
 
@@ -143,9 +147,9 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
         {
             var (s, p) = await ProjectAsync(texts: 64);
             var indexer = scheduler is null
-                ? new EmbeddingIndexer(s, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance)
+                ? new EmbeddingIndexer(s, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance, indexingOptions: Dispatcher)
                 : new EmbeddingIndexer(s, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance, engine: new EngineSource(scheduler, licensed),
-                    poolSettings: new PoolSettings());
+                    poolSettings: new PoolSettings(), indexingOptions: Dispatcher);
             var options = Options() with { SchedulerId = scheduler?.Id ?? IndexingEngineApi.DefaultSchedulerId };
             var result = await indexer.EmbedProjectAsync(p, options, EmbeddingWorkSignal.Finished(), new EmbeddingStageContext(), Ct);
             Assert.False(result.Degraded, result.Message);
@@ -523,8 +527,11 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
 
     private static EmbeddingStageOptions Options() => new() { BatchSize = 8, QueueDepth = 4, SchedulerId = PoolScheduler.SchedulerId, RetryDelay = TimeSpan.FromMilliseconds(1) };
 
-    private static EmbeddingIndexer Indexer(IKnowledgeIndexWriter store, PoolProvider provider, IEmbeddingWorkScheduler scheduler, PoolSettings? settings = null) =>
-        new(store, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance, engine: new EngineSource(scheduler, true), poolSettings: settings ?? new PoolSettings());
+    private IndexingOptions Dispatcher => new() { EngineDispatcher = EngineDispatcher };
+
+    private EmbeddingIndexer Indexer(IKnowledgeIndexWriter store, PoolProvider provider, IEmbeddingWorkScheduler scheduler, PoolSettings? settings = null) =>
+        new(store, new FixedEmbeddingService(provider), NullLogger<EmbeddingIndexer>.Instance, engine: new EngineSource(scheduler, true), poolSettings: settings ?? new PoolSettings(),
+            indexingOptions: Dispatcher);
 
     private async Task<(IKnowledgeStore Store, string Project)> ProjectAsync(int texts)
     {
@@ -756,4 +763,10 @@ public sealed class EmbeddingDevicePoolTests(SqliteTestDatabase database) : ICla
             public Task<EmbeddingCallResult> EmbedPassagesAsync(IReadOnlyList<string> texts, CancellationToken cancellationToken) => device.EmbedAsync(texts, cancellationToken);
         }
     }
+}
+
+/// <summary>The same rules with the previous dispatcher (<c>ContextIndex:Embeddings:EngineDispatcher</c> = <c>false</c>), as long as it is there.</summary>
+public sealed class PreviousDispatcherDevicePoolTests(SqliteTestDatabase database) : EmbeddingDevicePoolTests(database)
+{
+    protected override bool EngineDispatcher => false;
 }

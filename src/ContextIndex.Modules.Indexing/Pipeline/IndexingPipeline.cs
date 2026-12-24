@@ -11,6 +11,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using ContextIndex.Core.Text;
+using ContextIndex.Engine.Events;
 using ContextIndex.Modules.Indexing.Analysis;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Embedding;
@@ -77,289 +78,327 @@ public sealed partial class IndexingPipeline(
         var storedBeforeResume = resumed ? run.FilesAdded + run.FilesChanged + run.FilesRenamed : 0;
         var state = new RunState(run, progress, engine, logger);
         ContextIndex.Core.Diagnostics.ProductMetrics.RunStarted(run.ProjectId, run.Trigger.ToString().ToLowerInvariant());
-        using var stages = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var signal = new EmbeddingWorkSignal();
-        Task<EmbeddingRunResult>? embedTask = null;
-        Task? persistTask = null;
+        using var tasks = new RunTasks(cancellationToken);
+        if (UsesEngineRunner)
+        {
+            await ExecuteWithEngineAsync(run, state, tasks, storedBeforeResume, cancellationToken);
+            return;
+        }
         try
         {
-            Project project;
-            await dbGate.WaitAsync(cancellationToken);
-            try
-            {
-                project = await projectsDb.Projects.Include(p => p.Folders)
-                    .FirstOrDefaultAsync(p => p.Id == run.ProjectId, cancellationToken)
-                    ?? throw new NotFoundException($"Project '{run.ProjectId}' no longer exists.");
-                // Plugin API 1.8: the links of the project (both directions) and the keys of the projects it links to, for the analyzers.
-                var linkRows = await projectsDb.ProjectLinks.AsNoTracking()
-                    .Where(l => l.ProjectId == project.Id || l.LinkedProjectId == project.Id).ToListAsync(cancellationToken);
-                var linked = new LinkedProjectsAccess(project.Id, LinkedProjectsAccess.ToPluginLinks(project.Id, linkRows),
-                    services.GetService(typeof(IKnowledgeIndexReader)) as IKnowledgeIndexReader ?? writer as IKnowledgeIndexReader);
-                state.Linked = linked;
-                state.LinkedProjects = linked.LinkedProjectIds;
-            }
-            finally
-            {
-                dbGate.Release();
-            }
-            // The project's overrides of the parallelism (null: the global setting).
-            var settings = PipelineConfig.WithProjectOverrides(await settingsStore.GetAsync(cancellationToken), project);
-            // The project's resource limits reach the parse workers, the embedding provider and its GPU budget through the ambient scope (it flows
-            // into the embedding task started below). A project CPU limit lowers its parse workers; the indexing CPU budget shared by all runs applies.
-            using var limits = ResourceLimitScope.Enter(project.Id, project.GpuLimitPercent, project.CpuLimitPercent);
-            var config = PipelineConfig.From(settings);
-            if (project.CpuLimitPercent is { } projectCpu)
-                config = config with { ParseWorkers = Math.Min(config.ParseWorkers, ResourceLimits.ThreadsFor(projectCpu, Environment.ProcessorCount)) };
-            state.PersistInterval = TimeSpan.FromSeconds(Math.Clamp(settings.IndexingProgressPersistSeconds, 2, 300));
-            persistTask = Task.Run(() => PersistProgressLoopAsync(state, stages.Token), CancellationToken.None);
-            using var breaker = analyzers.BeginRun();
-            await PurgeRemovedSourcesAsync(project, cancellationToken);
-            var checkpoints = new RunCheckpoints(writer, project.Id);
-            var changedDocuments = new List<long>();
-            // Documents an interrupted run stored but did not link (they look unchanged now): link them in this run.
-            changedDocuments.AddRange(await checkpoints.BeginAsync(state.StartedAt, cancellationToken));
-            if (changedDocuments.Count > 0) IndexingUsage.RecoveredFromCheckpoint(services);
-            if (changedDocuments.Count > 0)
-                logger.LogInformation("Resuming {Project}: {Count} documents stored by an earlier run that did not finish are linked in this run", project.Id, changedDocuments.Count);
-
-            var folders = project.Folders.Where(f => f.Enabled).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
-            if (folders.Count == 0) state.Diagnostic(null, null, "scan", null, DiagnosticSeverity.Warning, "The project has no enabled source folders.");
-
-            // Worktree mixing blocked by the server policy (a project configured before the policy applied): skip the run.
-            if (services.GetService(typeof(WorktreeMixingGuard)) is WorktreeMixingGuard mixingGuard
-                && await mixingGuard.FindBlockingAsync(folders, cancellationToken) is { Count: > 0 } blocked)
-            {
-                foreach (var mixing in blocked)
-                    state.Diagnostic(null, null, "scan", "git", DiagnosticSeverity.Error, "Indexing skipped: " + WorktreeMixingGuard.BlockedMessage(mixing));
-                run.Status = IndexRunStatus.Failed;
-                run.Error = run.Summary = "Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.";
-                return;
-            }
-
-            // The embedding stage: from the start when it overlaps the file stage, else after it (still overlapping corpus analysis and linking).
-            var projectChunks = settings.EmbeddingSkipTestAndGeneratedFolders ? await writer.CountChunksAsync([project.Id], cancellationToken) : 0;
-            var embedOptions = EmbeddingStageOptions.From(settings, projectChunks);
-            var embedContext = new EmbeddingStageContext
-            {
-                Embed = state.Embed,
-                VectorIndex = state.VectorIndex,
-                OnPhase = phase => state.SetEmbeddingPhase(phase),
-            };
-            var overlapFiles = settings.EmbeddingOverlap switch
-            {
-                EmbeddingOverlapMode.Overlap => true,
-                EmbeddingOverlapMode.AfterFiles => false,
-                _ => await embeddings.DeviceKindAsync(project.Id, cancellationToken) is EmbeddingDeviceKinds.Gpu or EmbeddingDeviceKinds.Remote,
-            };
-            void StartEmbedding() => embedTask ??= Task.Run(() => embeddings.EmbedProjectAsync(project.Id, embedOptions, signal, embedContext, stages.Token),
-                CancellationToken.None);
-            if (overlapFiles) StartEmbedding();
-            IndexingUsage.RunConfiguration(services, config.ParseWorkers, settings.IndexingParseWorkers <= 0, overlapFiles, embedOptions.ExcludedFolders is not null);
-
-            // File stage of every folder (parse workers + the ordered batched writer).
-            var folderWork = new List<FolderWork>();
-            var revisions = new List<(string Folder, SourceRevision Revision)>();
-            state.Scan.Start();
-            state.Scan.SetStep(IndexStageSteps.Discovering);
-            for (var f = 0; f < folders.Count; f++)
-            {
-                var folder = folders[f];
-                cancellationToken.ThrowIfCancellationRequested();
-                var work = await IndexFolderFilesAsync(project, folder, settings, config, state, changedDocuments, checkpoints, signal,
-                    last: f == folders.Count - 1, cancellationToken);
-                // The last folder was listed (or could not be): the embedding stage's planned work is complete.
-                if (f == folders.Count - 1) signal.PlanComplete();
-                if (work is not null)
-                {
-                    folderWork.Add(work);
-                    if (folder.GitMode is GitMode.Auto or GitMode.WorkingTree) revisions.Add((folder.Name, work.Revision));
-                }
-                await FlushDiagnosticsAsync(state, cancellationToken);
-            }
-            // Normally finished after the last folder's scan (before its files were read); a folder that could not be scanned ends it here.
-            if (!IndexStageStates.IsFinal(state.Scan.State))
-            {
-                state.Scan.SetTotal(state.Scan.Done);
-                state.Scan.Finish();
-            }
-            state.Parse.Finish();
-            state.Write.Finish();
-            signal.Complete();
-            StartEmbedding();
-
-            // GIT-09: different worktrees/branches of one repository in one project are allowed but flagged.
-            foreach (var warning in WorktreeMixing.Detect(revisions))
-                state.Diagnostic(null, null, "scan", "git", DiagnosticSeverity.Warning, warning.Message);
-
-            // Corpus analysis per folder (overlapping the embedding stage).
-            state.Corpus.SetTotal(folderWork.Sum(w => analyzers.CorpusAnalyzers.Count));
-            state.Corpus.Start();
-            foreach (var work in folderWork)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var corpusStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-                await RunCorpusAnalyzersAsync(project, work, state, checkpoints, cancellationToken);
-                state.CorpusAnalysis += System.Diagnostics.Stopwatch.GetElapsedTime(corpusStarted);
-                work.Folder.LastIndexedAt = DateTimeOffset.UtcNow;
-                work.Folder.LastIndexedCommit = work.Revision.Commit;
-                work.Folder.LastIndexedBranch = work.Revision.Branch;
-                await FlushDiagnosticsAsync(state, cancellationToken);
-            }
-            state.Corpus.Finish();
-            await dbGate.WaitAsync(cancellationToken);
-            try { await projectsDb.SaveChangesAsync(cancellationToken); }
-            finally { dbGate.Release(); }
-            // A folder may have been removed while this run was writing its documents.
-            await PurgeRemovedSourcesAsync(project, cancellationToken);
-
-            state.Report(IndexPhases.Linking, null, null);
-            // Linking counts references (relations) resolved of all references; before that it reads the documents for mentions (no total
-            // yet: the bar shows a calm state without rate and time left).
-            state.Link.SetStep(IndexStageSteps.Mentions);
-            state.Link.Start();
-            var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-            LinkResult link;
-            // The linker reads the projects through its own database context: this scope's context is shared by the run row, which the
-            // progress loop saves while linking works.
-            using (var linkScope = (services.GetService(typeof(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)) as Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)?.CreateScope())
-            // Linking alternates CPU work with database reads and writes: its permit is handed on while it waits for the database and taken again
-            // when it computes (judged by its CPU time), so it neither stops the other runs of the process nor exceeds the budget.
-            using (var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken))
-            {
-                var scopedLinker = linkScope?.ServiceProvider.GetService(typeof(KnowledgeLinker)) as KnowledgeLinker ?? linker;
-                link = await cpu.AwaitAsync(() => scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken,
-                    new LinkProgress(state.Link)), cancellationToken);
-            }
-            state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
-            if (state.Link.Total is null) state.Link.SetTotal(state.Link.Done);
-            state.Link.Finish();
-            await checkpoints.LinkedAsync(cancellationToken);
-            logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
-                project.Id, link.RelationsResolved, link.Unresolved, link.Ambiguous, link.MentionsCreated);
-            // Relations whose analyzer named a linked project as the target and whose key is not there are not created: each analyzer (plugin) is named.
-            foreach (var (origin, dropped) in link.DroppedByOrigin ?? new Dictionary<string, int>())
-            {
-                var plugin = KnowledgeLinker.PluginOf(origin);
-                state.Diagnostic(null, null, "link", plugin, DiagnosticSeverity.Warning, plugin is null
-                    ? ServiceMessages.Format(ServiceMessages.RelationsDroppedTargetMissing, dropped)
-                    : ServiceMessages.Format(ServiceMessages.RelationsDroppedTargetMissingBy, dropped, plugin));
-            }
-
-            // The run ends when the embedding stage ends too.
-            var embedStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-            if (state.Embed.State is IndexStageStates.Running or IndexStageStates.Waiting) state.Report(IndexPhases.Embedding, null, null);
-            var embedding = await embedTask!;
-            state.Embedding = state.Embed.Elapsed + state.VectorIndex.Elapsed;
-            state.EmbeddingTail = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
-            // The live progress already copied the vectors stored so far to the run: the total is the earlier part (a resumed run) plus this stage's.
-            run.ChunksEmbedded = state.ChunksEmbeddedBefore + embedding.Embedded;
-            run.TokensEmbedded += embedding.Tokens;
-            run.EmbeddingsPending = (int)Math.Min(int.MaxValue, embedding.Pending);
-            if (embedding.Message is not null)
-                state.Diagnostic(null, null, "embed", "embeddings", embedding.Degraded ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
-                    embedding.Paused ? embedding.Message + " The pending chunks are embedded when the device is back (a run is queued then)." : embedding.Message);
-            if (embedding.SchedulerFallback is not null)
-            {
-                state.Diagnostic(null, null, "embed", "scheduler", DiagnosticSeverity.Warning, embedding.SchedulerFallback);
-                await dbGate.WaitAsync(CancellationToken.None);
-                try { await IndexRunAudit.WriteAsync(services, IndexRunAudit.SchedulerFellBack(run, settings.EmbeddingScheduler, embedding.SchedulerFallback), CancellationToken.None); }
-                finally { dbGate.Release(); }
-            }
-            if (embedding.PoolDevices is { Count: > 0 } poolDevices)
-            {
-                // The device pool: refused and failed devices are diagnostics of the run; the pool and every failure are audited.
-                foreach (var device in poolDevices.Where(d => d.State != Engine.EmbeddingPoolDeviceStates.Active))
-                    state.Diagnostic(null, null, "embed", "device-pool",
-                        device.State == Engine.EmbeddingPoolDeviceStates.Refused ? DiagnosticSeverity.Info : DiagnosticSeverity.Warning, DevicePoolMessage(device));
-                await dbGate.WaitAsync(CancellationToken.None);
-                try
-                {
-                    await IndexRunAudit.WriteAsync(services, IndexRunAudit.DevicePoolUsed(run, poolDevices, embedding.PoolNote), CancellationToken.None);
-                    foreach (var device in poolDevices.Where(d => d.State is Engine.EmbeddingPoolDeviceStates.Failed or Engine.EmbeddingPoolDeviceStates.Paused))
-                        await IndexRunAudit.WriteAsync(services, IndexRunAudit.DeviceFailed(run, device), CancellationToken.None);
-                }
-                finally { dbGate.Release(); }
-            }
-
-            CountUsage(run, state, embedding, settings);
-            run.FilesUnchanged = Math.Max(0, run.FilesUnchanged - storedBeforeResume);
-            run.Summary = $"{run.FilesAdded} added, {run.FilesChanged} changed, {run.FilesRenamed} renamed, {run.FilesDeleted} deleted, " +
-                          $"{run.FilesUnchanged} unchanged, {run.FilesFailed} failed" +
-                          (run.FilesSkipped > 0 ? $", {run.FilesSkipped} skipped" + (state.SkippedTooLarge > 0 ? $" ({state.SkippedTooLarge} over the size limit)" : "") : "") +
-                          (state.StreamedFiles > 0 ? $", {state.StreamedFiles} large file(s) streamed" : "") +
-                          (state.AttachmentsIndexed.Count > 0 ? $", {state.AttachmentsIndexed.Values.Sum()} attachment(s) indexed" : "") +
-                          (state.LimitedFiles > 0 ? $", {state.LimitedFiles} indexed with a limit" : "") +
-                          $"; {link.Unresolved} unresolved relations" +
-                          (link.Dropped > 0 ? $", {link.Dropped} relations dropped: target missing in linked project" : "") + "; " +
-                          $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "") +
-                          (embedding.KeywordOnly > 0 ? $", {embedding.KeywordOnly} keyword-only by the embedding scope" : "") +
-                          (state.KeywordOnlyChunks > 0 ? $", {state.KeywordOnlyChunks} keyword-only by the per-file embedding limit" : "");
-            LeftOut = state.LeftOut;
-            run.Status = state.ErrorCount > 0 || run.FilesFailed > 0 ? IndexRunStatus.CompletedWithErrors : IndexRunStatus.Succeeded;
-            logger.LogInformation("Indexed {Project} in {Total:0.0} s: scan and files {Files:0.0} s ({Workers} parse workers), corpus analysis {Corpus:0.0} s, " +
-                                  "linking {Linking:0.0} s, embeddings {Embedding:0.0} s of which {Tail:0.0} s after linking ({Device}) ({Summary})",
-                project.Id, state.Elapsed.TotalSeconds, state.FileStage.TotalSeconds, config.ParseWorkers, state.CorpusAnalysis.TotalSeconds,
-                state.Linking.TotalSeconds, state.Embedding.TotalSeconds, state.EmbeddingTail.TotalSeconds, embedding.Device ?? "-", run.Summary);
+            await RunStagesAsync(run, state, tasks, storedBeforeResume, cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            run.Status = IndexRunStatus.Cancelled;
-            run.Summary = "Cancelled.";
+            Cancelled(run);
             throw;
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Indexing run {RunId} for {Project} failed", run.Id, run.ProjectId);
-            run.Status = IndexRunStatus.Failed;
-            run.Error = ex.Message;
-            state.Diagnostic(null, null, "run", null, DiagnosticSeverity.Error, ex.Message);
+            Failed(run, state, ex);
         }
         finally
         {
-            // Every stage stops with the run: a failed file stage ends the embedding stage too (its stored vectors are kept).
-            signal.Complete();
-            if (embedTask is { IsCompleted: false } || run.Status is IndexRunStatus.Failed) await stages.CancelAsync();
-            if (embedTask is not null)
-            {
-                try
-                {
-                    var late = await embedTask;
-                    // A failed run still counts the vectors its embedding stage stored.
-                    if (run.Status is IndexRunStatus.Failed) run.ChunksEmbedded = Math.Max(run.ChunksEmbedded, state.ChunksEmbeddedBefore + late.Embedded);
-                }
-                catch (Exception) { /* cancelled with the run */ }
-            }
-            await stages.CancelAsync();
-            if (persistTask is not null)
-            {
-                try { await persistTask; }
-                catch (Exception) { /* stopped */ }
-            }
-            // A run that stops early (paused, cancelled, failed) keeps the count of every vector its embedding stage stored. The live progress
-            // copies it to the run only every few seconds, so the batches stored after the last copy were missing: a paused run counted too few,
-            // and the resumed run, which starts from that count, ended with fewer vectors than it stored.
-            if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors))
-                run.ChunksEmbedded = (int)Math.Min(int.MaxValue, Math.Max(run.ChunksEmbedded, state.ChunksEmbeddedBefore + state.Embed.Done));
-            state.CompleteMetrics();
-            ContextIndex.Core.Diagnostics.ProductMetrics.RunFinished(run.ProjectId, run.Trigger.ToString().ToLowerInvariant(), run.Status.ToString().ToLowerInvariant(),
-                state.Elapsed.TotalSeconds,
-                new Dictionary<string, int>
-                {
-                    ["added"] = run.FilesAdded, ["changed"] = run.FilesChanged, ["renamed"] = run.FilesRenamed, ["unchanged"] = run.FilesUnchanged,
-                    ["deleted"] = run.FilesDeleted, ["failed"] = run.FilesFailed, ["skipped"] = run.FilesSkipped,
-                },
-                new Dictionary<string, double>
-                {
-                    ["scan"] = run.ScanMs / 1000.0, ["read"] = run.ReadMs / 1000.0, ["parse"] = run.ParseMs / 1000.0, ["store"] = run.StoreMs / 1000.0,
-                    ["corpus"] = run.CorpusMs / 1000.0, ["link"] = run.LinkMs / 1000.0, ["embed"] = run.EmbedMs / 1000.0,
-                },
-                run.ChunksEmbedded);
-            try { await FlushDiagnosticsAsync(state, CancellationToken.None); }
-            catch (Exception ex) { logger.LogWarning(ex, "Could not persist indexing diagnostics"); }
-            // The last snapshot keeps every stage with its final state (done, skipped, failed or stopped); the tracker keeps it after the run.
-            state.Settle(run.Status);
-            progress.Report(state.Snapshot(run.Status == IndexRunStatus.Failed ? IndexPhases.Failed : IndexPhases.Completed));
+            await EndRunAsync(run, state, tasks);
         }
+    }
+
+    /// <summary>The tasks that work beside the stages of a run (embedding, saving the progress) and what stops them.</summary>
+    private sealed class RunTasks(CancellationToken cancellationToken) : IDisposable
+    {
+        public CancellationTokenSource Stages { get; } = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        public EmbeddingWorkSignal Signal { get; } = new();
+        public Task<EmbeddingRunResult>? Embed { get; set; }
+        public Task? Persist { get; set; }
+        public void Dispose() => Stages.Dispose();
+    }
+
+    private static void Cancelled(IndexRun run)
+    {
+        run.Status = IndexRunStatus.Cancelled;
+        run.Summary = "Cancelled.";
+    }
+
+    private void Failed(IndexRun run, RunState state, Exception error)
+    {
+        logger.LogError(error, "Indexing run {RunId} for {Project} failed", run.Id, run.ProjectId);
+        run.Status = IndexRunStatus.Failed;
+        run.Error = error.Message;
+        state.Diagnostic(null, null, "run", null, DiagnosticSeverity.Error, error.Message);
+    }
+
+    /// <summary>
+    /// The work of a run, stage by stage. It ends with the run's final state and summary, or throws: <see cref="ExecuteAsync"/> then sets the state.
+    /// </summary>
+    private async Task RunStagesAsync(IndexRun run, RunState state, RunTasks tasks, int storedBeforeResume, CancellationToken cancellationToken)
+    {
+        var stages = tasks.Stages;
+        var signal = tasks.Signal;
+        Project project;
+        await dbGate.WaitAsync(cancellationToken);
+        try
+        {
+            project = await projectsDb.Projects.Include(p => p.Folders)
+                .FirstOrDefaultAsync(p => p.Id == run.ProjectId, cancellationToken)
+                ?? throw new NotFoundException($"Project '{run.ProjectId}' no longer exists.");
+            // Plugin API 1.8: the links of the project (both directions) and the keys of the projects it links to, for the analyzers.
+            var linkRows = await projectsDb.ProjectLinks.AsNoTracking()
+                .Where(l => l.ProjectId == project.Id || l.LinkedProjectId == project.Id).ToListAsync(cancellationToken);
+            var linked = new LinkedProjectsAccess(project.Id, LinkedProjectsAccess.ToPluginLinks(project.Id, linkRows),
+                services.GetService(typeof(IKnowledgeIndexReader)) as IKnowledgeIndexReader ?? writer as IKnowledgeIndexReader);
+            state.Linked = linked;
+            state.LinkedProjects = linked.LinkedProjectIds;
+        }
+        finally
+        {
+            dbGate.Release();
+        }
+        // The project's overrides of the parallelism (null: the global setting).
+        var settings = PipelineConfig.WithProjectOverrides(await settingsStore.GetAsync(cancellationToken), project);
+        // The project's resource limits reach the parse workers, the embedding provider and its GPU budget through the ambient scope (it flows
+        // into the embedding task started below). A project CPU limit lowers its parse workers; the indexing CPU budget shared by all runs applies.
+        using var limits = ResourceLimitScope.Enter(project.Id, project.GpuLimitPercent, project.CpuLimitPercent);
+        var config = PipelineConfig.From(settings);
+        if (project.CpuLimitPercent is { } projectCpu)
+            config = config with { ParseWorkers = Math.Min(config.ParseWorkers, ResourceLimits.ThreadsFor(projectCpu, Environment.ProcessorCount)) };
+        state.PersistInterval = TimeSpan.FromSeconds(Math.Clamp(settings.IndexingProgressPersistSeconds, 2, 300));
+        tasks.Persist = Task.Run(() => PersistProgressLoopAsync(state, stages.Token), CancellationToken.None);
+        using var breaker = analyzers.BeginRun();
+        await PurgeRemovedSourcesAsync(project, cancellationToken);
+        var checkpoints = new RunCheckpoints(writer, project.Id);
+        var changedDocuments = new List<long>();
+        // Documents an interrupted run stored but did not link (they look unchanged now): link them in this run.
+        changedDocuments.AddRange(await checkpoints.BeginAsync(state.StartedAt, cancellationToken));
+        if (changedDocuments.Count > 0) IndexingUsage.RecoveredFromCheckpoint(services);
+        if (changedDocuments.Count > 0)
+            logger.LogInformation("Resuming {Project}: {Count} documents stored by an earlier run that did not finish are linked in this run", project.Id, changedDocuments.Count);
+
+        var folders = project.Folders.Where(f => f.Enabled).OrderBy(f => f.Name, StringComparer.Ordinal).ToList();
+        if (folders.Count == 0) state.Diagnostic(null, null, "scan", null, DiagnosticSeverity.Warning, "The project has no enabled source folders.");
+
+        // Worktree mixing blocked by the server policy (a project configured before the policy applied): skip the run.
+        if (services.GetService(typeof(WorktreeMixingGuard)) is WorktreeMixingGuard mixingGuard
+            && await mixingGuard.FindBlockingAsync(folders, cancellationToken) is { Count: > 0 } blocked)
+        {
+            foreach (var mixing in blocked)
+                state.Diagnostic(null, null, "scan", "git", DiagnosticSeverity.Error, "Indexing skipped: " + WorktreeMixingGuard.BlockedMessage(mixing));
+            run.Status = IndexRunStatus.Failed;
+            run.Error = run.Summary = "Skipped: the project mixes worktrees or branches of one Git repository, which this server blocks.";
+            return;
+        }
+
+        // The embedding stage: from the start when it overlaps the file stage, else after it (still overlapping corpus analysis and linking).
+        var projectChunks = settings.EmbeddingSkipTestAndGeneratedFolders ? await writer.CountChunksAsync([project.Id], cancellationToken) : 0;
+        var embedOptions = EmbeddingStageOptions.From(settings, projectChunks);
+        var embedContext = new EmbeddingStageContext
+        {
+            Embed = state.Embed,
+            VectorIndex = state.VectorIndex,
+            OnPhase = phase => state.SetEmbeddingPhase(phase),
+        };
+        var overlapFiles = settings.EmbeddingOverlap switch
+        {
+            EmbeddingOverlapMode.Overlap => true,
+            EmbeddingOverlapMode.AfterFiles => false,
+            _ => await embeddings.DeviceKindAsync(project.Id, cancellationToken) is EmbeddingDeviceKinds.Gpu or EmbeddingDeviceKinds.Remote,
+        };
+        void StartEmbedding() => tasks.Embed ??= Task.Run(() => embeddings.EmbedProjectAsync(project.Id, embedOptions, signal, embedContext, stages.Token),
+            CancellationToken.None);
+        if (overlapFiles) StartEmbedding();
+        IndexingUsage.RunConfiguration(services, config.ParseWorkers, settings.IndexingParseWorkers <= 0, overlapFiles, embedOptions.ExcludedFolders is not null);
+
+        // File stage of every folder (parse workers + the ordered batched writer).
+        var folderWork = new List<FolderWork>();
+        var revisions = new List<(string Folder, SourceRevision Revision)>();
+        state.Scan.Start();
+        state.Scan.SetStep(IndexStageSteps.Discovering);
+        for (var f = 0; f < folders.Count; f++)
+        {
+            var folder = folders[f];
+            cancellationToken.ThrowIfCancellationRequested();
+            var work = await IndexFolderFilesAsync(project, folder, settings, config, state, changedDocuments, checkpoints, signal,
+                last: f == folders.Count - 1, cancellationToken);
+            // The last folder was listed (or could not be): the embedding stage's planned work is complete.
+            if (f == folders.Count - 1) signal.PlanComplete();
+            if (work is not null)
+            {
+                folderWork.Add(work);
+                if (folder.GitMode is GitMode.Auto or GitMode.WorkingTree) revisions.Add((folder.Name, work.Revision));
+            }
+            await FlushDiagnosticsAsync(state, cancellationToken);
+        }
+        // Normally finished after the last folder's scan (before its files were read); a folder that could not be scanned ends it here.
+        if (!IndexStageStates.IsFinal(state.Scan.State))
+        {
+            state.Scan.SetTotal(state.Scan.Done);
+            state.Scan.Finish();
+        }
+        state.Parse.Finish();
+        state.Write.Finish();
+        signal.Complete();
+        StartEmbedding();
+
+        // GIT-09: different worktrees/branches of one repository in one project are allowed but flagged.
+        foreach (var warning in WorktreeMixing.Detect(revisions))
+            state.Diagnostic(null, null, "scan", "git", DiagnosticSeverity.Warning, warning.Message);
+
+        // Corpus analysis per folder (overlapping the embedding stage).
+        state.Corpus.SetTotal(folderWork.Sum(w => analyzers.CorpusAnalyzers.Count));
+        state.Corpus.Start();
+        foreach (var work in folderWork)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var corpusStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            await RunCorpusAnalyzersAsync(project, work, state, checkpoints, cancellationToken);
+            state.CorpusAnalysis += System.Diagnostics.Stopwatch.GetElapsedTime(corpusStarted);
+            work.Folder.LastIndexedAt = DateTimeOffset.UtcNow;
+            work.Folder.LastIndexedCommit = work.Revision.Commit;
+            work.Folder.LastIndexedBranch = work.Revision.Branch;
+            await FlushDiagnosticsAsync(state, cancellationToken);
+        }
+        state.Corpus.Finish();
+        await dbGate.WaitAsync(cancellationToken);
+        try { await projectsDb.SaveChangesAsync(cancellationToken); }
+        finally { dbGate.Release(); }
+        // A folder may have been removed while this run was writing its documents.
+        await PurgeRemovedSourcesAsync(project, cancellationToken);
+
+        state.Report(IndexPhases.Linking, null, null);
+        // Linking counts references (relations) resolved of all references; before that it reads the documents for mentions (no total
+        // yet: the bar shows a calm state without rate and time left).
+        state.Link.SetStep(IndexStageSteps.Mentions);
+        state.Link.Start();
+        var linkStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        LinkResult link;
+        // The linker reads the projects through its own database context: this scope's context is shared by the run row, which the
+        // progress loop saves while linking works.
+        using (var linkScope = (services.GetService(typeof(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)) as Microsoft.Extensions.DependencyInjection.IServiceScopeFactory)?.CreateScope())
+        // Linking alternates CPU work with database reads and writes: its permit is handed on while it waits for the database and taken again
+        // when it computes (judged by its CPU time), so it neither stops the other runs of the process nor exceeds the budget.
+        using (var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken))
+        {
+            var scopedLinker = linkScope?.ServiceProvider.GetService(typeof(KnowledgeLinker)) as KnowledgeLinker ?? linker;
+            link = await cpu.AwaitAsync(() => scopedLinker.LinkProjectAsync(project.Id, changedDocuments.Distinct().ToList(), run.FullRebuild, cancellationToken,
+                new LinkProgress(state.Link)), cancellationToken);
+        }
+        state.Linking = System.Diagnostics.Stopwatch.GetElapsedTime(linkStarted);
+        if (state.Link.Total is null) state.Link.SetTotal(state.Link.Done);
+        state.Link.Finish();
+        await checkpoints.LinkedAsync(cancellationToken);
+        logger.LogInformation("Linked {Project}: {Resolved} resolved, {Unresolved} unresolved, {Ambiguous} ambiguous, {Mentions} inferred mentions",
+            project.Id, link.RelationsResolved, link.Unresolved, link.Ambiguous, link.MentionsCreated);
+        // Relations whose analyzer named a linked project as the target and whose key is not there are not created: each analyzer (plugin) is named.
+        foreach (var (origin, dropped) in link.DroppedByOrigin ?? new Dictionary<string, int>())
+        {
+            var plugin = KnowledgeLinker.PluginOf(origin);
+            state.Diagnostic(null, null, "link", plugin, DiagnosticSeverity.Warning, plugin is null
+                ? ServiceMessages.Format(ServiceMessages.RelationsDroppedTargetMissing, dropped)
+                : ServiceMessages.Format(ServiceMessages.RelationsDroppedTargetMissingBy, dropped, plugin));
+        }
+
+        // The run ends when the embedding stage ends too.
+        var embedStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (state.Embed.State is IndexStageStates.Running or IndexStageStates.Waiting) state.Report(IndexPhases.Embedding, null, null);
+        var embedding = await tasks.Embed!;
+        state.Embedding = state.Embed.Elapsed + state.VectorIndex.Elapsed;
+        state.EmbeddingTail = System.Diagnostics.Stopwatch.GetElapsedTime(embedStarted);
+        // The live progress already copied the vectors stored so far to the run: the total is the earlier part (a resumed run) plus this stage's.
+        run.ChunksEmbedded = state.ChunksEmbeddedBefore + embedding.Embedded;
+        run.TokensEmbedded += embedding.Tokens;
+        run.EmbeddingsPending = (int)Math.Min(int.MaxValue, embedding.Pending);
+        if (embedding.Message is not null)
+            state.Diagnostic(null, null, "embed", "embeddings", embedding.Degraded ? DiagnosticSeverity.Warning : DiagnosticSeverity.Info,
+                embedding.Paused ? embedding.Message + " The pending chunks are embedded when the device is back (a run is queued then)." : embedding.Message);
+        if (embedding.SchedulerFallback is not null)
+        {
+            state.Diagnostic(null, null, "embed", "scheduler", DiagnosticSeverity.Warning, embedding.SchedulerFallback);
+            await dbGate.WaitAsync(CancellationToken.None);
+            try { await IndexRunAudit.WriteAsync(services, IndexRunAudit.SchedulerFellBack(run, settings.EmbeddingScheduler, embedding.SchedulerFallback), CancellationToken.None); }
+            finally { dbGate.Release(); }
+        }
+        if (embedding.PoolDevices is { Count: > 0 } poolDevices)
+        {
+            // The device pool: refused and failed devices are diagnostics of the run; the pool and every failure are audited.
+            foreach (var device in poolDevices.Where(d => d.State != Engine.EmbeddingPoolDeviceStates.Active))
+                state.Diagnostic(null, null, "embed", "device-pool",
+                    device.State == Engine.EmbeddingPoolDeviceStates.Refused ? DiagnosticSeverity.Info : DiagnosticSeverity.Warning, DevicePoolMessage(device));
+            await dbGate.WaitAsync(CancellationToken.None);
+            try
+            {
+                await IndexRunAudit.WriteAsync(services, IndexRunAudit.DevicePoolUsed(run, poolDevices, embedding.PoolNote), CancellationToken.None);
+                foreach (var device in poolDevices.Where(d => d.State is Engine.EmbeddingPoolDeviceStates.Failed or Engine.EmbeddingPoolDeviceStates.Paused))
+                    await IndexRunAudit.WriteAsync(services, IndexRunAudit.DeviceFailed(run, device), CancellationToken.None);
+            }
+            finally { dbGate.Release(); }
+        }
+
+        CountUsage(run, state, embedding, settings);
+        run.FilesUnchanged = Math.Max(0, run.FilesUnchanged - storedBeforeResume);
+        run.Summary = $"{run.FilesAdded} added, {run.FilesChanged} changed, {run.FilesRenamed} renamed, {run.FilesDeleted} deleted, " +
+                      $"{run.FilesUnchanged} unchanged, {run.FilesFailed} failed" +
+                      (run.FilesSkipped > 0 ? $", {run.FilesSkipped} skipped" + (state.SkippedTooLarge > 0 ? $" ({state.SkippedTooLarge} over the size limit)" : "") : "") +
+                      (state.StreamedFiles > 0 ? $", {state.StreamedFiles} large file(s) streamed" : "") +
+                      (state.AttachmentsIndexed.Count > 0 ? $", {state.AttachmentsIndexed.Values.Sum()} attachment(s) indexed" : "") +
+                      (state.LimitedFiles > 0 ? $", {state.LimitedFiles} indexed with a limit" : "") +
+                      $"; {link.Unresolved} unresolved relations" +
+                      (link.Dropped > 0 ? $", {link.Dropped} relations dropped: target missing in linked project" : "") + "; " +
+                      $"{run.ChunksEmbedded} chunks embedded" + (run.EmbeddingsPending > 0 ? $", {run.EmbeddingsPending} pending" : "") +
+                      (embedding.KeywordOnly > 0 ? $", {embedding.KeywordOnly} keyword-only by the embedding scope" : "") +
+                      (state.KeywordOnlyChunks > 0 ? $", {state.KeywordOnlyChunks} keyword-only by the per-file embedding limit" : "");
+        LeftOut = state.LeftOut;
+        run.Status = state.ErrorCount > 0 || run.FilesFailed > 0 ? IndexRunStatus.CompletedWithErrors : IndexRunStatus.Succeeded;
+        logger.LogInformation("Indexed {Project} in {Total:0.0} s: scan and files {Files:0.0} s ({Workers} parse workers), corpus analysis {Corpus:0.0} s, " +
+                              "linking {Linking:0.0} s, embeddings {Embedding:0.0} s of which {Tail:0.0} s after linking ({Device}) ({Summary})",
+            project.Id, state.Elapsed.TotalSeconds, state.FileStage.TotalSeconds, config.ParseWorkers, state.CorpusAnalysis.TotalSeconds,
+            state.Linking.TotalSeconds, state.Embedding.TotalSeconds, state.EmbeddingTail.TotalSeconds, embedding.Device ?? "-", run.Summary);
+    }
+
+    /// <summary>The end of every run, whatever its state: its tasks stop, and its counts, times, diagnostics and stages get their last values.</summary>
+    private async Task EndRunAsync(IndexRun run, RunState state, RunTasks tasks)
+    {
+        // Every stage stops with the run: a failed file stage ends the embedding stage too (its stored vectors are kept).
+        tasks.Signal.Complete();
+        if (tasks.Embed is { IsCompleted: false } || run.Status is IndexRunStatus.Failed) await tasks.Stages.CancelAsync();
+        if (tasks.Embed is not null)
+        {
+            try
+            {
+                var late = await tasks.Embed;
+                // A failed run still counts the vectors its embedding stage stored.
+                if (run.Status is IndexRunStatus.Failed) run.ChunksEmbedded = Math.Max(run.ChunksEmbedded, state.ChunksEmbeddedBefore + late.Embedded);
+            }
+            catch (Exception) { /* cancelled with the run */ }
+        }
+        await tasks.Stages.CancelAsync();
+        if (tasks.Persist is not null)
+        {
+            try { await tasks.Persist; }
+            catch (Exception) { /* stopped */ }
+        }
+        // A run that stops early (paused, cancelled, failed) keeps the count of every vector its embedding stage stored. The live progress
+        // copies it to the run only every few seconds, so the batches stored after the last copy were missing: a paused run counted too few,
+        // and the resumed run, which starts from that count, ended with fewer vectors than it stored.
+        if (run.Status is not (IndexRunStatus.Succeeded or IndexRunStatus.CompletedWithErrors))
+            run.ChunksEmbedded = (int)Math.Min(int.MaxValue, Math.Max(run.ChunksEmbedded, state.ChunksEmbeddedBefore + state.Embed.Done));
+        state.CompleteMetrics();
+        ContextIndex.Core.Diagnostics.ProductMetrics.RunFinished(run.ProjectId, run.Trigger.ToString().ToLowerInvariant(), run.Status.ToString().ToLowerInvariant(),
+            state.Elapsed.TotalSeconds,
+            new Dictionary<string, int>
+            {
+                ["added"] = run.FilesAdded, ["changed"] = run.FilesChanged, ["renamed"] = run.FilesRenamed, ["unchanged"] = run.FilesUnchanged,
+                ["deleted"] = run.FilesDeleted, ["failed"] = run.FilesFailed, ["skipped"] = run.FilesSkipped,
+            },
+            new Dictionary<string, double>
+            {
+                ["scan"] = run.ScanMs / 1000.0, ["read"] = run.ReadMs / 1000.0, ["parse"] = run.ParseMs / 1000.0, ["store"] = run.StoreMs / 1000.0,
+                ["corpus"] = run.CorpusMs / 1000.0, ["link"] = run.LinkMs / 1000.0, ["embed"] = run.EmbedMs / 1000.0,
+            },
+            run.ChunksEmbedded);
+        try { await FlushDiagnosticsAsync(state, CancellationToken.None); }
+        catch (Exception ex) { logger.LogWarning(ex, "Could not persist indexing diagnostics"); }
+        // The last snapshot keeps every stage with its final state (done, skipped, failed or stopped); the tracker keeps it after the run.
+        state.Settle(run.Status);
+        progress.Report(state.Snapshot(run.Status == IndexRunStatus.Failed ? IndexPhases.Failed : IndexPhases.Completed));
     }
 
     /// <summary>Anonymous usage counts of a finished run (bucketed throughput per stage and device class, sessions, vector index, scheduler).</summary>
@@ -649,10 +688,11 @@ public sealed partial class IndexingPipeline(
             if (analyzers.BinaryAnalyzerFor(descriptor) is { } binary)
                 return await ParseAttachmentAsync(context, entry, descriptor, fingerprint, existing, binary, cancellationToken);
             if (IsStreamed(entry.SizeBytes)) return await ParseLargeFileAsync(context, entry, descriptor, fingerprint, existing, cancellationToken);
-            var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            var read = state.Measure(EngineStage.Parse);
             var (bytes, readError, readAttempts) = await RetryPolicy.ExecuteAsync(ct => context.Connector.ReadAsync(folder, entry, ct),
                 context.Settings.MaxRetryAttempts, cancellationToken);
-            state.AddRead(System.Diagnostics.Stopwatch.GetElapsedTime(readStarted), bytes?.Length ?? 0);
+            read.Stop();
+            state.AddBytesRead(bytes?.Length ?? 0);
             // Decoding, analysis and chunking are CPU work: one slot of the process-wide indexing CPU budget (shared with the other runs and the
             // embedding workers) per file.
             using var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken);
@@ -698,7 +738,7 @@ public sealed partial class IndexingPipeline(
                 LinkedProjects = state.Linked,
             };
             var file = new SourceFile(entry.RelativePath, System.IO.Path.GetExtension(entry.RelativePath).ToLowerInvariant(), decoded.Content, folder.Kind);
-            var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            var parse = state.Measure(EngineStage.Chunk);
             // The analyzers run on the thread pool under this file's permit: one that computes keeps the slot however long it takes, one that
             // waits (a plugin, a hang until its time limit) hands it on (judged by the analyzers' CPU time). Their synchronous work (most of them
             // complete synchronously) runs at background priority.
@@ -721,7 +761,7 @@ public sealed partial class IndexingPipeline(
             using (BackgroundPriority.Enter())
                 write = DocumentBuilder.Build(context.Project.Id, folder, entry, context.Revision, decoded.Content, contentHash, analysis,
                     fingerprint, existing?.Id, context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters, context.Settings.EmbeddingMaxChunksPerFile);
-            state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted));
+            parse.Stop();
             IReadOnlyList<LargeFiles.FileLimitNote> notes = EmbeddingLimitNote(write.Chunks.Count, context.Settings.EmbeddingMaxChunksPerFile);
             if (decoded.EncodingName == TextDecoder.Fallback.WebName)
                 notes = [new LargeFiles.FileLimitNote(FileLimitReasons.Encoding, DiagnosticSeverity.Info,
@@ -771,7 +811,7 @@ public sealed partial class IndexingPipeline(
                 $"Skipped: {FileSizeLimits.FormatBytes(entry.SizeBytes)} is larger than the maximum size of {format.Type} attachments " +
                 $"({AttachmentFormats.MaxMb(settings, format.Type).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} MB; Settings, Attachments).",
                 FileLimitReasons.AttachmentSize) with { AttachmentFormat = format.Id };
-        var readStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+        var read = state.Measure(EngineStage.Parse);
         Attachments.AttachmentSource source;
         try
         {
@@ -787,7 +827,8 @@ public sealed partial class IndexingPipeline(
         }
         await using (source)
         {
-            state.AddRead(System.Diagnostics.Stopwatch.GetElapsedTime(readStarted), source.Length);
+            read.Stop();
+            state.AddBytesRead(source.Length);
             if (existing is not null && !state.Run.FullRebuild && existing.ContentHash == source.Sha256 && existing.AnalyzerFingerprint == fingerprint)
                 return FileOutcome.Unchanged(entry, existing, revisionUpdate: true);
             using var cpu = await IndexingCpuBudget.AcquireAsync(cancellationToken);
@@ -808,9 +849,9 @@ public sealed partial class IndexingPipeline(
                 RelativePath = entry.RelativePath, Extension = descriptor.Extension, SizeBytes = source.Length, SourceKind = folder.Kind,
                 OpenAsync = source.OpenViewAsync,
             };
-            var parseStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            var parse = state.Measure(EngineStage.Chunk);
             var (result, error, refused) = await cpu.AwaitAsync(() => analyzers.AnalyzeBinaryAsync(analyzer, analysisContext, file, limits, cancellationToken), cancellationToken);
-            state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(parseStarted));
+            parse.Stop();
             if (result is null)
             {
                 // A plugin that refuses (license) keeps what is indexed; any other failure (timeout, crash) skips the file with its reason.
@@ -889,12 +930,12 @@ public sealed partial class IndexingPipeline(
         var folder = context.Folder;
         var request = new LargeFiles.LargeFileRequest(OpenAsync, entry.RelativePath, EntityKey.Document(folder.Name, entry.RelativePath),
             context.Settings.ChunkTargetCharacters, context.Settings.ChunkMaxCharacters, SpoolDirectory);
-        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var parsing = state.Measure(EngineStage.Chunk);
         LargeFiles.LargeFileParse parse;
         using (await IndexingCpuBudget.AcquireAsync(cancellationToken))
             parse = await LargeFiles.LargeFileIndexer.ParseAsync(request, cancellationToken);
-        state.AddRead(TimeSpan.Zero, entry.SizeBytes);
-        state.AddParse(System.Diagnostics.Stopwatch.GetElapsedTime(started));
+        state.AddBytesRead(entry.SizeBytes);
+        parsing.Stop();
         if (parse.Outcome != DecodeOutcome.Text)
         {
             parse.Dispose();
@@ -1075,7 +1116,7 @@ public sealed partial class IndexingPipeline(
                 foreach (var corpus in owner.Analyzers.CorpusAnalyzersFor(outcome.Descriptor!)) corpusDirty.Add(corpus.Id);
                 if (corpusDirty.Count != dirtyBefore) await checkpoints.MarkCorpusDirtyAsync(folder.Id, corpusDirty, cancellationToken);
                 var limit = context.Settings.EmbeddingMaxChunksPerFile;
-                var storeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+                var store = State.Measure(EngineStage.Write);
                 long id;
                 try
                 {
@@ -1095,7 +1136,7 @@ public sealed partial class IndexingPipeline(
                 }
                 finally
                 {
-                    State.AddStore(System.Diagnostics.Stopwatch.GetElapsedTime(storeStarted));
+                    store.Stop();
                 }
                 var chunks = large.Spool!.Count;
                 changedDocuments.Add(id);
@@ -1138,7 +1179,7 @@ public sealed partial class IndexingPipeline(
                 foreach (var corpus in owner.Analyzers.CorpusAnalyzersFor(pending.Outcome.Descriptor!)) corpusDirty.Add(corpus.Id);
             if (corpusDirty.Count != dirtyBefore) await checkpoints.MarkCorpusDirtyAsync(context.Folder.Id, corpusDirty, cancellationToken);
 
-            var storeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
+            var store = State.Measure(EngineStage.Write);
             IReadOnlyList<long?> ids;
             try
             {
@@ -1172,7 +1213,7 @@ public sealed partial class IndexingPipeline(
                 State.Diagnostic(context.Folder.Id, batch[0].Write.Path, "store", null, DiagnosticSeverity.Error, $"{ex.GetType().Name}: {ex.Message}");
                 ids = [null];
             }
-            State.AddStore(System.Diagnostics.Stopwatch.GetElapsedTime(storeStarted));
+            store.Stop();
 
             var chunks = 0;
             for (var i = 0; i < batch.Count; i++)

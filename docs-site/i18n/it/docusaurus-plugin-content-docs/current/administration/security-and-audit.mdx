@@ -299,6 +299,11 @@ di lettura sottoposte ad audit (esportazioni e download).
 | `project.storage.reverted` | Un progetto è tornato a usare il database precedente. |
 | `project.storage.database-deleted` | È stato eliminato un database di progetto dismesso. |
 | `project.storage.shared-copy-removed` | È stata rimossa la copia di un progetto nel database condiviso. |
+| `project.storage.engine-index-rebuild-started` | È stata avviata la ricostruzione dell'indice di ricerca di un progetto (ContextIndex Engine). |
+| `project.storage.engine-index-built` | Un indice di ricerca è stato costruito e confrontato con le tabelle del progetto; attende la conferma. |
+| `project.storage.engine-index-failed` | La ricostruzione di un indice di ricerca non è riuscita; il nuovo indice è stato eliminato e le ricerche restano come prima. |
+| `project.storage.engine-index-confirmed` | La ricerca di un progetto è passata al suo indice di ricerca ricostruito. |
+| `project.storage.engine-index-reverted` | La ricerca di un progetto è tornata alle sue tabelle e l'indice di ricerca è stato eliminato. |
 | `project.storage.orphan-removed` | La pulizia dell'archiviazione ha rimosso un database di progetto orfano (un file o un database senza progetto, o una riga senza il suo progetto). |
 | `project.storage.deletion-scheduled` | Un file di database SQLite di un progetto era ancora in uso quando la pulizia dell'archiviazione o l'eliminazione di un progetto lo ha rimosso; è stato contrassegnato e viene eliminato al prossimo avvio del server. |
 | `project.storage.pending-deletion-completed` | Il controllo all'avvio ha eliminato un file di database SQLite di un progetto contrassegnato per l'eliminazione (o non è ancora riuscito a eliminarlo). |

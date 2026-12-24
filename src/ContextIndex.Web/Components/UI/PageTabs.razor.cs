@@ -204,8 +204,7 @@ public partial class PageTabs : IDisposable
         }
         try
         {
-            return await this.JS.InvokeAsync<bool>("ci.pageTabs.focus", target, this.location!.AbsoluteUri,
-                this.TabIdPrefix + "-" + this.active, this.FocusHeading);
+            return await this.JS.InvokeAsync<bool>("ci.pageTabs.focus", target, this.location!.AbsoluteUri, this.FocusHeading);
         }
         catch (JSDisconnectedException) { return false; }
     }

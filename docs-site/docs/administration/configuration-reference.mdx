@@ -94,6 +94,7 @@ Every project has its own database: a SQLite file, or a PostgreSQL database on t
 | `ContextIndex:Storage:VectorCacheIdleMinutes` | integer | 15 | The vectors of a SQLite project are held in memory after its first semantic search (or after the startup warm-up, `ContextIndex:Search:WarmUp`) and dropped after this many minutes without one (after one minute under memory pressure). `0`: kept while the database is open. |
 | `ContextIndex:Storage:LargeSqliteProjectChunks` | integer | 50000 | A SQLite project with at least this many chunks is "large": PostgreSQL with pgvector is recommended. `0`: off. |
 | `ContextIndex:Storage:LargeSqliteProjectSizeMb` | integer | 1024 | A SQLite project database of at least this size in MB is "large". `0`: off. |
+| `ContextIndex:Storage:EngineIndex` | boolean | `false` | In testing. `true`: an administrator can build, confirm and remove a search index of ContextIndex Engine for a project with `contextindex projects storage engine-index`. The project's own tables are kept; searches use them whenever the index is missing or not up to date. `false`: searches use only these tables. |
 | `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` | integer | 5 | Pooled connections per PostgreSQL project database (a hybrid search uses three). Idle connections close after 15 seconds. |
 | `ContextIndex:Storage:PostgresMaxOpenDatabases` | integer | 14 | PostgreSQL project databases connected at the same time. With the pool size it bounds the server connections: at most this × (pool size + 1) per process (14 × 6 = 84). Keep the sum of all processes below the server's `max_connections`. |
 | `ContextIndex:Storage:FederatedQueryConcurrency` | integer | 32 | Project databases queried in parallel by one search across projects. |
@@ -173,6 +174,12 @@ The key ring that encrypts stored secrets, and remote Git mirrors.
 | `ContextIndex:DataProtection:CertificatePath` | text | (none) | A PFX certificate that encrypts the Data Protection key ring at rest (recommended on Linux and macOS; Windows uses DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | text | (none) | Its password. |
 
+## Indexing {#indexing}
+
+| Key | Type | Default | Effect |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | boolean | `true` | ContextIndex Engine runs the work of an indexing run: it decides whether the run completed, failed or was cancelled, and measures how long reading, analysis and storing take. What is indexed, the analyzers and the plugins are the same as before. `false`: the previous code; it is available in this release and then removed. |
+
 ## Search {#search}
 
 | Key | Type | Default | Effect |
@@ -196,6 +203,11 @@ Downloads and hardware of the embedding models ([Models & Embeddings](../user-gu
 | `ContextIndex:Embeddings:Npu:ProviderLibraries` | map | (none) | ONNX Runtime plugin execution-provider libraries to register, by provider name, e.g. `OpenVINOExecutionProvider` = the path of OpenVINO's plugin library for Intel NPUs on Linux. |
 | `ContextIndex:Embeddings:IdleUnloadMinutes` | integer | 15 | A loaded local (ONNX) embedding model is unloaded after this many minutes without an embedding call and loaded again at its next use; calls that run finish first. `0`: never; at most 10080 (a week). A value set under [Models & Embeddings → Hardware](../user-guide/models-and-embeddings#idle-unload) (stored in the database) wins. |
 | `ContextIndex:Embeddings:ShareGpuWithChat` | boolean | `true` | Local embedding models share a GPU with the local chat models: an idle embedding model is unloaded when a chat model needs that GPU's memory, and an embedding model loads on the CPU while the chat models need it. `false`: they never take each other into account. |
+| `ContextIndex:Embeddings:EngineInference` | boolean | `true` | ContextIndex Engine splits the texts for local (ONNX) embedding models into tokens and computes the models on the CPU. The vectors are the same as before, so nothing is embedded again. `false`: the previous code; it is available in this release and then removed. Computation on GPUs and NPUs is not affected. |
+| `ContextIndex:Embeddings:EngineGpuInference` | boolean | `true` | ContextIndex Engine also computes local (ONNX) embedding models on GPUs with DirectML. The vectors are the same as before, so nothing is embedded again. `false`: the previous GPU sessions; they are available in this release and then removed. Acceleration plugins, WebGPU, CoreML and NPUs are not affected. |
+| `ContextIndex:Embeddings:EngineCalibration` | boolean | `true` | When the device is chosen automatically, ContextIndex Engine measures whether a local (ONNX) embedding model is faster on the CPU or on the GPU. The rules are the same as before, and stored measurements stay valid. `false`: the previous measurement; it is available in this release and then removed. |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | boolean | `true` | ContextIndex Engine embeds the probe texts of the device check for local (ONNX) embedding models, on the CPU and on GPUs with DirectML. The results are the same as before: stored probes, thresholds and policies stay valid. `false`: the previous measurement; it is available in this release and then removed. Acceleration plugins, WebGPU, CoreML and NPUs are not affected. |
+| `ContextIndex:Embeddings:EngineDispatcher` | boolean | `true` | ContextIndex Engine gives the batches of an indexing run to the devices that compute the embeddings, also to several devices at once with a plugin for device pools. The vectors, the plugins and the settings for batches are the same as before. `false`: the previous distribution; it is available in this release and then removed. |
 
 ## AI chat and local models {#chat}
 
@@ -212,6 +224,7 @@ Policy of the AI chat; everything else about it (models, energy saving, GPU) is 
 | `ContextIndex:Chat:MaxAttachmentBytes` | integer | 20971520 | Largest image or file that may be attached (bytes; 20 MB). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | integer | 524288000 | What the attachments of one user may use on disk (bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | boolean | `true` | `false` removes web search from the chat entirely; administrators cannot enable it. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | boolean | `true` | ContextIndex Engine runs the local chat models, for text on the CPU or on one GPU. Answers, the choice of the device, the self-test of the GPU and the model settings are the same as before. Models that read images, that are split across several GPUs or whose format the engine cannot run in the same way use the previous runtime by themselves. `false`: always the previous runtime; it is available in this release and then removed. |
 
 ## Additional chat catalog entries {#chat-catalog}
 

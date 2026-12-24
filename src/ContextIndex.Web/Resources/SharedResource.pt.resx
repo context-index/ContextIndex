@@ -2217,6 +2217,15 @@
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>O projeto está a ser indexado; tenta novamente quando a execução terminar.</value></data>
   <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>Só podem ser removidas bases de dados retiradas ou com falha; a base de dados ativa de um projeto não pode ser eliminada.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>O projeto ainda utiliza a base de dados partilhada.</value></data>
+  <data name="Svc_EngineIndexDisabled" xml:space="preserve"><value>O índice de pesquisa do ContextIndex Engine está desativado (definição ContextIndex:Storage:EngineIndex).</value></data>
+  <data name="Svc_EngineIndexSharedDatabase" xml:space="preserve"><value>O projeto utiliza a base de dados partilhada. Move-o primeiro para a sua própria base de dados.</value></data>
+  <data name="Svc_EngineIndexNothingToConfirm" xml:space="preserve"><value>Não há nenhum índice de pesquisa verificado para confirmar. Reconstrói-o primeiro.</value></data>
+  <data name="Svc_EngineIndexNothingToRevert" xml:space="preserve"><value>O projeto não tem nenhum índice de pesquisa do ContextIndex Engine; as pesquisas já utilizam as suas próprias tabelas.</value></data>
+  <data name="Svc_EngineIndexKeptChanging" xml:space="preserve"><value>O projeto mudou enquanto o seu índice de pesquisa era copiado. Tenta novamente quando não estiver em curso nenhuma indexação nem nenhum cálculo de embeddings.</value></data>
+  <data name="Svc_EngineIndexBuilding" xml:space="preserve"><value>A construir o índice de pesquisa a partir do conteúdo guardado.</value></data>
+  <data name="Svc_EngineIndexComparing" xml:space="preserve"><value>A comparar o índice de pesquisa com as tabelas próprias do projeto.</value></data>
+  <data name="Svc_EngineIndexReady" xml:space="preserve"><value>O índice de pesquisa está construído e verificado. As pesquisas utilizam-no depois de o confirmares.</value></data>
+  <data name="Svc_EngineIndexFailed" xml:space="preserve"><value>O novo índice de pesquisa foi eliminado. As pesquisas funcionam como antes.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>É necessária permissão de administrador para mudar bases de dados de projetos.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>A aplicação foi reiniciada enquanto a mudança estava em curso.</value></data>
   <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>A aguardar até o projeto deixar de estar a ser indexado.</value></data>

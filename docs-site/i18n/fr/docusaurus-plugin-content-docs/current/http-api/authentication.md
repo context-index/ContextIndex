@@ -223,7 +223,7 @@ plafonne chaque autorisation accordée, quelle que soit la manière dont elle pa
 | `POST` et `DELETE /api/v1/manage/projects…` (création, suppression) | administrateurs | `admin` | 403 |
 | `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projets que tu peux gérer | `write` | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (état, vérification) | projets que tu peux gérer | `write` | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administrateurs | `admin` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy`, `/engine-index…` | administrateurs | `admin` | 403 |
 | `/api/v1/account/api-keys` | tes propres clés ; pour les administrateurs, toutes les clés | `write` (liste, révocation) ; `admin` (création) | 403 |
 | `/api/v1/reports…` | projets accessibles en lecture | `write` | 403 |
 | `/api/v1/chat…` | tes propres conversations uniquement (les autres utilisateurs, y compris les administrateurs, reçoivent `404`) | `write` | 403 |

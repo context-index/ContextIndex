@@ -7,6 +7,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Storage;
+using ContextIndex.Infrastructure.Storage.EngineIndex;
 using ContextIndex.Modules.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -249,6 +250,38 @@ public static class StorageEndpoints
                 return Results.NoContent();
             })
             .Audited("project.storage.shared-copy-removed").WithSummary("Remove the rows a project left in the shared database after moving to its own database.").Produces(StatusCodes.Status204NoContent);
+
+        // The search index of ContextIndex Engine: built beside the project's own tables, which stay.
+        change.MapGet("/engine-index", async (HttpContext http, EngineIndexService indexes, string projectId) =>
+                Results.Ok(await indexes.GetAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
+            .WithSummary("The project's search index of ContextIndex Engine: state, builds and the latest rebuild with its checks.")
+            .WithDescription("In testing and off by default (setting ContextIndex:Storage:EngineIndex); enabled shows the setting. active is the index searches " +
+                             "use, candidate a checked rebuild that waits for the confirmation. While upToDate is false, searches use the project's own tables.")
+            .Produces<EngineIndexView>();
+
+        change.MapPost("/engine-index/rebuild", async (HttpContext http, EngineIndexService indexes, string projectId) =>
+            {
+                var job = await indexes.RebuildAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted);
+                return Results.Accepted($"/api/v1/admin/storage/jobs/{job.Id}", job);
+            })
+            .Audited("project.storage.engine-index-rebuild-started").WithSummary("Build the search index of ContextIndex Engine from the stored content, as a background job.")
+            .WithDescription("Reads the stored chunks and vectors, not the source files, and embeds nothing again. The new index is compared with the project's " +
+                             "own tables (numbers and sample searches). Searches change only after POST /confirm; a failed rebuild is deleted. 409 when the " +
+                             "setting is off, the project uses the shared database or another database change runs.")
+            .Produces<StorageJobView>(StatusCodes.Status202Accepted);
+
+        change.MapPost("/engine-index/confirm", async (HttpContext http, EngineIndexService indexes, string projectId) =>
+                Results.Ok(await indexes.ConfirmAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
+            .Audited("project.storage.engine-index-confirmed").WithSummary("Let searches of the project use the rebuilt search index.")
+            .WithDescription("The index is first brought up to date and compared once more. The project's own tables are kept and updated as before. 409 when there " +
+                             "is no checked rebuild or the project is being indexed.")
+            .Produces<EngineIndexView>();
+
+        change.MapPost("/engine-index/revert", async (HttpContext http, EngineIndexService indexes, string projectId) =>
+                Results.Ok(await indexes.RevertAsync(await http.GetAccessScopeAsync(), projectId, http.RequestAborted)))
+            .Audited("project.storage.engine-index-reverted").WithSummary("Let searches use the project's own tables again and delete the search index.")
+            .WithDescription("Takes effect at once and needs no reindexing, because the project's own tables are always kept up to date. Works while the setting is off too.")
+            .Produces<EngineIndexView>();
         return app;
     }
 

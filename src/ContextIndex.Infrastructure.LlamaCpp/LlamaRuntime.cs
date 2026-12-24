@@ -77,8 +77,10 @@ public sealed record LlamaDevice(string Name, string Description, string Type, l
 /// (<paramref name="MainGpu"/>) and each device's share (<paramref name="TensorSplit"/>, same order); llama.cpp's Vulkan backend supports the
 /// layer split only (no row split).
 /// </summary>
+/// <param name="ContextLength">The longest context its generations will ask for; 0: not known.</param>
+/// <param name="ReadsImages">The model has an image projector, so its generations may contain images.</param>
 public sealed record LlamaLoadOptions(string Path, int GpuLayers, string? Device, IReadOnlyList<string>? SplitDevices = null, int MainGpu = 0,
-    IReadOnlyList<float>? TensorSplit = null)
+    IReadOnlyList<float>? TensorSplit = null, int ContextLength = 0, bool ReadsImages = false)
 {
     /// <summary>The model is split across several GPUs (llama.cpp split mode "layer").</summary>
     public bool IsSplit => SplitDevices is { Count: > 1 };
@@ -94,9 +96,12 @@ public interface ILlamaModel : IDisposable
     string Path { get; }
     int GpuLayers { get; }
     string? Device { get; }
+    /// <summary>It can answer requests with images (given a projector); a model loaded without that is loaded again once it has one.</summary>
+    bool ReadsImages => true;
     /// <summary>Repeating layers of the model.</summary>
     int LayerCount { get; }
     int CountTokens(string text);
+    /// <summary>The prompt for <see cref="GenerateAsync"/>; empty when the runtime renders the messages of the request itself.</summary>
     string ApplyTemplate(IReadOnlyList<ChatPromptMessage> messages);
     IAsyncEnumerable<string> GenerateAsync(string prompt, LlamaGenerateOptions options, GenerationRequest request, GenerationStats stats, CancellationToken cancellationToken);
 }
@@ -163,6 +168,7 @@ public sealed class LlamaNativeRuntime : ILlamaRuntime
     public const string CudaCacheFolder = ".cuda-cache";
 
     private readonly string? cudaCacheDirectory;
+    private readonly bool useEngine;
 
     public LlamaNativeRuntime() : this(null)
     {
@@ -172,7 +178,15 @@ public sealed class LlamaNativeRuntime : ILlamaRuntime
     /// Where CUDA keeps the kernels it compiled from PTX (<c>CUDA_CACHE_PATH</c>) when an acceleration pack's CUDA build is loaded; null: the
     /// driver's default.
     /// </param>
-    public LlamaNativeRuntime(string? cudaCacheDirectory) => this.cudaCacheDirectory = cudaCacheDirectory;
+    /// <param name="useEngine">
+    /// ContextIndex Engine runs the models it can run like the product (<see cref="EngineLlamaModel"/>); false: always the previous runtime
+    /// (<c>ContextIndex:Chat:EngineLlamaCppRuntime</c>).
+    /// </param>
+    public LlamaNativeRuntime(string? cudaCacheDirectory, bool useEngine = true)
+    {
+        this.cudaCacheDirectory = cudaCacheDirectory;
+        this.useEngine = useEngine;
+    }
 
     public LlamaNativeInfo Initialize(bool preferVulkan, IReadOnlyList<int> visibleVulkanDevices, ILogger logger) =>
         native ??= InitializeCore(preferVulkan, visibleVulkanDevices, logger, cudaCacheDirectory);
@@ -186,11 +200,17 @@ public sealed class LlamaNativeRuntime : ILlamaRuntime
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static IReadOnlyList<LlamaDevice> ListDevices() => LlamaSession.ListDevices();
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken) =>
-        await LlamaSession.LoadAsync(options, null, logger, cancellationToken);
+    public Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, ILogger logger, CancellationToken cancellationToken) =>
+        LoadAsync(options, null, logger, cancellationToken);
+
+    public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken) =>
+        (useEngine ? await LoadWithEngineAsync(options, progress, logger, cancellationToken) : null) ?? await LoadSessionAsync(options, progress, logger, cancellationToken);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public async Task<ILlamaModel> LoadAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken) =>
+    private static async Task<ILlamaModel> LoadSessionAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken) =>
         await LlamaSession.LoadAsync(options, progress, logger, cancellationToken);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static async Task<ILlamaModel?> LoadWithEngineAsync(LlamaLoadOptions options, IModelLoadProgress? progress, ILogger logger, CancellationToken cancellationToken) =>
+        await EngineLlamaModel.TryLoadAsync(options, LlamaSession.ListDevices(), progress, logger, cancellationToken);
 }

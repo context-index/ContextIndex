@@ -53,6 +53,7 @@ public static class ParityCatalog
     private const string Anyone = "anonymous (sign-in pages)";
     private const string InfraNote = "Changes with an API key need ContextIndex:Api:AllowInfrastructureWithApiKeys=true (off by default, owner decision pending); " +
                                      "browser sessions and the CLI in local mode on the server are not affected.";
+    private const string EngineIndexNote = "In testing and off by default (ContextIndex:Storage:EngineIndex); a page follows before it is offered to users. " + InfraNote;
 
     private static ParityRow R(string area, string ui, string action, bool write, string service, string? api, string? cli, string permission, string audit,
         string before, ParityStatus status = ParityStatus.Complete, string? Note = null) =>
@@ -285,6 +286,12 @@ public static class ParityCatalog
             "POST /api/v1/manage/projects/{projectId}/storage/revert, DELETE /api/v1/admin/storage/databases/{id}, POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy",
             "projects storage revert, storage database-delete, projects storage purge-shared-copy", Admin,
             "project.storage.reverted project.storage.database-deleted project.storage.shared-copy-removed project.storage.retired", "api", Note: InfraNote),
+        R("Projects", "none (in testing)", "Search index of ContextIndex Engine: state, builds, last rebuild", false, "EngineIndexService.GetAsync",
+            "GET /api/v1/manage/projects/{projectId}/storage/engine-index", "projects storage engine-index show", Admin, "", "api", Note: EngineIndexNote),
+        R("Projects", "none (in testing)", "Rebuild, confirm and remove the search index of ContextIndex Engine", true, "EngineIndexService.RebuildAsync / ConfirmAsync / RevertAsync",
+            "POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild, POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm, POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert",
+            "projects storage engine-index rebuild, projects storage engine-index confirm, projects storage engine-index revert", Admin,
+            "project.storage.engine-index-rebuild-started project.storage.engine-index-confirmed project.storage.engine-index-reverted", "api", Note: EngineIndexNote),
 
         // ------------------------------------------------------------------------------------------------ Indexing
         R("Indexing", "IndexingPage, ProjectDetailPage, ProjectListPage", "Index now, full rebuild", true, "IIndexingCoordinator.EnqueueAsync",
@@ -831,6 +838,8 @@ public static class ParityCatalog
         ["user.external-issuer-bound"] = "Written at an external sign-in of an existing account.",
         ["user.email-changed"] = "Written by user and notification setting changes (part of users update and the e-mail setup).",
         ["project.storage.changed"] = "Written by the background job of a database change.",
+        ["project.storage.engine-index-built"] = "Written by the background job of a search index rebuild when the new index is built and checked.",
+        ["project.storage.engine-index-failed"] = "Written by the background job of a search index rebuild when it failed and the new index was deleted.",
         ["maintenance.retention-completed"] = "Written by the daily maintenance.",
         ["audit.purged"] = "Written by the daily maintenance (audit retention of settings set).",
         ["chat.account-conversations-deleted"] = "Written when an administrator deletes a user who has conversations (with user.deleted): they are deleted with the account.",

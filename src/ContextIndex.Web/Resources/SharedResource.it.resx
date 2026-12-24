@@ -2217,6 +2217,15 @@
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>Il progetto è in fase di indicizzazione; riprovare al termine dell'esecuzione.</value></data>
   <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>È possibile rimuovere solo database dismessi o non riusciti; il database attivo di un progetto non può essere eliminato.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>Il progetto usa ancora il database condiviso.</value></data>
+  <data name="Svc_EngineIndexDisabled" xml:space="preserve"><value>L'indice di ricerca di ContextIndex Engine è disattivato (impostazione ContextIndex:Storage:EngineIndex).</value></data>
+  <data name="Svc_EngineIndexSharedDatabase" xml:space="preserve"><value>Il progetto usa il database condiviso. Spostalo prima in un proprio database.</value></data>
+  <data name="Svc_EngineIndexNothingToConfirm" xml:space="preserve"><value>Non c'è alcun indice di ricerca verificato da confermare. Ricostruiscilo prima.</value></data>
+  <data name="Svc_EngineIndexNothingToRevert" xml:space="preserve"><value>Il progetto non ha un indice di ricerca di ContextIndex Engine; le ricerche usano già le sue tabelle.</value></data>
+  <data name="Svc_EngineIndexKeptChanging" xml:space="preserve"><value>Il progetto è cambiato mentre il suo indice di ricerca veniva copiato. Riprova quando non è in corso alcuna indicizzazione né alcun calcolo di embedding.</value></data>
+  <data name="Svc_EngineIndexBuilding" xml:space="preserve"><value>Costruzione dell'indice di ricerca dal contenuto salvato in corso.</value></data>
+  <data name="Svc_EngineIndexComparing" xml:space="preserve"><value>Confronto dell'indice di ricerca con le tabelle del progetto in corso.</value></data>
+  <data name="Svc_EngineIndexReady" xml:space="preserve"><value>L'indice di ricerca è costruito e verificato. Le ricerche lo usano dopo la tua conferma.</value></data>
+  <data name="Svc_EngineIndexFailed" xml:space="preserve"><value>Il nuovo indice di ricerca è stato eliminato. Le ricerche funzionano come prima.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>Per cambiare i database di progetto è richiesto il permesso di amministratore.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>L'applicazione è stata riavviata mentre il cambio era in corso.</value></data>
   <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>In attesa che il progetto non sia in fase di indicizzazione.</value></data>

@@ -144,6 +144,21 @@ public static class ProjectCommands
             "POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy", ["project.storage.shared-copy-removed"],
             c => $"api/v1/manage/projects/{E(c.Argument(0, "project id"))}/storage/purge-shared-copy",
             c => new JsonObject { ["confirmProjectName"] = TypedConfirmation(c, c.Argument(0, "project id")) });
+
+        // The search index of ContextIndex Engine beside the project's own tables (off by default).
+        yield return Api.Get("projects storage engine-index show", "<id>", "The project's search index of ContextIndex Engine: state, builds, last rebuild.",
+            "GET /api/v1/manage/projects/{projectId}/storage/engine-index", c => $"api/v1/manage/projects/{E(c.Argument(0, "project id"))}/storage/engine-index");
+        yield return Api.Send("projects storage engine-index rebuild", "<id>", "Build the search index from the stored content and check it (searches do not change yet).",
+            "POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild", ["project.storage.engine-index-rebuild-started"],
+            c => $"api/v1/manage/projects/{E(c.Argument(0, "project id"))}/storage/engine-index/rebuild");
+        yield return Api.Send("projects storage engine-index confirm", "<id>", "Let searches of the project use the rebuilt search index.",
+            "POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm", ["project.storage.engine-index-confirmed"],
+            c => $"api/v1/manage/projects/{E(c.Argument(0, "project id"))}/storage/engine-index/confirm",
+            confirm: c => $"Let searches of project {c.Argument(0, "project id")} use the rebuilt search index?");
+        yield return Api.Send("projects storage engine-index revert", "<id>", "Let searches use the project's own tables again and delete the search index.",
+            "POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert", ["project.storage.engine-index-reverted"],
+            c => $"api/v1/manage/projects/{E(c.Argument(0, "project id"))}/storage/engine-index/revert",
+            confirm: c => $"Delete the search index of project {c.Argument(0, "project id")} and search its own tables again?");
     }
 
     private static readonly CliOption[] StorageOptions =

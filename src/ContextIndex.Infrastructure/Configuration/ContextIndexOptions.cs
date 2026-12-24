@@ -22,6 +22,8 @@ public sealed class ContextIndexOptions
     public AccelerationOptions Acceleration { get; set; } = new();
     public ModelOptions Models { get; set; } = new();
     public EmbeddingOptions Embeddings { get; set; } = new();
+    /// <summary>Indexing runs (<c>ContextIndex:Indexing</c>). Schedules, workers and limits are settings in the UI.</summary>
+    public IndexingRunOptions Indexing { get; set; } = new();
     /// <summary>Search behavior of the web host and the stdio MCP server (<c>ContextIndex:Search</c>): the startup warm-up.</summary>
     public SearchOptions Search { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
@@ -185,6 +187,11 @@ public sealed class ProjectStorageOptions
     /// 0 turns the recurring check off (manual tests stay available).
     /// </summary>
     public int ConnectorCheckIntervalMinutes { get; set; } = 60;
+    /// <summary>
+    /// Allows the search index of ContextIndex Engine for project databases (off by default, in testing): an administrator builds it beside the
+    /// project's own tables, confirms it and can go back at any time. Off: every search uses the project's own tables.
+    /// </summary>
+    public bool EngineIndex { get; set; }
     /// <summary>
     /// In-memory vectors of a SQLite project (loaded on its first semantic search) are dropped after this many minutes without
     /// a semantic search, and after one minute under memory pressure. 0: kept while the database is open.
@@ -432,6 +439,45 @@ public sealed class EmbeddingOptions
     /// two never take each other into account.
     /// </summary>
     public bool ShareGpuWithChat { get; set; } = true;
+    /// <summary>
+    /// Local models are tokenized, and computed on the CPU, by ContextIndex Engine (the same vectors as before). <c>false</c> brings back the
+    /// previous code; it is kept for one release and then removed together with this setting.
+    /// </summary>
+    public bool EngineInference { get; set; } = true;
+    /// <summary>
+    /// Local models are computed on DirectML GPUs by ContextIndex Engine (the same vectors as before). <c>false</c> brings back the previous
+    /// code; it is kept for one release and then removed together with this setting. Acceleration packs, WebGPU, CoreML and NPUs are not affected.
+    /// </summary>
+    public bool EngineGpuInference { get; set; } = true;
+    /// <summary>
+    /// ContextIndex Engine measures whether a local model is faster on the CPU or on the GPU when the device is chosen automatically (the same
+    /// rules as before; stored measurements stay valid). <c>false</c> brings back the previous measurement; it is kept for one release and then
+    /// removed together with this setting.
+    /// </summary>
+    public bool EngineCalibration { get; set; } = true;
+    /// <summary>
+    /// ContextIndex Engine embeds the probe texts of the device check, on the CPU and on DirectML GPUs (the same probes as before; stored ones stay
+    /// valid, and thresholds and policies do not change). <c>false</c> brings back the previous measurement; it is kept for one release and then
+    /// removed together with this setting. It has no effect on a device whose engine sessions are turned off.
+    /// </summary>
+    public bool EngineDeviceCheck { get; set; } = true;
+    /// <summary>
+    /// The dispatcher of ContextIndex Engine gives the batches of an indexing run to the devices, also to those of a device pool (the same vectors,
+    /// schedulers and settings as before). <c>false</c> brings back the previous dispatcher; it is kept for one release and then removed together
+    /// with this setting.
+    /// </summary>
+    public bool EngineDispatcher { get; set; } = true;
+}
+
+/// <summary>Indexing runs (<c>ContextIndex:Indexing</c>).</summary>
+public sealed class IndexingRunOptions
+{
+    /// <summary>
+    /// ContextIndex Engine runs the work of an indexing run: it decides whether the run completed, failed or was cancelled, and measures the time of
+    /// reading, analysis and storing. What is indexed does not change. <c>false</c> brings back the previous code; it is kept for one release and
+    /// then removed together with this setting.
+    /// </summary>
+    public bool EnginePipeline { get; set; } = true;
 }
 
 /// <summary>The limits of the idle unload of local embedding models (<see cref="EmbeddingOptions.IdleUnloadMinutes"/>).</summary>

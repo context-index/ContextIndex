@@ -2217,6 +2217,15 @@
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>Το έργο ευρετηριάζεται· δοκίμασε ξανά όταν ολοκληρωθεί η εκτέλεση.</value></data>
   <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>Μόνο αποσυρμένες ή αποτυχημένες βάσεις δεδομένων μπορούν να αφαιρεθούν· η ενεργή βάση δεδομένων ενός έργου δεν μπορεί να διαγραφεί.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>Το έργο χρησιμοποιεί ακόμη την κοινόχρηστη βάση δεδομένων.</value></data>
+  <data name="Svc_EngineIndexDisabled" xml:space="preserve"><value>Το ευρετήριο αναζήτησης του ContextIndex Engine είναι απενεργοποιημένο (ρύθμιση ContextIndex:Storage:EngineIndex).</value></data>
+  <data name="Svc_EngineIndexSharedDatabase" xml:space="preserve"><value>Το έργο χρησιμοποιεί την κοινόχρηστη βάση δεδομένων. Μετακίνησέ το πρώτα στη δική του βάση δεδομένων.</value></data>
+  <data name="Svc_EngineIndexNothingToConfirm" xml:space="preserve"><value>Δεν υπάρχει ελεγμένο ευρετήριο αναζήτησης για επιβεβαίωση. Δημιούργησέ το πρώτα ξανά.</value></data>
+  <data name="Svc_EngineIndexNothingToRevert" xml:space="preserve"><value>Το έργο δεν έχει ευρετήριο αναζήτησης του ContextIndex Engine· οι αναζητήσεις χρησιμοποιούν ήδη τους δικούς του πίνακες.</value></data>
+  <data name="Svc_EngineIndexKeptChanging" xml:space="preserve"><value>Το έργο άλλαζε όσο αντιγραφόταν το ευρετήριο αναζήτησής του. Δοκίμασε ξανά όταν δεν εκτελείται ευρετηρίαση ή υπολογισμός embeddings.</value></data>
+  <data name="Svc_EngineIndexBuilding" xml:space="preserve"><value>Δημιουργία του ευρετηρίου αναζήτησης από το αποθηκευμένο περιεχόμενο.</value></data>
+  <data name="Svc_EngineIndexComparing" xml:space="preserve"><value>Σύγκριση του ευρετηρίου αναζήτησης με τους πίνακες του έργου.</value></data>
+  <data name="Svc_EngineIndexReady" xml:space="preserve"><value>Το ευρετήριο αναζήτησης δημιουργήθηκε και ελέγχθηκε. Οι αναζητήσεις το χρησιμοποιούν αφού το επιβεβαιώσεις.</value></data>
+  <data name="Svc_EngineIndexFailed" xml:space="preserve"><value>Το νέο ευρετήριο αναζήτησης διαγράφηκε. Οι αναζητήσεις λειτουργούν όπως πριν.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>Απαιτείται δικαίωμα διαχειριστή για την αλλαγή βάσεων δεδομένων έργων.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>Η εφαρμογή επανεκκινήθηκε ενώ εκτελούνταν η αλλαγή.</value></data>
   <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>Αναμονή μέχρι να μην ευρετηριάζεται το έργο.</value></data>

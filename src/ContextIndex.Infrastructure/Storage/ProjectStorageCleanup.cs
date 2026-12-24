@@ -332,6 +332,8 @@ public sealed class ProjectStorageCleanupService(
     {
         var directory = locator.SqliteDirectory;
         if (!Directory.Exists(directory)) return new PendingDeletionResult(0, 0, 0);
+        if (EngineIndex.EngineIndexFiles.DeleteOrphans(directory) is > 0 and var indexes)
+            logger.LogInformation("{Count} search index file(s) of deleted project databases removed at startup", indexes);
         var markers = new DirectoryInfo(directory).EnumerateFiles("*" + SqliteDatabaseFiles.PendingSuffix)
             .Where(f => !f.Attributes.HasFlag(FileAttributes.ReparsePoint)).Select(f => f.Name[..^SqliteDatabaseFiles.PendingSuffix.Length])
             .Where(name => DatabaseNames.SqlitePattern.IsMatch(name)).ToList();

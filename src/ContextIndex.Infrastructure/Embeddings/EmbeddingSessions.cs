@@ -3,7 +3,6 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.Infrastructure.Npu;
-using Microsoft.ML.OnnxRuntime;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
@@ -104,13 +103,13 @@ public sealed class EmbeddingSessionPool : IDisposable
 
 /// <summary>A device's sessions of a model: its batch budget and whether it embeds batch-independently (else one text per call).</summary>
 /// <param name="NpuShapes">On an NPU: the compiled shapes, one session each (<see cref="Sessions"/> in the same order).</param>
-public sealed record EmbeddingGpuReplica(EmbeddingGpu Gpu, InferenceSession[] Sessions, int BatchTokens, bool BatchIndependent, IReadOnlyList<NpuShape>? NpuShapes = null)
+public sealed record EmbeddingGpuReplica(EmbeddingGpu Gpu, LocalEmbeddingSession[] Sessions, int BatchTokens, bool BatchIndependent, IReadOnlyList<NpuShape>? NpuShapes = null)
 {
     /// <summary>The acceleration pack's provider the sessions use (<c>cuda</c>, <c>tensorrt-rtx</c>), null for the built-in one.</summary>
     public string? Provider { get; init; }
 
     /// <summary>The session of an NPU shape.</summary>
-    public InferenceSession SessionOf(NpuShape shape)
+    public LocalEmbeddingSession SessionOf(NpuShape shape)
     {
         for (var i = 0; i < NpuShapes!.Count; i++)
             if (NpuShapes[i] == shape) return Sessions[i];
@@ -119,4 +118,4 @@ public sealed record EmbeddingGpuReplica(EmbeddingGpu Gpu, InferenceSession[] Se
 }
 
 /// <summary>One session of the pool, leased to one batch.</summary>
-public sealed record EmbeddingSessionLease(EmbeddingGpuReplica Replica, InferenceSession Session);
+public sealed record EmbeddingSessionLease(EmbeddingGpuReplica Replica, LocalEmbeddingSession Session);

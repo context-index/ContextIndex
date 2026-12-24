@@ -30,9 +30,38 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Embedding models are installed by ContextIndex Engine:** an interrupted download of a catalog model continues where it stopped, and
   only the damaged files of a model are downloaded again. Installed models stay as they are. The configuration key
   `ContextIndex:Models:EngineInstaller=false` brings the previous installer back for this release.
+- **Local embedding models use ContextIndex Engine on the CPU:** it splits the texts into tokens and computes the vectors. They are the same
+  as before, so nothing is embedded again. Cancelling the load of a model now also stops a load on the CPU that is already running. The
+  configuration key `ContextIndex:Embeddings:EngineInference=false` brings the previous code back for this release.
+- **Local embedding models use ContextIndex Engine on GPUs with DirectML too:** the vectors stay valid and nothing is embedded again. A GPU
+  that cannot run a model is reported with the same reason as before. Acceleration plugins, WebGPU, CoreML and NPUs compute as before. The
+  configuration key `ContextIndex:Embeddings:EngineGpuInference=false` brings the previous GPU sessions back for this release.
+- **ContextIndex Engine measures which device is faster for a local embedding model:** the automatic choice between the CPU and the GPU
+  follows the same rules as before, and stored measurements stay valid. The configuration key
+  `ContextIndex:Embeddings:EngineCalibration=false` brings the previous measurement back for this release.
+- **ContextIndex Engine checks whether two devices give the same vectors:** it embeds and compares the probe texts of the device check, on the CPU and
+  on GPUs with DirectML. Stored probes, thresholds and fallback policies stay as they are. The configuration key
+  `ContextIndex:Embeddings:EngineDeviceCheck=false` brings the previous measurement back for this release.
+- **ContextIndex Engine gives the texts of an indexing run to the devices that compute the embeddings**, also to several devices at once with a
+  plugin for device pools. Plugins, batch settings, pauses and the figures per device work as before. A request to an embedding server that
+  exceeds its time limit is now tried again and then reported as a failure; before, its texts could stay without a vector unnoticed. The
+  configuration key `ContextIndex:Embeddings:EngineDispatcher=false` brings the previous distribution back for this release.
+- **ContextIndex Engine runs the work of an indexing run:** it decides how a run ended and measures its stages. The index, the analyzers, plugins,
+  pauses and the progress are the same as before. The configuration key `ContextIndex:Indexing:EnginePipeline=false` brings the previous code back
+  for this release.
+- **ContextIndex Engine runs the local chat models** for text on the CPU or on one GPU: the answers are the same as before, and with a GPU the
+  first words appear sooner. Devices, plugins, the self-test of the GPU and the model settings work as before. Models that read images, that are
+  split across several GPUs or whose format the engine cannot run in the same way use the previous runtime by themselves. The configuration key
+  `ContextIndex:Chat:EngineLlamaCppRuntime=false` brings the previous runtime back for this release.
+- **Search index of ContextIndex Engine (in testing, off by default):** with `ContextIndex:Storage:EngineIndex=true`, an administrator can build
+  a second search index for a project from its stored content, without reading files or computing vectors again. It is compared with the
+  project's own tables before searches use it, and one command switches back. The project's own tables stay as they are. Commands:
+  `contextindex projects storage engine-index show`, `rebuild`, `confirm` and `revert`; the HTTP API has the same operations.
 
 ### Fixed
 
+- **Arrow keys on page tabs right after opening a page:** on a slow connection or a busy server the page heading or the
+  linked section could take the focus from a tab you were already on, and the next arrow key, Home or End did nothing. The tab now keeps the focus.
 - **Watch mode indexed projects although nothing had changed:** builds, Git commands, a mere listing of the folder (also by the indexing
   itself) and files saved again with the same content each started an indexing run that found nothing, constantly with many watched
   projects. Notifications of excluded folders, of Git's own files and of files that are not indexed are now ignored, and a run is only

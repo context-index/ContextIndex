@@ -129,7 +129,8 @@ public static class AdminCommands
         if (!parsed.Has("management-only"))
         {
             var directory = services.GetRequiredService<ProjectDatabaseLocator>().SqliteDirectory;
-            if (Directory.Exists(directory)) projectFiles.AddRange(Directory.EnumerateFiles(directory, "*.db", SearchOption.TopDirectoryOnly));
+            if (Directory.Exists(directory)) projectFiles.AddRange(Directory.EnumerateFiles(directory, "*.db", SearchOption.TopDirectoryOnly)
+                .Where(f => !Infrastructure.Storage.EngineIndex.EngineIndexFiles.IsEngineFile(f))); // derived data: rebuilt from the project database
         }
         var options = services.GetRequiredService<ContextIndexOptions>();
         if (parsed.Value("output") is { } output) options.Database.Migrations.BackupDirectory = output;

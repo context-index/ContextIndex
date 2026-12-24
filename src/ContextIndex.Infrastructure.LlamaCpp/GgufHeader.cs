@@ -14,16 +14,22 @@ namespace ContextIndex.Infrastructure.LlamaCpp;
 /// <param name="ContextLength"><c>{arch}.context_length</c>.</param>
 public sealed record GgufHeader(string? Architecture, int Layers, int KeyValueHeads, int HeadDimension, int ContextLength)
 {
+    /// <summary>The texts asked for that are control tokens of the model (<c>tokenizer.ggml.token_type</c> 3).</summary>
+    public IReadOnlyList<string> ControlTokens { get; init; } = [];
+
+    private const int ControlType = 3;
     private const uint Magic = 0x46554747; // "GGUF"
     private const int MaxEntries = 100_000;
 
     /// <summary>Reads the metadata (never the tensors); null for files that are not GGUF version 2 or 3 or that are malformed.</summary>
-    public static GgufHeader? TryRead(string path)
+    /// <param name="path">The GGUF file.</param>
+    /// <param name="tokens">The texts looked up for <see cref="ControlTokens"/>.</param>
+    public static GgufHeader? TryRead(string path, IReadOnlyCollection<string>? tokens = null)
     {
         try
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16);
-            return Read(stream);
+            return Read(stream, tokens);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or EndOfStreamException or ArgumentException)
         {
@@ -31,7 +37,7 @@ public sealed record GgufHeader(string? Architecture, int Layers, int KeyValueHe
         }
     }
 
-    public static GgufHeader? Read(Stream stream)
+    public static GgufHeader? Read(Stream stream, IReadOnlyCollection<string>? tokens = null)
     {
         using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
         if (reader.ReadUInt32() != Magic) return null;
@@ -42,6 +48,10 @@ public sealed record GgufHeader(string? Architecture, int Layers, int KeyValueHe
         if (entries > MaxEntries) return null;
         string? architecture = null;
         var numbers = new Dictionary<string, long>(StringComparer.Ordinal);
+        // The places of the texts asked for in the vocabulary, and the places of its control tokens.
+        var places = new Dictionary<ulong, string>();
+        var control = new HashSet<ulong>();
+        var lengths = (tokens ?? []).Select(t => (ulong)Encoding.UTF8.GetByteCount(t)).ToHashSet();
         for (ulong i = 0; i < entries; i++)
         {
             var key = ReadString(reader, 1 << 16);
@@ -60,8 +70,21 @@ public sealed record GgufHeader(string? Architecture, int Layers, int KeyValueHe
                 long max = long.MinValue;
                 for (ulong e = 0; e < count; e++)
                 {
-                    if (elementType == 8) Skip(reader, reader.ReadUInt64());
-                    else if (Number(reader, elementType) is { } value) max = Math.Max(max, value);
+                    if (elementType == 8)
+                    {
+                        var length = reader.ReadUInt64();
+                        if (key == "tokenizer.ggml.tokens" && lengths.Contains(length))
+                        {
+                            var text = Encoding.UTF8.GetString(reader.ReadBytes((int)length));
+                            if (tokens!.Contains(text)) places[e] = text;
+                        }
+                        else Skip(reader, length);
+                    }
+                    else if (Number(reader, elementType) is { } value)
+                    {
+                        max = Math.Max(max, value);
+                        if (lengths.Count > 0 && value == ControlType && key == "tokenizer.ggml.token_type") control.Add(e);
+                    }
                     else return null;
                 }
                 if (max != long.MinValue) numbers[key] = max;
@@ -75,7 +98,10 @@ public sealed record GgufHeader(string? Architecture, int Layers, int KeyValueHe
         var keyLength = Get("attention.key_length");
         var embedding = Get("embedding_length");
         return new GgufHeader(architecture, Get("block_count"), Get("attention.head_count_kv") is > 0 and var kv ? kv : heads,
-            keyLength > 0 ? keyLength : heads > 0 ? embedding / heads : 0, Get("context_length"));
+            keyLength > 0 ? keyLength : heads > 0 ? embedding / heads : 0, Get("context_length"))
+        {
+            ControlTokens = places.Where(p => control.Contains(p.Key)).Select(p => p.Value).ToList(),
+        };
     }
 
     /// <summary>Scalar values as long (floats truncated, booleans 0/1); null for unknown types.</summary>

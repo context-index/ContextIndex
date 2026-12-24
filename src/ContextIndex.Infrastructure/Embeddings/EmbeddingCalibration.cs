@@ -2,7 +2,6 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
-using System.Diagnostics;
 
 namespace ContextIndex.Infrastructure.Embeddings;
 
@@ -18,17 +17,19 @@ public sealed record EmbeddingCalibration(string Device, double? CpuTextsPerSeco
 
     internal static EmbeddingCalibration Pending(string device) => new(device, null, null, false) { State = "calibrating" };
 
+    /// <summary><paramref name="clock"/> measures the rounds and <paramref name="budget"/>, and is replaced in tests.</summary>
     internal static EmbeddingCalibration Measure(string device, int count, Action<CancellationToken> cpu, Action<CancellationToken> gpu,
-        TimeSpan budget, CancellationToken stop)
+        TimeSpan budget, CancellationToken stop, TimeProvider? clock = null)
     {
+        clock ??= TimeProvider.System;
         // Compile and run the same shapes twice on each device before the measurement clock starts.
         for (var i = 0; i < 2; i++)
         {
             gpu(stop);
             cpu(stop);
         }
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stop);
-        deadline.CancelAfter(budget);
+        using var limit = new CancellationTokenSource(budget, clock);
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stop, limit.Token);
         var cpuRates = new double[3];
         var gpuRates = new double[3];
         try
@@ -49,10 +50,10 @@ public sealed record EmbeddingCalibration(string Device, double? CpuTextsPerSeco
         double Rate(Action<CancellationToken> batch)
         {
             deadline.Token.ThrowIfCancellationRequested();
-            var started = Stopwatch.GetTimestamp();
+            var started = clock.GetTimestamp();
             batch(deadline.Token);
             deadline.Token.ThrowIfCancellationRequested();
-            return count / Stopwatch.GetElapsedTime(started).TotalSeconds;
+            return count / clock.GetElapsedTime(started).TotalSeconds;
         }
     }
 

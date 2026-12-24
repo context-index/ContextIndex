@@ -2217,6 +2217,15 @@
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>تجري فهرسة المشروع؛ حاول مرة أخرى عند انتهاء التشغيل.</value></data>
   <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>لا يمكن إزالة إلا قواعد البيانات المتقاعدة أو الفاشلة؛ ولا يمكن حذف قاعدة البيانات النشطة لمشروع.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>لا يزال المشروع يستخدم قاعدة البيانات المشتركة.</value></data>
+  <data name="Svc_EngineIndexDisabled" xml:space="preserve"><value>فهرس البحث الخاص بـ ContextIndex Engine متوقف (الإعداد ContextIndex:Storage:EngineIndex).</value></data>
+  <data name="Svc_EngineIndexSharedDatabase" xml:space="preserve"><value>يستخدم المشروع قاعدة البيانات المشتركة. انقله أولاً إلى قاعدة بيانات مستقلة.</value></data>
+  <data name="Svc_EngineIndexNothingToConfirm" xml:space="preserve"><value>لا يوجد فهرس بحث تم التحقق منه لتأكيده. أعد بناءه أولاً.</value></data>
+  <data name="Svc_EngineIndexNothingToRevert" xml:space="preserve"><value>ليس للمشروع فهرس بحث من ContextIndex Engine؛ تستخدم عمليات البحث جداوله الخاصة بالفعل.</value></data>
+  <data name="Svc_EngineIndexKeptChanging" xml:space="preserve"><value>ظل المشروع يتغير أثناء نسخ فهرس البحث الخاص به. حاول مرة أخرى عندما لا تكون هناك فهرسة أو عملية تضمين قيد التشغيل.</value></data>
+  <data name="Svc_EngineIndexBuilding" xml:space="preserve"><value>جارٍ بناء فهرس البحث من المحتوى المخزَّن.</value></data>
+  <data name="Svc_EngineIndexComparing" xml:space="preserve"><value>جارٍ مقارنة فهرس البحث بجداول المشروع الخاصة.</value></data>
+  <data name="Svc_EngineIndexReady" xml:space="preserve"><value>بُني فهرس البحث وتم التحقق منه. تستخدمه عمليات البحث بعد أن تؤكده.</value></data>
+  <data name="Svc_EngineIndexFailed" xml:space="preserve"><value>حُذف فهرس البحث الجديد. تعمل عمليات البحث كما كانت.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>يلزم إذن المسؤول لتغيير قواعد بيانات المشاريع.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>أُعيد تشغيل التطبيق أثناء تنفيذ التغيير.</value></data>
   <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>في انتظار انتهاء فهرسة المشروع.</value></data>

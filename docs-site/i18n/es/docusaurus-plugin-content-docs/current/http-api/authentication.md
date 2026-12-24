@@ -223,7 +223,7 @@ limita todas las concesiones, sea cual sea la vía por la que lleguen al usuario
 | `POST` y `DELETE /api/v1/manage/projects…` (crear, eliminar) | administradores | `admin` | 403 |
 | `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | proyectos que puedes gestionar | `write` | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (estado, comprobación) | proyectos que puedes gestionar | `write` | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administradores | `admin` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy`, `/engine-index…` | administradores | `admin` | 403 |
 | `/api/v1/account/api-keys` | claves propias; los administradores, todas las claves | `write` (enumerar, revocar); `admin` (crear) | 403 |
 | `/api/v1/reports…` | proyectos con acceso de lectura | `write` | 403 |
 | `/api/v1/chat…` | solo conversaciones propias (los demás usuarios, incluidos los administradores, reciben `404`) | `write` | 403 |

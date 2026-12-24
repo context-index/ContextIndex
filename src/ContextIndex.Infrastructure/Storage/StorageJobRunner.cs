@@ -27,7 +27,7 @@ namespace ContextIndex.Infrastructure.Storage;
 /// relationships, vectors and search, switches the project's database atomically, and rolls back on any failure (the new
 /// database is removed, the project keeps its original database). The original database is never deleted.
 /// </summary>
-public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<StorageJobRunner> logger) : BackgroundService
+public sealed partial class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<StorageJobRunner> logger) : BackgroundService
 {
     private readonly Channel<Guid> queue = Channel.CreateUnbounded<Guid>();
 
@@ -79,7 +79,8 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
             while ((lease = ProjectIndexLease.TryAcquire(paths, job.ProjectId)) is null)
                 await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
             job.StartedAt = DateTimeOffset.UtcNow;
-            await ExecuteAsync(sp, db, job, cancellationToken);
+            if (job.Method == StorageJobMethods.EngineIndex) await BuildEngineIndexAsync(sp, db, job, cancellationToken);
+            else await ExecuteAsync(sp, db, job, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -269,6 +270,11 @@ public sealed class StorageJobRunner(IServiceScopeFactory scopeFactory, ILogger<
     /// <summary>Rollback: the new database is removed and marked failed; the project keeps its original database.</summary>
     private async Task FailAsync(IServiceProvider sp, StorageJob job, string reason, CancellationToken cancellationToken)
     {
+        if (job.Method == StorageJobMethods.EngineIndex)
+        {
+            await FailEngineIndexAsync(sp, job, reason, cancellationToken);
+            return;
+        }
         var db = sp.GetRequiredService<ContextIndexDbContext>();
         var target = await db.ProjectDatabases.FirstOrDefaultAsync(d => d.Id == job.TargetStorageId, cancellationToken);
         var rolledBack = false;

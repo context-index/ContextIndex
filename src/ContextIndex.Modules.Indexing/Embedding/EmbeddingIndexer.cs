@@ -10,6 +10,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using ContextIndex.Core.Text;
+using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Engine;
 using ContextIndex.Modules.Indexing.Pipeline;
 using Microsoft.Extensions.Logging;
@@ -191,9 +192,12 @@ public sealed class EmbeddingStageContext
 /// The stage's total is the number of texts that need a vector (distinct text hashes without a vector of the model, an index-only count),
 /// counted when the stage starts and recounted while it runs (the file stage keeps storing chunks), never only the texts fetched so far.
 /// </summary>
-public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingService embeddingService, ILogger<EmbeddingIndexer> logger,
-    IEnumerable<IEmbeddingExecutorFactory>? executorFactories = null, IIndexingEngineSource? engine = null, IEmbeddingDevicePoolSettings? poolSettings = null)
+public sealed partial class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingService embeddingService, ILogger<EmbeddingIndexer> logger,
+    IEnumerable<IEmbeddingExecutorFactory>? executorFactories = null, IIndexingEngineSource? engine = null, IEmbeddingDevicePoolSettings? poolSettings = null,
+    IndexingOptions? indexingOptions = null)
 {
+    /// <summary>The dispatcher of ContextIndex Engine; false: the previous one (<see cref="IndexingOptions.EngineDispatcher"/>).</summary>
+    private bool UsesEngineDispatcher => indexingOptions?.EngineDispatcher ?? true;
     private static readonly ProviderEmbeddingExecutorFactory DefaultFactory = new();
     private IKnowledgeIndexWriter Writer => writer;
     private ILogger Logger => logger;
@@ -936,7 +940,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
     private sealed record BatchResult(WorkBatch Batch, EmbeddingCallResult Call);
 
     /// <summary>One execution of the stage: the fetcher, dispatcher and writer tasks and their shared state.</summary>
-    private sealed class StageRun(EmbeddingIndexer owner, string projectId, IEmbeddingProvider provider, EmbeddingStageOptions options,
+    private sealed partial class StageRun(EmbeddingIndexer owner, string projectId, IEmbeddingProvider provider, EmbeddingStageOptions options,
         EmbeddingWorkSignal signal, EmbeddingStageContext context, IReadOnlyList<ExecutorState> initialExecutors, EmbeddingSchedulerChoice choice,
         int initialBatchSize, int initialQueueDepth, IReadOnlyCollection<string>? excluded, long initialTotal, bool initialStealTail = false, bool poolMayJoin = false)
     {
@@ -966,22 +970,23 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
 
         /// <summary>
         /// Adds a pool's executors to the running stage; the executors there before (the provider's own) take no more batches. False when the
-        /// stage has ended or a pool joined already.
+        /// stage has ended or is paused, or a pool joined already.
         /// </summary>
         public bool TryJoin(OpenedPool pool, IReadOnlyList<ExecutorState> added, int batch, int depth, bool steal)
         {
             ExecutorState[] before;
             lock (joinGate)
             {
-                if (closed || joinedPool is not null) return false;
+                if (closed || joinedPool is not null || pausedReason is not null) return false;
                 joinedPool = pool;
                 before = executorArray;
                 Volatile.Write(ref batchSize, batch);
                 Volatile.Write(ref queueDepth, depth);
                 Volatile.Write(ref stealTail, steal);
                 Volatile.Write(ref executorArray, [.. before, .. added]);
+                foreach (var state in before) state.Retire();
+                engineDispatch?.UsePlan();
             }
-            foreach (var state in before) state.Retire();
             context.Embed.SetQueueDepth(depth);
             SlotFreed();
             Interlocked.Exchange(ref taken, new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).TrySetResult();
@@ -1030,7 +1035,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             using var work = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, failed.Token, paused.Token);
             using var fetching = CancellationTokenSource.CreateLinkedTokenSource(work.Token);
             var fetch = Task.Run(() => FetchAsync(work.Token), CancellationToken.None);
-            var dispatch = Task.Run(() => DispatchAsync(work.Token), CancellationToken.None);
+            var dispatch = Task.Run(() => owner.UsesEngineDispatcher ? EngineDispatchAsync(work.Token) : DispatchAsync(work.Token), CancellationToken.None);
             // The writer stores every computed vector even after a cancellation (a pause keeps the in-flight work); only a failure stops it.
             var store = Task.Run(() => StoreAsync(failed.Token), CancellationToken.None);
             // The total follows the database while the fetcher still finds work (it stops recounting once everything is fetched).
@@ -1298,15 +1303,20 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 await Task.WhenAll(running);
                 // Split rests never dispatched (cancellation, failure) are no longer in flight.
                 while (rest.TryPop(out var left)) Release(left);
-                // Batches fetched but never dispatched (cancellation) are no longer in flight.
-                while (batches.Reader.TryRead(out var left))
-                {
-                    Interlocked.Add(ref queuedTexts, -left.Items.Count);
-                    Release(left);
-                }
-                ReportQueue();
+                ReleasePrepared();
                 results.Writer.TryComplete();
             }
+        }
+
+        /// <summary>Batches fetched but never dispatched (cancellation) are no longer in flight.</summary>
+        private void ReleasePrepared()
+        {
+            while (batches.Reader.TryRead(out var left))
+            {
+                Interlocked.Add(ref queuedTexts, -left.Items.Count);
+                Release(left);
+            }
+            ReportQueue();
         }
 
         /// <summary>The next prepared batch (null: the fetcher finished and every batch was read).</summary>
@@ -1347,12 +1357,9 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 var alive = executors.Where(e => e.Alive).ToList();
                 if (alive.Count == 0)
                 {
-                    // Every device of a pool that joined left the stage: the provider's own executors take over again (another batch may have
-                    // revived them meanwhile).
-                    if (executors.Where(e => e.Retired && e.Failure is null).Count(e => e.Revive()) > 0)
-                        logger.LogWarning("Embedding of {Project}: every device of the pool left the stage; the model's own placement takes over", projectId);
+                    ReviveOwn();
                     if (executors.Any(e => e.Alive)) continue;
-                    throw new NoExecutorLeftException("Every embedding device failed: " + string.Join("; ", executors.Select(e => $"{e.Executor.Id}: {e.Failure}")));
+                    throw EveryDeviceFailed();
                 }
                 var free = alive.Where(e => e.HasSlot).ToList();
                 if (free.Count == 0)
@@ -1373,6 +1380,19 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                 if (chosen.TryTake(out var slot)) return (chosen, slot);
             }
         }
+
+        /// <summary>
+        /// Every device of a pool that joined left the stage: the provider's own executors take over again (another batch may have revived them
+        /// meanwhile).
+        /// </summary>
+        private void ReviveOwn()
+        {
+            if (executors.Where(e => e.Retired && e.Failure is null).Count(e => e.Revive()) > 0)
+                logger.LogWarning("Embedding of {Project}: every device of the pool left the stage; the model's own placement takes over", projectId);
+        }
+
+        private NoExecutorLeftException EveryDeviceFailed() =>
+            new("Every embedding device failed: " + string.Join("; ", executors.Select(e => $"{e.Executor.Id}: {e.Failure}")));
 
         /// <summary>The executor for a batch among the free ones (null: the scheduler holds it for a busy executor).</summary>
         private ExecutorState? Choose(WorkBatch batch, IReadOnlyList<ExecutorState> free, IReadOnlyList<ExecutorState> alive, int holds, bool canHold)
@@ -1403,10 +1423,13 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
             SlotFreed();
         }
 
-        private void Observe(ExecutorState executor, WorkBatch batch, long batchTokens, TimeSpan elapsed, bool succeeded, string? error)
+        private void Observe(ExecutorState executor, WorkBatch batch, long batchTokens, TimeSpan elapsed, bool succeeded, string? error) =>
+            Observe(executor, batch.Items.Count, batch.Characters, batchTokens, elapsed, succeeded, error);
+
+        private void Observe(ExecutorState executor, int texts, long characters, long batchTokens, TimeSpan elapsed, bool succeeded, string? error)
         {
             if (choice.Plugin is not IEmbeddingBatchObserver observer) return;
-            var completion = new EmbeddingBatchCompletion(executor.Executor.Id, batch.Items.Count, batch.Characters, batchTokens, elapsed, succeeded, error);
+            var completion = new EmbeddingBatchCompletion(executor.Executor.Id, texts, characters, batchTokens, elapsed, succeeded, error);
             _ = Task.Run(() =>
             {
                 try { observer.OnBatchCompleted(completion); }
@@ -1544,7 +1567,7 @@ public sealed class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbeddingSer
                     // The last device of a pool failed: the stage fails with every device's reason.
                     Observe(executor, batch, 0, Stopwatch.GetElapsedTime(started), false, ex.Message);
                     TakeOut(executor, EmbeddingPoolDeviceStates.Failed, ex);
-                    Fail(new NoExecutorLeftException("Every embedding device failed: " + string.Join("; ", executors.Select(e => $"{e.Executor.Id}: {e.Failure}"))));
+                    Fail(EveryDeviceFailed());
                 }
                 else Fail(ex);
             }

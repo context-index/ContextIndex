@@ -5,9 +5,12 @@
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Plugins;
+using ContextIndex.Engine.Events;
+using ContextIndex.Engine.Runs;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Indexing.Engine;
 using Microsoft.Extensions.Logging;
+using IndexRun = ContextIndex.Core.Indexing.IndexRun;
 
 namespace ContextIndex.Modules.Indexing.Pipeline;
 
@@ -130,15 +133,49 @@ internal sealed class RunState
     public long BaselineEmbedded => baseline.ChunksEmbedded;
     public long BaselineTokens => baseline.TokensEmbedded;
 
-    public void AddRead(TimeSpan elapsed, long bytes)
+    public void AddBytesRead(long bytes) => Interlocked.Add(ref bytesRead, bytes);
+
+    // ContextIndex Engine measures the run (null: the previous pipeline, which adds the times up here), and what it measured once the run has ended.
+    private IndexRunContext? engineRun;
+    private IReadOnlyList<RunStage>? engineStages;
+
+    /// <summary>The run works under the engine's <see cref="IndexRunner"/>: <paramref name="context"/> measures its stages.</summary>
+    public void MeasureWith(IndexRunContext context) => engineRun = context;
+
+    /// <summary>The engine's run has ended: the busy time of every measured stage.</summary>
+    public void Measured(IReadOnlyList<RunStage> stages) => engineStages = stages;
+
+    /// <summary>
+    /// Measures one piece of reading (<see cref="EngineStage.Parse"/>), analysis and chunking (<see cref="EngineStage.Chunk"/>) or storing
+    /// (<see cref="EngineStage.Write"/>). It counts when it is stopped, so a piece that is cancelled or fails before that does not count.
+    /// </summary>
+    public StageTime Measure(EngineStage stage) => new(this, stage, engineRun?.Measure(stage), System.Diagnostics.Stopwatch.GetTimestamp());
+
+    /// <summary>A piece of a stage being measured (<see cref="Measure"/>).</summary>
+    internal readonly struct StageTime(RunState state, EngineStage stage, StageMeasurement? engine, long started)
     {
-        Interlocked.Add(ref readTicks, elapsed.Ticks);
-        Interlocked.Add(ref bytesRead, bytes);
+        public void Stop()
+        {
+            if (engine is not null) engine.Dispose();
+            else Interlocked.Add(ref state.TicksOf(stage), System.Diagnostics.Stopwatch.GetElapsedTime(started).Ticks);
+        }
     }
 
-    public void AddParse(TimeSpan elapsed) => Interlocked.Add(ref parseTicks, elapsed.Ticks);
+    private ref long TicksOf(EngineStage stage)
+    {
+        switch (stage)
+        {
+            case EngineStage.Parse: return ref readTicks;
+            case EngineStage.Chunk: return ref parseTicks;
+            case EngineStage.Write: return ref storeTicks;
+            default: throw new ArgumentOutOfRangeException(nameof(stage), stage, "The pipeline does not measure this stage.");
+        }
+    }
 
-    public void AddStore(TimeSpan elapsed) => Interlocked.Add(ref storeTicks, elapsed.Ticks);
+    /// <summary>Busy time of a stage, summed over files and workers.</summary>
+    private TimeSpan BusyTime(EngineStage stage) => engineRun is null
+        ? TimeSpan.FromTicks(Interlocked.Read(ref TicksOf(stage)))
+        : engineStages?.FirstOrDefault(s => s.Stage == stage)?.Duration ?? TimeSpan.Zero;
 
     public void AddToTotal(int count)
     {
@@ -166,9 +203,9 @@ internal sealed class RunState
     public void CompleteMetrics()
     {
         Run.ScanMs = baseline.ScanMs + (long)ScanTime.TotalMilliseconds;
-        Run.ReadMs = baseline.ReadMs + (long)TimeSpan.FromTicks(Interlocked.Read(ref readTicks)).TotalMilliseconds;
-        Run.ParseMs = baseline.ParseMs + (long)TimeSpan.FromTicks(Interlocked.Read(ref parseTicks)).TotalMilliseconds;
-        Run.StoreMs = baseline.StoreMs + (long)TimeSpan.FromTicks(Interlocked.Read(ref storeTicks)).TotalMilliseconds;
+        Run.ReadMs = baseline.ReadMs + (long)BusyTime(EngineStage.Parse).TotalMilliseconds;
+        Run.ParseMs = baseline.ParseMs + (long)BusyTime(EngineStage.Chunk).TotalMilliseconds;
+        Run.StoreMs = baseline.StoreMs + (long)BusyTime(EngineStage.Write).TotalMilliseconds;
         Run.CorpusMs = baseline.CorpusMs + (long)CorpusAnalysis.TotalMilliseconds;
         Run.LinkMs = baseline.LinkMs + (long)Linking.TotalMilliseconds;
         var embedding = Embedding > TimeSpan.Zero ? Embedding : Embed.Elapsed + VectorIndex.Elapsed;

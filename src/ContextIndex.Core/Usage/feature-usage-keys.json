@@ -1,6 +1,6 @@
 {
   "$comment": "Allow-list of the feature usage counts (usage report schema 2, section features). Keys are category:name. Tests check that every page route, MCP tool, API route group and CLI command of this build is listed, and nothing else of those. The receiver (contextindex-stats/receiver/src/feature-usage-keys.json) is not a copy: it keeps every key of this list, the same settings, and the keys retired here (older clients still send them); counts of keys missing there are dropped. version is the receiver list version this list was last synced with. FeatureUsageTests pins (version, number of keys, SHA-256) of this list and of the receiver's list; when it fails, its comment lists the sync steps.",
-  "version": 6,
+  "version": 7,
   "keys": {
     "page": [
       "/",
@@ -2158,6 +2158,14 @@
       "projects.storage.change.remote",
       "projects.storage.check.local",
       "projects.storage.check.remote",
+      "projects.storage.engine-index.confirm.local",
+      "projects.storage.engine-index.confirm.remote",
+      "projects.storage.engine-index.rebuild.local",
+      "projects.storage.engine-index.rebuild.remote",
+      "projects.storage.engine-index.revert.local",
+      "projects.storage.engine-index.revert.remote",
+      "projects.storage.engine-index.show.local",
+      "projects.storage.engine-index.show.remote",
       "projects.storage.plan.local",
       "projects.storage.plan.remote",
       "projects.storage.purge-shared-copy.local",

@@ -40,6 +40,16 @@ public sealed class IndexingOptions
     /// </summary>
     public Func<string, bool>? PollForChanges { get; set; }
     public TimeSpan WatchPollInterval { get; set; } = TimeSpan.FromMinutes(1);
+    /// <summary>
+    /// The embedding stage gives its batches to the devices with the dispatcher of ContextIndex Engine; false: with the previous one, for one
+    /// release (<c>ContextIndex:Embeddings:EngineDispatcher</c>).
+    /// </summary>
+    public bool EngineDispatcher { get; set; } = true;
+    /// <summary>
+    /// A run works under the run lifecycle of ContextIndex Engine, which decides how it ended and measures its stages; false: under the previous
+    /// one, for one release (<c>ContextIndex:Indexing:EnginePipeline</c>).
+    /// </summary>
+    public bool EnginePipeline { get; set; } = true;
 }
 
 public interface IIndexingCoordinator

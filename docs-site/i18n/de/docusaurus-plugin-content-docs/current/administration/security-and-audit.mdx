@@ -307,6 +307,11 @@ Lesezugriffe (Exporte und Downloads).
 | `project.storage.reverted` | Ein Projekt wurde auf seine bisherige Datenbank zurückgestellt. |
 | `project.storage.database-deleted` | Eine ausser Betrieb genommene Projektdatenbank wurde gelöscht. |
 | `project.storage.shared-copy-removed` | Die Kopie eines Projekts in der gemeinsamen Datenbank wurde entfernt. |
+| `project.storage.engine-index-rebuild-started` | Der Neuaufbau des Suchindexes eines Projekts (ContextIndex Engine) wurde gestartet. |
+| `project.storage.engine-index-built` | Ein Suchindex wurde aufgebaut und mit den eigenen Tabellen des Projekts verglichen; er wartet auf die Bestätigung. |
+| `project.storage.engine-index-failed` | Der Neuaufbau eines Suchindexes ist fehlgeschlagen; der neue Index wurde gelöscht und Suchen bleiben, wie sie waren. |
+| `project.storage.engine-index-confirmed` | Die Suche eines Projekts wurde auf den neu aufgebauten Suchindex umgestellt. |
+| `project.storage.engine-index-reverted` | Die Suche eines Projekts wurde auf seine eigenen Tabellen zurückgestellt und der Suchindex gelöscht. |
 | `project.storage.orphan-removed` | Eine übrig gebliebene Projektdatenbank (eine Datei oder Datenbank ohne Projekt oder eine Zeile ohne ihr Projekt) wurde von der Speicherbereinigung entfernt. |
 | `project.storage.deletion-scheduled` | Eine SQLite-Projektdatenbankdatei war noch in Verwendung, als die Speicherbereinigung oder eine Projektlöschung sie entfernte; sie wurde markiert und wird beim nächsten Start des Servers gelöscht. |
 | `project.storage.pending-deletion-completed` | Die Startprüfung hat eine zur Löschung markierte SQLite-Projektdatenbankdatei gelöscht (oder konnte sie noch nicht löschen). |

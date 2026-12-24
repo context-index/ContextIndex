@@ -22,7 +22,7 @@ public static class LlamaCppRegistration
             Core.Resources.NpuSupportReasons.NoLlamaNpuBackend, "llama.cpp backends of this build: CPU, Vulkan (CUDA with a plugin); none for NPUs."));
         // CUDA's compiled kernels are kept with the chat models (once per machine, not per process).
         services.TryAddSingleton<ILlamaRuntime>(sp => new LlamaNativeRuntime(sp.GetService<IChatModelStore>() is { } store
-            ? Path.Combine(store.ModelsDirectory, LlamaNativeRuntime.CudaCacheFolder) : null));
+            ? Path.Combine(store.ModelsDirectory, LlamaNativeRuntime.CudaCacheFolder) : null, sp.GetService<ChatOptions>()?.EngineLlamaCppRuntime ?? true));
         services.TryAddSingleton<IGpuProbe, VulkanGpuProbe>();
         services.AddSingleton<LlamaCppChatBackend>();
         services.AddSingleton<IChatBackend>(sp => sp.GetRequiredService<LlamaCppChatBackend>());
