@@ -875,6 +875,7 @@ mediante `ContextIndex:Models:DownloadBaseUrl`; en ambos casos, los archivos se 
 | `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizador y cálculo en la CPU de ContextIndex Engine, con los mismos vectores que antes; `false`: el código anterior (solo en esta versión). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | Cálculo en la GPU (DirectML) de ContextIndex Engine, con los mismos vectores que antes; `false`: las sesiones de GPU anteriores (solo en esta versión). |
 | `ContextIndex:Embeddings:EngineCalibration` | `true` | ContextIndex Engine mide si es más rápida la CPU o la GPU (elección automática del dispositivo), con las mismas reglas que antes; `false`: la medición anterior (solo en esta versión). |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | `true` | ContextIndex Engine genera los embeddings de los textos de prueba de la comprobación de dispositivos (coherencia de los vectores), con los mismos resultados que antes; `false`: la medición anterior (solo en esta versión). |
 
 Todas las claves: [Referencia de configuración](../administration/configuration-reference).
 
