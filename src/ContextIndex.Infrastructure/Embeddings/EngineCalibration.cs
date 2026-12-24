@@ -35,8 +35,10 @@ internal static class EngineCalibration
     /// <summary>The engine takes at most this many texts per call; the product compares with at most 64.</summary>
     private const int MaxTexts = 1_000;
 
-    /// <summary>Blocks the calling thread, which must be a dedicated one. The arguments and the result are those of <see cref="EmbeddingCalibration.Measure"/>.</summary>
-    /// <param name="clock">What measures the rounds; replaced in tests.</param>
+    /// <summary>
+    /// Blocks the calling thread, which must be a dedicated one. The arguments and the result are those of <see cref="EmbeddingCalibration.Measure"/>;
+    /// <paramref name="clock"/> measures the rounds and is replaced in tests.
+    /// </summary>
     internal static EmbeddingCalibration Measure(string device, IReadOnlyList<string> texts, Action<CancellationToken> cpu, Action<CancellationToken> gpu,
         TimeSpan budget, CancellationToken stop, TimeProvider? clock = null)
     {
@@ -68,10 +70,19 @@ internal static class EngineCalibration
     }
 
     /// <summary>The state of one comparison. The engine calls the devices one after the other, never at the same time.</summary>
-    private sealed class Run(TimeSpan budget, CancellationToken stop) : IDisposable
+    private sealed class Run : IDisposable
     {
-        private readonly CancellationTokenSource ended = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        private readonly TimeSpan budget;
+        private readonly CancellationToken stop;
+        private readonly CancellationTokenSource ended;
         private int calls;
+
+        public Run(TimeSpan budget, CancellationToken stop)
+        {
+            this.budget = budget;
+            this.stop = stop;
+            this.ended = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        }
 
         public CancellationToken Token => this.ended.Token;
 
@@ -82,8 +93,8 @@ internal static class EngineCalibration
         public CancellationToken NextCall()
         {
             this.calls++;
-            if (this.calls <= WarmUpCalls) return stop;
-            if (this.calls == WarmUpCalls + 1) this.ended.CancelAfter(budget);
+            if (this.calls <= WarmUpCalls) return this.stop;
+            if (this.calls == WarmUpCalls + 1) this.ended.CancelAfter(this.budget);
             return this.ended.Token;
         }
 
