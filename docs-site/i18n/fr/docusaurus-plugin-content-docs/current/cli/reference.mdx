@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-433 commandes dans 52 groupes.
+437 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -57,6 +57,10 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`projects storage change`](#projects-storage-change) | Local ou distant | Déplacer le projet vers une autre base de données (copie ou réindexation) ; tu saisis l'identifiant du projet pour confirmer. |
 | [`projects storage revert`](#projects-storage-revert) | Local ou distant | Rebasculer le projet vers sa base de données précédente. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Local ou distant | Supprimer la copie du projet dans la base de données partagée. |
+| [`projects storage engine-index show`](#projects-storage-engine-index-show) | Local ou distant | L'index de recherche de ContextIndex Engine du projet : état, versions construites, dernière reconstruction. |
+| [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Local ou distant | Construire l'index de recherche à partir du contenu enregistré et le vérifier (les recherches ne changent pas encore). |
+| [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Local ou distant | Faire utiliser l'index de recherche reconstruit par les recherches du projet. |
+| [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Local ou distant | Faire de nouveau utiliser les propres tables du projet par les recherches et supprimer l'index de recherche. |
 | [`indexing status`](#indexing-status) | Distant | État de l'indexation des projets avec la progression en direct des exécutions en cours. |
 | [`indexing watch`](#indexing-watch) | Distant | Si Git est disponible sur le serveur et quels projets sont surveillés, avec les dossiers qui ne sont pas surveillés actuellement. |
 | [`runs list`](#runs-list) | Distant | Exécutions d'indexation, les plus récentes en premier, avec filtres. |
@@ -1245,6 +1249,70 @@ contextindex projects storage purge-shared-copy <id>
 | Mode | Local ou distant |
 | API HTTP | `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` |
 | Audité | `project.storage.shared-copy-removed` |
+
+### `contextindex projects storage engine-index show` {#projects-storage-engine-index-show}
+
+L'index de recherche de ContextIndex Engine du projet : état, versions construites, dernière reconstruction.
+
+En local (sur le serveur), cela fonctionne sans clé d'API ; avec --server, il faut une clé admin et ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index show <id>
+```
+
+| | |
+|---|---|
+| Mode | Local ou distant |
+| API HTTP | `GET /api/v1/manage/projects/{projectId}/storage/engine-index` |
+| Audité | Aucun |
+
+### `contextindex projects storage engine-index rebuild` {#projects-storage-engine-index-rebuild}
+
+Construire l'index de recherche à partir du contenu enregistré et le vérifier (les recherches ne changent pas encore).
+
+En local (sur le serveur), cela fonctionne sans clé d'API ; avec --server, il faut une clé admin et ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index rebuild <id>
+```
+
+| | |
+|---|---|
+| Mode | Local ou distant |
+| API HTTP | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` |
+| Audité | `project.storage.engine-index-rebuild-started` |
+
+### `contextindex projects storage engine-index confirm` {#projects-storage-engine-index-confirm}
+
+Faire utiliser l'index de recherche reconstruit par les recherches du projet.
+
+En local (sur le serveur), cela fonctionne sans clé d'API ; avec --server, il faut une clé admin et ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index confirm <id>
+```
+
+| | |
+|---|---|
+| Mode | Local ou distant |
+| API HTTP | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` |
+| Audité | `project.storage.engine-index-confirmed` |
+
+### `contextindex projects storage engine-index revert` {#projects-storage-engine-index-revert}
+
+Faire de nouveau utiliser les propres tables du projet par les recherches et supprimer l'index de recherche.
+
+En local (sur le serveur), cela fonctionne sans clé d'API ; avec --server, il faut une clé admin et ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index revert <id>
+```
+
+| | |
+|---|---|
+| Mode | Local ou distant |
+| API HTTP | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
+| Audité | `project.storage.engine-index-reverted` |
 
 ### `contextindex projects features` {#projects-features}
 

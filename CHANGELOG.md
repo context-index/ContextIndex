@@ -49,6 +49,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **ContextIndex Engine runs the work of an indexing run:** it decides how a run ended and measures its stages. The index, the analyzers, plugins,
   pauses and the progress are the same as before. The configuration key `ContextIndex:Indexing:EnginePipeline=false` brings the previous code back
   for this release.
+- **Search index of ContextIndex Engine (in testing, off by default):** with `ContextIndex:Storage:EngineIndex=true`, an administrator can build
+  a second search index for a project from its stored content, without reading files or computing vectors again. It is compared with the
+  project's own tables before searches use it, and one command switches back. The project's own tables stay as they are. Commands:
+  `contextindex projects storage engine-index show`, `rebuild`, `confirm` and `revert`; the HTTP API has the same operations.
 
 ### Fixed
 

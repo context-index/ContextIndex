@@ -999,5 +999,9 @@
   "Every user's and team's usage (administrators).": "استخدام جميع المستخدمين والفرق (للمسؤولين).",
   "The length of the period in days (default 30, at most the server's usage retention).": "طول الفترة بالأيام (الافتراضي 30، وبحد أقصى مدة الاحتفاظ ببيانات الاستخدام في الخادم).",
   "Numbers only: computers, folders, storage, syncs, uploads and indexing time; never folder names or content. A team is an identity-provider group; a user of several groups counts in each.": "أرقام فقط: الأجهزة والمجلدات ومساحة التخزين وعمليات المزامنة والملفات المرفوعة ووقت الفهرسة، دون أسماء المجلدات أو محتواها إطلاقاً. الفريق هو مجموعة لدى موفر الهوية، والمستخدم المنتمي إلى عدة مجموعات يُحتسب في كل منها.",
-  "List the folders you may choose as source folders (no path: the starting folders).": "يسرد المجلدات التي يمكنك اختيارها مجلدات مصادر (بدون مسار: مجلدات البداية)."
+  "List the folders you may choose as source folders (no path: the starting folders).": "يسرد المجلدات التي يمكنك اختيارها مجلدات مصادر (بدون مسار: مجلدات البداية).",
+  "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "فهرس البحث من ContextIndex Engine الخاص بالمشروع: الحالة والنسخ المبنية وآخر إعادة بناء.",
+  "Build the search index from the stored content and check it (searches do not change yet).": "بناء فهرس البحث من المحتوى المخزَّن والتحقق منه (لا تتغير عمليات البحث بعد).",
+  "Let searches of the project use the rebuilt search index.": "جعل عمليات البحث في المشروع تستخدم فهرس البحث المعاد بناؤه.",
+  "Let searches use the project's own tables again and delete the search index.": "جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث."
 }

@@ -999,5 +999,9 @@
   "Every user's and team's usage (administrators).": "L'utilisation de tous les utilisateurs et de toutes les équipes (administrateurs).",
   "The length of the period in days (default 30, at most the server's usage retention).": "La durée de la période en jours (30 par défaut, au maximum la durée de conservation des données d'utilisation du serveur).",
   "Numbers only: computers, folders, storage, syncs, uploads and indexing time; never folder names or content. A team is an identity-provider group; a user of several groups counts in each.": "Uniquement des chiffres : ordinateurs, dossiers, stockage, synchronisations, envois et temps d'indexation ; jamais de noms de dossiers ni de contenu. Une équipe est un groupe du fournisseur d'identité ; un utilisateur de plusieurs groupes compte dans chacun.",
-  "List the folders you may choose as source folders (no path: the starting folders).": "Liste les dossiers que tu peux choisir comme dossiers sources (sans chemin : les dossiers de départ)."
+  "List the folders you may choose as source folders (no path: the starting folders).": "Liste les dossiers que tu peux choisir comme dossiers sources (sans chemin : les dossiers de départ).",
+  "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "L'index de recherche de ContextIndex Engine du projet : état, versions construites, dernière reconstruction.",
+  "Build the search index from the stored content and check it (searches do not change yet).": "Construire l'index de recherche à partir du contenu enregistré et le vérifier (les recherches ne changent pas encore).",
+  "Let searches of the project use the rebuilt search index.": "Faire utiliser l'index de recherche reconstruit par les recherches du projet.",
+  "Let searches use the project's own tables again and delete the search index.": "Faire de nouveau utiliser les propres tables du projet par les recherches et supprimer l'index de recherche."
 }

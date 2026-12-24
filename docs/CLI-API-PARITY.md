@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 236 | 115 | 18 | 10 |
-| Now | 236 | 222 | 224 | 219 |
+| Before | 238 | 117 | 18 | 10 |
+| Now | 238 | 224 | 226 | 221 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 218 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 441 (16 local only, 330 remote only, 95 both).
+Status now: 220 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 445 (16 local only, 330 remote only, 99 both).
 
 ## Sign-in and account
 
@@ -134,6 +134,8 @@ Status now: 218 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | ProjectDatabasePanel | Database status, connection check, other databases, migration progress | R | ProjectStorageStatusService.GetAsync, StorageJobService.ListDatabasesAsync | `GET /api/v1/manage/projects/{projectId}/storage`<br/>`POST /api/v1/manage/projects/{projectId}/storage/check`<br/>`GET /api/v1/admin/storage/databases`<br/>`GET /api/v1/admin/storage/jobs/{id}` | `projects storage show`<br/>`projects storage check`<br/>`storage databases`<br/>`storage job` | project manager (Maintainer with a Manage grant, or administrator) | – | ✅ | api |
 | ProjectDatabasePanel | Plan and start a database change (typed confirmation) | W | StorageJobService.PlanAsync / StartAsync | `POST /api/v1/manage/projects/{projectId}/storage/plan`<br/>`POST /api/v1/manage/projects/{projectId}/storage/change` | `projects storage plan`<br/>`projects storage change` | administrator | `project.storage.change-started`<br/>`project.storage.changed`<br/>`project.storage.change-failed` | ✅: Changes with an API key need ContextIndex:Api:AllowInfrastructureWithApiKeys=true (off by default, owner decision pending); browser sessions and the CLI in local mode on the server are not affected. | api |
 | ProjectDatabasePanel | Revert to the previous database, remove a retired database, remove the shared copy | W | StorageJobService.RevertAsync / DeleteDatabaseAsync / PurgeSharedCopyAsync | `POST /api/v1/manage/projects/{projectId}/storage/revert`<br/>`DELETE /api/v1/admin/storage/databases/{id}`<br/>`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` | `projects storage revert`<br/>`storage database-delete`<br/>`projects storage purge-shared-copy` | administrator | `project.storage.reverted`<br/>`project.storage.database-deleted`<br/>`project.storage.shared-copy-removed`<br/>`project.storage.retired` | ✅: Changes with an API key need ContextIndex:Api:AllowInfrastructureWithApiKeys=true (off by default, owner decision pending); browser sessions and the CLI in local mode on the server are not affected. | api |
+| none (in testing) | Search index of ContextIndex Engine: state, builds, last rebuild | R | EngineIndexService.GetAsync | `GET /api/v1/manage/projects/{projectId}/storage/engine-index` | `projects storage engine-index show` | administrator | – | ✅: In testing and off by default (ContextIndex:Storage:EngineIndex); a page follows before it is offered to users. Changes with an API key need ContextIndex:Api:AllowInfrastructureWithApiKeys=true (off by default, owner decision pending); browser sessions and the CLI in local mode on the server are not affected. | api |
+| none (in testing) | Rebuild, confirm and remove the search index of ContextIndex Engine | W | EngineIndexService.RebuildAsync / ConfirmAsync / RevertAsync | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`<br/>`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`<br/>`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` | `projects storage engine-index rebuild`<br/>`projects storage engine-index confirm`<br/>`projects storage engine-index revert` | administrator | `project.storage.engine-index-rebuild-started`<br/>`project.storage.engine-index-confirmed`<br/>`project.storage.engine-index-reverted` | ✅: In testing and off by default (ContextIndex:Storage:EngineIndex); a page follows before it is offered to users. Changes with an API key need ContextIndex:Api:AllowInfrastructureWithApiKeys=true (off by default, owner decision pending); browser sessions and the CLI in local mode on the server are not affected. | api |
 | ProjectFeaturesPage | Feature map of a project and feature search (feature-map plugin) | R | FeatureMapService | `GET /api/v1/projects/{projectId}/features`<br/>`GET /api/v1/projects/{projectId}/features/search` | `projects features`<br/>`projects feature-search` | reader of the project | – | ✅ | none |
 
 ## Administration
@@ -391,6 +393,8 @@ Status now: 218 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 - `user.external-issuer-bound`: Written at an external sign-in of an existing account.
 - `user.email-changed`: Written by user and notification setting changes (part of users update and the e-mail setup).
 - `project.storage.changed`: Written by the background job of a database change.
+- `project.storage.engine-index-built`: Written by the background job of a search index rebuild when the new index is built and checked.
+- `project.storage.engine-index-failed`: Written by the background job of a search index rebuild when it failed and the new index was deleted.
 - `maintenance.retention-completed`: Written by the daily maintenance.
 - `audit.purged`: Written by the daily maintenance (audit retention of settings set).
 - `chat.account-conversations-deleted`: Written when an administrator deletes a user who has conversations (with user.deleted): they are deleted with the account.

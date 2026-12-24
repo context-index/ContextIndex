@@ -30,6 +30,10 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Déplacer le projet vers une nouvelle base de données : copy (migration des données) ou reindex (reconstruction à partir des sources), sous forme de tâche d'arrière-plan. | Administrateur |
 | [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Revenir à une base de données retirée du projet (ou à la base de données partagée lorsque storageId est null) ; une exécution d'indexation rattrape le retard. | Administrateur |
 | [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Supprimer les lignes qu'un projet a laissées dans la base de données partagée après son passage à sa propre base de données. | Administrateur |
+| [`GET /api/v1/manage/projects/{projectId}/storage/engine-index`](#get-manage-projects-projectid-storage-engine-index) | L'index de recherche de ContextIndex Engine du projet : état, versions construites et dernière reconstruction avec ses vérifications. | Administrateur |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`](#post-manage-projects-projectid-storage-engine-index-rebuild) | Construire l'index de recherche de ContextIndex Engine à partir du contenu enregistré, en tâche d'arrière-plan. | Administrateur |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`](#post-manage-projects-projectid-storage-engine-index-confirm) | Faire utiliser l'index de recherche reconstruit par les recherches du projet. | Administrateur |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert`](#post-manage-projects-projectid-storage-engine-index-revert) | Faire de nouveau utiliser les propres tables du projet par les recherches et supprimer l'index de recherche. | Administrateur |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
@@ -692,6 +696,166 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/purge-shared-copy"
 ```
 
+## `GET /api/v1/manage/projects/{projectId}/storage/engine-index` {#get-manage-projects-projectid-storage-engine-index}
+
+L'index de recherche de ContextIndex Engine du projet : état, versions construites et dernière reconstruction avec ses vérifications.
+
+En test et désactivé par défaut (paramètre ContextIndex:Storage:EngineIndex) ; enabled indique le paramètre. active est l'index utilisé par les recherches, candidate une reconstruction vérifiée qui attend la confirmation. Tant que upToDate vaut false, les recherches utilisent les propres tables du projet.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`EngineIndexView`](#schema-engineindexview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` {#post-manage-projects-projectid-storage-engine-index-rebuild}
+
+Construire l'index de recherche de ContextIndex Engine à partir du contenu enregistré, en tâche d'arrière-plan.
+
+Lit les chunks et les vecteurs enregistrés, pas les fichiers sources, et ne recalcule aucun embedding. Le nouvel index est comparé aux propres tables du projet (nombres et recherches d'exemple). Les recherches ne changent qu'après POST /confirm ; une reconstruction en échec est supprimée. 409 si le paramètre est désactivé, si le projet utilise la base de données partagée ou si un autre changement de base de données est en cours.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `202` | Accepté | `application/json` : [`StorageJobView`](#schema-storagejobview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index/rebuild"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` {#post-manage-projects-projectid-storage-engine-index-confirm}
+
+Faire utiliser l'index de recherche reconstruit par les recherches du projet.
+
+L'index est d'abord mis à jour et comparé une nouvelle fois. Les propres tables du projet sont conservées et mises à jour comme avant. 409 s'il n'y a pas de reconstruction vérifiée ou si le projet est en cours d'indexation.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`EngineIndexView`](#schema-engineindexview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index/confirm"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` {#post-manage-projects-projectid-storage-engine-index-revert}
+
+Faire de nouveau utiliser les propres tables du projet par les recherches et supprimer l'index de recherche.
+
+Prend effet immédiatement et ne demande aucune réindexation, car les propres tables du projet sont toujours tenues à jour. Fonctionne aussi quand le paramètre est désactivé.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `projectId` | chemin | chaîne | oui |  | Id du projet (slug en minuscules, l'id affiché sous Projets). |
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`EngineIndexView`](#schema-engineindexview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index/revert"
+```
+
 ## Schémas {#schemas}
 
 Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
@@ -737,6 +901,32 @@ Les objets JSON des requêtes et des réponses de cette page. Les noms des propr
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | oui |  |
 | `budgets` | dictionnaire de chaînes vers des valeurs de type [`ConnectionBudget`](#schema-connectionbudget) | oui |  |
+
+### `EngineIndexBuildView` {#schema-engineindexbuildview}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `build` | chaîne | oui |  |
+| `validatedAt` | chaîne (date-time) | non |  |
+| `confirmedAt` | chaîne (date-time), accepte null | non |  |
+| `usable` | booléen | non |  |
+| `upToDate` | booléen | non |  |
+| `documents` | entier (int64) | non |  |
+| `chunks` | entier (int64) | non |  |
+| `vectors` | entier (int64) | non |  |
+| `sizeBytes` | entier (int64), accepte null | non |  |
+
+### `EngineIndexView` {#schema-engineindexview}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `enabled` | booléen | non |  |
+| `supported` | booléen | non |  |
+| `state` | chaîne | oui |  |
+| `active` | [`EngineIndexBuildView`](#schema-engineindexbuildview), accepte null | non |  |
+| `candidate` | [`EngineIndexBuildView`](#schema-engineindexbuildview), accepte null | non |  |
+| `job` | [`StorageJobView`](#schema-storagejobview), accepte null | non |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 

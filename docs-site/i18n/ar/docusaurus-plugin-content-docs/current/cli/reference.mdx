@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-433 من الأوامر في 52 من المجموعات.
+437 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -57,6 +57,10 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`projects storage change`](#projects-storage-change) | محلي أو بعيد | نقل المشروع إلى قاعدة بيانات أخرى (بالنسخ أو بإعادة الفهرسة)؛ وتكتب معرّف المشروع للتأكيد. |
 | [`projects storage revert`](#projects-storage-revert) | محلي أو بعيد | إعادة المشروع إلى قاعدة بياناته السابقة. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | محلي أو بعيد | إزالة نسخة المشروع من قاعدة البيانات المشتركة. |
+| [`projects storage engine-index show`](#projects-storage-engine-index-show) | محلي أو بعيد | فهرس البحث من ContextIndex Engine الخاص بالمشروع: الحالة والنسخ المبنية وآخر إعادة بناء. |
+| [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | محلي أو بعيد | بناء فهرس البحث من المحتوى المخزَّن والتحقق منه (لا تتغير عمليات البحث بعد). |
+| [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | محلي أو بعيد | جعل عمليات البحث في المشروع تستخدم فهرس البحث المعاد بناؤه. |
+| [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | محلي أو بعيد | جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث. |
 | [`indexing status`](#indexing-status) | بعيد | حالة فهرسة المشاريع مع التقدّم المباشر للتشغيلات الجارية. |
 | [`indexing watch`](#indexing-watch) | بعيد | هل Git متاح على الخادم، وأي المشاريع تخضع للمراقبة، مع المجلدات غير المراقَبة حاليًا. |
 | [`runs list`](#runs-list) | بعيد | تشغيلات الفهرسة، الأحدث أولًا، مع عوامل تصفية. |
@@ -1245,6 +1249,70 @@ contextindex projects storage purge-shared-copy <id>
 | الوضع | محلي أو بعيد |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` |
 | سجل التدقيق | `project.storage.shared-copy-removed` |
+
+### `contextindex projects storage engine-index show` {#projects-storage-engine-index-show}
+
+فهرس البحث من ContextIndex Engine الخاص بالمشروع: الحالة والنسخ المبنية وآخر إعادة بناء.
+
+يعمل محليًا (على الخادم) دون مفتاح API، أما مع --server فيحتاج إلى مفتاح admin وإلى ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index show <id>
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `GET /api/v1/manage/projects/{projectId}/storage/engine-index` |
+| سجل التدقيق | لا شيء |
+
+### `contextindex projects storage engine-index rebuild` {#projects-storage-engine-index-rebuild}
+
+بناء فهرس البحث من المحتوى المخزَّن والتحقق منه (لا تتغير عمليات البحث بعد).
+
+يعمل محليًا (على الخادم) دون مفتاح API، أما مع --server فيحتاج إلى مفتاح admin وإلى ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index rebuild <id>
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` |
+| سجل التدقيق | `project.storage.engine-index-rebuild-started` |
+
+### `contextindex projects storage engine-index confirm` {#projects-storage-engine-index-confirm}
+
+جعل عمليات البحث في المشروع تستخدم فهرس البحث المعاد بناؤه.
+
+يعمل محليًا (على الخادم) دون مفتاح API، أما مع --server فيحتاج إلى مفتاح admin وإلى ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index confirm <id>
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` |
+| سجل التدقيق | `project.storage.engine-index-confirmed` |
+
+### `contextindex projects storage engine-index revert` {#projects-storage-engine-index-revert}
+
+جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث.
+
+يعمل محليًا (على الخادم) دون مفتاح API، أما مع --server فيحتاج إلى مفتاح admin وإلى ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index revert <id>
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
+| سجل التدقيق | `project.storage.engine-index-reverted` |
 
 ### `contextindex projects features` {#projects-features}
 

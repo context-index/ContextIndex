@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-433 Befehle in 52 Gruppen.
+437 Befehle in 52 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -57,6 +57,10 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`projects storage change`](#projects-storage-change) | Lokal oder remote | Das Projekt in eine andere Datenbank verschieben (kopieren oder neu indizieren); zur Bestätigung tippst du die Projekt-ID ein. |
 | [`projects storage revert`](#projects-storage-revert) | Lokal oder remote | Das Projekt auf seine vorherige Datenbank zurückstellen. |
 | [`projects storage purge-shared-copy`](#projects-storage-purge-shared-copy) | Lokal oder remote | Die Kopie des Projekts in der gemeinsamen Datenbank entfernen. |
+| [`projects storage engine-index show`](#projects-storage-engine-index-show) | Lokal oder remote | Der Suchindex von ContextIndex Engine des Projekts: Zustand, Stände, letzter Neuaufbau. |
+| [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Lokal oder remote | Den Suchindex aus dem gespeicherten Inhalt aufbauen und prüfen (Suchen ändern sich noch nicht). |
+| [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Lokal oder remote | Suchen des Projekts den neu aufgebauten Suchindex verwenden lassen. |
+| [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Lokal oder remote | Suchen wieder die eigenen Tabellen des Projekts verwenden lassen und den Suchindex löschen. |
 | [`indexing status`](#indexing-status) | Remote | Indizierungsstatus der Projekte mit dem Live-Fortschritt laufender Läufe. |
 | [`indexing watch`](#indexing-watch) | Remote | Ob Git auf dem Server verfügbar ist und welche Projekte überwacht werden, mit den Ordnern, die gerade nicht überwacht werden. |
 | [`runs list`](#runs-list) | Remote | Indizierungsläufe, neueste zuerst, mit Filtern. |
@@ -1245,6 +1249,70 @@ contextindex projects storage purge-shared-copy <id>
 | Modus | Lokal oder remote |
 | HTTP-API | `POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy` |
 | Auditiert | `project.storage.shared-copy-removed` |
+
+### `contextindex projects storage engine-index show` {#projects-storage-engine-index-show}
+
+Der Suchindex von ContextIndex Engine des Projekts: Zustand, Stände, letzter Neuaufbau.
+
+Lokal (auf dem Server) funktioniert es ohne API-Schlüssel; mit --server braucht es einen Admin-Schlüssel und ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index show <id>
+```
+
+| | |
+|---|---|
+| Modus | Lokal oder remote |
+| HTTP-API | `GET /api/v1/manage/projects/{projectId}/storage/engine-index` |
+| Auditiert | Keine |
+
+### `contextindex projects storage engine-index rebuild` {#projects-storage-engine-index-rebuild}
+
+Den Suchindex aus dem gespeicherten Inhalt aufbauen und prüfen (Suchen ändern sich noch nicht).
+
+Lokal (auf dem Server) funktioniert es ohne API-Schlüssel; mit --server braucht es einen Admin-Schlüssel und ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index rebuild <id>
+```
+
+| | |
+|---|---|
+| Modus | Lokal oder remote |
+| HTTP-API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` |
+| Auditiert | `project.storage.engine-index-rebuild-started` |
+
+### `contextindex projects storage engine-index confirm` {#projects-storage-engine-index-confirm}
+
+Suchen des Projekts den neu aufgebauten Suchindex verwenden lassen.
+
+Lokal (auf dem Server) funktioniert es ohne API-Schlüssel; mit --server braucht es einen Admin-Schlüssel und ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index confirm <id>
+```
+
+| | |
+|---|---|
+| Modus | Lokal oder remote |
+| HTTP-API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` |
+| Auditiert | `project.storage.engine-index-confirmed` |
+
+### `contextindex projects storage engine-index revert` {#projects-storage-engine-index-revert}
+
+Suchen wieder die eigenen Tabellen des Projekts verwenden lassen und den Suchindex löschen.
+
+Lokal (auf dem Server) funktioniert es ohne API-Schlüssel; mit --server braucht es einen Admin-Schlüssel und ContextIndex:Api:AllowInfrastructureWithApiKeys.
+
+```text
+contextindex projects storage engine-index revert <id>
+```
+
+| | |
+|---|---|
+| Modus | Lokal oder remote |
+| HTTP-API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
+| Auditiert | `project.storage.engine-index-reverted` |
 
 ### `contextindex projects features` {#projects-features}
 

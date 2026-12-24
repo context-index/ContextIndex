@@ -17,6 +17,8 @@
     <PackageReference Include="Pgvector" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Dapper" />
+    <!-- The index store of ContextIndex Engine (docs/design/ENGINE-ADOPTION.md, slice 7). The engine's licence and notice come from ContextIndex.Analyzers. -->
+    <PackageReference Include="ContextIndex.Engine.Store.PostgreSql" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />

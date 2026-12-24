@@ -2227,6 +2227,15 @@
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>The project is being indexed; try again when the run has finished.</value></data>
   <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>Only retired or failed databases can be removed; the active database of a project cannot be deleted.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>The project still uses the shared database.</value></data>
+  <data name="Svc_EngineIndexDisabled" xml:space="preserve"><value>The search index of ContextIndex Engine is switched off (setting ContextIndex:Storage:EngineIndex).</value></data>
+  <data name="Svc_EngineIndexSharedDatabase" xml:space="preserve"><value>The project uses the shared database. Move it to its own database first.</value></data>
+  <data name="Svc_EngineIndexNothingToConfirm" xml:space="preserve"><value>There is no checked search index to confirm. Rebuild it first.</value></data>
+  <data name="Svc_EngineIndexNothingToRevert" xml:space="preserve"><value>The project has no search index of ContextIndex Engine; searches already use its own tables.</value></data>
+  <data name="Svc_EngineIndexKeptChanging" xml:space="preserve"><value>The project kept changing while its search index was copied. Try again when no indexing or embedding runs.</value></data>
+  <data name="Svc_EngineIndexBuilding" xml:space="preserve"><value>Building the search index from the stored content.</value></data>
+  <data name="Svc_EngineIndexComparing" xml:space="preserve"><value>Comparing the search index with the project's own tables.</value></data>
+  <data name="Svc_EngineIndexReady" xml:space="preserve"><value>The search index is built and checked. Searches use it after you confirm it.</value></data>
+  <data name="Svc_EngineIndexFailed" xml:space="preserve"><value>The new search index was deleted. Searches work as before.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>Administrator permission is required to change project databases.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>The application was restarted while the change was running.</value></data>
   <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>Waiting until the project is not being indexed.</value></data>

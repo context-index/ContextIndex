@@ -93,7 +93,7 @@ e outras ferramentas também as possam ler:
 | [Explorador de grafos](./reference/graph-explorer) | 5 | Leitura |
 | [Gestão de projetos](./reference/project-management) | 9 | Sessão, Administrador |
 | [Indexação](./reference/indexing) | 6 | Leitura, Sessão |
-| [Bases de dados de projeto](./reference/project-databases) | 15 | Sessão, Administrador |
+| [Bases de dados de projeto](./reference/project-databases) | 19 | Sessão, Administrador |
 | [Chaves de API](./reference/api-keys) | 3 | Sessão |
 | [Relatórios](./reference/reports) | 3 | Sessão |
 | [Chat](./reference/chat) | 26 | Sessão |
@@ -113,7 +113,7 @@ e outras ferramentas também as possam ler:
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-431 endpoints em 24 grupos.
+435 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -178,6 +178,10 @@ e outras ferramentas também as possam ler:
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](./reference/project-databases#post-manage-projects-projectid-storage-change) | Mover o projeto para uma nova base de dados: copy (migrar os dados) ou reindex (reconstruir a partir das origens), como tarefa em segundo plano. | Bases de dados de projeto | Administrador |
 | [`POST /api/v1/manage/projects/{projectId}/storage/revert`](./reference/project-databases#post-manage-projects-projectid-storage-revert) | Reverter para uma base de dados retirada do projeto (ou para a base de dados partilhada quando storageId é null); uma execução de indexação recupera o atraso. | Bases de dados de projeto | Administrador |
 | [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](./reference/project-databases#post-manage-projects-projectid-storage-purge-shared-copy) | Remover as linhas que um projeto deixou na base de dados partilhada depois de passar para a sua própria base de dados. | Bases de dados de projeto | Administrador |
+| [`GET /api/v1/manage/projects/{projectId}/storage/engine-index`](./reference/project-databases#get-manage-projects-projectid-storage-engine-index) | O índice de pesquisa do ContextIndex Engine do projeto: estado, versões construídas e a última reconstrução com as suas verificações. | Bases de dados de projeto | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-rebuild) | Construir o índice de pesquisa do ContextIndex Engine a partir do conteúdo guardado, como tarefa em segundo plano. | Bases de dados de projeto | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-confirm) | Fazer com que as pesquisas do projeto utilizem o índice de pesquisa reconstruído. | Bases de dados de projeto | Administrador |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-revert) | Fazer com que as pesquisas voltem a utilizar as tabelas próprias do projeto e eliminar o índice de pesquisa. | Bases de dados de projeto | Administrador |
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Listar as chaves de API do autor do pedido (administradores: todas as chaves com all=true). | Chaves de API | Sessão |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Criar uma chave de API (só de leitura por predefinição; âmbitos write e admin). O segredo é devolvido uma vez. | Chaves de API | Sessão |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Revogar imediatamente uma chave de API. | Chaves de API | Sessão |
