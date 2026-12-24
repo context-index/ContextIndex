@@ -884,6 +884,7 @@ set with `ContextIndex:Models:DownloadBaseUrl`; the files are verified by SHA-25
 | `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizer and CPU computation of ContextIndex Engine, with the same vectors as before; `false`: the previous code (in this release only). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | GPU computation (DirectML) of ContextIndex Engine, with the same vectors as before; `false`: the previous GPU sessions (in this release only). |
 | `ContextIndex:Embeddings:EngineCalibration` | `true` | ContextIndex Engine measures whether the CPU or the GPU is faster (automatic device choice), with the same rules as before; `false`: the previous measurement (in this release only). |
+| `ContextIndex:Embeddings:EngineDispatcher` | `true` | ContextIndex Engine gives the batches of an indexing run to the devices, with the same vectors, plugins and settings as before; `false`: the previous distribution (in this release only). |
 
 All keys: [Configuration reference](../administration/configuration-reference).
 
