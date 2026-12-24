@@ -7,7 +7,6 @@ using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Embeddings;
-using ContextIndex.Infrastructure.Embeddings.HuggingFace;
 using ContextIndex.IntegrationTests.Embeddings.HuggingFace;
 using Microsoft.ML.OnnxRuntime;
 
