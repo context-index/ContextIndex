@@ -225,7 +225,7 @@ kullanıcıya hangi yoldan ulaşırsa ulaşsın her izne üst sınır koyar: Oku
 | `POST` ve `DELETE /api/v1/manage/projects…` (oluşturma, silme) | yöneticiler | `admin` | 403 |
 | `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | yönetebildiğin projeler | `write` | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (durum, denetim) | yönetebildiğin projeler | `write` | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | yöneticiler | `admin` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy`, `/engine-index…` | yöneticiler | `admin` | 403 |
 | `/api/v1/account/api-keys` | kendi anahtarları; yöneticiler tüm anahtarlar | `write` (listeleme, iptal etme); `admin` (oluşturma) | 403 |
 | `/api/v1/reports…` | okunabilir projeler | `write` | 403 |
 | `/api/v1/chat…` | yalnızca kendi konuşmaları (yöneticiler dahil diğer kullanıcılar `404` yanıtı alır) | `write` | 403 |

@@ -256,6 +256,29 @@ Not taken yet, and why:
   probe texts, the output of the compiler for the message, and a way to load the result with the sessions of the application.
 - **File check at every load:** `FolderModelSource` reads all files again (up to 2.4 GB) before a load; the product checks at the installation.
 
+**Slice 7, store (2026-12-24, engine build `0.1.0-dev.cd8325f`, off by default).** `ContextIndex:Storage:EngineIndex=true` lets an administrator
+give a project a search index of the engine (`SqliteIndexStore`, `PostgreSqlIndexStore`) for chunks, keyword text and vectors.
+
+- **The index is a copy.** The `kn_*` tables stay the source of truth and are written as before, also after the switch; facts are only there. A
+  search uses the index only while it has exactly the version of the tables (`KnowledgeIndexHead.Version`). Before that, and after any error, the
+  tables answer the same search. So the way back needs no reindexing, and a damaged index costs speed, never results.
+- **Rebuild** (`EngineIndexSync`): from `kn_chunks` and `kn_embeddings`, with the same chunks, text hashes and vectors. Steps 2 and 3 of section 3
+  (chunk again, compute vectors again) are not needed. The keyword text is split and folded with the product's tokenizer
+  (`KeywordTokenizer`, the rules of FTS5), so both sides index the same words.
+- **Place:** SQLite `<project file>.engine-<build>.db` beside the project file; PostgreSQL schema `engine_<build>` in the project database. Every
+  rebuild has a new build id, so an index in use is never overwritten. Backups leave these files out.
+- **Checks** (`EngineIndexValidation`) after the rebuild and again before the switch: documents, chunks, vectors, the identity of every document,
+  and 20 sample searches each by words and by vectors with at least 90 % of the same first ten results.
+- **Switch and way back:** one value in `kn_meta` (`engine.index`), both audited. An interrupted or failed rebuild deletes only its own build.
+- **After the switch** the server copies the changes after each indexing run (`EngineIndexes.CatchUpAsync`). Replaced vectors (vector repair) make
+  the index copy everything again.
+- **Not wrapped in `ValueProtectingIndexStore`:** the product stores the knowledge tables unencrypted, and protected text cannot be searched by
+  prefix, which the product's keyword search needs.
+- **Needs the unreleased engine build:** `KeywordQuery.PrefixTerms` is not in `0.1.0-preview.5`. All engine packages are pinned to the same build.
+
+Not done yet: a section on the *Database* page, removal of the project's own keyword and vector tables (one release later at the earliest), and
+filters by path or branch in the engine (such searches use the tables).
+
 ## 5. Risks and open owner questions
 
 **Risks.**

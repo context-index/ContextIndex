@@ -39,6 +39,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **ContextIndex Engine measures which device is faster for a local embedding model:** the automatic choice between the CPU and the GPU
   follows the same rules as before, and stored measurements stay valid. The configuration key
   `ContextIndex:Embeddings:EngineCalibration=false` brings the previous measurement back for this release.
+- **Search index of ContextIndex Engine (in testing, off by default):** with `ContextIndex:Storage:EngineIndex=true`, an administrator can build
+  a second search index for a project from its stored content, without reading files or computing vectors again. It is compared with the
+  project's own tables before searches use it, and one command switches back. The project's own tables stay as they are. Commands:
+  `contextindex projects storage engine-index show`, `rebuild`, `confirm` and `revert`; the HTTP API has the same operations.
 
 ### Fixed
 

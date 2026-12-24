@@ -222,7 +222,7 @@ curl -H "Authorization: Bearer <access token>" http://127.0.0.1:5184/api/v1/sear
 | `POST` و`DELETE /api/v1/manage/projects…` (إنشاء، حذف) | المسؤولون | `admin` | 403 |
 | `PUT /api/v1/manage/projects/{id}`، `…/index`، `…/git`، `/api/v1/manage/runs…` | المشاريع التي يمكنك إدارتها | `write` | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (الحالة، التحقق) | المشاريع التي يمكنك إدارتها | `write` | 403 |
-| `…/storage/plan`، `/change`، `/revert`، `/purge-shared-copy` | المسؤولون | `admin` | 403 |
+| `…/storage/plan`، `/change`، `/revert`، `/purge-shared-copy`, `/engine-index…` | المسؤولون | `admin` | 403 |
 | `/api/v1/account/api-keys` | مفاتيحك؛ وللمسؤولين جميع المفاتيح | `write` (السرد، الإبطال)؛ `admin` (الإنشاء) | 403 |
 | `/api/v1/reports…` | المشاريع المتاحة للقراءة | `write` | 403 |
 | `/api/v1/chat…` | محادثاتك فقط (يتلقى المستخدمون الآخرون، بمن فيهم المسؤولون، الاستجابة `404`) | `write` | 403 |

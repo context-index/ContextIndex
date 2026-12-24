@@ -223,7 +223,7 @@ caps every grant, whichever way it reaches the user: for a Reader a **Manage** g
 | `POST` and `DELETE /api/v1/manage/projects…` (create, delete) | administrators | `admin` | 403 |
 | `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | projects you can manage | `write` | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (status, check) | projects you can manage | `write` | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | administrators | `admin` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy`, `/engine-index…` | administrators | `admin` | 403 |
 | `/api/v1/account/api-keys` | own keys; administrators all keys | `write` (list, revoke); `admin` (create) | 403 |
 | `/api/v1/reports…` | readable projects | `write` | 403 |
 | `/api/v1/chat…` | own conversations only (other users, administrators included, get `404`) | `write` | 403 |
