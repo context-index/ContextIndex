@@ -827,6 +827,7 @@ Unigram أو BPE أو WordPiece، أو افتقر إلى `tokenizer.json`؛ أو
 | `ContextIndex:Embeddings:EngineInference` | `true` | تقسيم النصوص إلى رموز والحساب على المعالج المركزي CPU في ContextIndex Engine، بالمتجهات نفسها كما في السابق؛ `false`: الشيفرة السابقة (في هذا الإصدار فقط). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | الحساب على وحدة GPU ‏(DirectML) في ContextIndex Engine، بالمتجهات نفسها كما في السابق؛ `false`: جلسات GPU السابقة (في هذا الإصدار فقط). |
 | `ContextIndex:Embeddings:EngineCalibration` | `true` | يقيس ContextIndex Engine أيهما أسرع، وحدة CPU أم وحدة GPU (الاختيار التلقائي للجهاز)، بالقواعد نفسها كما في السابق؛ `false`: القياس السابق (في هذا الإصدار فقط). |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | `true` | يحسب ContextIndex Engine تضمينات نصوص الاختبار لفحص الأجهزة (اتساق المتجهات)، بالنتائج نفسها كما في السابق؛ `false`: القياس السابق (في هذا الإصدار فقط). |
 
 جميع المفاتيح: [مرجع الإعدادات](../administration/configuration-reference).
 

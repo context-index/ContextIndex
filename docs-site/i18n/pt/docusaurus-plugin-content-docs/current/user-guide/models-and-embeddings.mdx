@@ -876,6 +876,7 @@ com `ContextIndex:Models:DownloadBaseUrl`; os ficheiros são verificados por SHA
 | `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizador e cálculo no CPU do ContextIndex Engine, com os mesmos vetores de antes; `false`: o código anterior (apenas nesta versão). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | Cálculo na GPU (DirectML) do ContextIndex Engine, com os mesmos vetores de antes; `false`: as sessões de GPU anteriores (apenas nesta versão). |
 | `ContextIndex:Embeddings:EngineCalibration` | `true` | O ContextIndex Engine mede se é mais rápida a CPU ou a GPU (escolha automática do dispositivo), com as mesmas regras de antes; `false`: a medição anterior (apenas nesta versão). |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | `true` | O ContextIndex Engine calcula os embeddings dos textos de teste da verificação de dispositivos (coerência dos vetores), com os mesmos resultados de antes; `false`: a medição anterior (apenas nesta versão). |
 
 Todas as chaves: [Referência de configuração](../administration/configuration-reference).
 
