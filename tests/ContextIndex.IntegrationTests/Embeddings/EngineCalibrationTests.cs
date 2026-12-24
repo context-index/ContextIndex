@@ -21,8 +21,9 @@ public sealed class EngineCalibrationTests(ITestOutputHelper output)
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static EmbeddingCalibration Measure(bool engine, Action<CancellationToken> cpu, Action<CancellationToken> gpu, TimeSpan budget, CancellationToken stop) =>
-        engine ? EngineCalibration.Measure("GPU", Texts, cpu, gpu, budget, stop) : EmbeddingCalibration.Measure("GPU", Count, cpu, gpu, budget, stop);
+    private static EmbeddingCalibration Measure(bool engine, Action<CancellationToken> cpu, Action<CancellationToken> gpu, TimeSpan budget, CancellationToken stop,
+        TimeProvider? clock = null) =>
+        engine ? EngineCalibration.Measure("GPU", Texts, cpu, gpu, budget, stop, clock) : EmbeddingCalibration.Measure("GPU", Count, cpu, gpu, budget, stop, clock);
 
     [Fact]
     public void The_engine_measures_unless_it_is_turned_off() => Assert.True(new EmbeddingOptions().EngineCalibration);
@@ -86,22 +87,27 @@ public sealed class EngineCalibrationTests(ITestOutputHelper output)
         Assert.NotNull(measured.GpuTextsPerSecond);
     }
 
-    /// <summary>The time limit begins after the warm-up: a device that compiles for longer than the limit still gets a result.</summary>
+    /// <summary>
+    /// The time limit begins after the warm-up: a device that compiles for longer than the limit still gets a result. The time is the test's own:
+    /// on a real clock a busy computer can use up the limit in the rounds, and the comparison then rightly ends before the tenth call.
+    /// </summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void A_warm_up_longer_than_the_limit_does_not_end_the_comparison(bool engine)
     {
+        var clock = new ManualClock();
         var calls = 0;
-        void Batch(CancellationToken token, int milliseconds)
+        void Batch(CancellationToken token, double seconds)
         {
-            // A limit of 2 s: 2.4 s of warm-up, then about 0.7 s.
-            Thread.Sleep(++calls <= 4 ? 600 : milliseconds);
+            // A limit of 2 s: 2.4 s of warm-up, then 1.98 s in the rounds.
+            clock.Advance(TimeSpan.FromSeconds(++calls <= 4 ? 0.6 : seconds));
             token.ThrowIfCancellationRequested();
         }
-        var measured = Measure(engine, token => Batch(token, 200), token => Batch(token, 20), TimeSpan.FromSeconds(2), Ct);
+        var measured = Measure(engine, token => Batch(token, 0.6), token => Batch(token, 0.06), TimeSpan.FromSeconds(2), Ct, clock);
         Assert.Equal(10, calls);
         Assert.Equal("gpu-faster", measured.State);
+        Assert.Equal(0, clock.ActiveTimers);
     }
 
     /// <summary>At the time limit there is no result, also none from the complete rounds, whatever the device then reports.</summary>
@@ -114,18 +120,37 @@ public sealed class EngineCalibrationTests(ITestOutputHelper output)
     [InlineData(true, 7, true)]
     public void The_time_limit_gives_no_result(bool engine, int slowCall, bool otherError)
     {
+        var clock = new ManualClock();
+        var limit = TimeSpan.FromMilliseconds(200);
         var calls = 0;
         void Batch(CancellationToken token)
         {
             if (++calls <= 4) { Assert.False(token.CanBeCanceled); return; }
+            Assert.False(token.IsCancellationRequested);
             if (calls < slowCall) return;
-            Assert.True(token.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)));
+            clock.Advance(limit);
+            Assert.True(token.IsCancellationRequested);
             if (otherError) throw new InvalidOperationException("The run was terminated.");
             token.ThrowIfCancellationRequested();
         }
-        var measured = Measure(engine, Batch, Batch, TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        var measured = Measure(engine, Batch, Batch, limit, CancellationToken.None, clock);
         Assert.Equal(new EmbeddingCalibration("GPU", null, null, false), measured);
         Assert.Equal(slowCall, calls);
+    }
+
+    /// <summary>Without a clock of a test the limit is real time. The limit begins with the fifth call, so its length does not matter here.</summary>
+    [Fact]
+    public void The_time_limit_of_the_engine_comparison_runs_in_real_time()
+    {
+        var calls = 0;
+        void Batch(CancellationToken token)
+        {
+            if (++calls <= 4) return;
+            Assert.True(token.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)));
+            token.ThrowIfCancellationRequested();
+        }
+        Assert.Equal("inconclusive", Measure(engine: true, Batch, Batch, TimeSpan.FromMilliseconds(5), CancellationToken.None).State);
+        Assert.Equal(5, calls);
     }
 
     /// <summary>A device that fails ends the comparison at once, with its own error: the caller writes it to the log and tries again later.</summary>
@@ -233,15 +258,65 @@ public sealed class EngineCalibrationTests(ITestOutputHelper output)
             ValueTask.FromResult(new EmbeddingDevicePlan { Choice = EmbeddingDeviceChoices.Auto, Gpu = gpu });
     }
 
-    /// <summary>A clock that moves only when a device works. Its timers are real ones and are not used.</summary>
+    /// <summary>A clock that moves only when a device works. Its timers fire once, in the call that reaches their time.</summary>
     private sealed class ManualClock : TimeProvider
     {
+        private readonly Lock gate = new();
+        private readonly List<ManualTimer> timers = [];
         private long ticks;
 
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
+        /// <summary>The timers that still wait for their time.</summary>
+        public int ActiveTimers { get { lock (this.gate) return this.timers.Count; } }
+
         public override long GetTimestamp() => Interlocked.Read(ref this.ticks);
 
-        public void Advance(TimeSpan time) => Interlocked.Add(ref this.ticks, time.Ticks);
+        public void Advance(TimeSpan time)
+        {
+            ManualTimer[] due;
+            lock (this.gate)
+            {
+                var now = Interlocked.Add(ref this.ticks, time.Ticks);
+                due = [.. this.timers.Where(t => t.Due <= now).OrderBy(t => t.Due)];
+                this.timers.RemoveAll(due.Contains);
+            }
+            foreach (var timer in due) timer.Fire();
+        }
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = new ManualTimer(this, callback, state);
+            timer.Change(dueTime, period);
+            return timer;
+        }
+
+        private sealed class ManualTimer(ManualClock clock, TimerCallback callback, object? state) : ITimer
+        {
+            public long Due { get; private set; }
+
+            public void Fire() => callback(state);
+
+            public bool Change(TimeSpan dueTime, TimeSpan period)
+            {
+                Assert.Equal(Timeout.InfiniteTimeSpan, period);
+                lock (clock.gate)
+                {
+                    clock.timers.Remove(this);
+                    if (dueTime == Timeout.InfiniteTimeSpan) return true;
+                    this.Due = clock.GetTimestamp() + dueTime.Ticks;
+                    clock.timers.Add(this);
+                }
+                return true;
+            }
+
+            public void Dispose() { lock (clock.gate) clock.timers.Remove(this); }
+
+            public ValueTask DisposeAsync()
+            {
+                this.Dispose();
+                return ValueTask.CompletedTask;
+            }
+        }
     }
 }
