@@ -197,6 +197,9 @@ changed.
 of the product. `EngineGpuInferenceTests` compares both on every GPU of the machine. The engine sets one thread for operators that run on the CPU;
 the product keeps ONNX Runtime's default there, as before.
 
+Measured on Windows (2026-12-24, RTX 5060 Laptop GPU): all seven catalog models, 11 comparisons with the shortened sizes, and the default model on a
+Radeon 880M: 0 vectors differ in any bit, and the speed is the same within the variation of the measurement.
+
 **Tokens.** Preview.5 gives some tokenizer files other ids than preview.4: the ids the models were trained with. Vectors stored before would not fit
 the new ones, without any error. The product therefore asks for the previous ids (`EmbeddingTokenizerIds.Preview4`), and for the byte-level BPE files
 whose ids changed without a switch it uses its own `BpeTokenizer` (`EmbeddingTokenizer.KeepsPreviousIds`). No catalog model is affected, only some
@@ -205,8 +208,9 @@ models from Hugging Face. Moving them to the new ids needs their passages embedd
 Not taken yet, and why:
 
 - **Device check** (`EmbeddingVectorGuard`): only the engine's provider asks the policies (`DeviceVectorPolicies`), about the engine's own
-  texts, and `EmbeddingProbes.Compare` gives the lowest cosine only and leaves vectors of zeros out. The product compares stored probes of its own texts, alone and in a batch, by the lowest and the mean cosine, and knows the driver they came from. It
-  needs a check that an application can call on an `OnnxEmbeddingSession` with its own texts and records.
+  texts, and `EmbeddingProbes.Compare` gives the lowest cosine only and leaves vectors of zeros out. The product compares stored probes of its
+  own texts, alone and in a batch, by the lowest and the mean cosine, and knows the driver they came from. It needs a check that an application
+  can call on an `OnnxEmbeddingSession` with its own texts and records.
 - **Device pool and scheduler** (`EmbeddingIndexer`): an `EmbeddingDispatcher` works by one plan from start to end. In the product a pool joins an
   embedding stage that already runs, with another batch size, and the model's own placement takes over again when every device of the pool has
   failed. It needs a plan that can change during a run. The rules for the last batches and for the choice without a scheduler also differ, and
