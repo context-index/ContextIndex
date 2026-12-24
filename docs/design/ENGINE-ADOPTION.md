@@ -146,7 +146,7 @@ plus the new tests. No baseline numbers were taken for this plan.
 | 3 | **Web search.** Engine `SearxngSearchProvider`, `WebPageFetcher`, `WebSearchService` behind the product's interfaces; the configured SearXNG host becomes an `InternalWebTarget` when it is not public; `WebOperationMeasured` feeds the meters (G13) | `ChatWebSearchTests`, `PrivateNetworkHttpTests`, `OutboundConnectionTests`, `OutboundTelemetryTests` | same results against a recorded SearXNG answer | yes if error texts change (timeouts, refused addresses): 9 languages |
 | 4 | **Text decoding** (`TextDecoder`) only where the output is byte-identical; chunker and `KeywordText` wait for slice 7, because they change chunk hashes and keyword text (G6). **Done (2026-12-23, engine `0.1.0-preview.2`):** the indexing pipeline and `LargeFileIndexer` use the engine decoder, the product copy is removed. No difference was found, so there is no switch and no document is read again; `TextDecoderEquivalenceTests` compares every engine version with the previous decoder (`PreviousTextDecoder`, tests only). The engine does not register the legacy code pages for the process, so `AddIndexingModule` does (web pages and plugins look them up by name) | `TextDecoderTests`, `LargeFileChunkingTests`, `LargeFileIndexingTests`, `ArabicKeywordSearchTests`, `KeywordSearchParityTests`, `FederatedKeywordRankingTests` | equal chunks and hashes on the fixtures, else stop the slice | none |
 | 5 | **Embedding-model installer.** `ModelInstaller` and `HuggingFaceClient` for catalog embedding models in the product folder, after a test proves the shared-folder behaviour (section 3); Hugging Face embedding models (`HfEmbedding*`) stay | `EmbeddingModelManagementTests`, `CatalogTokenizerTests`, `CatalogModelInferenceTests`, `HfEmbeddingDownloadTests`, `ProjectEmbeddingTests` | resume after a cut connection, interrupted install, licence acceptance | yes: model states `Corrupt`, `NeedsLicenceAcceptance`, `Incompatible` if shown; AI models page screenshots (GPU group, PC1 only) |
-| 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session. **Second step done (2026-12-24, engine `0.1.0-preview.5`):** the DirectML sessions. **Third step done (2026-12-24, engine `0.1.0-preview.5`):** the comparison of the CPU with a GPU. **Device check done (2026-12-24, unreleased engine build):** the probe texts; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests`, `EngineCalibrationTests`, `EngineDeviceCheckTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
+| 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session. **Second step done (2026-12-24, engine `0.1.0-preview.5`):** the DirectML sessions. **Third step done (2026-12-24, engine `0.1.0-preview.5`):** the comparison of the CPU with a GPU. **Device check done (2026-12-24, unreleased engine build):** the probe texts. **Device pool and scheduler done (2026-12-24, engine after `0.1.0-preview.5`):** the embedding stage runs on the engine's dispatcher; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests`, `EngineCalibrationTests`, `EngineDeviceCheckTests`, `EngineDispatcherTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
 | 7 | **Store** (after Q3, Q4): an engine-backed store for chunks, keyword index and vectors per project, facts in `kn_*`, migration and rollback of section 3; new CLI and API operations for rebuild, confirm and revert | `SqliteKnowledgeStoreTests`, `PostgresKnowledgeStoreTests` (live pgvector), `KnowledgeSchemaUpgradeTests`, `StreamedDocumentStorageTests`, `PipelineStorageTests`, `SearchFusionTests`, `GraphAndSearchServiceTests`, `SqliteSearchCacheTests`; engine `Testing` contract tests against the product's decorated store; `CliParityTests`, `ParityGuardTests`, `ScopedApiTests` | `SearchQualityMeasurementTests`, `FirstSearchMeasurementTests`, `SearchPerformanceTests`, `tools/benchmarks`; disk use while both versions exist | yes: rebuild state on the project and storage pages, CLI and API reference texts, upgrade and database docs, all in 9 languages; screenshots of storage and indexing pages |
 | 8 | **Pipeline and scheduler** (optional, after 7): `IndexPipeline` for the text part, the product keeps fact analyzers and linking; `RunScheduler` only if it removes code (G11) | `IndexingCoordinatorTests`, `ParallelPipelineTests`, `EmbeddingProgressTests`, `WatchProblemNotificationTests`, `TreeSitterIndexingTests` | indexing time on the benchmark corpus | progress texts if they change |
 | 9 | **Chat** (only if G8, G9 close): `LlamaCppChatModel` behind the product runtime | `ChatPipelineTests`, `ChatAssistantPipelineTests`, `ChatRuntimeTests`, `ModelRuntimeTests`, `LlamaCppMultiModelTests`, `LlamaCppPlacementTests`, `PromptNeutralizeTests`, `ChatDownloadTests` | answer time and tokens per second on PC1 | possible |
@@ -259,12 +259,39 @@ Measured on Windows (2026-12-24), previous and engine measurement on the same lo
 Laptop GPU, and the default model on a Radeon 880M. 0 of 16 probe vectors differ in any bit on any of the 15 combinations, the lowest cosine alone
 against batched is the same to nine decimals except one last digit on the Radeon, and the time is the same within the variation of the measurement.
 
+**Slice 6, device pool and scheduler (2026-12-24, engine after `0.1.0-preview.5`: `EmbeddingDispatcher.ChangePlan`, `DeviceRetryDelay`,
+`IEmbeddingScheduler.Repeat`).** Every embedding stage gives its batches to the devices with the engine's `EmbeddingDispatcher`
+(`EmbeddingIndexer.EngineDispatch.cs`), also a stage on one device. `ContextIndex:Embeddings:EngineDispatcher=false` brings the previous dispatcher
+back for one release. The product still opens the pools (`IEmbeddingDevicePoolSource`), reads the texts and stores the vectors, and the plugin API
+does not change: a plugin scheduler is wrapped in an `IEmbeddingScheduler`.
+
+| Rule | How it runs on the engine |
+|---|---|
+| A pool joins a running stage, with its own batch size | `ChangePlan` with the devices of the pool |
+| The model's own placement takes over when every device of the pool failed | its executors stay in the pool without being in the plan: the engine keeps them in reserve |
+| A failed batch is tried once more on the same device | `DeviceRetryDelay`; a device that is lost or pauses leaves at once |
+| Choice without a scheduler: least loaded, then fastest | the product's rule, as `EmbeddingRoute.To` |
+| A batch is held for a faster device, at most 2 seconds | `EmbeddingRoute.Hold`, the same limit |
+| Which of the last batches is worth a repeat | the product's rule in `IEmbeddingScheduler.Repeat` |
+| The last device pauses | the engine ends the run behind the finished batches; the stage is paused, not failed |
+| The stage is cancelled | the devices end their calls; what is computed is stored, as before |
+
+What differs from the previous dispatcher:
+
+- A request that exceeds its time limit (`TaskCanceledException` while nobody cancelled) counts as a failure: a second try, then the device leaves.
+  Before, it was taken for a cancelled stage: the texts of the batch stayed without a vector and the stage reported success.
+- A batch can hold texts of two prepared batches when one of them was not full, and a batch that is not full waits up to 100 ms for more texts.
+- Batches have at most 1,000 texts (before 1,024). A device with smaller batches does not repeat a larger one.
+- An attempt that another device overtook is not reported to `IEmbeddingBatchObserver` any more.
+- An empty vector fails the stage, like a wrong number of vectors.
+
+`EmbeddingDevicePoolTests` and `EngineDispatcherTests` run on both dispatchers. Measured on Windows (2026-12-24, 24 logical processors, devices of the
+tests, 6,000 texts, three rounds, other tests at the same time): on one device that computes nothing, so that only the distribution counts, 14,400 to
+44,800 texts/s before and 21,200 to 55,000 with the engine; on a pool of three devices with different speeds 1,740 to 2,630 and 2,170 to 2,920. The
+difference is within the variation of the measurement. Not measured with real models and GPUs.
+
 Not taken yet, and why:
 
-- **Device pool and scheduler** (`EmbeddingIndexer`): an `EmbeddingDispatcher` works by one plan from start to end. In the product a pool joins an
-  embedding stage that already runs, with another batch size, and the model's own placement takes over again when every device of the pool has
-  failed. It needs a plan that can change during a run. The rules for the last batches and for the choice without a scheduler also differ, and
-  a failed batch is not tried again on the same device.
 - **Speed estimates** (`EmbeddingSpeedEstimator`): the engine's estimator knows a model only by its precision and size. The product starts from the
   measured reference speed of each catalog model (`CatalogModel.ReferenceChunksPerSecond`), which the engine cannot be given; its own comment says that
   its size formula misses a measured model by up to a quarter. The product also shows an estimate beside a measurement, says when a reference for the
