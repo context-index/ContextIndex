@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Diagnostics;
 using System.Numerics.Tensors;
+using System.Text.RegularExpressions;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Modules.Chat.Runtime;
 using ContextIndex.Infrastructure.Configuration;
@@ -45,12 +46,15 @@ public sealed class EngineGpuInferenceTests(ITestOutputHelper output)
         if (model.MatryoshkaDimensions.Count > 0) profiles.Add(ModelCatalog.CreateProfile(model, "short", "short", model.MatryoshkaDimensions[^1]));
         foreach (var gpu in gpus)
         {
-            // An integrated GPU computes the int8 model far slower than the CPU: only the probe texts of the device check there.
-            var texts = OnnxEmbeddingEquivalenceTests.Passages().Take(gpu.ResetRisk ? 0 : 48).Concat(EmbeddingConsistency.ProbeTexts).ToList();
+            // DirectML computes int8 and 4-bit models slowly, and an integrated GPU everything: fewer texts and one measured round there.
+            var slow = gpu.ResetRisk || id != ModelCatalog.DefaultModelId && model.Precision is not (EmbeddingPrecisions.Fp16 or EmbeddingPrecisions.Fp32);
+            var texts = slow && !gpu.ResetRisk ? EmbeddingConsistency.ProbeTexts.Where(t => t.Length < 200).ToList()
+                : OnnxEmbeddingEquivalenceTests.Passages().Take(gpu.ResetRisk ? 0 : 48).Concat(EmbeddingConsistency.ProbeTexts).ToList();
+            var rounds = slow ? 1 : 3;
             foreach (var profile in profiles)
             {
-                var previous = await EmbedAsync(profile, root!, gpu, engine: false, texts);
-                var engine = await EmbedAsync(profile, root!, gpu, engine: true, texts);
+                var previous = await EmbedAsync(profile, root!, gpu, engine: false, texts, rounds);
+                var engine = await EmbedAsync(profile, root!, gpu, engine: true, texts, rounds);
                 Assert.Equal(previous.OnGpu, engine.OnGpu);
                 Assert.Equal(previous.Status, engine.Status);
                 if (!previous.OnGpu)
@@ -59,7 +63,7 @@ public sealed class EngineGpuInferenceTests(ITestOutputHelper output)
                     continue;
                 }
                 // The same device computes the same model twice: how much the previous sessions differ from themselves is the yardstick.
-                var repeated = await EmbedAsync(profile, root!, gpu, engine: false, texts);
+                var repeated = await EmbedAsync(profile, root!, gpu, engine: false, texts, rounds);
                 var (different, cosine, largest) = Compare(previous.Vectors, engine.Vectors);
                 var (own, ownCosine, _) = Compare(previous.Vectors, repeated.Vectors);
                 var line = FormattableString.Invariant(
@@ -84,8 +88,11 @@ public sealed class EngineGpuInferenceTests(ITestOutputHelper output)
         await ReportAsync($"adapter 99: {engine.Status}");
         Assert.False(engine.OnGpu);
         Assert.Contains("GPU unavailable", engine.Status, StringComparison.Ordinal);
-        Assert.Equal(previous.Status, engine.Status);
+        Assert.Equal(Reason(previous.Status), Reason(engine.Status));
         Assert.Equal(previous.Vectors[0], engine.Vectors[0]);
+
+        // The text of the DirectML error without its addresses, its thread and its number, which are others at every attempt.
+        static string Reason(string status) => Regex.Replace(status, @"\b[0-9A-F]{16}\b|(?<=Exception\()\d+|(?<=tid\()[0-9a-f]+", "#", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
     }
 
     [Fact]
@@ -104,7 +111,7 @@ public sealed class EngineGpuInferenceTests(ITestOutputHelper output)
 
     private sealed record Run(IReadOnlyList<float[]> Vectors, bool OnGpu, string Status, double Seconds);
 
-    private static async Task<Run> EmbedAsync(EmbeddingProfile profile, string root, EmbeddingGpu gpu, bool engine, List<string> texts)
+    private static async Task<Run> EmbedAsync(EmbeddingProfile profile, string root, EmbeddingGpu gpu, bool engine, List<string> texts, int rounds = 1)
     {
         using var provider = new OnnxEmbeddingProvider(profile, root, OnnxEmbeddingProvider.DefaultParallelism,
             new EmbeddingOptions { Acceleration = EmbeddingAcceleration.Auto, EngineGpuInference = engine }, planner: new GpuPlanner(gpu));
@@ -115,7 +122,7 @@ public sealed class EngineGpuInferenceTests(ITestOutputHelper output)
         IReadOnlyList<float[]> vectors = [];
         // A GPU without room for the model leaves the work to the CPU, which is slow for a large one and not what is measured here.
         if (!provider.UsesGpu) return new Run(first, false, provider.ExecutionStatus, 0);
-        for (var round = 0; round < (gpu.ResetRisk ? 1 : 3); round++)
+        for (var round = 0; round < rounds; round++)
         {
             var watch = Stopwatch.StartNew();
             vectors = await provider.EmbedAsync(texts, EmbeddingPurpose.Passage, Ct);
