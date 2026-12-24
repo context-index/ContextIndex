@@ -879,6 +879,7 @@ mit `ContextIndex:Models:DownloadBaseUrl` festgelegt werden; die Dateien werden 
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | GPU-Berechnung (DirectML) von ContextIndex Engine, mit denselben Vektoren wie bisher; `false`: die bisherigen GPU-Sitzungen (nur in dieser Version). |
 | `ContextIndex:Embeddings:EngineCalibration` | `true` | ContextIndex Engine misst, ob die CPU oder die GPU schneller ist (automatische Gerätewahl), mit denselben Regeln wie bisher; `false`: die bisherige Messung (nur in dieser Version). |
 | `ContextIndex:Embeddings:EngineDeviceCheck` | `true` | ContextIndex Engine bettet die Prüftexte der Geräteprüfung (Vektorkonsistenz) ein, mit denselben Ergebnissen wie bisher; `false`: die bisherige Messung (nur in dieser Version). |
+| `ContextIndex:Embeddings:EngineDispatcher` | `true` | ContextIndex Engine verteilt die Batches einer Indexierung auf die Geräte, mit denselben Vektoren, Plugins und Einstellungen wie bisher; `false`: die bisherige Verteilung (nur in dieser Version). |
 
 Alle Schlüssel: [Konfigurationsreferenz](../administration/configuration-reference).
 

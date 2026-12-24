@@ -40,6 +40,11 @@ public sealed class IndexingOptions
     /// </summary>
     public Func<string, bool>? PollForChanges { get; set; }
     public TimeSpan WatchPollInterval { get; set; } = TimeSpan.FromMinutes(1);
+    /// <summary>
+    /// The embedding stage gives its batches to the devices with the dispatcher of ContextIndex Engine; false: with the previous one, for one
+    /// release (<c>ContextIndex:Embeddings:EngineDispatcher</c>).
+    /// </summary>
+    public bool EngineDispatcher { get; set; } = true;
 }
 
 public interface IIndexingCoordinator
