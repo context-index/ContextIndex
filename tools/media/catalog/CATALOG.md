@@ -2881,7 +2881,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
-    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0 — **changed**
+    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
     - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0 — **changed**
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
     - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
