@@ -146,7 +146,7 @@ plus the new tests. No baseline numbers were taken for this plan.
 | 3 | **Web search.** Engine `SearxngSearchProvider`, `WebPageFetcher`, `WebSearchService` behind the product's interfaces; the configured SearXNG host becomes an `InternalWebTarget` when it is not public; `WebOperationMeasured` feeds the meters (G13) | `ChatWebSearchTests`, `PrivateNetworkHttpTests`, `OutboundConnectionTests`, `OutboundTelemetryTests` | same results against a recorded SearXNG answer | yes if error texts change (timeouts, refused addresses): 9 languages |
 | 4 | **Text decoding** (`TextDecoder`) only where the output is byte-identical; chunker and `KeywordText` wait for slice 7, because they change chunk hashes and keyword text (G6). **Done (2026-12-23, engine `0.1.0-preview.2`):** the indexing pipeline and `LargeFileIndexer` use the engine decoder, the product copy is removed. No difference was found, so there is no switch and no document is read again; `TextDecoderEquivalenceTests` compares every engine version with the previous decoder (`PreviousTextDecoder`, tests only). The engine does not register the legacy code pages for the process, so `AddIndexingModule` does (web pages and plugins look them up by name) | `TextDecoderTests`, `LargeFileChunkingTests`, `LargeFileIndexingTests`, `ArabicKeywordSearchTests`, `KeywordSearchParityTests`, `FederatedKeywordRankingTests` | equal chunks and hashes on the fixtures, else stop the slice | none |
 | 5 | **Embedding-model installer.** `ModelInstaller` and `HuggingFaceClient` for catalog embedding models in the product folder, after a test proves the shared-folder behaviour (section 3); Hugging Face embedding models (`HfEmbedding*`) stay | `EmbeddingModelManagementTests`, `CatalogTokenizerTests`, `CatalogModelInferenceTests`, `HfEmbeddingDownloadTests`, `ProjectEmbeddingTests` | resume after a cut connection, interrupted install, licence acceptance | yes: model states `Corrupt`, `NeedsLicenceAcceptance`, `Incompatible` if shown; AI models page screenshots (GPU group, PC1 only) |
-| 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
+| 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session. **Second step done (2026-12-24, engine `0.1.0-preview.5`):** the DirectML sessions; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
 | 7 | **Store** (after Q3, Q4): an engine-backed store for chunks, keyword index and vectors per project, facts in `kn_*`, migration and rollback of section 3; new CLI and API operations for rebuild, confirm and revert | `SqliteKnowledgeStoreTests`, `PostgresKnowledgeStoreTests` (live pgvector), `KnowledgeSchemaUpgradeTests`, `StreamedDocumentStorageTests`, `PipelineStorageTests`, `SearchFusionTests`, `GraphAndSearchServiceTests`, `SqliteSearchCacheTests`; engine `Testing` contract tests against the product's decorated store; `CliParityTests`, `ParityGuardTests`, `ScopedApiTests` | `SearchQualityMeasurementTests`, `FirstSearchMeasurementTests`, `SearchPerformanceTests`, `tools/benchmarks`; disk use while both versions exist | yes: rebuild state on the project and storage pages, CLI and API reference texts, upgrade and database docs, all in 9 languages; screenshots of storage and indexing pages |
 | 8 | **Pipeline and scheduler** (optional, after 7): `IndexPipeline` for the text part, the product keeps fact analyzers and linking; `RunScheduler` only if it removes code (G11) | `IndexingCoordinatorTests`, `ParallelPipelineTests`, `EmbeddingProgressTests`, `WatchProblemNotificationTests`, `TreeSitterIndexingTests` | indexing time on the benchmark corpus | progress texts if they change |
 | 9 | **Chat** (only if G8, G9 close): `LlamaCppChatModel` behind the product runtime | `ChatPipelineTests`, `ChatAssistantPipelineTests`, `ChatRuntimeTests`, `ModelRuntimeTests`, `LlamaCppMultiModelTests`, `LlamaCppPlacementTests`, `PromptNeutralizeTests`, `ChatDownloadTests` | answer time and tokens per second on PC1 | possible |
@@ -174,7 +174,7 @@ calibration, budgets) and takes from the engine what computes the same vectors:
 |---|---|---|
 | Tokenizers | `EmbeddingTokenizer.Load`, for every device and the NPU preparation | `UnigramTokenizer`, `BpeTokenizer`, `WordPieceTokenizer` |
 | Pooling, normalisation | `VectorPooling`, for every device; the same arithmetic, so there is no switch | none (a copy in `EngineInferenceTests`) |
-| CPU session | `OnnxEmbeddingSession` on `ExecutionProviders.Cpu` (`CpuEmbeddingSession`), one text per inference | `CreatePreviousCpuSession` |
+| CPU session | `OnnxEmbeddingSession` on `ExecutionProviders.Cpu` (`LocalEmbeddingSession`), one text per inference | `CreatePreviousCpuSession` |
 
 `ContextIndex:Embeddings:EngineInference=false` brings the previous code back. `EngineInferenceTests` compares both bit by bit on generated models
 and on the catalog models. The engine session needs the pooling and the vector size before the load, so models copied by hand that no catalog
@@ -184,14 +184,36 @@ vector comes back unnormalised, because the probe texts of the device check keep
 Measured on Windows (2026-12-23): all seven catalog models, 11 comparisons with the shortened sizes, 0 vectors differ in any bit, and the token
 ids are the same. The CPU speed is the same within the variation of the measurement.
 
+**Slice 6, second step (2026-12-24, engine `0.1.0-preview.5`).** All engine packages move to preview.5 together. No signature the product calls
+changed.
+
+| Part | Engine | Product code kept for one release |
+|---|---|---|
+| DirectML sessions | `OnnxEmbeddingSession` on `ExecutionProviders.DirectMl` (`LocalEmbeddingSession.OpenDirectMl`); the graph of `OnnxGraphAdapter` goes in as an `IModelGraphSource` | the built-in path of `TryLoadGpu` |
+| Refused devices | `EmbeddingException` with its code or the ONNX Runtime error, shown with the texts the product always had | the same texts |
+| Comparison of the device check | `VectorPooling.CosineSimilarity`; the same arithmetic, so there is no switch | none |
+
+`ContextIndex:Embeddings:EngineGpuInference=false` brings the previous GPU sessions back. Acceleration packs, WebGPU, CoreML and NPUs keep sessions
+of the product. `EngineGpuInferenceTests` compares both on every GPU of the machine. The engine sets one thread for operators that run on the CPU;
+the product keeps ONNX Runtime's default there, as before.
+
+**Tokens.** Preview.5 gives some tokenizer files other ids than preview.4: the ids the models were trained with. Vectors stored before would not fit
+the new ones, without any error. The product therefore asks for the previous ids (`EmbeddingTokenizerIds.Preview4`), and for the byte-level BPE files
+whose ids changed without a switch it uses its own `BpeTokenizer` (`EmbeddingTokenizer.KeepsPreviousIds`). No catalog model is affected, only some
+models from Hugging Face. Moving them to the new ids needs their passages embedded again. `BpeTokenizer` can only be removed after that.
+
 Not taken yet, and why:
 
-- **DirectML sessions:** `IExecutionProviderModule` has no result for "this provider was refused, with this reason", and the acceleration packs
-  configure the same session options. The graph file per device (`IModelGraphSource`) fits `OnnxGraphAdapter`.
-- **Device check:** the policies of the engine (`DeviceVectorPolicies`) work on its own probe texts and store; the product has stored probes of its
-  own texts, a spot check and drivers (`EmbeddingVectorGuard`).
+- **Device check** (`EmbeddingVectorGuard`): only the engine's provider asks the policies (`DeviceVectorPolicies`), about the engine's own
+  texts, and `EmbeddingProbes.Compare` gives the lowest cosine only and leaves vectors of zeros out. The product compares stored probes of its own texts, alone and in a batch, by the lowest and the mean cosine, and knows the driver they came from. It
+  needs a check that an application can call on an `OnnxEmbeddingSession` with its own texts and records.
+- **Device pool and scheduler** (`EmbeddingIndexer`): an `EmbeddingDispatcher` works by one plan from start to end. In the product a pool joins an
+  embedding stage that already runs, with another batch size, and the model's own placement takes over again when every device of the pool has
+  failed. It needs a plan that can change during a run. The rules for the last batches and for the choice without a scheduler also differ, and
+  a failed batch is not tried again on the same device.
+- **Calibration and speed estimates:** not started. `EmbeddingCalibrator` uses the same thresholds; the estimator lacks the product's reference values.
+- **NPU preparation:** not started.
 - **File check at every load:** `FolderModelSource` reads all files again (up to 2.4 GB) before a load; the product checks at the installation.
-- NPU, WebGPU, device pools and calibration have no counterpart yet.
 
 ## 5. Risks and open owner questions
 

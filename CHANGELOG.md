@@ -31,9 +31,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   only the damaged files of a model are downloaded again. Installed models stay as they are. The configuration key
   `ContextIndex:Models:EngineInstaller=false` brings the previous installer back for this release.
 - **Local embedding models use ContextIndex Engine on the CPU:** it splits the texts into tokens and computes the vectors. They are the same
-  as before, so nothing is embedded again. Cancelling the load of a model now also stops a load on the CPU that is already running. GPUs and
-  NPUs compute as before. The configuration key `ContextIndex:Embeddings:EngineInference=false` brings the previous code back for this
-  release.
+  as before, so nothing is embedded again. Cancelling the load of a model now also stops a load on the CPU that is already running. The
+  configuration key `ContextIndex:Embeddings:EngineInference=false` brings the previous code back for this release.
+- **Local embedding models use ContextIndex Engine on GPUs with DirectML too:** the vectors stay valid and nothing is embedded again. A GPU
+  that cannot run a model is reported with the same reason as before. Acceleration plugins, WebGPU, CoreML and NPUs compute as before. The
+  configuration key `ContextIndex:Embeddings:EngineGpuInference=false` brings the previous GPU sessions back for this release.
 
 ### Fixed
 
