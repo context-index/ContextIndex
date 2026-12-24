@@ -147,7 +147,7 @@ that makes a task hard; moderate / minor: an advisory or a small barrier).
 | F-11 | first-run, second sign-in step, consent, reset and plugin pages | all | n/a (coverage gap) | closed (second audit) | `tests/ContextIndex.E2ETests/Tests/AccessibilityAccountTests.cs` |
 | F-12 | Dark Mode plugin theme (focus ring, control borders) | 1.4.11, 2.4.7 | serious | fixed | Dark Mode plugin tokens (premium repository) and the stand-in `tools/showcase/Docs/DocsDarkModePlugin.cs` |
 | F-13 | every form with a hint | 3.3.2 Labels or Instructions | minor (advisory) | open | `src/ContextIndex.Web/Components/UI/TextField.razor` (and Select, NumberField): when an error is shown, the hint is replaced by it, so the instruction disappears while the user corrects the field |
-| F-14 | every page | 2.4.3 Focus Order (informative) | none | by design | `src/ContextIndex.Web/Components/Routes.razor`: `FocusOnNavigate` puts the focus on the `h1` after each navigation (screen readers announce the page); the skip link is the first Tab stop from the top of the document |
+| F-14 | every page | 2.4.3 Focus Order (informative) | none | by design | `src/ContextIndex.Web/Components/Routes.razor`: `FocusOnNavigate` puts the focus on the `h1` after each navigation (screen readers announce the page), unless the focus is already in the side navigation or on a page tab; the skip link is the first Tab stop from the top of the document |
 
 ### Details of the fixed findings
 

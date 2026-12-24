@@ -100,6 +100,37 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
         await Expect(Page.GetByTestId("ai-settings")).ToBeVisibleAsync();
     }
 
+    /// <summary>
+    /// The router moves the focus to the heading after the first interactive render (Routes.razor, FocusOnNavigate). On a slow connection or a
+    /// busy server that call arrives after the user is already on a tab: it must not take the focus, or the next key does nothing.
+    /// The test holds the call back until a tab has the focus.
+    /// </summary>
+    [Fact]
+    public async Task A_late_navigation_focus_does_not_take_the_focus_from_a_tab()
+    {
+        await Page.AddInitScriptAsync("""
+            document.addEventListener("DOMContentLoaded", () => {
+                const dom = window.Blazor._internal.domWrapper;
+                const focus = dom.focusBySelector;
+                dom.focusBySelector = (...args) => { window.lateNavigationFocus = () => focus(...args); };
+            });
+            """);
+        await GotoAsync("/admin/ai-models?tab=find");
+        await Page.WaitForFunctionAsync("() => typeof window.lateNavigationFocus === 'function'");
+        var tabs = Page.GetByRole(AriaRole.Tab);
+        await Expect(tabs.Nth(2)).ToHaveAttributeAsync("aria-selected", "true");
+
+        // Nothing in the page is in use yet: the heading gets the focus, as after every navigation.
+        await Page.EvaluateAsync("window.lateNavigationFocus()");
+        await Expect(Page.Locator("main h1")).ToBeFocusedAsync();
+
+        await tabs.Nth(2).FocusAsync();
+        await Page.EvaluateAsync("window.lateNavigationFocus()");
+        await Expect(tabs.Nth(2)).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("End");
+        await Expect(tabs.Nth(3)).ToHaveAttributeAsync("aria-selected", "true");
+    }
+
     [Fact]
     public async Task The_catalog_shows_pinned_models_with_licenses_sizes_and_compatibility()
     {

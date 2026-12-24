@@ -399,7 +399,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Discard `admin.ai-models.download-row.discard` (action): 2 / 0 / 0 — **changed**
       - Downloading {model} `admin.ai-models.download-row.downloading` (element): 0 / 0 / 0
       - The download of {model} failed: {reason} `admin.ai-models.download-row.failed` (element): 2 / 0 / 0 — **changed**
-      - Download safety and limits `admin.ai-models.download-row.limits` (behavior): 0 / 0 / 0 — **changed**
+      - Download safety and limits `admin.ai-models.download-row.limits` (behavior): 0 / 0 / 0
       - Paused `admin.ai-models.download-row.paused` (element): 0 / 0 / 0
       - Resume `admin.ai-models.download-row.resume` (action): 2 / 0 / 0 — **changed**
       - Verifying {model} `admin.ai-models.download-row.verifying` (element): 0 / 0 / 0
@@ -526,7 +526,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Warm-up meter `admin.ai-models.load-progress.warmup-meter` (element): 0 / 0 / 0
     - Model card `admin.ai-models.loaded-card` (section): 13 / 0 / 0 — **changed**
       - Busy model `admin.ai-models.loaded-card.busy` (behavior): 26 / 0 / 0 — **changed**
-      - Cancel loading `admin.ai-models.loaded-card.cancel-load` (action): 18 / 0 / 0 — **changed**
+      - Cancel loading `admin.ai-models.loaded-card.cancel-load` (action): 18 / 0 / 0
       - Default `admin.ai-models.loaded-card.default-badge` (element): 3 / 0 / 0 — **changed**
       - Device selector on the card `admin.ai-models.loaded-card.device-select` (element): 26 / 0 / 0
       - Eject `admin.ai-models.loaded-card.eject` (action): 18 / 0 / 0
@@ -728,7 +728,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Why the GPU is not used `admin.ai-models.status.gpu.reason` (element): 8 / 0 / 0 — **changed**
         - Retry GPU `admin.ai-models.status.gpu.retry` (action): 7 / 0 / 0 — **changed**
         - Self-test `admin.ai-models.status.gpu.self-test` (element): 10 / 0 / 0 — **changed**
-        - GPU self-test on the first load `admin.ai-models.status.gpu.self-test-behavior` (behavior): 0 / 0 / 0 — **changed**
+        - GPU self-test on the first load `admin.ai-models.status.gpu.self-test-behavior` (behavior): 0 / 0 / 0
         - CPU threads `admin.ai-models.status.gpu.threads` (element): 11 / 0 / 0 — **changed**
         - Video memory `admin.ai-models.status.gpu.vram` (element): 10 / 0 / 0 — **changed**
       - Load default model `admin.ai-models.status.load-default` (action): 2 / 0 / 0 — **changed**
@@ -2415,13 +2415,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Set up web search `chat.welcome.web-setup-card` (element): 3 / 0 / 0 — **changed**
 - Settings `config` (section): 0 / 0 / 0
   - Configuration: chat `config.chat` (section): 0 / 0 / 0 — **changed**
-    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0 — **changed**
-    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0 — **changed**
-    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0 — **changed**
-    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0 — **changed**
-    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0 — **changed**
-    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0 — **changed**
-    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0 — **changed**
+    - AdditionalCatalog `config.chat.additional-catalog` (setting): 0 / 0 / 0
+    - Allowed `config.chat.allowed` (setting): 0 / 0 / 0
+    - AllowedDownloadHosts `config.chat.allowed-download-hosts` (setting): 0 / 0 / 0
+    - DownloadBaseUrl `config.chat.download-base-url` (setting): 0 / 0 / 0
+    - MaxDownloadBytes `config.chat.max-download-bytes` (setting): 0 / 0 / 0
+    - ModelsDirectory `config.chat.models-directory` (setting): 0 / 0 / 0
+    - WebSearchAllowed `config.chat.web-search-allowed` (setting): 0 / 0 / 0
   - Configuration: data-protection `config.data-protection` (section): 0 / 0 / 0
     - ContextIndex:DataProtection:CertificatePath `config.data-protection.certificate` (setting): 0 / 0 / 0
     - What the key ring protects `config.data-protection.scope` (behavior): 0 / 0 / 0
@@ -2881,7 +2881,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0 — **changed**
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
-    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0 — **changed**
+    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
     - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0 — **changed**
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
     - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
@@ -2987,19 +2987,19 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Diagnostics `indexing.runs.table.show-diagnostics` (action): 2 / 0 / 0 — **changed**
   - Trigger `indexing.triggers` (element): 1 / 0 / 0
   - Visible runs `indexing.visibility` (behavior): 3 / 0 / 0 — **changed**
-- Workspace `layout` (section): 3 / 0 / 0
+- Workspace `layout` (section): 3 / 0 / 0 — **changed**
   - Access denied `layout.access-denied` (element): 0 / 0 / 0
   - Workspace `layout.auth-layout-busy` (behavior): 0 / 0 / 0
-  - Workspace `layout.authorizing` (element): 0 / 0 / 0
+  - Workspace `layout.authorizing` (element): 0 / 0 / 0 — **changed**
   - Confirm `layout.confirm-dialog` (dialog): 0 / 0 / 0 — **changed**
     - Confirm `layout.confirm-dialog.destructive` (element): 0 / 0 / 0
     - Confirm `layout.confirm-dialog.result` (behavior): 0 / 0 / 0
   - Keyword-only results `layout.degraded-mode-notice` (element): 0 / 0 / 0
   - An unhandled error has occurred. `layout.error-banner` (element): 0 / 0 / 0 — **changed**
   - Usage statistics `layout.feature-usage` (behavior): 0 / 0 / 0
-  - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0
+  - Workspace `layout.focus-on-navigate` (behavior): 0 / 0 / 0 — **changed**
   - Made with love in Switzerland `layout.made-in-switzerland` (element): 0 / 0 / 0 — **changed**
-  - Not found `layout.not-found` (element): 0 / 0 / 0
+  - Not found `layout.not-found` (element): 0 / 0 / 0 — **changed**
   - Page titles `layout.page-title` (behavior): 0 / 0 / 0
   - Open navigation `layout.phone-drawer` (behavior): 0 / 0 / 0 — **changed**
   - Workspace `layout.print` (behavior): 0 / 0 / 0
@@ -44677,7 +44677,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `troubleshooting/mcp-connection`: 8 feature(s)
 - `troubleshooting/pgvector-not-available`: 1 feature(s)
 - `troubleshooting/postgresql-connection`: 20 feature(s)
-- `troubleshooting/sign-in-problems`: 44 feature(s)
+- `troubleshooting/sign-in-problems`: 45 feature(s)
 - `troubleshooting/startup-problems`: 8 feature(s)
 - `user-guide/ai-chat`: 135 feature(s)
 - `user-guide/api-access`: 6 feature(s)
@@ -44690,7 +44690,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/impact-analysis`: 11 feature(s)
 - `user-guide/indexing-jobs`: 102 feature(s)
 - `user-guide/integrations`: 11 feature(s)
-- `user-guide/interface`: 103 feature(s)
+- `user-guide/interface`: 105 feature(s)
 - `user-guide/knowledge-explorer`: 26 feature(s)
 - `user-guide/large-files`: 10 feature(s)
 - `user-guide/local-ai-models`: 4 feature(s)
@@ -44701,7 +44701,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/my-usage`: 31 feature(s)
 - `user-guide/operations-dashboard`: 11 feature(s)
 - `user-guide/overview`: 13 feature(s)
-- `user-guide/projects`: 121 feature(s)
+- `user-guide/projects`: 122 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
 - `user-guide/reports`: 11 feature(s)
 - `user-guide/search`: 25 feature(s)
