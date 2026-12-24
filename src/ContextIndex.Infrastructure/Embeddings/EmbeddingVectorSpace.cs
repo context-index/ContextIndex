@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Settings;
+using ContextIndex.Engine.Embeddings.Onnx;
 using ContextIndex.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -137,17 +138,9 @@ public static class EmbeddingConsistency
         return (min, sum / a.Count);
     }
 
-    public static double Cosine(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
-    {
-        double dot = 0, na = 0, nb = 0;
-        for (var i = 0; i < a.Length; i++)
-        {
-            dot += (double)a[i] * b[i];
-            na += (double)a[i] * a[i];
-            nb += (double)b[i] * b[i];
-        }
-        return na == 0 || nb == 0 ? 0 : dot / Math.Sqrt(na * nb);
-    }
+    /// <summary>The cosine of two vectors of the same length, computed by ContextIndex Engine; 0 when one of them has no direction.</summary>
+    public static double Cosine(ReadOnlySpan<float> a, ReadOnlySpan<float> b) => VectorPooling.CosineSimilarity(a, b);
+
     /// <summary>The version of ONNX Runtime the probes were measured with (another version measures them again).</summary>
     public static string Runtime { get; } = typeof(Microsoft.ML.OnnxRuntime.InferenceSession).Assembly.GetName().Version?.ToString() ?? "unknown";
 }
