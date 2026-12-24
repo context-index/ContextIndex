@@ -36,6 +36,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 - **Local embedding models use ContextIndex Engine on GPUs with DirectML too:** the vectors stay valid and nothing is embedded again. A GPU
   that cannot run a model is reported with the same reason as before. Acceleration plugins, WebGPU, CoreML and NPUs compute as before. The
   configuration key `ContextIndex:Embeddings:EngineGpuInference=false` brings the previous GPU sessions back for this release.
+- **ContextIndex Engine measures which device is faster for a local embedding model:** the automatic choice between the CPU and the GPU
+  follows the same rules as before, and stored measurements stay valid. The configuration key
+  `ContextIndex:Embeddings:EngineCalibration=false` brings the previous measurement back for this release.
 
 ### Fixed
 

@@ -198,6 +198,7 @@ Downloads and hardware of the embedding models ([Models & Embeddings](../user-gu
 | `ContextIndex:Embeddings:ShareGpuWithChat` | boolean | `true` | Local embedding models share a GPU with the local chat models: an idle embedding model is unloaded when a chat model needs that GPU's memory, and an embedding model loads on the CPU while the chat models need it. `false`: they never take each other into account. |
 | `ContextIndex:Embeddings:EngineInference` | boolean | `true` | ContextIndex Engine splits the texts for local (ONNX) embedding models into tokens and computes the models on the CPU. The vectors are the same as before, so nothing is embedded again. `false`: the previous code; it is available in this release and then removed. Computation on GPUs and NPUs is not affected. |
 | `ContextIndex:Embeddings:EngineGpuInference` | boolean | `true` | ContextIndex Engine also computes local (ONNX) embedding models on GPUs with DirectML. The vectors are the same as before, so nothing is embedded again. `false`: the previous GPU sessions; they are available in this release and then removed. Acceleration plugins, WebGPU, CoreML and NPUs are not affected. |
+| `ContextIndex:Embeddings:EngineCalibration` | boolean | `true` | When the device is chosen automatically, ContextIndex Engine measures whether a local (ONNX) embedding model is faster on the CPU or on the GPU. The rules are the same as before, and stored measurements stay valid. `false`: the previous measurement; it is available in this release and then removed. |
 
 ## AI chat and local models {#chat}
 
