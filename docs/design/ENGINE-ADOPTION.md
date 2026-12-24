@@ -218,6 +218,10 @@ models from Hugging Face. Moving them to the new ids needs their passages embedd
 | At the time limit | the complete rounds count | no result, another attempt a minute later |
 | A device that fails | is left out, the other one goes on, only the type of the error is known | ends the comparison, and the error goes to the log |
 
+Measured on Windows (2026-12-24, RTX 5060 Laptop GPU), one comparison each: multilingual-e5-small fp16 is faster on the GPU with both (previous CPU 18.3
+and GPU 109.6 texts/s, engine 19.7 and 151.4), int8 is faster on the CPU with both (55.6 and 10.1, engine 53.0 and 9.4). Each code used the record that
+the other one had stored.
+
 Not taken yet, and why:
 
 - **Device check** (`EmbeddingVectorGuard`): only the engine's provider asks the policies (`DeviceVectorPolicies`), about the engine's own
