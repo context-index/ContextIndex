@@ -2508,7 +2508,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - ContextIndex:RemoteMcp:Enabled `config.remote-mcp.enabled` (setting): 0 / 0 / 0 — **changed**
     - ContextIndex:RemoteMcp:RequestsPerMinute `config.remote-mcp.requests-per-minute` (setting): 0 / 0 / 0
   - Configuration: search `config.search` (section): 0 / 0 / 0
-    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0 — **changed**
+    - Search warm-up `config.search.warm-up` (setting): 0 / 0 / 0
       - Auto `config.search.warm-up.auto` (behavior): 0 / 0 / 0
       - Warm-up limits `config.search.warm-up.budget` (behavior): 0 / 0 / 0
       - Keyword `config.search.warm-up.keyword` (behavior): 0 / 0 / 0
@@ -2881,11 +2881,11 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Configuration change `indexing.engine.configuration-change` (behavior): 0 / 0 / 0
     - Source connectors `indexing.engine.connectors` (behavior): 0 / 0 / 0 — **changed**
     - CPU budget for indexing `indexing.engine.cpu-budget` (behavior): 0 / 0 / 0 — **changed**
-    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0
+    - GPU limit (duty cycle) `indexing.engine.gpu-limit` (behavior): 0 / 0 / 0 — **changed**
     - Indexing modes `indexing.engine.modes` (behavior): 0 / 0 / 0 — **changed**
     - Indexing notifications `indexing.engine.notifications` (behavior): 0 / 0 / 0
     - Queue `indexing.engine.queue` (behavior): 0 / 0 / 0
-    - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0 — **changed**
+    - Retries `indexing.engine.retries` (behavior): 0 / 0 / 0
     - Scheduler `indexing.engine.scheduler` (behavior): 0 / 0 / 0 — **changed**
     - Source policy at index time `indexing.engine.source-policy` (behavior): 0 / 0 / 0 — **changed**
     - Index on startup `indexing.engine.startup` (behavior): 0 / 0 / 0
@@ -44593,7 +44593,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (2): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings
 - `user-guide/token-analytics` (4): admin.ai-models: sources, settings; admin.ai-models.settings.retention-days: sources, strings, settings; admin.client-agents.areas.delete: sources, strings; developers.credentials: strings
 
-### Pages with changed source files only (109)
+### Pages with changed source files only (113)
 
 - `about/accessibility`: 2 feature(s)
 - `administration/client-agents`: 6 feature(s)
@@ -44613,7 +44613,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugin-store`: 2 feature(s)
 - `administration/plugin-ui`: 13 feature(s)
 - `administration/plugins`: 179 feature(s)
-- `administration/resource-limits`: 25 feature(s)
+- `administration/resource-limits`: 26 feature(s)
 - `administration/running-as-a-service`: 4 feature(s)
 - `administration/security-and-audit`: 14 feature(s)
 - `administration/security-hardening`: 26 feature(s)
@@ -44628,6 +44628,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `cli/install`: 2 feature(s)
 - `cli/mcp`: 2 feature(s)
 - `cli/migrate`: 4 feature(s)
+- `cli/models`: 2 feature(s)
 - `cli/plugins`: 4 feature(s)
 - `cli/projects`: 3 feature(s)
 - `cli/reference`: 2 feature(s)
@@ -44646,6 +44647,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `http-api/authentication`: 8 feature(s)
 - `http-api/errors`: 9 feature(s)
 - `http-api/index`: 5 feature(s)
+- `http-api/reference/administration`: 7 feature(s)
 - `http-api/reference/index`: 1 feature(s)
 - `http-api/versioning`: 5 feature(s)
 - `installation/backup-and-restore`: 5 feature(s)
@@ -44680,6 +44682,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/api-access`: 6 feature(s)
 - `user-guide/api-analytics`: 26 feature(s)
 - `user-guide/api-docs`: 2 feature(s)
+- `user-guide/attachments`: 4 feature(s)
 - `user-guide/chat-analytics`: 17 feature(s)
 - `user-guide/client-agent`: 2 feature(s)
 - `user-guide/graph-explorer`: 27 feature(s)
@@ -44689,6 +44692,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/interface`: 103 feature(s)
 - `user-guide/knowledge-explorer`: 26 feature(s)
 - `user-guide/large-files`: 10 feature(s)
+- `user-guide/local-ai-models`: 9 feature(s)
 - `user-guide/mcp-analytics`: 15 feature(s)
 - `user-guide/model-performance`: 29 feature(s)
 - `user-guide/my-notifications`: 71 feature(s)

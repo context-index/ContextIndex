@@ -337,7 +337,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
     }
 
     /// <summary>One device of a pool: GPU or NPU sessions (<see cref="Sessions"/>) or a CPU session with its worker threads.</summary>
-    private sealed class DeviceExecutor(OnnxEmbeddingProvider owner, string deviceId, string kind, string name, EmbeddingSessionPool? sessions, InferenceSession? cpu,
+    private sealed class DeviceExecutor(OnnxEmbeddingProvider owner, string deviceId, string kind, string name, EmbeddingSessionPool? sessions, CpuEmbeddingSession? cpu,
         int threads, bool ownsSessions) : IEmbeddingDeviceExecutor, IDisposable
     {
         private EmbeddingSessionPool? pool = sessions;
@@ -396,7 +396,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
                 var ids = owner.ProbeIds();
                 var vectors = new float[ids.Length][];
                 RunParallel(() => Parallel.For(0, ids.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(threads, 1, 8) },
-                    i => vectors[i] = owner.Embed(cpu!, [ids[i]], probe: true)[0]));
+                    i => vectors[i] = owner.EmbedOne(cpu!, ids[i], probe: true)));
                 return owner.Probe(EmbeddingDevices.Cpu, null, vectors, null);
             }
             catch (Exception ex) when (ex is OnnxRuntimeException or InvalidDataException or InvalidOperationException)

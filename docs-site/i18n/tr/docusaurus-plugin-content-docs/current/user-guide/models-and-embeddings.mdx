@@ -872,6 +872,7 @@ kopyala ve <span class="ci-ui" data-key="AiVerify">Doğrula</span> seçeneğini 
 | `ContextIndex:Embeddings:DeviceId` | boş | *Otomatik* seçeneğinin kullandığı DirectML bağdaştırıcısı (`0` = ana ekranın bağdaştırıcısı); boş: en fazla video belleğine sahip harici GPU. Arayüzde seçilen GPU önceliklidir. |
 | `ContextIndex:Embeddings:IdleUnloadMinutes` | `15` | Yüklü bir yerel modelin bellekten kaldırılacağı kullanılmayan dakika sayısı ([Boşta kalınca bellekten kaldırma](#idle-unload)); `0`: hiçbir zaman, en fazla 10080. Donanım sekmesinde ayarlanan değer önceliklidir. |
 | `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Boştaki embedding modelleri paylaşılan bir GPU'da sohbet modellerine yer açar ve sohbet modelleri GPU belleğine ihtiyaç duyduğu sürece embedding modelleri CPU'ya yüklenir. `false`: ikisi de olmaz. |
+| `ContextIndex:Embeddings:EngineInference` | `true` | ContextIndex Engine'in tokenizer'ı ve CPU'daki hesaplaması, öncekilerle aynı vektörlerle; `false`: önceki kod (yalnızca bu sürümde). |
 
 Tüm anahtarlar: [Yapılandırma başvurusu](../administration/configuration-reference).
 

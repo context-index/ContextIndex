@@ -79,6 +79,8 @@ public sealed record NpuPrepareRequest
     public EmbeddingPooling Pooling { get; init; }
     public string Prefix { get; init; } = "";
     public required string WorkDirectory { get; init; }
+    /// <summary>The tokenizers of ContextIndex Engine (<c>ContextIndex:Embeddings:EngineInference</c>).</summary>
+    public bool EngineTokenizer { get; init; } = true;
     /// <summary>Calls measured per shape.</summary>
     public int Runs { get; init; } = 10;
 }
@@ -139,7 +141,7 @@ public static class NpuPreparationWorker
             return new NpuPrepareResult { Error = $"unsupported model input '{other}'" };
         var dimensions = NpuSessions.Dimensions(cpu);
         var (pooling, output) = OnnxEmbeddingProvider.SelectOutput(request.Pooling, cpu.OutputMetadata.Keys.ToList());
-        var tokenizer = EmbeddingTokenizer.Load(request.TokenizerPath);
+        var tokenizer = EmbeddingTokenizer.Load(request.TokenizerPath, request.EngineTokenizer);
         var maxTokens = request.Shapes.Max(s => s.Sequence);
         var probes = EmbeddingConsistency.ProbeTexts.Select(t => tokenizer.Encode(request.Prefix + t, maxTokens)).ToArray();
         // The CPU's vector of every probe text (one text per call, unpadded: the reference every device is compared with).

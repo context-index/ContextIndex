@@ -80,6 +80,7 @@ public sealed class NpuModelPreparationService : IDisposable
     private readonly INpuPreparationRunner runner;
     private readonly IDataPaths paths;
     private readonly NpuOptions options;
+    private readonly bool engineTokenizer;
     private readonly IServiceScopeFactory? scopes;
     private readonly FeatureUsageCounters? usage;
     private readonly ILogger logger;
@@ -95,6 +96,7 @@ public sealed class NpuModelPreparationService : IDisposable
         this.runner = runner;
         this.paths = paths;
         this.options = options.Embeddings.Npu;
+        engineTokenizer = options.Embeddings.EngineInference;
         this.scopes = scopes;
         this.usage = usage;
         this.logger = (ILogger?)logger ?? NullLogger.Instance;
@@ -296,7 +298,7 @@ public sealed class NpuModelPreparationService : IDisposable
                 ModelPath = Path.Combine(directory, ModelCatalog.ModelFileName), TokenizerPath = Path.Combine(directory, ModelCatalog.TokenizerFileName),
                 Provider = device.Provider, Library = library, VendorId = device.VendorId, DeviceId = device.DeviceId, CacheDirectory = providers.CacheDirectory(device.Provider),
                 Shapes = shapes, CacheKeys = keys, Sessions = sessions,
-                Pooling = catalog.Pooling, Prefix = catalog.PassagePrefix,
+                Pooling = catalog.Pooling, Prefix = catalog.PassagePrefix, EngineTokenizer = engineTokenizer,
                 WorkDirectory = Path.Combine(paths.DataDirectory, "npu", "prepare", ModelCatalog.SafeDirectoryName(catalog.Id)),
             };
             var result = await runner.RunAsync(request, TimeSpan.FromMinutes(Math.Clamp(options.PrepareTimeoutMinutes, 5, 24 * 60)), CancellationToken.None);

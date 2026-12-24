@@ -196,6 +196,7 @@ Downloads and hardware of the embedding models ([Models & Embeddings](../user-gu
 | `ContextIndex:Embeddings:Npu:ProviderLibraries` | map | (none) | ONNX Runtime plugin execution-provider libraries to register, by provider name, e.g. `OpenVINOExecutionProvider` = the path of OpenVINO's plugin library for Intel NPUs on Linux. |
 | `ContextIndex:Embeddings:IdleUnloadMinutes` | integer | 15 | A loaded local (ONNX) embedding model is unloaded after this many minutes without an embedding call and loaded again at its next use; calls that run finish first. `0`: never; at most 10080 (a week). A value set under [Models & Embeddings → Hardware](../user-guide/models-and-embeddings#idle-unload) (stored in the database) wins. |
 | `ContextIndex:Embeddings:ShareGpuWithChat` | boolean | `true` | Local embedding models share a GPU with the local chat models: an idle embedding model is unloaded when a chat model needs that GPU's memory, and an embedding model loads on the CPU while the chat models need it. `false`: they never take each other into account. |
+| `ContextIndex:Embeddings:EngineInference` | boolean | `true` | ContextIndex Engine splits the texts for local (ONNX) embedding models into tokens and computes the models on the CPU. The vectors are the same as before, so nothing is embedded again. `false`: the previous code; it is available in this release and then removed. Computation on GPUs and NPUs is not affected. |
 
 ## AI chat and local models {#chat}
 
