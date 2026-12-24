@@ -60,8 +60,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
-- **Arrow keys on page tabs right after opening a page:** on a slow connection or a busy server the page heading could take the focus from a
-  tab you were already on, and the next arrow key, Home or End did nothing. The tab now keeps the focus.
+- **Arrow keys on page tabs right after opening a page:** on a slow connection or a busy server the page heading or the
+  linked section could take the focus from a tab you were already on, and the next arrow key, Home or End did nothing. The tab now keeps the focus.
 - **Watch mode indexed projects although nothing had changed:** builds, Git commands, a mere listing of the folder (also by the indexing
   itself) and files saved again with the same content each started an indexing run that found nothing, constantly with many watched
   projects. Notifications of excluded folders, of Git's own files and of files that are not indexed are now ignored, and a run is only

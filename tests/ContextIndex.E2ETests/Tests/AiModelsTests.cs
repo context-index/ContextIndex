@@ -131,6 +131,36 @@ public sealed class AiModelsTests(AiModelsServerFixture fixture, PlaywrightFixtu
         await Expect(tabs.Nth(3)).ToHaveAttributeAsync("aria-selected", "true");
     }
 
+    /// <summary>
+    /// A link to a section focuses the section once the page has rendered it (ci.pageTabs.focus). When that call arrives after the user is
+    /// already on a tab, also on the tab the link opened, the tab keeps the focus. The test holds the call back until a tab has the focus.
+    /// </summary>
+    [Fact]
+    public async Task A_late_section_focus_does_not_take_the_focus_from_the_tab_the_link_opened()
+    {
+        await Page.AddInitScriptAsync("""
+            document.addEventListener("DOMContentLoaded", () => {
+                const focus = window.ci.pageTabs.focus;
+                window.ci.pageTabs.focus = (...args) => { window.lateSectionFocus = () => focus(...args); return true; };
+            });
+            """);
+        await GotoAsync("/admin/ai-models#ai-catalog");
+        await Page.WaitForFunctionAsync("() => typeof window.lateSectionFocus === 'function'");
+        var tabs = Page.GetByRole(AriaRole.Tab);
+        await Expect(tabs.Nth(2)).ToHaveAttributeAsync("aria-selected", "true");
+
+        // The user is not on a tab: the section gets the focus.
+        await Expect(Page.Locator("main h1")).ToBeFocusedAsync();
+        await Page.EvaluateAsync("window.lateSectionFocus()");
+        await Expect(Page.Locator("#ai-catalog h2")).ToBeFocusedAsync();
+
+        await tabs.Nth(2).FocusAsync();
+        await Page.EvaluateAsync("window.lateSectionFocus()");
+        await Expect(tabs.Nth(2)).ToBeFocusedAsync();
+        await Page.Keyboard.PressAsync("Home");
+        await Expect(tabs.First).ToHaveAttributeAsync("aria-selected", "true");
+    }
+
     [Fact]
     public async Task The_catalog_shows_pinned_models_with_licenses_sizes_and_compatibility()
     {
