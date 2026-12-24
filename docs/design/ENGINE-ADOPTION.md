@@ -205,6 +205,22 @@ the new ones, without any error. The product therefore asks for the previous ids
 whose ids changed without a switch it uses its own `BpeTokenizer` (`EmbeddingTokenizer.KeepsPreviousIds`). No catalog model is affected, only some
 models from Hugging Face. Moving them to the new ids needs their passages embedded again. `BpeTokenizer` can only be removed after that.
 
+**Slice 6, NPU preparation (2026-12-24, engine `0.1.0-preview.5`).** `OnnxModelPreparation` and `NpuModelPreparationService` do the same work in a
+process of its own: compile a model for each shape, compare its vectors with the CPU's, measure the share of the NPU. Read and compared; the
+product keeps its own preparation, because the results cannot take each other's place:
+
+| Part | Engine | Product | The same? |
+|---|---|---|---|
+| Cosine | `VectorPooling.CosineSimilarity` | `NpuPreparationWorker.Cosine` | **Yes, taken** (no switch: the same arithmetic). The engine answers NaN for values that are not finite; the product turns it into 0, so that such an NPU is refused |
+| Limits | share 0.5, cosine 0.99, 60 minutes | the same; the time is a setting | Yes, a test compares them |
+| Shapes | `EmbeddingInputShapes.For`: 8, 4 or 2 texts | `NpuShapes.For`: as many texts as fit into 1024 tokens | Only up to 128, from 205 to 256 and from 342 to 512 tokens |
+| Options of the provider | one set for all shapes, and the name of one option that takes a folder | the acceleration pack describes every shape: cache key, folder inside a JSON option, session entries, file it writes | No |
+| Compiled files | a folder with checksums, known only to the engine's sessions | the cache of the provider under the pack's key, which the product's sessions load | No: every prepared model would have to be compiled again |
+| Graph | compiled by ONNX Runtime into an `EPContext` file, unless the provider has a folder option | compiled when the session opens, as the pack says | No |
+| Probe texts | the engine's own | `EmbeddingConsistency.ProbeTexts` with the prefix of the model, as in the device check | No |
+| Reason of a failure | a code (`crash`, `time`, `answer`) | the exit code and the last lines of the compiler, shown to administrators and audited; `worker.log` | No |
+| End of the application | the helper ends too, with everything it started | the worker goes on until it is done | No, the engine is better |
+
 Not taken yet, and why:
 
 - **Device check** (`EmbeddingVectorGuard`): only the engine's provider asks the policies (`DeviceVectorPolicies`), about the engine's own
@@ -216,7 +232,8 @@ Not taken yet, and why:
   failed. It needs a plan that can change during a run. The rules for the last batches and for the choice without a scheduler also differ, and
   a failed batch is not tried again on the same device.
 - **Calibration and speed estimates:** not started. `EmbeddingCalibrator` uses the same thresholds; the estimator lacks the product's reference values.
-- **NPU preparation:** not started.
+- **NPU preparation:** see the table above. It needs provider options and session entries per shape (with the folder of the shape), the application's
+  probe texts, the output of the compiler for the message, and a way to load the result with the sessions of the application.
 - **File check at every load:** `FolderModelSource` reads all files again (up to 2.4 GB) before a load; the product checks at the installation.
 
 ## 5. Risks and open owner questions
