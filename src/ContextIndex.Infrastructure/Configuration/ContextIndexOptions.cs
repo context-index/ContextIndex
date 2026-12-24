@@ -186,6 +186,11 @@ public sealed class ProjectStorageOptions
     /// </summary>
     public int ConnectorCheckIntervalMinutes { get; set; } = 60;
     /// <summary>
+    /// Allows the search index of ContextIndex Engine for project databases (off by default, in testing): an administrator builds it beside the
+    /// project's own tables, confirms it and can go back at any time. Off: every search uses the project's own tables.
+    /// </summary>
+    public bool EngineIndex { get; set; }
+    /// <summary>
     /// In-memory vectors of a SQLite project (loaded on its first semantic search) are dropped after this many minutes without
     /// a semantic search, and after one minute under memory pressure. 0: kept while the database is open.
     /// </summary>

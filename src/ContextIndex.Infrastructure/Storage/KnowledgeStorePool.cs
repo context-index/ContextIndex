@@ -102,6 +102,12 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
     private readonly KnowledgeSchemaPolicy schemaPolicy;
     private bool disposed;
 
+    /// <summary>
+    /// Called with the id of a database before (and, when leases were running, once more after) it is closed: what was opened beside it must let
+    /// go of its files and connections (<see cref="EngineIndex.EngineIndexes"/>).
+    /// </summary>
+    internal Func<Guid, Task>? Closing { get; set; }
+
     public KnowledgeStorePool(ProjectDatabaseLocator locator, ContextIndexOptions options, ILogger<KnowledgeStorePool> logger, TimeProvider? time = null,
         KnowledgeSchemaPolicy? schemaPolicy = null)
     {
@@ -179,9 +185,29 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
         {
             if (!entries.Remove(storageId, out entry)) return;
         }
+        // Background work of the database ends first; it holds a lease.
+        if (entry.Leases > 0) await NotifyClosingAsync(storageId);
         var deadline = time.GetUtcNow() + (wait ?? TimeSpan.FromSeconds(30));
         while (entry.Leases > 0 && time.GetUtcNow() < deadline) await Task.Delay(50);
+        await CloseEntryAsync(entry);
+    }
+
+    private async Task CloseEntryAsync(Entry entry)
+    {
+        await NotifyClosingAsync(entry.Database.Id);
         await entry.CloseAsync(logger);
+    }
+
+    private async Task NotifyClosingAsync(Guid storageId)
+    {
+        try
+        {
+            if (Closing is { } closing) await closing(storageId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Closing the search index of project database {Storage} failed", storageId);
+        }
     }
 
     /// <summary>
@@ -233,7 +259,7 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
             foreach (var entry in parking) entry.Parked = true;
         }
         foreach (var entry in parking) await entry.ParkAsync(logger);
-        foreach (var victim in victims) await victim.CloseAsync(logger);
+        foreach (var victim in victims) await CloseEntryAsync(victim);
     }
 
     internal async Task SweepAsync()
@@ -246,7 +272,7 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
             idle = entries.Values.Where(e => e.Leases == 0 && e.LastUsed < cutoff).ToList();
             foreach (var entry in idle) entries.Remove(entry.Database.Id);
         }
-        foreach (var entry in idle) await entry.CloseAsync(logger);
+        foreach (var entry in idle) await CloseEntryAsync(entry);
     }
 
     public async ValueTask DisposeAsync()
@@ -260,7 +286,7 @@ public sealed class KnowledgeStorePool : IAsyncDisposable
             entries.Clear();
         }
         await sweeper.DisposeAsync();
-        foreach (var entry in all) await entry.CloseAsync(logger);
+        foreach (var entry in all) await CloseEntryAsync(entry);
     }
 
     internal sealed class Entry(ProjectDatabase database, KnowledgeStorePool pool)

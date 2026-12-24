@@ -301,6 +301,15 @@ public static class ServiceMessages
     public const string JobRolledBack = "The project still uses its original database.";
     public const string JobDatabaseError = "A database error occurred: {0}";
     public const string JobUnexpectedError = "An unexpected error occurred ({0}); see the server log.";
+    public const string EngineIndexDisabled = "The search index of ContextIndex Engine is switched off (setting ContextIndex:Storage:EngineIndex).";
+    public const string EngineIndexSharedDatabase = "The project uses the shared database. Move it to its own database first.";
+    public const string EngineIndexNothingToConfirm = "There is no checked search index to confirm. Rebuild it first.";
+    public const string EngineIndexNothingToRevert = "The project has no search index of ContextIndex Engine; searches already use its own tables.";
+    public const string EngineIndexKeptChanging = "The project kept changing while its search index was copied. Try again when no indexing or embedding runs.";
+    public const string EngineIndexBuilding = "Building the search index from the stored content.";
+    public const string EngineIndexComparing = "Comparing the search index with the project's own tables.";
+    public const string EngineIndexReady = "The search index is built and checked. Searches use it after you confirm it.";
+    public const string EngineIndexFailed = "The new search index was deleted. Searches work as before.";
     public const string StorageBeingProvisioned = "The knowledge database of project '{0}' is still being provisioned.";
     public const string StorageDatabaseUnavailable = "The {0} knowledge database of project '{1}' is unavailable. It was not replaced by another database; check the database server and the connection profile.";
     public const string StorageQueryTimeout = "The project's knowledge database did not answer within {0} seconds.";
