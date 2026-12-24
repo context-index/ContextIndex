@@ -62,7 +62,7 @@
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
     <!-- ContextIndex Engine packages (docs/design/ENGINE-ADOPTION.md): exact pins (slice 1 uses .Analyzers.Pdf,
          slice 2 .Analyzers.Documents, slice 3 .WebSearch, slice 4 ContextIndex.Engine, slice 5 .Models, slice 6 .Embeddings.Onnx,
-         slice 7 .Store.Sqlite and .Store.PostgreSql, and .Testing for their contract tests).
+         slice 7 .Store.Sqlite and .Store.PostgreSql, and .Testing for their contract tests, slice 9 .Chat.LlamaCpp).
          A new engine version is adopted by changing these lines in one reviewed change. Licence: ContextIndex Engine Source Available License 1.0. -->
     <PackageVersion Include="ContextIndex.Engine.Abstractions" Version="[0.1.0-dev.cd8325f]" />
     <PackageVersion Include="ContextIndex.Engine" Version="[0.1.0-dev.cd8325f]" />
@@ -73,6 +73,7 @@
     <PackageVersion Include="ContextIndex.Engine.Embeddings.Onnx" Version="[0.1.0-dev.cd8325f]" />
     <PackageVersion Include="ContextIndex.Engine.Store.Sqlite" Version="[0.1.0-dev.cd8325f]" />
     <PackageVersion Include="ContextIndex.Engine.Store.PostgreSql" Version="[0.1.0-dev.cd8325f]" />
+    <PackageVersion Include="ContextIndex.Engine.Chat.LlamaCpp" Version="[0.1.0-dev.cd8325f]" />
     <PackageVersion Include="ContextIndex.Engine.Testing" Version="[0.1.0-dev.cd8325f]" />
     <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Embeddings -->
