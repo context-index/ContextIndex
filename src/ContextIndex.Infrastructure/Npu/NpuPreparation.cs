@@ -79,6 +79,8 @@ public sealed record NpuPrepareRequest
     public EmbeddingPooling Pooling { get; init; }
     public string Prefix { get; init; } = "";
     public required string WorkDirectory { get; init; }
+    /// <summary>The tokenizers of ContextIndex Engine (<c>ContextIndex:Embeddings:EngineInference</c>).</summary>
+    public bool EngineTokenizer { get; init; } = true;
     /// <summary>Calls measured per shape.</summary>
     public int Runs { get; init; } = 10;
 }
@@ -139,7 +141,7 @@ public static class NpuPreparationWorker
             return new NpuPrepareResult { Error = $"unsupported model input '{other}'" };
         var dimensions = NpuSessions.Dimensions(cpu);
         var (pooling, output) = OnnxEmbeddingProvider.SelectOutput(request.Pooling, cpu.OutputMetadata.Keys.ToList());
-        var tokenizer = EmbeddingTokenizer.Load(request.TokenizerPath);
+        var tokenizer = EmbeddingTokenizer.Load(request.TokenizerPath, request.EngineTokenizer);
         var maxTokens = request.Shapes.Max(s => s.Sequence);
         var probes = EmbeddingConsistency.ProbeTexts.Select(t => tokenizer.Encode(request.Prefix + t, maxTokens)).ToArray();
         // The CPU's vector of every probe text (one text per call, unpadded: the reference every device is compared with).
@@ -200,18 +202,15 @@ public static class NpuPreparationWorker
         }
     }
 
-    /// <summary>The cosine of two vectors (0 for vectors of different size or zero length).</summary>
+    /// <summary>
+    /// The cosine of two vectors, computed by ContextIndex Engine. 0 for vectors of different size, without values, with only zeros or with a value
+    /// that is not finite: the engine answers "not a number" for the last, which no limit would refuse (<see cref="NpuModelPreparationService.MinCosine"/>).
+    /// </summary>
     public static double Cosine(float[] a, float[] b)
     {
         if (a.Length != b.Length || a.Length == 0) return 0;
-        double dot = 0, na = 0, nb = 0;
-        for (var i = 0; i < a.Length; i++)
-        {
-            dot += a[i] * (double)b[i];
-            na += a[i] * (double)a[i];
-            nb += b[i] * (double)b[i];
-        }
-        return na > 0 && nb > 0 ? dot / Math.Sqrt(na * nb) : 0;
+        var cosine = EmbeddingConsistency.Cosine(a, b);
+        return double.IsFinite(cosine) ? cosine : 0;
     }
 }
 

@@ -30,6 +30,10 @@ toc_max_heading_level: 2
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](#post-manage-projects-projectid-storage-change) | Μεταφορά του έργου σε νέα βάση δεδομένων: copy (μεταφορά δεδομένων) ή reindex (αναδημιουργία από τις πηγές), ως εργασία παρασκηνίου. | Διαχειριστής |
 | [`POST /api/v1/manage/projects/{projectId}/storage/revert`](#post-manage-projects-projectid-storage-revert) | Επαναφορά σε μια αποσυρμένη βάση δεδομένων του έργου (ή στην κοινόχρηστη βάση δεδομένων όταν το storageId είναι null)· μια εκτέλεση ευρετηρίασης καλύπτει τη διαφορά. | Διαχειριστής |
 | [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](#post-manage-projects-projectid-storage-purge-shared-copy) | Αφαίρεση των γραμμών που άφησε ένα έργο στην κοινόχρηστη βάση δεδομένων μετά τη μετάβαση στη δική του βάση δεδομένων. | Διαχειριστής |
+| [`GET /api/v1/manage/projects/{projectId}/storage/engine-index`](#get-manage-projects-projectid-storage-engine-index) | Το ευρετήριο αναζήτησης του ContextIndex Engine του έργου: κατάσταση, εκδόσεις που δημιουργήθηκαν και η τελευταία αναδημιουργία με τους ελέγχους της. | Διαχειριστής |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`](#post-manage-projects-projectid-storage-engine-index-rebuild) | Δημιουργία του ευρετηρίου αναζήτησης του ContextIndex Engine από το αποθηκευμένο περιεχόμενο, ως εργασία παρασκηνίου. | Διαχειριστής |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`](#post-manage-projects-projectid-storage-engine-index-confirm) | Οι αναζητήσεις του έργου να χρησιμοποιούν το αναδημιουργημένο ευρετήριο αναζήτησης. | Διαχειριστής |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert`](#post-manage-projects-projectid-storage-engine-index-revert) | Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί. | Διαχειριστής |
 
 ## `GET /api/v1/admin/storage/connections` {#get-admin-storage-connections}
 
@@ -692,6 +696,166 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/purge-shared-copy"
 ```
 
+## `GET /api/v1/manage/projects/{projectId}/storage/engine-index` {#get-manage-projects-projectid-storage-engine-index}
+
+Το ευρετήριο αναζήτησης του ContextIndex Engine του έργου: κατάσταση, εκδόσεις που δημιουργήθηκαν και η τελευταία αναδημιουργία με τους ελέγχους της.
+
+Σε δοκιμή και απενεργοποιημένο από προεπιλογή (ρύθμιση ContextIndex:Storage:EngineIndex)· το enabled δείχνει τη ρύθμιση. Το active είναι το ευρετήριο που χρησιμοποιούν οι αναζητήσεις, το candidate μια ελεγμένη αναδημιουργία που περιμένει την επιβεβαίωση. Όσο το upToDate είναι false, οι αναζητήσεις χρησιμοποιούν τους πίνακες του έργου.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`EngineIndexView`](#schema-engineindexview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild` {#post-manage-projects-projectid-storage-engine-index-rebuild}
+
+Δημιουργία του ευρετηρίου αναζήτησης του ContextIndex Engine από το αποθηκευμένο περιεχόμενο, ως εργασία παρασκηνίου.
+
+Διαβάζει τα αποθηκευμένα chunks και διανύσματα, όχι τα αρχεία προέλευσης, και δεν υπολογίζει ξανά κανένα embedding. Το νέο ευρετήριο συγκρίνεται με τους πίνακες του έργου (αριθμοί και δειγματικές αναζητήσεις). Οι αναζητήσεις αλλάζουν μόνο μετά το POST /confirm· μια αποτυχημένη αναδημιουργία διαγράφεται. 409 όταν η ρύθμιση είναι απενεργοποιημένη, το έργο χρησιμοποιεί την κοινόχρηστη βάση δεδομένων ή εκτελείται άλλη αλλαγή βάσης δεδομένων.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `202` | Έγινε αποδεκτό | `application/json`: [`StorageJobView`](#schema-storagejobview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index/rebuild"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm` {#post-manage-projects-projectid-storage-engine-index-confirm}
+
+Οι αναζητήσεις του έργου να χρησιμοποιούν το αναδημιουργημένο ευρετήριο αναζήτησης.
+
+Το ευρετήριο πρώτα ενημερώνεται και συγκρίνεται άλλη μία φορά. Οι πίνακες του έργου διατηρούνται και ενημερώνονται όπως πριν. 409 όταν δεν υπάρχει ελεγμένη αναδημιουργία ή το έργο ευρετηριάζεται.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`EngineIndexView`](#schema-engineindexview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index/confirm"
+```
+
+## `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` {#post-manage-projects-projectid-storage-engine-index-revert}
+
+Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί.
+
+Ισχύει αμέσως και δεν χρειάζεται νέα ευρετηρίαση, επειδή οι πίνακες του έργου διατηρούνται πάντα ενημερωμένοι. Λειτουργεί και όταν η ρύθμιση είναι απενεργοποιημένη.
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Κεφαλίδα CSRF | `X-Requested-With: ContextIndex` με τη συνεδρία προγράμματος περιήγησης ([γιατί](../authentication#the-csrf-header)) |
+| Όριο ρυθμού αιτημάτων | [API](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `projectId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό έργου (slug με πεζά, το id που εμφανίζεται στα Έργα). |
+| `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`EngineIndexView`](#schema-engineindexview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/storage/engine-index/revert"
+```
+
 ## Σχήματα {#schemas}
 
 Τα αντικείμενα JSON των αιτημάτων και των αποκρίσεων αυτής της σελίδας. Τα ονόματα ιδιοτήτων είναι σε `camelCase`· οι ιδιότητες με τιμή `null` παραλείπονται από τις αποκρίσεις.
@@ -737,6 +901,32 @@ curl -X POST \
 |---|---|---|---|
 | `connections` | [`DatabaseConnectionsReport`](#schema-databaseconnectionsreport) | ναι |  |
 | `budgets` | αντιστοίχιση συμβολοσειρών σε τιμές τύπου [`ConnectionBudget`](#schema-connectionbudget) | ναι |  |
+
+### `EngineIndexBuildView` {#schema-engineindexbuildview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `build` | συμβολοσειρά | ναι |  |
+| `validatedAt` | συμβολοσειρά (date-time) | όχι |  |
+| `confirmedAt` | συμβολοσειρά (date-time), με δυνατότητα null | όχι |  |
+| `usable` | λογική τιμή | όχι |  |
+| `upToDate` | λογική τιμή | όχι |  |
+| `documents` | ακέραιος (int64) | όχι |  |
+| `chunks` | ακέραιος (int64) | όχι |  |
+| `vectors` | ακέραιος (int64) | όχι |  |
+| `sizeBytes` | ακέραιος (int64), με δυνατότητα null | όχι |  |
+
+### `EngineIndexView` {#schema-engineindexview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `projectId` | συμβολοσειρά | ναι |  |
+| `enabled` | λογική τιμή | όχι |  |
+| `supported` | λογική τιμή | όχι |  |
+| `state` | συμβολοσειρά | ναι |  |
+| `active` | [`EngineIndexBuildView`](#schema-engineindexbuildview), με δυνατότητα null | όχι |  |
+| `candidate` | [`EngineIndexBuildView`](#schema-engineindexbuildview), με δυνατότητα null | όχι |  |
+| `job` | [`StorageJobView`](#schema-storagejobview), με δυνατότητα null | όχι |  |
 
 ### `KnowledgeCounts` {#schema-knowledgecounts}
 

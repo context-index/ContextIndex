@@ -94,6 +94,7 @@ Cada projeto tem a sua própria base de dados: um ficheiro SQLite ou uma base de
 | `ContextIndex:Storage:VectorCacheIdleMinutes` | inteiro | 15 | Os vetores de um projeto SQLite são mantidos em memória após a primeira pesquisa semântica (ou após o pré-carregamento no arranque, `ContextIndex:Search:WarmUp`) e libertados após este número de minutos sem uma pesquisa semântica (após um minuto em caso de pressão sobre a memória). `0`: mantidos enquanto a base de dados estiver aberta. |
 | `ContextIndex:Storage:LargeSqliteProjectChunks` | inteiro | 50000 | Um projeto SQLite com pelo menos este número de fragmentos é «grande»: recomenda-se PostgreSQL com pgvector. `0`: desativado. |
 | `ContextIndex:Storage:LargeSqliteProjectSizeMb` | inteiro | 1024 | Uma base de dados de projeto SQLite com pelo menos este tamanho em MB é «grande». `0`: desativado. |
+| `ContextIndex:Storage:EngineIndex` | booleano | `false` | Em teste. `true`: um administrador pode construir, confirmar e remover um índice de pesquisa do ContextIndex Engine para um projeto com `contextindex projects storage engine-index`. As tabelas próprias do projeto são mantidas; as pesquisas utilizam-nas assim que o índice falte ou não esteja atualizado. `false`: as pesquisas utilizam apenas essas tabelas. |
 | `ContextIndex:Storage:PostgresMaxPoolSizePerDatabase` | inteiro | 5 | Ligações no pool por base de dados PostgreSQL de projeto (uma pesquisa híbrida utiliza três). As ligações inativas são fechadas após 15 segundos. |
 | `ContextIndex:Storage:PostgresMaxOpenDatabases` | inteiro | 14 | Bases de dados PostgreSQL de projetos ligadas em simultâneo. Em conjunto com o tamanho do pool, limita as ligações ao servidor: no máximo este valor × (tamanho do pool + 1) por processo (14 × 6 = 84). Mantém a soma de todos os processos abaixo de `max_connections` do servidor. |
 | `ContextIndex:Storage:FederatedQueryConcurrency` | inteiro | 32 | Bases de dados de projetos consultadas em paralelo por uma pesquisa entre projetos. |
@@ -173,6 +174,12 @@ Os espelhos Git remotos e o conjunto de chaves que encripta os segredos guardado
 | `ContextIndex:DataProtection:CertificatePath` | texto | (nenhum) | Um certificado PFX que encripta o conjunto de chaves de Data Protection em repouso (recomendado no Linux e no macOS; o Windows utiliza DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | texto | (nenhum) | A respetiva palavra-passe. |
 
+## Indexação {#indexing}
+
+| Chave | Tipo | Predefinição | Efeito |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | booleano | `true` | O ContextIndex Engine executa o trabalho de uma indexação: determina se foi concluída, falhou ou foi cancelada e mede quanto tempo demoram a leitura, a análise e o armazenamento. O conteúdo indexado, os analisadores e os plugins são os mesmos de antes. `false`: o código anterior; está disponível nesta versão e é removido depois. |
+
 ## Pesquisa {#search}
 
 | Chave | Tipo | Predefinição | Efeito |
@@ -196,6 +203,11 @@ Transferências e hardware dos modelos de embedding ([Modelos e embeddings](../u
 | `ContextIndex:Embeddings:Npu:ProviderLibraries` | mapa | (nenhum) | Bibliotecas de fornecedores de execução de plugin do ONNX Runtime a registar, por nome do fornecedor, por exemplo `OpenVINOExecutionProvider` = o caminho da biblioteca de plugin do OpenVINO para NPU da Intel em Linux. |
 | `ContextIndex:Embeddings:IdleUnloadMinutes` | inteiro | 15 | Um modelo de embedding local (ONNX) carregado é descarregado após este número de minutos sem chamadas de embedding e volta a ser carregado na próxima utilização; as chamadas em curso terminam primeiro. `0`: nunca; no máximo 10080 (uma semana). Um valor definido em [Modelos e embeddings → Hardware](../user-guide/models-and-embeddings#idle-unload) (guardado na base de dados) tem prioridade. |
 | `ContextIndex:Embeddings:ShareGpuWithChat` | booleano | `true` | Os modelos de embedding locais partilham uma GPU com os modelos de chat locais: um modelo de embedding inativo é descarregado quando um modelo de chat precisa da memória dessa GPU, e um modelo de embedding é carregado no CPU enquanto os modelos de chat precisarem dela. `false`: nunca se têm em conta. |
+| `ContextIndex:Embeddings:EngineInference` | booleano | `true` | O ContextIndex Engine divide em tokens os textos para os modelos de embedding locais (ONNX) e calcula os modelos no CPU. Os vetores são os mesmos de antes, por isso nenhum embedding é recalculado. `false`: o código anterior; está disponível nesta versão e é removido depois. Os cálculos em GPU e NPU não são afetados. |
+| `ContextIndex:Embeddings:EngineGpuInference` | booleano | `true` | O ContextIndex Engine calcula os modelos de embedding locais (ONNX) também em GPU com DirectML. Os vetores são os mesmos de antes, por isso nenhum embedding é recalculado. `false`: as sessões de GPU anteriores; estão disponíveis nesta versão e são removidas depois. Os plugins de aceleração, o WebGPU, o CoreML e as NPU não são afetados. |
+| `ContextIndex:Embeddings:EngineCalibration` | booleano | `true` | Quando o dispositivo é escolhido automaticamente, o ContextIndex Engine mede se um modelo de embedding local (ONNX) é mais rápido na CPU ou na GPU. As regras são as mesmas de antes e as medições guardadas continuam válidas. `false`: a medição anterior; está disponível nesta versão e é removida depois. |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | booleano | `true` | O ContextIndex Engine calcula os embeddings dos textos de teste da verificação de dispositivos para os modelos de embedding locais (ONNX), na CPU e em GPU com DirectML. Os resultados são os mesmos de antes: as medições guardadas, os limiares e as políticas continuam válidos. `false`: a medição anterior; está disponível nesta versão e é removida depois. Os plugins de aceleração, o WebGPU, o CoreML e as NPU não são afetados. |
+| `ContextIndex:Embeddings:EngineDispatcher` | booleano | `true` | O ContextIndex Engine distribui os lotes de uma indexação pelos dispositivos que calculam os embeddings, também por vários dispositivos ao mesmo tempo com um plugin para conjuntos de dispositivos. Os vetores, os plugins e as definições dos lotes são os mesmos de antes. `false`: a distribuição anterior; está disponível nesta versão e é removida depois. |
 
 ## Chat de IA e modelos locais {#chat}
 
@@ -212,6 +224,7 @@ Política do Chat de IA; tudo o resto relacionado com esta funcionalidade (model
 | `ContextIndex:Chat:MaxAttachmentBytes` | inteiro | 20971520 | Tamanho máximo de uma imagem ou de um ficheiro que pode ser anexado (bytes; 20 MB). |
 | `ContextIndex:Chat:AttachmentQuotaBytes` | inteiro | 524288000 | Espaço em disco que os anexos de um utilizador podem ocupar (bytes; 500 MB). |
 | `ContextIndex:Chat:WebSearchAllowed` | booleano | `true` | `false` remove por completo a pesquisa na web do chat; os administradores não a podem ativar. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | booleano | `true` | O ContextIndex Engine executa os modelos de chat locais, para texto no CPU ou numa única GPU. As respostas, a escolha do dispositivo, o autoteste da GPU e as definições dos modelos são os mesmos de antes. Os modelos que leem imagens, que são repartidos por várias GPU ou cujo formato o motor não consegue executar da mesma forma usam por si próprios o ambiente de execução anterior. `false`: sempre o ambiente de execução anterior; está disponível nesta versão e é removido depois. |
 
 ## Entradas adicionais do catálogo de chat {#chat-catalog}
 

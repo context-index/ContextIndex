@@ -17,7 +17,7 @@ namespace ContextIndex.IntegrationTests.Embeddings;
 public sealed class WordPieceTokenizerTests
 {
     /// <summary>A BERT tokenizer.json with a tiny vocabulary (BertNormalizer, BertPreTokenizer, [CLS] … [SEP] template).</summary>
-    private const string SyntheticJson = """
+    internal const string SyntheticJson = """
         {
           "version": "1.0", "truncation": null, "padding": null,
           "added_tokens": [
@@ -74,7 +74,8 @@ public sealed class WordPieceTokenizerTests
         File.WriteAllText(path, SyntheticJson, Encoding.UTF8);
         try
         {
-            Assert.IsType<WordPieceTokenizer>(EmbeddingTokenizer.Load(path));
+            Assert.IsType<WordPieceTokenizer>(EmbeddingTokenizer.Load(path, useEngine: false));
+            Assert.Equal(EmbeddingTokenizer.Load(path, useEngine: false).Encode("The orders was cancelled!", 64), EmbeddingTokenizer.Load(path).Encode("The orders was cancelled!", 64));
             Assert.Contains("WordPiece", EmbeddingTokenizer.SupportedModelTypes);
         }
         finally
@@ -97,12 +98,13 @@ public sealed class WordPieceTokenizerTests
     public void Real_tokenizers_match_the_reference_ids(string model)
     {
         var path = CatalogTokenizerTests.TokenizerPath(model);
-        var tokenizer = EmbeddingTokenizer.Load(path);
-        Assert.IsType<WordPieceTokenizer>(tokenizer);
+        var previous = EmbeddingTokenizer.Load(path, useEngine: false);
+        Assert.IsType<WordPieceTokenizer>(previous);
+        IEmbeddingTokenizer[] tokenizers = [EmbeddingTokenizer.Load(path), previous];
         var golden = JsonSerializer.Deserialize<List<GoldenCase>>(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "TestData", "tokenizers", model + ".json")), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
         Assert.True(golden.Count >= 50);
-        foreach (var item in golden)
+        foreach (var (tokenizer, item) in tokenizers.SelectMany(t => golden.Select(g => (t, g))))
         {
             var actual = tokenizer.Encode(item.Text, item.MaxTokens);
             Assert.True(item.Ids.SequenceEqual(actual),

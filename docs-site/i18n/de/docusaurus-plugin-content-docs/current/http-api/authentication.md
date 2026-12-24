@@ -223,7 +223,7 @@ begrenzt jede Freigabe, unabhängig davon, auf welchem Weg sie den Benutzer erre
 | `POST` und `DELETE /api/v1/manage/projects…` (erstellen, löschen) | Administratoren | `admin` | 403 |
 | `PUT /api/v1/manage/projects/{id}`, `…/index`, `…/git`, `/api/v1/manage/runs…` | Projekte, die du verwalten kannst | `write` | 403 |
 | `/api/v1/manage/projects/{projectId}/storage` (Status, Prüfung) | Projekte, die du verwalten kannst | `write` | 403 |
-| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy` | Administratoren | `admin` | 403 |
+| `…/storage/plan`, `/change`, `/revert`, `/purge-shared-copy`, `/engine-index…` | Administratoren | `admin` | 403 |
 | `/api/v1/account/api-keys` | eigene Schlüssel; Administratoren alle Schlüssel | `write` (auflisten, widerrufen); `admin` (erstellen) | 403 |
 | `/api/v1/reports…` | lesbare Projekte | `write` | 403 |
 | `/api/v1/chat…` | nur eigene Unterhaltungen (andere Benutzer, einschliesslich Administratoren, erhalten `404`) | `write` | 403 |

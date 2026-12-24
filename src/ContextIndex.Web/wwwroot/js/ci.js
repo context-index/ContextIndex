@@ -971,12 +971,10 @@ const pluginFeatures = {
 };
 // Import a signed-in user's existing selection when upgrading from a previous page wrapper.
 const pageTabs = {
-    focus(id, address, tabId, heading) {
-        // A browser can have moved on while Blazor was awaiting data, storage or the panel render.
-        const current = () => {
-            const focusedTab = document.activeElement?.closest("[data-ci-page-tabs] [role=tab]");
-            return location.href === address && (!focusedTab || focusedTab.id === tabId);
-        };
+    focus(id, address, heading) {
+        // The user can have moved on while Blazor was awaiting data, storage or the panel render: to another address or to a tab. Also the
+        // tab the link opened keeps the focus, or the next arrow key does nothing.
+        const current = () => location.href === address && !document.activeElement?.closest("[data-ci-page-tabs] [role=tab]");
         if (!current()) return true;
         return heading ? goToFragment(id, false) : reveal(id, 10000, current);
     },

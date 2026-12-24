@@ -16,6 +16,8 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.Diagnostics.Runtime" />
+    <!-- The store contract tests of ContextIndex Engine (EngineIndex/EngineStoreContractTests). -->
+    <PackageReference Include="ContextIndex.Engine.Testing" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />

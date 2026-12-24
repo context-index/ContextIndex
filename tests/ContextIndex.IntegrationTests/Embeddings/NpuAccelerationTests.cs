@@ -14,6 +14,7 @@ using ContextIndex.Modules.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.ML.OnnxRuntime;
+using EngineOnnx = ContextIndex.Engine.Embeddings.Onnx;
 
 namespace ContextIndex.IntegrationTests.Embeddings;
 
@@ -231,6 +232,59 @@ public sealed class NpuAccelerationTests : IDisposable
         Assert.Equal(0.95, NpuSessions.ProviderTimeShare(profile, Vitis)!.Value, 3);
         Assert.Equal(0, NpuSessions.ProviderTimeShare(profile, Qnn));
         Assert.Null(NpuSessions.ProviderTimeShare("[]", Qnn));
+    }
+
+    [Fact]
+    public void The_cosine_of_the_preparation_is_the_engines_and_refuses_vectors_that_are_not_numbers()
+    {
+        var random = new Random(20261224);
+        foreach (var size in new[] { 1, 384, 768, 1024 })
+            for (var round = 0; round < 50; round++)
+            {
+                var a = Enumerable.Range(0, size).Select(_ => random.NextSingle() * 2 - 1).ToArray();
+                var b = a.Select(v => v + random.NextSingle() * 0.2f - 0.1f).ToArray();
+                Assert.Equal(BitConverter.DoubleToInt64Bits(PreviousCosine(a, b)), BitConverter.DoubleToInt64Bits(NpuPreparationWorker.Cosine(a, b)));
+            }
+        Assert.Equal(0, NpuPreparationWorker.Cosine([], []));
+        Assert.Equal(0, NpuPreparationWorker.Cosine([1, 2], [1]));
+        Assert.Equal(0, NpuPreparationWorker.Cosine([0, 0], [1, 1]));
+        // The engine answers NaN here, and NaN is not below any limit: an NPU that computes nothing usable would count as supported.
+        foreach (var broken in new[] { float.NaN, float.PositiveInfinity })
+        {
+            var cosine = NpuPreparationWorker.Cosine([broken, 1], [1, 1]);
+            Assert.Equal(0, cosine);
+            var decided = NpuModelPreparationService.Decide(Preparation(), new NpuPrepareResult { Shapes = [new NpuShapeResult(8, 128, 1, 1, 1, 0.97, cosine)] });
+            Assert.Equal(NpuPreparationStates.Unsupported, decided.State);
+        }
+    }
+
+    /// <summary>The arithmetic of the preparation before it used ContextIndex Engine.</summary>
+    private static double PreviousCosine(float[] a, float[] b)
+    {
+        double dot = 0, na = 0, nb = 0;
+        for (var i = 0; i < a.Length; i++)
+        {
+            dot += a[i] * (double)b[i];
+            na += a[i] * (double)a[i];
+            nb += b[i] * (double)b[i];
+        }
+        return na > 0 && nb > 0 ? dot / Math.Sqrt(na * nb) : 0;
+    }
+
+    /// <summary>
+    /// What the engine's own preparation (<c>OnnxModelPreparation</c>) has in common with the product's: the limits. Its shapes hold fewer or more
+    /// texts for some input lengths, so the product keeps its own (docs/design/ENGINE-ADOPTION.md, slice 6).
+    /// </summary>
+    [Fact]
+    public void The_limits_are_the_engines_and_the_shapes_only_for_some_lengths()
+    {
+        var engine = new EngineOnnx.ModelPreparationOptions(data);
+        Assert.Equal((engine.MinProviderShare, engine.MinCosine, engine.Timeout.TotalMinutes),
+            (NpuModelPreparationService.MinNpuShare, NpuModelPreparationService.MinCosine, new NpuOptions().PrepareTimeoutMinutes));
+        static bool Same(int tokens) => NpuShapes.For(tokens).Select(s => (s.Batch, s.Sequence))
+            .SequenceEqual(EngineOnnx.EmbeddingInputShapes.For(tokens).Select(s => (s.Texts, s.Tokens)));
+        Assert.Equal([.. Enumerable.Range(1, 128), .. Enumerable.Range(205, 52), .. Enumerable.Range(342, 171)], Enumerable.Range(1, 512).Where(Same));
+        Assert.True(Same(513));
     }
 
     [Fact]

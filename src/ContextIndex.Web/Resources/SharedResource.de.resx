@@ -2217,6 +2217,15 @@
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>Das Projekt wird gerade indiziert; versuche es nach dem Lauf erneut.</value></data>
   <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>Nur stillgelegte oder fehlgeschlagene Datenbanken können entfernt werden; die aktive Datenbank eines Projekts kann nicht gelöscht werden.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>Das Projekt verwendet noch die gemeinsame Datenbank.</value></data>
+  <data name="Svc_EngineIndexDisabled" xml:space="preserve"><value>Der Suchindex von ContextIndex Engine ist ausgeschaltet (Einstellung ContextIndex:Storage:EngineIndex).</value></data>
+  <data name="Svc_EngineIndexSharedDatabase" xml:space="preserve"><value>Das Projekt verwendet die gemeinsame Datenbank. Verschiebe es zuerst in eine eigene Datenbank.</value></data>
+  <data name="Svc_EngineIndexNothingToConfirm" xml:space="preserve"><value>Es gibt keinen geprüften Suchindex zum Bestätigen. Baue ihn zuerst neu auf.</value></data>
+  <data name="Svc_EngineIndexNothingToRevert" xml:space="preserve"><value>Das Projekt hat keinen Suchindex von ContextIndex Engine; Suchen verwenden bereits seine eigenen Tabellen.</value></data>
+  <data name="Svc_EngineIndexKeptChanging" xml:space="preserve"><value>Das Projekt hat sich geändert, während sein Suchindex kopiert wurde. Versuche es erneut, wenn weder eine Indizierung noch ein Embedding läuft.</value></data>
+  <data name="Svc_EngineIndexBuilding" xml:space="preserve"><value>Der Suchindex wird aus dem gespeicherten Inhalt aufgebaut.</value></data>
+  <data name="Svc_EngineIndexComparing" xml:space="preserve"><value>Der Suchindex wird mit den eigenen Tabellen des Projekts verglichen.</value></data>
+  <data name="Svc_EngineIndexReady" xml:space="preserve"><value>Der Suchindex ist aufgebaut und geprüft. Suchen verwenden ihn, sobald du ihn bestätigst.</value></data>
+  <data name="Svc_EngineIndexFailed" xml:space="preserve"><value>Der neue Suchindex wurde gelöscht. Suchen funktionieren wie bisher.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>Zum Ändern von Projektdatenbanken ist die Administratorberechtigung erforderlich.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>Die Anwendung wurde während des Wechsels neu gestartet.</value></data>
   <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>Wartet, bis das Projekt nicht mehr indiziert wird.</value></data>

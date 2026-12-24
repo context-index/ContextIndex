@@ -302,6 +302,11 @@ lectures auditées (exports et téléchargements).
 | `project.storage.reverted` | Un projet a été rétabli sur sa base de données précédente. |
 | `project.storage.database-deleted` | Une base de données de projet mise hors service a été supprimée. |
 | `project.storage.shared-copy-removed` | La copie d'un projet dans la base de données partagée a été retirée. |
+| `project.storage.engine-index-rebuild-started` | La reconstruction de l'index de recherche d'un projet (ContextIndex Engine) a été lancée. |
+| `project.storage.engine-index-built` | Un index de recherche a été construit et comparé aux propres tables du projet ; il attend la confirmation. |
+| `project.storage.engine-index-failed` | La reconstruction d'un index de recherche a échoué ; le nouvel index a été supprimé et les recherches restent inchangées. |
+| `project.storage.engine-index-confirmed` | La recherche d'un projet est passée à son index de recherche reconstruit. |
+| `project.storage.engine-index-reverted` | La recherche d'un projet est revenue à ses propres tables et l'index de recherche a été supprimé. |
 | `project.storage.orphan-removed` | Une base de données de projet résiduelle (un fichier ou une base sans projet, ou une ligne sans son projet) a été supprimée par le nettoyage du stockage. |
 | `project.storage.deletion-scheduled` | Un fichier de base de données SQLite d'un projet était encore utilisé lorsque le nettoyage du stockage ou la suppression d'un projet l'a retiré ; il a été marqué et est supprimé au prochain démarrage du serveur. |
 | `project.storage.pending-deletion-completed` | La vérification au démarrage a supprimé un fichier de base de données SQLite d'un projet marqué pour suppression (ou n'a pas encore pu le supprimer). |

@@ -2217,6 +2217,15 @@
   <data name="Svc_StorageProjectIndexing" xml:space="preserve"><value>Proje dizinleniyor; çalışma bittiğinde yeniden dene.</value></data>
   <data name="Svc_StorageOnlyRetiredDelete" xml:space="preserve"><value>Yalnızca kullanımdan kaldırılmış veya başarısız veritabanları kaldırılabilir; bir projenin etkin veritabanı silinemez.</value></data>
   <data name="Svc_StorageStillShared" xml:space="preserve"><value>Proje hâlâ paylaşılan veritabanını kullanıyor.</value></data>
+  <data name="Svc_EngineIndexDisabled" xml:space="preserve"><value>ContextIndex Engine arama dizini kapalı (ayar ContextIndex:Storage:EngineIndex).</value></data>
+  <data name="Svc_EngineIndexSharedDatabase" xml:space="preserve"><value>Proje paylaşılan veritabanını kullanıyor. Önce onu kendi veritabanına taşı.</value></data>
+  <data name="Svc_EngineIndexNothingToConfirm" xml:space="preserve"><value>Onaylanacak denetlenmiş bir arama dizini yok. Önce onu yeniden oluştur.</value></data>
+  <data name="Svc_EngineIndexNothingToRevert" xml:space="preserve"><value>Projenin ContextIndex Engine arama dizini yok; aramalar zaten kendi tablolarını kullanıyor.</value></data>
+  <data name="Svc_EngineIndexKeptChanging" xml:space="preserve"><value>Arama dizini kopyalanırken proje değişti. Dizinleme veya embedding çalışmıyorken yeniden dene.</value></data>
+  <data name="Svc_EngineIndexBuilding" xml:space="preserve"><value>Arama dizini kayıtlı içerikten oluşturuluyor.</value></data>
+  <data name="Svc_EngineIndexComparing" xml:space="preserve"><value>Arama dizini projenin kendi tablolarıyla karşılaştırılıyor.</value></data>
+  <data name="Svc_EngineIndexReady" xml:space="preserve"><value>Arama dizini oluşturuldu ve denetlendi. Sen onayladıktan sonra aramalar onu kullanır.</value></data>
+  <data name="Svc_EngineIndexFailed" xml:space="preserve"><value>Yeni arama dizini silindi. Aramalar önceki gibi çalışıyor.</value></data>
   <data name="Svc_StorageAdministratorRequired" xml:space="preserve"><value>Proje veritabanlarını değiştirmek için yönetici izni gereklidir.</value></data>
   <data name="Svc_JobRestarted" xml:space="preserve"><value>Değişiklik çalışırken uygulama yeniden başlatıldı.</value></data>
   <data name="Svc_JobWaitingForIndexing" xml:space="preserve"><value>Projenin dizinlenmesi bitene kadar bekleniyor.</value></data>

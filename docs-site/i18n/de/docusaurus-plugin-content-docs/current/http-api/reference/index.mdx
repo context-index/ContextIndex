@@ -93,7 +93,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Graph-Explorer](./reference/graph-explorer) | 5 | Lesen |
 | [Projektverwaltung](./reference/project-management) | 9 | Sitzung, Administrator |
 | [Indizierung](./reference/indexing) | 6 | Lesen, Sitzung |
-| [Projektdatenbanken](./reference/project-databases) | 15 | Sitzung, Administrator |
+| [Projektdatenbanken](./reference/project-databases) | 19 | Sitzung, Administrator |
 | [API-Schlüssel](./reference/api-keys) | 3 | Sitzung |
 | [Berichte](./reference/reports) | 3 | Sitzung |
 | [Chat](./reference/chat) | 26 | Sitzung |
@@ -113,7 +113,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-431 Endpunkte in 24 Gruppen.
+435 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -178,6 +178,10 @@ und andere Tools sie ebenfalls lesen können:
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](./reference/project-databases#post-manage-projects-projectid-storage-change) | Das Projekt in eine neue Datenbank verschieben: copy (Daten migrieren) oder reindex (aus den Quellen neu aufbauen), als Hintergrundjob. | Projektdatenbanken | Administrator |
 | [`POST /api/v1/manage/projects/{projectId}/storage/revert`](./reference/project-databases#post-manage-projects-projectid-storage-revert) | Zu einer stillgelegten Datenbank des Projekts zurückkehren (oder zur gemeinsamen Datenbank, wenn storageId null ist); ein Indizierungslauf holt den Rückstand auf. | Projektdatenbanken | Administrator |
 | [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](./reference/project-databases#post-manage-projects-projectid-storage-purge-shared-copy) | Die Zeilen entfernen, die ein Projekt nach dem Umzug in seine eigene Datenbank in der gemeinsamen Datenbank zurückgelassen hat. | Projektdatenbanken | Administrator |
+| [`GET /api/v1/manage/projects/{projectId}/storage/engine-index`](./reference/project-databases#get-manage-projects-projectid-storage-engine-index) | Der Suchindex von ContextIndex Engine des Projekts: Zustand, Stände und der letzte Neuaufbau mit seinen Prüfungen. | Projektdatenbanken | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-rebuild) | Den Suchindex von ContextIndex Engine aus dem gespeicherten Inhalt aufbauen, als Hintergrundauftrag. | Projektdatenbanken | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-confirm) | Suchen des Projekts den neu aufgebauten Suchindex verwenden lassen. | Projektdatenbanken | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-revert) | Suchen wieder die eigenen Tabellen des Projekts verwenden lassen und den Suchindex löschen. | Projektdatenbanken | Administrator |
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit all=true). | API-Schlüssel | Sitzung |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben. | API-Schlüssel | Sitzung |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Einen API-Schlüssel sofort widerrufen. | API-Schlüssel | Sitzung |

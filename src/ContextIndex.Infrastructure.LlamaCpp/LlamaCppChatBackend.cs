@@ -283,7 +283,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         var key = LoadKey(settings);
         var id = EntryKey(model.Id, instanceId);
         bool Usable(Entry e) => e.Session.Path == model.FilePath
-                                && (e.Active > 0 || (e.SettingsKey == key && (slots is null || slots == e.Slots) && (target is null || target.Key == e.TargetKey)));
+                                && (e.Active > 0 || (e.SettingsKey == key && (model.ProjectorFileName is null || e.Session.ReadsImages) && (slots is null || slots == e.Slots) && (target is null || target.Key == e.TargetKey)));
         lock (entries)
         {
             if (loaded.TryGetValue(id, out var fast) && Usable(fast))
@@ -380,7 +380,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         }
         // Where the layers go, for the warm-up meter: all on the CPU when no GPU session was made.
         if (attempt.Session is null) progress?.Layers(shape.Layers, 0);
-        var session = attempt.Session ?? await LoadOnCpuAsync(model, progress, cancellationToken);
+        var session = attempt.Session ?? await LoadOnCpuAsync(model, settings, progress, cancellationToken);
         // The weights are in: the placement is completed (video memory measured) before the first answer creates its context.
         progress?.Phase(ModelLoadPhases.CreatingContext);
         var entry = new Entry
@@ -480,7 +480,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
                 guard.Begin("load");
                 try
                 {
-                    onGpu = await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, next.GpuLayers, target.Name), progress, cancellationToken);
+                    onGpu = await NativeLoadAsync(LoadOptions(model, settings, next.GpuLayers, target.Name), progress, cancellationToken);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
@@ -723,7 +723,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         var cpu = SpeedMeasurement.None;
         try
         {
-            using var onCpu = await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, 0, null), progress is null ? null : new ScaledLoadProgress(progress, 0.45, 0.25),
+            using var onCpu = await NativeLoadAsync(LoadOptions(model, settings, 0, null), progress is null ? null : new ScaledLoadProgress(progress, 0.45, 0.25),
                 cancellationToken);
             cpu = await MeasureAsync(onCpu, messages, request, new LlamaGenerateOptions(1024, GpuPlanner.Threads(settings.Threads, PhysicalCores(), false), false), cancellationToken,
                 count => progress?.Report(0.7 + 0.3 * Math.Min(1, count / (double)SelfTestTokens)));
@@ -809,12 +809,15 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
         }
     }
 
-    private async Task<ILlamaModel> LoadOnCpuAsync(InstalledChatModel model, IModelLoadProgress? progress, CancellationToken cancellationToken)
+    private static LlamaLoadOptions LoadOptions(InstalledChatModel model, ChatSettings settings, int gpuLayers, string? device) =>
+        new(model.FilePath, gpuLayers, device, ContextLength: settings.ContextLength, ReadsImages: model.ProjectorFileName is not null);
+
+    private async Task<ILlamaModel> LoadOnCpuAsync(InstalledChatModel model, ChatSettings settings, IModelLoadProgress? progress, CancellationToken cancellationToken)
     {
         progress?.Phase(ModelLoadPhases.Reading);
         try
         {
-            return await NativeLoadAsync(new LlamaLoadOptions(model.FilePath, 0, null), progress, cancellationToken);
+            return await NativeLoadAsync(LoadOptions(model, settings, 0, null), progress, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -1008,7 +1011,7 @@ public sealed class LlamaCppChatBackend : IChatBackend, IAcceleratedBackend, IRe
             entry.Session.Dispose();
             var native = runtime.Native!;
             var cpu = Cpu(entry.Plan ?? new GpuPlan { Backend = GpuBackends.Cpu }, settings, reason, detail);
-            var session = await LoadOnCpuAsync(model, null, cancellationToken);
+            var session = await LoadOnCpuAsync(model, settings, null, cancellationToken);
             entry.Session = session;
             entry.SettingsKey = LoadKey(settings);
             entry.LoadedAt = DateTimeOffset.UtcNow;

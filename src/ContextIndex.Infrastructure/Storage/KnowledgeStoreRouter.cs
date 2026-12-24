@@ -26,7 +26,8 @@ public sealed partial class KnowledgeStoreRouter(
     ProjectDatabaseLocator locator,
     KeyDigestCache digests,
     ILogger<KnowledgeStoreRouter> logger,
-    KnowledgeWriteMeter? writes = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IVectorIndexMaintenance, IKnowledgeStoreOperations
+    KnowledgeWriteMeter? writes = null,
+    EngineIndex.EngineIndexes? engine = null) : IKnowledgeIndexWriter, IKnowledgeIndexReader, IKnowledgeSchemaInitializer, IVectorIndexMaintenance, IKnowledgeStoreOperations
 {
     public IDisposable BeginOperation() => pool.BeginOperation();
 
@@ -602,7 +603,8 @@ public sealed partial class KnowledgeStoreRouter(
             var scoped = request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null };
             return corpusWide.Contains(EngineOf(group)) && store is IKeywordCorpusScoring scoring
                 ? new KeywordList(null, await scoring.KeywordSearchWithCorpusStatisticsAsync(scoped, ct))
-                : new KeywordList(await store.KeywordSearchAsync(scoped, ct), null);
+                : new KeywordList(engine is not null && await engine.TryKeywordSearchAsync(store, group.Database, scoped, ct) is { } found
+                    ? found : await store.KeywordSearchAsync(scoped, ct), null);
         }, cancellationToken);
         var hits = lists.Select(l => l.Result.Hits).ToArray();
         foreach (var engine in lists.Select((l, i) => (Engine: EngineOf(l.Group), Index: i, l.Result.Corpus)).Where(x => x.Corpus is not null).GroupBy(x => x.Engine))
@@ -620,7 +622,11 @@ public sealed partial class KnowledgeStoreRouter(
     public async Task<IReadOnlyList<ChunkScore>> VectorSearchAsync(VectorSearchRequest request, CancellationToken cancellationToken)
     {
         var lists = await FanOutAsync(request.Filter.ProjectIds, request.Failures,
-            (store, group, ct) => store.VectorSearchAsync(request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null }, ct),
+            async (store, group, ct) =>
+            {
+                var scoped = request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null };
+                return engine is not null && await engine.TryVectorSearchAsync(store, group.Database, scoped, ct) is { } found ? found : await store.VectorSearchAsync(scoped, ct);
+            },
             cancellationToken);
         // One model per request: cosine similarities of the same vector space are comparable across databases and providers.
         return Merge(lists.Select(l => ("cosine", (IReadOnlyList<ChunkScore>)l.Result.Select(h => Encode(l.Group.Slot, h)).ToList())).ToList(), request.Limit);
@@ -630,7 +636,8 @@ public sealed partial class KnowledgeStoreRouter(
         await FanOutAsync(request.Filter.ProjectIds, request.Failures,
             async (store, group, ct) =>
             {
-                await store.PrepareVectorSearchAsync(request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null }, ct);
+                var scoped = request with { Filter = request.Filter with { ProjectIds = group.Projects }, Failures = null };
+                if (engine is null || !await engine.TryPrepareVectorSearchAsync(store, group.Database, scoped, ct)) await store.PrepareVectorSearchAsync(scoped, ct);
                 return true;
             }, cancellationToken);
 

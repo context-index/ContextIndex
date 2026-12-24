@@ -824,6 +824,11 @@ Unigram أو BPE أو WordPiece، أو افتقر إلى `tokenizer.json`؛ أو
 | `ContextIndex:Embeddings:DeviceId` | فارغ | محوّل DirectML الذي يستخدمه *تلقائي* (`0` = محوّل الشاشة الرئيسية)؛ وعندما يكون فارغًا: وحدة GPU المنفصلة ذات أكبر ذاكرة فيديو. تكون الأولوية لوحدة GPU المختارة في الواجهة. |
 | `ContextIndex:Embeddings:IdleUnloadMinutes` | `15` | عدد الدقائق دون استخدام التي يُلغى بعدها تحميل النموذج المحلي المحمَّل ([إلغاء التحميل عند الخمول](#idle-unload))؛ `0`: أبدًا، والحد الأقصى 10080. تكون الأولوية للقيمة المضبوطة في علامة تبويب العتاد. |
 | `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | تُفسح نماذج التضمين الخاملة المجال لنماذج المحادثة على وحدة GPU مشتركة، وتُحمَّل نماذج التضمين على المعالج المركزي CPU ما دامت نماذج المحادثة تحتاج إلى ذاكرة وحدة GPU. `false`: لا يحدث أيٌّ من ذلك. |
+| `ContextIndex:Embeddings:EngineInference` | `true` | تقسيم النصوص إلى رموز والحساب على المعالج المركزي CPU في ContextIndex Engine، بالمتجهات نفسها كما في السابق؛ `false`: الشيفرة السابقة (في هذا الإصدار فقط). |
+| `ContextIndex:Embeddings:EngineGpuInference` | `true` | الحساب على وحدة GPU ‏(DirectML) في ContextIndex Engine، بالمتجهات نفسها كما في السابق؛ `false`: جلسات GPU السابقة (في هذا الإصدار فقط). |
+| `ContextIndex:Embeddings:EngineCalibration` | `true` | يقيس ContextIndex Engine أيهما أسرع، وحدة CPU أم وحدة GPU (الاختيار التلقائي للجهاز)، بالقواعد نفسها كما في السابق؛ `false`: القياس السابق (في هذا الإصدار فقط). |
+| `ContextIndex:Embeddings:EngineDeviceCheck` | `true` | يحسب ContextIndex Engine تضمينات نصوص الاختبار لفحص الأجهزة (اتساق المتجهات)، بالنتائج نفسها كما في السابق؛ `false`: القياس السابق (في هذا الإصدار فقط). |
+| `ContextIndex:Embeddings:EngineDispatcher` | `true` | يوزّع ContextIndex Engine دفعات عملية الفهرسة على الأجهزة، بالمتجهات والإضافات والإعدادات نفسها كما في السابق؛ `false`: التوزيع السابق (في هذا الإصدار فقط). |
 
 جميع المفاتيح: [مرجع الإعدادات](../administration/configuration-reference).
 

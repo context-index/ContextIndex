@@ -138,6 +138,12 @@ public static class StorageJobMethods
     /// <summary>Method B: copy the existing knowledge data (identifiers and relationships preserved).</summary>
     public const string Copy = "copy";
 
+    /// <summary>
+    /// Builds the search index of ContextIndex Engine beside the project's current database, which stays source and target
+    /// (<see cref="ContextIndex.Infrastructure.Storage.EngineIndex.EngineIndexService"/>). Not a way to change the database, so not in <see cref="All"/>.
+    /// </summary>
+    public const string EngineIndex = "engine-index";
+
     public static readonly IReadOnlyList<string> All = [Reindex, Copy];
 }
 

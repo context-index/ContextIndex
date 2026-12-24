@@ -714,6 +714,7 @@ Configuración del servidor (`appsettings.json` o variables de entorno) que afec
 |---|---|---|
 | `ContextIndex:Chat:Allowed` | `true` | `false` deshabilita el chat y cualquier carga de modelos. |
 | `ContextIndex:Chat:ModelsDirectory` | `<data>/chat-models` | Donde se almacenan los modelos; los resultados de las autopruebas de GPU también se almacenan allí. |
+| `ContextIndex:Chat:EngineLlamaCppRuntime` | `true` | ContextIndex Engine ejecuta los modelos locales para texto en la CPU o en una GPU, con las mismas respuestas que antes; `false`: siempre el entorno de ejecución anterior (solo en esta versión). |
 | `ContextIndex:Monitoring:Enabled` | `true` | Es necesario para el recuadro *Carga del equipo*. |
 | `ContextIndex:Monitoring:SystemMonitor:CollectGpu` | `true` | El dato de GPU de *Carga del equipo*. |
 | `GGML_VK_VISIBLE_DEVICES` (entorno) | sin definir | Cuando se define, determina qué GPU puede ver llama.cpp, en lugar de que lo haga ContextIndex. |

@@ -94,7 +94,7 @@ and other tools can read them too:
 | [Graph explorer](./reference/graph-explorer) | 5 | Read |
 | [Project management](./reference/project-management) | 9 | Session, Administrator |
 | [Indexing](./reference/indexing) | 6 | Read, Session |
-| [Project databases](./reference/project-databases) | 15 | Session, Administrator |
+| [Project databases](./reference/project-databases) | 19 | Session, Administrator |
 | [API keys](./reference/api-keys) | 3 | Session |
 | [Reports](./reference/reports) | 3 | Session |
 | [Chat](./reference/chat) | 26 | Session |
@@ -114,7 +114,7 @@ and other tools can read them too:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-431 endpoints in 24 groups.
+435 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -179,6 +179,10 @@ and other tools can read them too:
 | [`POST /api/v1/manage/projects/{projectId}/storage/change`](./reference/project-databases#post-manage-projects-projectid-storage-change) | Move the project to a new database: copy (migrate data) or reindex (rebuild from sources), as a background job. | Project databases | Administrator |
 | [`POST /api/v1/manage/projects/{projectId}/storage/revert`](./reference/project-databases#post-manage-projects-projectid-storage-revert) | Roll back to a retired database of the project (or the shared database when storageId is null); an indexing run catches up. | Project databases | Administrator |
 | [`POST /api/v1/manage/projects/{projectId}/storage/purge-shared-copy`](./reference/project-databases#post-manage-projects-projectid-storage-purge-shared-copy) | Remove the rows a project left in the shared database after moving to its own database. | Project databases | Administrator |
+| [`GET /api/v1/manage/projects/{projectId}/storage/engine-index`](./reference/project-databases#get-manage-projects-projectid-storage-engine-index) | The project's search index of ContextIndex Engine: state, builds and the latest rebuild with its checks. | Project databases | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/rebuild`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-rebuild) | Build the search index of ContextIndex Engine from the stored content, as a background job. | Project databases | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/confirm`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-confirm) | Let searches of the project use the rebuilt search index. | Project databases | Administrator |
+| [`POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert`](./reference/project-databases#post-manage-projects-projectid-storage-engine-index-revert) | Let searches use the project's own tables again and delete the search index. | Project databases | Administrator |
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | List the caller's API keys (administrators: all keys with all=true). | API keys | Session |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | API keys | Session |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Revoke an API key immediately. | API keys | Session |
