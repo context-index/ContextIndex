@@ -202,18 +202,15 @@ public static class NpuPreparationWorker
         }
     }
 
-    /// <summary>The cosine of two vectors (0 for vectors of different size or zero length).</summary>
+    /// <summary>
+    /// The cosine of two vectors, computed by ContextIndex Engine. 0 for vectors of different size, without values, with only zeros or with a value
+    /// that is not finite: the engine answers "not a number" for the last, which no limit would refuse (<see cref="NpuModelPreparationService.MinCosine"/>).
+    /// </summary>
     public static double Cosine(float[] a, float[] b)
     {
         if (a.Length != b.Length || a.Length == 0) return 0;
-        double dot = 0, na = 0, nb = 0;
-        for (var i = 0; i < a.Length; i++)
-        {
-            dot += a[i] * (double)b[i];
-            na += a[i] * (double)a[i];
-            nb += b[i] * (double)b[i];
-        }
-        return na > 0 && nb > 0 ? dot / Math.Sqrt(na * nb) : 0;
+        var cosine = EmbeddingConsistency.Cosine(a, b);
+        return double.IsFinite(cosine) ? cosine : 0;
     }
 }
 
