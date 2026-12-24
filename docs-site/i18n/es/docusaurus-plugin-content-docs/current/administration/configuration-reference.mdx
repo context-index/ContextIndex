@@ -173,6 +173,12 @@ El anillo de claves que cifra los secretos almacenados y las réplicas de Git re
 | `ContextIndex:DataProtection:CertificatePath` | texto | (ninguno) | Un certificado PFX que cifra el anillo de claves de Data Protection en reposo (recomendado en Linux y macOS; Windows utiliza DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | texto | (ninguno) | Su contraseña. |
 
+## Indexación {#indexing}
+
+| Clave | Tipo | Predeterminado | Efecto |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | boolean | `true` | ContextIndex Engine ejecuta el trabajo de una indexación: decide si se completó, falló o se canceló, y mide cuánto duran la lectura, el análisis y el almacenamiento. El contenido indexado, los analizadores y los plugins son los mismos que antes. `false`: el código anterior; está disponible en esta versión y después se elimina. |
+
 ## Búsqueda {#search}
 
 | Clave | Tipo | Predeterminado | Efecto |

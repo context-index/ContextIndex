@@ -173,6 +173,12 @@ The key ring that encrypts stored secrets, and remote Git mirrors.
 | `ContextIndex:DataProtection:CertificatePath` | text | (none) | A PFX certificate that encrypts the Data Protection key ring at rest (recommended on Linux and macOS; Windows uses DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | text | (none) | Its password. |
 
+## Indexing {#indexing}
+
+| Key | Type | Default | Effect |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | boolean | `true` | ContextIndex Engine runs the work of an indexing run: it decides whether the run completed, failed or was cancelled, and measures how long reading, analysis and storing take. What is indexed, the analyzers and the plugins are the same as before. `false`: the previous code; it is available in this release and then removed. |
+
 ## Search {#search}
 
 | Key | Type | Default | Effect |

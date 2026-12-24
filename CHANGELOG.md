@@ -46,6 +46,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   plugin for device pools. Plugins, batch settings, pauses and the figures per device work as before. A request to an embedding server that
   exceeds its time limit is now tried again and then reported as a failure; before, its texts could stay without a vector unnoticed. The
   configuration key `ContextIndex:Embeddings:EngineDispatcher=false` brings the previous distribution back for this release.
+- **ContextIndex Engine runs the work of an indexing run:** it decides how a run ended and measures its stages. The index, the analyzers, plugins,
+  pauses and the progress are the same as before. The configuration key `ContextIndex:Indexing:EnginePipeline=false` brings the previous code back
+  for this release.
 
 ### Fixed
 

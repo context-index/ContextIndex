@@ -175,6 +175,12 @@ Der Schlüsselbund, der gespeicherte Geheimnisse verschlüsselt, und entfernte G
 | `ContextIndex:DataProtection:CertificatePath` | Text | (keiner) | Ein PFX-Zertifikat, das den Data-Protection-Schlüsselbund im Ruhezustand verschlüsselt (unter Linux und macOS empfohlen; Windows verwendet DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | Text | (keiner) | Sein Passwort. |
 
+## Indexierung {#indexing}
+
+| Schlüssel | Typ | Standardwert | Wirkung |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | boolean | `true` | ContextIndex Engine führt die Arbeit eines Indexierungslaufs aus: Es entscheidet, ob der Lauf abgeschlossen, fehlgeschlagen oder abgebrochen ist, und misst, wie lange Lesen, Analyse und Speichern dauern. Der indexierte Inhalt, die Analyzer und die Plugins sind dieselben wie bisher. `false`: der bisherige Code; er ist in dieser Version verfügbar und wird danach entfernt. |
+
 ## Suche {#search}
 
 | Schlüssel | Typ | Standardwert | Wirkung |

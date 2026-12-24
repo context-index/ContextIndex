@@ -173,6 +173,12 @@ Il portachiavi che crittografa i segreti archiviati e i mirror Git remoti.
 | `ContextIndex:DataProtection:CertificatePath` | testo | (nessuno) | Un certificato PFX che crittografa a riposo il portachiavi di Data Protection (consigliato su Linux e macOS; Windows usa DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | testo | (nessuno) | La relativa password. |
 
+## Indicizzazione {#indexing}
+
+| Chiave | Tipo | Valore predefinito | Effetto |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | boolean | `true` | ContextIndex Engine esegue il lavoro di un'indicizzazione: stabilisce se è stata completata, non è riuscita o è stata annullata e misura la durata di lettura, analisi e salvataggio. Il contenuto indicizzato, gli analizzatori e i plugin sono gli stessi di prima. `false`: il codice precedente; è disponibile in questa versione e poi viene rimosso. |
+
 ## Ricerca {#search}
 
 | Chiave | Tipo | Valore predefinito | Effetto |
