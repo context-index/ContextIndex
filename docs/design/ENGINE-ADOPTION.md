@@ -146,10 +146,10 @@ plus the new tests. No baseline numbers were taken for this plan.
 | 3 | **Web search.** Engine `SearxngSearchProvider`, `WebPageFetcher`, `WebSearchService` behind the product's interfaces; the configured SearXNG host becomes an `InternalWebTarget` when it is not public; `WebOperationMeasured` feeds the meters (G13) | `ChatWebSearchTests`, `PrivateNetworkHttpTests`, `OutboundConnectionTests`, `OutboundTelemetryTests` | same results against a recorded SearXNG answer | yes if error texts change (timeouts, refused addresses): 9 languages |
 | 4 | **Text decoding** (`TextDecoder`) only where the output is byte-identical; chunker and `KeywordText` wait for slice 7, because they change chunk hashes and keyword text (G6). **Done (2026-12-23, engine `0.1.0-preview.2`):** the indexing pipeline and `LargeFileIndexer` use the engine decoder, the product copy is removed. No difference was found, so there is no switch and no document is read again; `TextDecoderEquivalenceTests` compares every engine version with the previous decoder (`PreviousTextDecoder`, tests only). The engine does not register the legacy code pages for the process, so `AddIndexingModule` does (web pages and plugins look them up by name) | `TextDecoderTests`, `LargeFileChunkingTests`, `LargeFileIndexingTests`, `ArabicKeywordSearchTests`, `KeywordSearchParityTests`, `FederatedKeywordRankingTests` | equal chunks and hashes on the fixtures, else stop the slice | none |
 | 5 | **Embedding-model installer.** `ModelInstaller` and `HuggingFaceClient` for catalog embedding models in the product folder, after a test proves the shared-folder behaviour (section 3); Hugging Face embedding models (`HfEmbedding*`) stay | `EmbeddingModelManagementTests`, `CatalogTokenizerTests`, `CatalogModelInferenceTests`, `HfEmbeddingDownloadTests`, `ProjectEmbeddingTests` | resume after a cut connection, interrupted install, licence acceptance | yes: model states `Corrupt`, `NeedsLicenceAcceptance`, `Incompatible` if shown; AI models page screenshots (GPU group, PC1 only) |
-| 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session. **Second step done (2026-12-24, engine `0.1.0-preview.5`):** the DirectML sessions. **Third step done (2026-12-24, engine `0.1.0-preview.5`):** the comparison of the CPU with a GPU. **Device check done (2026-12-24, unreleased engine build):** the probe texts. **Device pool and scheduler done (2026-12-24, engine after `0.1.0-preview.5`):** the embedding stage runs on the engine's dispatcher; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests`, `EngineCalibrationTests`, `EngineDeviceCheckTests`, `EngineDispatcherTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
+| 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session. **Second step done (2026-12-24, engine `0.1.0-preview.5`):** the DirectML sessions. **Third step done (2026-12-24, engine `0.1.0-preview.5`):** the comparison of the CPU with a GPU. **Device check done (2026-12-24, engine `0.1.0-preview.6`):** the probe texts. **Device pool and scheduler done (2026-12-24, engine `0.1.0-preview.6`):** the embedding stage runs on the engine's dispatcher; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests`, `EngineCalibrationTests`, `EngineDeviceCheckTests`, `EngineDispatcherTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
 | 7 | **Store** (after Q3, Q4): an engine-backed store for chunks, keyword index and vectors per project, facts in `kn_*`, migration and rollback of section 3; new CLI and API operations for rebuild, confirm and revert | `SqliteKnowledgeStoreTests`, `PostgresKnowledgeStoreTests` (live pgvector), `KnowledgeSchemaUpgradeTests`, `StreamedDocumentStorageTests`, `PipelineStorageTests`, `SearchFusionTests`, `GraphAndSearchServiceTests`, `SqliteSearchCacheTests`; engine `Testing` contract tests against the product's decorated store; `CliParityTests`, `ParityGuardTests`, `ScopedApiTests` | `SearchQualityMeasurementTests`, `FirstSearchMeasurementTests`, `SearchPerformanceTests`, `tools/benchmarks`; disk use while both versions exist | yes: rebuild state on the project and storage pages, CLI and API reference texts, upgrade and database docs, all in 9 languages; screenshots of storage and indexing pages |
-| 8 | **Pipeline and scheduler** (optional, after 7): `IndexPipeline` for the text part, the product keeps fact analyzers and linking; `RunScheduler` only if it removes code (G11). **Run lifecycle done (2026-12-24, engine after `0.1.0-preview.5`):** `IndexRunner`. `IndexPipeline` needs engine changes, `RunScheduler` is not taken; see "Slice 8" below | `IndexingCoordinatorTests`, `ParallelPipelineTests`, `EnginePipelineTests`, `EmbeddingProgressTests`, `WatchProblemNotificationTests`, `TreeSitterIndexingTests` | indexing time on the benchmark corpus | progress texts if they change |
-| 9 | **Chat model runtime:** `LlamaCppChatModel` below the product runtime. **Done for text on one device (2026-12-24, unreleased engine build)**; the chat itself (G9) stays; see "Slice 9" below | `ChatPipelineTests`, `ChatAssistantPipelineTests`, `ChatRuntimeTests`, `ModelRuntimeTests`, `LlamaCppMultiModelTests`, `LlamaCppPlacementTests`, `PromptNeutralizeTests`, `ChatDownloadTests` | answer time and tokens per second on PC1 | possible |
+| 8 | **Pipeline and scheduler** (optional, after 7): `IndexPipeline` for the text part, the product keeps fact analyzers and linking; `RunScheduler` only if it removes code (G11). **Run lifecycle done (2026-12-24, engine `0.1.0-preview.6`):** `IndexRunner`. `IndexPipeline` needs engine changes, `RunScheduler` is not taken; see "Slice 8" below | `IndexingCoordinatorTests`, `ParallelPipelineTests`, `EnginePipelineTests`, `EmbeddingProgressTests`, `WatchProblemNotificationTests`, `TreeSitterIndexingTests` | indexing time on the benchmark corpus | progress texts if they change |
+| 9 | **Chat model runtime:** `LlamaCppChatModel` below the product runtime. **Done for text on one device (2026-12-24, engine `0.1.0-preview.6`)**; the chat itself (G9) stays; see "Slice 9" below | `ChatPipelineTests`, `ChatAssistantPipelineTests`, `ChatRuntimeTests`, `ModelRuntimeTests`, `LlamaCppMultiModelTests`, `LlamaCppPlacementTests`, `PromptNeutralizeTests`, `ChatDownloadTests` | answer time and tokens per second on PC1 | possible |
 
 Slices 1, 2, 3 and 5 are independent of each other and can run in parallel. Every slice runs the translation and style tests with
 `CONTEXTINDEX_STRICT_TRANSLATIONS=1` (`LocalizationTests`, `TranslationCatalogTests`, `ApiDocsLocalizationTests`) when it adds a text, adds an
@@ -238,8 +238,11 @@ product keeps its own preparation, because the results cannot take each other's 
 | Reason of a failure | a code (`crash`, `time`, `answer`) | the exit code and the last lines of the compiler, shown to administrators and audited; `worker.log` | No |
 | End of the application | the helper ends too, with everything it started | the worker goes on until it is done | No, the engine is better |
 
-**Slice 6, device check (2026-12-24, unreleased engine build `0.1.0-dev.cd8325f`; pin the published version before the release).** The probe texts are
-embedded by `OnnxEmbeddingSession.CheckDevice` (`EngineDeviceCheck`) on every engine session, and two probes are compared by
+**Engine `0.1.0-preview.6` (2026-12-24).** The last steps of slice 6 and slices 7 to 9 use it; all engine packages are pinned to it together. They were
+developed and measured on an engine build of the same day, shortly before the release. The changelog of the release names no changed signature.
+
+**Slice 6, device check (2026-12-24, engine `0.1.0-preview.6`).** The probe texts are embedded by
+`OnnxEmbeddingSession.CheckDevice` (`EngineDeviceCheck`) on every engine session, and two probes are compared by
 `EmbeddingProbeRecord.CompareWith`. `ContextIndex:Embeddings:EngineDeviceCheck=false` brings the previous measurement back for one release. All seven engine
 packages move together, because each of them needs the `Abstractions` of its own build.
 
@@ -259,7 +262,7 @@ Measured on Windows (2026-12-24), previous and engine measurement on the same lo
 Laptop GPU, and the default model on a Radeon 880M. 0 of 16 probe vectors differ in any bit on any of the 15 combinations, the lowest cosine alone
 against batched is the same to nine decimals except one last digit on the Radeon, and the time is the same within the variation of the measurement.
 
-**Slice 6, device pool and scheduler (2026-12-24, engine after `0.1.0-preview.5`: `EmbeddingDispatcher.ChangePlan`, `DeviceRetryDelay`,
+**Slice 6, device pool and scheduler (2026-12-24, engine `0.1.0-preview.6`: `EmbeddingDispatcher.ChangePlan`, `DeviceRetryDelay`,
 `IEmbeddingScheduler.Repeat`).** Every embedding stage gives its batches to the devices with the engine's `EmbeddingDispatcher`
 (`EmbeddingIndexer.EngineDispatch.cs`), also a stage on one device. `ContextIndex:Embeddings:EngineDispatcher=false` brings the previous dispatcher
 back for one release. The product still opens the pools (`IEmbeddingDevicePoolSource`), reads the texts and stores the vectors, and the plugin API
@@ -300,7 +303,7 @@ Not taken yet, and why:
   probe texts, the output of the compiler for the message, and a way to load the result with the sessions of the application.
 - **File check at every load:** `FolderModelSource` reads all files again (up to 2.4 GB) before a load; the product checks at the installation.
 
-**Slice 7, store (2026-12-24, engine build `0.1.0-dev.cd8325f`, off by default).** `ContextIndex:Storage:EngineIndex=true` lets an administrator
+**Slice 7, store (2026-12-24, engine `0.1.0-preview.6`, off by default).** `ContextIndex:Storage:EngineIndex=true` lets an administrator
 give a project a search index of the engine (`SqliteIndexStore`, `PostgreSqlIndexStore`) for chunks, keyword text and vectors.
 
 - **The index is a copy.** The `kn_*` tables stay the source of truth and are written as before, also after the switch; facts are only there. A
@@ -318,12 +321,12 @@ give a project a search index of the engine (`SqliteIndexStore`, `PostgreSqlInde
   the index copy everything again.
 - **Not wrapped in `ValueProtectingIndexStore`:** the product stores the knowledge tables unencrypted, and protected text cannot be searched by
   prefix, which the product's keyword search needs.
-- **Needs the unreleased engine build:** `KeywordQuery.PrefixTerms` is not in `0.1.0-preview.5`. All engine packages are pinned to the same build.
+- **Needs engine `0.1.0-preview.6`:** `KeywordQuery.PrefixTerms` is not in `0.1.0-preview.5`.
 
 Not done yet: a section on the *Database* page, removal of the project's own keyword and vector tables (one release later at the earliest), and
 filters by path or branch in the engine (such searches use the tables).
 
-**Slice 8, run lifecycle (2026-12-24, engine build `0.1.0-dev.cd8325f`).** The work of a run goes through the engine's `IndexRunner`
+**Slice 8, run lifecycle (2026-12-24, engine `0.1.0-preview.6`).** The work of a run goes through the engine's `IndexRunner`
 (`IndexingPipeline.EngineRun.cs`). `ContextIndex:Indexing:EnginePipeline=false` brings the previous code back for one release. The stages, the
 facts, the linking and the plugin API do not change.
 
@@ -361,7 +364,7 @@ Not taken either, and why:
 | The lane of a project is looked up when its run starts | the lane is part of the schedule |
 | Folders without notifications: files are compared every minute, a run starts only after a change | a run at every rescan interval |
 
-**Slice 9, chat model runtime (2026-12-24, engine build `0.1.0-dev.cd8325f`).** `EngineLlamaModel` runs a local model with the engine's
+**Slice 9, chat model runtime (2026-12-24, engine `0.1.0-preview.6`).** `EngineLlamaModel` runs a local model with the engine's
 `LlamaCppChatModel` behind the product's `ILlamaModel`. `LlamaCppChatBackend`, `ChatModelRuntime`, the plugin API and `ChatService` are unchanged.
 `ContextIndex:Chat:EngineLlamaCppRuntime=false` always uses the previous runtime (`LlamaSession`).
 
