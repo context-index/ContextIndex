@@ -851,6 +851,7 @@ Unigram, BPE ή WordPiece ή δεν διαθέτει `tokenizer.json`· χρησ
 | `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Τα αδρανή μοντέλα ενσωματώσεων κάνουν χώρο για τα μοντέλα συνομιλίας σε μια κοινή GPU, και τα μοντέλα ενσωματώσεων φορτώνονται στη CPU όσο τα μοντέλα συνομιλίας χρειάζονται τη μνήμη της GPU. `false`: τίποτα από τα δύο. |
 | `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizer και υπολογισμός στη CPU από το ContextIndex Engine, με τα ίδια διανύσματα όπως πριν· `false`: ο προηγούμενος κώδικας (μόνο σε αυτή την έκδοση). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | Υπολογισμός σε GPU (DirectML) από το ContextIndex Engine, με τα ίδια διανύσματα όπως πριν· `false`: οι προηγούμενες συνεδρίες GPU (μόνο σε αυτή την έκδοση). |
+| `ContextIndex:Embeddings:EngineCalibration` | `true` | Το ContextIndex Engine μετρά αν είναι ταχύτερη η CPU ή η GPU (αυτόματη επιλογή συσκευής), με τους ίδιους κανόνες όπως πριν· `false`: η προηγούμενη μέτρηση (μόνο σε αυτή την έκδοση). |
 
 Όλα τα κλειδιά: [Αναφορά διαμόρφωσης](../administration/configuration-reference).
 

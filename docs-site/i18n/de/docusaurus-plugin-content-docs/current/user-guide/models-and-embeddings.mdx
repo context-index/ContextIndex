@@ -877,6 +877,7 @@ mit `ContextIndex:Models:DownloadBaseUrl` festgelegt werden; die Dateien werden 
 | `ContextIndex:Embeddings:ShareGpuWithChat` | `true` | Unbenutzte Embedding-Modelle machen auf einer geteilten GPU Platz für Chat-Modelle, und Embedding-Modelle laden auf der CPU, solange die Chat-Modelle den GPU-Speicher brauchen. `false`: weder noch. |
 | `ContextIndex:Embeddings:EngineInference` | `true` | Tokenizer und CPU-Berechnung von ContextIndex Engine, mit denselben Vektoren wie bisher; `false`: der bisherige Code (nur in dieser Version). |
 | `ContextIndex:Embeddings:EngineGpuInference` | `true` | GPU-Berechnung (DirectML) von ContextIndex Engine, mit denselben Vektoren wie bisher; `false`: die bisherigen GPU-Sitzungen (nur in dieser Version). |
+| `ContextIndex:Embeddings:EngineCalibration` | `true` | ContextIndex Engine misst, ob die CPU oder die GPU schneller ist (automatische Gerätewahl), mit denselben Regeln wie bisher; `false`: die bisherige Messung (nur in dieser Version). |
 
 Alle Schlüssel: [Konfigurationsreferenz](../administration/configuration-reference).
 
