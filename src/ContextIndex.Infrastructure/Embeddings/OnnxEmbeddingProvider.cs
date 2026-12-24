@@ -466,7 +466,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// The CPU path: one text per inference, <paramref name="threads"/> texts at once on one shared session (passages within the indexing CPU
     /// budget, one permit per text, at background priority).
     /// </summary>
-    private (float[][] Vectors, long Tokens) EmbedOnCpu(CpuEmbeddingSession session, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
+    private (float[][] Vectors, long Tokens) EmbedOnCpu(LocalEmbeddingSession session, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
         int threads, CancellationToken cancellationToken, bool calibration = false)
     {
         var results = new float[inputs.Count][];
@@ -1299,13 +1299,13 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// <summary>
     /// The CPU session: the one of ContextIndex Engine, or the previous one when that is configured or the engine cannot describe the model.
     /// </summary>
-    private CpuEmbeddingSession CreateCpuSession(string modelPath)
+    private LocalEmbeddingSession CreateCpuSession(string modelPath)
     {
-        if (options.EngineInference && CpuEmbeddingSession.EngineSupports(catalogModel))
+        if (options.EngineInference && LocalEmbeddingSession.EngineSupports(catalogModel))
         {
             try
             {
-                return CpuEmbeddingSession.OpenEngine(catalogModel!, modelDirectory, tokenizer!, this.loadToken.Value);
+                return LocalEmbeddingSession.OpenCpu(catalogModel!, modelDirectory, tokenizer!, this.loadToken.Value);
             }
             catch (InvalidDataException ex)
             {
@@ -1318,7 +1318,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         try
         {
             this.metadata.GetValue(previous, this.ReadMetadata);
-            return new CpuEmbeddingSession(previous);
+            return new LocalEmbeddingSession(previous);
         }
         catch
         {
@@ -1328,12 +1328,8 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     }
 
     /// <summary>One text on the CPU: the pooled, L2-normalized vector. <paramref name="probe"/> keeps the model's full vector size.</summary>
-    private float[] EmbedOne(CpuEmbeddingSession session, int[] ids, bool probe = false, CancellationToken stop = default)
-    {
-        if (session.Previous is { } previous) return Embed(previous, [ids], probe, stop: stop)[0];
-        var pooled = session.Pooled(ids, stop);
-        return EmbeddingPoolingMath.Finish(pooled, probe ? pooled.Length : TargetDimensions(pooled.Length));
-    }
+    private float[] EmbedOne(LocalEmbeddingSession session, int[] ids, bool probe = false, CancellationToken stop = default) =>
+        Embed(session, [ids], probe, stop: stop)[0];
 
     /// <summary>
     /// CPU session with all graph optimizations. Some ONNX Runtime versions fail to apply the layer-norm fusions to fp16
@@ -1480,51 +1476,42 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         _ => TryAddDirectML(options, gpu.AdapterIndex),
     };
 
-    /// <summary>Creates <paramref name="count"/> sessions on one GPU and verifies them with one inference; null (with the reason) when that fails.</summary>
-    private InferenceSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, int count, out string? reason, out string? packProvider)
+    /// <summary>
+    /// Creates <paramref name="count"/> sessions on one GPU and verifies them with one inference; null (with the reason) when that fails. DirectML
+    /// sessions are those of ContextIndex Engine (<see cref="EmbeddingOptions.EngineGpuInference"/>); the packs' providers and the other built-in
+    /// ones use sessions of this product.
+    /// </summary>
+    private LocalEmbeddingSession[]? TryLoadGpu(string modelPath, EmbeddingGpu gpu, int count, out string? reason, out string? packProvider)
     {
-        InferenceSession OpenSession(string path, SessionOptions options, bool useBuiltIn)
-        {
-            OnnxTelemetry.DisableEvents();
-            return useBuiltIn && gpu.Backend == EmbeddingGpuBackend.WebGPU && profile.Model == ModelCatalog.Fp16ModelId
-                ? WebGpuRuntime.OpenE5Session(path, options) : new InferenceSession(path, options);
-        }
+        var directMl = gpu.Backend == EmbeddingGpuBackend.DirectML;
+        var engine = directMl && options.EngineGpuInference && LocalEmbeddingSession.EngineSupports(catalogModel);
+        string? directMlPath = null;
 
         packProvider = null;
-        var created = new List<InferenceSession>();
+        var created = new List<LocalEmbeddingSession>();
         try
         {
-            string? directMlPath = null;
             for (var i = 0; i < count; i++)
             {
                 LoadStep();
-                using var gpuOptions = new SessionOptions
-                {
-                    GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
-                    ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
-                    // Required by the DirectML execution provider.
-                    EnableMemoryPattern = false,
-                };
+                using var gpuOptions = GpuOptions();
                 // An execution provider pack (execution-providers extension point, e.g. CUDA) first; the built-in provider otherwise. A GPU only
                 // a pack can use (Linux) has no built-in fallback on the GPU.
                 var pack = OnnxExecutionProviderHook.TryConfigure(gpuOptions, gpu, profile.Model);
                 packProvider ??= pack;
-                reason = pack is not null ? null
-                    : TryAddBuiltIn(gpuOptions, gpu);
-                if (reason is not null) return null;
-                // The DirectML-adapted graph only for DirectML; a pack's provider gets the model as it is.
-                var path = pack is null && gpu.Backend == EmbeddingGpuBackend.DirectML ? directMlPath ??= OnnxGraphAdapter.PathForDirectMl(modelPath) : modelPath;
-                InferenceSession? session = null;
+                if (pack is null)
+                {
+                    created.Add(OpenBuiltIn());
+                    continue;
+                }
                 try
                 {
-                    session = OpenSession(path, gpuOptions, useBuiltIn: pack is null);
-                    created.Add(session);
-                    LoadStep();
-                    Embed(session, [tokenizer!.Encode("warm-up", 32)], stop: this.loadToken.Value);
+                    // A pack's provider gets the model as it is, not the graph adapted for DirectML.
+                    created.Add(Verified(OpenSession(modelPath, gpuOptions, useBuiltIn: false)));
                 }
                 // A GPU only a pack serves has no built-in provider to fall back to: the failure is reported against the pack (audited; the pack is not
                 // asked for this GPU again in this process; the status says why) and the model loads on the CPU.
-                catch (Exception ex) when (pack is not null && gpu.Backend == EmbeddingGpuBackend.ExecutionProvider && ex is not (OutOfMemoryException or OperationCanceledException)
+                catch (Exception ex) when (gpu.Backend == EmbeddingGpuBackend.ExecutionProvider && ex is not (OutOfMemoryException or OperationCanceledException)
                                            && !this.loadToken.Value.IsCancellationRequested)
                 {
                     OnnxExecutionProviderHook.ReportFailure(gpu, pack, ex.Message);
@@ -1532,25 +1519,14 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     throw;
                 }
                 // Any failure of a plugin's provider (native faults surface as other exceptions, e.g. a division by zero) leaves the built-in one.
-                catch (Exception ex) when (pack is not null && gpu.Backend != EmbeddingGpuBackend.ExecutionProvider && ex is not (OutOfMemoryException or OperationCanceledException) && !this.loadToken.Value.IsCancellationRequested)
+                catch (Exception ex) when (gpu.Backend != EmbeddingGpuBackend.ExecutionProvider && ex is not (OutOfMemoryException or OperationCanceledException) && !this.loadToken.Value.IsCancellationRequested)
                 {
                     // The pack's provider was added but cannot run the model on this GPU (a vendor runtime that finds no device, an unsupported
                     // operator): reported once (the pack is not asked again for this GPU in this process) and the built-in provider is used.
-                    if (session is not null)
-                    {
-                        created.Remove(session);
-                        session.Dispose();
-                    }
                     OnnxExecutionProviderHook.ReportFailure(gpu, pack, ex.Message);
                     logger.LogWarning("Embedding model {Model}: {Provider} could not run on {Gpu} ({Reason}); the built-in provider is used.", profile.Model, pack, gpu.Name, ex.Message);
                     if (packProvider == pack && created.Count == 0) packProvider = null;
-                    using var builtIn = new SessionOptions { GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL, ExecutionMode = ExecutionMode.ORT_SEQUENTIAL, EnableMemoryPattern = false };
-                    reason = TryAddBuiltIn(builtIn, gpu);
-                    if (reason is not null) return null;
-                    session = OpenSession(gpu.Backend == EmbeddingGpuBackend.DirectML ? directMlPath ??= OnnxGraphAdapter.PathForDirectMl(modelPath) : modelPath, builtIn, useBuiltIn: true);
-                    created.Add(session);
-                    LoadStep();
-                    Embed(session, [tokenizer!.Encode("warm-up", 32)], stop: this.loadToken.Value);
+                    created.Add(OpenBuiltIn());
                 }
             }
             reason = null;
@@ -1568,7 +1544,64 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         {
             foreach (var s in created) s.Dispose();
         }
+
+        static SessionOptions GpuOptions() => new()
+        {
+            GraphOptimizationLevel = GraphOptimizationLevel.ORT_ENABLE_ALL,
+            ExecutionMode = ExecutionMode.ORT_SEQUENTIAL,
+            // Required by the DirectML execution provider.
+            EnableMemoryPattern = false,
+        };
+
+        // A verified session on the built-in provider. An exception carries the reason why there is none.
+        LocalEmbeddingSession OpenBuiltIn()
+        {
+            var path = directMl ? directMlPath ??= OnnxGraphAdapter.PathForDirectMl(modelPath) : modelPath;
+            if (engine)
+            {
+                try
+                {
+                    return LocalEmbeddingSession.OpenDirectMl(catalogModel!, modelDirectory, tokenizer!, gpu.AdapterIndex, path == modelPath ? null : path, this.loadToken.Value);
+                }
+                catch (InvalidDataException ex)
+                {
+                    // The model, not the device: see CreateCpuSession.
+                    engine = false;
+                    logger.LogInformation("Embedding model {Model}: the engine cannot use this model ({Reason}); using the previous GPU session.", profile.Model, ex.Message);
+                }
+            }
+            using var builtIn = GpuOptions();
+            if (TryAddBuiltIn(builtIn, gpu) is { } refused) throw new NotSupportedException(refused);
+            return Verified(OpenSession(path, builtIn, useBuiltIn: true));
+        }
+
+        InferenceSession OpenSession(string path, SessionOptions sessionOptions, bool useBuiltIn)
+        {
+            OnnxTelemetry.DisableEvents();
+            return useBuiltIn && gpu.Backend == EmbeddingGpuBackend.WebGPU && profile.Model == ModelCatalog.Fp16ModelId
+                ? WebGpuRuntime.OpenE5Session(path, sessionOptions) : new InferenceSession(path, sessionOptions);
+        }
+
+        LocalEmbeddingSession Verified(InferenceSession opened)
+        {
+            var session = new LocalEmbeddingSession(opened);
+            try
+            {
+                LoadStep();
+                Embed(session, [tokenizer!.Encode("warm-up", 32)], stop: this.loadToken.Value);
+                return session;
+            }
+            catch
+            {
+                session.Dispose();
+                throw;
+            }
+        }
     }
+
+    /// <summary>Whether every session of the loaded model is one of ContextIndex Engine (false: not loaded, or a session of this product).</summary>
+    internal bool OnEngineSessions => Volatile.Read(ref current) is { } sessions
+        && (sessions.Pool is { } pool ? pool.Replicas.All(r => r.Sessions.All(s => s.Previous is null)) : sessions.Cpu is { Previous: null });
 
     /// <summary>
     /// Creates the sessions of a model prepared for an NPU (one per compiled shape, loaded from the provider's cache: seconds) and checks
@@ -1592,14 +1625,14 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             reason = EmbeddingPoolReasons.Describe(EmbeddingPoolReasons.NpuOther, plan.Device.Name);
             return null;
         }
-        var created = new List<InferenceSession>();
+        var created = new List<LocalEmbeddingSession>();
         try
         {
             var dimensions = (plan.Preparation.BatchDimension, plan.Preparation.SequenceDimension);
             for (var i = 0; i < plan.Shapes.Count; i++)
             {
                 var description = npu.Providers.Describe(plan.Device, profile.Model, plan.Shapes[i], plan.CacheKeys[i]);
-                created.Add(NpuSessions.Create(o => npu.Providers.Apply(o, plan.Device, description), modelPath, dimensions, plan.Shapes[i], description.CompiledModelPath));
+                created.Add(new LocalEmbeddingSession(NpuSessions.Create(o => npu.Providers.Apply(o, plan.Device, description), modelPath, dimensions, plan.Shapes[i], description.CompiledModelPath)));
             }
             var replica = new EmbeddingGpuReplica(gpu, [.. created], plan.Shapes.Max(s => s.Batch * s.Sequence), BatchIndependent: true, NpuShapes: plan.Shapes);
             foreach (var shape in plan.Shapes) EmbedOn(replica, replica.SessionOf(shape), [tokenizer!.Encode("warm-up", Math.Min(32, shape.Sequence))]);
@@ -1625,7 +1658,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// Embeds texts on a replica: on an NPU in the compiled shape that holds the longest of them (padded to its length, filled up to its batch
     /// with copies whose vectors are discarded), elsewhere on the leased session as they are.
     /// </summary>
-    private float[][] EmbedOn(EmbeddingGpuReplica replica, InferenceSession session, int[][] texts, bool probe = false, CancellationToken stop = default)
+    private float[][] EmbedOn(EmbeddingGpuReplica replica, LocalEmbeddingSession session, int[][] texts, bool probe = false, CancellationToken stop = default)
     {
         if (replica.NpuShapes is not { } shapes) return Embed(session, texts, probe, stop: stop);
         var shape = NpuShapes.Pick(shapes, texts.Max(t => t.Length));
@@ -1639,10 +1672,17 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// Runs the model on tokenized texts (one unpadded text, or a padded batch) and returns pooled, L2-normalized vectors in
     /// input order. <paramref name="probe"/> keeps the model's full vector size (probes compare across profiles).
     /// </summary>
-    private float[][] Embed(InferenceSession target, int[][] batch, bool probe = false, int? fixedLength = null, CancellationToken stop = default)
+    private float[][] Embed(LocalEmbeddingSession session, int[][] batch, bool probe = false, int? fixedLength = null, CancellationToken stop = default)
+    {
+        var length = fixedLength ?? (batch.Length == 1 ? batch[0].Length : PaddedLength(batch.Max(b => b.Length)));
+        return session.Previous is { } previous ? EmbedPrevious(previous, batch, probe, length, stop)
+            : Array.ConvertAll(session.Pooled(batch, length, stop), v => EmbeddingPoolingMath.Finish(v, probe ? v.Length : TargetDimensions(v.Length)));
+    }
+
+    /// <summary><see cref="Embed"/> on a session of this product, with the texts padded to <paramref name="length"/>.</summary>
+    private float[][] EmbedPrevious(InferenceSession target, int[][] batch, bool probe, int length, CancellationToken stop)
     {
         var count = batch.Length;
-        var length = fixedLength ?? (count == 1 ? batch[0].Length : PaddedLength(batch.Max(b => b.Length)));
         var inputIds = new long[count * length];
         var mask = new long[count * length];
         var types = new long[count * length];
@@ -1815,7 +1855,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     private sealed class LoadedSessions(string placement)
     {
         public string Placement { get; } = placement;
-        public CpuEmbeddingSession? Cpu { get; set; }
+        public LocalEmbeddingSession? Cpu { get; set; }
         /// <summary>The GPU sessions (null on the CPU).</summary>
         public EmbeddingSessionPool? Pool { get; set; }
         /// <summary>The vector-space guard's decision for these sessions (null without a guard).</summary>

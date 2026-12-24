@@ -72,11 +72,50 @@ public sealed class EngineInferenceTests(ITestOutputHelper output)
         AssertSameTokens(path);
     }
 
-    private static int AssertSameTokens(string path)
+    /// <summary>
+    /// Models from Hugging Face whose ids changed in the engine with 0.1.0-preview.5: the product keeps the ids its stored vectors were made
+    /// from, with the engine's switch for Unigram and with its own tokenizer for byte-level BPE.
+    /// </summary>
+    [Theory]
+    [InlineData("unigram, whitespace and metaspace", false)]
+    [InlineData("use_regex missing", true)]
+    [InlineData("use_regex null", true)]
+    [InlineData("space added after another step", true)]
+    [InlineData("added token with lstrip", true)]
+    [InlineData("added token as a whole word", true)]
+    public void Models_the_engine_reads_differently_now_keep_their_ids(string kind, bool previousTokenizer)
+    {
+        var json = kind switch
+        {
+            "use_regex missing" => Changed(", \"use_regex\": false", ""),
+            "use_regex null" => Changed("\"use_regex\": false", "\"use_regex\": null"),
+            "space added after another step" => Changed("\"add_prefix_space\": false", "\"add_prefix_space\": true"),
+            "added token with lstrip" => Changed("\"special\": true }", "\"special\": true, \"lstrip\": true }"),
+            "added token as a whole word" => Changed("\"special\": true }", "\"special\": true, \"single_word\": true }"),
+            _ => UnigramJson.Replace("  \"model\": {", """
+                  "pre_tokenizer": { "type": "Sequence", "pretokenizers": [ { "type": "WhitespaceSplit" },
+                    { "type": "Metaspace", "replacement": "\u2581", "prepend_scheme": "always", "split": true } ] },
+                  "model": {
+                """, StringComparison.Ordinal),
+        };
+        using var folder = new TemporaryFolder();
+        var path = Path.Join(folder.Path, ModelCatalog.TokenizerFileName);
+        File.WriteAllText(path, json, new UTF8Encoding(false));
+        Assert.Equal(previousTokenizer, EmbeddingTokenizer.Load(path) is BpeTokenizer);
+        AssertSameTokens(path, previousTokenizer);
+
+        static string Changed(string from, string to)
+        {
+            Assert.Contains(from, TokenizerAndPoolingTests.ByteLevelJson, StringComparison.Ordinal);
+            return TokenizerAndPoolingTests.ByteLevelJson.Replace(from, to, StringComparison.Ordinal);
+        }
+    }
+
+    private static int AssertSameTokens(string path, bool previousTokenizer = false)
     {
         var engine = EmbeddingTokenizer.Load(path);
         var previous = EmbeddingTokenizer.Load(path, useEngine: false);
-        Assert.NotEqual(engine.GetType(), previous.GetType());
+        Assert.Equal(previousTokenizer, engine.GetType() == previous.GetType());
         Assert.Equal(previous.PadId, engine.PadId);
         var compared = 0;
         foreach (var text in Texts())
@@ -167,10 +206,10 @@ public sealed class EngineInferenceTests(ITestOutputHelper output)
     public void The_setting_and_the_model_decide_which_session_is_used()
     {
         Assert.True(new EmbeddingOptions().EngineInference);
-        Assert.All(ModelCatalog.Models, model => Assert.True(CpuEmbeddingSession.EngineSupports(model), model.Id));
-        Assert.False(CpuEmbeddingSession.EngineSupports(null));
-        Assert.False(CpuEmbeddingSession.EngineSupports(ModelCatalog.Models[0] with { Dimensions = 0 }));
-        Assert.False(CpuEmbeddingSession.EngineSupports(ModelCatalog.Models[0] with { Pooling = EmbeddingPooling.Auto }));
+        Assert.All(ModelCatalog.Models, model => Assert.True(LocalEmbeddingSession.EngineSupports(model), model.Id));
+        Assert.False(LocalEmbeddingSession.EngineSupports(null));
+        Assert.False(LocalEmbeddingSession.EngineSupports(ModelCatalog.Models[0] with { Dimensions = 0 }));
+        Assert.False(LocalEmbeddingSession.EngineSupports(ModelCatalog.Models[0] with { Pooling = EmbeddingPooling.Auto }));
     }
 
     [Fact]
@@ -276,10 +315,10 @@ public sealed class EngineInferenceTests(ITestOutputHelper output)
     private static OnnxEmbeddingProvider Provider(EmbeddingProfile profile, string root, bool engine, int parallelism = 2) =>
         new(profile, root, parallelism, new EmbeddingOptions { Acceleration = EmbeddingAcceleration.Cpu, EngineInference = engine });
 
-    private static CpuEmbeddingSession OpenEngine(string root, EmbeddingProfile profile, CancellationToken cancellationToken)
+    private static LocalEmbeddingSession OpenEngine(string root, EmbeddingProfile profile, CancellationToken cancellationToken)
     {
         var directory = Path.Join(root, profile.Model);
-        return CpuEmbeddingSession.OpenEngine(HfEmbeddingManifest.TryRead(directory)!.ToCatalogModel(), directory,
+        return LocalEmbeddingSession.OpenCpu(HfEmbeddingManifest.TryRead(directory)!.ToCatalogModel(), directory,
             EmbeddingTokenizer.Load(Path.Join(directory, ModelCatalog.TokenizerFileName)), cancellationToken);
     }
 

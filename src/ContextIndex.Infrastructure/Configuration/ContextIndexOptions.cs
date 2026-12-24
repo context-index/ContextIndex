@@ -437,6 +437,11 @@ public sealed class EmbeddingOptions
     /// previous code; it is kept for one release and then removed together with this setting.
     /// </summary>
     public bool EngineInference { get; set; } = true;
+    /// <summary>
+    /// Local models are computed on DirectML GPUs by ContextIndex Engine (the same vectors as before). <c>false</c> brings back the previous
+    /// code; it is kept for one release and then removed together with this setting. Acceleration packs, WebGPU, CoreML and NPUs are not affected.
+    /// </summary>
+    public bool EngineGpuInference { get; set; } = true;
 }
 
 /// <summary>The limits of the idle unload of local embedding models (<see cref="EmbeddingOptions.IdleUnloadMinutes"/>).</summary>

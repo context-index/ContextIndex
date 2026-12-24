@@ -337,7 +337,7 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
     }
 
     /// <summary>One device of a pool: GPU or NPU sessions (<see cref="Sessions"/>) or a CPU session with its worker threads.</summary>
-    private sealed class DeviceExecutor(OnnxEmbeddingProvider owner, string deviceId, string kind, string name, EmbeddingSessionPool? sessions, CpuEmbeddingSession? cpu,
+    private sealed class DeviceExecutor(OnnxEmbeddingProvider owner, string deviceId, string kind, string name, EmbeddingSessionPool? sessions, LocalEmbeddingSession? cpu,
         int threads, bool ownsSessions) : IEmbeddingDeviceExecutor, IDisposable
     {
         private EmbeddingSessionPool? pool = sessions;
