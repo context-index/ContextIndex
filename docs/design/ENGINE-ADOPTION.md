@@ -148,7 +148,7 @@ plus the new tests. No baseline numbers were taken for this plan.
 | 5 | **Embedding-model installer.** `ModelInstaller` and `HuggingFaceClient` for catalog embedding models in the product folder, after a test proves the shared-folder behaviour (section 3); Hugging Face embedding models (`HfEmbedding*`) stay | `EmbeddingModelManagementTests`, `CatalogTokenizerTests`, `CatalogModelInferenceTests`, `HfEmbeddingDownloadTests`, `ProjectEmbeddingTests` | resume after a cut connection, interrupted install, licence acceptance | yes: model states `Corrupt`, `NeedsLicenceAcceptance`, `Incompatible` if shown; AI models page screenshots (GPU group, PC1 only) |
 | 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session. **Second step done (2026-12-24, engine `0.1.0-preview.5`):** the DirectML sessions. **Third step done (2026-12-24, engine `0.1.0-preview.5`):** the comparison of the CPU with a GPU. **Device check done (2026-12-24, unreleased engine build):** the probe texts. **Device pool and scheduler done (2026-12-24, engine after `0.1.0-preview.5`):** the embedding stage runs on the engine's dispatcher; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests`, `EngineCalibrationTests`, `EngineDeviceCheckTests`, `EngineDispatcherTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
 | 7 | **Store** (after Q3, Q4): an engine-backed store for chunks, keyword index and vectors per project, facts in `kn_*`, migration and rollback of section 3; new CLI and API operations for rebuild, confirm and revert | `SqliteKnowledgeStoreTests`, `PostgresKnowledgeStoreTests` (live pgvector), `KnowledgeSchemaUpgradeTests`, `StreamedDocumentStorageTests`, `PipelineStorageTests`, `SearchFusionTests`, `GraphAndSearchServiceTests`, `SqliteSearchCacheTests`; engine `Testing` contract tests against the product's decorated store; `CliParityTests`, `ParityGuardTests`, `ScopedApiTests` | `SearchQualityMeasurementTests`, `FirstSearchMeasurementTests`, `SearchPerformanceTests`, `tools/benchmarks`; disk use while both versions exist | yes: rebuild state on the project and storage pages, CLI and API reference texts, upgrade and database docs, all in 9 languages; screenshots of storage and indexing pages |
-| 8 | **Pipeline and scheduler** (optional, after 7): `IndexPipeline` for the text part, the product keeps fact analyzers and linking; `RunScheduler` only if it removes code (G11) | `IndexingCoordinatorTests`, `ParallelPipelineTests`, `EmbeddingProgressTests`, `WatchProblemNotificationTests`, `TreeSitterIndexingTests` | indexing time on the benchmark corpus | progress texts if they change |
+| 8 | **Pipeline and scheduler** (optional, after 7): `IndexPipeline` for the text part, the product keeps fact analyzers and linking; `RunScheduler` only if it removes code (G11). **Run lifecycle done (2026-12-24, engine after `0.1.0-preview.5`):** `IndexRunner`. `IndexPipeline` needs engine changes, `RunScheduler` is not taken; see "Slice 8" below | `IndexingCoordinatorTests`, `ParallelPipelineTests`, `EnginePipelineTests`, `EmbeddingProgressTests`, `WatchProblemNotificationTests`, `TreeSitterIndexingTests` | indexing time on the benchmark corpus | progress texts if they change |
 | 9 | **Chat model runtime:** `LlamaCppChatModel` below the product runtime. **Done for text on one device (2026-12-24, unreleased engine build)**; the chat itself (G9) stays; see "Slice 9" below | `ChatPipelineTests`, `ChatAssistantPipelineTests`, `ChatRuntimeTests`, `ModelRuntimeTests`, `LlamaCppMultiModelTests`, `LlamaCppPlacementTests`, `PromptNeutralizeTests`, `ChatDownloadTests` | answer time and tokens per second on PC1 | possible |
 
 Slices 1, 2, 3 and 5 are independent of each other and can run in parallel. Every slice runs the translation and style tests with
@@ -322,6 +322,44 @@ give a project a search index of the engine (`SqliteIndexStore`, `PostgreSqlInde
 
 Not done yet: a section on the *Database* page, removal of the project's own keyword and vector tables (one release later at the earliest), and
 filters by path or branch in the engine (such searches use the tables).
+
+**Slice 8, run lifecycle (2026-12-24, engine build `0.1.0-dev.cd8325f`).** The work of a run goes through the engine's `IndexRunner`
+(`IndexingPipeline.EngineRun.cs`). `ContextIndex:Indexing:EnginePipeline=false` brings the previous code back for one release. The stages, the
+facts, the linking and the plugin API do not change.
+
+| Part | Engine | Replaces |
+|---|---|---|
+| How a run ended | `IndexRunner.RunAsync`: completed, failed or cancelled, whatever the work throws | the `try`/`catch` around the stages |
+| Time of reading, analysis and storing | `IndexRunContext.Measure` with `EngineStage.Parse`, `Chunk` and `Write`; `RunState` adds it to the times before a pause | the three counters in `RunState` |
+| Journal | `InMemoryRunJournal`, as long as the run: the record of a run stays its row in `ci_index_runs` | none |
+
+`IndexPipeline` is not taken. It writes passages to an engine store, and these parts of a product run have no place in it:
+
+| Product | Engine | Needed from the engine |
+|---|---|---|
+| Up to 8 parse workers, results stored in file order (`ParallelFileStage`) | reads one document at a time | parallel reading with commits in the order of the listing |
+| One write per document with sections, entities, relations, Git revision, size and file time | `IndexDocument` with passages, attributes and fact sets | a payload of the application that goes to the store with the document |
+| A renamed file keeps its document (same content under a new path) | delete and insert | detection of renames by content hash |
+| Fingerprint per file (analyzers, attachments, large files) | `SyncOptions.FingerprintOf` is internal; public is one fingerprint per source | a public fingerprint per document |
+| Folders without change tokens are compared by size and file time | only tokens; without them every document is read | a rule of the application for "unchanged" |
+| The writer stores its batch while the next file is still being analyzed; a batch that fails is stored document by document | full batches; a store error ends the run | both |
+
+Not taken either, and why:
+
+- **`StageMeter`:** `IndexRunMonitor` has no scan, corpus, linking and vector index stages, no speed, time left, steps or bar per worker, which the
+  pages, the CLI and the observers of plugins show.
+- **`DocumentChangeDetector`:** the rule after reading is one comparison of two texts in the product; the rule before reading knows no file times.
+- **`FileWriteLease`:** it locks another file than `ProjectIndexLease`. A CLI of an older version on the same data folder would not see it.
+- **`RunScheduler`** (G11): it would not remove the coordinator, only its watchers and timers, and needs an adapter for every other row.
+
+| Product (`IndexingCoordinator`) | `RunScheduler` |
+|---|---|
+| Every request is a stored run with an id, visible, cancelled, paused and audited before it starts | one waiting reason per collection, without an id of the run |
+| Pause stops one run; resuming continues the same run with its counts | pause holds back the collection; it continues as a new run |
+| A failed run stays failed until the next request, change or interval | tried again by itself after 30 seconds to an hour |
+| The schedule plugin can defer every run, with a reason in the row of the run | `IRunConsent` is not asked for requested runs |
+| The lane of a project is looked up when its run starts | the lane is part of the schedule |
+| Folders without notifications: files are compared every minute, a run starts only after a change | a run at every rescan interval |
 
 **Slice 9, chat model runtime (2026-12-24, engine build `0.1.0-dev.cd8325f`).** `EngineLlamaModel` runs a local model with the engine's
 `LlamaCppChatModel` behind the product's `ILlamaModel`. `LlamaCppChatBackend`, `ChatModelRuntime`, the plugin API and `ChatService` are unchanged.

@@ -174,6 +174,12 @@ Saklanan gizli bilgileri şifreleyen anahtar halkası ve uzak Git yansıları.
 | `ContextIndex:DataProtection:CertificatePath` | metin | (yok) | Data Protection anahtar halkasını diskte şifreleyen bir PFX sertifikası (Linux ve macOS'ta önerilir; Windows DPAPI kullanır). |
 | `ContextIndex:DataProtection:CertificatePassword` | metin | (yok) | Sertifikanın parolası. |
 
+## İndeksleme {#indexing}
+
+| Anahtar | Tür | Varsayılan | Etki |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | boolean | `true` | ContextIndex Engine, bir indekslemenin işini yürütür: indekslemenin tamamlandığını, başarısız olduğunu veya iptal edildiğini belirler ve okuma, analiz ve kaydetmenin ne kadar sürdüğünü ölçer. İndekslenen içerik, çözümleyiciler ve eklentiler öncekilerle aynıdır. `false`: önceki kod; bu sürümde kullanılabilir, sonra kaldırılır. |
+
 ## Arama {#search}
 
 | Anahtar | Tür | Varsayılan | Etki |

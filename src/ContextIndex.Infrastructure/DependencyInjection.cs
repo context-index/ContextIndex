@@ -422,6 +422,7 @@ public static class DependencyInjection
         services.AddIndexingModule(o =>
         {
             o.EngineDispatcher = options.Embeddings.EngineDispatcher;
+            o.EnginePipeline = options.Indexing.EnginePipeline;
             // Watch mode on folders mounted from a Windows host: their changes are found by checking the files (no change notifications).
             if (sourcePathPolicy.Options.HostFolders.Any(f => f.PollForChanges)) o.PollForChanges = sourcePathPolicy.NeedsPolling;
             o.MaxConcurrentRuns = options.Monitoring.Budgets.MaxConcurrentIndexingRuns is > 0 and var configured

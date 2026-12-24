@@ -22,6 +22,8 @@ public sealed class ContextIndexOptions
     public AccelerationOptions Acceleration { get; set; } = new();
     public ModelOptions Models { get; set; } = new();
     public EmbeddingOptions Embeddings { get; set; } = new();
+    /// <summary>Indexing runs (<c>ContextIndex:Indexing</c>). Schedules, workers and limits are settings in the UI.</summary>
+    public IndexingRunOptions Indexing { get; set; } = new();
     /// <summary>Search behavior of the web host and the stdio MCP server (<c>ContextIndex:Search</c>): the startup warm-up.</summary>
     public SearchOptions Search { get; set; } = new();
     public RemoteMcpOptions RemoteMcp { get; set; } = new();
@@ -465,6 +467,17 @@ public sealed class EmbeddingOptions
     /// with this setting.
     /// </summary>
     public bool EngineDispatcher { get; set; } = true;
+}
+
+/// <summary>Indexing runs (<c>ContextIndex:Indexing</c>).</summary>
+public sealed class IndexingRunOptions
+{
+    /// <summary>
+    /// ContextIndex Engine runs the work of an indexing run: it decides whether the run completed, failed or was cancelled, and measures the time of
+    /// reading, analysis and storing. What is indexed does not change. <c>false</c> brings back the previous code; it is kept for one release and
+    /// then removed together with this setting.
+    /// </summary>
+    public bool EnginePipeline { get; set; } = true;
 }
 
 /// <summary>The limits of the idle unload of local embedding models (<see cref="EmbeddingOptions.IdleUnloadMinutes"/>).</summary>

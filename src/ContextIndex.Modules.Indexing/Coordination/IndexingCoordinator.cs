@@ -45,6 +45,11 @@ public sealed class IndexingOptions
     /// release (<c>ContextIndex:Embeddings:EngineDispatcher</c>).
     /// </summary>
     public bool EngineDispatcher { get; set; } = true;
+    /// <summary>
+    /// A run works under the run lifecycle of ContextIndex Engine, which decides how it ended and measures its stages; false: under the previous
+    /// one, for one release (<c>ContextIndex:Indexing:EnginePipeline</c>).
+    /// </summary>
+    public bool EnginePipeline { get; set; } = true;
 }
 
 public interface IIndexingCoordinator

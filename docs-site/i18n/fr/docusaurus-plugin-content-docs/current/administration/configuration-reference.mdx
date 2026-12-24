@@ -174,6 +174,12 @@ Le trousseau de clés qui chiffre les secrets stockés, et les miroirs Git dista
 | `ContextIndex:DataProtection:CertificatePath` | texte | (aucune) | Un certificat PFX qui chiffre le trousseau de clés Data Protection au repos (recommandé sous Linux et macOS ; Windows utilise DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | texte | (aucune) | Son mot de passe. |
 
+## Indexation {#indexing}
+
+| Clé | Type | Valeur par défaut | Effet |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | booléen | `true` | ContextIndex Engine exécute le travail d'une indexation : il détermine si elle est terminée, a échoué ou a été annulée, et mesure la durée de la lecture, de l'analyse et de l'enregistrement. Le contenu indexé, les analyseurs et les plugins sont les mêmes qu'avant. `false` : le code précédent ; il est disponible dans cette version, puis supprimé. |
+
 ## Recherche {#search}
 
 | Clé | Type | Valeur par défaut | Effet |

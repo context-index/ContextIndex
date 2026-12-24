@@ -174,6 +174,12 @@ Os espelhos Git remotos e o conjunto de chaves que encripta os segredos guardado
 | `ContextIndex:DataProtection:CertificatePath` | texto | (nenhum) | Um certificado PFX que encripta o conjunto de chaves de Data Protection em repouso (recomendado no Linux e no macOS; o Windows utiliza DPAPI). |
 | `ContextIndex:DataProtection:CertificatePassword` | texto | (nenhum) | A respetiva palavra-passe. |
 
+## Indexação {#indexing}
+
+| Chave | Tipo | Predefinição | Efeito |
+|---|---|---|---|
+| `ContextIndex:Indexing:EnginePipeline` | booleano | `true` | O ContextIndex Engine executa o trabalho de uma indexação: determina se foi concluída, falhou ou foi cancelada e mede quanto tempo demoram a leitura, a análise e o armazenamento. O conteúdo indexado, os analisadores e os plugins são os mesmos de antes. `false`: o código anterior; está disponível nesta versão e é removido depois. |
+
 ## Pesquisa {#search}
 
 | Chave | Tipo | Predefinição | Efeito |
