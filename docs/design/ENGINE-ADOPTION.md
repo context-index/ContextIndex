@@ -75,7 +75,7 @@ engine change; "Product" = keep or adapt in ContextIndex.
 | G5 | **PostgreSQL layout.** Product: one database per project, `kn_*` tables, pgvector through the `Pgvector` package, keyword `search_vector` (schema step 2), vector index maintenance (`IVectorIndexMaintenance`). Engine: one schema per index with versioned table names, vectors as `real[]`, exact search by default, HNSW optional up to 2,000 dimensions (engine decisions 19-25) | medium | **Product:** an engine schema inside each project database; confirm with a live pgvector run |
 | G6 | **Vector identity.** Product vectors are keyed by `(model_key, text_hash)` and shared by equal texts (`kn_embeddings`, `IKnowledgeStore.cs:93`); engine vectors by `(chunk_id, model)`, and its `EmbeddingText` and chunker are adapted versions, so no stored vector can be reused | high | **Engine (optional):** an import of vectors for equal `VectorSpace` and equal text. Otherwise **product:** re-embed in the background while the old index answers |
 | G7 | **Embedding runtime.** Device pools over GPUs, NPU and CPU with plugin schedulers (`IndexingEngineApi.Version = 2`), NPU (`Npu/`), WebGPU, DirectML download, calibration, speed estimates, arbitrary Hugging Face models, HTTP providers, vector repair. Engine: CPU, DirectML, CUDA, `IExecutionProviderModule`, `DeviceUse.First/All`, probe vectors | high | **Product:** keep the runtime; give the engine an `IEmbeddingProvider` adapter over it |
-| G8 | **Chat model runtime.** Shared residency of chat and embedding models, placement plugins, acceleration packs and Vulkan probes, GPU self-test, load progress, vision (`Models/ModelVision.cs`), Ollama and OpenAI-compatible endpoints. Engine: `LlamaCppChatModel` (load on demand, idle unload, tools), no GGUF catalog, no native-library location hook | high | **Product:** keep; request a native-library locator and GGUF catalog in the engine before reconsidering |
+| G8 | **Chat model runtime.** Shared residency of chat and embedding models, placement plugins, acceleration packs and Vulkan probes, GPU self-test, load progress, vision (`Models/ModelVision.cs`), Ollama and OpenAI-compatible endpoints. **Only partly closed (checked 2026-12-24):** the engine has a native-library setup the host can keep, device ids and load progress; it has no shared residency, no layer split over GPUs, no free-memory probe, no self-test and no start guard | high | **Product:** keep all of it; the engine loads and runs text models below it (slice 9) |
 | G9 | **Chat orchestration.** Product prompt rules, reply language (`Rag/ReplyLanguage*.cs`), memory notes, answer attribution, background answers with recovery (`Background/ChatAnswerManager`), read-only tools without a per-call approval. Engine `ChatOrchestrator` asks `IToolApproval` for every call and cites `P1`/`D1` | medium | **Product:** keep `ChatService`; later adopt only the untrusted-text neutralisation if it proves better (`PromptNeutralizeTests`) |
 | G10 | **Search ranking and federation.** Entity boosts, test-file prior, grouping, low-confidence flag, branch filter, reranker plugins (`SearchRerankerTests`), federated reads with access scope and partial failures (`PartialFailureCollector`), warm-up. Engine `StoreSet` merges keyword hits by rank, vector hits by score | medium | **Product:** keep `SearchService` on top of engine keyword and vector results; measure parity |
 | G11 | **Scheduling semantics.** Durable queue in the management database, interval and watch modes per project, polling for network drives, admission by CPU and memory (`IndexingAdmissionGate`, `IndexingCpuBudget`), lanes, pause and resume with audit | medium | **Product:** keep the coordinator; `RunScheduler` only if the store slice is done and it removes code |
@@ -149,7 +149,7 @@ plus the new tests. No baseline numbers were taken for this plan.
 | 6 | **ONNX provider core** in steps (G7): the parts of the engine below its provider, one after the other, inside the product's runtime. **First step done (2026-12-23, engine `0.1.0-preview.4`):** tokenizers, pooling and the CPU session. **Second step done (2026-12-24, engine `0.1.0-preview.5`):** the DirectML sessions. **Third step done (2026-12-24, engine `0.1.0-preview.5`):** the comparison of the CPU with a GPU. **Device check done (2026-12-24, unreleased engine build):** the probe texts. **Device pool and scheduler done (2026-12-24, engine after `0.1.0-preview.5`):** the embedding stage runs on the engine's dispatcher; see "Slice 6" below | `OnnxEmbeddingEquivalenceTests`, `TokenizerAndPoolingTests`, `WordPieceTokenizerTests`, `EmbeddingVectorConsistencyTests`, `OnnxTelemetryTests`, `OnnxResidencyTests`, `EmbeddingIdleUnloadTests`, `EmbeddingDevicePoolTests`, `EngineCalibrationTests`, `EngineDeviceCheckTests`, `EngineDispatcherTests` | cosine of old and new vectors at least 0.9999 on the catalog models, else a re-embedding is required | none expected |
 | 7 | **Store** (after Q3, Q4): an engine-backed store for chunks, keyword index and vectors per project, facts in `kn_*`, migration and rollback of section 3; new CLI and API operations for rebuild, confirm and revert | `SqliteKnowledgeStoreTests`, `PostgresKnowledgeStoreTests` (live pgvector), `KnowledgeSchemaUpgradeTests`, `StreamedDocumentStorageTests`, `PipelineStorageTests`, `SearchFusionTests`, `GraphAndSearchServiceTests`, `SqliteSearchCacheTests`; engine `Testing` contract tests against the product's decorated store; `CliParityTests`, `ParityGuardTests`, `ScopedApiTests` | `SearchQualityMeasurementTests`, `FirstSearchMeasurementTests`, `SearchPerformanceTests`, `tools/benchmarks`; disk use while both versions exist | yes: rebuild state on the project and storage pages, CLI and API reference texts, upgrade and database docs, all in 9 languages; screenshots of storage and indexing pages |
 | 8 | **Pipeline and scheduler** (optional, after 7): `IndexPipeline` for the text part, the product keeps fact analyzers and linking; `RunScheduler` only if it removes code (G11) | `IndexingCoordinatorTests`, `ParallelPipelineTests`, `EmbeddingProgressTests`, `WatchProblemNotificationTests`, `TreeSitterIndexingTests` | indexing time on the benchmark corpus | progress texts if they change |
-| 9 | **Chat** (only if G8, G9 close): `LlamaCppChatModel` behind the product runtime | `ChatPipelineTests`, `ChatAssistantPipelineTests`, `ChatRuntimeTests`, `ModelRuntimeTests`, `LlamaCppMultiModelTests`, `LlamaCppPlacementTests`, `PromptNeutralizeTests`, `ChatDownloadTests` | answer time and tokens per second on PC1 | possible |
+| 9 | **Chat model runtime:** `LlamaCppChatModel` below the product runtime. **Done for text on one device (2026-12-24, unreleased engine build)**; the chat itself (G9) stays; see "Slice 9" below | `ChatPipelineTests`, `ChatAssistantPipelineTests`, `ChatRuntimeTests`, `ModelRuntimeTests`, `LlamaCppMultiModelTests`, `LlamaCppPlacementTests`, `PromptNeutralizeTests`, `ChatDownloadTests` | answer time and tokens per second on PC1 | possible |
 
 Slices 1, 2, 3 and 5 are independent of each other and can run in parallel. Every slice runs the translation and style tests with
 `CONTEXTINDEX_STRICT_TRANSLATIONS=1` (`LocalizationTests`, `TranslationCatalogTests`, `ApiDocsLocalizationTests`) when it adds a text, adds an
@@ -322,6 +322,34 @@ give a project a search index of the engine (`SqliteIndexStore`, `PostgreSqlInde
 
 Not done yet: a section on the *Database* page, removal of the project's own keyword and vector tables (one release later at the earliest), and
 filters by path or branch in the engine (such searches use the tables).
+
+**Slice 9, chat model runtime (2026-12-24, engine build `0.1.0-dev.cd8325f`).** `EngineLlamaModel` runs a local model with the engine's
+`LlamaCppChatModel` behind the product's `ILlamaModel`. `LlamaCppChatBackend`, `ChatModelRuntime`, the plugin API and `ChatService` are unchanged.
+`ContextIndex:Chat:EngineLlamaCppRuntime=false` always uses the previous runtime (`LlamaSession`).
+
+| Point of G8 | Engine | Decision |
+|---|---|---|
+| Shared residency of chat and embedding models | none; every model manages itself | product (`ChatModelRuntime`, `IGpuMemoryNeighbor`) |
+| Placement plugins | one device per model, never a split | product; a split model uses `LlamaSession` |
+| Acceleration packs, Vulkan probe | `ConfigureNativeLibrary = false` leaves the native library to the host; no free memory, no Vulkan version | product; the engine is given the id of the chosen device |
+| GPU self-test, start guard, remembered failures | none | product; both runtimes are measured through the same code |
+| Load progress | `LoadProgress`, in steps of a percent | engine, passed on to the product's meter |
+| Vision | `ProjectorPath`, without a limit for the tokens of an image | product, `LlamaSession` |
+| Ollama, OpenAI-compatible | `Chat.OpenAICompatible` generates only: no model list, no detection of vision, own HTTP client | product (`EndpointChatBackends`) |
+
+`EngineLlamaModel.TryLoadAsync` leaves these models to `LlamaSession`: split across GPUs; with an image projector; with a control token among the
+marks of the prompt rules (`<tools>` in Granite 4: the engine changes control tokens in messages to ordinary text, and the model then no longer
+calls the tool); without a chat template llama.cpp knows (the product falls back to ChatML); a context longer than the model was trained for; and
+a device the engine lists differently from ggml. The reasoning, which the engine separates, is put back between `<think>` marks for
+`ModelOutputSplitter`.
+
+Measured on Windows (2026-12-24, RTX 5060 Laptop GPU, Vulkan; temperature 0, six prompts each with history, reasoning and tools): Qwen2.5 0.5B (also on
+the CPU), Qwen3 1.7B and SmolVLM 256M give the same text, reasoning, calls and token counts. The first token comes after 156 to 244 ms instead of 746
+to 1,183 ms (Qwen3 1.7B), because the engine makes the context as large as the answer needs. The engine reads the vocabulary first: 0.5 to 0.8 s
+more per load and 29 to 47 MB.
+
+Before `LlamaSession` can go, the engine needs: a prompt the host has rendered, or marks that stay as they are; a split over several GPUs; a limit
+for the tokens of an image; and a fallback without a chat template.
 
 ## 5. Risks and open owner questions
 
