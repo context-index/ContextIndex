@@ -20,6 +20,12 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   usage statistics are now the exact numbers instead of ranges such as `10k-99k` (`unknown` when unavailable, as before). This applies to
   every installation that has usage statistics on; the preview shows the values before they are sent.
 
+### Fixed
+
+- **Grafana dashboard shows the first chat answer:** *Tokens per second by model*, *Tokens in and out by model*, *p95 time to first token*,
+  *Retrieved passages per answer* and *p95 model load time* stayed empty or at zero for the first answer after a start. They now show it,
+  also right after a restart. Import `deploy/grafana/contextindex-dashboard.json` again to get the change.
+
 ## [0.9.0-beta.8] - 2026-12-25
 
 ### Changed
