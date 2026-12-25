@@ -14,6 +14,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.9.0-beta.8] - 2026-12-25
+
 ### Changed
 
 - **Informal address in every language:** the dashboard, the tray menu of the client agent, the e-mails and other notifications, the API and
