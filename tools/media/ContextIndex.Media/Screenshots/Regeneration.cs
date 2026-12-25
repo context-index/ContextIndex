@@ -52,11 +52,16 @@ public sealed class RegenerationPlan
 /// </summary>
 public static class RegenerationPlanner
 {
+    /// <summary>The step that makes the working installation (<c>&lt;work&gt;/data</c>, clones, models) which the steps of
+    /// <c>StepsNeedingModels</c> start from: its runs come first.</summary>
+    public const string ModelsStep = "models";
+
     public static RegenerationPlan Plan(ScreenshotRegistry registry, IEnumerable<PlannedVariant> variants, MediaConfig config)
     {
         var plan = new RegenerationPlan();
         plan.Variants.AddRange(variants.DistinctBy(v => (v.Id, v.Key)).OrderBy(v => v.Id, StringComparer.Ordinal).ThenBy(v => v.Key, StringComparer.Ordinal));
-        foreach (var group in plan.Variants.GroupBy(v => (registry.Find(v.Id)?.Step ?? "unknown", v.Action)).OrderBy(g => g.Key.Item1, StringComparer.Ordinal))
+        foreach (var group in plan.Variants.GroupBy(v => (registry.Find(v.Id)?.Step ?? "unknown", v.Action))
+                     .OrderBy(g => g.Key.Item1 == ModelsStep ? 0 : 1).ThenBy(g => g.Key.Item1, StringComparer.Ordinal))
         {
             var (step, action) = group.Key;
             if (step == "unknown")
@@ -81,11 +86,34 @@ public static class RegenerationPlanner
                             keys.Where(k => RegistryBuilder.Split(k).Language == language).Select(k => RegistryBuilder.Split(k).Theme).Order(StringComparer.Ordinal).ToList(), needs, loads));
             }
             if (config.Capture.StepsNeedingModels.Contains(step) && action == "recapture")
-                plan.Notes.Add($"step {step} needs the working installation of the models step in the work folder (--work with data/; run the models step once with the same --work)");
+                plan.Notes.Add($"step {step} needs the working installation of the models step in the work folder (--work with data/, --cache with its models; run the models step once with the same --work and --cache)");
             if (config.Capture.StepsLoadingModels.Contains(step) && action == "recapture")
                 plan.Notes.Add($"step {step} loads local chat models: the generator waits for the GpuLease (one process at a time)");
         }
         return plan;
+    }
+
+    /// <summary>
+    /// Why this plan cannot work with these folders, or null. A run without the models step starts from what an earlier one left: the
+    /// installation in the work folder and the downloaded models in the cache. Without them the generator only fails after its start, once
+    /// per run, with an unhandled exception.
+    /// </summary>
+    public static string? MissingModelsData(RegenerationPlan plan, MediaConfig config, string workDirectory, string cacheDirectory)
+    {
+        var recaptured = plan.Runs.Where(r => r.Action == "recapture").Select(r => r.Step).ToHashSet(StringComparer.Ordinal);
+        var needing = recaptured.Where(config.Capture.StepsNeedingModels.Contains).Order(StringComparer.Ordinal).ToList();
+        if (needing.Count == 0 || recaptured.Contains(ModelsStep)) return null;
+        var data = Path.Combine(workDirectory, "data");
+        var embedding = Path.Combine(cacheDirectory, "models", "multilingual-e5-small");
+        var chat = Path.Combine(cacheDirectory, "chat-models");
+        var missing = new List<string>();
+        if (!Directory.Exists(data)) missing.Add($"the installation {data}");
+        if (!File.Exists(Path.Combine(embedding, "model.onnx")) || !File.Exists(Path.Combine(embedding, "tokenizer.json")))
+            missing.Add($"the embedding model in {embedding}");
+        if (!Directory.Exists(chat) || !Directory.EnumerateFileSystemEntries(chat).Any()) missing.Add($"the chat models in {chat}");
+        return missing.Count == 0 ? null
+            : $"step(s) {string.Join(", ", needing)} need what the models step leaves behind, and it is missing: {string.Join("; ", missing)}. "
+              + "Pass the same --work and --cache as the run of the models step (--cache defaults to <work>/cache), or run that step first.";
     }
 
     private static List<string> Order(ScreenshotRegistry registry, IEnumerable<string> languages)
@@ -125,6 +153,8 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
 {
     public required string WorkDirectory { get; init; }
     public required string CacheDirectory { get; init; }
+    /// <summary>Checked before the first generator run: why the runs cannot work, or null.</summary>
+    public Func<RegenerationPlan, string?>? Preflight { get; init; }
     public required string StagingDirectory { get; init; }
     /// <summary>The clone of the images repository the images go to (default docs-site/screenshots).</summary>
     public required string TargetDirectory { get; init; }
@@ -194,6 +224,7 @@ public sealed class ScreenshotRegenerator(MediaConfig config, string repositoryR
         if (File.Exists(MetadataFile)) File.Copy(MetadataFile, context.StagedMetadata, overwrite: true);
 
         var runPlan = selected.Count == plan.Variants.Count ? plan : RegenerationPlanner.Plan(registry, selected, config);
+        if (Preflight?.Invoke(runPlan) is { } problem) throw new InvalidOperationException(problem);
         Journal?.BeginRun(selected.Count, RenderMode);
         foreach (var run in runPlan.Runs)
         {
