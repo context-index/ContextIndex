@@ -79,6 +79,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`PUT /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#put-admin-plugins-credentials-pluginid-name) | Introduz ou substitui uma credencial que o plugin declara; é cifrada de imediato e nunca é devolvida, registada nos registos nem auditada. | Administrador |
 | [`DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#delete-admin-plugins-credentials-pluginid-name) | Remove uma credencial guardada de um plugin. | Administrador |
 | [`POST /api/v1/admin/plugins/packages`](#post-admin-plugins-packages) | Instalar ou atualizar um pacote de plugin (.cipkg) sem reinício; o pacote tem depois de ser aprovado para ser executado. | Administrador |
+| [`GET /api/v1/admin/plugins/packages/{pluginId}/data`](#get-admin-plugins-packages-pluginid-data) | Os dados que um plugin guarda, por tipo, com quantidades e tamanhos: o que a remoção pode eliminar (uma simulação). | Administrador |
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](#delete-admin-plugins-packages-pluginid) | Remover um plugin instalado: revogar as respetivas aprovações, desativá-lo sem reinício e eliminar a pasta do pacote. | Administrador |
 | [`GET /api/v1/admin/plugins/host-version`](#get-admin-plugins-host-version) | Plugins oficiais e esta versão do ContextIndex: se cada plugin instalado está testado, não testado ou não é compatível com esta versão, e a versão que a loja na nuvem disponibiliza. | Administrador |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](#post-admin-plugins-host-version-acknowledge) | Confirmar que os plugins oficiais instalados não testados com esta versão do ContextIndex continuam em execução. | Administrador |
@@ -3070,11 +3071,49 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/plugins/packages"
 ```
 
+## `GET /api/v1/admin/plugins/packages/{pluginId}/data` {#get-admin-plugins-packages-pluginid-data}
+
+Os dados que um plugin guarda, por tipo, com quantidades e tamanhos: o que a remoção pode eliminar (uma simulação).
+
+Os tipos: data-store, protected-store, credentials, permissions, licence, selections, settings e, num plugin com um conector de origens, indexed-documents (os documentos indexados das pastas que o conector lê).
+
+| | |
+|---|---|
+| Acesso | Administrador: a função de administrador (sessão do navegador, ou uma chave de API de um administrador com o âmbito `admin`). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `admin`; os tokens de acesso OAuth recebem `403` |
+| Limite de pedidos | [Administração de plugins](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `pluginId` | caminho | cadeia de caracteres | sim |  | ID do plugin (id no manifesto do plugin). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`PluginUninstallPreview`](#schema-pluginuninstallpreview) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `409` | Conflito | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `413` | Payload demasiado grande | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/plugins/packages/acme.search-boost/data"
+```
+
 ## `DELETE /api/v1/admin/plugins/packages/{pluginId}` {#delete-admin-plugins-packages-pluginid}
 
 Remover um plugin instalado: revogar as respetivas aprovações, desativá-lo sem reinício e eliminar a pasta do pacote.
 
-Os plugins que fornecem conectores de origem ou fornecedores de embedding permanecem ativos até um reinício. A licença e os dados protegidos do plugin são mantidos.
+Os plugins que fornecem conectores de origem ou fornecedores de embedding permanecem ativos até um reinício. Os dados do plugin são mantidos e usados novamente após uma reinstalação, exceto os tipos indicados com delete (repete o parâmetro; consulta a lista de dados), o que também exige confirm=&lt;plugin id>. Os dados eliminados não podem ser restaurados.
 
 | | |
 |---|---|
@@ -3088,13 +3127,15 @@ Os plugins que fornecem conectores de origem ou fornecedores de embedding perman
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `pluginId` | caminho | cadeia de caracteres | sim |  | ID do plugin (id no manifesto do plugin). |
+| `delete` | consulta | array de cadeias de caracteres | não |  |  |
+| `confirm` | consulta | cadeia de caracteres | não |  |  |
 | `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**
 
 | Estado | Significado | Corpo |
 |---|---|---|
-| `200` | OK | `application/json`: [`PluginActionResult`](#schema-pluginactionresult) |
+| `200` | OK | `application/json`: [`PluginUninstallResult`](#schema-pluginuninstallresult) |
 | `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
 | `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
@@ -10072,6 +10113,14 @@ Uma credencial que o plugin pede ao administrador para introduzir (guardada cifr
 | `entries` | array de [`PluginDataEntryInfo`](#schema-plugindataentryinfo) | sim |  |
 | `next` | cadeia de caracteres, anulável | sim |  |
 
+### `PluginDataKindInfo` {#schema-plugindatakindinfo}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `kind` | cadeia de caracteres | sim |  |
+| `count` | inteiro (int64) | sim |  |
+| `bytes` | inteiro (int64), anulável | sim |  |
+
 ### `PluginDataOverview` {#schema-plugindataoverview}
 
 | Propriedade | Tipo | Obrigatório | Descrição |
@@ -10672,6 +10721,24 @@ Onde um plugin pode ser executado (`requirements` do manifesto e do catálogo): 
 | `kind` | cadeia de caracteres | sim |  |
 | `releasedAt` | cadeia de caracteres (date-time) | sim |  |
 | `releasedBy` | cadeia de caracteres | sim |  |
+
+### `PluginUninstallPreview` {#schema-pluginuninstallpreview}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `pluginId` | cadeia de caracteres | sim |  |
+| `data` | array de [`PluginDataKindInfo`](#schema-plugindatakindinfo) | sim |  |
+
+### `PluginUninstallResult` {#schema-pluginuninstallresult}
+
+| Propriedade | Tipo | Obrigatório | Descrição |
+|---|---|---|---|
+| `outcome` | cadeia de caracteres | sim |  |
+| `message` | cadeia de caracteres | sim |  |
+| `plugin` | [`PluginInfo`](#schema-plugininfo), anulável | sim |  |
+| `reindexRecommended` | booleano | sim |  |
+| `deleted` | array de [`PluginDataKindInfo`](#schema-plugindatakindinfo) | sim |  |
+| `failed` | array de cadeias de caracteres | sim |  |
 
 ### `PluginUnloadInfo` {#schema-pluginunloadinfo}
 

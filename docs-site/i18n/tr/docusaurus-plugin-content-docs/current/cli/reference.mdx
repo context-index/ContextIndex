@@ -336,7 +336,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`plugins status`](#plugins-status) | Uzak | Eklentinin yaşam döngüsünü, sağladığı özellikleri ve sonraki işlemi gösterir. |
 | [`plugins list`](#plugins-list) | Yerel veya uzak | Eklenti paketlerini durumları ve yayıncı doğrulamasıyla listeler. |
 | [`plugins install`](#plugins-install) | Yerel veya uzak | Bir eklenti paketini kurar veya günceller (yükleme gibi doğrulanır ve imzası denetlenir; yalnızca onaydan sonra çalışır). |
-| [`plugins uninstall`](#plugins-uninstall) | Yerel veya uzak | Kurulu bir eklenti paketinin onayını iptal eder, onu devre dışı bırakır ve kaldırır. |
+| [`plugins uninstall`](#plugins-uninstall) | Yerel veya uzak | Kurulu bir eklenti paketinin onayını iptal et, devre dışı bırak ve kaldır. --delete-data adlarını vermedikçe verileri korunur. |
 | [`plugins approve`](#plugins-approve) | Uzak | Yüklü bir eklentiyi onayla. |
 | [`plugins revoke`](#plugins-revoke) | Uzak | Bir eklentinin onayını iptal eder (eklenti çalışmayı durdurur). |
 | [`plugins rescan`](#plugins-rescan) | Uzak | Eklenti dizinini yeniden tarar. |
@@ -6107,17 +6107,24 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
-Kurulu bir eklenti paketinin onayını iptal eder, onu devre dışı bırakır ve kaldırır.
+Kurulu bir eklenti paketinin onayını iptal et, devre dışı bırak ve kaldır. --delete-data adlarını vermedikçe verileri korunur.
+
+--delete-data olmadan veriler yeniden kurulumdan sonra tekrar kullanılır. --dry-run listesi GET /api/v1/admin/plugins/packages/\{pluginId\}/data ile de alınır.
 
 ```text
-contextindex plugins uninstall <plugin-id>
+contextindex plugins uninstall <plugin-id> [--delete-data <kinds>] [--dry-run]
 ```
 
 | | |
 |---|---|
 | Mod | Yerel veya uzak |
 | HTTP API | `DELETE /api/v1/admin/plugins/packages/{pluginId}` |
-| Denetim kaydı | `plugin.package.uninstalled` |
+| Denetim kaydı | `plugin.package.uninstalled`<br/>`plugin.uninstall.data-deleted` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--delete-data <kinds>` | Eklentinin bu verilerini de kalıcı olarak sil: data-store, protected-store, credentials, permissions, licence, selections, settings, indexed-documents değerlerinden virgülle ayrılmış bir liste veya all. Eklenti kimliğini yazmanı ister. |
+| `--dry-run` | Yalnızca eklentinin verilerini türe göre sayılarıyla listele; hiçbir şey kaldırılmaz. |
 
 ### `contextindex plugins approve` {#plugins-approve}
 

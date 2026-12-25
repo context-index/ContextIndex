@@ -79,6 +79,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`PUT /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#put-admin-plugins-credentials-pluginid-name) | Eklentinin bildirdiği bir kimlik bilgisini girer veya değiştirir; hemen şifrelenir ve asla geri döndürülmez, günlüğe yazılmaz veya denetlenmez. | Yönetici |
 | [`DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#delete-admin-plugins-credentials-pluginid-name) | Bir eklentinin kayıtlı kimlik bilgisini kaldırır. | Yönetici |
 | [`POST /api/v1/admin/plugins/packages`](#post-admin-plugins-packages) | Yeniden başlatmadan bir eklenti paketi (.cipkg) kur veya güncelle; paketin çalışabilmesi için ardından onaylanması gerekir. | Yönetici |
+| [`GET /api/v1/admin/plugins/packages/{pluginId}/data`](#get-admin-plugins-packages-pluginid-data) | Bir eklentinin tuttuğu veriler, türe göre sayı ve boyutlarıyla: kaldırılırken silinebilecekler (deneme çalıştırması). | Yönetici |
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](#delete-admin-plugins-packages-pluginid) | Kurulu bir eklentiyi kaldır: onaylarını iptal et, yeniden başlatmadan devre dışı bırak ve paket klasörünü sil. | Yönetici |
 | [`GET /api/v1/admin/plugins/host-version`](#get-admin-plugins-host-version) | Birinci taraf eklentiler ve bu ContextIndex sürümü: kurulu her eklentinin bu sürümle test edilmiş, test edilmemiş veya uyumsuz olup olmadığı ve bulut mağazasının sunduğu sürüm. | Yönetici |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](#post-admin-plugins-host-version-acknowledge) | Bu ContextIndex sürümüyle test edilmemiş kurulu birinci taraf eklentilerin çalışmaya devam ettiğini onayla. | Yönetici |
@@ -3070,11 +3071,49 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/plugins/packages"
 ```
 
+## `GET /api/v1/admin/plugins/packages/{pluginId}/data` {#get-admin-plugins-packages-pluginid-data}
+
+Bir eklentinin tuttuğu veriler, türe göre sayı ve boyutlarıyla: kaldırılırken silinebilecekler (deneme çalıştırması).
+
+Türler: data-store, protected-store, credentials, permissions, licence, selections, settings ve kaynak bağlayıcısı olan bir eklenti için indexed-documents (bağlayıcısının okuduğu klasörlerin dizine alınmış belgeleri).
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [Eklenti yönetimi](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `pluginId` | yol | dize | evet |  | Eklenti kimliği (eklenti manifestindeki id). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`PluginUninstallPreview`](#schema-pluginuninstallpreview) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `409` | Çakışma | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `413` | Yük Çok Büyük | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/plugins/packages/acme.search-boost/data"
+```
+
 ## `DELETE /api/v1/admin/plugins/packages/{pluginId}` {#delete-admin-plugins-packages-pluginid}
 
 Kurulu bir eklentiyi kaldır: onaylarını iptal et, yeniden başlatmadan devre dışı bırak ve paket klasörünü sil.
 
-Kaynak bağlayıcıları veya embedding sağlayıcıları ekleyen eklentiler yeniden başlatmaya kadar etkin kalır. Eklentinin lisansı ve korunan verileri saklanır.
+Kaynak bağlayıcıları veya embedding sağlayıcıları ekleyen eklentiler yeniden başlatmaya kadar etkin kalır. Eklentinin verileri korunur ve yeniden kurulumdan sonra tekrar kullanılır; delete ile adı verilen türler hariç (parametreyi tekrarla; veri listesine bak), bu ayrıca confirm=&lt;plugin id> gerektirir. Silinen veriler geri getirilemez.
 
 | | |
 |---|---|
@@ -3088,13 +3127,15 @@ Kaynak bağlayıcıları veya embedding sağlayıcıları ekleyen eklentiler yen
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `pluginId` | yol | dize | evet |  | Eklenti kimliği (eklenti manifestindeki id). |
+| `delete` | sorgu | dize dizisi | hayır |  |  |
+| `confirm` | sorgu | dize | hayır |  |  |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**
 
 | Durum | Anlamı | Gövde |
 |---|---|---|
-| `200` | OK | `application/json`: [`PluginActionResult`](#schema-pluginactionresult) |
+| `200` | OK | `application/json`: [`PluginUninstallResult`](#schema-pluginuninstallresult) |
 | `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
 | `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
@@ -10072,6 +10113,14 @@ Eklentinin yöneticiden girmesini istediği tek bir kimlik bilgisi (ana uygulama
 | `entries` | [`PluginDataEntryInfo`](#schema-plugindataentryinfo) dizisi | evet |  |
 | `next` | dize, null olabilir | evet |  |
 
+### `PluginDataKindInfo` {#schema-plugindatakindinfo}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `kind` | dize | evet |  |
+| `count` | tam sayı (int64) | evet |  |
+| `bytes` | tam sayı (int64), null olabilir | evet |  |
+
 ### `PluginDataOverview` {#schema-plugindataoverview}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -10672,6 +10721,24 @@ Bir eklentinin nerede çalışabileceği (manifest ve katalog `requirements`): b
 | `kind` | dize | evet |  |
 | `releasedAt` | dize (date-time) | evet |  |
 | `releasedBy` | dize | evet |  |
+
+### `PluginUninstallPreview` {#schema-pluginuninstallpreview}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `pluginId` | dize | evet |  |
+| `data` | [`PluginDataKindInfo`](#schema-plugindatakindinfo) dizisi | evet |  |
+
+### `PluginUninstallResult` {#schema-pluginuninstallresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `outcome` | dize | evet |  |
+| `message` | dize | evet |  |
+| `plugin` | [`PluginInfo`](#schema-plugininfo), null olabilir | evet |  |
+| `reindexRecommended` | mantıksal | evet |  |
+| `deleted` | [`PluginDataKindInfo`](#schema-plugindatakindinfo) dizisi | evet |  |
+| `failed` | dize dizisi | evet |  |
 
 ### `PluginUnloadInfo` {#schema-pluginunloadinfo}
 

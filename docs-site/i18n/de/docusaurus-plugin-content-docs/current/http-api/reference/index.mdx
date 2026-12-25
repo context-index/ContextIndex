@@ -100,7 +100,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Überwachung](./reference/monitoring) | 12 | Sitzung |
 | [Meine Benachrichtigungen](./reference/my-notifications) | 10 | Sitzung |
 | [Konto](./reference/account) | 3 | Lesen, Sitzung |
-| [Administration](./reference/administration) | 174 | Administrator |
+| [Administration](./reference/administration) | 175 | Administrator |
 | [Benutzer und Zugriff](./reference/users-and-access) | 11 | Administrator |
 | [Anmeldemethoden](./reference/sign-in-methods) | 5 | Administrator |
 | [Chat-Administration](./reference/chat-administration) | 28 | Administrator |
@@ -113,7 +113,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-435 Endpunkte in 24 Gruppen.
+436 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -300,6 +300,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`PUT /api/v1/admin/plugins/credentials/{pluginId}/{name}`](./reference/administration#put-admin-plugins-credentials-pluginid-name) | Zugangsdaten eingeben oder ersetzen, die das Plugin deklariert; sie werden sofort verschlüsselt und nie zurückgegeben, protokolliert oder auditiert. | Administration | Administrator |
 | [`DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}`](./reference/administration#delete-admin-plugins-credentials-pluginid-name) | Gespeicherte Zugangsdaten eines Plugins entfernen. | Administration | Administrator |
 | [`POST /api/v1/admin/plugins/packages`](./reference/administration#post-admin-plugins-packages) | Ein Plugin-Paket (.cipkg) ohne Neustart installieren oder aktualisieren; danach muss das Paket freigegeben werden, damit es läuft. | Administration | Administrator |
+| [`GET /api/v1/admin/plugins/packages/{pluginId}/data`](./reference/administration#get-admin-plugins-packages-pluginid-data) | Die Daten, die ein Plugin speichert, je Art mit Anzahl und Grösse: was beim Entfernen gelöscht werden kann (ein Probelauf). | Administration | Administrator |
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](./reference/administration#delete-admin-plugins-packages-pluginid) | Ein installiertes Plugin entfernen: seine Freigaben widerrufen, es ohne Neustart deaktivieren und seinen Paketordner löschen. | Administration | Administrator |
 | [`GET /api/v1/admin/plugins/host-version`](./reference/administration#get-admin-plugins-host-version) | Erstanbieter-Plugins und diese ContextIndex-Version: ob jedes installierte Plugin mit dieser Version getestet, ungetestet oder nicht kompatibel ist, und die Version, die der Cloud-Store anbietet. | Administration | Administrator |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](./reference/administration#post-admin-plugins-host-version-acknowledge) | Bestätigen, dass installierte Erstanbieter-Plugins, die nicht mit dieser ContextIndex-Version getestet wurden, weiterlaufen. | Administration | Administrator |

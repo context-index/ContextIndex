@@ -79,6 +79,7 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`PUT /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#put-admin-plugins-credentials-pluginid-name) | Saisir ou remplacer un identifiant déclaré par le plugin ; il est chiffré immédiatement et n’est jamais renvoyé, journalisé ni audité. | Administrateur |
 | [`DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#delete-admin-plugins-credentials-pluginid-name) | Supprimer un identifiant enregistré d’un plugin. | Administrateur |
 | [`POST /api/v1/admin/plugins/packages`](#post-admin-plugins-packages) | Installer ou mettre à jour un paquet de plugin (.cipkg) sans redémarrage ; le paquet doit ensuite être approuvé pour s'exécuter. | Administrateur |
+| [`GET /api/v1/admin/plugins/packages/{pluginId}/data`](#get-admin-plugins-packages-pluginid-data) | Les données conservées par un plugin, par type avec leur nombre et leur taille : ce que sa suppression peut effacer (un essai à blanc). | Administrateur |
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](#delete-admin-plugins-packages-pluginid) | Supprimer un plugin installé : révoquer ses approbations, le désactiver sans redémarrage et supprimer son dossier de paquet. | Administrateur |
 | [`GET /api/v1/admin/plugins/host-version`](#get-admin-plugins-host-version) | Plugins officiels et cette version de ContextIndex : si chaque plugin installé est testé, non testé ou non compatible avec cette version, et la version proposée par la boutique cloud. | Administrateur |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](#post-admin-plugins-host-version-acknowledge) | Confirmer que les plugins officiels installés qui n'ont pas été testés avec cette version de ContextIndex continuent de fonctionner. | Administrateur |
@@ -3070,11 +3071,49 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/plugins/packages"
 ```
 
+## `GET /api/v1/admin/plugins/packages/{pluginId}/data` {#get-admin-plugins-packages-pluginid-data}
+
+Les données conservées par un plugin, par type avec leur nombre et leur taille : ce que sa suppression peut effacer (un essai à blanc).
+
+Les types : data-store, protected-store, credentials, permissions, licence, selections, settings et, pour un plugin avec un connecteur de sources, indexed-documents (les documents indexés des dossiers que lit son connecteur).
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [Administration des plugins](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `pluginId` | chemin | chaîne | oui |  | Id du plugin (id dans le manifeste du plugin). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`PluginUninstallPreview`](#schema-pluginuninstallpreview) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `409` | Conflit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `413` | Charge utile trop volumineuse | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/plugins/packages/acme.search-boost/data"
+```
+
 ## `DELETE /api/v1/admin/plugins/packages/{pluginId}` {#delete-admin-plugins-packages-pluginid}
 
 Supprimer un plugin installé : révoquer ses approbations, le désactiver sans redémarrage et supprimer son dossier de paquet.
 
-Les plugins qui fournissent des connecteurs de sources ou des fournisseurs d'embedding restent actifs jusqu'à un redémarrage. La licence et les données protégées du plugin sont conservées.
+Les plugins qui fournissent des connecteurs de sources ou des fournisseurs d'embedding restent actifs jusqu'à un redémarrage. Les données du plugin sont conservées et réutilisées après une réinstallation, sauf les types nommés avec delete (répète le paramètre ; voir la liste des données), ce qui exige aussi confirm=&lt;plugin id>. Les données supprimées ne peuvent pas être restaurées.
 
 | | |
 |---|---|
@@ -3088,13 +3127,15 @@ Les plugins qui fournissent des connecteurs de sources ou des fournisseurs d'emb
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `pluginId` | chemin | chaîne | oui |  | Id du plugin (id dans le manifeste du plugin). |
+| `delete` | requête | tableau de chaînes | non |  |  |
+| `confirm` | requête | chaîne | non |  |  |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**
 
 | Statut | Signification | Corps |
 |---|---|---|
-| `200` | OK | `application/json` : [`PluginActionResult`](#schema-pluginactionresult) |
+| `200` | OK | `application/json` : [`PluginUninstallResult`](#schema-pluginuninstallresult) |
 | `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
 | `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
@@ -10072,6 +10113,14 @@ Un identifiant que le plugin demande à l'administrateur de saisir (stocké chif
 | `entries` | tableau de [`PluginDataEntryInfo`](#schema-plugindataentryinfo) | oui |  |
 | `next` | chaîne, accepte null | oui |  |
 
+### `PluginDataKindInfo` {#schema-plugindatakindinfo}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `kind` | chaîne | oui |  |
+| `count` | entier (int64) | oui |  |
+| `bytes` | entier (int64), accepte null | oui |  |
+
 ### `PluginDataOverview` {#schema-plugindataoverview}
 
 | Propriété | Type | Obligatoire | Description |
@@ -10672,6 +10721,24 @@ Où un plugin peut s'exécuter (`requirements` du manifeste et du catalogue) : 
 | `kind` | chaîne | oui |  |
 | `releasedAt` | chaîne (date-time) | oui |  |
 | `releasedBy` | chaîne | oui |  |
+
+### `PluginUninstallPreview` {#schema-pluginuninstallpreview}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `pluginId` | chaîne | oui |  |
+| `data` | tableau de [`PluginDataKindInfo`](#schema-plugindatakindinfo) | oui |  |
+
+### `PluginUninstallResult` {#schema-pluginuninstallresult}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `outcome` | chaîne | oui |  |
+| `message` | chaîne | oui |  |
+| `plugin` | [`PluginInfo`](#schema-plugininfo), accepte null | oui |  |
+| `reindexRecommended` | booléen | oui |  |
+| `deleted` | tableau de [`PluginDataKindInfo`](#schema-plugindatakindinfo) | oui |  |
+| `failed` | tableau de chaînes | oui |  |
 
 ### `PluginUnloadInfo` {#schema-pluginunloadinfo}
 

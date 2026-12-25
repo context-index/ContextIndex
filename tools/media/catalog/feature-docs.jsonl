@@ -4965,6 +4965,9 @@
 {"feature": "admin.plugins.tabs", "page": "administration/plugins", "rules": ["quote Plugins","screenshot plugins/credential-remove","screenshot plugins/features","screenshot plugins/install"]}
 {"feature": "admin.plugins.tabs.link", "page": "administration/plugin-store", "rules": ["quote PluginsTabStore"]}
 {"feature": "admin.plugins.tabs.link", "page": "administration/plugins", "rules": ["quote PluginsTabStore","screenshot plugins/credential-remove","screenshot plugins/features","screenshot plugins/install"]}
+{"feature": "admin.plugins.uninstall-dialog", "page": "administration/plugins", "rules": ["child admin.plugins.uninstall-dialog.data","child admin.plugins.uninstall-dialog.remove"]}
+{"feature": "admin.plugins.uninstall-dialog.data", "page": "administration/plugins", "rules": ["quote PluginUninstallDataLegend"]}
+{"feature": "admin.plugins.uninstall-dialog.remove", "page": "administration/plugins", "rules": ["quote PluginUninstall"]}
 {"feature": "admin.plugins.unload-pending", "page": "administration/plugins", "rules": ["quote PluginUnloadPendingTitle","screenshot plugins/install"]}
 {"feature": "admin.plugins.upload-dialog", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/overview"]}
 {"feature": "admin.plugins.warnings", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/overview"]}

@@ -100,7 +100,7 @@ e outras ferramentas também as possam ler:
 | [Monitorização](./reference/monitoring) | 12 | Sessão |
 | [As minhas notificações](./reference/my-notifications) | 10 | Sessão |
 | [Conta](./reference/account) | 3 | Leitura, Sessão |
-| [Administração](./reference/administration) | 174 | Administrador |
+| [Administração](./reference/administration) | 175 | Administrador |
 | [Utilizadores e acesso](./reference/users-and-access) | 11 | Administrador |
 | [Métodos de início de sessão](./reference/sign-in-methods) | 5 | Administrador |
 | [Administração do chat](./reference/chat-administration) | 28 | Administrador |
@@ -113,7 +113,7 @@ e outras ferramentas também as possam ler:
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-435 endpoints em 24 grupos.
+436 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -300,6 +300,7 @@ e outras ferramentas também as possam ler:
 | [`PUT /api/v1/admin/plugins/credentials/{pluginId}/{name}`](./reference/administration#put-admin-plugins-credentials-pluginid-name) | Introduz ou substitui uma credencial que o plugin declara; é cifrada de imediato e nunca é devolvida, registada nos registos nem auditada. | Administração | Administrador |
 | [`DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}`](./reference/administration#delete-admin-plugins-credentials-pluginid-name) | Remove uma credencial guardada de um plugin. | Administração | Administrador |
 | [`POST /api/v1/admin/plugins/packages`](./reference/administration#post-admin-plugins-packages) | Instalar ou atualizar um pacote de plugin (.cipkg) sem reinício; o pacote tem depois de ser aprovado para ser executado. | Administração | Administrador |
+| [`GET /api/v1/admin/plugins/packages/{pluginId}/data`](./reference/administration#get-admin-plugins-packages-pluginid-data) | Os dados que um plugin guarda, por tipo, com quantidades e tamanhos: o que a remoção pode eliminar (uma simulação). | Administração | Administrador |
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](./reference/administration#delete-admin-plugins-packages-pluginid) | Remover um plugin instalado: revogar as respetivas aprovações, desativá-lo sem reinício e eliminar a pasta do pacote. | Administração | Administrador |
 | [`GET /api/v1/admin/plugins/host-version`](./reference/administration#get-admin-plugins-host-version) | Plugins oficiais e esta versão do ContextIndex: se cada plugin instalado está testado, não testado ou não é compatível com esta versão, e a versão que a loja na nuvem disponibiliza. | Administração | Administrador |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](./reference/administration#post-admin-plugins-host-version-acknowledge) | Confirmar que os plugins oficiais instalados não testados com esta versão do ContextIndex continuam em execução. | Administração | Administrador |
