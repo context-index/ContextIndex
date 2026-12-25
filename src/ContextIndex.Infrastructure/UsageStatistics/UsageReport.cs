@@ -129,13 +129,13 @@ public sealed record UsageState
     public int Projects { get; init; }
     /// <summary>Projects per knowledge database: <c>sqlite</c>, <c>postgresql</c>, <c>shared</c> (the management database).</summary>
     public required IReadOnlyDictionary<string, int> ProjectsByDatabase { get; init; }
-    /// <summary>Indexed files of all projects, as a class (<c>0</c>, <c>1-9</c>, <c>10-99</c>, <c>100-999</c>, <c>1k-9k</c>, ..., <c>10m+</c>, <c>unknown</c>).</summary>
+    /// <summary>Indexed files of all projects, as the exact number (<c>unknown</c> when unavailable).</summary>
     public required string Files { get; init; }
-    /// <summary>Chunks of all projects, as a class.</summary>
+    /// <summary>Chunks of all projects, as the exact number or <c>unknown</c>.</summary>
     public required string Chunks { get; init; }
-    /// <summary>Code and data entities of all projects, as a class.</summary>
+    /// <summary>Code and data entities of all projects, as the exact number or <c>unknown</c>.</summary>
     public required string Entities { get; init; }
-    /// <summary>Relations of all projects, as a class.</summary>
+    /// <summary>Relations of all projects, as the exact number or <c>unknown</c>.</summary>
     public required string Relations { get; init; }
     /// <summary>Projects per embedding model: catalog ids, <c>custom</c> (any other model or provider) or <c>none</c> (semantic search off).</summary>
     public required IReadOnlyDictionary<string, int> EmbeddingModels { get; init; }

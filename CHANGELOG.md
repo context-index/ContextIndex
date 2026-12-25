@@ -14,7 +14,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- **Usage statistics send exact index totals:** `state.files`, `state.chunks`, `state.entities` and `state.relations` of the anonymous
+  usage statistics are now the exact numbers instead of ranges such as `10k-99k` (`unknown` when unavailable, as before). This applies to
+  every installation that has usage statistics on; the preview shows the values before they are sent.
 
 ## [0.9.0-beta.8] - 2026-12-25
 
