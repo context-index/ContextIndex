@@ -14,7 +14,9 @@ namespace ContextIndex.Web.Tests;
 /// Every language addresses the user informally (developer guide, Localization, "Translation rules"): du, tu, tú, εσύ, sen, and Arabic in
 /// the masculine singular second person. Every language with formal markers is converted: a language in <see cref="Converted"/> fails on
 /// every formal marker in its UI texts (<c>SharedResource</c>), API reference (<c>ApiDocs</c>), CLI reference texts and documentation pages,
-/// and <see cref="Formal_markers_left_per_language"/> counts the markers per language. German is also checked in <see cref="LanguageTests"/>.
+/// and in the texts outside those files: the API explorer (<c>ScalarUi</c>), the tray menu and the Group Policy texts of the client agent,
+/// and the READMEs with one paragraph per language. <see cref="Formal_markers_left_per_language"/> counts the markers per language. German
+/// is also checked in <see cref="LanguageTests"/>.
 /// While converting a new language, set <c>CONTEXTINDEX_ADDRESS_LANGUAGES=&lt;code&gt;</c> to enforce it before it joins <see cref="Converted"/>.
 /// </summary>
 public sealed partial class FormOfAddressTests
@@ -250,6 +252,20 @@ public sealed partial class FormOfAddressTests
         ("docs-site/i18n/tr/docusaurus-plugin-content-docs/current/cli/reference.mdx", "size"),
     ];
 
+    /// <summary>The culture folder of the Group Policy texts and the name that starts a language's paragraph in a multilingual README.</summary>
+    private static readonly Dictionary<string, (string Culture, string Name)> Locales = new(StringComparer.Ordinal)
+    {
+        ["es"] = ("es-ES", "Español"),
+        ["fr"] = ("fr-FR", "Français"),
+        ["pt"] = ("pt-PT", "Português"),
+        ["el"] = ("el-GR", "Ελληνικά"),
+        ["tr"] = ("tr-TR", "Türkçe"),
+        ["it"] = ("it-IT", "Italiano"),
+    };
+
+    /// <summary>Pages outside the documentation site that carry one paragraph or table row per language.</summary>
+    private static readonly string[] MultilingualReadmes = ["deploy/grafana/native/README.md", "tools/benchmarks/realhw/README.md"];
+
     public static IEnumerable<string> EnforcedLanguages()
     {
         var extra = (Environment.GetEnvironmentVariable(ExtraLanguagesVariable) ?? "")
@@ -407,6 +423,10 @@ public sealed partial class FormOfAddressTests
                 foreach (var finding in Scan(code, kind, $"{set} {(string)data.Attribute("name")!}", (string?)data.Element("value") ?? ""))
                     yield return finding;
         }
+        foreach (var (source, text) in OtherUiTexts(root, code))
+            foreach (var finding in Scan(code, "ui", source, text)) yield return finding;
+        foreach (var file in MultilingualReadmes)
+            foreach (var finding in Scan(code, "docs", file, ReadmeParagraph(root, file, code))) yield return finding;
         var cli = Path.Join(root, "tests", "ContextIndex.IntegrationTests", "CliReference", "Translations", $"{code}.json");
         foreach (var (english, text) in JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(cli))!)
             foreach (var finding in Scan(code, "cli", $"CLI '{english[..Math.Min(50, english.Length)]}'", text)) yield return finding;
@@ -425,6 +445,34 @@ public sealed partial class FormOfAddressTests
             else if (file.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".mdx", StringComparison.OrdinalIgnoreCase))
                 foreach (var finding in Scan(code, "docs", shown, File.ReadAllText(file))) yield return finding;
         }
+    }
+
+    /// <summary>
+    /// The interface texts that are not in <c>SharedResource</c> or <c>ApiDocs</c>: the API explorer (only the languages Scalar does not ship),
+    /// the tray menu of the client agent and its Group Policy texts.
+    /// </summary>
+    private static IEnumerable<(string Source, string Text)> OtherUiTexts(string root, string code)
+    {
+        var scalar = Path.Join(root, "src", "ContextIndex.Web", "Resources", $"ScalarUi.{code}.resx");
+        if (File.Exists(scalar))
+            foreach (var data in XDocument.Load(scalar).Root!.Elements("data"))
+                yield return ($"ScalarUi {(string)data.Attribute("name")!}", (string?)data.Element("value") ?? "");
+        var tray = Path.Join(root, "src", "ContextIndex.Agent", "Cli", "Tray", "tray-strings.json");
+        foreach (var (key, text) in JsonNode.Parse(File.ReadAllText(tray))![code]!.AsObject())
+            yield return ($"Tray {key}", (string?)text ?? "");
+        var policies = Path.Join(root, "contrib", "policies", Locales[code].Culture, "ContextIndexAgent.adml");
+        foreach (var element in XDocument.Load(policies).Descendants().Where(e => !e.HasElements))
+            yield return ($"ADML {code} {(string?)element.Attribute("id") ?? element.Name.LocalName}", element.Value);
+    }
+
+    /// <summary>The paragraph or table row of a language in a multilingual README; a missing one fails instead of passing unread.</summary>
+    private static string ReadmeParagraph(string root, string file, string code)
+    {
+        var name = Locales[code].Name;
+        var paragraph = File.ReadLines(Path.Join(root, file)).SingleOrDefault(l =>
+            l.StartsWith($"**{name}.**", StringComparison.Ordinal) || l.StartsWith($"| {name} |", StringComparison.Ordinal));
+        Assert.True(paragraph is not null, $"{file}: no paragraph of {name}");
+        return paragraph!;
     }
 
     private static IEnumerable<Finding> Scan(string code, string kind, string source, string value)

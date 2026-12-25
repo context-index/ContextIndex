@@ -200,7 +200,8 @@ Other scripts fall back to the system fonts. Text that is not code or an identif
   marker in every UI text, API and CLI reference text and documentation page of every language in `FormOfAddressTests.Converted` (de, it,
   es, fr, el, pt, tr; a new language joins the list with its conversion, and `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` checks it while it is
   being converted) and counts the markers left per language (`Formal_markers_left_per_language`, also written to the file named by
-  `CONTEXTINDEX_ADDRESS_REPORT`). Words that are also the third person ("puede", "su", "pode") are not markers: check them by reading
+  `CONTEXTINDEX_ADDRESS_REPORT`).
+  It also reads the texts outside those files: the API explorer (`ScalarUi`), the tray menu (`tray-strings.json`) and the Group Policy texts (`.adml`) of the client agent, and the READMEs with one paragraph per language. Words that are also the third person ("puede", "su", "pode") are not markers: check them by reading
   the sentence.
 - Texts the user sends to an AI assistant (suggested chat prompts, the generated pgvector prompt) may address the assistant
   informally.
