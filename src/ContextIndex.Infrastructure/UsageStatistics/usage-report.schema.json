@@ -54,10 +54,10 @@
           "propertyNames": { "enum": ["sqlite", "postgresql", "shared"] },
           "additionalProperties": { "type": "integer", "minimum": 0 }
         },
-        "files": { "$ref": "#/$defs/countClass" },
-        "chunks": { "$ref": "#/$defs/countClass" },
-        "entities": { "$ref": "#/$defs/countClass" },
-        "relations": { "$ref": "#/$defs/countClass" },
+        "files": { "$ref": "#/$defs/exactCount" },
+        "chunks": { "$ref": "#/$defs/exactCount" },
+        "entities": { "$ref": "#/$defs/exactCount" },
+        "relations": { "$ref": "#/$defs/exactCount" },
         "embeddingModels": {
           "type": "object",
           "description": "Projects per embedding model: catalog id, custom or none.",
@@ -190,6 +190,6 @@
   },
   "$defs": {
     "range": { "enum": ["0", "1", "2-5", "6-20", "21-100", "101-500", "501+"] },
-    "countClass": { "enum": ["0", "1-9", "10-99", "100-999", "1k-9k", "10k-99k", "100k-999k", "1m-9m", "10m+", "unknown"] }
+    "exactCount": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,18}|unknown)$" }
   }
 }
