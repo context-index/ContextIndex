@@ -201,7 +201,8 @@ Les autres écritures utilisent les polices du système en repli. Les textes qui
   `FormOfAddressTests` échoue en présence d'un marqueur formel dans tout texte de l'interface, tout texte de la référence de l'API et de la CLI
   et toute page de documentation de chaque langue de la liste `FormOfAddressTests.Converted` (de, it, es, fr, el, pt, tr ; une nouvelle langue
   y entre avec sa conversion, et `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` la vérifie pendant sa conversion) et compte les marqueurs restants
-  par langue (`Formal_markers_left_per_language`, également écrit dans le fichier indiqué par `CONTEXTINDEX_ADDRESS_REPORT`). Les mots qui
+  par langue (`Formal_markers_left_per_language`, également écrit dans le fichier indiqué par `CONTEXTINDEX_ADDRESS_REPORT`).
+  Il lit aussi les textes situés hors de ces fichiers : l'explorateur d'API (`ScalarUi`), le menu de la zone de notification (`tray-strings.json`) et les textes de stratégie de groupe (`.adml`) de l'agent client, ainsi que les README comportant un paragraphe par langue. Les mots qui
   sont aussi des formes de la troisième personne (« puede », « su », « pode ») ne sont pas des marqueurs : vérifie-les en lisant la phrase.
 - Les textes que l'utilisateur envoie à un assistant IA (suggestions de prompts de chat, prompt pgvector généré) peuvent s'adresser à l'assistant
   de manière informelle.

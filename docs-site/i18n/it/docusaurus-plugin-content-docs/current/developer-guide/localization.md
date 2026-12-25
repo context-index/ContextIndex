@@ -200,7 +200,8 @@ Per gli altri sistemi di scrittura si usano i font di sistema come ripiego. Il t
   fallisce in presenza di un indicatore formale in qualsiasi testo dell'interfaccia, testo della documentazione di riferimento dell'API e della CLI
   e pagina della documentazione di ogni lingua dell'elenco `FormOfAddressTests.Converted` (de, it, es, fr, el, pt, tr; una nuova lingua entra
   nell'elenco con la sua conversione, e `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` la controlla durante la conversione) e conta gli indicatori
-  rimasti per lingua (`Formal_markers_left_per_language`, scritto anche nel file indicato da `CONTEXTINDEX_ADDRESS_REPORT`). Le parole che
+  rimasti per lingua (`Formal_markers_left_per_language`, scritto anche nel file indicato da `CONTEXTINDEX_ADDRESS_REPORT`).
+  Legge anche i testi che si trovano fuori da quei file: l'esploratore API (`ScalarUi`), il menu dell'area di notifica (`tray-strings.json`) e i testi dei criteri di gruppo (`.adml`) dell'agente client, oltre ai README con un paragrafo per lingua. Le parole che
   sono anche forme di terza persona («puede», «su», «pode») non sono indicatori: controllale leggendo la frase.
 - I testi che l'utente invia a un assistente IA (prompt suggeriti per la chat, il prompt pgvector generato) possono rivolgersi all'assistente
   in modo informale.

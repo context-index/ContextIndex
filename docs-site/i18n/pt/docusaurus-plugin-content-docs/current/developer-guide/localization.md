@@ -200,7 +200,8 @@ Os outros sistemas de escrita recorrem aos tipos de letra do sistema. O texto qu
   falha perante um indicador formal em qualquer texto da interface, texto da referência da API e da CLI e página de documentação de cada idioma
   da lista `FormOfAddressTests.Converted` (de, it, es, fr, el, pt, tr; um idioma novo entra na lista com a sua conversão, e
   `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` verifica-o durante a conversão) e conta os indicadores que restam por idioma
-  (`Formal_markers_left_per_language`, também escrito no ficheiro indicado por `CONTEXTINDEX_ADDRESS_REPORT`). As palavras que também são
+  (`Formal_markers_left_per_language`, também escrito no ficheiro indicado por `CONTEXTINDEX_ADDRESS_REPORT`).
+  Também lê os textos que estão fora desses ficheiros: o explorador da API (`ScalarUi`), o menu do tabuleiro (`tray-strings.json`) e os textos de política de grupo (`.adml`) do agente cliente, bem como os README com um parágrafo por idioma. As palavras que também são
   formas da terceira pessoa («puede», «su», «pode») não são indicadores: verifica-as lendo a frase.
 - Os textos que o utilizador envia a um assistente de IA (prompts sugeridos no chat, o prompt gerado para o pgvector) podem dirigir-se ao assistente
   de forma informal.
