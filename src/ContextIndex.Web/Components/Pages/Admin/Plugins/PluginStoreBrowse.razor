@@ -19,7 +19,8 @@
    catalog not set up or nothing published, it says why and what to do. Logos and screenshots are verified images loaded by the server
    (PluginCatalogImages). Favourites (★) per user (PluginStoreFavoritesService; synced with the linked ContextIndex Cloud account when the
    cloud offers it). A catalog that is on but was never loaded is loaded on the first visit. Id "plugin-catalog": the links of the dark-mode,
-   NPU and acceleration offers land here (?plugin=<id> filters). A catalog older than PluginCatalogService.StoreRefreshAge is loaded again when
+   NPU and acceleration offers land here (?plugin=<id> filters). While the cloud section still loads its store for the first time (a new
+   installation downloads the signed catalog then), an empty list shows as loading, never as "nothing there". A catalog older than PluginCatalogService.StoreRefreshAge is loaded again when
    the store opens; the list updates live after a plugin was installed, approved or removed (PluginLiveComponent). An install whose download
    does not match the stored catalog is retried once with the catalog loaded again (server side); a second mismatch is shown in the install
    dialog only (no toast) with "Refresh catalog". After an install the toast and the detail view lead to the plugin's row to approve it. *@
@@ -68,7 +69,7 @@
                     </Actions>
                 </Callout>
             }
-            @if (Highlight is { Length: > 0 } wanted)
+            @if (Highlight is { Length: > 0 } wanted && !(Waiting && Shown.Count == 0))
             {
                 <Callout Tone="Tone.Info" Dense="true" data-testid="plugin-catalog-filter" data-plugin="@wanted" data-ui-id="admin.plugins.catalog.filter">
                     <ChildContent>
@@ -87,7 +88,7 @@
                     </Actions>
                 </Callout>
             }
-            @if (loading && listings.Count == 0)
+            @if (Waiting && listings.Count == 0)
             {
                 <Skeleton Lines="4" />
             }
@@ -187,6 +188,8 @@
     [Parameter] public EventCallback<string?> HighlightChanged { get; set; }
     /// <summary>The ContextIndex Cloud store as the cloud section knows it (null: commerce off or not loaded yet).</summary>
     [Parameter] public PluginStoreCloudState? Cloud { get; set; }
+    /// <summary>The cloud section has not reported its store yet (it may be downloading the catalog for the first time).</summary>
+    [Parameter] public bool CloudLoading { get; set; }
     /// <summary>Raised after a plugin was installed from the catalog (the page reloads its plugin list).</summary>
     [Parameter] public EventCallback OnInstalled { get; set; }
     /// <summary>A cloud store action (the page hands it to the cloud section).</summary>
@@ -228,6 +231,10 @@
     };
 
     private sealed record CloudStoreItemsKey(object? Store);
+
+    /// <summary>One of the two sources is still loading: an empty list is not known to be empty yet.</summary>
+    private bool Waiting => loading || CloudLoading;
+    private bool wasCloudLoading;
 
     private bool CanRefresh => catalog?.Enabled == true || Cloud is not null;
 
@@ -272,9 +279,10 @@
 
     protected override void OnParametersSet()
     {
-        // The cloud section reloaded its store: merge again.
-        if (!ReferenceEquals(cloudKey.Store, Cloud?.Store))
+        // The cloud section reloaded its store (or finished loading without one): merge again.
+        if (!ReferenceEquals(cloudKey.Store, Cloud?.Store) || wasCloudLoading != CloudLoading)
         {
+            wasCloudLoading = CloudLoading;
             cloudKey = new CloudStoreItemsKey(Cloud?.Store);
             Merge();
         }
@@ -341,7 +349,7 @@
             detail = listings.FirstOrDefault(l => l.Id == open.Id);
             if (detail is null) detailOpen = false;
         }
-        if (!loading && listings.Count == 0 && !emptyCounted)
+        if (!Waiting && listings.Count == 0 && !emptyCounted)
         {
             emptyCounted = true;
             CountFeature("plugin-store.empty." + EmptyReason);

@@ -700,7 +700,7 @@
     private PluginStoreCloudState? reported;
 
     /// <summary>What the browse view shows of the cloud: the store of this version, the link, a running purchase, and whether the cloud was unreachable.</summary>
-    private PluginStoreCloudState? StoreState => overview is null && store is null ? null
+    private PluginStoreCloudState? StoreState => !opened ? null
         : new PluginStoreCloudState(store, overview?.Linked == true, overview?.PendingPurchase is not null,
             overview is { LastFailureAt: { } failed } o && (o.LastContactAt is null || failed > o.LastContactAt), overview?.LastError, ManagedPayments,
             CanLink, overview?.PendingLink is not null);
@@ -749,6 +749,8 @@
 
     private CloudOverview? overview;
     private CloudStore? store;
+    /// <summary>The first load has ended (also when it failed): only then the browse view is told what the cloud offers.</summary>
+    private bool opened;
 
     /// <summary>The announced licensing change of a plugin (catalog <c>licensingChangesAt</c> of its store entry), or null when none is announced.</summary>
     internal static (string Name, DateTimeOffset At)? LicensingChangeOf(CloudStore? store, string pluginId) =>
@@ -791,6 +793,7 @@
     {
         if (!ProductOptions.Commerce.Enabled) return;
         await LoadAsync(refresh: false, open: true);
+        opened = true;
     }
 
     /// <param name="open">The page opens: the signed catalog is fetched first when it was never fetched for this version or is older than an hour.</param>
@@ -800,6 +803,8 @@
         {
             overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, refresh, ct));
             store = await QueryAdminAsync((sp, scope, ct) => open ? sp.Get<CloudService>().OpenStoreAsync(scope, ct) : sp.Get<CloudService>().GetStoreAsync(scope, ct));
+            // Opening may just have contacted the cloud: read the connection again (no request), so the first visit shows it (or that it is offline).
+            if (open) overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetAsync(scope, false, ct));
             subscriptions = await QueryAdminAsync((sp, scope, ct) => sp.Get<CloudService>().GetSubscriptionsAsync(scope, ct));
         });
         licenseEmail = overview?.LicenseEmail;
