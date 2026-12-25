@@ -293,9 +293,13 @@ public sealed class PluginPackageInstaller(
 
     /// <summary>
     /// Removes an installed plugin: revokes its approvals, deactivates it (analyzer plugins immediately) and deletes its package
-    /// folder. The plugin's protected data and its license stay (an administrator removes the license separately).
+    /// folder. The plugin's data and its license stay; deleting them is a choice of <see cref="PluginUninstallService"/>.
     /// </summary>
-    public async Task<PluginActionResult> UninstallAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken)
+    public Task<PluginActionResult> UninstallAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken) =>
+        UninstallAsync(scope, pluginId, cancellationToken, null);
+
+    /// <param name="whileRemoved">Runs after the removal while no other plugin operation can start (no reinstall in between).</param>
+    internal async Task<PluginActionResult> UninstallAsync(AccessScope scope, string pluginId, CancellationToken cancellationToken, Func<Task>? whileRemoved)
     {
         PluginAccess.EnsureAdministrator(scope);
         if (string.IsNullOrWhiteSpace(pluginId) || pluginId.Length > 200) throw ValidationException.For("pluginId", "The plugin id is required.");
@@ -348,9 +352,10 @@ public sealed class PluginPackageInstaller(
             var version = packages.FirstOrDefault()?.Manifest?.Version ?? packages.FirstOrDefault()?.Version ?? active.FirstOrDefault()?.Version;
             var message = restart
                 ? "The plugin was removed. It contributes source connectors or embedding providers and stays active until ContextIndex is restarted."
-                : "The plugin was removed and deactivated without a restart. Its license and protected data are kept.";
+                : "The plugin was removed and deactivated without a restart.";
             await PluginAccess.AuditAsync(audit, scope, "plugin.package.uninstalled", $"{pluginId} {version}", true,
                 $"{message} Folder(s): {string.Join(", ", folders)}; {approvals.Count} approval(s) revoked.", cancellationToken);
+            if (whileRemoved is not null) await whileRemoved();
             return new PluginActionResult(restart ? "restart-required" : "uninstalled", message, null, !restart && active.Count > 0);
         }
         finally

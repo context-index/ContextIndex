@@ -157,11 +157,20 @@ public static class PluginEndpoints
                              "A free plugin with free-plugin terms (manifest pricing) needs acceptFreeTerms=<terms version> (the free-plugin terms were shown and accepted).")
             .Produces<PluginInstallResult>();
 
-        plugins.MapDelete("/packages/{pluginId}", async (HttpContext http, PluginPackageInstaller installer, string pluginId) =>
-                Results.Ok(await installer.UninstallAsync(await http.GetAccessScopeAsync(), pluginId, http.RequestAborted)))
+        plugins.MapGet("/packages/{pluginId}/data", async (HttpContext http, PluginUninstallService service, string pluginId) =>
+                Results.Ok(await service.PreviewAsync(await http.GetAccessScopeAsync(), pluginId, http.RequestAborted)))
+            .WithSummary("The data a plugin keeps, by kind with counts and sizes: what removing it can delete (a dry run).")
+            .WithDescription("The kinds: data-store, protected-store, credentials, permissions, licence, selections, settings and, for a plugin with a source connector, " +
+                             "indexed-documents (the indexed documents of the folders its connector reads).")
+            .Produces<PluginUninstallPreview>();
+
+        plugins.MapDelete("/packages/{pluginId}", async (HttpContext http, PluginUninstallService service, string pluginId, string[]? delete, string? confirm) =>
+                Results.Ok(await service.UninstallAsync(await http.GetAccessScopeAsync(), pluginId, delete, confirm, http.RequestAborted)))
             .Audited("plugin.package.uninstalled").WithSummary("Remove an installed plugin: revoke its approvals, deactivate it without a restart and delete its package folder.")
-            .WithDescription("Plugins contributing source connectors or embedding providers stay active until a restart. The plugin's license and protected data are kept.")
-            .Produces<PluginActionResult>();
+            .WithDescription("Plugins contributing source connectors or embedding providers stay active until a restart. The plugin's data is kept and used again after a " +
+                             "reinstall, except the kinds named with delete (repeat the parameter; see the data listing), which also needs confirm=<plugin id>. " +
+                             "Deleted data cannot be restored.")
+            .Produces<PluginUninstallResult>();
 
         plugins.MapGet("/host-version", async (HttpContext http, PluginHostVersionService service) =>
                 Results.Ok(await service.GetAsync(await http.GetAccessScopeAsync(), http.RequestAborted)))

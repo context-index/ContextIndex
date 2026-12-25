@@ -310,6 +310,7 @@ public static partial class AuditActions
         new("plugin.package.unchanged", "A plugin package upload contained the installed version."),
         new("plugin.package.rejected", "A plugin package was rejected (signature, policy or content)."),
         new("plugin.package.uninstalled", "A plugin package was uninstalled."),
+        new("plugin.uninstall.data-deleted", "An administrator deleted data of a plugin while removing it: one entry per kind of data, with the number of items and their size old → 0."),
         new("plugin.license.uploaded", "A plugin license was uploaded."),
         new("plugin.license.checked", "A plugin's licence check ran after its activation, at the start or in the hourly pass (the state it reported, or no answer; for a free plugin also the host's verdict on its free licence); actor system."),
         new("plugin.free-license.state-changed", "The host's verdict on the licence of a free plugin changed (old → new state): without a valid licence the free plugin is loaded but inactive, with one it works again; actor system."),

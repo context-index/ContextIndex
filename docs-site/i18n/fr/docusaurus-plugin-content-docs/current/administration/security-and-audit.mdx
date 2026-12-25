@@ -587,6 +587,7 @@ lectures auditées (exports et téléchargements).
 | `plugin.package.unchanged` | Un paquet de plugin téléversé contenait la version installée. |
 | `plugin.package.rejected` | Un paquet de plugin a été rejeté (signature, politique ou contenu). |
 | `plugin.package.uninstalled` | Un paquet de plugin a été désinstallé. |
+| `plugin.uninstall.data-deleted` | Un administrateur a supprimé des données d'un plugin en le retirant : une entrée par type de données, avec le nombre d'éléments et leur taille, ancien → 0. |
 | `plugin.license.uploaded` | Une licence de plugin a été téléversée. |
 | `plugin.license.checked` | La vérification de licence d'un plugin s'est exécutée après son activation, au démarrage ou lors du passage horaire (l'état signalé, ou aucune réponse ; pour un plugin gratuit, aussi le verdict de l'hôte sur sa licence gratuite) ; acteur système. |
 | `plugin.free-license.state-changed` | Le verdict de l'hôte sur la licence d'un plugin gratuit a changé (ancien → nouvel état) : sans licence valide, le plugin gratuit est chargé mais inactif ; avec une licence valide, il fonctionne à nouveau ; acteur système. |

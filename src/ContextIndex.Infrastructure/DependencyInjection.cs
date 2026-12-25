@@ -190,6 +190,7 @@ public static class DependencyInjection
         // The licence checks of the plugins loaded at startup run once the services exist (plugins that call the extension points: web and stdio MCP).
         if (host is ContextIndexHostKind.Web or ContextIndexHostKind.McpStdio) services.AddHostedService<PluginLicenseStartupChecks>();
         services.AddScoped<PluginPackageInstaller>();
+        services.AddScoped<PluginUninstallService>();
         services.AddScoped<PluginAdministrationService>();
         // The plugin data store (plugin API 1.6): entries per plugin and project, quota, retention cleanup, export and delete.
         services.AddSingleton<Plugins.Data.PluginDataService>();

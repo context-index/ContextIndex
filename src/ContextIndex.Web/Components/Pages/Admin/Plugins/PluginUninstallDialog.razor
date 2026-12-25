@@ -1,0 +1,52 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@inherits AppComponentBase
+@* Removing a plugin: what data it keeps, what of it to delete (nothing by default), and the typed plugin id before a deletion. *@
+<Dialog @bind-Open="open" Title="@L["PluginUninstallNamed", pluginId]" Icon="@Icons.Trash" Tone="Tone.Error" Alert="true" TestId="plugin-uninstall-dialog">
+    <ChildContent>
+        <div class="ci-stack" data-ui-id="admin.plugins.uninstall-dialog">
+            <p>@L["PluginUninstallIntro"]</p>
+            @if (data is null)
+            {
+                if (loading)
+                {
+                    <p role="status">@L["PluginUninstallDataLoading"]</p>
+                }
+                else
+                {
+                    <Callout Tone="Tone.Warning">@L["PluginUninstallDataFailed"]</Callout>
+                }
+            }
+            else if (data.Count == 0)
+            {
+                <p data-testid="plugin-uninstall-no-data">@L["PluginUninstallNoData"]</p>
+            }
+            else
+            {
+                <fieldset class="ci-stack" data-ui-id="admin.plugins.uninstall-dialog.data">
+                    <legend>@L["PluginUninstallDataLegend"]</legend>
+                    @foreach (var item in data)
+                    {
+                        <Checkbox @key="item.Kind" Label="@Label(item.Kind)" Description="@Amount(item)" Disabled="busy"
+                                  Value="selected.Contains(item.Kind)" ValueChanged="@(value => Select(item.Kind, value))"
+                                  data-testid="@("plugin-uninstall-kind-" + item.Kind)" />
+                    }
+                </fieldset>
+            }
+            @if (selected.Count > 0)
+            {
+                <Callout Tone="Tone.Error" Live="true">@L["PluginUninstallDeleteWarning"]</Callout>
+                <div data-ui-id="admin.plugins.uninstall-dialog.confirm">
+                    <TextField @bind-Value="typed" Immediate="true" Label="@L["PluginUninstallTypeId", pluginId]" AutoComplete="off" data-testid="plugin-uninstall-confirm-id" />
+                </div>
+            }
+        </div>
+    </ChildContent>
+    <Footer>
+        <Button Variant="ButtonVariant.Ghost" OnClick="() => open = false" Disabled="busy">@L["Cancel"]</Button>
+        <Button Variant="ButtonVariant.Danger" Icon="@Icons.Trash" OnClick="RemoveAsync" Loading="busy" Disabled="!CanRemove"
+                data-testid="plugin-uninstall-submit" data-ui-id="admin.plugins.uninstall-dialog.remove">@L["PluginUninstall"]</Button>
+    </Footer>
+</Dialog>

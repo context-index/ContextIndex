@@ -2962,7 +2962,24 @@
   <data name="PluginUpdateReplaces" xml:space="preserve"><value>A versão {0} continua em execução até esta atualização ser aprovada; a aprovação faz a mudança sem reinício.</value></data>
   <data name="PluginUninstall" xml:space="preserve"><value>Remover</value></data>
   <data name="PluginUninstallNamed" xml:space="preserve"><value>Remover o plugin {0}</value></data>
-  <data name="PluginUninstallConfirm" xml:space="preserve"><value>Remover o plugin {0}? A respetiva aprovação é revogada, o plugin é desativado sem reinício e os seus ficheiros são eliminados. A licença e os dados são mantidos.</value></data>
+  <data name="PluginUninstallIntro" xml:space="preserve"><value>A aprovação do plugin é revogada, o plugin é desativado e os seus ficheiros são eliminados. Os dados são mantidos e usados novamente após uma reinstalação, a menos que os seleciones aqui.</value></data>
+  <data name="PluginUninstallDataLoading" xml:space="preserve"><value>A ler os dados do plugin…</value></data>
+  <data name="PluginUninstallDataFailed" xml:space="preserve"><value>Não foi possível listar os dados do plugin. Podes remover o plugin na mesma; os dados são mantidos.</value></data>
+  <data name="PluginUninstallNoData" xml:space="preserve"><value>Este plugin não guarda dados.</value></data>
+  <data name="PluginUninstallDataLegend" xml:space="preserve"><value>Eliminar também estes dados</value></data>
+  <data name="PluginUninstallDeleteWarning" xml:space="preserve"><value>Os dados selecionados são eliminados definitivamente e não podem ser restaurados.</value></data>
+  <data name="PluginUninstallTypeId" xml:space="preserve"><value>Escreve {0} para confirmar</value></data>
+  <data name="PluginUninstallDeleteFailed" xml:space="preserve"><value>Não eliminado: {0}. Consulta o registo do servidor.</value></data>
+  <data name="PluginUninstallKindDataStore" xml:space="preserve"><value>Armazenamento de dados do plugin</value></data>
+  <data name="PluginUninstallKindProtectedStore" xml:space="preserve"><value>Valores protegidos</value></data>
+  <data name="PluginUninstallKindCredentials" xml:space="preserve"><value>Credenciais guardadas</value></data>
+  <data name="PluginUninstallKindPermissions" xml:space="preserve"><value>Permissões concedidas</value></data>
+  <data name="PluginUninstallKindLicence" xml:space="preserve"><value>Licença</value></data>
+  <data name="PluginUninstallKindSelections" xml:space="preserve"><value>Escolhas nos pontos de extensão</value></data>
+  <data name="PluginUninstallKindSettings" xml:space="preserve"><value>Definições do plugin</value></data>
+  <data name="PluginUninstallKindIndexedDocuments" xml:space="preserve"><value>Documentos indexados das suas pastas de origem</value></data>
+  <data name="PluginUninstallItems" xml:space="preserve"><value>{0, plural, one {# item} other {# itens}}</value></data>
+  <data name="PluginUninstallItemsSize" xml:space="preserve"><value>{0, plural, one {# item} other {# itens}} · {1}</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>{0} foi removido sem reinício.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} foi removido; disponibiliza serviços e permanece ativo até o ContextIndex ser reiniciado.</value></data>
   <data name="ExtensionPointsTitle" xml:space="preserve"><value>Pontos de extensão</value></data>

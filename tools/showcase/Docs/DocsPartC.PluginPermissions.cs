@@ -142,6 +142,16 @@ public sealed partial class DocsPartC
                 await DetailAsync(page, variant, "plugins/installed-menu", "[role=menu]:has([data-ui-id='admin.plugins.assemblies.card.actions.details'])");
                 await page.Keyboard.PressAsync("Escape");
             });
+            // Removing a plugin: the dialog that lists the data it keeps (nothing selected; cancelled, the plugin stays for the next captures).
+            await GuardAsync($"plugins/uninstall-dialog [{variant}]", async () =>
+            {
+                await page.Locator("[data-testid=plugin-card] [data-testid=plugin-actions]").ClickAsync();
+                await page.Locator("[data-testid=plugin-uninstall]").ClickAsync();
+                await page.Locator("[data-ui-id='admin.plugins.uninstall-dialog']").WaitForAsync();
+                await page.Locator("[data-testid=plugin-uninstall-submit]:not([disabled])").WaitForAsync();
+                await DetailAsync(page, variant, "plugins/uninstall-dialog", "[data-testid=plugin-uninstall-dialog]");
+                await page.Keyboard.PressAsync("Escape");
+            });
             await page.Locator("[data-ui-id='admin.plugins.installed.filter'][data-ui-key='built-in']").ClickAsync();
             await page.GetByTestId("plugin-installed-search").FillAsync("ML");
             await DetailAsync(page, variant, "plugins/installed-built-in", "[data-testid=plugin-list]", new Regions

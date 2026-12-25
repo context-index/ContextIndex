@@ -84,14 +84,31 @@ public static class PluginCommands
             case "uninstall":
             {
                 if (parsed.Arguments.Count < 2) return Fail(Usage);
-                var result = await scope.ServiceProvider.GetRequiredService<PluginPackageInstaller>().UninstallAsync(Scope, parsed.Arguments[1], CancellationToken.None);
+                var service = scope.ServiceProvider.GetRequiredService<PluginUninstallService>();
+                if (parsed.Has("dry-run"))
+                {
+                    var preview = await service.PreviewAsync(Scope, parsed.Arguments[1], CancellationToken.None);
+                    foreach (var kind in preview.Data)
+                        Console.WriteLine($"{kind.Kind}  {kind.Count}" + (kind.Bytes is { } bytes ? $"  {bytes} bytes" : ""));
+                    return 0;
+                }
+                var kinds = UninstallKinds(parsed.Value("delete-data"));
+                var result = await service.UninstallAsync(Scope, parsed.Arguments[1], kinds, parsed.Value("confirm-id"), CancellationToken.None);
                 Console.WriteLine(result.Message);
-                return 0;
+                return result.Failed.Count == 0 ? 0 : 1;
             }
             default:
                 return Fail(Usage);
         }
     }
+
+    /// <summary>The kinds of <c>--delete-data</c>: a comma separated list, or <c>all</c>.</summary>
+    public static IReadOnlyList<string> UninstallKinds(string? value) => value?.Trim() switch
+    {
+        null or "" => [],
+        "all" => PluginDataKindNames.All,
+        var list => list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries),
+    };
 
     private static int Fail(string message)
     {

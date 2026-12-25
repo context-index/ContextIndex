@@ -75,6 +75,7 @@
 </div>
 
 <PluginApprovalDialog @ref="approvalDialog" OnChanged="ApprovalChangedAsync" />
+<PluginUninstallDialog @ref="uninstallDialog" OnRemoved="UninstalledAsync" />
 
 @code {
     /// <summary>A plugin of an old link (<c>?plugin=&lt;id&gt;</c>): forwarded to the plugin store, which shows it.</summary>
@@ -208,19 +209,12 @@
         if (plugins.FirstOrDefault(p => p.Path == result.Path && p.FileOnDisk) is { CanApprove: true } installed) OpenApprove(installed);
     }
 
-    private async Task UninstallAsync(PluginInfo plugin)
+    private PluginUninstallDialog? uninstallDialog;
+    private void UninstallAsync(PluginInfo plugin) => uninstallDialog?.Open(plugin);
+
+    private async Task UninstalledAsync(PluginUninstallResult result)
     {
-        var id = plugin.PluginId ?? plugin.ExpectedPluginId;
-        if (!await Confirm.AskAsync(L["PluginUninstall"], L["PluginUninstallConfirm", id], L["PluginUninstall"], L["Cancel"])) return;
-        busy = true;
-        PluginActionResult? result = null;
-        if (await TryAsync(async () => result = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginPackageInstaller>().UninstallAsync(scope, id, ct))) && result is not null)
-        {
-            Toast.Add(result.Outcome == "restart-required" ? L["PluginUninstalledRestart", id] : L["PluginUninstalled", id],
-                result.Outcome == "restart-required" ? ToastLevel.Warning : ToastLevel.Success);
-            reindexRecommended |= result.ReindexRecommended;
-        }
-        busy = false;
+        reindexRecommended |= result.ReindexRecommended;
         await LoadAsync();
     }
 

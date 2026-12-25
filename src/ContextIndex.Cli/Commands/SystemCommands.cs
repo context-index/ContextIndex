@@ -142,8 +142,13 @@ public static class SystemCommands
             "POST /api/v1/admin/plugins/packages",
             ["plugin.package.installed", "plugin.package.updated", "plugin.package.unchanged", "plugin.package.rejected", "plugin.free-terms.accepted"], PluginsInstallAsync,
             Details: FreeLicenseStatement.Details);
-        yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package.", CliModes.Both, [], "DELETE /api/v1/admin/plugins/packages/{pluginId}",
-            ["plugin.package.uninstalled"], PluginsUninstallAsync, Confirm: true);
+        yield return new("plugins uninstall", "<plugin-id>", "Revoke, deactivate and remove an installed plugin package. Its data is kept unless --delete-data names it.",
+            CliModes.Both,
+            [CliOption.Text("delete-data", "kinds", "Also delete this data of the plugin, for good: a comma separated list of data-store, protected-store, credentials, " +
+                            "permissions, licence, selections, settings, indexed-documents, or all. Asks you to type the plugin id."),
+             CliOption.Flag("dry-run", "Only list the plugin's data by kind with counts; nothing is removed.")],
+            "DELETE /api/v1/admin/plugins/packages/{pluginId}", ["plugin.package.uninstalled", "plugin.uninstall.data-deleted"], PluginsUninstallAsync, Confirm: true,
+            Details: "Without --delete-data the data is used again after a reinstall. The listing of --dry-run is also GET /api/v1/admin/plugins/packages/{pluginId}/data.");
         yield return new("plugins approve", "<plugin-id>", "Approve an installed plugin.", CliModes.Remote,
             [CliOption.Flag("reviewed", "Confirm review of a package signed by ContextIndex."),
              CliOption.Text("note", "text", "A note recorded with the approval."),
@@ -304,10 +309,27 @@ public static class SystemCommands
     private static async Task<int> PluginsUninstallAsync(CliContext c)
     {
         var id = c.Argument(0, "plugin id");
-        c.Confirm($"Revoke, deactivate and remove the plugin '{id}'?");
-        if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "uninstall"));
-        c.PrintNode(await c.Remote.DeleteAsync($"api/v1/admin/plugins/packages/{E(id)}"));
-        return 0;
+        var path = $"api/v1/admin/plugins/packages/{E(id)}";
+        if (c.Has("dry-run"))
+        {
+            if (!c.IsRemote) return await PluginCommands.RunAsync(c.Services, ParsedCommand.From(c, "uninstall"));
+            c.PrintNode(await c.Remote.GetAsync(path + "/data"));
+            return 0;
+        }
+        var kinds = PluginCommands.UninstallKinds(c.Value("delete-data"));
+        string? typed = null;
+        if (kinds.Count == 0) c.Confirm($"Revoke, deactivate and remove the plugin '{id}'?");
+        else typed = ProjectCommands.TypedConfirmation(c, id);
+        if (!c.IsRemote)
+        {
+            var parsed = ParsedCommand.From(c, "uninstall");
+            if (typed is not null) parsed = parsed with { Options = [.. parsed.Options, ("confirm-id", typed)] };
+            return await PluginCommands.RunAsync(c.Services, parsed);
+        }
+        var query = kinds.Select(k => ("delete", (object?)k)).Append(("confirm", typed)).ToArray();
+        var result = await c.Remote.DeleteAsync(RemoteApi.Query(path, query));
+        c.PrintNode(result);
+        return result?["failed"] is JsonArray { Count: > 0 } ? 1 : 0;
     }
 
     private static async Task<JsonNode> FindPluginAsync(CliContext c, string id)

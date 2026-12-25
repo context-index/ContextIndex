@@ -2962,7 +2962,24 @@
   <data name="PluginUpdateReplaces" xml:space="preserve"><value>يستمر تشغيل الإصدار {0} حتى يُعتمد هذا التحديث؛ ويؤدي الاعتماد إلى التبديل دون إعادة تشغيل.</value></data>
   <data name="PluginUninstall" xml:space="preserve"><value>إزالة</value></data>
   <data name="PluginUninstallNamed" xml:space="preserve"><value>إزالة المكوّن الإضافي {0}</value></data>
-  <data name="PluginUninstallConfirm" xml:space="preserve"><value>هل تريد إزالة المكوّن الإضافي {0}؟ يُبطَل اعتماده ويُعطَّل دون إعادة تشغيل وتُحذف ملفاته. يُحتفظ بترخيصه وبياناته.</value></data>
+  <data name="PluginUninstallIntro" xml:space="preserve"><value>يُبطَل اعتماد المكوّن الإضافي ويُعطَّل وتُحذف ملفاته. يُحتفظ ببياناته وتُستخدم من جديد بعد إعادة تثبيته، إلا إذا حدّدتها هنا.</value></data>
+  <data name="PluginUninstallDataLoading" xml:space="preserve"><value>تجري قراءة بيانات المكوّن الإضافي…</value></data>
+  <data name="PluginUninstallDataFailed" xml:space="preserve"><value>تعذّر عرض بيانات المكوّن الإضافي. لا يزال بإمكانك إزالته، وسيُحتفظ ببياناته.</value></data>
+  <data name="PluginUninstallNoData" xml:space="preserve"><value>لا يحتفظ هذا المكوّن الإضافي بأي بيانات.</value></data>
+  <data name="PluginUninstallDataLegend" xml:space="preserve"><value>احذف أيضًا هذه البيانات</value></data>
+  <data name="PluginUninstallDeleteWarning" xml:space="preserve"><value>تُحذف البيانات المحددة نهائيًا ولا يمكن استرجاعها.</value></data>
+  <data name="PluginUninstallTypeId" xml:space="preserve"><value>اكتب {0} للتأكيد</value></data>
+  <data name="PluginUninstallDeleteFailed" xml:space="preserve"><value>لم يُحذف: {0}. راجع سجل الخادم.</value></data>
+  <data name="PluginUninstallKindDataStore" xml:space="preserve"><value>مخزن بيانات المكوّن الإضافي</value></data>
+  <data name="PluginUninstallKindProtectedStore" xml:space="preserve"><value>القيم المحمية</value></data>
+  <data name="PluginUninstallKindCredentials" xml:space="preserve"><value>بيانات الاعتماد المحفوظة</value></data>
+  <data name="PluginUninstallKindPermissions" xml:space="preserve"><value>الأذونات الممنوحة</value></data>
+  <data name="PluginUninstallKindLicence" xml:space="preserve"><value>الترخيص</value></data>
+  <data name="PluginUninstallKindSelections" xml:space="preserve"><value>الاختيارات في نقاط التوسعة</value></data>
+  <data name="PluginUninstallKindSettings" xml:space="preserve"><value>إعدادات المكوّن الإضافي</value></data>
+  <data name="PluginUninstallKindIndexedDocuments" xml:space="preserve"><value>المستندات المفهرسة من مجلدات المصدر الخاصة به</value></data>
+  <data name="PluginUninstallItems" xml:space="preserve"><value>{0, plural, zero {# عنصر} one {# عنصر} two {# عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}</value></data>
+  <data name="PluginUninstallItemsSize" xml:space="preserve"><value>{0, plural, zero {# عنصر} one {# عنصر} two {# عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}} · {1}</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>أُزيل {0} دون إعادة تشغيل.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>أُزيل {0}، لكنه يقدّم خدمات فيبقى نشطًا حتى إعادة تشغيل ContextIndex.</value></data>
   <data name="ExtensionPointsTitle" xml:space="preserve"><value>نقاط التوسعة</value></data>
