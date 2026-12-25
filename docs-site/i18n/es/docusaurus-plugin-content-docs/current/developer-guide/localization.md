@@ -200,7 +200,8 @@ Los demás sistemas de escritura recurren a las fuentes del sistema. El texto qu
   falla ante un marcador formal en cualquier texto de la interfaz, texto de la referencia de la API y de la CLI y página de la documentación de
   cada idioma de `FormOfAddressTests.Converted` (de, it, es, fr, el, pt, tr; un idioma nuevo entra en la lista con su conversión y
   `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` lo comprueba mientras lo conviertes) y cuenta los marcadores que quedan por idioma
-  (`Formal_markers_left_per_language`, escrito también en el archivo indicado por `CONTEXTINDEX_ADDRESS_REPORT`). Las palabras que también son
+  (`Formal_markers_left_per_language`, escrito también en el archivo indicado por `CONTEXTINDEX_ADDRESS_REPORT`).
+  También lee los textos que están fuera de esos archivos: el explorador de la API (`ScalarUi`), el menú de la bandeja (`tray-strings.json`) y los textos de directiva de grupo (`.adml`) del agente cliente, y los README con un párrafo por idioma. Las palabras que también son
   de tercera persona («puede», «su», «pode») no son marcadores: compruébalas leyendo la frase.
 - Los textos que el usuario envía a un asistente de IA (indicaciones de chat sugeridas, la indicación generada para pgvector) pueden dirigirse al asistente
   de manera informal.

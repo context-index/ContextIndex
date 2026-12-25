@@ -20,7 +20,7 @@
 | Français | Dans Administration → Observabilité, active l’exportation des métriques, des traces et des journaux. Choisis gRPC, saisis l’adresse ci-dessous et règle l’intervalle sur 10 secondes. Choisis le niveau minimal Information pour inclure les événements de sécurité réussis. Teste la connexion et enregistre les réglages. |
 | Italiano | In Amministrazione → Osservabilità, attiva l’esportazione di metriche, tracce e log. Seleziona gRPC, inserisci l’endpoint indicato sotto e imposta un intervallo di 10 secondi. Scegli il livello minimo Informazioni per includere gli eventi di sicurezza riusciti. Verifica la connessione e salva. |
 | Português | Em Administração → Observabilidade, ativa a exportação de métricas, rastreios e registos. Seleciona gRPC, introduz o endereço abaixo e define o intervalo de 10 segundos. Seleciona Informação como nível mínimo para incluir os eventos de segurança bem-sucedidos. Testa a ligação e guarda as definições. |
-| Türkçe | Yönetim → Gözlemlenebilirlik bölümünde dışa aktarımı, metrikleri, izleri ve günlükleri etkinleştirin. gRPC’yi seçin, aşağıdaki uç noktayı girin ve aralığı 10 saniyeye ayarlayın. Başarılı güvenlik olaylarını kaydetmek için en düşük günlük düzeyini Bilgi olarak seçin. Bağlantıyı sınayın ve ayarları kaydedin. |
+| Türkçe | Yönetim → Gözlemlenebilirlik bölümünde dışa aktarımı, metrikleri, izleri ve günlükleri etkinleştir. gRPC’yi seç, aşağıdaki uç noktayı gir ve aralığı 10 saniyeye ayarla. Başarılı güvenlik olaylarını kaydetmek için en düşük günlük düzeyini Bilgi olarak seç. Bağlantıyı sına ve ayarları kaydet. |
 
 | | URL |
 |---|---|

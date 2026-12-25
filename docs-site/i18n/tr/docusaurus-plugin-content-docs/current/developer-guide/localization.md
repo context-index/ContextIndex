@@ -200,7 +200,8 @@ hizalanması gereken yerlerde `font-variant-numeric: tabular-nums` kullan.
   `FormOfAddressTests.Converted` listesindeki her dilin (de, it, es, fr, el, pt, tr; yeni bir dil dönüştürülünce listeye girer ve
   `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` onu dönüştürme sırasında da denetler) herhangi bir arayüz metninde, API ve CLI başvurusu metninde veya
   belge sayfasında resmî hitap işareti bulduğunda başarısız olur ve her dilde kalan işaretleri sayar (`Formal_markers_left_per_language`; sonuç
-  ayrıca `CONTEXTINDEX_ADDRESS_REPORT` ile belirtilen dosyaya yazılır). Aynı zamanda üçüncü kişi biçimi olan sözcükler ("puede", "su", "pode")
+  ayrıca `CONTEXTINDEX_ADDRESS_REPORT` ile belirtilen dosyaya yazılır).
+  Test bu dosyaların dışındaki metinleri de okur: API gezginini (`ScalarUi`), istemci aracının sistem tepsisi menüsünü (`tray-strings.json`) ve grup ilkesi metinlerini (`.adml`), ayrıca her dil için bir paragraf içeren README dosyalarını. Aynı zamanda üçüncü kişi biçimi olan sözcükler ("puede", "su", "pode")
   işaret sayılmaz: bunları cümleyi okuyarak denetle.
 - Kullanıcının bir yapay zekâ asistanına gönderdiği metinler (önerilen sohbet istemleri, oluşturulan pgvector istemi), asistana
   samimi bir dille hitap edebilir.

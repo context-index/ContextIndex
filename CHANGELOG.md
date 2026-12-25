@@ -16,9 +16,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Changed
 
-- **Informal address in every language:** the dashboard, the e-mails and other notifications, the API and command line reference and the
-  documentation now address you informally in French (tu), Spanish (tú), Portuguese (tu), Greek (εσύ) and Turkish (sen), as they already
-  did in German and Italian. Arabic stays Modern Standard Arabic.
+- **Informal address in every language:** the dashboard, the tray menu of the client agent, the e-mails and other notifications, the API and
+  command line reference and the documentation now address you informally in French (tu), Spanish (tú), Portuguese (tu), Greek (εσύ) and
+  Turkish (sen), as they already did in German and Italian. Arabic stays Modern Standard Arabic.
 - **Web search of the chat uses ContextIndex Engine:** SearXNG is asked and result pages are read by the engine, which checks addresses more
   strictly (cloud metadata services outside the link-local range, reserved IPv6 ranges) and uses no proxy. If SearXNG can only be reached
   through a proxy, switch off *Web search with ContextIndex Engine* in the AI model settings: the previous web search stays available for

@@ -201,7 +201,8 @@ Andere Schriftsysteme greifen auf die Systemschriftarten zurück. Text, der wede
   einem Merkmal der formellen Anrede in jedem UI-Text, jedem Text der API- und CLI-Referenz und jeder Dokumentationsseite jeder Sprache in
   `FormOfAddressTests.Converted` fehl (de, it, es, fr, el, pt, tr; eine neue Sprache kommt mit ihrer Umstellung in die Liste, und
   `CONTEXTINDEX_ADDRESS_LANGUAGES=<code>` prüft sie schon während der Umstellung) und zählt die verbleibenden Merkmale pro Sprache
-  (`Formal_markers_left_per_language`, zusätzlich in die Datei geschrieben, die `CONTEXTINDEX_ADDRESS_REPORT` angibt). Wörter, die auch die
+  (`Formal_markers_left_per_language`, zusätzlich in die Datei geschrieben, die `CONTEXTINDEX_ADDRESS_REPORT` angibt).
+  Er liest auch die Texte ausserhalb dieser Dateien: den API-Explorer (`ScalarUi`), das Tray-Menü (`tray-strings.json`) und die Gruppenrichtlinientexte (`.adml`) des Client-Agenten sowie die README-Dateien mit einem Absatz pro Sprache. Wörter, die auch die
   dritte Person sind („puede“, „su“, „pode“), sind keine Merkmale: Prüfe sie, indem du den Satz liest.
 - Texte, die der Benutzer an einen KI-Assistenten sendet (vorgeschlagene Chat-Prompts, der generierte pgvector-Prompt), dürfen den Assistenten
   informell ansprechen.
