@@ -52,6 +52,8 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     public static readonly TimeSpan RenewalMargin = TimeSpan.FromDays(7);
     /// <summary>The account's licences are fetched this often (and whenever a licence is in its last 7 days or in grace).</summary>
     public static readonly TimeSpan LicenseSyncInterval = TimeSpan.FromHours(24);
+    /// <summary>How soon opening the plugin store repeats a failed catalog download while there is no catalog of this version to list.</summary>
+    public static readonly TimeSpan EmptyStoreRetryAge = TimeSpan.FromMinutes(1);
     /// <summary>The yearly confirmation is asked for proactively this long before <c>reconfirmAfter</c>.</summary>
     public static readonly TimeSpan ReconfirmNotice = TimeSpan.FromDays(30);
 
@@ -327,13 +329,17 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
     /// <summary>
     /// The store when the plugin store opens: the signed catalog is fetched first (<see cref="RefreshCatalogAsync"/>) when none was fetched from
     /// this cloud for this version yet, or the last fetch is older than <see cref="Extensions.PluginCatalogService.StoreRefreshAge"/>; otherwise the
-    /// stored one (no request). With the automatic check switched off: always the stored one.
+    /// stored one (no request). With the automatic check switched off: always the stored one. While there is nothing to list (every fetch for this
+    /// version failed so far, for example on a new installation), opening tries again after <see cref="EmptyStoreRetryAge"/> already.
     /// </summary>
     public async Task<CloudStore> OpenStoreAsync(AccessScope scope, CancellationToken cancellationToken)
     {
         PluginAccess.EnsureAdministrator(scope);
         EnsureEnabled();
-        if (await CatalogDueAsync(Extensions.PluginCatalogService.StoreRefreshAge, cancellationToken)) await RefreshCatalogCoreAsync(scope, background: false, cancellationToken);
+        var stored = await store.ReadCatalogAsync(db, cancellationToken);
+        var nothingToList = stored.CatalogVersion is null || stored.HostVersion != CloudClient.HostVersion;
+        var age = nothingToList ? EmptyStoreRetryAge : Extensions.PluginCatalogService.StoreRefreshAge;
+        if (await CatalogDueAsync(age, cancellationToken)) await RefreshCatalogCoreAsync(scope, background: false, cancellationToken);
         return await StoreAsync(cancellationToken);
     }
 

@@ -63,6 +63,81 @@ public sealed class CloudServerFixture : CloudServerFixtureBase
     }
 }
 
+/// <summary>A new installation: no catalog was ever fetched, nobody clicked anything. One plugin in the cloud.</summary>
+public sealed class FreshCloudStoreFixture : CloudServerFixtureBase
+{
+    /// <summary>While set and not completed, the catalog index is not answered (a slow first download).</summary>
+    public Task? CatalogHold { get; set; }
+
+    protected override AppServerOptions Options
+    {
+        get
+        {
+            var cloud = base.Options;
+            return new AppServerOptions
+            {
+                Settings = cloud.Settings,
+                ConfigureServices = services =>
+                {
+                    cloud.ConfigureServices!(services);
+                    services.AddHttpClient(CloudClient.HttpClientName).AddHttpMessageHandler(() => new HoldCatalog(this));
+                },
+            };
+        }
+    }
+
+    private sealed class HoldCatalog(FreshCloudStoreFixture fixture) : DelegatingHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (fixture.CatalogHold is { } hold && request.RequestUri!.AbsolutePath.EndsWith("/index.json", StringComparison.Ordinal))
+                await hold.WaitAsync(cancellationToken);
+            return await base.SendAsync(request, cancellationToken);
+        }
+    }
+
+    protected override void Configure(FakeCloud cloud) =>
+        cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
+}
+
+/// <summary>
+/// Administration → Plugin store on a new installation: the first visit lists the plugins without a click on Check the catalog, and while the
+/// catalog is still downloading it shows as loading, not as an empty store.
+/// </summary>
+public sealed class CloudStoreFreshInstallTests(FreshCloudStoreFixture fixture, PlaywrightFixture playwright)
+    : BrowserTest<FreshCloudStoreFixture>(fixture, playwright), IClassFixture<FreshCloudStoreFixture>
+{
+    [Fact]
+    public async Task The_first_visit_lists_the_catalog_without_a_click()
+    {
+        Assert.DoesNotContain(Fixture.Cloud.Calls, c => c.Path.EndsWith("/index.json", StringComparison.Ordinal));
+        var download = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Fixture.CatalogHold = download.Task;
+        var listing = Page.Locator("[data-ui-id='admin.plugins.store.listing']");
+        try
+        {
+            // In-app navigation, as from the menu: the page is interactive while the catalog downloads.
+            await GotoAsync("/admin/plugins");
+            await Page.Locator("[data-ui-id='admin.plugins.tabs.link'][data-ui-key='store']").ClickAsync();
+            await Expect(listing).ToBeVisibleAsync();
+            // The store's own (local) data is loaded well within this time; only the download is left. A negative check without the wait
+            // passes before the store has decided what to show.
+            await Page.WaitForTimeoutAsync(3000);
+            await Expect(listing.GetByTestId("loading")).ToBeVisibleAsync();
+            await Expect(listing.GetByTestId("plugin-store-empty")).ToHaveCountAsync(0);
+            await Expect(listing.GetByTestId("plugin-store-card")).ToHaveCountAsync(0);
+        }
+        finally
+        {
+            download.SetResult();
+        }
+        await Expect(listing.Locator("[data-testid='plugin-store-card'][data-plugin='contextindex.npu-acceleration']")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Expect(listing.GetByTestId("plugin-store-empty")).ToHaveCountAsync(0);
+        Assert.Contains(Fixture.Cloud.Calls, c => c.Path.EndsWith("/index.json", StringComparison.Ordinal));
+        await AssertHealthyAsync();
+    }
+}
+
 /// <summary>
 /// Administration → Plugins → ContextIndex Cloud in the browser: link the server with the device code (the page notices the approval), check the
 /// signed catalog of this version, get a free Personal licence with the non-commercial confirmation (the licence is installed and its seat
