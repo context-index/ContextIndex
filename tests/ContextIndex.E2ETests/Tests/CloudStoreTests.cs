@@ -119,8 +119,13 @@ public sealed class CloudStoreFreshInstallTests(FreshCloudStoreFixture fixture, 
             // In-app navigation, as from the menu: the page is interactive while the catalog downloads.
             await GotoAsync("/admin/plugins");
             await Page.Locator("[data-ui-id='admin.plugins.tabs.link'][data-ui-key='store']").ClickAsync();
+            await Expect(listing).ToBeVisibleAsync();
+            // The store's own (local) data is loaded well within this time; only the download is left. A negative check without the wait
+            // passes before the store has decided what to show.
+            await Page.WaitForTimeoutAsync(3000);
             await Expect(listing.GetByTestId("loading")).ToBeVisibleAsync();
             await Expect(listing.GetByTestId("plugin-store-empty")).ToHaveCountAsync(0);
+            await Expect(listing.GetByTestId("plugin-store-card")).ToHaveCountAsync(0);
         }
         finally
         {
