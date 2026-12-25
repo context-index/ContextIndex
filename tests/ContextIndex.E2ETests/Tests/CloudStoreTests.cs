@@ -66,6 +66,36 @@ public sealed class CloudServerFixture : CloudServerFixtureBase
 /// <summary>A new installation: no catalog was ever fetched, nobody clicked anything. One plugin in the cloud.</summary>
 public sealed class FreshCloudStoreFixture : CloudServerFixtureBase
 {
+    /// <summary>While set and not completed, the catalog index is not answered (a slow first download).</summary>
+    public Task? CatalogHold { get; set; }
+
+    protected override AppServerOptions Options
+    {
+        get
+        {
+            var cloud = base.Options;
+            return new AppServerOptions
+            {
+                Settings = cloud.Settings,
+                ConfigureServices = services =>
+                {
+                    cloud.ConfigureServices!(services);
+                    services.AddHttpClient(CloudClient.HttpClientName).AddHttpMessageHandler(() => new HoldCatalog(this));
+                },
+            };
+        }
+    }
+
+    private sealed class HoldCatalog(FreshCloudStoreFixture fixture) : DelegatingHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (fixture.CatalogHold is { } hold && request.RequestUri!.AbsolutePath.EndsWith("/index.json", StringComparison.Ordinal))
+                await hold.WaitAsync(cancellationToken);
+            return await base.SendAsync(request, cancellationToken);
+        }
+    }
+
     protected override void Configure(FakeCloud cloud) =>
         cloud.Plugins.Add(new FakeCloud.Plugin("contextindex.npu-acceleration", "NPU acceleration", Personal: true, TrialDays: 3));
 }
@@ -82,7 +112,7 @@ public sealed class CloudStoreFreshInstallTests(FreshCloudStoreFixture fixture, 
     {
         Assert.DoesNotContain(Fixture.Cloud.Calls, c => c.Path.EndsWith("/index.json", StringComparison.Ordinal));
         var download = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        Fixture.Cloud.CatalogHold = download.Task;
+        Fixture.CatalogHold = download.Task;
         var listing = Page.Locator("[data-ui-id='admin.plugins.store.listing']");
         try
         {
