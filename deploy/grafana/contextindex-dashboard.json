@@ -1901,7 +1901,7 @@
             "drawStyle" : "line",
             "fillOpacity" : 10,
             "lineWidth" : 1,
-            "showPoints" : "never",
+            "showPoints" : "always",
             "spanNulls" : false
           },
           "unit" : "suffix: tok/s",
@@ -1933,7 +1933,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (gen_ai_request_model) (rate(contextindex_chat_generated_tokens_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum by (gen_ai_request_model) (rate(contextindex_chat_generation_time_seconds_total{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) >= 0",
+          "expr" : "sum by (gen_ai_request_model) (((contextindex_chat_generated_tokens_total{job=~\"$job\", instance=~\"$instance\"} - contextindex_chat_generated_tokens_total{job=~\"$job\", instance=~\"$instance\"} offset $__rate_interval) >= 0 or contextindex_chat_generated_tokens_total{job=~\"$job\", instance=~\"$instance\"})) / sum by (gen_ai_request_model) (((contextindex_chat_generation_time_seconds_total{job=~\"$job\", instance=~\"$instance\"} - contextindex_chat_generation_time_seconds_total{job=~\"$job\", instance=~\"$instance\"} offset $__rate_interval) >= 0 or contextindex_chat_generation_time_seconds_total{job=~\"$job\", instance=~\"$instance\"})) >= 0",
           "legendFormat" : "{{gen_ai_request_model}}",
           "range" : true,
           "refId" : "A"
@@ -1947,7 +1947,7 @@
         "type" : "prometheus",
         "uid" : "${datasource}"
       },
-      "description" : "",
+      "description" : "Tokens per second over each step; the tokens of one single answer are visible as a short spike.",
       "fieldConfig" : {
         "defaults" : {
           "custom" : {
@@ -1985,7 +1985,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum by (gen_ai_request_model, gen_ai_token_type) (rate(gen_ai_client_token_usage_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr" : "sum by (gen_ai_request_model, gen_ai_token_type) (((gen_ai_client_token_usage_sum{job=~\"$job\", instance=~\"$instance\"} - gen_ai_client_token_usage_sum{job=~\"$job\", instance=~\"$instance\"} offset $__interval) >= 0 or gen_ai_client_token_usage_sum{job=~\"$job\", instance=~\"$instance\"})) / ($__interval_ms / 1000)",
           "legendFormat" : "{{gen_ai_request_model}} {{gen_ai_token_type}}",
           "range" : true,
           "refId" : "A"
@@ -2006,7 +2006,7 @@
             "drawStyle" : "line",
             "fillOpacity" : 10,
             "lineWidth" : 1,
-            "showPoints" : "never",
+            "showPoints" : "always",
             "spanNulls" : false
           },
           "unit" : "s",
@@ -2038,7 +2038,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_time_to_first_token_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))) >= 0",
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (((contextindex_chat_time_to_first_token_seconds_bucket{job=~\"$job\", instance=~\"$instance\"} - contextindex_chat_time_to_first_token_seconds_bucket{job=~\"$job\", instance=~\"$instance\"} offset $__rate_interval) >= 0 or contextindex_chat_time_to_first_token_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}))) >= 0",
           "legendFormat" : "{{gen_ai_request_model}}",
           "range" : true,
           "refId" : "A"
@@ -2177,7 +2177,7 @@
             "drawStyle" : "line",
             "fillOpacity" : 10,
             "lineWidth" : 1,
-            "showPoints" : "never",
+            "showPoints" : "always",
             "spanNulls" : false
           },
           "unit" : "short",
@@ -2209,7 +2209,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "sum(rate(contextindex_chat_retrieval_passages_sum{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) / sum(rate(contextindex_chat_retrieval_passages_count{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval])) >= 0",
+          "expr" : "sum(((contextindex_chat_retrieval_passages_sum{job=~\"$job\", instance=~\"$instance\"} - contextindex_chat_retrieval_passages_sum{job=~\"$job\", instance=~\"$instance\"} offset $__rate_interval) >= 0 or contextindex_chat_retrieval_passages_sum{job=~\"$job\", instance=~\"$instance\"})) / sum(((contextindex_chat_retrieval_passages_count{job=~\"$job\", instance=~\"$instance\"} - contextindex_chat_retrieval_passages_count{job=~\"$job\", instance=~\"$instance\"} offset $__rate_interval) >= 0 or contextindex_chat_retrieval_passages_count{job=~\"$job\", instance=~\"$instance\"})) >= 0",
           "legendFormat" : "passages",
           "range" : true,
           "refId" : "A"
@@ -2302,7 +2302,7 @@
             "drawStyle" : "line",
             "fillOpacity" : 10,
             "lineWidth" : 1,
-            "showPoints" : "never",
+            "showPoints" : "always",
             "spanNulls" : false
           },
           "unit" : "s",
@@ -2334,7 +2334,7 @@
             "type" : "prometheus",
             "uid" : "${datasource}"
           },
-          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (rate(contextindex_chat_model_load_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}[$__rate_interval]))) >= 0",
+          "expr" : "histogram_quantile(0.95, sum by (le, gen_ai_request_model) (((contextindex_chat_model_load_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"} - contextindex_chat_model_load_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"} offset $__rate_interval) >= 0 or contextindex_chat_model_load_duration_seconds_bucket{job=~\"$job\", instance=~\"$instance\"}))) >= 0",
           "legendFormat" : "{{gen_ai_request_model}}",
           "range" : true,
           "refId" : "A"
