@@ -14,15 +14,16 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
-Nothing yet.
-
-## [0.9.0-beta.8] - 2026-12-25
-
 ### Changed
 
 - **Usage statistics send exact index totals:** `state.files`, `state.chunks`, `state.entities` and `state.relations` of the anonymous
   usage statistics are now the exact numbers instead of ranges such as `10k-99k` (`unknown` when unavailable, as before). This applies to
   every installation that has usage statistics on; the preview shows the values before they are sent.
+
+## [0.9.0-beta.8] - 2026-12-25
+
+### Changed
+
 - **Informal address in every language:** the dashboard, the tray menu of the client agent, the e-mails and other notifications, the API and
   command line reference and the documentation now address you informally in French (tu), Spanish (tú), Portuguese (tu), Greek (εσύ) and
   Turkish (sen), as they already did in German and Italian. Arabic stays Modern Standard Arabic.
