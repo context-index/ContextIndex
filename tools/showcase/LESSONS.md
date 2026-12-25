@@ -166,6 +166,9 @@ check in the pilot all the same.
 | E12 | A worker was stopped while its driver went on | The driver runs detached, and nobody had written that down | The next worker looked for it first | Look for a running driver and the lock before you start one | `shots-pc2c` |
 | E13 | The first answer timed out on a runner; empty `.git` folders and one connection were lost | 300 seconds are too short without a graphics card; zip files drop empty folders | Working installation prepared first, a tar file, a retry for the download | Pilot with one language and one theme | `shots-actions` |
 | E14 | The generator ended once with 0xC0000409 | Unknown; it did not come back | None | Keep the log and the Windows event if it returns | `shots-pc2b`, `shots-pc2d` |
+| E15 | 6,336 admin variants failed at once on a fresh work folder ("needs the working installation of the models step") | The media tool ordered the steps by name, so `admin` ran before `models` | The models step is planned first | The plan printed before the run | `media-generator-admin-crash` |
+| E16 | The retry crashed in the admin and workspace steps (`tokenizer.json` not found, chat model "not installed") | `--retry-failed` without `--cache`: the default `<work>/cache` was empty, and the printed retry command did not name the cache | The retry command names it; a run without the models step stops at once when the installation or the models are missing | Same `--work` and `--cache` as the first run | `media-generator-admin-crash` |
+| E17 | 108 PostgreSQL variants of setup and troubleshooting had no image ("refused capture") | No `--postgres-admin` | **Open:** pass it, or leave these screenshots out | `CONTEXTINDEX_DOCS_POSTGRES_ADMIN` is set | `media-generator-admin-crash` |
 
 ## Privacy and identifiers
 

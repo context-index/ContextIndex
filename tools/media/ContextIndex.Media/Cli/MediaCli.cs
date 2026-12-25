@@ -496,10 +496,12 @@ public sealed partial class MediaCli
         var workPath = Path.GetFullPath(work);
         var runFolder = Path.Combine(workPath, RunFolder);
         var minimumFree = (long)(Number("--min-free-gb", 10) * 1024 * 1024 * 1024);
+        var cachePath = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache"));
         var regenerator = new ScreenshotRegenerator(config, root, output)
         {
             WorkDirectory = workPath,
-            CacheDirectory = Path.GetFullPath(Value("--cache") ?? Path.Combine(work, "cache")),
+            CacheDirectory = cachePath,
+            Preflight = runs => RegenerationPlanner.MissingModelsData(runs, config, workPath, cachePath),
             StagingDirectory = Path.GetFullPath(Value("--staging") ?? Path.Combine(work, "media-staging")),
             TargetDirectory = Path.GetFullPath(Value("--target") ?? Path.Combine(root, config.Screenshots.Checkout)),
             MetadataFile = Path.GetFullPath(Value("--metadata") ?? Path.Combine(root, config.Screenshots.SiteMetadata)),
@@ -520,7 +522,7 @@ public sealed partial class MediaCli
             output($"{group.Key}: {group.Count()}  " + string.Join(", ", group.Take(group.Key == VariantOutcome.Failed ? 0 : 20).Select(o => $"{o.Variant.Id} {o.Variant.Key}" + (o.Detail is null ? "" : $" ({o.Detail})"))));
         var failed = outcomes.Where(o => o.Result == VariantOutcome.Failed).ToList();
         foreach (var outcome in failed) output($"  FAILED {outcome.Variant.Id} [{outcome.Variant.Key}]: {outcome.Detail}");
-        if (failed.Count > 0) output($"{failed.Count} variant(s) failed and are recorded in {runFolder}: `media regenerate --retry-failed --work {work}` repeats only them");
+        if (failed.Count > 0) output($"{failed.Count} variant(s) failed and are recorded in {runFolder}: `media regenerate --retry-failed --work {work} --cache {cachePath}` repeats only them");
         var skipped = registry.Shots.Sum(s => s.Variants.Count) - outcomes.Count;
         output($"skipped (not affected): {skipped}");
         if (outputDirectory is not null)
