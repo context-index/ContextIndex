@@ -290,6 +290,10 @@ lecturas auditadas (exportaciones y descargas).
 | `project.deletion-requested` | Se solicitó la eliminación de un proyecto (el proyecto se oculta y se bloquea; una solicitud repetida se une a ella o la reintenta). |
 | `project.deleted` | Se eliminaron un proyecto, sus bases de datos y los datos de su índice, o la eliminación falló con su motivo (los archivos de origen nunca se modifican). |
 | `project.access-removed` | Se quitaron las concesiones de permisos de un proyecto eliminado. |
+| `project.exported` | Se exportó un proyecto como paquete (documentos indexados, vectores y configuración). |
+| `project.import-checked` | Se comprobó un paquete de proyecto en este servidor (modelo, espacio vectorial, id); no se cambió nada. |
+| `project.imported` | Se importó un proyecto desde un paquete: vectores conservados o regenerados y carpetas aún sin asignar. |
+| `project.import-failed` | La importación de un paquete de proyecto se rechazó o falló (con el motivo); no se creó ningún proyecto. |
 | `project.embedding-changed` | Se cambió el perfil de embeddings de un proyecto (anterior → nuevo). |
 | `project.embedding-bulk-changed` | Se cambió el perfil de embeddings de varios proyectos a la vez. |
 | `project.storage.provisioned` | Se creó la base de datos de un proyecto. |

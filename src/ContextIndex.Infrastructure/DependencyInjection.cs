@@ -399,6 +399,7 @@ public static class DependencyInjection
         services.AddSingleton<HfEmbeddingClient>();
         services.AddSingleton<HfEmbeddingDownloadService>();
         services.AddScoped<ProjectEmbeddingService>();
+        services.AddScoped<Portability.ProjectPortabilityService>();
         services.AddScoped<EmbeddingProfileAdministration>();
 
         // Modules

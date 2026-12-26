@@ -1003,5 +1003,13 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "فهرس البحث من ContextIndex Engine الخاص بالمشروع: الحالة والنسخ المبنية وآخر إعادة بناء.",
   "Build the search index from the stored content and check it (searches do not change yet).": "بناء فهرس البحث من المحتوى المخزَّن والتحقق منه (لا تتغير عمليات البحث بعد).",
   "Let searches of the project use the rebuilt search index.": "جعل عمليات البحث في المشروع تستخدم فهرس البحث المعاد بناؤه.",
-  "Let searches use the project's own tables again and delete the search index.": "جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث."
+  "Let searches use the project's own tables again and delete the search index.": "جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث.",
+  "Export a project (documents, vectors and configuration) as a bundle for another server.": "تصدير مشروع (المستندات والمتجهات والإعدادات) في حزمة لخادم آخر.",
+  "The bundle holds the indexed text of every document: treat it like the source files.": "تحتوي الحزمة على النص المفهرس لكل مستند: عاملها كما تعامل ملفات المصدر.",
+  "Check a project bundle: model, vector space, project id and source folders. Changes nothing.": "فحص حزمة مشروع: النموذج وفضاء المتجهات ومعرّف المشروع ومجلدات المصادر. لا يغيّر شيئًا.",
+  "Import a project bundle without indexing or embedding it again.": "استيراد حزمة مشروع دون فهرستها أو تضمينها من جديد.",
+  "A catalog model that is missing is downloaded first with 'contextindex models download <model>' (add --accept-license when the model has a license to accept).": "يُنزَّل أولًا نموذج الكتالوج المفقود بالأمر 'contextindex models download <model>' (أضف --accept-license إذا كان للنموذج ترخيص يجب قبوله).",
+  "The id of the imported project (default: the id in the bundle).": "معرّف المشروع المستورد (الافتراضي: المعرّف الموجود في الحزمة).",
+  "The path of a source folder on the server (repeatable). Folders without a path are imported disabled.": "مسار مجلد مصدر على الخادم (يمكن تكراره). تُستورد المجلدات التي لا مسار لها معطّلة.",
+  "Leave the bundled vectors out and embed with this server's default model (when they cannot be used here).": "استبعاد متجهات الحزمة والتضمين بالنموذج الافتراضي لهذا الخادم (عندما يتعذّر استخدامها هنا)."
 }

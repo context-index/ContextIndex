@@ -1,0 +1,60 @@
+---
+title: "Bir projeyi başka bir sunucuya taşıma"
+description: "Bir projeyi paket olarak dışa aktarın ve yeniden dizinlemeden veya gömmeden başka bir ContextIndex sunucusuna içe aktarın."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+Bir projeyi bir sunucuda dışa aktarıp başka birinde içe aktarın ya da bir çalışma arkadaşınıza verin. Dizinlenen belgeler ve vektörleri onunla birlikte taşınır; diğer sunucu bunları yeniden dizinlemez veya gömmez. Yalnızca yöneticiler içindir; her adım denetim günlüğüne yazılır.
+
+## Pakette neler var {#bundle}
+
+Paket, projenin bilgisini bir SQLite dosyası olarak ve bir bildirim dosyasıyla içeren tek bir `.ciproject` dosyasıdır: gömme modeli, varyantı, hassasiyeti ve vektör uzayı, şema ve çözümleyici sürümleri ve kaynak klasörler. PostgreSQL’de veya paylaşılan veritabanında duran projeler de aynı biçimde dışa aktarılır; paket her ikisine de içe aktarılabilir.
+
+:::warning
+
+Paket her belgenin dizinlenmiş metnini ve sunucunuzdaki klasör yollarını içerir. Onu kaynak dosyalar gibi koruyun ve yalnızca güvendiğiniz kişilerin paketlerini içe aktarın.
+
+:::
+
+## Dışa aktarma {#export}
+
+Projeyi açın ve <span class="ci-ui" data-key="ExportProject">Projeyi dışa aktar</span> seçeneğini seçin. Tarayıcı paketi indirir.
+
+## İçe aktarma {#import}
+
+Diğer sunucuda **Projeler** sayfasını açın, <span class="ci-ui" data-key="ImportProject">Projeyi içe aktar</span> seçeneğini ve dosyayı seçin. ContextIndex önce dosyayı denetler ve hiçbir şeyi değiştirmez:
+
+| Denetim sonucu | Ne yapabilirsiniz |
+|---|---|
+| Model aynı vektörleri veriyor | İçe aktarın. Hiçbir şey yeniden gömülmez. |
+| Gömme modeli eksik | <span class="ci-ui" data-key="ImportDownloadModel">Modeli indir</span> seçeneğini seçin (istenirse lisansını kabul edin) veya sunucunun model indirmesini kullanın. |
+| Hiçbir profilde bu vektör uzayı yok (örneğin bir model sunucusu) | O modelin gömme profilini kurun veya yeniden gömerek içe aktarın. |
+| Model farklı vektörler veriyor veya karşılaştırılamıyor | <span class="ci-ui" data-key="ImportReembed">Vektörleri dahil etme ve bu sunucunun varsayılan modeliyle yeniden göm</span> kutusunu işaretleyin: belgeler taşınır, vektörler bu sunucunun varsayılan modeliyle yeniden hesaplanır. |
+| Bu kimlikte bir proje var | Başka bir kimlik girin. |
+| Paket daha yeni bir ContextIndex’ten | Önce bu sunucuyu güncelleyin. |
+
+Denetim, aynı sınama metinlerini iki sunucuda da gömer ve vektörleri gömme donanımının vektör tutarlılığı denetimindeki eşikle karşılaştırır.
+
+## Kaynak klasörler {#source-folders}
+
+Klasör yolları makineden makineye değişir; bu yüzden ContextIndex bir paketteki yolları kendiliğinden asla kullanmaz. Her klasörün bu sunucuda nerede olduğunu girin. Boş bırakılan klasör devre dışı içe aktarılır: belgeleri aranabilir kalır ve proje ayarlarında yolunu belirleyip etkinleştirene kadar hiçbir şey onları okumaz veya silmez. Sonraki dizinleme değişmeyen dosyaların vektörlerini korur. Eşlediğiniz bir uzak Git aynası yerel klasör olur.
+
+## Komut satırı ve API {#cli-and-api}
+
+Aynı adımlar komut olarak (`projects export`, `projects import-check`, `projects import`, bkz. [CLI başvurusu](../cli/reference.mdx)) ve `/api/v1/manage` altındaki HTTP uç noktaları olarak da vardır.
+
+## Neler taşınmaz {#not-moved}
+
+- Kullanıcılar, izinler ve API anahtarları, proje bağlantıları, çalıştırma geçmişi, sohbet geçmişi ve kullanım istatistikleri.
+- Kaynak klasörlerin dosyaları ve modeller.
+- İstemci aracısının kişisel projeleri: sahiplerine aittir.
+
+## Desteklenmez: sunucular arasında tek veritabanı paylaşmak {#not-supported}
+
+Aynı dizinle iki yerde çalışmak için dışa ve içe aktarmayı kullanın. Şu iki kestirme yol **desteklenmez**:
+
+- **Ağ paylaşımındaki (SMB veya NFS) tek bir SQLite proje dosyasını birkaç sunucunun kullanması.** Ağ paylaşımlarında dosya kilitleme güvenilir değildir; veritabanı bozulabilir.
+- **Birkaç sunucunun tek bir PostgreSQL proje veritabanını okuması (salt okunur bağlama).** Bir proje veritabanı tam olarak tek bir sunucuya aittir; o sunucu içeriği önbelleğe alır ve güncellemelerde şemasını değiştirir.

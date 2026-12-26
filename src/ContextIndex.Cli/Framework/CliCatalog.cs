@@ -17,6 +17,7 @@ public static class CliCatalog
         // Database infrastructure commands also run locally (InfrastructureCommands): applied after the definitions below.
         all.AddRange(CoreCommands.All());
         all.AddRange(ProjectCommands.All());
+        all.AddRange(ProjectBundleCommands.All());
         all.AddRange(IndexingCommands.All());
         all.AddRange(KnowledgeCommands.All());
         all.AddRange(AccountCommands.All());

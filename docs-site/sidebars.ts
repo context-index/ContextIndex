@@ -55,6 +55,7 @@ const all: Items = [
         'user-guide/signing-in',
         'user-guide/overview',
         'user-guide/projects',
+        'user-guide/project-export-import',
         'user-guide/large-files',
         'user-guide/attachments',
         'user-guide/search',

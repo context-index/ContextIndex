@@ -1,0 +1,60 @@
+---
+title: "Ein Projekt auf einen anderen Server verschieben"
+description: "Ein Projekt als Paket exportieren und auf einem anderen ContextIndex-Server importieren, ohne neu zu indizieren oder einzubetten."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+Exportiere ein Projekt auf einem Server und importiere es auf einem anderen, oder gib es an eine Kollegin oder einen Kollegen weiter. Die indizierten Dokumente und ihre Vektoren wandern mit, der andere Server indiziert und bettet sie nicht erneut ein. Nur für Administratoren; jeder Schritt steht im Audit-Protokoll.
+
+## Was ein Paket enthält {#bundle}
+
+Ein Paket ist eine Datei `.ciproject` mit dem Wissen des Projekts als SQLite-Datei und einem Manifest: Embedding-Modell, Variante, Genauigkeit und Vektorraum, Schema- und Analyzer-Versionen sowie die Quellordner. Projekte in PostgreSQL oder in der gemeinsamen Datenbank werden in dasselbe Format exportiert, ein Paket lässt sich also in beide Datenbanken importieren.
+
+:::warning
+
+Ein Paket enthält den indizierten Text jedes Dokuments und die Ordnerpfade deines Servers. Schütze es wie die Quelldateien, und importiere nur Pakete von Personen, denen du vertraust.
+
+:::
+
+## Exportieren {#export}
+
+Öffne das Projekt und wähle <span class="ci-ui" data-key="ExportProject">Projekt exportieren</span>. Der Browser lädt das Paket herunter.
+
+## Importieren {#import}
+
+Öffne auf dem anderen Server **Projekte**, wähle <span class="ci-ui" data-key="ImportProject">Projekt importieren</span> und die Datei. ContextIndex prüft sie zuerst und ändert nichts:
+
+| Ergebnis der Prüfung | Was du tun kannst |
+|---|---|
+| Das Modell liefert dieselben Vektoren | Importieren. Nichts wird neu eingebettet. |
+| Das Embedding-Modell fehlt | Wähle <span class="ci-ui" data-key="ImportDownloadModel">Modell herunterladen</span> (akzeptiere die Lizenz, wenn sie verlangt wird), oder nutze den Modell-Download des Servers. |
+| Kein Profil hat diesen Vektorraum (etwa bei einem Modellserver) | Richte das Embedding-Profil dieses Modells ein, oder importiere mit erneutem Einbetten. |
+| Das Modell liefert andere Vektoren oder lässt sich nicht vergleichen | Aktiviere <span class="ci-ui" data-key="ImportReembed">Vektoren weglassen und mit dem Standardmodell dieses Servers neu einbetten</span>: Die Dokumente wandern mit, die Vektoren werden mit dem Standardmodell dieses Servers neu berechnet. |
+| Ein Projekt mit dieser ID existiert | Gib eine andere ID ein. |
+| Das Paket stammt von einem neueren ContextIndex | Aktualisiere zuerst diesen Server. |
+
+Die Prüfung bettet auf beiden Servern dieselben Probetexte ein und vergleicht die Vektoren, mit dem Schwellenwert der Vektor-Konsistenzprüfung der Embedding-Hardware.
+
+## Quellordner {#source-folders}
+
+Ordnerpfade unterscheiden sich zwischen Rechnern, darum verwendet ContextIndex die Pfade eines Pakets nie von sich aus. Gib an, wo jeder Ordner auf diesem Server liegt. Ein leer gelassener Ordner wird deaktiviert importiert: Seine Dokumente bleiben durchsuchbar, und nichts liest oder löscht sie, bis du in den Projekteinstellungen den Pfad setzt und den Ordner aktivierst. Der nächste Indizierungslauf behält die Vektoren unveränderter Dateien. Ein zugeordneter Git-Remote-Spiegel wird zu einem lokalen Ordner.
+
+## Befehlszeile und API {#cli-and-api}
+
+Dieselben Schritte gibt es als Befehle (`projects export`, `projects import-check`, `projects import`, siehe [CLI-Referenz](../cli/reference.mdx)) und als HTTP-Endpunkte unter `/api/v1/manage`.
+
+## Was nicht mitwandert {#not-moved}
+
+- Benutzer, Berechtigungen und API-Schlüssel, Projektverknüpfungen, Laufverlauf, Chatverlauf und Nutzungsstatistik.
+- Die Dateien der Quellordner und die Modelle.
+- Persönliche Projekte des Client-Agenten: Sie gehören ihrer Besitzerin oder ihrem Besitzer.
+
+## Nicht unterstützt: eine Datenbank zwischen Servern teilen {#not-supported}
+
+Nutze Export und Import, um mit demselben Index an zwei Orten zu arbeiten. Diese zwei Abkürzungen werden **nicht unterstützt**:
+
+- **Eine SQLite-Projektdatei auf einer Netzwerkfreigabe (SMB oder NFS), die mehrere Server nutzen.** Dateisperren auf Netzwerkfreigaben sind unzuverlässig, die Datenbank kann beschädigt werden.
+- **Mehrere Server, die eine PostgreSQL-Projektdatenbank lesen (nur lesend angebunden).** Eine Projektdatenbank gehört genau einem Server, der ihren Inhalt zwischenspeichert und bei Updates ihr Schema ändert.

@@ -100,6 +100,76 @@ public sealed class ProjectService(
     }
 
     /// <summary>
+    /// Creates the project of an imported bundle (administrators only). The folders in <paramref name="unmapped"/> keep the path of the
+    /// exporting server for information: they are disabled, so nothing reads them, and their documents stay as imported. The project is
+    /// disabled and announced to nobody until <paramref name="populate"/> has filled its database; when that fails, it is deleted again.
+    /// </summary>
+    public async Task<Project> CreateImportedAsync(AccessScope scope, Project project, IReadOnlySet<Guid> unmapped, ProjectStorageRequest? storage,
+        Func<Task> populate, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(populate);
+        if (!scope.IsAdministrator) throw new AccessDeniedException(ServiceMessages.ProjectCreateAdminOnly);
+        Normalize(project);
+        foreach (var folder in project.Folders.Where(f => unmapped.Contains(f.Id)))
+        {
+            folder.Enabled = false;
+            if (folder.Path.Length > 4096) throw ValidationException.For(nameof(SourceFolder.Path), ServiceMessages.FolderPathNotAbsolute);
+        }
+        // Everything is validated as for a new project; only the paths of unmapped folders are not looked at (they are not read).
+        var checkedCopy = new Project
+        {
+            Id = project.Id, Name = project.Name, Description = project.Description, Enabled = project.Enabled, IndexingMode = project.IndexingMode,
+            IntervalMinutes = project.IntervalMinutes, MaxFileSizeKb = project.MaxFileSizeKb, EmbeddingProfileId = project.EmbeddingProfileId,
+            Folders = project.Folders.Where(f => !unmapped.Contains(f.Id)).ToList(),
+        };
+        ThrowIfUnsharedHostFolders(checkedCopy);
+        ProjectValidation.ValidateProject(checkedCopy);
+        if (PersonalProjectIds.IsReserved(project.Id)) throw ValidationException.For(nameof(Project.Id), ServiceMessages.PersonalProjectIdReserved);
+        ThrowIfAny(policy.ValidateFolders(checkedCopy.Folders));
+        if (mixingGuard is not null) await mixingGuard.EnsureAllowedAsync(checkedCopy.Folders, cancellationToken);
+        if (await IsBeingDeletedAsync(project.Id, cancellationToken))
+            throw new InvalidOperationException(ServiceMessages.Format(ServiceMessages.ProjectIdBeingDeleted, project.Id));
+        if (await db.Projects.AnyAsync(p => p.Id == project.Id, cancellationToken))
+            throw ValidationException.For(nameof(Project.Id), ServiceMessages.Format(ServiceMessages.ProjectIdExists, project.Id));
+        await EnsureEmbeddingProfileExistsAsync(project.EmbeddingProfileId, cancellationToken);
+        project.CreatedAt = project.UpdatedAt = DateTimeOffset.UtcNow;
+        foreach (var folder in project.Folders) folder.ProjectId = project.Id;
+        var enabled = project.Enabled;
+        project.Enabled = false;
+        var provisioned = storageProvisioner is null ? null
+            : await storageProvisioner.PrepareAsync(project.Id, scope.DisplayName, scope.UserId, storage, cancellationToken);
+        var saved = false;
+        try
+        {
+            db.Projects.Add(project);
+            await db.SaveChangesAsync(cancellationToken);
+            saved = true;
+            if (provisioned is not null) await provisioned.CommitAsync(cancellationToken);
+            await populate();
+        }
+        catch
+        {
+            if (saved)
+            {
+                if (storageProvisioner is not null) await storageProvisioner.RemoveProjectStorageAsync(project.Id, CancellationToken.None);
+                db.Projects.Remove(project);
+                await db.SaveChangesAsync(CancellationToken.None);
+            }
+            else if (provisioned is not null) await provisioned.AbortAsync(CancellationToken.None);
+            throw;
+        }
+        project.Enabled = enabled;
+        await db.SaveChangesAsync(CancellationToken.None);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "project.created", Target = project.Id,
+            Details = $"imported from a project bundle; embedding profile: {project.EmbeddingProfileId ?? "(default)"}",
+        }, CancellationToken.None);
+        await events.PublishAsync(new ProjectChanged(project.Id, "created"), CancellationToken.None);
+        return project;
+    }
+
+    /// <summary>
     /// Creates a personal project of <paramref name="ownerUserId"/> (client agent module only): a random id in the personal namespace, no folders
     /// (the module adds its synced folders), the knowledge database of <paramref name="storage"/>. <paramref name="stageOwnership"/> adds the
     /// ownership row to the same unit of work, so the project and its owner are saved together; the project is announced to the directory
