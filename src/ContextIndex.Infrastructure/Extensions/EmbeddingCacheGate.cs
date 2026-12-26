@@ -62,12 +62,16 @@ public sealed class EmbeddingCacheGate(IExtensionPointResolver resolver, ILogger
         meter?.EmbeddingCache(inputs.Count - misses.Count, inputs.Count);
         long tokens = 0;
         var source = EmbeddingTokenSource.Estimate;
+        // Vectors from the cache were not tokenized: their count stays unknown.
+        var textTokens = new int?[inputs.Count];
         if (misses.Count > 0)
         {
             var computed = await embed(misses.Select(i => inputs[i]).ToList());
             tokens = computed.Tokens;
             source = computed.TokenSource;
             for (var m = 0; m < misses.Count; m++) vectors[misses[m]] = computed.Vectors[m];
+            if (computed.TextTokens is { } counted)
+                for (var m = 0; m < misses.Count; m++) textTokens[misses[m]] = counted[m];
             var entries = misses.Select((index, m) => new EmbeddingCacheEntry(hashes[index], computed.Vectors[m])).ToList();
             var storeKey = dimensions > 0 ? key : key with { Dimensions = computed.Vectors.FirstOrDefault()?.Length ?? 0 };
             _ = Task.Run(async () =>
@@ -81,6 +85,6 @@ public sealed class EmbeddingCacheGate(IExtensionPointResolver resolver, ILogger
                 }
             }, CancellationToken.None);
         }
-        return new EmbeddingCallResult(vectors.Select(v => v!).ToList(), tokens, source);
+        return new EmbeddingCallResult(vectors.Select(v => v!).ToList(), tokens, source) { TextTokens = textTokens };
     }
 }

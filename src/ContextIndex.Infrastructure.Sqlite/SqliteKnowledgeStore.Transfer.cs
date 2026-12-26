@@ -58,7 +58,7 @@ public sealed partial class SqliteKnowledgeStore
             {
                 command.Transaction = tx;
                 command.CommandText = """
-                    SELECT e.id, e.model_key, e.text_hash, e.dimensions, e.vector, e.created_at FROM kn_embeddings e
+                    SELECT e.id, e.model_key, e.text_hash, e.dimensions, e.vector, e.created_at, e.token_count FROM kn_embeddings e
                     WHERE e.id > $after AND e.text_hash IN (SELECT text_hash FROM kn_chunks WHERE project_id = $p)
                     ORDER BY e.id LIMIT 1000
                     """;
@@ -69,7 +69,7 @@ public sealed partial class SqliteKnowledgeStore
                 {
                     var bytes = (byte[])reader.GetValue(4);
                     var vector = MemoryMarshal.Cast<byte, float>(bytes).ToArray();
-                    rows.Add((reader.GetInt64(0), new EmbeddingRow(reader.GetString(1), reader.GetString(2), reader.GetInt32(3), vector, reader.GetInt64(5))));
+                    rows.Add((reader.GetInt64(0), new EmbeddingRow(reader.GetString(1), reader.GetString(2), reader.GetInt32(3), vector, reader.GetInt64(5)) { TokenCount = reader.IsDBNull(6) ? null : reader.GetInt32(6) }));
                 }
             }
             if (rows.Count == 0) break;
@@ -96,12 +96,12 @@ public sealed partial class SqliteKnowledgeStore
             await using var connection = await OpenAsync(cancellationToken);
             await using var tx = (SqliteTransaction)await connection.BeginTransactionAsync(cancellationToken);
             await using (var insert = Prepare(connection, tx, $"INSERT INTO kn_documents ({KnowledgeTransferRows.DocumentColumns}) VALUES " +
-                "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)", Parameters(23)))
+                "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)", Parameters(24)))
             {
                 foreach (var d in batch.Documents)
                     await Execute(insert, cancellationToken, d.Id, d.ProjectId, d.SourceId, d.SourceName, d.Path, d.DocumentKey, d.Title, d.Kind, d.Numbering,
                         d.Language, d.Content, d.ContentHash, d.SizeBytes, d.LineCount, d.ModifiedAt, d.ChangeToken, d.GitBranch, d.GitCommit,
-                        d.Uncommitted ? 1 : 0, d.Scope, d.AnalyzerFingerprint, d.AnalysisStatus, d.IndexedAt);
+                        d.Uncommitted ? 1 : 0, d.Scope, d.AnalyzerFingerprint, d.AnalysisStatus, d.IndexedAt, d.TokenCount);
             }
             await using (var insert = Prepare(connection, tx, $"INSERT INTO kn_chunks ({KnowledgeTransferRows.ChunkColumns}) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
                 Parameters(11)))
@@ -131,12 +131,12 @@ public sealed partial class SqliteKnowledgeStore
                         r.Properties, r.Origin, r.ResolvedKey, r.ResolvedProjectId, r.Resolution, r.TargetProjectId);
             }
             await using (var insert = Prepare(connection, tx, """
-                INSERT INTO kn_embeddings (model_key, text_hash, dimensions, vector, created_at) VALUES ($1,$2,$3,$4,$5)
+                INSERT INTO kn_embeddings (model_key, text_hash, dimensions, vector, created_at, token_count) VALUES ($1,$2,$3,$4,$5,$6)
                 ON CONFLICT(model_key, text_hash) DO NOTHING
-                """, Parameters(5)))
+                """, Parameters(6)))
             {
                 foreach (var v in batch.Embeddings)
-                    await Execute(insert, cancellationToken, v.ModelKey, v.TextHash, v.Dimensions, MemoryMarshal.AsBytes(v.Vector.AsSpan()).ToArray(), v.CreatedAt);
+                    await Execute(insert, cancellationToken, v.ModelKey, v.TextHash, v.Dimensions, MemoryMarshal.AsBytes(v.Vector.AsSpan()).ToArray(), v.CreatedAt, v.TokenCount);
             }
             foreach (var (key, value) in batch.Meta)
             {

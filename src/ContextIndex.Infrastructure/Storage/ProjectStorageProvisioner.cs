@@ -487,8 +487,10 @@ public static class KnowledgeSchemaVersion
     /// 2: PostgreSQL keyword search with the SQLite store's tokenization and BM25 (<c>kn_chunks.search_vector</c>).
     /// 3: covering indexes for the project statistics (documents per kind, relations per certainty).
     /// 4: indexes for searches on large projects (ranked entity name lookups; chunk hashes of filtered semantic searches).
+    /// 5: the analyzer-supplied target project of relations.
+    /// 6: tokenizer token counts of chunk texts (with their vectors) and of documents, for the savings baseline.
     /// </summary>
-    public const int Current = 5;
+    public const int Current = 6;
 }
 
 /// <summary>One knowledge schema upgrade: SQL that turns version <see cref="FromVersion"/> into <c>FromVersion + 1</c> (run in a transaction).</summary>

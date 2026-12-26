@@ -98,6 +98,7 @@ public sealed class TokenAnalyticsRecorder(IServiceScopeFactory scopes, ILogger<
             ClientName = Label(client.Name),
             ReturnedTokens = Math.Max(0, observation.ContextTokens),
             NaiveTokens = naive,
+            NaiveCountedTokens = Math.Clamp(observation.NaiveCountedTokens, 0, naive ?? 0),
             EstimationMethod = naive is null ? TokenEstimationMethods.None : TokenEstimationMethods.WholeFiles,
             EstimationVersion = naive is null ? 0 : TokenEstimationMethods.WholeFilesVersion,
             CountingMethod = TokenCountingMethods.All.Contains(observation.CountingMethod) ? observation.CountingMethod : TokenCountingMethods.Chars4,

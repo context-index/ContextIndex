@@ -22,7 +22,15 @@ public enum EmbeddingTokenSource
 }
 
 /// <summary>The vectors of one embedding call and the number of tokens sent to the model for them.</summary>
-public sealed record EmbeddingCallResult(IReadOnlyList<float[]> Vectors, long Tokens, EmbeddingTokenSource TokenSource);
+public sealed record EmbeddingCallResult(IReadOnlyList<float[]> Vectors, long Tokens, EmbeddingTokenSource TokenSource)
+{
+    /// <summary>
+    /// The tokens of each input's chunk text alone, as the model's tokenizer counts them: without the passage prefix, the title and heading
+    /// line, the special tokens and without the truncation to the model's input limit. Set for passages of the local tokenizer only; null (or a
+    /// null entry) when the count is not known.
+    /// </summary>
+    public IReadOnlyList<int?>? TextTokens { get; init; }
+}
 
 /// <summary>
 /// An embedding provider that reports how many tokens it sent to the model (the built-in providers). The count reuses what the call

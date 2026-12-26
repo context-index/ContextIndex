@@ -206,7 +206,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// for each other on the CPU. Results are returned in input order.
     /// </remarks>
     public async Task<IReadOnlyList<float[]>> EmbedAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
-        (await EmbedAllAsync(inputs, purpose, cancellationToken)).Vectors;
+        (await EmbedAllAsync(inputs, purpose, null, cancellationToken)).Vectors;
 
     /// <summary>
     /// <see cref="EmbedAsync"/> with the tokens the model received: the summed lengths of the token ids after truncation to the
@@ -214,11 +214,13 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// </summary>
     public async Task<EmbeddingCallResult> EmbedCountingTokensAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
     {
-        var (vectors, tokens) = await EmbedAllAsync(inputs, purpose, cancellationToken);
-        return new EmbeddingCallResult(vectors, tokens, EmbeddingTokenSource.Tokenizer);
+        var counts = purpose == EmbeddingPurpose.Passage ? new int?[inputs.Count] : null;
+        var (vectors, tokens) = await EmbedAllAsync(inputs, purpose, counts, cancellationToken);
+        return new EmbeddingCallResult(vectors, tokens, EmbeddingTokenSource.Tokenizer) { TextTokens = counts };
     }
 
-    private async Task<(float[][] Vectors, long Tokens)> EmbedAllAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+    private async Task<(float[][] Vectors, long Tokens)> EmbedAllAsync(IReadOnlyList<string> inputs, EmbeddingPurpose purpose, int?[]? textTokens,
+        CancellationToken cancellationToken)
     {
         if (inputs.Count == 0) return ([], 0);
         cancellationToken.ThrowIfCancellationRequested();
@@ -227,7 +229,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         var sessions = await AcquireAsync(placement, cancellationToken);
         try
         {
-            return await RunAsync(placement, sessions, inputs, purpose, cancellationToken);
+            return await RunAsync(placement, sessions, inputs, purpose, textTokens, cancellationToken);
         }
         catch (OnnxRuntimeException ex) when (sessions.Pool is not null && !cancellationToken.IsCancellationRequested)
         {
@@ -241,7 +243,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         var cpu = await AcquireAsync(placement, cancellationToken);
         try
         {
-            return await RunAsync(placement, cpu, inputs, purpose, cancellationToken);
+            return await RunAsync(placement, cpu, inputs, purpose, textTokens, cancellationToken);
         }
         finally
         {
@@ -256,10 +258,10 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// for). Queries (search, chat) are interactive, take no permit and run on the calling thread.
     /// </summary>
     private async Task<(float[][] Vectors, long Tokens)> RunAsync(EmbeddingDevicePlan placement, LoadedSessions sessions, IReadOnlyList<string> inputs,
-        EmbeddingPurpose purpose, CancellationToken cancellationToken) =>
+        EmbeddingPurpose purpose, int?[]? textTokens, CancellationToken cancellationToken) =>
         purpose == EmbeddingPurpose.Passage
-            ? await IndexingCpuBudget.RunDedicatedAsync(() => Run(placement, sessions, inputs, purpose, cancellationToken), EmbeddingThreadName, cancellationToken)
-            : Run(placement, sessions, inputs, purpose, cancellationToken);
+            ? await IndexingCpuBudget.RunDedicatedAsync(() => Run(placement, sessions, inputs, purpose, textTokens, cancellationToken), EmbeddingThreadName, cancellationToken)
+            : Run(placement, sessions, inputs, purpose, textTokens, cancellationToken);
 
     internal const string EmbeddingThreadName = "ContextIndex embedding";
 
@@ -268,11 +270,11 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// a fallback device under <see cref="EmbeddingFallbackPolicies.ContinueAndMark"/>.
     /// </summary>
     private (float[][] Vectors, long Tokens) Run(EmbeddingDevicePlan placement, LoadedSessions sessions, IReadOnlyList<string> inputs, EmbeddingPurpose purpose,
-        CancellationToken cancellationToken)
+        int?[]? textTokens, CancellationToken cancellationToken)
     {
         if (purpose == EmbeddingPurpose.Passage && sessions.Guard is { Paused: true } paused) throw new EmbeddingPausedException(PausedMessage(paused));
         var started = Stopwatch.GetTimestamp();
-        var result = EmbedAll(sessions, inputs, purpose, cancellationToken);
+        var result = EmbedAll(sessions, inputs, purpose, textTokens, cancellationToken);
         Measured(placement, sessions, purpose, inputs.Count, result.Tokens, started);
         if (sessions.CalibrationPlan is { } automatic) this.ScheduleCalibration(sessions, automatic, purpose, inputs);
         if (purpose == EmbeddingPurpose.Passage && sessions.Guard is { Action: EmbeddingGuardAction.ProceedAndMark })
@@ -454,12 +456,28 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         }
     }
 
-    private (float[][] Vectors, long Tokens) EmbedAll(LoadedSessions sessions, IReadOnlyList<string> inputs, EmbeddingPurpose purpose, CancellationToken cancellationToken)
+    /// <summary>Above the longest input (<see cref="EmbeddingText.MaxCharacters"/> characters and a prefix): counting is never truncated.</summary>
+    private const int CountingLimit = 1 << 16;
+
+    /// <summary>
+    /// The tokens of the chunk text in <paramref name="input"/> alone: the ids of the whole input (already computed, unless the model's limit cut
+    /// them) minus those of its title and heading line, so that prefix, header and special tokens cancel out. Null for an input that is not a
+    /// composed chunk text.
+    /// </summary>
+    private int? ChunkTextTokens(string input, int[] ids, string prefix, int maxTokens)
+    {
+        if (EmbeddingText.HeaderOf(input) is not { } header) return null;
+        var total = ids.Length < maxTokens ? ids.Length : tokenizer!.Encode(prefix + input, CountingLimit).Length;
+        return Math.Max(0, total - tokenizer!.Encode(prefix + header, CountingLimit).Length);
+    }
+
+    private (float[][] Vectors, long Tokens) EmbedAll(LoadedSessions sessions, IReadOnlyList<string> inputs, EmbeddingPurpose purpose, int?[]? textTokens,
+        CancellationToken cancellationToken)
     {
         var prefix = (purpose == EmbeddingPurpose.Query ? profile.QueryPrefix : profile.PassagePrefix) ?? "";
         var maxTokens = Math.Clamp(profile.MaxInputTokens, 16, catalogModel?.MaxTokens ?? 8192);
-        if (sessions.Pool is { } pool) return EmbedOnGpu(pool, inputs, prefix, maxTokens, purpose, cancellationToken);
-        return EmbedOnCpu(sessions.Cpu!, inputs, prefix, maxTokens, purpose, parallelism, cancellationToken);
+        if (sessions.Pool is { } pool) return EmbedOnGpu(pool, inputs, prefix, maxTokens, purpose, cancellationToken, textTokens: textTokens);
+        return EmbedOnCpu(sessions.Cpu!, inputs, prefix, maxTokens, purpose, parallelism, cancellationToken, textTokens: textTokens);
     }
 
     /// <summary>
@@ -467,7 +485,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// budget, one permit per text, at background priority).
     /// </summary>
     private (float[][] Vectors, long Tokens) EmbedOnCpu(LocalEmbeddingSession session, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
-        int threads, CancellationToken cancellationToken, bool calibration = false)
+        int threads, CancellationToken cancellationToken, bool calibration = false, int?[]? textTokens = null)
     {
         var results = new float[inputs.Count][];
         long tokens = 0;
@@ -482,6 +500,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     {
                         var ids = tokenizer!.Encode(prefix + inputs[i], maxTokens);
                         tokens += ids.Length;
+                        if (textTokens is not null) textTokens[i] = ChunkTextTokens(inputs[i], ids, prefix, maxTokens);
                         results[i] = EmbedOne(session, ids, stop: calibration ? cancellationToken : default);
                     }
                 }
@@ -500,7 +519,11 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         var passage = purpose == EmbeddingPurpose.Passage;
         // Passages: the indexing CPU budget (shared by all runs) and the Embedding CPU limit (with a project's override) both apply.
         var workers = passage ? ResourceLimits.CpuThreads(ResourceFeature.Embedding, Math.Min(threads, IndexingCpuBudget.MaxThreads), profile.Model) : threads;
-        if (passage) IndexingCpuBudget.ParallelFor(inputs.Count, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens), cancellationToken, "ContextIndex tokenizer", workers);
+        if (passage) IndexingCpuBudget.ParallelFor(inputs.Count, i =>
+        {
+            encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens);
+            if (textTokens is not null) textTokens[i] = ChunkTextTokens(inputs[i], encoded[i], prefix, maxTokens);
+        }, cancellationToken, "ContextIndex tokenizer", workers);
         else RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = workers }, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
         foreach (var ids in encoded) tokens += ids.Length;
         // Longest texts first, so that the last texts of a call are short and all workers finish at about the same time.
@@ -546,12 +569,16 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// the CPU budget at background priority. Queries (search) never wait.
     /// </remarks>
     private (float[][] Vectors, long Tokens) EmbedOnGpu(EmbeddingSessionPool pool, IReadOnlyList<string> inputs, string prefix, int maxTokens, EmbeddingPurpose purpose,
-        CancellationToken cancellationToken, bool calibration = false)
+        CancellationToken cancellationToken, bool calibration = false, int?[]? textTokens = null)
     {
         var passage = purpose == EmbeddingPurpose.Passage;
         var encoded = new int[inputs.Count][];
         if (passage)
-            IndexingCpuBudget.ParallelFor(inputs.Count, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens), cancellationToken, "ContextIndex tokenizer",
+            IndexingCpuBudget.ParallelFor(inputs.Count, i =>
+                {
+                    encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens);
+                    if (textTokens is not null) textTokens[i] = ChunkTextTokens(inputs[i], encoded[i], prefix, maxTokens);
+                }, cancellationToken, "ContextIndex tokenizer",
                 ResourceLimits.CpuThreads(ResourceFeature.Embedding, parallelism, profile.Model));
         else
             RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = parallelism },

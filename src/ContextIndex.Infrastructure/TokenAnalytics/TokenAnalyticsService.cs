@@ -45,7 +45,7 @@ public sealed record TokenAnalyticsQuery
 /// <param name="NaiveReturnedTokens">The returned tokens of those calls.</param>
 /// <param name="EstimatedCalls">Calls whose returned tokens are an estimate (characters / 4) rather than a tokenizer count.</param>
 public sealed record TokenAnalyticsTotals(long Calls, long ReturnedTokens, long NaiveTokens, long NaiveCalls, long NaiveReturnedTokens, long Results, long DurationMs,
-    long EstimatedCalls)
+    long EstimatedCalls, long NaiveCountedTokens = 0)
 {
     public static readonly TokenAnalyticsTotals Empty = new(0, 0, 0, 0, 0, 0, 0, 0);
 
@@ -56,7 +56,8 @@ public sealed record TokenAnalyticsTotals(long Calls, long ReturnedTokens, long 
     public double? SavedPercent => NaiveTokens > 0 ? Math.Round(100.0 * SavedTokens / NaiveTokens, 1) : null;
 
     internal TokenAnalyticsTotals Add(TokenAnalyticsTotals other) => new(Calls + other.Calls, ReturnedTokens + other.ReturnedTokens, NaiveTokens + other.NaiveTokens,
-        NaiveCalls + other.NaiveCalls, NaiveReturnedTokens + other.NaiveReturnedTokens, Results + other.Results, DurationMs + other.DurationMs, EstimatedCalls + other.EstimatedCalls);
+        NaiveCalls + other.NaiveCalls, NaiveReturnedTokens + other.NaiveReturnedTokens, Results + other.Results, DurationMs + other.DurationMs, EstimatedCalls + other.EstimatedCalls,
+        NaiveCountedTokens + other.NaiveCountedTokens);
 }
 
 public sealed record TokenAnalyticsDay(DateOnly Day, long Calls, long ReturnedTokens, long NaiveTokens, long SavedTokens);
@@ -213,7 +214,7 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
         }
         return result.Select(d => new TokenUsageDailyView(DateOnly.FromDayNumber(d.Day), d.Channel, d.Operation, NullIfEmpty(d.ProjectId), NullIfEmpty(d.UserId),
             d.ClientKind, NullIfEmpty(d.ClientId), NullIfEmpty(d.ClientName), d.CountingMethod, d.Calls, d.ReturnedTokens, d.NaiveTokens, d.NaiveCalls,
-            d.NaiveReturnedTokens, d.Results, d.DurationMs) { Cursor = DailyCursor.Of(d) }).ToList();
+            d.NaiveReturnedTokens, d.Results, d.DurationMs) { Cursor = DailyCursor.Of(d), NaiveCountedTokens = d.NaiveCountedTokens }).ToList();
     }
 
     /// <summary>The rows after the cursor in the daily order, at most <paramref name="take"/>.</summary>
@@ -367,19 +368,20 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
                 {
                     g.Key.Day, g.Key.Channel, g.Key.Estimated, Calls = g.Sum(d => d.Calls), Returned = g.Sum(d => d.ReturnedTokens), Naive = g.Sum(d => d.NaiveTokens),
                     NaiveCalls = g.Sum(d => d.NaiveCalls), NaiveReturned = g.Sum(d => d.NaiveReturnedTokens), Results = g.Sum(d => d.Results), Duration = g.Sum(d => d.DurationMs),
+                    Counted = g.Sum(d => d.NaiveCountedTokens),
                 }).ToListAsync(cancellationToken);
             groups.AddRange(daily.Select(g => (g.Day, g.Channel, new TokenAnalyticsTotals(g.Calls, g.Returned, g.Naive, g.NaiveCalls, g.NaiveReturned, g.Results, g.Duration,
-                g.Estimated ? g.Calls : 0))));
+                g.Estimated ? g.Calls : 0, g.Counted))));
             var raw = await Records(db, filter).Where(r => r.Day > rolled)
                 .GroupBy(r => new { r.Day, r.Channel, Estimated = r.CountingMethod == TokenCountingMethods.Chars4 })
                 .Select(g => new
                 {
                     g.Key.Day, g.Key.Channel, g.Key.Estimated, Calls = (long)g.Count(), Returned = g.Sum(r => r.ReturnedTokens), Naive = g.Sum(r => r.NaiveTokens ?? 0),
                     NaiveCalls = (long)g.Count(r => r.NaiveTokens != null), NaiveReturned = g.Sum(r => r.NaiveTokens != null ? r.ReturnedTokens : 0),
-                    Results = g.Sum(r => (long)r.ResultCount), Duration = g.Sum(r => (long)r.DurationMs),
+                    Results = g.Sum(r => (long)r.ResultCount), Duration = g.Sum(r => (long)r.DurationMs), Counted = g.Sum(r => r.NaiveCountedTokens),
                 }).ToListAsync(cancellationToken);
             groups.AddRange(raw.Select(g => (g.Day, g.Channel, new TokenAnalyticsTotals(g.Calls, g.Returned, g.Naive, g.NaiveCalls, g.NaiveReturned, g.Results, g.Duration,
-                g.Estimated ? g.Calls : 0))));
+                g.Estimated ? g.Calls : 0, g.Counted))));
         }
         var totals = groups.Aggregate(TokenAnalyticsTotals.Empty, (sum, g) => sum.Add(g.Totals));
         Count("token-analytics.summary." + (channel is "ui" or "api" or "mcp" ? channel : "api"));
@@ -578,7 +580,7 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
             {
                 Day = g.Key.Day, Channel = g.Key.Channel, Operation = g.Key.Operation, ProjectId = g.Key.ProjectId, UserId = g.Key.UserId, ClientKind = g.Key.ClientKind,
                 ClientId = g.Key.ClientId, ClientName = g.Key.ClientName, CountingMethod = g.Key.CountingMethod, Calls = g.Count(), ReturnedTokens = g.Sum(r => r.ReturnedTokens),
-                NaiveTokens = g.Sum(r => r.NaiveTokens ?? 0), NaiveCalls = g.Count(r => r.NaiveTokens != null),
+                NaiveTokens = g.Sum(r => r.NaiveTokens ?? 0), NaiveCountedTokens = g.Sum(r => r.NaiveCountedTokens), NaiveCalls = g.Count(r => r.NaiveTokens != null),
                 NaiveReturnedTokens = g.Sum(r => r.NaiveTokens != null ? r.ReturnedTokens : 0), Results = g.Sum(r => (long)r.ResultCount),
                 DurationMs = g.Sum(r => (long)r.DurationMs),
             })
@@ -653,24 +655,25 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
 
     internal static string RecordsCsv(IReadOnlyList<TokenUsageRecordView> rows)
     {
-        var csv = new StringBuilder("id,timestamp,channel,operation,project,user,client_kind,client_id,client_name,returned_tokens,naive_tokens,estimation_method,estimation_version,counting_method,results,duration_ms\r\n");
+        var csv = new StringBuilder("id,timestamp,channel,operation,project,user,client_kind,client_id,client_name,returned_tokens,naive_tokens,estimation_method,estimation_version,counting_method,results,duration_ms,naive_counted_tokens\r\n");
         foreach (var r in rows)
         {
             csv.Append(string.Join(",", N(r.Id), r.Timestamp.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture), Escape(r.Channel), Escape(r.Operation),
                 Escape(r.ProjectId), Escape(r.UserId), Escape(r.ClientKind), Escape(r.ClientId), Escape(r.ClientName), N(r.ReturnedTokens),
-                r.NaiveTokens is { } n ? N(n) : "", Escape(r.EstimationMethod), N(r.EstimationVersion), Escape(r.CountingMethod), N(r.ResultCount), N(r.DurationMs))).Append("\r\n");
+                r.NaiveTokens is { } n ? N(n) : "", Escape(r.EstimationMethod), N(r.EstimationVersion), Escape(r.CountingMethod), N(r.ResultCount), N(r.DurationMs),
+                N(r.NaiveCountedTokens))).Append("\r\n");
         }
         return csv.ToString();
     }
 
     internal static string DailyCsv(IReadOnlyList<TokenUsageDailyView> rows)
     {
-        var csv = new StringBuilder("day,channel,operation,project,user,client_kind,client_id,client_name,counting_method,calls,returned_tokens,naive_tokens,naive_calls,naive_returned_tokens,results,duration_ms\r\n");
+        var csv = new StringBuilder("day,channel,operation,project,user,client_kind,client_id,client_name,counting_method,calls,returned_tokens,naive_tokens,naive_calls,naive_returned_tokens,results,duration_ms,naive_counted_tokens\r\n");
         foreach (var d in rows)
         {
             csv.Append(string.Join(",", d.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Escape(d.Channel), Escape(d.Operation), Escape(d.ProjectId), Escape(d.UserId),
                 Escape(d.ClientKind), Escape(d.ClientId), Escape(d.ClientName), Escape(d.CountingMethod), N(d.Calls), N(d.ReturnedTokens), N(d.NaiveTokens), N(d.NaiveCalls),
-                N(d.NaiveReturnedTokens), N(d.Results), N(d.DurationMs))).Append("\r\n");
+                N(d.NaiveReturnedTokens), N(d.Results), N(d.DurationMs), N(d.NaiveCountedTokens))).Append("\r\n");
         }
         return csv.ToString();
     }
@@ -686,7 +689,7 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
     }
 
     private static TokenUsageRecordView View(TokenUsageRecord r) => new(r.Id, r.Timestamp, r.Channel, r.Operation, r.ProjectId, r.UserId, r.ClientKind, r.ClientId,
-        r.ClientName, r.ReturnedTokens, r.NaiveTokens, r.EstimationMethod, r.EstimationVersion, r.CountingMethod, r.ResultCount, r.DurationMs);
+        r.ClientName, r.ReturnedTokens, r.NaiveTokens, r.EstimationMethod, r.EstimationVersion, r.CountingMethod, r.ResultCount, r.DurationMs) { NaiveCountedTokens = r.NaiveCountedTokens };
 
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 

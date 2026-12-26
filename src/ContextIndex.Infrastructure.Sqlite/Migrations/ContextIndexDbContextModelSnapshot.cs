@@ -1338,6 +1338,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                 b.Property<long>("NaiveCalls")
                     .HasColumnType("INTEGER");
 
+                b.Property<long>("NaiveCountedTokens")
+                    .HasColumnType("INTEGER");
+
                 b.Property<long>("NaiveReturnedTokens")
                     .HasColumnType("INTEGER");
 
@@ -1415,6 +1418,9 @@ partial class ContextIndexDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT");
 
                 b.Property<int>("EstimationVersion")
+                    .HasColumnType("INTEGER");
+
+                b.Property<long>("NaiveCountedTokens")
                     .HasColumnType("INTEGER");
 
                 b.Property<long?>("NaiveTokens")

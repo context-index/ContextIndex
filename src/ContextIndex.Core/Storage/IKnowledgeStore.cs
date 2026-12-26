@@ -91,6 +91,14 @@ public interface IKnowledgeIndexWriter
     Task<long> CountChunksAsync(IReadOnlyCollection<string> projectIds, CancellationToken cancellationToken) => Task.FromResult(-1L);
     /// <summary>Stores vectors for chunks of <paramref name="projectId"/> (the project selects the database; vectors are shared by text hash within it).</summary>
     Task StoreEmbeddingsAsync(string projectId, string modelKey, int dimensions, IReadOnlyList<(string TextHash, float[] Vector)> vectors, CancellationToken cancellationToken);
+    /// <summary>Keeps the tokenizer's token counts of chunk texts with their stored vectors. Default: not kept.</summary>
+    Task StoreEmbeddingTokenCountsAsync(string projectId, string modelKey, IReadOnlyList<(string TextHash, int Tokens)> counts, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+    /// <summary>
+    /// Sets the token count of every document of the project that has none yet and whose chunks all have a count for
+    /// <paramref name="modelKey"/> (writing a document clears its count). Default: nothing.
+    /// </summary>
+    Task UpdateDocumentTokenCountsAsync(string projectId, string modelKey, CancellationToken cancellationToken) => Task.CompletedTask;
     /// <summary>Removes vectors whose model is not in <paramref name="activeModelKeys"/> or whose text is no longer referenced.</summary>
     Task<int> PruneEmbeddingsAsync(IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken);
 
@@ -231,7 +239,10 @@ public sealed record KnowledgeCounts
 
 public sealed record DocumentRow(long Id, string ProjectId, string SourceId, string SourceName, string Path, string DocumentKey, string Title, string Kind,
     string? Numbering, string? Language, string Content, string ContentHash, long SizeBytes, int LineCount, long? ModifiedAt, string? ChangeToken,
-    string? GitBranch, string? GitCommit, bool Uncommitted, string Scope, string AnalyzerFingerprint, string AnalysisStatus, long IndexedAt);
+    string? GitBranch, string? GitCommit, bool Uncommitted, string Scope, string AnalyzerFingerprint, string AnalysisStatus, long IndexedAt)
+{
+    public long? TokenCount { get; init; }
+}
 
 public sealed record ChunkRow(long Id, long DocumentId, string ProjectId, int Ordinal, int StartLine, int EndLine, string? HeadingPath, string Text,
     string SearchText, string TextHash, int TokenEstimate);
@@ -247,7 +258,10 @@ public sealed record RelationRow(long Id, long DocumentId, string ProjectId, str
     public string? TargetProjectId { get; init; }
 }
 
-public sealed record EmbeddingRow(string ModelKey, string TextHash, int Dimensions, float[] Vector, long CreatedAt);
+public sealed record EmbeddingRow(string ModelKey, string TextHash, int Dimensions, float[] Vector, long CreatedAt)
+{
+    public int? TokenCount { get; init; }
+}
 
 /// <summary>A self-contained part of a project's knowledge (documents with all their rows, or vectors, or metadata).</summary>
 public sealed record KnowledgeBatch

@@ -87,4 +87,10 @@ public interface ISavingsMeter
 /// <param name="ResultCount">The results returned (passages, evidence), 0 when not countable.</param>
 /// <param name="CountingMethod">How <paramref name="ContextTokens"/> were counted (<see cref="Plugins.TokenCountingMethods"/>).</param>
 public sealed record SavingsObservation(string Channel, string Operation, string? ProjectId, string? UserId, long ContextTokens, long? NaiveTokens, long DurationMs,
-    int ResultCount = 0, string CountingMethod = Plugins.TokenCountingMethods.Chars4);
+    int ResultCount = 0, string CountingMethod = Plugins.TokenCountingMethods.Chars4)
+{
+    /// <summary>
+    /// The part of <see cref="NaiveTokens"/> the embedding model's tokenizer counted while indexing; the rest is size in bytes / 4.
+    /// </summary>
+    public long NaiveCountedTokens { get; init; }
+}

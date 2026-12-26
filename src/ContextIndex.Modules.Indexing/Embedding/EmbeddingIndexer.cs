@@ -343,6 +343,8 @@ public sealed partial class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbe
             run.Close();
             stageEnded.Cancel();
         }
+        // The documents whose chunks all have a tokenizer count now (also those rewritten with unchanged chunks).
+        await writer.UpdateDocumentTokenCountsAsync(projectId, provider.ModelKey, cancellationToken);
         pool ??= run.JoinedPool;
         states = run.States;
         var poolDevices = pool is null ? null : PoolOutcomes(states, pool);
@@ -1025,6 +1027,8 @@ public sealed partial class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbe
         private long done;
         private long queuedTexts;
         private long tokens;
+        /// <summary>Tokenizer counts of computed texts, on their way from a device of the engine dispatcher to the writer.</summary>
+        private readonly ConcurrentDictionary<string, int> textTokens = new(StringComparer.Ordinal);
         private int dimensions;
         private bool bulkLoadStarted;
 
@@ -1695,20 +1699,26 @@ public sealed partial class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbe
         private async Task StoreAsync(CancellationToken token)
         {
             var pairs = new List<(string TextHash, float[] Vector)>();
+            var counts = new List<(string TextHash, int Tokens)>();
             long pendingTokens = 0;
             await foreach (var result in results.Reader.ReadAllAsync(token))
             {
-                for (var i = 0; i < result.Batch.Items.Count; i++) pairs.Add((result.Batch.Items[i].TextHash, result.Call.Vectors[i]));
+                for (var i = 0; i < result.Batch.Items.Count; i++)
+                {
+                    pairs.Add((result.Batch.Items[i].TextHash, result.Call.Vectors[i]));
+                    if (result.Call.TextTokens?[i] is { } counted) counts.Add((result.Batch.Items[i].TextHash, counted));
+                }
                 pendingTokens += result.Call.Tokens;
                 // Batched transactions: write when enough vectors are collected or nothing else is waiting right now.
                 if (pairs.Count < options.VectorWriteBatch && results.Reader.Count > 0) continue;
-                await FlushAsync(pairs, pendingTokens, token);
+                await FlushAsync(pairs, counts, pendingTokens, token);
                 pendingTokens = 0;
             }
-            if (pairs.Count > 0) await FlushAsync(pairs, pendingTokens, token);
+            if (pairs.Count > 0) await FlushAsync(pairs, counts, pendingTokens, token);
         }
 
-        private async Task FlushAsync(List<(string TextHash, float[] Vector)> pairs, long batchTokens, CancellationToken token)
+        private async Task FlushAsync(List<(string TextHash, float[] Vector)> pairs, List<(string TextHash, int Tokens)> counts, long batchTokens,
+            CancellationToken token)
         {
             if (pairs.Count == 0) return;
             if (!bulkLoadStarted)
@@ -1729,6 +1739,8 @@ public sealed partial class EmbeddingIndexer(IKnowledgeIndexWriter writer, IEmbe
                 }
             }
             await writer.StoreEmbeddingsAsync(projectId, provider.ModelKey, provider.Dimensions, pairs.ToList(), token);
+            if (counts.Count > 0) await writer.StoreEmbeddingTokenCountsAsync(projectId, provider.ModelKey, counts.ToList(), token);
+            counts.Clear();
             var total = Interlocked.Add(ref done, pairs.Count);
             Interlocked.Add(ref tokens, batchTokens);
             context.Embed.Add(pairs.Count);
