@@ -10,13 +10,14 @@ description: Kurulum token'ı, veritabanı, kullanım istatistikleri, varsayıla
 import Screenshot from '@site/src/components/Screenshot';
 
 ContextIndex ilk kez başlatıldığında hiç kullanıcısı yoktur. İlk yönetici oluşturulana kadar web arayüzünün her sayfası
-**kurulum sayfasını** (`/account/setup`) açar. İlk çalıştırma kurulumu üç adımdan oluşur:
+**kurulum sayfasını** (`/account/setup`) açar. İlk çalıştırma kurulumu üç adımdan, ContextIndex Cloud açıksa dört adımdan oluşur:
 
 1. Her seferinde bir kısım gösteren **kurulum sayfası** (<span class="ci-ui" data-key="SetupTitle">ContextIndex'e hoş geldin</span>): sunucunun
    konsolundan veya günlüğünden alınan tek kullanımlık **kurulum token'ı**, kullanıcıları, ayarları ve projeleri saklayan **veritabanı**,
    **kullanım istatistikleri** tercihi, varsayılan **modeller** ve **yönetici hesabı**.
 2. Yöneticinin **kurtarma kodları** (<span class="ci-ui" data-key="SetupStepCodes">İlk çalıştırma · adım 2/3</span>).
 3. İsteğe bağlı olarak bir test mesajıyla **e-posta (SMTP)** (<span class="ci-ui" data-key="SetupStepEmail">İlk çalıştırma · adım 3/3 (isteğe bağlı)</span>).
+4. İsteğe bağlı olarak, ContextIndex Cloud açıkken **ContextIndex Cloud** bağlantısı (<span class="ci-ui" data-key="SetupStepCloud">İlk çalıştırma · adım 4/4 (isteğe bağlı)</span>).
 
 Çoğu kurulumda yalnızca token ve parola gerekir: SQLite varsayılandır ve giriş gerektirmez.
 
@@ -597,7 +598,7 @@ Sen onaylayana kadar ContextIndex yalnızca bu sayfayı (ve <span class="ci-ui" 
 5. <span class="ci-ui" data-key="SetupEmailTest">Kaydet ve test mesajı gönder</span>: ayarları
    [Bildirimler](../administration/notifications#e-mail-smtp) sayfasındaki e-posta kanalına kaydeder (ve kanalı etkinleştirir), hesabında bir adres yoksa adresini hesabına kaydeder ve
    bir test mesajı gönderir.
-6. <span class="ci-ui" data-key="SetupEmailSkip">Şimdilik atla</span>: e-posta ayarlanmadan Genel Bakış sayfasını açar.
+6. <span class="ci-ui" data-key="SetupEmailSkip">Şimdilik atla</span>: e-posta ayarlanmadan Genel Bakış sayfasını açar. ContextIndex Cloud açıksa, test başarılı olduktan sonra da 4. adım gelir.
 
 | Sonuç | Anlamı |
 |---|---|
@@ -607,6 +608,17 @@ Sen onaylayana kadar ContextIndex yalnızca bu sayfayı (ve <span class="ci-ui" 
 
 <span class="ci-ui" data-key="SetupEmailLater">E-postayı daha sonra istediğin zaman ayarlayabilirsin:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">Yönetim → Bildirimler → Kanallar →
 E-posta</span>. Atlama işlemi denetim günlüğüne kaydedilir (`setup.email-skipped`).
+
+## Adım 4 · ContextIndex Cloud (isteğe bağlı) {#step-4--contextindex-cloud}
+
+<span class="ci-ui" data-key="SetupCloudTitle">ContextIndex Cloud (isteğe bağlı)</span> (`/account/setup/cloud`, <span class="ci-ui" data-key="SetupStepCloud">İlk çalıştırma · adım 4/4 (isteğe bağlı)</span>): <span class="ci-ui" data-key="SetupCloudIntro">Bu sunucuyu bir ContextIndex Cloud hesabına bağlayabilirsin. Bağlı bir sunucu hesabın lisanslarını alır ve eklenti mağazasından eklenti indirebilir. Eklentilerin ücretsiz Personal lisansları için hesap gerekmez. Bağlama için internet bağlantısı gerekir.</span>
+
+Bu adım yalnızca ContextIndex Cloud açıkken görünür (`ContextIndex:Commerce:Enabled`, dağıtılan yapılandırmada açıktır).
+
+- <span class="ci-ui" data-key="CloudLink">Bir hesaba bağla</span>: [Eklentiler](../administration/plugins) bölümündekiyle aynı cihaz bağlantısını başlatır: sayfa bir kod ve onay sayfasının bağlantısını gösterir. Onayı kendiliğinden denetler; <span class="ci-ui" data-key="SetupCloudCheck">Onayı denetle</span> bunu hemen yapar.
+- <span class="ci-ui" data-key="SetupEmailSkip">Şimdilik atla</span>: bağlamadan devam eder ve hâlâ onay bekleyen bir bağlantıyı iptal eder. Sayfa o zaman şunu yazar: <span class="ci-ui" data-key="SetupCloudSkipped">Daha sonra istediğin zaman Yönetim → Eklenti mağazası → ContextIndex Cloud üzerinden bağlayabilirsin.</span>
+
+Bağlama ve atlama denetim günlüğüne kaydedilir (`cloud.link-started`, `cloud.linked`, `setup.cloud-link-skipped`).
 
 ## Kurulum token'ı {#the-setup-token}
 

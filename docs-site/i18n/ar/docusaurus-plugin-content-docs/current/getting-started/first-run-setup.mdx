@@ -10,13 +10,14 @@ description: رمز الإعداد، وقاعدة البيانات، وإحصا�
 import Screenshot from '@site/src/components/Screenshot';
 
 عند تشغيل ContextIndex للمرة الأولى لا يكون فيه أي مستخدم، وحتى إنشاء أول مسؤول تفتح كل صفحة من واجهة الويب
-**صفحة الإعداد** (`/account/setup`). ويتكون التشغيل الأول من ثلاث خطوات:
+**صفحة الإعداد** (`/account/setup`). ويتكون التشغيل الأول من ثلاث خطوات، أو أربع عند تفعيل ContextIndex Cloud:
 
 1. **صفحة الإعداد** (<span class="ci-ui" data-key="SetupTitle">مرحبًا بك في ContextIndex</span>)، وتعرض جزءًا واحدًا في كل مرة: **رمز الإعداد** الذي
    يُستخدم مرة واحدة من وحدة تحكم الخادم أو سجله، و**قاعدة البيانات** التي تخزّن المستخدمين والإعدادات والمشاريع، وخيار **إحصاءات
    الاستخدام**، و**النماذج** الافتراضية، و**حساب المسؤول**.
 2. **رموز الاسترداد** للمسؤول (<span class="ci-ui" data-key="SetupStepCodes">التشغيل الأول · الخطوة 2 من 3</span>).
 3. اختياريًا، إعداد **البريد الإلكتروني (SMTP)** مع رسالة اختبار (<span class="ci-ui" data-key="SetupStepEmail">التشغيل الأول · الخطوة 3 من 3 (اختيارية)</span>).
+4. اختياريًا، الربط بـ **ContextIndex Cloud** (<span class="ci-ui" data-key="SetupStepCloud">التشغيل الأول · الخطوة 4 من 4 (اختيارية)</span>) عندما يكون ContextIndex Cloud مفعّلًا.
 
 ولا تحتاج معظم عمليات التثبيت إلا إلى الرمز وكلمة مرور، فـ SQLite هو الخيار الافتراضي ولا يتطلب إدخال أي بيانات.
 
@@ -584,7 +585,7 @@ connection could not be saved under Database connections; enter it there`)، ف�
 5. <span class="ci-ui" data-key="SetupEmailTest">حفظ وإرسال رسالة اختبار</span>: يحفظ الإعدادات في قناة البريد الإلكتروني ضمن
    [الإشعارات](../administration/notifications#e-mail-smtp) (ويفعّلها)، ويحفظ عنوانك في حسابك إذا لم يكن له عنوان، ويرسل
    رسالة اختبار.
-6. <span class="ci-ui" data-key="SetupEmailSkip">التخطي الآن</span>: يفتح صفحة نظرة عامة دون إعداد البريد الإلكتروني.
+6. <span class="ci-ui" data-key="SetupEmailSkip">التخطي الآن</span>: يفتح صفحة نظرة عامة دون إعداد البريد الإلكتروني. وعندما يكون ContextIndex Cloud مفعّلًا تلي ذلك الخطوة 4، وكذلك بعد نجاح الاختبار.
 
 | النتيجة | المعنى |
 |---|---|
@@ -593,6 +594,17 @@ connection could not be saved under Database connections; enter it there`)، ف�
 | رسالة تحقق (مثل <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">أدخل عنوان بريد إلكتروني صالحًا.</span>) | صحّح الحقل. |
 
 <span class="ci-ui" data-key="SetupEmailLater">يمكنك إعداد البريد الإلكتروني لاحقًا في أي وقت:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">الإدارة ← الإشعارات ← القنوات ← البريد الإلكتروني</span>. ويُسجَّل التخطي في سجل التدقيق (`setup.email-skipped`).
+
+## الخطوة 4 · ContextIndex Cloud (اختيارية) {#step-4--contextindex-cloud}
+
+<span class="ci-ui" data-key="SetupCloudTitle">ContextIndex Cloud (اختياري)</span> (`/account/setup/cloud`, <span class="ci-ui" data-key="SetupStepCloud">التشغيل الأول · الخطوة 4 من 4 (اختيارية)</span>): <span class="ci-ui" data-key="SetupCloudIntro">يمكنك ربط هذا الخادم بحساب ContextIndex Cloud. يحصل الخادم المرتبط على تراخيص الحساب ويمكنه تنزيل المكوّنات الإضافية من متجر المكوّنات الإضافية. لا تحتاج تراخيص Personal المجانية للمكوّنات الإضافية إلى حساب. يتطلب الربط اتصالًا بالإنترنت.</span>
+
+لا تظهر هذه الخطوة إلا عندما يكون ContextIndex Cloud مفعّلًا (`ContextIndex:Commerce:Enabled`، وهو مفعّل في الإعدادات المرفقة).
+
+- <span class="ci-ui" data-key="CloudLink">الربط بحساب</span>: يبدأ ربط الجهاز نفسه المستخدم في [المكوّنات الإضافية](../administration/plugins): تعرض الصفحة رمزًا ورابطًا إلى صفحة الموافقة. وتتحقق من الموافقة من تلقاء نفسها؛ <span class="ci-ui" data-key="SetupCloudCheck">التحقق من الموافقة</span> يتحقق منها فورًا.
+- <span class="ci-ui" data-key="SetupEmailSkip">التخطي الآن</span>: يتابع دون ربط ويلغي أي ربط ما زال ينتظر الموافقة. ثم تعرض الصفحة: <span class="ci-ui" data-key="SetupCloudSkipped">يمكنك الربط لاحقًا في أي وقت من الإدارة ← متجر المكوّنات الإضافية ← ContextIndex Cloud.</span>
+
+يُسجَّل الربط والتخطي في سجل التدقيق (`cloud.link-started` و`cloud.linked` و`setup.cloud-link-skipped`).
 
 ## رمز الإعداد {#the-setup-token}
 

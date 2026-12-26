@@ -1,0 +1,109 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@page "/account/setup/cloud"
+@layout AuthLayout
+@attribute [Authorize(Policy = Policies.Administrator)]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Globalization
+@using ContextIndex.Infrastructure.Cloud
+@using ContextIndex.Infrastructure.Configuration
+@using ContextIndex.Api
+@using ContextIndex.Web.Security
+@inject IStringLocalizer<SharedResource> L
+@inject CloudService Cloud
+@inject SetupDatabaseResults Results
+@inject NavigationManager Navigation
+@* First-run setup, optional last step (only with the release switch ContextIndex:Commerce:Enabled): the device-flow link of the plugin
+   store's "Link to an account". While the approval is pending, js/ci.js submits the check form at the cloud's interval (without a page
+   reload); the button does the same by hand. Opening the page makes no request to the cloud. *@
+
+<BrandedPageTitle>@L["SetupCloudTitle"]</BrandedPageTitle>
+
+<div class="ci-stack" data-ui-id="account.setup.cloud" data-testid="setup-cloud">
+    <div class="ci-stack ci-stack-sm">
+        <span class="ci-mono ci-small ci-muted">@L["SetupStepCloud"]</span>
+        <h1>@L["SetupCloudTitle"]</h1>
+        <p class="ci-text-2">@L["SetupCloudIntro"]</p>
+    </div>
+
+    @if (Entry is { Errors.Count: > 0 })
+    {
+        <div data-ui-id="account.setup.cloud.error">
+            <Callout Tone="Tone.Error" Live="true" data-testid="setup-cloud-error">@string.Join(" ", Entry.Errors.Select(e => L.Localize(e)))</Callout>
+        </div>
+    }
+
+    @if (overview is { Linked: true })
+    {
+        <Callout Tone="Tone.Success" Live="true" data-testid="setup-cloud-linked" data-ui-id="account.setup.cloud.linked">@L["CloudLinked", overview.AccountEmail ?? "–"]</Callout>
+        <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Href="/" Icon="@Icons.ArrowRight" data-testid="setup-cloud-continue"
+                data-ui-id="account.setup.cloud.continue">@L["SetupEmailContinue"]</Button>
+    }
+    else if (Skipped == "1" && overview?.PendingLink is null)
+    {
+        <Callout Tone="Tone.Info" Live="true" data-testid="setup-cloud-skipped" data-ui-id="account.setup.cloud.skipped">@L["SetupCloudSkipped"]</Callout>
+        <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Href="/" Icon="@Icons.ArrowRight" data-testid="setup-cloud-continue"
+                data-ui-id="account.setup.cloud.continue">@L["SetupEmailContinue"]</Button>
+        <p class="ci-help"><a href="/admin/plugins/store" data-testid="setup-cloud-later" data-ui-id="account.setup.cloud.later">@L["SetupCloudLaterLink"]</a></p>
+    }
+    else if (overview?.PendingLink is { } pending)
+    {
+        <Callout Tone="Tone.Info" Live="true" data-testid="setup-cloud-pending" data-ui-id="account.setup.cloud.pending">
+            <span>@L["CloudPendingText", PendingUntil(pending.ExpiresAt)]</span>
+            <span class="ci-mono ci-cloud-code" data-testid="setup-cloud-user-code">@pending.UserCode</span>
+            <a href="@(pending.VerificationUriComplete ?? pending.VerificationUri)" target="_blank" rel="noopener noreferrer"
+               data-testid="setup-cloud-approve" data-ui-id="account.setup.cloud.pending.approve">@L["CloudApprove"]<span class="visually-hidden"> @L["ChatOpensInNewTab"]</span></a>
+        </Callout>
+        <form method="post" action="/account/setup/cloud" data-enhance data-ci-submit-every="@pending.Interval.ToString(CultureInfo.InvariantCulture)">
+            <AntiforgeryToken />
+            <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.Refresh"
+                    data-testid="setup-cloud-check" data-ui-id="account.setup.cloud.pending.check">@L["SetupCloudCheck"]</Button>
+            <input type="hidden" name="intent" value="check" />
+        </form>
+        @Skip
+    }
+    else
+    {
+        <form method="post" action="/account/setup/cloud" data-enhance>
+            <AntiforgeryToken />
+            <Button Type="submit" Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Icon="@Icons.Link" name="intent" value="link"
+                    data-testid="setup-cloud-link" data-ui-id="account.setup.cloud.link">@L["CloudLink"]</Button>
+        </form>
+        @Skip
+    }
+    <p class="ci-help" data-testid="setup-version" data-ui-id="account.setup.cloud.version">@L["LicProductVersion", ContextIndex.Core.Versioning.ProductInfo.Current.Version]</p>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "result")] private string? ResultId { get; set; }
+    [SupplyParameterFromQuery(Name = "skipped")] private string? Skipped { get; set; }
+
+    private SetupDatabaseEntry? Entry { get; set; }
+    private CloudOverview? overview;
+
+    private RenderFragment Skip => __builder =>
+    {
+        <form method="post" action="/account/setup/cloud" data-enhance>
+            <AntiforgeryToken />
+            <Button Type="submit" Variant="ButtonVariant.Ghost" FullWidth="true" name="intent" value="skip" data-testid="setup-cloud-skip"
+                    data-ui-id="account.setup.cloud.skip">@L["SetupEmailSkip"]</Button>
+        </form>
+    };
+
+    /// <summary>The approval's end in the server's time zone, spelled out (the page is static).</summary>
+    private static string PendingUntil(DateTimeOffset expires) => ContextIndex.Infrastructure.Setup.SetupTokenBanner.ServerTime(expires, "HH:mm");
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Cloud.Enabled)
+        {
+            Navigation.NavigateTo("/", forceLoad: true);
+            return;
+        }
+        Entry = Results.Get(ResultId);
+        overview = await Cloud.GetAsync(await HttpContext.GetAccessScopeAsync(), false, HttpContext.RequestAborted);
+    }
+}

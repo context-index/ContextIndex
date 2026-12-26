@@ -10,13 +10,14 @@ description: Το token ρύθμισης, η βάση δεδομένων, τα �
 import Screenshot from '@site/src/components/Screenshot';
 
 Την πρώτη φορά που ξεκινά το ContextIndex, δεν έχει χρήστες. Μέχρι να δημιουργηθεί ο πρώτος διαχειριστής, κάθε σελίδα της διεπαφής ιστού ανοίγει
-τη **σελίδα ρύθμισης** (`/account/setup`). Η ρύθμιση πρώτης εκτέλεσης έχει τρία βήματα:
+τη **σελίδα ρύθμισης** (`/account/setup`). Η ρύθμιση πρώτης εκτέλεσης έχει τρία βήματα, τέσσερα όταν το ContextIndex Cloud είναι ενεργοποιημένο:
 
 1. Η **σελίδα ρύθμισης** (<span class="ci-ui" data-key="SetupTitle">Καλώς όρισες στο ContextIndex</span>), ένα τμήμα κάθε φορά: το **token ρύθμισης**
    μίας χρήσης από την κονσόλα ή το αρχείο καταγραφής του διακομιστή, η **βάση δεδομένων** που αποθηκεύει χρήστες, ρυθμίσεις και έργα, η επιλογή για
    τα **στατιστικά χρήσης**, τα προεπιλεγμένα **μοντέλα** και ο **λογαριασμός διαχειριστή**.
 2. Οι **κωδικοί ανάκτησης** του διαχειριστή (<span class="ci-ui" data-key="SetupStepCodes">Πρώτη εκκίνηση · βήμα 2 από 3</span>).
 3. Προαιρετικά, **email (SMTP)** με δοκιμαστικό μήνυμα (<span class="ci-ui" data-key="SetupStepEmail">Πρώτη εκκίνηση · βήμα 3 από 3 (προαιρετικό)</span>).
+4. Προαιρετικά, η σύνδεση με το **ContextIndex Cloud** (<span class="ci-ui" data-key="SetupStepCloud">Πρώτη εκκίνηση · βήμα 4 από 4 (προαιρετικό)</span>), όταν το ContextIndex Cloud είναι ενεργοποιημένο.
 
 Οι περισσότερες εγκαταστάσεις χρειάζονται μόνο το token και έναν κωδικό πρόσβασης: το SQLite είναι η προεπιλογή και δεν χρειάζεται εισαγωγή στοιχείων.
 
@@ -594,7 +595,7 @@ connection could not be saved under Database connections; enter it there`), η �
 5. <span class="ci-ui" data-key="SetupEmailTest">Αποθήκευση και αποστολή δοκιμαστικού μηνύματος</span>: αποθηκεύει τις ρυθμίσεις στο κανάλι email των
    [Ειδοποιήσεων](../administration/notifications#e-mail-smtp) (και το ενεργοποιεί), αποθηκεύει τη διεύθυνσή σου στον λογαριασμό σου αν δεν έχει ήδη κάποια και
    στέλνει ένα δοκιμαστικό μήνυμα.
-6. <span class="ci-ui" data-key="SetupEmailSkip">Παράλειψη προς το παρόν</span>: ανοίγει την Επισκόπηση χωρίς email.
+6. <span class="ci-ui" data-key="SetupEmailSkip">Παράλειψη προς το παρόν</span>: ανοίγει την Επισκόπηση χωρίς email. Όταν το ContextIndex Cloud είναι ενεργοποιημένο, ακολουθεί το βήμα 4, και μετά από επιτυχημένη δοκιμή.
 
 | Αποτέλεσμα | Σημασία |
 |---|---|
@@ -604,6 +605,17 @@ connection could not be saved under Database connections; enter it there`), η �
 
 <span class="ci-ui" data-key="SetupEmailLater">Μπορείς να ρυθμίσεις το email οποιαδήποτε στιγμή αργότερα:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">Διαχείριση → Ειδοποιήσεις → Κανάλια →
 Email</span>. Η παράλειψη καταγράφεται στο αρχείο ελέγχου (`setup.email-skipped`).
+
+## Βήμα 4 · ContextIndex Cloud (προαιρετικό) {#step-4--contextindex-cloud}
+
+<span class="ci-ui" data-key="SetupCloudTitle">ContextIndex Cloud (προαιρετικό)</span> (`/account/setup/cloud`, <span class="ci-ui" data-key="SetupStepCloud">Πρώτη εκκίνηση · βήμα 4 από 4 (προαιρετικό)</span>): <span class="ci-ui" data-key="SetupCloudIntro">Μπορείς να συνδέσεις αυτόν τον διακομιστή με λογαριασμό ContextIndex Cloud. Ένας συνδεδεμένος διακομιστής λαμβάνει τις άδειες του λογαριασμού και μπορεί να κατεβάζει πρόσθετα από το κατάστημα προσθέτων. Οι δωρεάν άδειες Personal για πρόσθετα δεν χρειάζονται λογαριασμό. Η σύνδεση απαιτεί σύνδεση στο Διαδίκτυο.</span>
+
+Το βήμα εμφανίζεται μόνο όσο το ContextIndex Cloud είναι ενεργοποιημένο (`ContextIndex:Commerce:Enabled`, ενεργοποιημένο στη διαμόρφωση που παραδίδεται).
+
+- <span class="ci-ui" data-key="CloudLink">Σύνδεση με λογαριασμό</span>: ξεκινά την ίδια σύνδεση συσκευής με τα [Πρόσθετα](../administration/plugins): η σελίδα δείχνει έναν κωδικό και έναν σύνδεσμο προς τη σελίδα έγκρισης. Ελέγχει μόνη της την έγκριση· <span class="ci-ui" data-key="SetupCloudCheck">Έλεγχος έγκρισης</span> το κάνει αμέσως.
+- <span class="ci-ui" data-key="SetupEmailSkip">Παράλειψη προς το παρόν</span>: συνεχίζει χωρίς σύνδεση και ακυρώνει μια σύνδεση που περιμένει ακόμη την έγκρισή της. Η σελίδα τότε γράφει: <span class="ci-ui" data-key="SetupCloudSkipped">Μπορείς να τον συνδέσεις αργότερα, οποιαδήποτε στιγμή, από Διαχείριση → Κατάστημα προσθέτων → ContextIndex Cloud.</span>
+
+Η σύνδεση και η παράλειψη καταγράφονται στο αρχείο ελέγχου (`cloud.link-started`, `cloud.linked`, `setup.cloud-link-skipped`).
 
 ## Το token ρύθμισης {#the-setup-token}
 

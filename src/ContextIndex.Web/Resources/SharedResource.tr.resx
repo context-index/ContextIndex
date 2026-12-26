@@ -5422,8 +5422,8 @@
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>{0} günden eski denetim kayıtları her gün kalıcı olarak silinecek. Bu değişiklik ve her temizlik denetim günlüğüne kaydedilir. Otomatik olarak silinsin mi?</value></data>
   <data name="AuditRetentionHint" xml:space="preserve"><value>Bundan eski denetim kayıtları her gün kalıcı olarak silinir. 0 onları süresiz saklar (varsayılan); silmeyi açmak ikinci bir onay gerektirir.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Denetim kayıtlarını otomatik silmek ikinci bir onay gerektirir: saklama süresinden eski kayıtlar her gün kalıcı olarak silinir.</value></data>
-  <data name="SetupStepCodes" xml:space="preserve"><value>İlk çalıştırma · adım 2/3</value></data>
-  <data name="SetupStepEmail" xml:space="preserve"><value>İlk çalıştırma · adım 3/3 (isteğe bağlı)</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>İlk çalıştırma · adım 2/{0}</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>İlk çalıştırma · adım 3/{0} (isteğe bağlı)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Her ilk kurulum tek kullanımlık kurulum token'ını gerektirir. Bu sayfada asla gösterilmez. Şuralarda bulabilirsin:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>ContextIndex'i başlatan konsol penceresinde veya terminalde (çerçeveli bir duyuru);</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>hizmetin günlüğünde:</value></data>
@@ -5493,6 +5493,12 @@
   <data name="SetupEmailSuccess" xml:space="preserve"><value>Test mesajı {0} adresine gönderildi. E-posta çalışıyor: bildirimler ve “Parolanı mı unuttun?” kullanılabilir.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>Test mesajı gönderilemedi: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>ContextIndex'e devam et</value></data>
+  <data name="SetupStepCloud" xml:space="preserve"><value>İlk çalıştırma · adım 4/4 (isteğe bağlı)</value></data>
+  <data name="SetupCloudTitle" xml:space="preserve"><value>ContextIndex Cloud (isteğe bağlı)</value></data>
+  <data name="SetupCloudIntro" xml:space="preserve"><value>Bu sunucuyu bir ContextIndex Cloud hesabına bağlayabilirsin. Bağlı bir sunucu hesabın lisanslarını alır ve eklenti mağazasından eklenti indirebilir. Eklentilerin ücretsiz Personal lisansları için hesap gerekmez. Bağlama için internet bağlantısı gerekir.</value></data>
+  <data name="SetupCloudCheck" xml:space="preserve"><value>Onayı denetle</value></data>
+  <data name="SetupCloudSkipped" xml:space="preserve"><value>Daha sonra istediğin zaman Yönetim → Eklenti mağazası → ContextIndex Cloud üzerinden bağlayabilirsin.</value></data>
+  <data name="SetupCloudLaterLink" xml:space="preserve"><value>Yönetim → Eklenti mağazası → ContextIndex Cloud</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>E-posta olmadan unutulan parolayı sıfırlamak için tek kullanımlık kodlar.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Hesabın bir kimlik sağlayıcıyla oturum açar. Unutulan parolayı orada sıfırla; kurtarma kodları kullanılmaz.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Kullanılmamış kurtarma kodları: 10 kodun {0} tanesi.</value></data>

@@ -74,9 +74,9 @@ public static class ParityCatalog
             "PasswordRecoveryService.ConfirmAsync, SignInMethodService.Add*", null, null, User,
             "user.recovery-codes-generated user.recovery-codes-saved user.recovery-codes-save-failed user.verification-code-sent", "none", ParityStatus.InteractiveOnly,
             "Part of the sign-in of the account itself."),
-        R("Sign-in and account", "Setup, SetupEmail", "First-run setup (setup token, management database, usage statistics, models, first administrator, e-mail)", true,
+        R("Sign-in and account", "Setup, SetupEmail, SetupCloud", "First-run setup (setup token, management database, usage statistics, models, first administrator, e-mail, ContextIndex Cloud link)", true,
             "SetupService, FirstRunDatabaseSetup, SetupTokenAnnouncer", null, "setup-token, setup-admin", Anyone,
-            "setup.administrator-created setup.models-chosen setup.completed setup.token-issued setup.token-issue-refused setup.token-accepted setup.token-rejected setup.email-skipped", "cli",
+            "setup.administrator-created setup.models-chosen setup.completed setup.token-issued setup.token-issue-refused setup.token-accepted setup.token-rejected setup.email-skipped setup.cloud-link-skipped cloud.link-started cloud.linked cloud.link-failed cloud.unlinked", "cli",
             ParityStatus.InteractiveOnly, "The wizard runs before any user or key exists; on the server the CLI does the same (setup-token, setup-admin, migrate, notifications set). " +
             "Its model choice is the ordinary administration afterwards (models download, chat models download, embedding profiles, chat settings)."),
         R("Sign-in and account", "Consent", "Allow or deny an OAuth client", true, "OAuthEndpoints.AuthorizeAsync", null, null, User,

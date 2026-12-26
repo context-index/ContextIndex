@@ -11,13 +11,14 @@
 @inject IStringLocalizer<SharedResource> L
 @inject NotificationSettingsStore SettingsStore
 @inject SetupEmailResults Results
-@* First-run setup, optional last step: the e-mail (SMTP) settings of Administration → Notifications with a test message. E-mail sends
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
+@* First-run setup, optional step: the e-mail (SMTP) settings of Administration → Notifications with a test message. E-mail sends
    notifications and enables "Forgot password?" on the sign-in page. Skipping is fine: it can be set up later at the same place. *@
 
 <BrandedPageTitle>@L["SetupEmailTitle"]</BrandedPageTitle>
 
 <div class="ci-stack ci-stack-sm">
-    <span class="ci-mono ci-small ci-muted">@L["SetupStepEmail"]</span>
+    <span class="ci-mono ci-small ci-muted">@L["SetupStepEmail", Options.Commerce.Enabled ? 4 : 3]</span>
     <h1>@L["SetupEmailTitle"]</h1>
     <p class="ci-text-2">@L["SetupEmailIntro"]</p>
 </div>
@@ -25,7 +26,7 @@
 @if (Entry is { Succeeded: true })
 {
     <Callout Tone="Tone.Success" Live="true" data-testid="setup-email-success">@L["SetupEmailSuccess", Entry.TestTo ?? ""]</Callout>
-    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Href="/" Icon="@Icons.ArrowRight" data-testid="setup-email-continue">@L["SetupEmailContinue"]</Button>
+    <Button Variant="ButtonVariant.Primary" Size="ControlSize.Large" FullWidth="true" Href="@SetupCloudStep.AfterEmailStep(Options)" Icon="@Icons.ArrowRight" data-testid="setup-email-continue">@L[Options.Commerce.Enabled ? "Continue" : "SetupEmailContinue"]</Button>
 }
 else
 {

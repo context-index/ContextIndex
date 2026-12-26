@@ -147,6 +147,7 @@ public static class AccountEndpoints
         }).Audited("setup.administrator-created").RequireRateLimiting(RateLimiting.AuthPolicy);
         account.MapSetupDatabaseEndpoints();
         account.MapSetupStepEndpoints();
+        account.MapSetupCloudEndpoints();
         SetupModels.Map(account);
         account.MapPost("/setup/token", async (HttpContext http, SetupService setup, SetupTokenAnnouncer announcer, IAntiforgery antiforgery) =>
         {

@@ -5422,8 +5422,8 @@
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Les entrées d'audit de plus de {0} jours seront supprimées définitivement chaque jour. La modification et chaque nettoyage sont consignés dans le journal d'audit. Les supprimer automatiquement ?</value></data>
   <data name="AuditRetentionHint" xml:space="preserve"><value>Les entrées d'audit plus anciennes sont supprimées définitivement chaque jour. 0 les conserve indéfiniment (par défaut) ; activer la suppression demande une seconde confirmation.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>La suppression automatique des entrées d'audit demande une seconde confirmation : les entrées plus anciennes que la durée de rétention sont supprimées définitivement chaque jour.</value></data>
-  <data name="SetupStepCodes" xml:space="preserve"><value>Premier démarrage · étape 2 sur 3</value></data>
-  <data name="SetupStepEmail" xml:space="preserve"><value>Premier démarrage · étape 3 sur 3 (facultative)</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Premier démarrage · étape 2 sur {0}</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Premier démarrage · étape 3 sur {0} (facultative)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Chaque premier démarrage nécessite le jeton de configuration à usage unique. Il n'est jamais affiché sur cette page. Tu le trouves :</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>dans la fenêtre de console ou le terminal qui a démarré ContextIndex (un encadré) ;</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>dans le journal du service :</value></data>
@@ -5493,6 +5493,12 @@
   <data name="SetupEmailSuccess" xml:space="preserve"><value>Le message de test a été envoyé à {0}. L'e-mail fonctionne : les notifications et « Mot de passe oublié ? » sont disponibles.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>Le message de test n'a pas pu être envoyé : {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>Continuer vers ContextIndex</value></data>
+  <data name="SetupStepCloud" xml:space="preserve"><value>Premier démarrage · étape 4 sur 4 (facultative)</value></data>
+  <data name="SetupCloudTitle" xml:space="preserve"><value>ContextIndex Cloud (facultatif)</value></data>
+  <data name="SetupCloudIntro" xml:space="preserve"><value>Tu peux lier ce serveur à un compte ContextIndex Cloud. Un serveur lié reçoit les licences du compte et peut télécharger des plugins depuis la boutique de plugins. Les licences Personal gratuites des plugins ne nécessitent aucun compte. La liaison nécessite une connexion Internet.</value></data>
+  <data name="SetupCloudCheck" xml:space="preserve"><value>Vérifier l'approbation</value></data>
+  <data name="SetupCloudSkipped" xml:space="preserve"><value>Tu peux lier le serveur plus tard à tout moment depuis Administration → Boutique de plugins → ContextIndex Cloud.</value></data>
+  <data name="SetupCloudLaterLink" xml:space="preserve"><value>Administration → Boutique de plugins → ContextIndex Cloud</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Codes à usage unique pour réinitialiser un mot de passe oublié sans e-mail.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Ton compte se connecte via un fournisseur d'identité. Réinitialises-y un mot de passe oublié ; les codes de récupération ne sont pas utilisés.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Codes de récupération inutilisés : {0} sur 10.</value></data>

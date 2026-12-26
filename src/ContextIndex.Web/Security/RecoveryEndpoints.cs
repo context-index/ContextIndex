@@ -104,7 +104,7 @@ public static class RecoveryEndpoints
 
         // First-run setup, optional e-mail step: save the SMTP settings and send a test message (or skip).
         account.MapPost("/setup/email", async (HttpContext http, NotificationAdminService notifications, NotificationSettingsStore store, SetupEmailResults results,
-            UserManager<ApplicationUser> users, IAuditLog audit, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port, [FromForm] string? security,
+            UserManager<ApplicationUser> users, IAuditLog audit, ContextIndexOptions options, [FromForm] string? intent, [FromForm] string? host, [FromForm] string? port, [FromForm] string? security,
             [FromForm] string? smtpUser, [FromForm] string? smtpPassword, [FromForm] string? fromAddress, [FromForm] string? fromName, [FromForm] string? testTo) =>
         {
             var scope = await http.GetAccessScopeAsync();
@@ -112,7 +112,7 @@ public static class RecoveryEndpoints
             {
                 await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "setup.email-skipped",
                     Details = "the optional e-mail step of the first-run setup was skipped; channel=ui" });
-                return Results.LocalRedirect("/");
+                return Results.LocalRedirect(SetupCloudStep.AfterEmailStep(options));
             }
             var settings = (await store.GetAsync(http.RequestAborted)).Clone();
             settings.Email.Enabled = true;

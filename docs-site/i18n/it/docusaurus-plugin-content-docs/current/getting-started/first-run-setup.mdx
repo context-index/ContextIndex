@@ -10,13 +10,14 @@ description: Il token di configurazione, il database, le statistiche d'uso, i mo
 import Screenshot from '@site/src/components/Screenshot';
 
 Al primo avvio, ContextIndex non ha utenti. Finché non viene creato il primo amministratore, ogni pagina dell'interfaccia web apre
-la **pagina di configurazione** (`/account/setup`). Il primo avvio prevede tre passaggi:
+la **pagina di configurazione** (`/account/setup`). Il primo avvio prevede tre passaggi, quattro con ContextIndex Cloud attivato:
 
 1. La **pagina di configurazione** (<span class="ci-ui" data-key="SetupTitle">Benvenuto in ContextIndex</span>), una parte alla volta: il **token di
    configurazione** monouso dalla console o dal log del server, il **database** che memorizza utenti, impostazioni e progetti, la scelta sulle **statistiche
    d'uso**, i **modelli** predefiniti e l'**account amministratore**.
 2. I **codici di recupero** dell'amministratore (<span class="ci-ui" data-key="SetupStepCodes">Primo avvio · passaggio 2 di 3</span>).
 3. Facoltativamente, l'**e-mail (SMTP)** con un messaggio di prova (<span class="ci-ui" data-key="SetupStepEmail">Primo avvio · passaggio 3 di 3 (facoltativo)</span>).
+4. Facoltativamente, il collegamento a **ContextIndex Cloud** (<span class="ci-ui" data-key="SetupStepCloud">Primo avvio · passaggio 4 di 4 (facoltativo)</span>), quando ContextIndex Cloud è attivato.
 
 Per la maggior parte delle installazioni bastano il token e una password: SQLite è l'impostazione predefinita e non richiede dati.
 
@@ -586,7 +587,7 @@ serie precedente non salvata smette di funzionare. Per saperne di più sui codic
 5. <span class="ci-ui" data-key="SetupEmailTest">Salva e invia un messaggio di prova</span>: salva le impostazioni nel canale e-mail di
    [Notifiche](../administration/notifications#e-mail-smtp) (e lo attiva), memorizza il tuo indirizzo nel tuo account se non ne ha già uno e
    invia un messaggio di prova.
-6. <span class="ci-ui" data-key="SetupEmailSkip">Salta per ora</span>: apre la Panoramica senza configurare l'e-mail.
+6. <span class="ci-ui" data-key="SetupEmailSkip">Salta per ora</span>: apre la Panoramica senza configurare l'e-mail. Con ContextIndex Cloud attivato segue il passaggio 4, anche dopo un test riuscito.
 
 | Risultato | Significato |
 |---|---|
@@ -595,6 +596,17 @@ serie precedente non salvata smette di funzionare. Per saperne di più sui codic
 | Un messaggio di convalida (ad esempio <span class="ci-msg" data-key="Svc_NtfEmailAddressInvalid">Inserire un indirizzo e-mail valido.</span>) | Correggi il campo. |
 
 <span class="ci-ui" data-key="SetupEmailLater">È possibile configurare l'e-mail in qualsiasi momento più tardi:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">Amministrazione → Notifiche → Canali → E-mail</span>. Il salto del passaggio viene registrato nel registro di audit (`setup.email-skipped`).
+
+## Passaggio 4 · ContextIndex Cloud (facoltativo) {#step-4--contextindex-cloud}
+
+<span class="ci-ui" data-key="SetupCloudTitle">ContextIndex Cloud (facoltativo)</span> (`/account/setup/cloud`, <span class="ci-ui" data-key="SetupStepCloud">Primo avvio · passaggio 4 di 4 (facoltativo)</span>): <span class="ci-ui" data-key="SetupCloudIntro">Puoi collegare questo server a un account ContextIndex Cloud. Un server collegato riceve le licenze dell'account e può scaricare plugin dallo store dei plugin. Le licenze Personal gratuite dei plugin non richiedono un account. Il collegamento richiede una connessione Internet.</span>
+
+Questo passaggio compare solo finché ContextIndex Cloud è attivato (`ContextIndex:Commerce:Enabled`, attivato nella configurazione fornita).
+
+- <span class="ci-ui" data-key="CloudLink">Collega a un account</span>: avvia lo stesso collegamento del dispositivo di [Plugin](../administration/plugins): la pagina mostra un codice e un link alla pagina di approvazione. Controlla da sola l'approvazione; <span class="ci-ui" data-key="SetupCloudCheck">Verifica approvazione</span> lo fa subito.
+- <span class="ci-ui" data-key="SetupEmailSkip">Salta per ora</span>: prosegue senza collegare e annulla un collegamento ancora in attesa di approvazione. La pagina indica allora: <span class="ci-ui" data-key="SetupCloudSkipped">Puoi collegarlo in qualsiasi momento più tardi da Amministrazione → Store dei plugin → ContextIndex Cloud.</span>
+
+Il collegamento e il salto del passaggio vengono registrati nel registro di controllo (`cloud.link-started`, `cloud.linked`, `setup.cloud-link-skipped`).
 
 ## Il token di configurazione {#the-setup-token}
 

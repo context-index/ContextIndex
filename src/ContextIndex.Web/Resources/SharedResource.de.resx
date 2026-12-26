@@ -5422,8 +5422,8 @@
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Audit-Einträge, die älter als {0} Tage sind, werden täglich endgültig gelöscht. Die Änderung und jede Bereinigung werden im Audit-Protokoll festgehalten. Willst du sie automatisch löschen?</value></data>
   <data name="AuditRetentionHint" xml:space="preserve"><value>Audit-Einträge, die älter sind, werden täglich endgültig gelöscht. 0 behält sie für immer (Standard); das Löschen einzuschalten braucht eine zweite Bestätigung.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Audit-Einträge automatisch zu löschen braucht eine zweite Bestätigung: Einträge, die älter als die Aufbewahrungsfrist sind, werden täglich endgültig gelöscht.</value></data>
-  <data name="SetupStepCodes" xml:space="preserve"><value>Ersteinrichtung · Schritt 2 von 3</value></data>
-  <data name="SetupStepEmail" xml:space="preserve"><value>Ersteinrichtung · Schritt 3 von 3 (optional)</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Ersteinrichtung · Schritt 2 von {0}</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Ersteinrichtung · Schritt 3 von {0} (optional)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Jede Ersteinrichtung braucht das einmalige Einrichtungs-Token. Es wird nie auf dieser Seite angezeigt. Du findest es:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>im Konsolenfenster oder Terminal, in dem ContextIndex gestartet wurde (ein eingerahmter Hinweis);</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>im Protokoll des Dienstes:</value></data>
@@ -5493,6 +5493,12 @@
   <data name="SetupEmailSuccess" xml:space="preserve"><value>Die Testnachricht wurde an {0} gesendet. E-Mail funktioniert: Benachrichtigungen und „Passwort vergessen?“ sind verfügbar.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>Die Testnachricht konnte nicht gesendet werden: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>Weiter zu ContextIndex</value></data>
+  <data name="SetupStepCloud" xml:space="preserve"><value>Ersteinrichtung · Schritt 4 von 4 (optional)</value></data>
+  <data name="SetupCloudTitle" xml:space="preserve"><value>ContextIndex Cloud (optional)</value></data>
+  <data name="SetupCloudIntro" xml:space="preserve"><value>Du kannst diesen Server mit einem ContextIndex-Cloud-Konto verknüpfen. Ein verknüpfter Server erhält die Lizenzen des Kontos und kann Plugins aus dem Plugin-Store herunterladen. Kostenlose Personal-Lizenzen für Plugins brauchen kein Konto. Für das Verknüpfen ist eine Internetverbindung nötig.</value></data>
+  <data name="SetupCloudCheck" xml:space="preserve"><value>Bestätigung prüfen</value></data>
+  <data name="SetupCloudSkipped" xml:space="preserve"><value>Du kannst den Server jederzeit später unter Administration → Plugin-Store → ContextIndex Cloud verknüpfen.</value></data>
+  <data name="SetupCloudLaterLink" xml:space="preserve"><value>Administration → Plugin-Store → ContextIndex Cloud</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Einmalcodes, um ein vergessenes Passwort ohne E-Mail zurückzusetzen.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Dein Konto meldet sich über einen Identitätsanbieter an. Ein vergessenes Passwort setzt du dort zurück; Wiederherstellungscodes werden nicht verwendet.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Unbenutzte Wiederherstellungscodes: {0} von 10.</value></data>
