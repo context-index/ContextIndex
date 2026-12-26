@@ -26,6 +26,8 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 /// <item>Indexing load: minutes with concurrent index runs and the database write speed while writing, from the system monitor's minute buckets
 /// (<see cref="IndexingLoadUsage"/>; absent while monitoring collection is off).</item>
 /// <item>Chat: the chat usage records (model, status, token counts, tool counts; no question or answer text).</item>
+/// <item>Token analytics: the measured calls by channel (calls, returned tokens, estimate without the index), the totals of the Token
+/// analytics page.</item>
 /// <item>Local models: the model runtime events (loads with their placement and its classes: outcome, choice, needed memory, fit across
 /// GPUs) and the audited installs of chat models and embedding models (by source: catalog or Hugging Face).</item>
 /// </list>
@@ -139,6 +141,24 @@ public sealed class UsageSourceReader(ContextIndexDbContext db)
             set.Add(UsageMetrics.ChatTools, a.WebSearches, ("kind", "web_search"));
             if (a.ProjectSearch) set.Add(UsageMetrics.ChatTools, 1, ("kind", "project_search"));
             if (a.DocumentationOnly) set.Add(UsageMetrics.ChatTools, 1, ("kind", "documentation_mode"));
+        }
+
+        // The day bounds keep the read on the (Day, Id) index.
+        var firstDay = DateOnly.FromDateTime(from.UtcDateTime).DayNumber;
+        var lastDay = DateOnly.FromDateTime(to.UtcDateTime).DayNumber;
+        var measured = await db.TokenUsage.AsNoTracking()
+            .Where(u => u.Day >= firstDay && u.Day <= lastDay && u.Timestamp >= from && u.Timestamp < to)
+            .Select(u => new { u.Timestamp, u.Channel, u.ReturnedTokens, u.NaiveTokens })
+            .ToListAsync(cancellationToken);
+        foreach (var m in measured)
+        {
+            var set = For(m.Timestamp);
+            var channel = UsageClasses.TokenChannel(m.Channel);
+            set.Add(UsageMetrics.AnalyticsCalls, 1, ("channel", channel));
+            set.Add(UsageMetrics.AnalyticsReturnedTokens, m.ReturnedTokens, ("channel", channel));
+            if (m.NaiveTokens is not { } baseline) continue;
+            set.Add(UsageMetrics.AnalyticsBaselineTokens, baseline, ("channel", channel));
+            set.Add(UsageMetrics.AnalyticsBaselineReturnedTokens, m.ReturnedTokens, ("channel", channel));
         }
 
         var loads = await db.ChatModelEvents.AsNoTracking()

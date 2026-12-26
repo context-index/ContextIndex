@@ -68,7 +68,7 @@ At the top: <span class="ci-ui" data-key="UsageStatsPurpose">Used only for stati
 per hour and sends the counts once a day as one report.</span>
 
 1. <span class="ci-ui" data-key="UsageStatsWhatTitle">What is sent</span>: <span class="ci-ui" data-key="UsageStatsWhat">Hourly counts (searches by mode, HTTP API requests by area, MCP tool calls,
-   index runs, embedded chunks and their tokens, chat answers and generated tokens, local model loads by placement and model size class,
+   index runs, embedded chunks and their tokens, chat answers and generated tokens, token analytics totals per channel (calls, returned tokens and the estimate without the index), local model loads by placement and model size class,
    embedding model downloads by source: catalog or Hugging Face, embedding speed classes per device class, model and precision), the
    catalog ids of the models in use (a model from Hugging Face only as "huggingface", never its name), and classes of this installation:
    version, operating system, processor cores, memory, GPU vendor and class, local chat models per placement setting, local embedding
@@ -131,6 +131,7 @@ can be private), `custom` (also Ollama, OpenAI-compatible and plugin providers) 
 | `chat.conversations`, `chat.tokens_generated`, `chat.prompt_tokens` | `model` | New conversations, generated and prompt tokens. |
 | `chat.tokens_per_second` | `le`, `model` | A generation speed histogram (5, 10, 20, 40, 80, inf). |
 | `chat.tools` | `kind` | Tool calls, web searches and answers that searched projects. |
+| `analytics.calls`, `analytics.returned_tokens`, `analytics.baseline_tokens`, `analytics.baseline_returned_tokens` | `channel` | Token analytics totals by channel (`ui`, `api`, `mcp`, `chat`): calls, returned tokens, the estimate without the index, and the returned tokens of the calls with an estimate (saved = the difference). None while Token analytics is off. |
 | `ai.model_loads` | `device`, `model` | Local chat model loads by device class. |
 | `ai.model_load_failures`, `ai.model_downloads` | `model` | Failed loads and installed chat models. |
 | `ai.model_load_placements` | `choice`, `outcome`, `size` | Local chat model loads by placement ([below](#model-placement)). |
