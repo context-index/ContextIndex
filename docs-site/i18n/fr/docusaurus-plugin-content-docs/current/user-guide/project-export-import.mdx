@@ -1,13 +1,13 @@
 ---
 title: "Déplacer un projet vers un autre serveur"
-description: "Exportez un projet sous forme de paquet et importez-le sur un autre serveur ContextIndex sans l’indexer ni recalculer ses vecteurs."
+description: "Exporte un projet sous forme de paquet et importe-le sur un autre serveur ContextIndex sans l’indexer ni recalculer ses vecteurs."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Exportez un projet sur un serveur et importez-le sur un autre, ou transmettez-le à un collègue. Les documents indexés et leurs vecteurs suivent, l’autre serveur ne les indexe ni ne les recalcule. Réservé aux administrateurs ; chaque étape est inscrite dans le journal d’audit.
+Exporte un projet sur un serveur et importe-le sur un autre, ou transmets-le à un collègue. Les documents indexés et leurs vecteurs suivent, l’autre serveur ne les indexe ni ne les recalcule. Réservé aux administrateurs ; chaque étape est inscrite dans le journal d’audit.
 
 ## Contenu d’un paquet {#bundle}
 
@@ -15,32 +15,32 @@ Un paquet est un fichier `.ciproject` avec les connaissances du projet dans un f
 
 :::warning
 
-Un paquet contient le texte indexé de chaque document et les chemins des dossiers de votre serveur. Protégez-le comme les fichiers sources et n’importez que des paquets de personnes de confiance.
+Un paquet contient le texte indexé de chaque document et les chemins des dossiers de ton serveur. Protège-le comme les fichiers sources et n’importe que des paquets de personnes de confiance.
 
 :::
 
 ## Exporter {#export}
 
-Ouvrez le projet et choisissez <span class="ci-ui" data-key="ExportProject">Exporter le projet</span>. Le navigateur télécharge le paquet.
+Ouvre le projet et choisis <span class="ci-ui" data-key="ExportProject">Exporter le projet</span>. Le navigateur télécharge le paquet.
 
 ## Importer {#import}
 
-Sur l’autre serveur, ouvrez **Projets**, choisissez <span class="ci-ui" data-key="ImportProject">Importer un projet</span> et sélectionnez le fichier. ContextIndex le vérifie d’abord sans rien modifier :
+Sur l’autre serveur, ouvre **Projets**, choisis <span class="ci-ui" data-key="ImportProject">Importer un projet</span> et sélectionne le fichier. ContextIndex le vérifie d’abord sans rien modifier :
 
-| Résultat de la vérification | Ce que vous pouvez faire |
+| Résultat de la vérification | Ce que tu peux faire |
 |---|---|
 | Le modèle donne les mêmes vecteurs | Importer. Rien n’est recalculé. |
-| Le modèle d’embedding manque | Choisissez <span class="ci-ui" data-key="ImportDownloadModel">Télécharger le modèle</span> (acceptez sa licence si elle est demandée) ou utilisez le téléchargement de modèles du serveur. |
-| Aucun profil n’a cet espace vectoriel (un serveur de modèles, par exemple) | Configurez le profil d’embedding de ce modèle, ou importez en recalculant les vecteurs. |
-| Le modèle donne d’autres vecteurs ou ne peut pas être comparé | Cochez <span class="ci-ui" data-key="ImportReembed">Ignorer les vecteurs et les recalculer avec le modèle par défaut de ce serveur</span> : les documents sont transférés et les vecteurs recalculés avec le modèle par défaut de ce serveur. |
-| Un projet avec cet identifiant existe | Saisissez un autre identifiant. |
-| Le paquet vient d’un ContextIndex plus récent | Mettez d’abord ce serveur à jour. |
+| Le modèle d’embedding manque | Choisis <span class="ci-ui" data-key="ImportDownloadModel">Télécharger le modèle</span> (accepte sa licence si elle est demandée) ou utilise le téléchargement de modèles du serveur. |
+| Aucun profil n’a cet espace vectoriel (un serveur de modèles, par exemple) | Configure le profil d’embedding de ce modèle, ou importe en recalculant les vecteurs. |
+| Le modèle donne d’autres vecteurs ou ne peut pas être comparé | Coche <span class="ci-ui" data-key="ImportReembed">Ignorer les vecteurs et les recalculer avec le modèle par défaut de ce serveur</span> : les documents sont transférés et les vecteurs recalculés avec le modèle par défaut de ce serveur. |
+| Un projet avec cet identifiant existe | Saisis un autre identifiant. |
+| Le paquet vient d’un ContextIndex plus récent | Mets d’abord ce serveur à jour. |
 
 La vérification calcule les vecteurs des mêmes textes de contrôle sur les deux serveurs et les compare avec le seuil du contrôle de cohérence du matériel d’embedding.
 
 ## Dossiers sources {#source-folders}
 
-Les chemins diffèrent d’une machine à l’autre ; ContextIndex n’utilise donc jamais de lui-même les chemins d’un paquet. Indiquez où se trouve chaque dossier sur ce serveur. Un dossier laissé vide est importé désactivé : ses documents restent consultables et rien ne les lit ni ne les supprime tant que vous n’avez pas défini son chemin et ne l’avez pas activé dans les paramètres du projet. L’indexation suivante conserve les vecteurs des fichiers inchangés. Un miroir Git distant que vous associez devient un dossier local.
+Les chemins diffèrent d’une machine à l’autre ; ContextIndex n’utilise donc jamais de lui-même les chemins d’un paquet. Indique où se trouve chaque dossier sur ce serveur. Un dossier laissé vide est importé désactivé : ses documents restent consultables et rien ne les lit ni ne les supprime tant que tu n’as pas défini son chemin et ne l’as pas activé dans les paramètres du projet. L’indexation suivante conserve les vecteurs des fichiers inchangés. Un miroir Git distant que tu associes devient un dossier local.
 
 ## Ligne de commande et API {#cli-and-api}
 
@@ -54,7 +54,7 @@ Les mêmes étapes existent en commandes (`projects export`, `projects import-ch
 
 ## Non pris en charge : partager une base de données entre serveurs {#not-supported}
 
-Utilisez l’exportation et l’importation pour travailler avec le même index à deux endroits. Ces deux raccourcis ne sont **pas pris en charge** :
+Utilise l’exportation et l’importation pour travailler avec le même index à deux endroits. Ces deux raccourcis ne sont **pas pris en charge** :
 
 - **Un fichier de projet SQLite sur un partage réseau (SMB ou NFS) utilisé par plusieurs serveurs.** Le verrouillage de fichiers sur un partage réseau n’est pas fiable : la base peut être corrompue.
 - **Plusieurs serveurs lisant une même base de projet PostgreSQL (rattachement en lecture seule).** Une base de projet appartient à un seul serveur, qui met son contenu en cache et modifie son schéma lors des mises à jour.

@@ -1,13 +1,13 @@
 ---
 title: "Mover um projeto para outro servidor"
-description: "Exporte um projeto como pacote e importe-o noutro servidor ContextIndex sem o indexar nem gerar os embeddings novamente."
+description: "Exporta um projeto como pacote e importa-o noutro servidor ContextIndex sem o indexar nem gerar os embeddings novamente."
 ---
 {/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
 {/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
 {/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
 {/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
 
-Exporte um projeto num servidor e importe-o noutro, ou entregue-o a um colega. Os documentos indexados e os vetores acompanham-no, por isso o outro servidor não os indexa nem gera de novo. Apenas para administradores; cada passo fica no registo de auditoria.
+Exporta um projeto num servidor e importa-o noutro, ou entrega-o a um colega. Os documentos indexados e os vetores acompanham-no, por isso o outro servidor não os indexa nem gera de novo. Apenas para administradores; cada passo fica no registo de auditoria.
 
 ## O que um pacote contém {#bundle}
 
@@ -15,36 +15,36 @@ Um pacote é um ficheiro `.ciproject` com o conhecimento do projeto num ficheiro
 
 :::warning
 
-Um pacote contém o texto indexado de todos os documentos e os caminhos das pastas do seu servidor. Proteja-o como os ficheiros de origem e importe apenas pacotes de pessoas de confiança.
+Um pacote contém o texto indexado de todos os documentos e os caminhos das pastas do teu servidor. Protege-o como os ficheiros de origem e importa apenas pacotes de pessoas de confiança.
 
 :::
 
 ## Exportar {#export}
 
-Abra o projeto e escolha <span class="ci-ui" data-key="ExportProject">Exportar projeto</span>. O navegador transfere o pacote.
+Abre o projeto e escolhe <span class="ci-ui" data-key="ExportProject">Exportar projeto</span>. O navegador transfere o pacote.
 
 ## Importar {#import}
 
-No outro servidor, abra **Projetos**, escolha <span class="ci-ui" data-key="ImportProject">Importar projeto</span> e selecione o ficheiro. O ContextIndex verifica-o primeiro sem alterar nada:
+No outro servidor, abre **Projetos**, escolhe <span class="ci-ui" data-key="ImportProject">Importar projeto</span> e seleciona o ficheiro. O ContextIndex verifica-o primeiro sem alterar nada:
 
-| Resultado da verificação | O que pode fazer |
+| Resultado da verificação | O que podes fazer |
 |---|---|
 | O modelo dá os mesmos vetores | Importar. Nada é gerado novamente. |
-| Falta o modelo de embeddings | Escolha <span class="ci-ui" data-key="ImportDownloadModel">Transferir modelo</span> (aceite a licença se for pedida) ou use a transferência de modelos do servidor. |
-| Nenhum perfil tem este espaço vetorial (por exemplo, um servidor de modelos) | Configure o perfil de embeddings desse modelo ou importe gerando-os novamente. |
-| O modelo dá outros vetores ou não pode ser comparado | Marque <span class="ci-ui" data-key="ImportReembed">Omitir os vetores e gerá-los novamente com o modelo predefinido deste servidor</span>: os documentos são movidos e os vetores calculados de novo com o modelo predefinido deste servidor. |
-| Já existe um projeto com este id | Introduza outro id. |
-| O pacote é de um ContextIndex mais recente | Atualize primeiro este servidor. |
+| Falta o modelo de embeddings | Escolhe <span class="ci-ui" data-key="ImportDownloadModel">Transferir modelo</span> (aceita a licença se for pedida) ou usa a transferência de modelos do servidor. |
+| Nenhum perfil tem este espaço vetorial (por exemplo, um servidor de modelos) | Configura o perfil de embeddings desse modelo ou importa a gerá-los novamente. |
+| O modelo dá outros vetores ou não pode ser comparado | Marca <span class="ci-ui" data-key="ImportReembed">Omitir os vetores e gerá-los novamente com o modelo predefinido deste servidor</span>: os documentos são movidos e os vetores calculados de novo com o modelo predefinido deste servidor. |
+| Já existe um projeto com este id | Introduz outro id. |
+| O pacote é de um ContextIndex mais recente | Atualiza primeiro este servidor. |
 
 A verificação gera os embeddings dos mesmos textos de teste nos dois servidores e compara os vetores com o limiar da verificação de consistência do hardware de embeddings.
 
 ## Pastas de origem {#source-folders}
 
-Os caminhos diferem de máquina para máquina, por isso o ContextIndex nunca usa sozinho os caminhos de um pacote. Indique onde está cada pasta neste servidor. Uma pasta deixada vazia é importada desativada: os documentos continuam pesquisáveis e nada os lê nem elimina até definir o caminho e a ativar nas definições do projeto. A indexação seguinte mantém os vetores dos ficheiros inalterados. Um espelho Git remoto que associe passa a ser uma pasta local.
+Os caminhos diferem de máquina para máquina, por isso o ContextIndex nunca usa sozinho os caminhos de um pacote. Indica onde está cada pasta neste servidor. Uma pasta deixada vazia é importada desativada: os documentos continuam pesquisáveis e nada os lê nem elimina até definires o caminho e a ativares nas definições do projeto. A indexação seguinte mantém os vetores dos ficheiros inalterados. Um espelho Git remoto que associes passa a ser uma pasta local.
 
 ## Linha de comandos e API {#cli-and-api}
 
-Os mesmos passos existem como comandos (`projects export`, `projects import-check`, `projects import`, consulte a [referência da CLI](../cli/reference.mdx)) e como endpoints HTTP em `/api/v1/manage`.
+Os mesmos passos existem como comandos (`projects export`, `projects import-check`, `projects import`, consulta a [referência da CLI](../cli/reference.mdx)) e como endpoints HTTP em `/api/v1/manage`.
 
 ## O que não é movido {#not-moved}
 
@@ -54,7 +54,7 @@ Os mesmos passos existem como comandos (`projects export`, `projects import-chec
 
 ## Não suportado: partilhar uma base de dados entre servidores {#not-supported}
 
-Use a exportação e a importação para trabalhar com o mesmo índice em dois locais. Estes dois atalhos **não são suportados**:
+Usa a exportação e a importação para trabalhar com o mesmo índice em dois locais. Estes dois atalhos **não são suportados**:
 
 - **Um ficheiro de projeto SQLite numa partilha de rede (SMB ou NFS) usado por vários servidores.** O bloqueio de ficheiros em partilhas de rede não é fiável e a base de dados pode ficar corrompida.
 - **Vários servidores a ler a mesma base de dados de projeto PostgreSQL (ligação só de leitura).** Uma base de dados de projeto pertence a um único servidor, que coloca o conteúdo em cache e altera o esquema nas atualizações.
