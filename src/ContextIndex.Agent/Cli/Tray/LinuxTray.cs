@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
+using ContextIndex.Agent.Tray;
+
 namespace ContextIndex.Agent.Cli.Tray;
 
 /// <summary>

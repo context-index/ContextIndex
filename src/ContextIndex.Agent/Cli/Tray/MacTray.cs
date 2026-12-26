@@ -6,6 +6,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
+using ContextIndex.Agent.Tray;
+
 namespace ContextIndex.Agent.Cli.Tray;
 
 /// <summary>The item in the macOS menu bar (<c>NSStatusItem</c>), through the Objective-C runtime; no app bundle and no Xcode needed.</summary>

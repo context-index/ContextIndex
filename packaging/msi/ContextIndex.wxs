@@ -16,6 +16,14 @@
 
   Upgrades (MajorUpgrade, scheduled after InstallInitialize so that a failed upgrade rolls the old version back): the old version's
   uninstall stops and removes its service and files, the new version installs its files and registers and starts the service again.
+  CONTEXTINDEX_MODE (public property, remembered for upgrades): "service" (default) as above, or "tray" for a computer someone works on:
+  no service, but "contextindex tray install" (and started) as the installing user (a sign-in task, the web host with that user's data directory
+  and a tray icon, which shows the setup token itself).
+
+  After an interactive service installation (the UI sequence, which /qn and /passive do not run) "contextindex setup-info" with its window
+  option shows the setup token, read from the Event Log, and the setup page, with copy buttons. It is a window of the product, not an
+  authored MSI dialog: a dialog could not show what the service writes during the installation without a custom action DLL.
+
   The data directory is never touched by the package. Both platforms share the UpgradeCode: an arm64 package upgrades an x64 installation
   (emulated on Windows on ARM) and the other way round, and only one ContextIndex is ever installed.
 -->
@@ -41,6 +49,16 @@
     </Property>
     <Condition Message="A ContextIndex service already exists on this computer. Remove it first with &quot;contextindex service uninstall&quot; in an elevated terminal, then run this installer again. The data directory is kept.">Installed OR WIX_UPGRADE_DETECTED OR NOT EXISTINGSERVICE</Condition>
 
+    <!-- "service" or "tray" (see the header). The installed version's value is restored on upgrades and uninstall (remember-property
+         pattern: AppSearch would overwrite a value given on the command line). -->
+    <Property Id="CONTEXTINDEX_MODE" Secure="yes" />
+    <Property Id="SAVED_MODE">
+      <RegistrySearch Id="SavedMode" Root="HKLM" Key="SOFTWARE\ContextIndex\Server" Name="msiMode" Type="raw" Win64="yes" />
+    </Property>
+    <SetProperty Id="CONTEXTINDEX_MODE" Action="RestoreMode" Value="[SAVED_MODE]" After="AppSearch" Sequence="both">NOT CONTEXTINDEX_MODE AND SAVED_MODE</SetProperty>
+    <SetProperty Id="CONTEXTINDEX_MODE" Action="DefaultMode" Value="service" After="RestoreMode" Sequence="both">NOT CONTEXTINDEX_MODE</SetProperty>
+    <Condition Message="CONTEXTINDEX_MODE must be service or tray.">Installed OR CONTEXTINDEX_MODE~="service" OR CONTEXTINDEX_MODE~="tray" OR NOT CONTEXTINDEX_MODE</Condition>
+
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="INSTALLFOLDER" Name="ContextIndex" />
@@ -52,11 +70,15 @@
         <File Id="InstallSourceFile" Name="install-source" Source="$(var.InstallSourceFile)" KeyPath="yes" />
         <Environment Id="CliOnPath" Name="PATH" Value="[INSTALLFOLDER]cli" Part="last" Action="set" System="yes" Permanent="no" />
       </Component>
+      <Component Id="InstallMode" Guid="7C1F3B9A-5D24-4E8B-A6C2-9B4E1D7F2A63" Win64="yes">
+        <RegistryValue Root="HKLM" Key="SOFTWARE\ContextIndex\Server" Name="msiMode" Type="string" Value="[CONTEXTINDEX_MODE]" KeyPath="yes" />
+      </Component>
     </DirectoryRef>
 
     <Feature Id="Main" Title="ContextIndex" Level="1" Absent="disallow">
       <ComponentGroupRef Id="ArchiveFiles" />
       <ComponentRef Id="InstallSource" />
+      <ComponentRef Id="InstallMode" />
     </Feature>
 
     <!-- Deferred, not impersonated: the CLI runs as LocalSystem (elevated). The command line is formatted when the script is written.
@@ -71,13 +93,33 @@
     <CustomAction Id="ServiceUninstallRollback" Directory="INSTALLFOLDER" Execute="rollback" Impersonate="no" Return="ignore"
                   ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; service install" />
 
+    <!-- Tray mode: impersonated, the sign-in task and the server belong to the installing user (one user: other users run "tray install"
+         themselves; their running trays are not stopped by an uninstall). -->
+    <CustomAction Id="TrayInstall" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="yes" Return="check"
+                  ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; tray install --start" />
+    <CustomAction Id="TrayInstallRollback" Directory="INSTALLFOLDER" Execute="rollback" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; tray uninstall" />
+    <CustomAction Id="TrayUninstall" Directory="INSTALLFOLDER" Execute="deferred" Impersonate="yes" Return="ignore"
+                  ExeCommand="&quot;[INSTALLFOLDER]cli\contextindex.exe&quot; tray uninstall" />
+
+    <!-- The finish window: in the client's UI sequence, so as the user and not elevated; conhost keeps the console away. -->
+    <CustomAction Id="ShowSetupInfo" Directory="INSTALLFOLDER" Return="asyncNoWait"
+                  ExeCommand="&quot;[System64Folder]conhost.exe&quot; --headless &quot;[INSTALLFOLDER]cli\contextindex.exe&quot; setup-info --window --wait 20" />
+
+    <InstallUISequence>
+      <Custom Action="ShowSetupInfo" After="ExecuteAction">NOT Installed AND NOT WIX_UPGRADE_DETECTED AND NOT CONTEXTINDEX_MODE~="tray"</Custom>
+    </InstallUISequence>
+
     <InstallExecuteSequence>
       <!-- Uninstall, also the old version's removal during an upgrade: the service goes before its files. -->
-      <Custom Action="ServiceUninstallRollback" Before="ServiceUninstall">REMOVE~="ALL"</Custom>
-      <Custom Action="ServiceUninstall" Before="RemoveFiles">REMOVE~="ALL"</Custom>
+      <Custom Action="ServiceUninstallRollback" Before="ServiceUninstall">REMOVE~="ALL" AND NOT CONTEXTINDEX_MODE~="tray"</Custom>
+      <Custom Action="ServiceUninstall" Before="RemoveFiles">REMOVE~="ALL" AND NOT CONTEXTINDEX_MODE~="tray"</Custom>
       <!-- New installation and upgrade (a repair keeps the registered service). -->
-      <Custom Action="ServiceInstallRollback" Before="ServiceInstall">NOT Installed AND NOT REMOVE~="ALL"</Custom>
-      <Custom Action="ServiceInstall" Before="InstallFinalize">NOT Installed AND NOT REMOVE~="ALL"</Custom>
+      <Custom Action="ServiceInstallRollback" Before="ServiceInstall">NOT Installed AND NOT REMOVE~="ALL" AND NOT CONTEXTINDEX_MODE~="tray"</Custom>
+      <Custom Action="ServiceInstall" Before="InstallFinalize">NOT Installed AND NOT REMOVE~="ALL" AND NOT CONTEXTINDEX_MODE~="tray"</Custom>
+      <Custom Action="TrayUninstall" Before="RemoveFiles">REMOVE~="ALL" AND CONTEXTINDEX_MODE~="tray" AND NOT UserSID="S-1-5-18"</Custom>
+      <Custom Action="TrayInstallRollback" Before="TrayInstall">NOT Installed AND NOT REMOVE~="ALL" AND CONTEXTINDEX_MODE~="tray" AND NOT UserSID="S-1-5-18"</Custom>
+      <Custom Action="TrayInstall" Before="InstallFinalize">NOT Installed AND NOT REMOVE~="ALL" AND CONTEXTINDEX_MODE~="tray" AND NOT UserSID="S-1-5-18"</Custom>
     </InstallExecuteSequence>
   </Product>
 </Wix>

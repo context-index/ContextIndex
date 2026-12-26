@@ -92,7 +92,8 @@ public static class AgentServiceDefinition
     /// credentials and DPAPI keys) and the logon trigger fires for that user only. Returns the XML with a UTF-16 declaration; write it with
     /// <see cref="TaskFileBytes"/>.
     /// </summary>
-    public static string RenderTask(string template, string executable, string conhost, string? userSid)
+    public static string RenderTask(string template, string executable, string conhost, string? userSid,
+        IReadOnlyList<string>? runArguments = null, string? description = null)
     {
         RequireWindowsPath(executable, "agent executable");
         RequireWindowsPath(conhost, "conhost.exe");
@@ -102,7 +103,9 @@ public static class AgentServiceDefinition
         var task = document.Root ?? throw new InvalidOperationException("The task template has no root element.");
         var exec = task.Element(ns + "Actions")?.Element(ns + "Exec") ?? throw new InvalidOperationException("The task template has no Exec action.");
         Child(exec, ns + "Command").Value = conhost;
-        Child(exec, ns + "Arguments").Value = "--headless \"" + executable + "\" " + string.Join(' ', RunArguments);
+        Child(exec, ns + "Arguments").Value = "--headless \"" + executable + "\" " +
+                                              string.Join(' ', (runArguments ?? RunArguments).Select(QuoteArgument));
+        if (description is not null && task.Element(ns + "RegistrationInfo")?.Element(ns + "Description") is { } summary) summary.Value = description;
         if (userSid is not null)
         {
             RequireSid(userSid);
@@ -283,6 +286,13 @@ public static class AgentServiceDefinition
         if (sid.Length is < 5 or > 184 || !sid.StartsWith("S-1-", StringComparison.Ordinal) || !sid.All(c => char.IsAsciiDigit(c) || c is '-' or 'S'))
             throw new ArgumentException($"'{sid}' is not a security identifier (S-1-…).");
         return sid;
+    }
+
+    private static string QuoteArgument(string argument)
+    {
+        if (argument.Any(c => char.IsControl(c) || c == '"')) throw new ArgumentException($"The argument '{argument}' contains quotes or control characters.");
+        // A backslash before the closing quote would escape it: doubled it stands for itself.
+        return argument.Any(char.IsWhiteSpace) ? "\"" + argument + (argument.EndsWith('\\') ? "\\" : "") + "\"" : argument;
     }
 
     private static void RequireWindowsPath(string path, string what)

@@ -287,6 +287,10 @@ Para ejecutar ContextIndex con **tu** usuario mientras tienes la sesión iniciad
 lugar un agente de launchd: [Iniciar al iniciar sesión (launchd)](../installation/macos.md#4-start-at-login-launchd). `contextindex service` solo gestiona el
 demonio.
 
+## En lugar de un servicio: el icono de notificación (Windows) {#tray-icon}
+
+Un servicio de Windows no puede mostrar un icono: se ejecuta en una sesión sin escritorio. En un equipo en el que alguien trabaja, [`contextindex tray`](../cli/reference.mdx#tray) es la alternativa: el host web se ejecuta como un proceso normal del usuario conectado, arranca al iniciar sesión y se detiene e inicia desde su icono del área de notificación ([cómo configurarlo](../installation/windows.md#5-start-automatically-at-sign-in)). Solo se ejecuta mientras tienes la sesión iniciada y usa tu propio directorio de datos. Para un servidor sin sesión de escritorio, instala el servicio.
+
 ## Páginas relacionadas {#related-pages}
 
 - [contextindex service](../cli/service.md): el comando, sus opciones, su salida y sus códigos de salida.

@@ -11,7 +11,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 
 **Locale**: in questo processo, sulla directory dei dati (nessun server, nessuna chiave API). **Remota**: l'API HTTP di un server in esecuzione (`--server` o `CONTEXTINDEX_SERVER` e una chiave API). Ogni comando accetta anche `--json` (output JSON), `--help` e, in modalità locale, `--data`; i comandi remoti accettano `--server` e `--api-key-file`; i comandi che modificano qualcosa accettano `--yes` (conferma senza chiedere).
 
-437 comandi in 52 gruppi.
+442 comandi in 54 gruppi.
 
 | Comando | Modalità | Riepilogo |
 |---|---|---|
@@ -28,6 +28,11 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`service install`](#service-install) | Locale | Esegue l'host web come servizio Windows, servizio systemd o daemon launchd (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Locale | Rimuove il servizio Windows, il servizio systemd o il daemon launchd. |
 | [`service status`](#service-status) | Locale | Mostra se il servizio è installato e in esecuzione (uscita 0 in esecuzione, 3 arrestato, 4 non installato). |
+| [`tray`](#tray) | Locale | Esegui l’host web con un’icona nell’area di notifica per avviarlo, arrestarlo e aprirlo (Windows). |
+| [`tray install`](#tray-install) | Locale | Avvia l’host web e la sua icona a ogni accesso (un’attività pianificata del tuo utente). |
+| [`tray uninstall`](#tray-uninstall) | Locale | Arresta l’host web dell’icona e rimuovi l’attività di accesso. |
+| [`tray status`](#tray-status) | Locale | Mostra se l’host web dell’icona è in esecuzione e si avvia all’accesso (codice di uscita 0 in esecuzione, 3 arrestato, 4 non installato). |
+| [`setup-info`](#setup-info) | Locale | Mostra il token di configurazione e la pagina di configurazione di un servizio Windows appena installato. |
 | [`projects list`](#projects-list) | Locale o remota | Elenca i progetti con le relative cartelle. |
 | [`projects show`](#projects-show) | Locale o remota | Mostra la configurazione di un progetto (cartelle, link, pianificazione, profilo di embedding). |
 | [`projects stats`](#projects-stats) | Remota | Statistiche di un progetto (documenti, chunk, entità, ultima indicizzazione). |
@@ -714,6 +719,102 @@ contextindex service status [--name <name>]
 | Opzione | Descrizione |
 |---|---|
 | `--name <name>` | Il nome del servizio (predefinito ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Esegui l’host web con un’icona nell’area di notifica per avviarlo, arrestarlo e aprirlo (Windows).
+
+Per un computer su cui lavora qualcuno: un servizio Windows non può mostrare un’icona. L’host web viene eseguito con il tuo utente e la tua directory dei dati. Nascondendo l’icona resta in esecuzione; esegui di nuovo tray per mostrare l’icona.
+
+```text
+contextindex tray [--web <path>] [--url <url>]
+```
+
+| | |
+|---|---|
+| Modalità | Locale |
+| API HTTP | Nessuno |
+| Audit | `host.tray-started`<br/>`host.tray-stopped` |
+
+| Opzione | Descrizione |
+|---|---|
+| `--web <path>` | L'eseguibile dell'host web. |
+| `--url <url>` | L’indirizzo su cui è in ascolto l’host web (predefinito: la sua configurazione, http://127.0.0.1:5184). |
+
+### `contextindex tray install` {#tray-install}
+
+Avvia l’host web e la sua icona a ogni accesso (un’attività pianificata del tuo utente).
+
+Non richiede diritti di amministratore. Per i server senza sessione desktop la scelta resta contextindex service install.
+
+```text
+contextindex tray install [--web <path>] [--url <url>] [--start]
+```
+
+| | |
+|---|---|
+| Modalità | Locale |
+| API HTTP | Nessuno |
+| Audit | Nessuno |
+
+| Opzione | Descrizione |
+|---|---|
+| `--web <path>` | L'eseguibile dell'host web. |
+| `--url <url>` | L’indirizzo su cui è in ascolto l’host web (predefinito: la sua configurazione, http://127.0.0.1:5184). |
+| `--start` | Avvialo anche adesso. |
+
+### `contextindex tray uninstall` {#tray-uninstall}
+
+Arresta l’host web dell’icona e rimuovi l’attività di accesso.
+
+```text
+contextindex tray uninstall
+```
+
+| | |
+|---|---|
+| Modalità | Locale |
+| API HTTP | Nessuno |
+| Audit | Nessuno |
+
+### `contextindex tray status` {#tray-status}
+
+Mostra se l’host web dell’icona è in esecuzione e si avvia all’accesso (codice di uscita 0 in esecuzione, 3 arrestato, 4 non installato).
+
+```text
+contextindex tray status
+```
+
+| | |
+|---|---|
+| Modalità | Locale |
+| API HTTP | Nessuno |
+| Audit | Nessuno |
+
+## `setup-info` {#setup-info}
+
+### `contextindex setup-info` {#setup-info}
+
+Mostra il token di configurazione e la pagina di configurazione di un servizio Windows appena installato.
+
+Legge il token che il servizio ha scritto nel registro eventi di Windows negli ultimi dieci minuti; non apre alcun database e non emette alcun token.
+
+```text
+contextindex setup-info [--window] [--wait <seconds>]
+```
+
+| | |
+|---|---|
+| Modalità | Locale |
+| API HTTP | Nessuno |
+| Audit | Nessuno |
+
+| Opzione | Descrizione |
+|---|---|
+| `--window` | Mostrali in una finestra con pulsanti di copia (lo fa il programma di installazione). |
+| `--wait <seconds>` | Attendi il token al massimo per questo tempo (predefinito 0). |
 
 ## `projects` {#projects}
 

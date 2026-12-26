@@ -223,6 +223,10 @@ sudo /opt/contextindex/current/cli/contextindex service uninstall
 
 لتشغيل ContextIndex باسم مستخدمك **أنت** أثناء تسجيل دخولك (بدليل بياناتك ومستودعاتك، ودون مستخدم منفصل)، اكتب وكيل launchd بدلًا من ذلك: [التشغيل عند تسجيل الدخول (launchd)](../installation/macos.md#4-start-at-login-launchd). ولا يدير `contextindex service` إلا الخدمة الخلفية.
 
+## بدلًا من خدمة: رمز منطقة الإشعارات (Windows) {#tray-icon}
+
+لا يمكن لخدمة Windows إظهار رمز: فهي تعمل في جلسة دون سطح مكتب. على حاسوب يعمل عليه شخص، يكون [`contextindex tray`](../cli/reference.mdx#tray) هو البديل: يعمل مضيف الويب كعملية عادية للمستخدم المسجَّل دخوله، ويبدأ عند تسجيل الدخول، ويُوقَف ويُشغَّل من رمزه في منطقة الإشعارات ([طريقة الإعداد](../installation/windows.md#5-start-automatically-at-sign-in)). لا يعمل إلا ما دمت مسجِّلًا دخولك، ويستخدم دليل بياناتك الخاص. للخادم الذي لا توجد فيه جلسة سطح مكتب، ثبّت الخدمة.
+
 ## صفحات ذات صلة {#related-pages}
 
 - [contextindex service](../cli/service.md): الأمر وخياراته ومخرجاته ورموز الخروج.

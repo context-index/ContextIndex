@@ -1003,5 +1003,17 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "Projenin ContextIndex Engine arama dizini: durum, oluşturulan sürümler, son yeniden oluşturma.",
   "Build the search index from the stored content and check it (searches do not change yet).": "Arama dizinini kayıtlı içerikten oluştur ve denetle (aramalar henüz değişmez).",
   "Let searches of the project use the rebuilt search index.": "Projenin aramalarının yeniden oluşturulan arama dizinini kullanmasını sağla.",
-  "Let searches use the project's own tables again and delete the search index.": "Aramaların yeniden projenin kendi tablolarını kullanmasını sağla ve arama dizinini sil."
+  "Let searches use the project's own tables again and delete the search index.": "Aramaların yeniden projenin kendi tablolarını kullanmasını sağla ve arama dizinini sil.",
+  "The address the web host listens on (default: its configuration, http://127.0.0.1:5184).": "Web ana bilgisayarının dinlediği adres (varsayılan: kendi yapılandırması, http://127.0.0.1:5184).",
+  "Run the web host with a tray icon to start, stop and open it (Windows).": "Web ana bilgisayarını başlatmak, durdurmak ve açmak için bildirim alanı simgesiyle çalıştır (Windows).",
+  "For a computer someone works on: a Windows service cannot show an icon. The web host runs as your user with your data directory. Hide this icon leaves it running; run tray again to show the icon.": "Birinin üzerinde çalıştığı bilgisayar için: Windows hizmeti simge gösteremez. Web ana bilgisayarı senin kullanıcın olarak, senin veri dizininle çalışır. Simgeyi gizlemek onu çalışır durumda bırakır; simgeyi göstermek için tray komutunu yeniden çalıştır.",
+  "Start the web host and its tray icon at every sign-in (a scheduled task of your user).": "Web ana bilgisayarını ve simgesini her oturum açışta başlat (kullanıcına ait zamanlanmış görev).",
+  "Also start it now.": "Şimdi de başlat.",
+  "Needs no administrator rights. contextindex service install stays the choice for servers without a desktop session.": "Yönetici hakkı gerektirmez. Masaüstü oturumu olmayan sunucular için seçim contextindex service install olarak kalır.",
+  "Stop the web host of the tray icon and remove the sign-in task.": "Simgenin web ana bilgisayarını durdur ve oturum açma görevini kaldır.",
+  "Show whether the tray's web host is running and starts at sign-in (exit 0 running, 3 stopped, 4 not installed).": "Simgenin web ana bilgisayarının çalışıp çalışmadığını ve oturum açılışında başlayıp başlamadığını göster (çıkış kodu 0 çalışıyor, 3 durdu, 4 yüklü değil).",
+  "Show the setup token and the setup page of a newly installed Windows service.": "Yeni yüklenen bir Windows hizmetinin kurulum belirtecini ve kurulum sayfasını göster.",
+  "Show them in a window with copy buttons (the installer does this).": "Kopyalama düğmeleri olan bir pencerede göster (yükleyici bunu yapar).",
+  "Wait up to this long for the token (default 0).": "Belirteç için en fazla bu kadar bekle (varsayılan 0).",
+  "Reads the token the service wrote to the Windows event log in the last ten minutes; opens no database and issues no token.": "Hizmetin son on dakikada Windows olay günlüğüne yazdığı belirteci okur; veritabanı açmaz ve belirteç vermez."
 }

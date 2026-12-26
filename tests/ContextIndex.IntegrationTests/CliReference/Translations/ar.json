@@ -1003,5 +1003,17 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "فهرس البحث من ContextIndex Engine الخاص بالمشروع: الحالة والنسخ المبنية وآخر إعادة بناء.",
   "Build the search index from the stored content and check it (searches do not change yet).": "بناء فهرس البحث من المحتوى المخزَّن والتحقق منه (لا تتغير عمليات البحث بعد).",
   "Let searches of the project use the rebuilt search index.": "جعل عمليات البحث في المشروع تستخدم فهرس البحث المعاد بناؤه.",
-  "Let searches use the project's own tables again and delete the search index.": "جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث."
+  "Let searches use the project's own tables again and delete the search index.": "جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث.",
+  "The address the web host listens on (default: its configuration, http://127.0.0.1:5184).": "العنوان الذي يستمع إليه مضيف الويب (افتراضيًا: إعداداته، http://127.0.0.1:5184).",
+  "Run the web host with a tray icon to start, stop and open it (Windows).": "تشغيل مضيف الويب مع رمز في منطقة الإشعارات لتشغيله وإيقافه وفتحه (Windows).",
+  "For a computer someone works on: a Windows service cannot show an icon. The web host runs as your user with your data directory. Hide this icon leaves it running; run tray again to show the icon.": "لحاسوب يعمل عليه شخص: لا يمكن لخدمة Windows إظهار رمز. يعمل مضيف الويب بصفة المستخدم الخاص بك وبدليل بياناتك. إخفاء الرمز يبقيه قيد العمل؛ شغّل tray مرة أخرى لإظهار الرمز.",
+  "Start the web host and its tray icon at every sign-in (a scheduled task of your user).": "تشغيل مضيف الويب ورمزه عند كل تسجيل دخول (مهمة مجدولة للمستخدم الخاص بك).",
+  "Also start it now.": "تشغيله الآن أيضًا.",
+  "Needs no administrator rights. contextindex service install stays the choice for servers without a desktop session.": "لا يحتاج إلى صلاحيات المسؤول. يبقى contextindex service install هو الخيار للخوادم التي لا توجد فيها جلسة سطح مكتب.",
+  "Stop the web host of the tray icon and remove the sign-in task.": "إيقاف مضيف الويب التابع للرمز وإزالة مهمة تسجيل الدخول.",
+  "Show whether the tray's web host is running and starts at sign-in (exit 0 running, 3 stopped, 4 not installed).": "إظهار ما إذا كان مضيف الويب التابع للرمز يعمل ويبدأ عند تسجيل الدخول (رمز الخروج 0 يعمل، 3 متوقف، 4 غير مثبت).",
+  "Show the setup token and the setup page of a newly installed Windows service.": "إظهار رمز الإعداد وصفحة الإعداد لخدمة Windows مثبتة حديثًا.",
+  "Show them in a window with copy buttons (the installer does this).": "إظهارهما في نافذة فيها أزرار للنسخ (هذا ما يفعله برنامج التثبيت).",
+  "Wait up to this long for the token (default 0).": "الانتظار حتى هذه المدة على الأكثر لرمز الإعداد (الافتراضي 0).",
+  "Reads the token the service wrote to the Windows event log in the last ten minutes; opens no database and issues no token.": "يقرأ الرمز الذي كتبته الخدمة في سجل أحداث Windows خلال الدقائق العشر الأخيرة؛ ولا يفتح أي قاعدة بيانات ولا يصدر أي رمز."
 }

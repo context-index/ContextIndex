@@ -1003,5 +1003,17 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "O índice de pesquisa do ContextIndex Engine do projeto: estado, versões construídas, última reconstrução.",
   "Build the search index from the stored content and check it (searches do not change yet).": "Construir o índice de pesquisa a partir do conteúdo guardado e verificá-lo (as pesquisas ainda não mudam).",
   "Let searches of the project use the rebuilt search index.": "Fazer com que as pesquisas do projeto utilizem o índice de pesquisa reconstruído.",
-  "Let searches use the project's own tables again and delete the search index.": "Fazer com que as pesquisas voltem a utilizar as tabelas próprias do projeto e eliminar o índice de pesquisa."
+  "Let searches use the project's own tables again and delete the search index.": "Fazer com que as pesquisas voltem a utilizar as tabelas próprias do projeto e eliminar o índice de pesquisa.",
+  "The address the web host listens on (default: its configuration, http://127.0.0.1:5184).": "O endereço em que o anfitrião web está à escuta (predefinição: a sua configuração, http://127.0.0.1:5184).",
+  "Run the web host with a tray icon to start, stop and open it (Windows).": "Executar o anfitrião web com um ícone na área de notificação para o iniciar, parar e abrir (Windows).",
+  "For a computer someone works on: a Windows service cannot show an icon. The web host runs as your user with your data directory. Hide this icon leaves it running; run tray again to show the icon.": "Para um computador em que alguém trabalha: um serviço do Windows não pode mostrar um ícone. O anfitrião web é executado como o teu utilizador com o teu diretório de dados. Ao ocultar o ícone continua em execução; executa tray novamente para mostrar o ícone.",
+  "Start the web host and its tray icon at every sign-in (a scheduled task of your user).": "Iniciar o anfitrião web e o respetivo ícone em cada início de sessão (uma tarefa agendada do teu utilizador).",
+  "Also start it now.": "Iniciar também agora.",
+  "Needs no administrator rights. contextindex service install stays the choice for servers without a desktop session.": "Não requer direitos de administrador. contextindex service install continua a ser a escolha para servidores sem sessão de ambiente de trabalho.",
+  "Stop the web host of the tray icon and remove the sign-in task.": "Parar o anfitrião web do ícone e remover a tarefa de início de sessão.",
+  "Show whether the tray's web host is running and starts at sign-in (exit 0 running, 3 stopped, 4 not installed).": "Mostrar se o anfitrião web do ícone está em execução e arranca no início de sessão (código de saída 0 em execução, 3 parado, 4 não instalado).",
+  "Show the setup token and the setup page of a newly installed Windows service.": "Mostrar o token de configuração e a página de configuração de um serviço do Windows acabado de instalar.",
+  "Show them in a window with copy buttons (the installer does this).": "Mostrá-los numa janela com botões de cópia (é o que o instalador faz).",
+  "Wait up to this long for the token (default 0).": "Esperar pelo token no máximo este tempo (predefinição 0).",
+  "Reads the token the service wrote to the Windows event log in the last ten minutes; opens no database and issues no token.": "Lê o token que o serviço escreveu no registo de eventos do Windows nos últimos dez minutos; não abre nenhuma base de dados e não emite nenhum token."
 }

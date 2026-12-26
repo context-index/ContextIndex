@@ -73,6 +73,14 @@ msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 Esto elimina el programa, el servicio y la entrada del `PATH`. El directorio de datos `C:\ProgramData\ContextIndex` se conserva; bórralo
 tú mismo si ya no lo necesitas ([Desinstalación](./uninstall)).
 
+**Tras una instalación interactiva**, una ventana muestra el token de configuración y la dirección de la página de configuración, cada uno con un botón para copiar. Si el servicio no ha escrito el token al cabo de 20 segundos, la ventana indica dónde buscarlo. Una instalación silenciosa (`/qn`, `/passive`) no muestra ninguna ventana.
+
+**Un icono de notificación en lugar de un servicio** (para un equipo en el que trabajas): añade `CONTEXTINDEX_MODE=tray`. No se registra ningún servicio; el instalador ejecuta [`contextindex tray install`](#5-start-automatically-at-sign-in) para el usuario que instala, con su directorio de datos. Las actualizaciones conservan la elección. La desinstalación solo quita la tarea de inicio de sesión del usuario que desinstala; los demás usuarios ejecutan antes `contextindex tray uninstall`.
+
+```powershell
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi CONTEXTINDEX_MODE=tray
+```
+
 ## 1. Descargar y verificar {#1-download-and-verify}
 
 Descarga `contextindex-<version>-win-x64.zip` y `SHA256SUMS.txt` de la página de versiones del proyecto en GitHub. Compara la suma de comprobación en
@@ -149,20 +157,20 @@ configuración en lugar de PowerShell, o si `contextindex` *no se reconoce*, con
 
 ## 5. Iniciar automáticamente al iniciar sesión {#5-start-automatically-at-sign-in}
 
-ContextIndex no tiene icono en la bandeja del sistema ni ajuste de inicio automático. Utiliza el Programador de tareas para iniciarlo cuando inicies sesión:
+`contextindex tray install` inicia ContextIndex en cada inicio de sesión, con un icono en el área de notificación. No necesita permisos de administrador ([la CLI en el PATH](#4-put-the-cli-on-the-path)):
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
-$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+contextindex tray install --start
 ```
 
-- `-ExecutionTimeLimit 0` elimina el límite predeterminado de tres días, tras el cual Windows detendría la tarea.
-- La tarea se ejecuta con tu cuenta, en tu sesión: el directorio de datos, el anillo de claves y la GPU son los mismos que cuando la inicias
-  manualmente. Se abre una ventana de consola al iniciar sesión; minimízala.
-- Detenla con `Stop-ScheduledTask ContextIndex` y quítala con `Unregister-ScheduledTask ContextIndex`.
+El host web se ejecuta con tu cuenta sin ventana de consola: el directorio de datos, el anillo de claves y la GPU son los mismos que cuando lo inicias a mano. El menú del icono muestra el estado y la salud del servidor y ofrece:
+
+- **Detener el servidor** / **Iniciar el servidor**
+- **Abrir el panel**
+- **Mostrar el token de configuración** (instalación nueva; la ventana también se abre una vez sola)
+- **Ocultar este icono**: el servidor sigue en ejecución; `contextindex tray` vuelve a mostrar el icono
+
+`contextindex tray status` indica si se ejecuta y si arranca al iniciar sesión, `contextindex tray uninstall` detiene el servidor y quita la tarea. Después de extraer una versión nueva, ejecuta `tray uninstall` con la antigua y `tray install` con la nueva.
 
 ## Ejecutar como servicio de Windows {#run-as-a-windows-service}
 

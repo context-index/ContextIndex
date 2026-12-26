@@ -807,6 +807,8 @@ public static class ParityCatalog
         ["npu.model-prepared"] = "Written when a model's preparation for the NPU (started by an administrator: npu.model-preparation-started) ends in its worker process: supported, unsupported or failed.",
         ["project.storage.pending-deletion-completed"] = "Written by the startup check for a SQLite project database file marked for deletion (storage cleanup or project deletion): deleted, or still in use and kept marked for the next start.",
         ["access.denied"] = "Written when a caller without permission is refused.",
+        ["host.tray-started"] = "Written by the web host when contextindex tray started it (actor system).",
+        ["host.tray-stopped"] = "Written by the web host when its tray icon (contextindex tray) asks it to stop (actor system).",
         ["execution-provider.offer-state-changed"] = "Written by the acceleration host (actor system) when an acceleration pack's provider state for a GPU changes (unavailable, ready, failed), with the environment and the pack's reason.",
         ["plugin.license.checked"] = "Written by the plugin runtime when a plugin's licence check ran after its activation, at the start or in the hourly pass (actor system).",
         ["plugin.catalog.settings-configured"] = "Written at the start when ContextIndex:Plugins:Catalog (or the official container's address rule) sets the catalog settings (actor configuration).",

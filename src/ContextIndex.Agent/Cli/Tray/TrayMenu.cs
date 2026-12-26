@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using ContextIndex.Agent.State;
+using ContextIndex.Agent.Tray;
 
 namespace ContextIndex.Agent.Cli.Tray;
 
@@ -52,14 +53,21 @@ internal sealed class TrayStrings
 /// the actions connect (the browser approval), pause, resume, open the dashboard and hide. It never talks to the running agent: it reads
 /// and writes the same state database, as <c>contextindex-agent status</c> and <c>pause</c> do.
 /// </summary>
-internal sealed class TrayMenu(AgentContext context, TrayStrings strings)
+internal sealed class TrayMenu(AgentContext context, TrayStrings strings) : ITrayIconMenu
 {
     private IReadOnlyList<TrayItem> last = [];
+    private IReadOnlyList<TrayItem> shown = [];
     private Task? connecting;
     private string? userCode;
     private string? connectError;
 
     public const string Title = "ContextIndex Agent";
+
+    string ITrayIconMenu.Title => Title;
+
+    IReadOnlyList<TrayLine> ITrayIconMenu.Lines() => [.. (shown = Items()).Select(i => new TrayLine(i.Text, i.Action != TrayAction.None))];
+
+    void ITrayIconMenu.Choose(int index) => Invoke(shown[index].Action);
 
     public bool Hidden { get; private set; }
 

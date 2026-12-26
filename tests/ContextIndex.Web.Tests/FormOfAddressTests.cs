@@ -460,6 +460,9 @@ public sealed partial class FormOfAddressTests
         var tray = Path.Join(root, "src", "ContextIndex.Agent", "Cli", "Tray", "tray-strings.json");
         foreach (var (key, text) in JsonNode.Parse(File.ReadAllText(tray))![code]!.AsObject())
             yield return ($"Tray {key}", (string?)text ?? "");
+        var hostTray = Path.Join(root, "src", "ContextIndex.Cli", "Tray", "host-tray-strings.json");
+        foreach (var (key, text) in JsonNode.Parse(File.ReadAllText(hostTray))![code]!.AsObject())
+            yield return ($"Host tray {key}", (string?)text ?? "");
         var policies = Path.Join(root, "contrib", "policies", Locales[code].Culture, "ContextIndexAgent.adml");
         foreach (var element in XDocument.Load(policies).Descendants().Where(e => !e.HasElements))
             yield return ($"ADML {code} {(string?)element.Attribute("id") ?? element.Name.LocalName}", element.Value);

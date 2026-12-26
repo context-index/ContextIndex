@@ -73,6 +73,14 @@ msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 يزيل هذا البرنامج والخدمة وإدخال `PATH`. يبقى دليل البيانات `C:\ProgramData\ContextIndex` محفوظًا؛ احذفه
 بنفسك إذا لم تعد بحاجة إليه ([إلغاء التثبيت](./uninstall)).
 
+**بعد تثبيت تفاعلي** تعرض نافذة رمز الإعداد وعنوان صفحة الإعداد، ولكل منهما زر للنسخ. إذا لم تكتب الخدمة الرمز بعد 20 ثانية، تذكر النافذة أين تبحث. التثبيت الصامت (`/qn` و`/passive`) لا يعرض أي نافذة.
+
+**رمز في منطقة الإشعارات بدلًا من خدمة** (لحاسوب تعمل عليه): أضف `CONTEXTINDEX_MODE=tray`. لا تُسجَّل أي خدمة؛ ويشغّل برنامج التثبيت [`contextindex tray install`](#5-start-automatically-at-sign-in) للمستخدم الذي يثبّت، وبدليل بياناته. تحتفظ الترقيات بهذا الاختيار. يزيل إلغاء التثبيت مهمة تسجيل الدخول الخاصة بالمستخدم الذي يلغي التثبيت فقط؛ ويشغّل المستخدمون الآخرون `contextindex tray uninstall` أولًا.
+
+```powershell
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi CONTEXTINDEX_MODE=tray
+```
+
 ## 1. التنزيل والتحقق {#1-download-and-verify}
 
 نزّل `contextindex-<version>-win-x64.zip` و`SHA256SUMS.txt` من صفحة إصدارات المشروع على GitHub. قارن المجموع الاختباري في
@@ -150,20 +158,20 @@ contextindex info
 
 ## 5. البدء تلقائيًا عند تسجيل الدخول {#5-start-automatically-at-sign-in}
 
-لا يحتوي ContextIndex على أيقونة في علبة النظام أو إعداد للبدء التلقائي. استخدم جدولة المهام لتشغيله عند تسجيل الدخول:
+يشغّل الأمر `contextindex tray install` تطبيق ContextIndex عند كل تسجيل دخول، مع رمز في منطقة الإشعارات. لا يحتاج إلى صلاحيات المسؤول ([أداة CLI في PATH](#4-put-the-cli-on-the-path)):
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
-$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+contextindex tray install --start
 ```
 
-- يزيل `-ExecutionTimeLimit 0` الحد الافتراضي البالغ ثلاثة أيام، والذي يوقف Windows المهمة بعد انقضائه.
-- تعمل المهمة ضمن حسابك وفي جلستك: يكون دليل البيانات وحلقة المفاتيح وGPU كما هي عند تشغيله
-  يدويًا. تُفتح نافذة وحدة تحكم عند تسجيل الدخول؛ صغّرها.
-- أوقفها باستخدام `Stop-ScheduledTask ContextIndex`، وأزلها باستخدام `Unregister-ScheduledTask ContextIndex`.
+يعمل مضيف الويب بحسابك دون نافذة وحدة تحكم: دليل البيانات وحلقة المفاتيح ووحدة GPU هي نفسها عند تشغيله يدويًا. تعرض قائمة الرمز حالة الخادم وسلامته وتوفّر:
+
+- **إيقاف الخادم** / **تشغيل الخادم**
+- **فتح لوحة التحكم**
+- **إظهار رمز الإعداد** (في تثبيت جديد؛ وتُفتح النافذة أيضًا من تلقاء نفسها مرة واحدة)
+- **إخفاء هذا الرمز**: يستمر الخادم في العمل؛ ويعيد الأمر `contextindex tray` إظهار الرمز
+
+يبيّن الأمر `contextindex tray status` ما إذا كان يعمل ويبدأ عند تسجيل الدخول، ويوقف الأمر `contextindex tray uninstall` الخادم ويزيل المهمة. بعد فك ضغط إصدار جديد، شغّل `tray uninstall` بالقديم و`tray install` بالجديد.
 
 ## التشغيل بوصفه خدمة Windows {#run-as-a-windows-service}
 

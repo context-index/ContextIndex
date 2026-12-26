@@ -5,6 +5,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using ContextIndex.Agent.Tray;
 
 namespace ContextIndex.Agent.Cli.Tray;
 
@@ -41,7 +42,7 @@ internal static class TrayCommand
         {
             try
             {
-                if (OperatingSystem.IsWindows()) WindowsTray.Run(menu, Icon(paths, "tray.ico"), context.CancellationToken);
+                if (OperatingSystem.IsWindows()) WindowsTray.Run(menu, "ContextIndexAgentTray", Icon(paths, "tray.ico"), context.CancellationToken);
                 else if (OperatingSystem.IsMacOS()) MacTray.Run(menu, Icon(paths, "contextindex-tray.png"), context.CancellationToken);
                 else if (OperatingSystem.IsLinux()) LinuxTray.Run(menu, Icon(paths, "contextindex-tray.png"), context.CancellationToken);
                 else return Unavailable(context, "No tray icon on this operating system.");
@@ -97,6 +98,3 @@ internal static class TrayCommand
         return file;
     }
 }
-
-/// <summary>The desktop cannot show a tray icon (no tray, no display, a missing library).</summary>
-internal sealed class TrayUnavailableException(string message) : Exception(message);

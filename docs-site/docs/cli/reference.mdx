@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-437 commands in 52 groups.
+442 commands in 54 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -28,6 +28,11 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`service install`](#service-install) | Local | Run the web host as a Windows service, systemd service or launchd daemon (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Local | Remove the Windows service, systemd service or launchd daemon. |
 | [`service status`](#service-status) | Local | Show whether the service is installed and running (exit 0 running, 3 stopped, 4 not installed). |
+| [`tray`](#tray) | Local | Run the web host with a tray icon to start, stop and open it (Windows). |
+| [`tray install`](#tray-install) | Local | Start the web host and its tray icon at every sign-in (a scheduled task of your user). |
+| [`tray uninstall`](#tray-uninstall) | Local | Stop the web host of the tray icon and remove the sign-in task. |
+| [`tray status`](#tray-status) | Local | Show whether the tray's web host is running and starts at sign-in (exit 0 running, 3 stopped, 4 not installed). |
+| [`setup-info`](#setup-info) | Local | Show the setup token and the setup page of a newly installed Windows service. |
 | [`projects list`](#projects-list) | Local or remote | List the projects with their folders. |
 | [`projects show`](#projects-show) | Local or remote | Show a project's configuration (folders, links, schedule, embedding profile). |
 | [`projects stats`](#projects-stats) | Remote | Statistics of a project (documents, chunks, entities, last indexing). |
@@ -714,6 +719,102 @@ contextindex service status [--name <name>]
 | Option | Description |
 |---|---|
 | `--name <name>` | The service name (default ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Run the web host with a tray icon to start, stop and open it (Windows).
+
+For a computer someone works on: a Windows service cannot show an icon. The web host runs as your user with your data directory. Hide this icon leaves it running; run tray again to show the icon.
+
+```text
+contextindex tray [--web <path>] [--url <url>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | `host.tray-started`<br/>`host.tray-stopped` |
+
+| Option | Description |
+|---|---|
+| `--web <path>` | The web host executable. |
+| `--url <url>` | The address the web host listens on (default: its configuration, http://127.0.0.1:5184). |
+
+### `contextindex tray install` {#tray-install}
+
+Start the web host and its tray icon at every sign-in (a scheduled task of your user).
+
+Needs no administrator rights. contextindex service install stays the choice for servers without a desktop session.
+
+```text
+contextindex tray install [--web <path>] [--url <url>] [--start]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | None |
+
+| Option | Description |
+|---|---|
+| `--web <path>` | The web host executable. |
+| `--url <url>` | The address the web host listens on (default: its configuration, http://127.0.0.1:5184). |
+| `--start` | Also start it now. |
+
+### `contextindex tray uninstall` {#tray-uninstall}
+
+Stop the web host of the tray icon and remove the sign-in task.
+
+```text
+contextindex tray uninstall
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | None |
+
+### `contextindex tray status` {#tray-status}
+
+Show whether the tray's web host is running and starts at sign-in (exit 0 running, 3 stopped, 4 not installed).
+
+```text
+contextindex tray status
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | None |
+
+## `setup-info` {#setup-info}
+
+### `contextindex setup-info` {#setup-info}
+
+Show the setup token and the setup page of a newly installed Windows service.
+
+Reads the token the service wrote to the Windows event log in the last ten minutes; opens no database and issues no token.
+
+```text
+contextindex setup-info [--window] [--wait <seconds>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | None |
+
+| Option | Description |
+|---|---|
+| `--window` | Show them in a window with copy buttons (the installer does this). |
+| `--wait <seconds>` | Wait up to this long for the token (default 0). |
 
 ## `projects` {#projects}
 
