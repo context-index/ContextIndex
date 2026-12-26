@@ -7217,8 +7217,6 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Kota kaydedildi.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>Eklentilerin veri depolarında depoladıkları, eklenti başına veya kayıt kayıt (salt okunur).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>Bir eklentinin depolanmış kayıtları değerleriyle birlikte, sayfalar halinde (salt okunur, denetim kaydına yazılır).</value></data>
-  <data name="CloudArtifactsNone" xml:space="preserve"><value>Bu sürüm için indirme yok.</value></data>
-  <data name="CloudArtifactsTitle" xml:space="preserve"><value>İndirmeler: {0}</value></data>
   <data name="CloudBuy" xml:space="preserve"><value>Satın al</value></data>
   <data name="CloudBuyCredit" xml:space="preserve"><value>Daha fazla indirme kredisi satın al:</value></data>
   <data name="CloudBuyTitle" xml:space="preserve"><value>{0} eklentisini satın al</value></data>
@@ -7234,13 +7232,12 @@
   <data name="CloudDownloadKind_other" xml:space="preserve"><value>Diğer dosya</value></data>
   <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Eklenti paketi</value></data>
   <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} / {1} · parça {2} / {3}</value></data>
-  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>{0} indirmesi başladı.</value></data>
   <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>İptal edildi</value></data>
   <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Tamamlandı</value></data>
   <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Başarısız oldu</value></data>
   <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Kesintiye uğradı: çevrimiçiyken devam eder</value></data>
   <data name="CloudDownloadStatus_running" xml:space="preserve"><value>İndiriliyor</value></data>
-  <data name="CloudDownloadsHint" xml:space="preserve"><value>Bu sunucu, bağlı hesabın paketlerini, dizin paketlerini ve modellerini doğrudan depolamadan parça parça indirir ve her parçayı doğrular. Kesintiye uğrayan bir indirme, sunucu çevrimiçiyken devam eder. Bir fatura döneminin kotası sonraki döneme aktarılmaz; indirme kredisinin süresi dolmaz.</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>Bu sunucunun indirmeleri doğrudan depolamadan parça parça gelir ve her parça doğrulanır. Kesintiye uğrayan bir indirme, sunucu çevrimiçiyken devam eder. Bir fatura döneminin kotası sonraki döneme aktarılmaz; indirme kredisinin süresi dolmaz.</value></data>
   <data name="CloudDownloadsTitle" xml:space="preserve"><value>İndirmeler</value></data>
   <data name="CloudEdition" xml:space="preserve"><value>Sürüm</value></data>
   <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: şirketler için, birden çok cihaz koltuğuyla; vergi numarası ve şirket adı ödeme sayfasında girilir.</value></data>

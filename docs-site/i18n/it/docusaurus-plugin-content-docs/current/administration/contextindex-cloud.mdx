@@ -163,26 +163,13 @@ non serve: il server confronta con l'ora più recente che ha registrato e segnal
 
 ## Download {#downloads}
 
-Quando il server è collegato, la parte <span class="ci-ui" data-key="CloudDownloadsTitle">Download</span> della sezione scarica ciò che le
-licenze dell'account includono: il **pacchetto del plugin esattamente di questa versione di ContextIndex**, **pacchetti di indice**, **modelli**
-e altri file.
+Quando il server è collegato, la parte <span class="ci-ui" data-key="CloudDownloadsTitle">Download</span> della sezione elenca ciò che questo server scarica con l'account: i
+pacchetti dei plugin che installa e i download avviati con la CLI o l'API HTTP (**pacchetti di indice**, **modelli** e altri file). Lo store
+non ha alcun pulsante che recuperi solo il file di pacchetto di un plugin: un plugin viene scaricato e installato in un solo passaggio con
+<span class="ci-ui" data-key="CloudStoreDownload">Scarica</span>, dopo aver accettato le sue condizioni.
 
 Ogni download mostra il suo stato e il suo avanzamento. Un pacchetto di plugin completato si può installare con
-<span class="ci-ui" data-key="CloudDownloadInstall">Installa</span> (gli stessi controlli di firma, dei criteri e di licenza di un
-caricamento).
-
-<Screenshot
-  name="plugins/cloud-artifacts"
-  pending
-  alt="I download di un plugin: tipo, versione e dimensione, con Scarica"
-  marks={[
-    {n: 1, region: 'files'},
-    {n: 2, region: 'download'},
-  ]}
-/>
-
-1. Il pulsante **Download** di un plugin dello store elenca i suoi file con tipo, versione e dimensione.
-2. **Scarica** avvia il download in background.
+<span class="ci-ui" data-key="CloudDownloadInstall">Installa</span> (gli stessi controlli di firma, dei criteri e di licenza di un caricamento).
 
 Come funziona un download:
 

@@ -166,26 +166,13 @@ n'y change rien : le serveur compare avec l'heure la plus récente qu'il a enre
 
 ## Téléchargements {#downloads}
 
-Lorsque le serveur est lié, la partie <span class="ci-ui" data-key="CloudDownloadsTitle">Téléchargements</span> de la section télécharge ce
-qu'incluent les licences du compte : le **paquet de plugin pour exactement cette version de ContextIndex**, les **lots d'index**, les **modèles** et
-d'autres fichiers.
+Lorsque le serveur est lié, la partie <span class="ci-ui" data-key="CloudDownloadsTitle">Téléchargements</span> de la section liste ce que ce serveur télécharge avec le
+compte : les paquets de plugins qu'il installe et les téléchargements lancés avec la CLI ou l'API HTTP (**lots d'index**, **modèles** et
+autres fichiers). La boutique n'a pas de bouton qui récupère seulement le fichier de paquet d'un plugin : un plugin est téléchargé et
+installé en une seule étape avec <span class="ci-ui" data-key="CloudStoreDownload">Télécharger</span>, après acceptation de ses conditions.
 
 Chaque téléchargement affiche son état et sa progression. Un paquet de plugin terminé peut être installé avec
-<span class="ci-ui" data-key="CloudDownloadInstall">Installer</span> (mêmes vérifications de signature, de politique et de licence que pour un
-téléversement).
-
-<Screenshot
-  name="plugins/cloud-artifacts"
-  pending
-  alt="Les téléchargements d'un plugin : type, version et taille, avec Télécharger"
-  marks={[
-    {n: 1, region: 'files'},
-    {n: 2, region: 'download'},
-  ]}
-/>
-
-1. Le bouton **Téléchargements** d'un plugin de la boutique liste ses fichiers avec leur type, leur version et leur taille.
-2. **Télécharger** démarre le téléchargement en arrière-plan.
+<span class="ci-ui" data-key="CloudDownloadInstall">Installer</span> (mêmes vérifications de signature, de politique et de licence que pour un téléversement).
 
 Fonctionnement d'un téléchargement :
 

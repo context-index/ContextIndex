@@ -7331,12 +7331,10 @@
   <data name="Svc_CloudRefundUnavailable" xml:space="preserve"><value>No refund is available for this subscription.</value></data>
   <data name="Svc_CloudRefundAlreadyRequested" xml:space="preserve"><value>A refund was already requested for this subscription; the answer comes by e-mail.</value></data>
   <data name="CloudDownloadsTitle" xml:space="preserve"><value>Downloads</value></data>
-  <data name="CloudDownloadsHint" xml:space="preserve"><value>This server downloads the packages, index bundles and models of the linked account directly from the storage, part by part, and verifies every part. An interrupted download resumes while the server is online. The quota of a billing cycle does not roll over; download credit does not expire.</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>The downloads of this server come directly from the storage, part by part, and every part is verified. An interrupted download resumes while the server is online. The quota of a billing cycle does not roll over; download credit does not expire.</value></data>
   <data name="CloudQuotaCheck" xml:space="preserve"><value>Check the quota</value></data>
   <data name="CloudQuotaLine" xml:space="preserve"><value>Download quota: {0} of {1} used in this billing cycle (until {2}); download credit left: {3}.</value></data>
   <data name="CloudBuyCredit" xml:space="preserve"><value>Buy more download credit:</value></data>
-  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Downloads of {0}</value></data>
-  <data name="CloudArtifactsNone" xml:space="preserve"><value>No downloads for this version.</value></data>
   <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Plugin package</value></data>
   <data name="CloudDownloadKind_index-bundle" xml:space="preserve"><value>Index bundle</value></data>
   <data name="CloudDownloadKind_model" xml:space="preserve"><value>Model</value></data>
@@ -7349,7 +7347,6 @@
   <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} of {1} · part {2} of {3}</value></data>
   <data name="CloudDownloadInstall" xml:space="preserve"><value>Install</value></data>
   <data name="CloudDownloadInstalledToast" xml:space="preserve"><value>The plugin package was installed.</value></data>
-  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Download of {0} started.</value></data>
   <data name="Svc_CloudDownloadKindInvalid" xml:space="preserve"><value>The kind of download is plugin-package, index-bundle, model or other.</value></data>
   <data name="Svc_CloudDownloadUnknown" xml:space="preserve"><value>The ContextIndex Cloud does not know this download.</value></data>
   <data name="Svc_CloudDownloadQuotaExceeded" xml:space="preserve"><value>The download quota is used up: {0} bytes are needed, {1} bytes are left. Buy more download credit (it does not expire) or wait for the next billing cycle ({2}).</value></data>

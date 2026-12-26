@@ -162,24 +162,13 @@ with the newest time it recorded and reports **tampering suspected**.
 
 ## Downloads
 
-While the server is linked, the <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span> part of the section downloads what the
-account's licences include: the **plugin package of exactly this ContextIndex version**, **index bundles**, **models** and other files.
+While the server is linked, the <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span> part of the section lists what this server downloads with the account: the
+plugin packages it installs, and the downloads started with the CLI or the HTTP API (**index bundles**, **models** and other files). The store
+has no button that only fetches a plugin's package file: a plugin is downloaded and installed in one step with
+<span class="ci-ui" data-key="CloudStoreDownload">Download</span>, after you accept its terms.
 
 Each download shows its state and progress. A completed plugin package can be installed with
 <span class="ci-ui" data-key="CloudDownloadInstall">Install</span> (the same signature, policy and licence checks as an upload).
-
-<Screenshot
-  name="plugins/cloud-artifacts"
-  pending
-  alt="The downloads of a plugin: kind, version and size, with Download"
-  marks={[
-    {n: 1, region: 'files'},
-    {n: 2, region: 'download'},
-  ]}
-/>
-
-1. The **Downloads** button of a store plugin lists its files with kind, version and size.
-2. **Download** starts the download in the background.
 
 How a download works:
 

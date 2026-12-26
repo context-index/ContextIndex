@@ -26,7 +26,7 @@ ContextIndex Cloud estiver ativado). Um plugin listado em ambas aparece uma só 
 catálogo fornece a instalação, os textos, as imagens, as permissões e a categoria; a nuvem fornece as licenças.
 Nada é instalado nem executado antes de o aprovar.
 
-No ambiente de pré-produção, liga a instância à conta da nuvem autorizada para testes e abre a loja de plugins. A etiqueta «Teste» identifica os plugins de teste, as versões de pacotes de teste e as bases de dados de índices de teste prontas a usar na lista de transferências. Atualiza a loja depois de ligar a conta. Ao desligá-la, o catálogo de teste fica oculto.
+No ambiente de pré-produção, liga a instância à conta da nuvem autorizada para testes e abre a loja de plugins. A etiqueta «Teste» identifica os plugins de teste e as versões de pacotes de teste. Uma base de dados de índice de teste pronta a usar é listada e transferida com a CLI (`contextindex cloud artifacts`, `contextindex cloud download`). Atualiza a loja depois de ligar a conta. Ao desligá-la, o catálogo de teste fica oculto.
 
 ## Pesquisar e filtrar {#store-filters}
 
@@ -102,8 +102,8 @@ Clica num cartão para abrir a respetiva vista de detalhe, um painel lateral:
   <span class="ci-ui" data-key="PluginCatalogUpdate">Atualizar</span> a partir do catálogo (a caixa de diálogo de instalação com os
   [termos dos plugins gratuitos](./plugins#free-plugin-terms) quando se aplicam; uma versão incompatível abre a caixa de diálogo «não
   compatível» em vez de transferir o que quer que seja), e a partir do ContextIndex Cloud
-  <span class="ci-ui" data-key="CloudStoreDownload">Transferir</span> e
-  <span class="ci-ui" data-key="CloudDownloadsTitle">Transferências</span> (as caixas de diálogo da secção [ContextIndex Cloud](./contextindex-cloud)).
+  <span class="ci-ui" data-key="CloudStoreDownload">Transferir</span>
+  (a caixa de diálogo da secção [ContextIndex Cloud](./contextindex-cloud)).
 
 Enquanto o servidor não estiver vinculado a uma conta do [ContextIndex Cloud](./contextindex-cloud), um plugin da nuvem que poderia ser transferido ainda não tem <span class="ci-ui" data-key="CloudStoreDownload">Transferir</span>: a vista de detalhe indica <span class="ci-ui" data-key="CloudStoreNeedsLink">Para transferir plugins da loja é necessária uma conta do ContextIndex Cloud: vincula primeiro este servidor a uma conta.</span> e oferece <span class="ci-ui" data-key="CloudLink">Vincular a uma conta</span>, que fecha a vista de detalhe e inicia a vinculação na secção ContextIndex Cloud. Assim que o código é aprovado aí, aparece <span class="ci-ui" data-key="CloudStoreDownload">Transferir</span>. Um plugin instalado pelo catálogo não precisa de vinculação.
 

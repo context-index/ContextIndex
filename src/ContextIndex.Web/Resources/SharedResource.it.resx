@@ -7217,8 +7217,6 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Quota salvata.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>Ciò che i plugin hanno memorizzato nel loro archivio dati, per plugin o voce per voce (sola lettura).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>Le voci memorizzate di un plugin con i loro valori, a pagine (sola lettura, registrato nell'audit).</value></data>
-  <data name="CloudArtifactsNone" xml:space="preserve"><value>Nessun download per questa versione.</value></data>
-  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Download di {0}</value></data>
   <data name="CloudBuy" xml:space="preserve"><value>Acquista</value></data>
   <data name="CloudBuyCredit" xml:space="preserve"><value>Acquista altro credito di download:</value></data>
   <data name="CloudBuyTitle" xml:space="preserve"><value>Acquista {0}</value></data>
@@ -7234,13 +7232,12 @@
   <data name="CloudDownloadKind_other" xml:space="preserve"><value>Altro file</value></data>
   <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Pacchetto del plugin</value></data>
   <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} di {1} · parte {2} di {3}</value></data>
-  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Download di {0} avviato.</value></data>
   <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>Annullato</value></data>
   <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Completato</value></data>
   <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Non riuscito</value></data>
   <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Interrotto: riprende quando il server è online</value></data>
   <data name="CloudDownloadStatus_running" xml:space="preserve"><value>Download in corso</value></data>
-  <data name="CloudDownloadsHint" xml:space="preserve"><value>Questo server scarica i pacchetti dei plugin, i pacchetti di indice e i modelli dell'account collegato direttamente dallo spazio di archiviazione, parte per parte, e verifica ogni parte. Un download interrotto riprende finché il server è online. La quota di un ciclo di fatturazione non viene riportata al ciclo successivo; il credito di download non scade.</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>I download di questo server arrivano direttamente dallo spazio di archiviazione, parte per parte, e ogni parte viene verificata. Un download interrotto riprende finché il server è online. La quota di un ciclo di fatturazione non viene riportata al ciclo successivo; il credito di download non scade.</value></data>
   <data name="CloudDownloadsTitle" xml:space="preserve"><value>Download</value></data>
   <data name="CloudEdition" xml:space="preserve"><value>Edizione</value></data>
   <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: per le aziende, con più postazioni di dispositivo; la partita IVA e la ragione sociale si inseriscono al pagamento.</value></data>

@@ -283,7 +283,6 @@ public static class PluginStoreCloudActions
     public const string Trial = "trial";
     public const string FreeLicense = "free-license";
     public const string Download = "download";
-    public const string Downloads = "downloads";
     /// <summary>
     /// Link this server to an account (the store's link hint): the cloud section's device-flow link. Not a usage key of its own: the link is
     /// counted by the service (commerce.link.*).

@@ -180,6 +180,8 @@ public sealed class PluginStoreLinkHintUiTests : IAsyncDisposable
         var cut = Detail(new PluginStoreListing(item.Id, null, item), linked: true);
         Assert.Empty(cut.FindAll(DetailHint));
         Assert.Single(cut.FindAll("[data-testid=plugin-store-detail-download]"));
+        // No list of raw package files: a plugin is only downloaded by installing it.
+        Assert.Empty(cut.FindAll("[data-ui-id='admin.plugins.store.detail.downloads']"));
     }
 
     [Fact]

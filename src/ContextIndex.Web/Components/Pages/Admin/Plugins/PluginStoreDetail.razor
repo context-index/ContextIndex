@@ -312,11 +312,6 @@
                 }
                 @if (item.Cloud is { } cloud)
                 {
-                    @if (CloudLinked)
-                    {
-                        <Button Variant="ButtonVariant.Ghost" Icon="@Icons.Download" OnClick="() => CloudAsync(cloud, PluginStoreCloudActions.Downloads)" Disabled="Busy"
-                                data-testid="plugin-store-detail-downloads" data-ui-id="admin.plugins.store.detail.downloads">@L["CloudDownloadsTitle"]</Button>
-                    }
                     @if (cloud.PersonalAvailable)
                     {
                         <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Key" OnClick="() => CloudAsync(cloud, PluginStoreCloudActions.FreeLicense)" Disabled="Busy"

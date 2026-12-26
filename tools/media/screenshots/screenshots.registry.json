@@ -17684,68 +17684,6 @@
       }
     },
     {
-      "id": "plugins/cloud-artifacts",
-      "area": "plugins",
-      "description": "The downloads of a plugin: kind, version and size, with Download",
-      "kind": "detail",
-      "route": "/admin/plugins/store",
-      "target": "dialog[data-testid=plugin-cloud-artifacts-dialog]",
-      "selectorKind": "testid",
-      "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.CloudCommerce.cs", "line": 171, "method": "CaptureCloudCommerceAsync", "dynamic": false },
-      "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
-      "marks": ["files", "download"],
-      "components": {
-        "primary": ["PluginCloudSection"],
-        "all": ["App", "Badge", "Button", "Callout", "Checkbox", "CopyButton", "DataTable", "Dialog", "ErrorState", "FrameSweep", "FreeLicenseDeclarationFields", "FreeLicenseDeclarationGate", "FreeLicenseDeclarationPanel", "FreePluginTermsNotice", "Icon", "LogoProgress", "NumberField", "Orbit", "Pagination", "PluginCloudSection", "PluginIncompatibleDialog", "PluginStoreLinkHint", "PluginTeaser", "ProgressBar", "RadioCards", "Routes", "Section", "SegmentedControl", "Select", "SelectOption", "SettingsSaveBar", "Skeleton", "SortHeader", "StatusChip", "TextField"],
-        "sources": ["src/ContextIndex.Web/Components/Pages/Admin/Plugins/PluginCloudSection.razor", "src/ContextIndex.Web/Components/Pages/Admin/Plugins/PluginCloudSection.razor.cs"]
-      },
-      "uiIds": ["admin.plugins.cloud.artifacts.close", "admin.plugins.cloud.artifacts.dialog", "admin.plugins.cloud.artifacts.download", "admin.plugins.cloud.artifacts.entry"],
-      "dependencies": {
-        "components": 35,
-        "typeFiles": 23,
-        "resourceKeys": 25,
-        "styleRules": 304,
-        "designTokens": 145,
-        "scriptBlocks": 54,
-        "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
-        "assets": [],
-        "evidence": "runtime"
-      },
-      "evidence": {
-        "capturedAt": "2026-12-04",
-        "variants": ["ar.light", "de.light", "el.light", "en.light", "es.light", "fr.light", "it.light", "pt.light", "tr.light"],
-        "testIds": ["plugin-cloud-artifact", "plugin-cloud-artifact-download", "plugin-cloud-artifacts-dialog"],
-        "uiIds": ["admin.plugins.cloud.artifacts.close", "admin.plugins.cloud.artifacts.dialog", "admin.plugins.cloud.artifacts.download", "admin.plugins.cloud.artifacts.entry"],
-        "classes": ["ci-badge", "ci-badge-neutral", "ci-badge-soft", "ci-btn", "ci-btn-ghost", "ci-btn-icon", "ci-btn-label", "ci-btn-md", "ci-btn-secondary", "ci-btn-sm", "ci-cluster", "ci-dialog", "ci-dialog-body", "ci-dialog-close", "ci-dialog-foot", "ci-dialog-head", "ci-dialog-icon", "ci-dialog-icon-neutral", "ci-dialog-medium", "ci-dialog-title", "ci-dialog-titles", "ci-icon", "ci-mono", "ci-muted", "ci-stack", "ci-xs"],
-        "dataAttributes": ["data-dismissible", "data-ui-id", "data-ui-key"],
-        "keys": ["AiDownload", "AiDownloadSize", "AiDownloading", "AiGpuLayersValue", "AiRtModelColumn", "AiRtOfValue", "AttachmentDownload", "BudgetValueText", "ChatModel", "ChatOriginModel", "Close", "CloudArtifactsTitle", "CloudDownloadKind_index-bundle", "CloudDownloadKind_model", "CloudStoreDownload", "Dismiss", "Download", "EmbHwSpaceModel", "GsKeyClose", "Model", "ObsSetsSelected", "PluginDataUsageOf", "ProcessorModel", "ProjectEmbeddingsFilter", "UsedOfTotal"]
-      },
-      "docs": ["docs-site/docs/administration/contextindex-cloud.mdx"],
-      "videos": [],
-      "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id plugins/cloud-artifacts",
-      "variants": {
-        "ar.dark": { "file": "img/docs/plugins/cloud-artifacts.ar.dark.webp", "direction": "rtl", "sha256": "b6270389e6fabc77b3fa89c229f395e3e75cf9232f3a24fcdbea0a3ad8ca5753", "bytes": 15674, "width": 640, "height": 273, "fingerprint": "5804944ba2da.d7f94d3edf9d.9344ecae7640.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "ar.light": { "file": "img/docs/plugins/cloud-artifacts.ar.light.webp", "direction": "rtl", "sha256": "a29f707a83f279359acc24958c39cb49e67f5005598efe5a593dd03b23d94d38", "bytes": 16066, "width": 640, "height": 273, "fingerprint": "5804944ba2da.52b850885cd2.9344ecae7640.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "de.dark": { "file": "img/docs/plugins/cloud-artifacts.de.dark.webp", "direction": "ltr", "sha256": "52d513ecbbaf39335708236a95e7de94bdd1be1e94c72fec2c5a93391d90c4d9", "bytes": 17622, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.a8c4d1d2ec55.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "de.light": { "file": "img/docs/plugins/cloud-artifacts.de.light.webp", "direction": "ltr", "sha256": "7cba8de4de4e2967490c5778995af895cfc41eca98eaa02b86621ce522f64561", "bytes": 17882, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.a8c4d1d2ec55.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "el.dark": { "file": "img/docs/plugins/cloud-artifacts.el.dark.webp", "direction": "ltr", "sha256": "fbc09cb05d4e3624e8cf758a2820528a59c4f39f1957e52f5ea9d90d3ab67101", "bytes": 16766, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.f0808753ef3a.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "el.light": { "file": "img/docs/plugins/cloud-artifacts.el.light.webp", "direction": "ltr", "sha256": "3435f79f26e76ea0af48663c9e2d3401dd6b88e83362eed7dc0a1ae5fea01ec8", "bytes": 16912, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.f0808753ef3a.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "en.dark": { "file": "img/docs/plugins/cloud-artifacts.en.dark.webp", "direction": "ltr", "sha256": "bbab3e53b952f80835a43abc9b0024901222e23ead51b195353d9750cdd9fa7a", "bytes": 16956, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.8df1a5813afa.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "en.light": { "file": "img/docs/plugins/cloud-artifacts.en.light.webp", "direction": "ltr", "sha256": "a8189a4923380fd6b5b003aceee51620b9e6a36e74ccd3f482629fc9e5fbe295", "bytes": 17052, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.8df1a5813afa.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "es.dark": { "file": "img/docs/plugins/cloud-artifacts.es.dark.webp", "direction": "ltr", "sha256": "e9b0844e833981e0dbc7c4a56bfcbde76f397f0bc23b6d6e9ee30d6a2afed874", "bytes": 17248, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.d6af52fa48e9.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "es.light": { "file": "img/docs/plugins/cloud-artifacts.es.light.webp", "direction": "ltr", "sha256": "194df8b0c945f303f3cecabad9058bbcc737cd4a1789970e16832bca98b8a10d", "bytes": 17566, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.d6af52fa48e9.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "fr.dark": { "file": "img/docs/plugins/cloud-artifacts.fr.dark.webp", "direction": "ltr", "sha256": "ddc006950bbe6a3a6339eec55453e421f51255c0ad51cccae23da59587f3037a", "bytes": 18014, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.f698e45dd009.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "fr.light": { "file": "img/docs/plugins/cloud-artifacts.fr.light.webp", "direction": "ltr", "sha256": "8ab34c3ba33c7dfaebb8055888cf8d7c07990af223ca147acc3e23508d21fb13", "bytes": 18358, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.f698e45dd009.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "it.dark": { "file": "img/docs/plugins/cloud-artifacts.it.dark.webp", "direction": "ltr", "sha256": "071896494c665b6240bdcf96edd6348ac6b34bb4052dd0bd16e4eb6cfefdf5e2", "bytes": 17140, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.af157cab64e0.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "it.light": { "file": "img/docs/plugins/cloud-artifacts.it.light.webp", "direction": "ltr", "sha256": "b349c8f82fcd9cfc645e2b8b7feaf7a2b9315294ecfcff30675cc4ddfd5bcd0b", "bytes": 17150, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.af157cab64e0.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code, capture" },
-        "pt.dark": { "file": "img/docs/plugins/cloud-artifacts.pt.dark.webp", "direction": "ltr", "sha256": "a4cfb865696864c50c1f7e882fba889560cd4f71f55532328824760d478dcb80", "bytes": 17482, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.2fa278ee0f75.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "pt.light": { "file": "img/docs/plugins/cloud-artifacts.pt.light.webp", "direction": "ltr", "sha256": "cc85bd4ff167332e6f3fc5a769248115d42a1913e0ad8805ae8f1cdb306e7671", "bytes": 17652, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.2fa278ee0f75.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "tr.dark": { "file": "img/docs/plugins/cloud-artifacts.tr.dark.webp", "direction": "ltr", "sha256": "ca428673d94717db82a15ab66cf4a370220b6d1c30ae9316861afcf3196aceb3", "bytes": 15870, "width": 640, "height": 273, "fingerprint": "5804944ba2da.338c789d26a2.c4708e5d0d64.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" },
-        "tr.light": { "file": "img/docs/plugins/cloud-artifacts.tr.light.webp", "direction": "ltr", "sha256": "95b978455195bf5d27398c5ed2f7632ea8eeb96bd4aa347c20124960f5328909", "bytes": 16204, "width": 640, "height": 273, "fingerprint": "5804944ba2da.a6b0bff43db9.c4708e5d0d64.9809a592b3a3.3b10bce42ac5.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code, capture" }
-      }
-    },
-    {
       "id": "plugins/cloud-catalog-auto-check",
       "area": "plugins",
       "description": "Detail view plugins/cloud-catalog-auto-check",
@@ -20977,67 +20915,6 @@
         "pt.light": { "file": "img/docs/plugins/tabs.pt.light.webp", "direction": "ltr", "sha256": "89c88582260ad87da2434bd2c4e5eb792007660c49aff89d094a174f25c397c0", "bytes": 9730, "width": 1000, "height": 155, "fingerprint": "534625b304cf.73f95f9cde39.7088c71a8095.9809a592b3a3.8af24c4e9b80.8c05e48678ff", "generated": "2026-12-06", "commit": "e859ac8db498", "status": "valid" },
         "tr.dark": { "file": "img/docs/plugins/tabs.tr.dark.webp", "direction": "ltr", "sha256": "1f372e12b22861fa4008e3f54fb7f346a6bfc027a86e1b0e48f221fd5e6de9fa", "bytes": 8836, "width": 1000, "height": 155, "fingerprint": "534625b304cf.50497c5b64a9.4967f842b63c.9809a592b3a3.8af24c4e9b80.8c05e48678ff", "generated": "2026-12-06", "commit": "e859ac8db498", "status": "valid" },
         "tr.light": { "file": "img/docs/plugins/tabs.tr.light.webp", "direction": "ltr", "sha256": "d909b1d7760be3382a12510dfac6c6d3de6116bebca6e3168197c22856a3a5a8", "bytes": 8460, "width": 1000, "height": 155, "fingerprint": "534625b304cf.73f95f9cde39.4967f842b63c.9809a592b3a3.8af24c4e9b80.8c05e48678ff", "generated": "2026-12-06", "commit": "e859ac8db498", "status": "valid" }
-      }
-    },
-    {
-      "id": "plugins/test-index-download",
-      "area": "plugins",
-      "description": "Detail view plugins/test-index-download",
-      "kind": "detail",
-      "target": "[data-ui-id='admin.plugins.cloud.artifacts.dialog']",
-      "selectorKind": "ui-id",
-      "step": "admin",
-      "capture": { "file": "tools/showcase/Docs/DocsPartC.PluginStore.cs", "line": 100, "method": "CaptureCloudStoreAsync", "dynamic": false },
-      "demoData": "a copy of the models step's installation; local stand-ins for mail, PostgreSQL, OpenTelemetry and single sign-on",
-      "marks": [],
-      "components": {
-        "primary": ["PluginCloudSection"],
-        "all": ["App", "Badge", "Button", "Callout", "Checkbox", "CopyButton", "DataTable", "Dialog", "ErrorState", "FrameSweep", "FreeLicenseDeclarationFields", "FreeLicenseDeclarationGate", "FreeLicenseDeclarationPanel", "FreePluginTermsNotice", "Icon", "LogoProgress", "NumberField", "Orbit", "Pagination", "PluginCloudSection", "PluginIncompatibleDialog", "PluginStoreLinkHint", "PluginTeaser", "ProgressBar", "RadioCards", "Routes", "Section", "SegmentedControl", "Select", "SelectOption", "SettingsSaveBar", "Skeleton", "SortHeader", "StatusChip", "TextField"],
-        "sources": ["src/ContextIndex.Web/Components/Pages/Admin/Plugins/PluginCloudSection.razor", "src/ContextIndex.Web/Components/Pages/Admin/Plugins/PluginCloudSection.razor.cs"]
-      },
-      "uiIds": ["admin.plugins.cloud.artifacts.dialog", "admin.plugins.cloud.artifacts.download", "admin.plugins.cloud.artifacts.entry", "admin.plugins.cloud.artifacts.entry.test"],
-      "dependencies": {
-        "components": 35,
-        "typeFiles": 23,
-        "resourceKeys": 11,
-        "styleRules": 304,
-        "designTokens": 145,
-        "scriptBlocks": 54,
-        "fonts": ["inter-greek.woff2", "inter-latin-ext.woff2", "inter-latin.woff2", "jetbrains-mono-greek.woff2", "jetbrains-mono-latin-ext.woff2", "jetbrains-mono-latin.woff2", "noto-sans-arabic.woff2", "space-grotesk-latin-ext.woff2", "space-grotesk-latin.woff2"],
-        "assets": [],
-        "evidence": "runtime"
-      },
-      "evidence": {
-        "capturedAt": "2026-12-04",
-        "variants": ["ar.light", "de.light", "el.light", "en.light", "es.light", "fr.light", "it.light", "pt.light", "tr.light"],
-        "testIds": ["plugin-cloud-artifact", "plugin-cloud-artifact-download"],
-        "uiIds": ["admin.plugins.cloud.artifacts.dialog", "admin.plugins.cloud.artifacts.download", "admin.plugins.cloud.artifacts.entry", "admin.plugins.cloud.artifacts.entry.test"],
-        "classes": ["ci-badge", "ci-badge-neutral", "ci-badge-soft", "ci-badge-warning", "ci-btn", "ci-btn-label", "ci-btn-secondary", "ci-btn-sm", "ci-cluster", "ci-icon", "ci-mono", "ci-muted", "ci-stack", "ci-xs"],
-        "dataAttributes": ["data-ui-id", "data-ui-key"],
-        "keys": ["AiDownload", "AiDownloadSize", "AttachmentDownload", "CloudDownloadKind_index-bundle", "CloudStoreDownload", "Download", "NtfTest", "PluginLicenseShort_trial", "PluginStoreTestBadge", "StructureTypeTest", "TestProfile"]
-      },
-      "docs": [],
-      "videos": [],
-      "command": "dotnet run --project tools/media/ContextIndex.Media -- regenerate --id plugins/test-index-download",
-      "variants": {
-        "ar.dark": { "file": "img/docs/plugins/test-index-download.ar.dark.webp", "direction": "rtl", "sha256": "1a8b63a59126f61a7a86054a5c69be3c5a9fde11023ce88b355b18b93ebca4fe", "bytes": 6708, "width": 630, "height": 144, "fingerprint": "5804944ba2da.d7f94d3edf9d.c30f0e4454a6.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "ar.light": { "file": "img/docs/plugins/test-index-download.ar.light.webp", "direction": "rtl", "sha256": "f32ed378f95534ddc8a9c774d17c9f56566dc51f3b416a95e8d0fd86dd21683b", "bytes": 6370, "width": 630, "height": 144, "fingerprint": "5804944ba2da.52b850885cd2.c30f0e4454a6.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "de.dark": { "file": "img/docs/plugins/test-index-download.de.dark.webp", "direction": "ltr", "sha256": "9cac9470804ff56ccecc426c5b3cf08ef5f4a69ab64359c950cf0d0c665da0b1", "bytes": 7352, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.d64ec6167aa4.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "de.light": { "file": "img/docs/plugins/test-index-download.de.light.webp", "direction": "ltr", "sha256": "82279b80130f9abbb1559b6eff80a88a0247449ad2c76cb43379d673f09cb50a", "bytes": 7182, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.d64ec6167aa4.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "el.dark": { "file": "img/docs/plugins/test-index-download.el.dark.webp", "direction": "ltr", "sha256": "f6bcec9c3cd5704bf6f366df5bf35c4e57fba7ef90ea7795257e98f29b56527c", "bytes": 7264, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.487791771366.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "el.light": { "file": "img/docs/plugins/test-index-download.el.light.webp", "direction": "ltr", "sha256": "67249c05aa0256e47e4c3f9c74c83fcf713ffb55091fd45793e6d49fbfb9b45c", "bytes": 7072, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.487791771366.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "en.dark": { "file": "img/docs/plugins/test-index-download.en.dark.webp", "direction": "ltr", "sha256": "1773735e8983f02fb4357b2d529f9e89867498ebd97cb69b6ec758b24fbb48e5", "bytes": 7042, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.ada70a0e93b3.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "en.light": { "file": "img/docs/plugins/test-index-download.en.light.webp", "direction": "ltr", "sha256": "198b02abaea93fc597b468d1509823b2300e61c8de105067451fcaf1fe6ccfcf", "bytes": 6888, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.ada70a0e93b3.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "es.dark": { "file": "img/docs/plugins/test-index-download.es.dark.webp", "direction": "ltr", "sha256": "abf1f17510075789db55d793d834c517cdf8a78d093ac358a1d2ac232ab6c935", "bytes": 7710, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.9998965057b1.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "es.light": { "file": "img/docs/plugins/test-index-download.es.light.webp", "direction": "ltr", "sha256": "b141428aaf6cf26d0a0e5486369241963a3e95431aea4b45d2cb4aca6feb09da", "bytes": 7604, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.9998965057b1.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "fr.dark": { "file": "img/docs/plugins/test-index-download.fr.dark.webp", "direction": "ltr", "sha256": "f8f219d165562bea2c45396a657c15b44610449c30b08d4ec6e1e18394ce3d61", "bytes": 7186, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.a4aefdd2fbeb.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "fr.light": { "file": "img/docs/plugins/test-index-download.fr.light.webp", "direction": "ltr", "sha256": "8b13ad2a50f1518b599775a6dc3782d57d6ce6897c5d6bab448c97b2d67b0c54", "bytes": 7026, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.a4aefdd2fbeb.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "it.dark": { "file": "img/docs/plugins/test-index-download.it.dark.webp", "direction": "ltr", "sha256": "701aca6ef2482865c4ac1a3bb9419018b19980add52c6c1e3e4cde30e0030ae6", "bytes": 7224, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.c27a72650755.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "it.light": { "file": "img/docs/plugins/test-index-download.it.light.webp", "direction": "ltr", "sha256": "18d05dd01a3de447a7350b60a518beace4d04200e74b9074787b87132eca6b77", "bytes": 7104, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.c27a72650755.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "96eeea0e902e", "status": "outdated", "reason": "changed: code" },
-        "pt.dark": { "file": "img/docs/plugins/test-index-download.pt.dark.webp", "direction": "ltr", "sha256": "96e81381450a2e61b74104a803bccc7bdf14e504994c24da7e0d8b6f724491d6", "bytes": 7328, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.63bbe48a033d.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "pt.light": { "file": "img/docs/plugins/test-index-download.pt.light.webp", "direction": "ltr", "sha256": "06288fd613a0180885fd844f9abcd58786a1a87e82fd3d523ac6de3da4892004", "bytes": 7158, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.63bbe48a033d.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "tr.dark": { "file": "img/docs/plugins/test-index-download.tr.dark.webp", "direction": "ltr", "sha256": "9f1afd9c9cc9b0a1cd9b9dd8be69dd8c963ea423d08afaf2e1dea0e18096e179", "bytes": 6396, "width": 630, "height": 144, "fingerprint": "5804944ba2da.338c789d26a2.610cb4c5aa90.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" },
-        "tr.light": { "file": "img/docs/plugins/test-index-download.tr.light.webp", "direction": "ltr", "sha256": "ed31426dd0f0699d34d22bd707544492921f8e63976d5f40e340ca3adcfb7b70", "bytes": 6176, "width": 630, "height": 144, "fingerprint": "5804944ba2da.a6b0bff43db9.610cb4c5aa90.9809a592b3a3.c63d2b14b8e7.8c05e48678ff", "generated": "2026-12-18", "commit": "e8b10ef8f315", "status": "outdated", "reason": "changed: code" }
       }
     },
     {

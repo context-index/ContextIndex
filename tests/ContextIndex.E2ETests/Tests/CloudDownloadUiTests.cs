@@ -3,7 +3,9 @@
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using ContextIndex.E2ETests.Infrastructure;
+using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Tests.Shared;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -21,8 +23,8 @@ public sealed class CloudDownloadServerFixture : CloudServerFixtureBase
 }
 
 /// <summary>
-/// The download manager in the browser: after linking, a store plugin lists its downloads, a download runs in the background (parts verified)
-/// and the list shows it as completed; the quota with the download-credit packs; the section renders right to left (Arabic) without sideways scrolling.
+/// The download manager in the browser: after linking, the store offers no list of a plugin's package files; a download started through the
+/// service (as the CLI and the API do) runs in the background (parts verified) and the list shows it as completed; the quota with the download-credit packs; the section renders right to left (Arabic) without sideways scrolling.
 /// </summary>
 public sealed class CloudDownloadUiTests(CloudDownloadServerFixture fixture, PlaywrightFixture playwright)
     : BrowserTest<CloudDownloadServerFixture>(fixture, playwright), IClassFixture<CloudDownloadServerFixture>
@@ -38,12 +40,13 @@ public sealed class CloudDownloadUiTests(CloudDownloadServerFixture fixture, Pla
         await Expect(cloud.GetByTestId("plugin-cloud-link-state")).ToContainTextAsync("Linked to", new() { Timeout = 15_000 });
         await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.refresh']").ClickAsync();
 
-        // The plugin's downloads: the bundle with its kind and size.
-        await cloud.Locator("[data-ui-id='admin.plugins.cloud.store.downloads'][data-ui-key='contextindex.npu-acceleration']").ClickAsync();
-        var dialog = Page.GetByTestId("plugin-cloud-artifacts-dialog");
-        var artifact = dialog.Locator("[data-ui-id='admin.plugins.cloud.artifacts.entry'][data-ui-key='art_bundle']");
-        await Expect(artifact).ToContainTextAsync("Index bundle");
-        await artifact.Locator("[data-ui-id='admin.plugins.cloud.artifacts.download']").ClickAsync();
+        // No button of a store plugin lists or fetches its package files. The bundle is started like the CLI and the API start it.
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.store.entry'][data-ui-key='contextindex.npu-acceleration']")).ToBeVisibleAsync();
+        await Expect(cloud.Locator("[data-ui-id='admin.plugins.cloud.store.downloads']")).ToHaveCountAsync(0);
+        await using (var scope = Fixture.Server.Services.CreateAsyncScope())
+            await scope.ServiceProvider.GetRequiredService<CloudService>().StartDownloadAsync(AppServer.AdminScope,
+                new CloudDownloadRequest("art_bundle", "contextindex.npu-acceleration"), TestContext.Current.CancellationToken);
+        await GotoAsync("/admin/plugins/store");
 
         // The download runs in the background and ends completed; the quota shows what was used and the credit packs.
         var entry = cloud.Locator("[data-ui-id='admin.plugins.cloud.downloads.entry']").First;

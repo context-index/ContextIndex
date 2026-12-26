@@ -165,26 +165,13 @@ nicht: Der Server vergleicht mit der neuesten Zeit, die er aufgezeichnet hat, un
 
 ## Downloads {#downloads}
 
-Solange der Server verknüpft ist, lädt der Teil <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span> des Bereichs herunter,
-was die Lizenzen des Kontos umfassen: das **Plugin-Paket genau dieser ContextIndex-Version**, **Index-Bundles**, **Modelle** und andere
-Dateien.
+Solange der Server verknüpft ist, zeigt der Teil <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span> des Bereichs, was dieser Server mit dem Konto
+herunterlädt: die Plugin-Pakete, die er installiert, und die mit der CLI oder der HTTP-API gestarteten Downloads (**Index-Bundles**,
+**Modelle** und andere Dateien). Der Store hat keine Schaltfläche, die nur die Paketdatei eines Plugins holt: Ein Plugin wird in einem
+Schritt mit <span class="ci-ui" data-key="CloudStoreDownload">Herunterladen</span> heruntergeladen und installiert, nachdem du seine Bedingungen akzeptiert hast.
 
 Jeder Download zeigt seinen Zustand und Fortschritt. Ein abgeschlossenes Plugin-Paket lässt sich mit
-<span class="ci-ui" data-key="CloudDownloadInstall">Installieren</span> installieren (dieselben Signatur-, Richtlinien- und Lizenzprüfungen
-wie bei einem Upload).
-
-<Screenshot
-  name="plugins/cloud-artifacts"
-  pending
-  alt="Die Downloads eines Plugins: Art, Version und Grösse, mit Herunterladen"
-  marks={[
-    {n: 1, region: 'files'},
-    {n: 2, region: 'download'},
-  ]}
-/>
-
-1. Die Schaltfläche **Downloads** eines Plugins im Store listet seine Dateien mit Art, Version und Grösse auf.
-2. **Herunterladen** startet den Download im Hintergrund.
+<span class="ci-ui" data-key="CloudDownloadInstall">Installieren</span> installieren (dieselben Signatur-, Richtlinien- und Lizenzprüfungen wie bei einem Upload).
 
 So funktioniert ein Download:
 

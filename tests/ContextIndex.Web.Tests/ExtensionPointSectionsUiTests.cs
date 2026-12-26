@@ -321,6 +321,54 @@ public sealed class ExtensionPointSectionsUiTests : IAsyncDisposable
         Assert.Equal(["my-blog/tools"], point.Selected);
     }
 
+    /// <summary>The approval dialog after the approval, for a plugin that is switched off and has these contributions (point, key).</summary>
+    private IRenderedComponent<PluginApprovePanel> Approved(Action closed, params (string Point, string Key)[] contributions)
+    {
+        var plugin = new PluginInfo(Plugin, "", 0, "", PluginStatuses.Active, null, Plugin, null, null, null, null, null, null, [], [], false, true, false, false, false)
+        {
+            Lifecycle = new PluginLifecycle("switched-off", "switch-on",
+                contributions.Select(c => new PluginLifecycleContribution(c.Point, c.Key, c.Key, false, false, [])).ToList(), null),
+        };
+        var cut = context.Render<PluginApprovePanel>(p => p.Add(c => c.Candidate, plugin).Add(c => c.OnClose, closed));
+        typeof(PluginApprovePanel).GetField("completed", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(cut.Instance, plugin);
+        cut.Render();
+        return cut;
+    }
+
+    [Fact]
+    public async Task Switch_on_in_the_approval_dialog_switches_the_contribution_on_and_stays_in_the_dialog()
+    {
+        Contribute((PluginExtensionPoints.McpTools, new WaitingBuilder()));
+        var key = PluginExtensionPoints.ContributionKey(Plugin, "builder");
+        var confirm = context.Render<ConfirmHost>();
+        var closed = 0;
+        var cut = Approved(() => closed++, (PluginExtensionPoints.McpTools, key));
+        var address = context.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri;
+
+        One(cut, "[data-ui-id='admin.plugins.approve-dialog.done.next-action']").Click();
+        await ConfirmAsync(confirm, "Enable");
+
+        cut.WaitForAssertion(() => Assert.Single(audit.Events), TestHost.Wait);
+        var point = (await context.Services.GetRequiredService<ExtensionPointHost>().DescribeAsync(AccessScope.LocalAdministrator("test"),
+            Xunit.TestContext.Current.CancellationToken)).Single(p => p.Name == PluginExtensionPoints.McpTools);
+        Assert.Equal([key], point.Selected);
+        Assert.Equal(0, closed);
+        Assert.Equal(address, context.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public void Switch_on_with_several_contributions_closes_the_approval_dialog_and_opens_the_plugin_page()
+    {
+        var closed = 0;
+        var cut = Approved(() => closed++, (PluginExtensionPoints.McpTools, Plugin + "/a"), (PluginExtensionPoints.SearchReranker, Plugin + "/b"));
+
+        One(cut, "[data-ui-id='admin.plugins.approve-dialog.done.next-action']").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(1, closed), TestHost.Wait);
+        Assert.EndsWith("/admin/plugins/" + Plugin, context.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri, StringComparison.Ordinal);
+        Assert.Empty(audit.Events);
+    }
+
     [Fact]
     public void A_features_row_keeps_the_price_badge_inline_in_the_row_not_as_a_bar_under_it()
     {

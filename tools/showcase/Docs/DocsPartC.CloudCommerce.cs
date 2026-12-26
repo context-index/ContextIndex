@@ -157,27 +157,6 @@ public sealed partial class DocsPartC
             });
             shots.Save();
         }
-
-        // The downloads dialog of a plugin: its files with kind, version and size, and Download.
-        foreach (var variant in DocsVariant.All)
-        {
-            await SignInTryAsync("ContextIndex Cloud downloads", variant, async () =>
-            {
-                var page = await CloudPageAsync(browser, target, variant, state, section);
-                await page.Locator($"{section} [data-testid=plugin-cloud-artifacts]").First.ClickAsync();
-                const string artifacts = "dialog[data-testid=plugin-cloud-artifacts-dialog]";
-                await page.Locator($"{artifacts} [data-testid=plugin-cloud-artifact]").First.WaitForAsync(new() { Timeout = 30_000 });
-                await SettleAsync(page, 300);
-                await DetailAsync(page, variant, "plugins/cloud-artifacts", artifacts, new Regions
-                {
-                    { "files", "[data-ui-id='admin.plugins.cloud.artifacts.dialog']" },
-                    { "download", "[data-testid=plugin-cloud-artifact-download]" },
-                });
-                await page.Locator("[data-ui-id='admin.plugins.cloud.artifacts.close']").ClickAsync();
-                await page.Context.CloseAsync();
-            });
-            shots.Save();
-        }
     }
 
     /// <summary>

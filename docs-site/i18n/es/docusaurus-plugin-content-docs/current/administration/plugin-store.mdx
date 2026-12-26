@@ -26,7 +26,7 @@ ContextIndex Cloud está activado). Un plugin que figura en ambas aparece una so
 la instalación, los textos, las imágenes, los permisos y la categoría; la nube aporta las licencias. No se instala ni se ejecuta nada antes
 de que tú lo apruebes.
 
-En el entorno de pruebas, vincula la instancia con la cuenta de la nube autorizada y abre la tienda de complementos. La etiqueta «Prueba» identifica los complementos de prueba, las versiones de paquetes de prueba y las bases de datos de índices de prueba disponibles en la lista de descargas. Actualiza la tienda después de vincular la cuenta. Al desvincularla se oculta el catálogo de pruebas.
+En el entorno de pruebas, vincula la instancia con la cuenta de la nube autorizada y abre la tienda de complementos. La etiqueta «Prueba» identifica los complementos de prueba y las versiones de paquetes de prueba. Una base de datos de índice de prueba ya preparada se consulta y descarga con la CLI (`contextindex cloud artifacts`, `contextindex cloud download`). Actualiza la tienda después de vincular la cuenta. Al desvincularla se oculta el catálogo de pruebas.
 
 ## Buscar y filtrar {#store-filters}
 
@@ -102,8 +102,8 @@ Haz clic en una tarjeta para abrir su vista de detalle, un panel lateral:
   <span class="ci-ui" data-key="PluginCatalogUpdate">Actualizar</span> desde el catálogo (el diálogo de instalación con las
   [condiciones de los plugins gratuitos](./plugins#free-plugin-terms) cuando se aplican; una versión incompatible abre el diálogo «no
   compatible» en lugar de descargar nada), y desde ContextIndex Cloud
-  <span class="ci-ui" data-key="CloudStoreDownload">Descargar</span> y
-  <span class="ci-ui" data-key="CloudDownloadsTitle">Descargas</span> (los diálogos de la sección [ContextIndex Cloud](./contextindex-cloud)).
+  <span class="ci-ui" data-key="CloudStoreDownload">Descargar</span>
+  (el diálogo de la sección [ContextIndex Cloud](./contextindex-cloud)).
 
 Mientras el servidor no esté vinculado a una cuenta de [ContextIndex Cloud](./contextindex-cloud), un plugin de la nube que podría descargarse todavía no tiene <span class="ci-ui" data-key="CloudStoreDownload">Descargar</span>: la vista de detalle indica <span class="ci-ui" data-key="CloudStoreNeedsLink">Para descargar plugins de la tienda se necesita una cuenta de ContextIndex Cloud: vincula primero este servidor a una cuenta.</span> y ofrece <span class="ci-ui" data-key="CloudLink">Vincular a una cuenta</span>, que cierra la vista de detalle e inicia la vinculación en la sección ContextIndex Cloud. En cuanto se aprueba allí el código, aparece <span class="ci-ui" data-key="CloudStoreDownload">Descargar</span>. Un plugin que instala el catálogo no necesita vinculación.
 

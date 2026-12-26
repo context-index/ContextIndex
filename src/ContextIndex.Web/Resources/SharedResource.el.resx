@@ -7217,8 +7217,6 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Το όριο αποθηκεύτηκε.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>Ό,τι αποθήκευσαν τα πρόσθετα στον χώρο αποθήκευσης δεδομένων τους, ανά πρόσθετο ή ανά καταχώριση (μόνο για ανάγνωση).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>Οι αποθηκευμένες καταχωρίσεις ενός πρόσθετου με τις τιμές τους, σε σελίδες (μόνο για ανάγνωση, με καταγραφή ελέγχου).</value></data>
-  <data name="CloudArtifactsNone" xml:space="preserve"><value>Δεν υπάρχουν λήψεις για αυτή την έκδοση.</value></data>
-  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Λήψεις του {0}</value></data>
   <data name="CloudBuy" xml:space="preserve"><value>Αγορά</value></data>
   <data name="CloudBuyCredit" xml:space="preserve"><value>Αγορά επιπλέον πίστωσης λήψεων:</value></data>
   <data name="CloudBuyTitle" xml:space="preserve"><value>Αγορά του {0}</value></data>
@@ -7234,13 +7232,12 @@
   <data name="CloudDownloadKind_other" xml:space="preserve"><value>Άλλο αρχείο</value></data>
   <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Πακέτο προσθέτου</value></data>
   <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} από {1} · τμήμα {2} από {3}</value></data>
-  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Η λήψη του {0} ξεκίνησε.</value></data>
   <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>Ακυρώθηκε</value></data>
   <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Ολοκληρώθηκε</value></data>
   <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Απέτυχε</value></data>
   <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Διακόπηκε: συνεχίζεται όσο υπάρχει σύνδεση</value></data>
   <data name="CloudDownloadStatus_running" xml:space="preserve"><value>Λήψη σε εξέλιξη</value></data>
-  <data name="CloudDownloadsHint" xml:space="preserve"><value>Αυτός ο διακομιστής κατεβάζει τα πακέτα, τα πακέτα ευρετηρίου και τα μοντέλα του συνδεδεμένου λογαριασμού απευθείας από τον χώρο αποθήκευσης, τμήμα προς τμήμα, και επαληθεύει κάθε τμήμα. Μια λήψη που διακόπηκε συνεχίζεται όσο ο διακομιστής είναι online. Το όριο ενός κύκλου χρέωσης δεν μεταφέρεται στον επόμενο· η πίστωση λήψεων δεν λήγει.</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>Οι λήψεις αυτού του διακομιστή γίνονται απευθείας από τον χώρο αποθήκευσης, τμήμα προς τμήμα, και κάθε τμήμα επαληθεύεται. Μια λήψη που διακόπηκε συνεχίζεται όσο ο διακομιστής είναι online. Το όριο ενός κύκλου χρέωσης δεν μεταφέρεται στον επόμενο· η πίστωση λήψεων δεν λήγει.</value></data>
   <data name="CloudDownloadsTitle" xml:space="preserve"><value>Λήψεις</value></data>
   <data name="CloudEdition" xml:space="preserve"><value>Έκδοση</value></data>
   <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: για εταιρείες, με πολλές θέσεις συσκευών· ο αριθμός φορολογικού μητρώου και η επωνυμία της εταιρείας εισάγονται κατά την πληρωμή.</value></data>

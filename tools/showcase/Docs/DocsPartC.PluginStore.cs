@@ -95,10 +95,6 @@ public sealed partial class DocsPartC
             { "badge", "[data-ui-id='admin.plugins.store.detail.test']" },
         });
         await page.GetByTestId("plugin-store-detail-close").ClickAsync();
-        await page.Locator("[data-ui-id='admin.plugins.cloud.store.downloads'][data-ui-key='sample-proto']").ClickAsync();
-        await page.Locator("[data-ui-id='admin.plugins.cloud.artifacts.entry.test']").WaitForAsync();
-        await DetailAsync(page, variant, "plugins/test-index-download", "[data-ui-id='admin.plugins.cloud.artifacts.dialog']");
-        await page.Locator("[data-ui-id='admin.plugins.cloud.artifacts.close']").ClickAsync();
 
         await GotoAsync(page, "/admin/plugins");
         await page.GetByTestId("plugin-installed-search").FillAsync("sample-proto");

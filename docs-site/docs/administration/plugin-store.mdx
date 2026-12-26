@@ -26,7 +26,7 @@ plugin listed by both appears once, merged by its id: the catalog supplies the i
 category; the cloud supplies the licences. Nothing is installed or run before you
 approve it.
 
-On staging, link your instance to the cloud account approved for testing and open the plugin store. The Test badge identifies a test plugin, a test package version or a ready-made index database in the downloads list. Refresh the store after linking. Unlinking hides the test catalog.
+On staging, link your instance to the cloud account approved for testing and open the plugin store. The Test badge identifies a test plugin or a test package version. A ready-made test index database is listed and downloaded with the CLI (`contextindex cloud artifacts`, `contextindex cloud download`). Refresh the store after linking. Unlinking hides the test catalog.
 
 ## Searching and filtering {#store-filters}
 
@@ -101,8 +101,8 @@ Click a card to open its detail view, a side sheet:
   <span class="ci-ui" data-key="PluginCatalogUpdate">Update</span> from the catalog (the install dialog with the
   [free-plugin terms](./plugins#free-plugin-terms) where they apply; an incompatible version opens the "not compatible" dialog instead of downloading
   anything), and from the ContextIndex Cloud
-  <span class="ci-ui" data-key="CloudStoreDownload">Download</span> and <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span>
-  (the dialogs of the [ContextIndex Cloud](./contextindex-cloud) section).
+  <span class="ci-ui" data-key="CloudStoreDownload">Download</span>
+  (the dialog of the [ContextIndex Cloud](./contextindex-cloud) section).
 
 While the server is not linked to a [ContextIndex Cloud](./contextindex-cloud) account, a cloud plugin that could be downloaded has no <span class="ci-ui" data-key="CloudStoreDownload">Download</span> yet: the detail view says <span class="ci-ui" data-key="CloudStoreNeedsLink">Downloading plugins from the store needs a ContextIndex Cloud account: link this server to an account first.</span> and offers <span class="ci-ui" data-key="CloudLink">Link to an account</span>, which closes the detail view and starts the link in the ContextIndex Cloud section. Once the code is approved there, <span class="ci-ui" data-key="CloudStoreDownload">Download</span> appears. A plugin that the catalog installs needs no link.
 

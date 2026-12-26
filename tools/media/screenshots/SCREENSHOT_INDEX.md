@@ -2,12 +2,12 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-508 screenshots, 9090 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
+506 screenshots, 9054 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
 
 | Status | Variants |
 |---|---|
 | valid | 3213 |
-| outdated | 5769 |
+| outdated | 5733 |
 | missing | 108 |
 | failed | 0 |
 
@@ -478,7 +478,6 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 8/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 8/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-catalog-auto-check` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 |  |
 | `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
 | `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
@@ -533,7 +532,6 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/store-test-detail` | detail |  | PluginStoreDetail | 43 | 57 | admin | 0/18 |  |
 | `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
-| `plugins/test-index-download` | detail |  | PluginCloudSection | 35 | 11 | admin | 0/18 |  |
 | `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 8/18 | administration/plugins.mdx |
 
 ### profile
@@ -873,7 +871,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | PluginApprovePanel | `plugins/approval-review`, `plugins/approve-permissions`, `plugins/approve-verified`, `plugins/features-review` |
 | PluginAttentionStrip | `plugins/approve-pending`, `plugins/attention` |
 | PluginCatalogSection | `plugins/catalog-locked`, `plugins/catalog-source` |
-| PluginCloudSection | `plugins/cloud-artifacts`, `plugins/cloud-catalog-auto-check`, `plugins/cloud-install-free-terms`, `plugins/cloud-licensing-change`, `plugins/cloud-pending`, `plugins/test-index-download` |
+| PluginCloudSection | `plugins/cloud-catalog-auto-check`, `plugins/cloud-install-free-terms`, `plugins/cloud-licensing-change`, `plugins/cloud-pending` |
 | PluginCompositionsSection | `projects/compositions` |
 | PluginContribution | `plugin-ui/download` |
 | PluginDataSection | `plugins/data`, `plugins/data-details`, `plugins/data-quota-dialog` |
@@ -958,53 +956,53 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 508 |
-| Routes | 508 |
-| Icon | 505 |
-| Button | 490 |
-| FrameSweep | 490 |
-| Callout | 476 |
-| Badge | 451 |
-| Dialog | 433 |
-| PluginTeaser | 410 |
-| Section | 397 |
-| TextField | 380 |
-| ErrorState | 375 |
-| LogoProgress | 365 |
+| App | 506 |
+| Routes | 506 |
+| Icon | 503 |
+| Button | 488 |
+| FrameSweep | 488 |
+| Callout | 474 |
+| Badge | 449 |
+| Dialog | 431 |
+| PluginTeaser | 408 |
+| Section | 395 |
+| TextField | 378 |
+| ErrorState | 373 |
+| LogoProgress | 363 |
 | BrandWordmark | 362 |
-| Skeleton | 362 |
-| Checkbox | 360 |
-| Orbit | 358 |
-| StatusChip | 358 |
+| Skeleton | 360 |
+| Checkbox | 358 |
+| Orbit | 356 |
+| StatusChip | 356 |
 | BrandedPageTitle | 353 |
 | PageHeader | 320 |
-| CopyButton | 312 |
+| CopyButton | 310 |
 | EmptyState | 307 |
-| Pagination | 305 |
-| Select | 295 |
-| SelectOption | 295 |
+| Pagination | 303 |
 | Card | 293 |
-| DataTable | 290 |
-| SortHeader | 290 |
+| Select | 293 |
+| SelectOption | 293 |
+| DataTable | 288 |
+| SortHeader | 288 |
 | CodeBlock | 273 |
 | IndexScan | 247 |
 | TabBar | 235 |
 | TabPanel | 235 |
 | Tabs | 235 |
-| ProgressBar | 233 |
-| RadioCards | 233 |
+| ProgressBar | 231 |
+| RadioCards | 231 |
 | Menu | 218 |
 | MenuItem | 218 |
-| NumberField | 200 |
+| NumberField | 198 |
 | Kbd | 192 |
 | ErrorSummary | 166 |
 | PageTabs | 163 |
 | Drawer | 161 |
 | BrandMark | 157 |
 | PluginSettingField | 157 |
-| SettingsSaveBar | 154 |
-| SegmentedControl | 145 |
+| SettingsSaveBar | 152 |
 | LanguageSwitch | 143 |
+| SegmentedControl | 143 |
 | Avatar | 142 |
 | TopBarSettingsDialog | 142 |
 | MadeInSwitzerland | 140 |
@@ -1103,7 +1101,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | MeterRow | 30 |
 | RequestAnalyticsView | 30 |
 | Sparkline | 30 |
-| FreeLicenseDeclarationFields | 28 |
 | GpuDeviceCard | 28 |
 | GpuKindBadge | 28 |
 | GpuPanel | 28 |
@@ -1115,17 +1112,17 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | CoreGrid | 27 |
 | CpuPanel | 27 |
 | DisksPanel | 27 |
-| FreePluginTermsNotice | 27 |
 | MemoryPanel | 27 |
 | NetworkPanel | 27 |
 | PluginTabs | 27 |
 | ProcessPanel | 27 |
 | SensorsPanel | 27 |
 | ContainerPanel | 26 |
-| FreeLicenseDeclarationGate | 26 |
+| FreeLicenseDeclarationFields | 26 |
 | SystemMonitorPage | 26 |
 | TopBarSettingsButton | 26 |
 | AssistantMark | 25 |
+| FreePluginTermsNotice | 25 |
 | PluginLicensePanel | 25 |
 | PluginLicenseSeats | 25 |
 | PluginSettingsSection | 25 |
@@ -1139,7 +1136,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | EmbeddingSpeedBlock | 24 |
 | EmbeddingSpeedEstimate | 24 |
 | FolderBrowseButton | 24 |
-| FreeLicenseDeclarationPanel | 24 |
+| FreeLicenseDeclarationGate | 24 |
 | HfEmbeddingChecks | 24 |
 | HfEmbeddingHitCard | 24 |
 | HfEmbeddingSection | 24 |
@@ -1161,15 +1158,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | EmbeddingLiveUsage | 23 |
 | FolderEditor | 23 |
 | PathInput | 23 |
-| PluginIncompatibleDialog | 23 |
 | StaticThemeToggle | 23 |
 | TestOutcome | 23 |
 | ChatAttachmentBar | 22 |
 | ChatQueueHint | 22 |
 | EvidencePanel | 22 |
-| PluginCloudSection | 22 |
+| FreeLicenseDeclarationPanel | 22 |
 | PluginCompatibilityStateBadge | 22 |
-| PluginStoreLinkHint | 22 |
 | ChatConversationState | 21 |
 | ChatMemoryEditor | 21 |
 | ChatModelChip | 21 |
@@ -1180,6 +1175,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ChatThinkHint | 21 |
 | ChatThinkToggle | 21 |
 | NotificationTypeMatrix | 21 |
+| PluginIncompatibleDialog | 21 |
 | PrivacyScopeNotice | 21 |
 | ProjectEmbeddingsPanel | 21 |
 | ResourceLimitsPanel | 21 |
@@ -1189,7 +1185,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ActivityList | 20 |
 | DevelopmentMailNotice | 20 |
 | PluginAttentionStrip | 20 |
+| PluginCloudSection | 20 |
 | PluginInstalledList | 20 |
+| PluginStoreLinkHint | 20 |
 | SettingsPage | 20 |
 | AccelerationPackSuggestions | 19 |
 | AcceleratorHints | 19 |
@@ -1575,7 +1573,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/attention` | fr.dark, fr.light, tr.dark, tr.light | outdated | changed: text |
 | `plugins/catalog-locked` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `plugins/catalog-source` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
-| `plugins/cloud-artifacts` | all | outdated | changed: code, capture |
 | `plugins/cloud-catalog-auto-check` | all | outdated | changed: code, text |
 | `plugins/cloud-free-licence-declaration` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
 | `plugins/cloud-free-licence-declaration` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
@@ -1622,7 +1619,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/store-test-card` | all | outdated | changed: code |
 | `plugins/store-test-detail` | all | outdated | changed: code |
 | `plugins/store-untested` | all | outdated | changed: code, text |
-| `plugins/test-index-download` | all | outdated | changed: code |
 | `plugins/upload-free-terms` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `profile/account` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `profile/password-fields` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |

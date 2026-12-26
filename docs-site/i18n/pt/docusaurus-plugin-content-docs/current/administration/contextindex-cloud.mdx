@@ -166,26 +166,13 @@ ajuda: o servidor compara com a hora mais recente que registou e comunica **Susp
 
 ## Transferências {#downloads}
 
-Enquanto o servidor estiver vinculado, a parte <span class="ci-ui" data-key="CloudDownloadsTitle">Transferências</span> da secção transfere o
-que as licenças da conta incluem: o **pacote de plugin exatamente desta versão do ContextIndex**, **pacotes de índice**, **modelos** e outros
-ficheiros.
+Enquanto o servidor estiver vinculado, a parte <span class="ci-ui" data-key="CloudDownloadsTitle">Transferências</span> da secção apresenta o que este servidor transfere com a
+conta: os pacotes de plugin que instala e as transferências iniciadas com a CLI ou a API HTTP (**pacotes de índice**, **modelos** e outros
+ficheiros). A loja não tem nenhum botão que obtenha apenas o ficheiro de pacote de um plugin: um plugin é transferido e instalado num só
+passo com <span class="ci-ui" data-key="CloudStoreDownload">Transferir</span>, depois de aceitares os respetivos termos.
 
 Cada transferência mostra o respetivo estado e progresso. Um pacote de plugin concluído pode ser instalado com
-<span class="ci-ui" data-key="CloudDownloadInstall">Instalar</span> (as mesmas verificações de assinatura, política e licença que um
-carregamento).
-
-<Screenshot
-  name="plugins/cloud-artifacts"
-  pending
-  alt="As transferências de um plugin: tipo, versão e tamanho, com Transferir"
-  marks={[
-    {n: 1, region: 'files'},
-    {n: 2, region: 'download'},
-  ]}
-/>
-
-1. O botão **Transferências** de um plugin da loja lista os respetivos ficheiros com tipo, versão e tamanho.
-2. **Transferir** inicia a transferência em segundo plano.
+<span class="ci-ui" data-key="CloudDownloadInstall">Instalar</span> (as mesmas verificações de assinatura, política e licença que um carregamento).
 
 Como funciona uma transferência:
 

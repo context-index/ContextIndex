@@ -7217,8 +7217,6 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>حُفظت الحصة.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>ما خزّنته المكوّنات الإضافية في مخزن بياناتها، لكل مكوّن إضافي أو إدخالًا تلو الآخر (للقراءة فقط).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>الإدخالات المخزّنة لمكوّن إضافي مع قيمها، على صفحات (للقراءة فقط، ويُسجَّل في سجل التدقيق).</value></data>
-  <data name="CloudArtifactsNone" xml:space="preserve"><value>لا توجد تنزيلات لهذا الإصدار.</value></data>
-  <data name="CloudArtifactsTitle" xml:space="preserve"><value>تنزيلات {0}</value></data>
   <data name="CloudBuy" xml:space="preserve"><value>شراء</value></data>
   <data name="CloudBuyCredit" xml:space="preserve"><value>شراء مزيد من رصيد التنزيل:</value></data>
   <data name="CloudBuyTitle" xml:space="preserve"><value>شراء {0}</value></data>
@@ -7234,13 +7232,12 @@
   <data name="CloudDownloadKind_other" xml:space="preserve"><value>ملف آخر</value></data>
   <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>حزمة مكوّن إضافي</value></data>
   <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} من {1} · الجزء {2} من {3}</value></data>
-  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>بدأ تنزيل {0}.</value></data>
   <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>ملغى</value></data>
   <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>مكتمل</value></data>
   <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>فاشل</value></data>
   <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>منقطع: يُستأنف عند الاتصال</value></data>
   <data name="CloudDownloadStatus_running" xml:space="preserve"><value>جارٍ التنزيل</value></data>
-  <data name="CloudDownloadsHint" xml:space="preserve"><value>ينزّل هذا الخادم حزم الحساب المرتبط وحزم فهارسه ونماذجه مباشرةً من التخزين، جزءًا تلو الآخر، ويتحقق من كل جزء. ويُستأنف التنزيل المنقطع ما دام الخادم متصلًا. ولا تُرحَّل حصة دورة الفوترة إلى الدورة التالية؛ أما رصيد التنزيل فلا تنتهي صلاحيته.</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>تأتي تنزيلات هذا الخادم مباشرةً من التخزين، جزءًا تلو الآخر، ويُتحقَّق من كل جزء. ويُستأنف التنزيل المنقطع ما دام الخادم متصلًا. ولا تُرحَّل حصة دورة الفوترة إلى الدورة التالية؛ أما رصيد التنزيل فلا تنتهي صلاحيته.</value></data>
   <data name="CloudDownloadsTitle" xml:space="preserve"><value>التنزيلات</value></data>
   <data name="CloudEdition" xml:space="preserve"><value>الإصدار</value></data>
   <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: للشركات، مع عدة مقاعد أجهزة؛ ويُدخَل الرقم الضريبي واسم الشركة عند الدفع.</value></data>

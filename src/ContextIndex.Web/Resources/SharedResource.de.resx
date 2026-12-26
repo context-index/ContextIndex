@@ -7217,8 +7217,6 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Kontingent gespeichert.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>Was Plugins in ihrem Datenspeicher abgelegt haben, pro Plugin oder Eintrag für Eintrag (nur lesend).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>Die gespeicherten Einträge eines Plugins mit ihren Werten, seitenweise (nur lesend, protokolliert).</value></data>
-  <data name="CloudArtifactsNone" xml:space="preserve"><value>Keine Downloads für diese Version.</value></data>
-  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Downloads von {0}</value></data>
   <data name="CloudBuy" xml:space="preserve"><value>Kaufen</value></data>
   <data name="CloudBuyCredit" xml:space="preserve"><value>Mehr Download-Guthaben kaufen:</value></data>
   <data name="CloudBuyTitle" xml:space="preserve"><value>{0} kaufen</value></data>
@@ -7234,13 +7232,12 @@
   <data name="CloudDownloadKind_other" xml:space="preserve"><value>Andere Datei</value></data>
   <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Plugin-Paket</value></data>
   <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} von {1} · Teil {2} von {3}</value></data>
-  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Download von {0} gestartet.</value></data>
   <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>Abgebrochen</value></data>
   <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Abgeschlossen</value></data>
   <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Unterbrochen: wird online fortgesetzt</value></data>
   <data name="CloudDownloadStatus_running" xml:space="preserve"><value>Wird heruntergeladen</value></data>
-  <data name="CloudDownloadsHint" xml:space="preserve"><value>Dieser Server lädt die Pakete, Index-Bundles und Modelle des verknüpften Kontos direkt aus dem Speicher herunter, Teil für Teil, und prüft jeden Teil. Ein unterbrochener Download wird fortgesetzt, solange der Server online ist. Das Kontingent eines Abrechnungszeitraums wird nicht übertragen; Download-Guthaben verfällt nicht.</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>Die Downloads dieses Servers kommen direkt aus dem Speicher, Teil für Teil, und jeder Teil wird geprüft. Ein unterbrochener Download wird fortgesetzt, solange der Server online ist. Das Kontingent eines Abrechnungszeitraums wird nicht übertragen; Download-Guthaben verfällt nicht.</value></data>
   <data name="CloudDownloadsTitle" xml:space="preserve"><value>Downloads</value></data>
   <data name="CloudEdition" xml:space="preserve"><value>Edition</value></data>
   <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: für Unternehmen, mit mehreren Geräteplätzen; die Steuernummer und der Firmenname werden beim Bezahlen eingegeben.</value></data>

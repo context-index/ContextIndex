@@ -113,9 +113,7 @@ public partial class PluginDetailPage
             !await this.Confirm.AskAsync(this.L["ExtensionPoint_mcp-tools"], this.L["ExtensionPointsMcpConfirm"], this.L["ExtensionPointEnable"], this.L["Cancel"])) return;
         var point = await QueryAdminAsync(async (sp, scope, ct) => (await sp.GetRequiredService<ExtensionPointHost>()
             .DescribeAsync(scope, ct)).Single(p => p.Name == contribution.Point));
-        var after = enabled ? point.Cardinality == "single" ? [contribution.Key] : point.Selected.Union([contribution.Key]).ToArray()
-            : point.Selected.Except([contribution.Key]).ToArray();
-        await ApplySelectionAsync(new(point, point.Selected, after), undoing: false);
+        await ApplySelectionAsync(FeatureSelectionChange.For(point, contribution.Key, enabled), undoing: false);
     }
 
     private async Task ApplySelectionAsync(FeatureSelectionChange change, bool undoing)

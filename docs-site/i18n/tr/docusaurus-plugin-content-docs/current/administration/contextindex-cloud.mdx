@@ -163,24 +163,12 @@ yeni zamanla karşılaştırır ve **Kurcalama şüphesi** bildirir.
 
 ## İndirmeler {#downloads}
 
-Sunucu bağlıyken bölümün <span class="ci-ui" data-key="CloudDownloadsTitle">İndirmeler</span> kısmı, hesabın lisanslarının içerdiklerini
-indirir: **tam olarak bu ContextIndex sürümüne ait eklenti paketi**, **dizin paketleri**, **modeller** ve diğer dosyalar.
+Sunucu bağlıyken bölümün <span class="ci-ui" data-key="CloudDownloadsTitle">İndirmeler</span> kısmı, bu sunucunun hesapla indirdiklerini listeler: kurduğu eklenti paketleri ve
+CLI veya HTTP API ile başlatılan indirmeler (**dizin paketleri**, **modeller** ve diğer dosyalar). Mağazada bir eklentinin yalnızca paket
+dosyasını getiren bir düğme yoktur: bir eklenti, koşullarını kabul ettikten sonra <span class="ci-ui" data-key="CloudStoreDownload">İndir</span> ile tek adımda indirilip kurulur.
 
 Her indirme durumunu ve ilerlemesini gösterir. Tamamlanmış bir eklenti paketi <span class="ci-ui" data-key="CloudDownloadInstall">Kur</span> ile
 kurulabilir (karşıya yüklemedeki imza, politika ve lisans denetimlerinin aynısı).
-
-<Screenshot
-  name="plugins/cloud-artifacts"
-  pending
-  alt="Bir eklentinin indirmeleri: tür, sürüm ve boyut, İndir ile"
-  marks={[
-    {n: 1, region: 'files'},
-    {n: 2, region: 'download'},
-  ]}
-/>
-
-1. Mağazadaki bir eklentinin **İndirmeler** düğmesi, dosyalarını tür, sürüm ve boyutla listeler.
-2. **İndir**, indirmeyi arka planda başlatır.
 
 Bir indirme nasıl çalışır:
 

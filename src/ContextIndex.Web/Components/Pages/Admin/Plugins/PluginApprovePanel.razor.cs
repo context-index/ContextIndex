@@ -2,6 +2,9 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using ContextIndex.Core.Extensions;
+using ContextIndex.Core.Plugins;
+using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Plugins;
 using ContextIndex.Web.Components.Shared;
 using ContextIndex.Web.Components.UI;
@@ -69,12 +72,7 @@ public partial class PluginApprovePanel
         if (!ok || result is null) return;
         this.CountFeature("plugins.approval.completed");
         var updated = result.Plugin ?? plugin;
-        await TryAsync(async () =>
-        {
-            var overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct));
-            updated = overview.Plugins.FirstOrDefault(p => p.Path == plugin.Path) ?? updated;
-        });
-        this.completed = updated;
+        this.completed = await ReadCurrentAsync(updated);
         Toast.Add(result.Message, result.Outcome == "failed" ? ToastLevel.Error : result.Outcome == "restart-required" ? ToastLevel.Warning : ToastLevel.Success);
         await OnChanged.InvokeAsync(result.ReindexRecommended);
     }
@@ -87,17 +85,63 @@ public partial class PluginApprovePanel
 
     private Task CloseAsync() => this.OnClose.InvokeAsync();
 
-    private void NextAsync(string action)
+    /// <summary>The installed plugin as it is now (its next step changes with every action); <paramref name="known"/> when it cannot be read.</summary>
+    private async Task<PluginInfo> ReadCurrentAsync(PluginInfo known)
     {
-        var id = this.Candidate.PluginId ?? this.Candidate.ExpectedPluginId;
-        var href = ContextIndex.Infrastructure.Extensions.PluginStoreLinks.Installed(id);
-        this.Navigation.NavigateTo(action switch
+        var current = known;
+        await TryAsync(async () =>
         {
-            "update" => ContextIndex.Infrastructure.Extensions.PluginStoreLinks.For(id),
-            "settings" => ContextIndex.Infrastructure.Extensions.PluginStoreLinks.Settings + "#plugin-loading",
-            "permissions" or "licence" or "technical" => href + "?tab=" + action,
-            _ => href,
+            var overview = await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().GetOverviewAsync(scope, ct));
+            current = overview.Plugins.FirstOrDefault(p => p.Path == known.Path) ?? known;
         });
+        return current;
+    }
+
+    /// <summary>
+    /// The next step after the approval. "Activate" and "Switch on" (of a plugin with one contribution) act here and the dialog shows the
+    /// result; every other step closes the dialog and opens the page where it is done (also when that page is already open behind it).
+    /// </summary>
+    private async Task NextAsync(string action)
+    {
+        if (this.busy || this.completed is not { } done) return;
+        if (action == "activate") await ActAsync(done, async () =>
+        {
+            await QueryAdminAsync((sp, scope, ct) => sp.Get<PluginAdministrationService>().RescanAsync(scope, ct));
+        });
+        else if (action == "switch-on" && done.Lifecycle.Contributions is [var only]) await SwitchOnAsync(done, only);
+        else
+        {
+            var id = done.PluginId ?? done.ExpectedPluginId;
+            await CloseAsync();
+            this.Navigation.NavigateTo(action == "update" ? PluginStoreLinks.For(id) : PluginStoreDetail.ActionLink(id, action));
+        }
+    }
+
+    private async Task SwitchOnAsync(PluginInfo done, PluginLifecycleContribution contribution)
+    {
+        if (contribution.Point == PluginExtensionPoints.McpTools &&
+            !await this.Confirm.AskAsync(L["ExtensionPoint_mcp-tools"], L["ExtensionPointsMcpConfirm"], L["ExtensionPointEnable"], L["Cancel"])) return;
+        await ActAsync(done, async () =>
+        {
+            var applied = await QueryAdminAsync(async (sp, scope, ct) =>
+            {
+                var host = sp.Get<ExtensionPointHost>();
+                var point = (await host.DescribeAsync(scope, ct)).Single(p => p.Name == contribution.Point);
+                var change = FeatureSelectionChange.For(point, contribution.Key, enabled: true);
+                return await host.TryChangeFeatureAsync(scope, point.Name, change.Before, change.After, ct, ExtensionSelectionSources.PluginDetail);
+            });
+            if (!applied) Toast.Add(L["PluginFeaturesChoiceChanged"], ToastLevel.Warning);
+            else this.CountFeature("plugins.detail.selection");
+        });
+    }
+
+    private async Task ActAsync(PluginInfo done, Func<Task> action)
+    {
+        this.busy = true;
+        var ok = await TryAsync(action);
+        this.completed = await ReadCurrentAsync(done);
+        this.busy = false;
+        if (ok) await OnChanged.InvokeAsync(false);
     }
 
     private static StatusKind VerificationKind(string state) => state switch

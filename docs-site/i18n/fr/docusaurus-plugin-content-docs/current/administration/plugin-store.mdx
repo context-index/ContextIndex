@@ -26,7 +26,7 @@ ContextIndex Cloud est activé). Un plugin présent dans les deux n'apparaît qu
 fournit l'installation, les textes, les images, les autorisations et la catégorie ; le cloud fournit les licences.
 Rien n'est installé ni exécuté avant que tu ne l'approuves.
 
-Dans l’environnement de préproduction, lie l’instance au compte cloud autorisé à effectuer des tests, puis ouvre la boutique d’extensions. Le badge « Test » identifie les extensions, les versions de paquets et les bases d’index prêtes à télécharger qui sont en test. Actualise la boutique après la liaison. La dissociation masque le catalogue de test.
+Dans l’environnement de préproduction, lie l’instance au compte cloud autorisé à effectuer des tests, puis ouvre la boutique d’extensions. Le badge « Test » identifie les extensions et les versions de paquets en test. Une base d’index de test prête à l’emploi se consulte et se télécharge avec la CLI (`contextindex cloud artifacts`, `contextindex cloud download`). Actualise la boutique après la liaison. La dissociation masque le catalogue de test.
 
 ## Rechercher et filtrer {#store-filters}
 
@@ -102,8 +102,8 @@ Clique sur une fiche pour ouvrir sa vue détaillée, un panneau latéral :
 - les actions : <span class="ci-ui" data-key="PluginCatalogInstall">Installer</span> ou
   <span class="ci-ui" data-key="PluginCatalogUpdate">Mettre à jour</span> depuis le catalogue (la boîte de dialogue d'installation avec les
   [conditions des plugins gratuits](./plugins#free-plugin-terms) lorsqu'elles s'appliquent ; une version incompatible ouvre la boîte de
-  dialogue « non compatible » au lieu de télécharger quoi que ce soit), et depuis ContextIndex Cloud <span class="ci-ui" data-key="CloudStoreDownload">Télécharger</span> et
-  <span class="ci-ui" data-key="CloudDownloadsTitle">Téléchargements</span> (les boîtes de dialogue de la section
+  dialogue « non compatible » au lieu de télécharger quoi que ce soit), et depuis ContextIndex Cloud <span class="ci-ui" data-key="CloudStoreDownload">Télécharger</span>
+  (la boîte de dialogue de la section
   [ContextIndex Cloud](./contextindex-cloud)).
 
 Tant que le serveur n'est pas lié à un compte [ContextIndex Cloud](./contextindex-cloud), un plugin cloud qui pourrait être téléchargé n'a pas encore de bouton <span class="ci-ui" data-key="CloudStoreDownload">Télécharger</span> : la vue détaillée indique <span class="ci-ui" data-key="CloudStoreNeedsLink">Le téléchargement de plugins depuis la boutique nécessite un compte ContextIndex Cloud : lie d'abord ce serveur à un compte.</span> et propose <span class="ci-ui" data-key="CloudLink">Lier à un compte</span>, qui ferme la vue détaillée et lance la liaison dans la section ContextIndex Cloud. Dès que le code y est approuvé, <span class="ci-ui" data-key="CloudStoreDownload">Télécharger</span> apparaît. Un plugin installé par le catalogue ne nécessite aucune liaison.

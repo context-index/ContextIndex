@@ -26,7 +26,7 @@ Cloud è attivato). Un plugin presente in entrambi compare una sola volta, unito
 i testi, le immagini, le autorizzazioni e la categoria; il cloud fornisce le licenze.
 Nulla viene installato o eseguito prima che tu lo approvi.
 
-Nell’ambiente di staging, collega l’istanza all’account cloud autorizzato ai test e apri lo store dei plugin. Il badge «Test» contrassegna i plugin di prova, le versioni di prova dei pacchetti e i database di indice di prova pronti per il download. Aggiorna lo store dopo il collegamento. Quando scolleghi l’account, il catalogo di test viene nascosto.
+Nell’ambiente di staging, collega l’istanza all’account cloud autorizzato ai test e apri lo store dei plugin. Il badge «Test» contrassegna i plugin di prova e le versioni di prova dei pacchetti. Un database di indice di prova già pronto si elenca e si scarica con la CLI (`contextindex cloud artifacts`, `contextindex cloud download`). Aggiorna lo store dopo il collegamento. Quando scolleghi l’account, il catalogo di test viene nascosto.
 
 ## Cercare e filtrare {#store-filters}
 
@@ -104,8 +104,8 @@ Fai clic su una scheda per aprirne la vista di dettaglio, un pannello laterale:
   <span class="ci-ui" data-key="PluginCatalogUpdate">Aggiorna</span> dal catalogo (la finestra di installazione con le
   [condizioni dei plugin gratuiti](./plugins#free-plugin-terms) dove si applicano; una versione non compatibile apre la finestra «non
   compatibile» invece di scaricare qualcosa), e da ContextIndex Cloud
-  <span class="ci-ui" data-key="CloudStoreDownload">Scarica</span> e
-  <span class="ci-ui" data-key="CloudDownloadsTitle">Download</span> (le finestre di dialogo della sezione [ContextIndex Cloud](./contextindex-cloud)).
+  <span class="ci-ui" data-key="CloudStoreDownload">Scarica</span>
+  (la finestra di dialogo della sezione [ContextIndex Cloud](./contextindex-cloud)).
 
 Finché il server non è collegato a un account [ContextIndex Cloud](./contextindex-cloud), un plugin cloud che potrebbe essere scaricato non ha ancora <span class="ci-ui" data-key="CloudStoreDownload">Scarica</span>: la vista dei dettagli mostra <span class="ci-ui" data-key="CloudStoreNeedsLink">Per scaricare plugin dallo store serve un account ContextIndex Cloud: collega prima questo server a un account.</span> e offre <span class="ci-ui" data-key="CloudLink">Collega a un account</span>, che chiude la vista dei dettagli e avvia il collegamento nella sezione ContextIndex Cloud. Appena approvi lì il codice, compare <span class="ci-ui" data-key="CloudStoreDownload">Scarica</span>. Un plugin installato dal catalogo non richiede alcun collegamento.
 

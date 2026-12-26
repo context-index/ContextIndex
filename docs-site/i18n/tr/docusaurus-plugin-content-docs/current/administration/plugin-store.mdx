@@ -26,7 +26,7 @@ ikisinde de listelenen bir eklenti, kimliğine göre birleştirilerek bir kez g�
 kategoriyi sağlar; bulut ise lisansları sağlar. Sen onaylamadan hiçbir şey kurulmaz ve
 çalıştırılmaz.
 
-Hazırlık ortamında kurulumu test için onaylanmış bulut hesabına bağlayıp eklenti mağazasını aç. Test rozeti, deneme amaçlı eklentileri, paket sürümlerini ve indirme listesindeki hazır test dizin veritabanlarını gösterir. Hesabı bağladıktan sonra mağazayı yenile. Hesap bağlantısı kaldırıldığında test kataloğu gizlenir.
+Hazırlık ortamında kurulumu test için onaylanmış bulut hesabına bağlayıp eklenti mağazasını aç. Test rozeti, deneme amaçlı eklentileri ve paket sürümlerini gösterir. Hazır bir test dizin veritabanı CLI ile listelenir ve indirilir (`contextindex cloud artifacts`, `contextindex cloud download`). Hesabı bağladıktan sonra mağazayı yenile. Hesap bağlantısı kaldırıldığında test kataloğu gizlenir.
 
 ## Arama ve filtreleme {#store-filters}
 
@@ -104,8 +104,8 @@ Bir karta tıklayarak ayrıntı görünümünü, yani yan paneli aç:
   <span class="ci-ui" data-key="PluginCatalogUpdate">Güncelle</span> (geçerli olduğunda [ücretsiz eklenti koşulları](./plugins#free-plugin-terms)
   ile birlikte kurulum iletişim kutusu; uyumsuz bir sürüm herhangi bir şey indirmek yerine "uyumlu değil" iletişim kutusunu açar) ve ContextIndex
   Cloud'dan
-  <span class="ci-ui" data-key="CloudStoreDownload">İndir</span> ve <span class="ci-ui" data-key="CloudDownloadsTitle">İndirmeler</span>
-  ([ContextIndex Cloud](./contextindex-cloud) bölümünün iletişim kutuları).
+  <span class="ci-ui" data-key="CloudStoreDownload">İndir</span>
+  ([ContextIndex Cloud](./contextindex-cloud) bölümünün iletişim kutusu).
 
 Sunucu bir [ContextIndex Cloud](./contextindex-cloud) hesabına bağlı olmadığı sürece, indirilebilecek bir bulut eklentisinde henüz <span class="ci-ui" data-key="CloudStoreDownload">İndir</span> düğmesi yoktur: Ayrıntı görünümü <span class="ci-ui" data-key="CloudStoreNeedsLink">Mağazadan eklenti indirmek için bir ContextIndex Cloud hesabı gerekir: önce bu sunucuyu bir hesaba bağla.</span> uyarısını gösterir ve <span class="ci-ui" data-key="CloudLink">Bir hesaba bağla</span> düğmesini sunar; bu düğme ayrıntı görünümünü kapatır ve ContextIndex Cloud bölümünde bağlamayı başlatır. Kod orada onaylanınca <span class="ci-ui" data-key="CloudStoreDownload">İndir</span> düğmesi görünür. Kataloğun kurduğu bir eklenti bağlantı gerektirmez.
 

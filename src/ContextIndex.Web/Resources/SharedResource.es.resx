@@ -7217,8 +7217,6 @@
   <data name="PluginDataQuotaSaved" xml:space="preserve"><value>Cuota guardada.</value></data>
   <data name="Tool_list_plugin_data" xml:space="preserve"><value>Lo que los plugins almacenaron en su almacén de datos, por plugin o entrada por entrada (solo lectura).</value></data>
   <data name="Tool_export_plugin_data" xml:space="preserve"><value>Las entradas almacenadas de un plugin con sus valores, por páginas (solo lectura, auditado).</value></data>
-  <data name="CloudArtifactsNone" xml:space="preserve"><value>No hay descargas para esta versión.</value></data>
-  <data name="CloudArtifactsTitle" xml:space="preserve"><value>Descargas de {0}</value></data>
   <data name="CloudBuy" xml:space="preserve"><value>Comprar</value></data>
   <data name="CloudBuyCredit" xml:space="preserve"><value>Comprar más crédito de descarga:</value></data>
   <data name="CloudBuyTitle" xml:space="preserve"><value>Comprar {0}</value></data>
@@ -7234,13 +7232,12 @@
   <data name="CloudDownloadKind_other" xml:space="preserve"><value>Otro archivo</value></data>
   <data name="CloudDownloadKind_plugin-package" xml:space="preserve"><value>Paquete de plugin</value></data>
   <data name="CloudDownloadProgress" xml:space="preserve"><value>{0} de {1} · parte {2} de {3}</value></data>
-  <data name="CloudDownloadStartedToast" xml:space="preserve"><value>Se ha iniciado la descarga de {0}.</value></data>
   <data name="CloudDownloadStatus_cancelled" xml:space="preserve"><value>Cancelada</value></data>
   <data name="CloudDownloadStatus_completed" xml:space="preserve"><value>Completada</value></data>
   <data name="CloudDownloadStatus_failed" xml:space="preserve"><value>Fallida</value></data>
   <data name="CloudDownloadStatus_interrupted" xml:space="preserve"><value>Interrumpida: se reanuda con conexión</value></data>
   <data name="CloudDownloadStatus_running" xml:space="preserve"><value>Descargando</value></data>
-  <data name="CloudDownloadsHint" xml:space="preserve"><value>Este servidor descarga los paquetes de plugins, los paquetes de índice y los modelos de la cuenta vinculada directamente desde el almacenamiento, parte por parte, y verifica cada parte. Una descarga interrumpida se reanuda mientras el servidor está en línea. La cuota de un ciclo de facturación no se acumula; el crédito de descarga no caduca.</value></data>
+  <data name="CloudDownloadsHint" xml:space="preserve"><value>Las descargas de este servidor llegan directamente desde el almacenamiento, parte por parte, y se verifica cada parte. Una descarga interrumpida se reanuda mientras el servidor está en línea. La cuota de un ciclo de facturación no se acumula; el crédito de descarga no caduca.</value></data>
   <data name="CloudDownloadsTitle" xml:space="preserve"><value>Descargas</value></data>
   <data name="CloudEdition" xml:space="preserve"><value>Edición</value></data>
   <data name="CloudEditionBusinessText" xml:space="preserve"><value>Business: para empresas, con varios puestos de dispositivo; el número de identificación fiscal y el nombre de la empresa se introducen al pagar.</value></data>

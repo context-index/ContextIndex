@@ -165,26 +165,13 @@ servidor compara con la hora más reciente que registró e informa de **Sospecha
 
 ## Descargas {#downloads}
 
-Mientras el servidor está vinculado, la parte <span class="ci-ui" data-key="CloudDownloadsTitle">Descargas</span> de la sección descarga lo
-que incluyen las licencias de la cuenta: el **paquete de plugin de exactamente esta versión de ContextIndex**, **paquetes de índice**,
-**modelos** y otros archivos.
+Mientras el servidor está vinculado, la parte <span class="ci-ui" data-key="CloudDownloadsTitle">Descargas</span> de la sección enumera lo que este servidor descarga con la
+cuenta: los paquetes de plugin que instala y las descargas iniciadas con la CLI o la API HTTP (**paquetes de índice**, **modelos** y otros
+archivos). La tienda no tiene ningún botón que solo obtenga el archivo de paquete de un plugin: un plugin se descarga e instala en un solo
+paso con <span class="ci-ui" data-key="CloudStoreDownload">Descargar</span>, después de aceptar sus condiciones.
 
 Cada descarga muestra su estado y su progreso. Un paquete de plugin completado se puede instalar con
-<span class="ci-ui" data-key="CloudDownloadInstall">Instalar</span> (las mismas comprobaciones de firma, directiva y licencia que en una
-carga).
-
-<Screenshot
-  name="plugins/cloud-artifacts"
-  pending
-  alt="Las descargas de un plugin: tipo, versión y tamaño, con Descargar"
-  marks={[
-    {n: 1, region: 'files'},
-    {n: 2, region: 'download'},
-  ]}
-/>
-
-1. El botón **Descargas** de un plugin de la tienda enumera sus archivos con el tipo, la versión y el tamaño.
-2. **Descargar** inicia la descarga en segundo plano.
+<span class="ci-ui" data-key="CloudDownloadInstall">Instalar</span> (las mismas comprobaciones de firma, directiva y licencia que en una carga).
 
 Cómo funciona una descarga:
 

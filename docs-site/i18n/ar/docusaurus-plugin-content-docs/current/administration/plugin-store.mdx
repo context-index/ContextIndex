@@ -25,7 +25,7 @@ import Screenshot from '@site/src/components/Screenshot';
 مفعّلة فقط). ويظهر المكوّن الإضافي المدرج في المصدرين مرة واحدة، إذ يُدمَج حسب معرّفه: يوفّر الدليل التثبيت والنصوص والصور والأذونات
 والفئة، وتوفّر السحابة التراخيص. ولا يُثبَّت أي شيء ولا يُشغَّل قبل أن تعتمده.
 
-في بيئة الاختبار، اربط النسخة بحساب السحابة المعتمد للاختبار وافتح متجر الإضافات. تظهر شارة «تجريبي» على الإضافات التجريبية وإصدارات الحزم التجريبية وقواعد بيانات الفهرس التجريبية الجاهزة في قائمة التنزيلات. حدّث المتجر بعد الربط. عند إلغاء الربط يختفي الكتالوج التجريبي.
+في بيئة الاختبار، اربط النسخة بحساب السحابة المعتمد للاختبار وافتح متجر الإضافات. تظهر شارة «تجريبي» على الإضافات التجريبية وإصدارات الحزم التجريبية. أما قاعدة بيانات الفهرس التجريبية الجاهزة فتُعرض وتُنزَّل من واجهة سطر الأوامر (`contextindex cloud artifacts`, `contextindex cloud download`). حدّث المتجر بعد الربط. عند إلغاء الربط يختفي الكتالوج التجريبي.
 
 ## البحث والتصفية {#store-filters}
 
@@ -99,8 +99,8 @@ import Screenshot from '@site/src/components/Screenshot';
   <span class="ci-ui" data-key="PluginCatalogUpdate">تحديث</span> من الدليل (مربع حوار التثبيت مع
   [شروط المكوّنات الإضافية المجانية](./plugins#free-plugin-terms) حيث تنطبق، ويفتح الإصدار غير المتوافق مربع الحوار «غير متوافق» بدلًا من
   تنزيل أي شيء)، ومن ContextIndex Cloud:
-  <span class="ci-ui" data-key="CloudStoreDownload">تنزيل</span> و<span class="ci-ui" data-key="CloudDownloadsTitle">التنزيلات</span>
-  (مربعات الحوار في قسم [ContextIndex Cloud](./contextindex-cloud)).
+  <span class="ci-ui" data-key="CloudStoreDownload">تنزيل</span>
+  (مربع الحوار في قسم [ContextIndex Cloud](./contextindex-cloud)).
 
 ما دام الخادم غير مرتبط بحساب في [ContextIndex Cloud](./contextindex-cloud)، لا يظهر بعدُ زر <span class="ci-ui" data-key="CloudStoreDownload">تنزيل</span> لمكوّن إضافي من السحابة يمكن تنزيله: إذ يعرض عرض التفاصيل العبارة <span class="ci-ui" data-key="CloudStoreNeedsLink">يتطلب تنزيل المكوّنات الإضافية من المتجر حسابًا في ContextIndex Cloud: اربط هذا الخادم بحساب أولًا.</span> ويقدّم الزر <span class="ci-ui" data-key="CloudLink">الربط بحساب</span> الذي يغلق عرض التفاصيل ويبدأ الربط في قسم ContextIndex Cloud. وبمجرد الموافقة على الرمز هناك يظهر زر <span class="ci-ui" data-key="CloudStoreDownload">تنزيل</span>. أما المكوّن الإضافي الذي يثبّته الدليل فلا يحتاج إلى ربط.
 

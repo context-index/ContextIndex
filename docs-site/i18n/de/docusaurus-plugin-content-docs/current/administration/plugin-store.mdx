@@ -26,7 +26,7 @@ eingeschaltet ist). Ein Plugin, das in beiden aufgeführt ist, erscheint einmal,
 Installation, die Texte, die Bilder, die Berechtigungen und die Kategorie; die Cloud liefert die Lizenzen.
 Nichts wird installiert oder ausgeführt, bevor du es freigibst.
 
-Verknüpfe deine Instanz auf Staging mit dem für Tests freigegebenen Cloud-Konto und öffne den Plugin-Store. Das Kennzeichen „Test“ markiert ein Test-Plugin, eine Paketversion zum Testen oder eine vorbereitete Indexdatenbank in der Downloadliste. Aktualisiere den Store nach dem Verknüpfen. Wenn du die Verknüpfung aufhebst, wird der Testkatalog ausgeblendet.
+Verknüpfe deine Instanz auf Staging mit dem für Tests freigegebenen Cloud-Konto und öffne den Plugin-Store. Das Kennzeichen „Test“ markiert ein Test-Plugin oder eine Paketversion zum Testen. Eine vorbereitete Test-Indexdatenbank listest und lädst du mit der CLI (`contextindex cloud artifacts`, `contextindex cloud download`). Aktualisiere den Store nach dem Verknüpfen. Wenn du die Verknüpfung aufhebst, wird der Testkatalog ausgeblendet.
 
 ## Suchen und filtern {#store-filters}
 
@@ -103,8 +103,8 @@ Ein Klick auf eine Karte öffnet ihre Detailansicht, ein seitliches Panel:
   <span class="ci-ui" data-key="PluginCatalogUpdate">Aktualisieren</span> aus dem Katalog (der Installationsdialog mit den
   [Bedingungen für kostenlose Plugins](./plugins#free-plugin-terms), wo sie gelten; eine nicht kompatible Version öffnet statt eines Downloads
   den Dialog „nicht kompatibel“), und aus der ContextIndex Cloud
-  <span class="ci-ui" data-key="CloudStoreDownload">Herunterladen</span> und
-  <span class="ci-ui" data-key="CloudDownloadsTitle">Downloads</span> (die Dialoge des Bereichs [ContextIndex Cloud](./contextindex-cloud)).
+  <span class="ci-ui" data-key="CloudStoreDownload">Herunterladen</span>
+  (der Dialog des Bereichs [ContextIndex Cloud](./contextindex-cloud)).
 
 Solange der Server nicht mit einem [ContextIndex Cloud](./contextindex-cloud)-Konto verknüpft ist, hat ein Cloud-Plugin, das heruntergeladen werden könnte, noch kein <span class="ci-ui" data-key="CloudStoreDownload">Herunterladen</span>: Die Detailansicht zeigt <span class="ci-ui" data-key="CloudStoreNeedsLink">Downloads von Plugins aus dem Store brauchen ein ContextIndex-Cloud-Konto: Verknüpfe diesen Server zuerst mit einem Konto.</span> und bietet <span class="ci-ui" data-key="CloudLink">Mit einem Konto verknüpfen</span> an; das schliesst die Detailansicht und startet die Verknüpfung im Bereich ContextIndex Cloud. Sobald du den Code dort freigegeben hast, erscheint <span class="ci-ui" data-key="CloudStoreDownload">Herunterladen</span>. Ein Plugin, das der Katalog installiert, braucht keine Verknüpfung.
 
