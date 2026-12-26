@@ -23,20 +23,6 @@ Nothing yet.
 - **Usage statistics send exact index totals:** `state.files`, `state.chunks`, `state.entities` and `state.relations` of the anonymous
   usage statistics are now the exact numbers instead of ranges such as `10k-99k` (`unknown` when unavailable, as before). This applies to
   every installation that has usage statistics on; the preview shows the values before they are sent.
-
-### Fixed
-
-- **The CLI no longer works on another data directory than the installed service without saying so:** every local command says which data
-  directory it uses. When an installed service uses another one, a command that changes data is refused unless you choose the directory
-  (`--data` or `ContextIndex__DataDirectory`); other commands warn.
-- **Grafana dashboard shows the first chat answer:** *Tokens per second by model*, *Tokens in and out by model*, *p95 time to first token*,
-  *Retrieved passages per answer* and *p95 model load time* stayed empty or at zero for the first answer after a start. They now show it,
-  also right after a restart. Import `deploy/grafana/contextindex-dashboard.json` again to get the change.
-
-## [0.9.0-beta.8] - 2026-12-25
-
-### Changed
-
 - **Informal address in every language:** the dashboard, the tray menu of the client agent, the e-mails and other notifications, the API and
   command line reference and the documentation now address you informally in French (tu), Spanish (tú), Portuguese (tu), Greek (εσύ) and
   Turkish (sen), as they already did in German and Italian. Arabic stays Modern Standard Arabic.
@@ -81,6 +67,12 @@ Nothing yet.
 
 ### Fixed
 
+- **The CLI no longer works on another data directory than the installed service without saying so:** every local command says which data
+  directory it uses. When an installed service uses another one, a command that changes data is refused unless you choose the directory
+  (`--data` or `ContextIndex__DataDirectory`); other commands warn.
+- **Grafana dashboard shows the first chat answer:** *Tokens per second by model*, *Tokens in and out by model*, *p95 time to first token*,
+  *Retrieved passages per answer* and *p95 model load time* stayed empty or at zero for the first answer after a start. They now show it,
+  also right after a restart. Import `deploy/grafana/contextindex-dashboard.json` again to get the change.
 - **Plugin store looked empty on a new installation:** while the first download of the signed catalog was still running, the store said
   that nothing was there (the plugin catalog is off) and offered to set it up. It now shows that it is loading and lists the plugins when
   the download ends; if the ContextIndex Cloud cannot be reached, the first visit says so and offers Retry. A failed first download is
