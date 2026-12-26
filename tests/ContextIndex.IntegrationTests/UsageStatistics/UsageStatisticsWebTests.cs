@@ -2,9 +2,11 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.UsageStatistics;
 using ContextIndex.IntegrationTests.Chat;
@@ -92,6 +94,14 @@ public sealed class UsageStatisticsWebTests(UsageStatisticsWebTests.Fixture fixt
         Assert.True(counters.GetValueOrDefault("search.requests{channel=api,mode=keyword}") >= 1, json);
         Assert.True(counters.Where(c => c.Key.StartsWith("search.requests{channel=mcp,", StringComparison.Ordinal)).Sum(c => c.Value) >= 1, json);
         Assert.True(report.RootElement.GetProperty("state").GetProperty("projects").GetInt32() >= 1);
+        // The index totals are exact numbers, not ranges.
+        var statistics = await fixture.Services.GetRequiredService<IKnowledgeIndexReader>().GetStatisticsAsync([SentinelProject], TestContext.Current.CancellationToken);
+        var state = report.RootElement.GetProperty("state");
+        Assert.Equal("1", state.GetProperty("files").GetString());
+        Assert.True(statistics.Sum(s => s.Chunks) > 0);
+        Assert.Equal(statistics.Sum(s => s.Chunks).ToString(CultureInfo.InvariantCulture), state.GetProperty("chunks").GetString());
+        Assert.Equal(statistics.Sum(s => s.Entities).ToString(CultureInfo.InvariantCulture), state.GetProperty("entities").GetString());
+        Assert.Equal(statistics.Sum(s => s.Relations).ToString(CultureInfo.InvariantCulture), state.GetProperty("relations").GetString());
         Assert.Equal(1, report.RootElement.GetProperty("installation").GetProperty("uiLanguages").EnumerateObject().Sum(p => p.Value.GetInt32()));
         Assert.True(report.RootElement.GetProperty("state").GetProperty("requestAnalytics").GetBoolean());
     }

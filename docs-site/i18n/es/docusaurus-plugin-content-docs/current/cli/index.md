@@ -210,6 +210,16 @@ El valor predeterminado depende del **usuario** que ejecuta el comando. Si la ap
 datos establecido en su configuración, indica a la CLI el mismo directorio mediante `--data` o `ContextIndex__DataDirectory`. Consulta
 [El directorio de datos](../administration/data-directory.md) para conocer el contenido de la carpeta.
 
+Cada comando local escribe en la salida de error estándar el directorio que usa (`Local mode, data directory: …`). La CLI busca además un
+servicio de ContextIndex en este equipo (servicio de Windows, unidad de systemd o daemon de launchd). Si el servicio usa otro directorio:
+
+- un comando que cambia datos, sin `--data`, `ContextIndex__DataDirectory` ni `CONTEXTINDEX_DATA`, **no se ejecuta** (código de salida `2`);
+- un comando que solo lee, y todo comando con un directorio que hayas elegido, se ejecuta con una `warning:` que indica que el servicio no ve
+  ese directorio.
+
+El valor predeterminado no cambia al directorio del servicio, porque su conjunto de claves y los permisos de sus archivos pertenecen a la
+cuenta del servicio. Para llegar a la instalación en ejecución, usa el [modo remoto](./remote-mode.md).
+
 ### La base de datos {#the-database}
 
 La CLI utiliza la misma base de datos que la aplicación web, elegida en este orden:

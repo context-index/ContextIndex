@@ -211,6 +211,17 @@ La valeur par défaut dépend de l'**utilisateur** qui exécute la commande. Lor
 défini dans sa configuration, indique le même répertoire à la CLI avec `--data` ou `ContextIndex__DataDirectory`. Consulte
 [Le répertoire de données](../administration/data-directory.md) pour connaître le contenu du dossier.
 
+Chaque commande locale écrit sur la sortie d'erreur standard le répertoire qu'elle utilise (`Local mode, data directory: …`). La CLI cherche
+aussi un service ContextIndex sur cet ordinateur (service Windows, unité systemd ou démon launchd). Si le service utilise un autre répertoire :
+
+- une commande qui modifie des données, sans `--data`, `ContextIndex__DataDirectory` ni `CONTEXTINDEX_DATA`, **n'est pas exécutée** (code de
+  sortie `2`) ;
+- une commande qui ne fait que lire, et toute commande avec un répertoire que tu as choisi, s'exécute avec un `warning:` indiquant que le
+  service ne voit pas ce répertoire.
+
+La valeur par défaut ne bascule pas vers le répertoire du service, car son trousseau de clés et les droits de ses fichiers appartiennent au
+compte du service. Pour atteindre l'installation en cours d'exécution, utilise le [mode distant](./remote-mode.md).
+
 ### La base de données {#the-database}
 
 La CLI utilise la même base de données que l'application web, choisie dans cet ordre :

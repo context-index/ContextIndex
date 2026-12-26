@@ -56,6 +56,12 @@ troubleshooting steps need the models step's installation in it), `--cache` the 
 of the images repository (default `docs-site/screenshots`, made by `npm run fetch-screenshots` in `docs-site/`), `--metadata`
 the site metadata (default `docs-site/src/data/screenshots.json`), `--staging` the staging folder (default `<work>/media-staging`).
 
+The models step runs before all others. A run without it (for example `--retry-failed`) needs the same `--work` **and** `--cache` as
+the run that made the installation: the default cache is `<work>/cache`, and the command stops at once when the installation or the
+models are not there. The PostgreSQL states need `--postgres-admin` (or `CONTEXTINDEX_DOCS_POSTGRES_ADMIN`); without it they fail.
+Lines such as `download ... failed (127.0.0.1:9)` in the setup step's log are intended: it points the downloads at a closed port, so
+that a capture never downloads gigabytes.
+
 ## Full regeneration
 
 Run the following in PowerShell at the product worktree root. The two workers split the nine languages and use the themes configured by the capture definitions. Each has its own work, model cache, images and site metadata. Kestrel and the mailbox allocate loopback ports. The OTLP receiver falls back to a free port when its preferred port is in use. Set `CONTEXTINDEX_DOCS_POSTGRES_ADMIN` in the parent environment for the PostgreSQL setup and failure captures.

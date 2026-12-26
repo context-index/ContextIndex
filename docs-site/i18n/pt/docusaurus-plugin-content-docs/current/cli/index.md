@@ -210,6 +210,16 @@ A predefinição depende do **utilizador** que executa o comando. Quando a aplic
 definido na sua configuração, indica à CLI o mesmo diretório com `--data` ou `ContextIndex__DataDirectory`. Consulta
 [O diretório de dados](../administration/data-directory.md) para saber o que a pasta contém.
 
+Cada comando local escreve na saída de erro padrão o diretório que usa (`Local mode, data directory: …`). A CLI procura também um serviço do
+ContextIndex neste computador (serviço do Windows, unidade systemd ou daemon launchd). Quando o serviço usa outro diretório:
+
+- um comando que altera dados, sem `--data`, `ContextIndex__DataDirectory` nem `CONTEXTINDEX_DATA`, **não é executado** (código de saída `2`);
+- um comando que apenas lê, e qualquer comando com um diretório escolhido por ti, é executado com um `warning:` a indicar que o serviço não vê
+  esse diretório.
+
+A predefinição não passa para o diretório do serviço, porque o respetivo conjunto de chaves e as permissões dos ficheiros pertencem à conta do
+serviço. Para chegar à instalação em execução, usa o [modo remoto](./remote-mode.md).
+
 ### A base de dados {#the-database}
 
 A CLI usa a mesma base de dados que a aplicação web, escolhida por esta ordem:

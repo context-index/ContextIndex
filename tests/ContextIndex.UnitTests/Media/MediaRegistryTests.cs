@@ -249,6 +249,41 @@ public sealed class MediaRegistryTests : IDisposable
     }
 
     [Fact]
+    public void The_models_step_runs_first_and_a_run_without_it_names_what_is_missing()
+    {
+        var registry = new ScreenshotRegistry
+        {
+            Shots = [new() { Id = "a/admin", Step = "admin" }, new() { Id = "b/models", Step = "models" }, new() { Id = "c/setup", Step = "setup" }],
+        };
+        var config = new MediaConfig();
+        var all = RegenerationPlanner.Plan(registry, registry.Shots.Select(s => new PlannedVariant(s.Id, "en", "dark", "recapture", "r")), config);
+        Assert.Equal(["models", "admin", "setup"], all.Runs.Select(r => r.Step));
+        var work = Directory.CreateTempSubdirectory("ci-media-preflight-").FullName;
+        try
+        {
+            var cache = Path.Combine(work, "cache");
+            // The models step is in the run: nothing needs to be there yet.
+            Assert.Null(RegenerationPlanner.MissingModelsData(all, config, work, cache));
+            var admin = RegenerationPlanner.Plan(registry, [new("a/admin", "en", "dark", "recapture", "r")], config);
+            var problem = RegenerationPlanner.MissingModelsData(admin, config, work, cache);
+            Assert.NotNull(problem);
+            Assert.Contains(Path.Combine(work, "data"), problem);
+            Assert.Contains("multilingual-e5-small", problem);
+            Assert.Contains("chat-models", problem);
+            Directory.CreateDirectory(Path.Combine(work, "data"));
+            Directory.CreateDirectory(Path.Combine(cache, "chat-models", "some-model"));
+            var embedding = Directory.CreateDirectory(Path.Combine(cache, "models", "multilingual-e5-small")).FullName;
+            File.WriteAllText(Path.Combine(embedding, "model.onnx"), "");
+            File.WriteAllText(Path.Combine(embedding, "tokenizer.json"), "");
+            Assert.Null(RegenerationPlanner.MissingModelsData(admin, config, work, cache));
+        }
+        finally
+        {
+            Directory.Delete(work, recursive: true);
+        }
+    }
+
+    [Fact]
     public void The_registry_and_its_index_name_the_images_repository_and_its_branch()
     {
         var registry = Registry(repo);

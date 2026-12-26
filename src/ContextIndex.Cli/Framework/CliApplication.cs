@@ -20,8 +20,9 @@ public static class CliApplication
     /// Values of the secret variables (<c>CONTEXTINDEX_ADMIN_PASSWORD</c>, ...) for this run, read before the process environment: a host that
     /// runs the tool in its own process (the tests) passes them without changing the environment of every other caller.
     /// </param>
+    /// <param name="installedServices">The services installed on this computer (default: discovered, <see cref="LocalStoreGuard"/>).</param>
     public static async Task<int> RunAsync(string[] args, TextWriter? output = null, TextWriter? error = null, TextReader? input = null, bool? inputRedirected = null,
-        IReadOnlyDictionary<string, string>? secrets = null)
+        IReadOnlyDictionary<string, string>? secrets = null, Func<IReadOnlyList<InstalledService>>? installedServices = null)
     {
         output ??= Console.Out;
         error ??= Console.Error;
@@ -127,6 +128,8 @@ public static class CliApplication
             .AddEnvironmentVariables()
             .AddInMemoryCollection(data is null ? [] : [new KeyValuePair<string, string?>("ContextIndex:DataDirectory", data)])
             .Build();
+        // Before anything is opened: which data directory local mode works on, and whether an installed service uses another one.
+        if (server is null && !LocalStoreGuard.Check(command, configuration, error, installedServices)) return CliExitCodes.Failed;
         // Anonymous usage statistics (feature usage): the command's name only, counted by the commands that open the database.
         CliFeatureUsage.Command = UsageKey(command, remote: server is not null);
         // Every audited action of a local command is attributed to the operating-system user who ran the CLI (cli:<user>, channel cli).

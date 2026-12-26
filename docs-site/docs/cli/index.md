@@ -210,6 +210,16 @@ The default depends on the **user** who runs the command. When the web app runs 
 directory set in its configuration, give the CLI the same directory with `--data` or `ContextIndex__DataDirectory`. See
 [The data directory](../administration/data-directory.md) for what the folder contains.
 
+Every local command writes the directory it uses to standard error (`Local mode, data directory: …`). The CLI also looks for a
+ContextIndex service on this computer (Windows service, systemd unit or launchd daemon). When the service uses another directory:
+
+- a command that changes data, without `--data`, `ContextIndex__DataDirectory` or `CONTEXTINDEX_DATA`, is **not run** (exit code `2`);
+- a command that only reads, and every command with a directory you chose, runs with a `warning:` that the service does not see that
+  directory.
+
+The default is not switched to the service's directory, because its key ring and file permissions belong to the service account. To
+reach the running installation, use [remote mode](./remote-mode.md).
+
 ### The database {#the-database}
 
 The CLI uses the same database as the web app, chosen in this order:
