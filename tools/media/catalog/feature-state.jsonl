@@ -733,7 +733,7 @@
 {"feature": "admin.ai-models.web-consent", "fingerprint": "9b49d9399f29.90876fe3d887.s2e3b0c44298fc.118a29763a41", "status": "unchanged", "reason": "changed: sources", "checked_commit": "014afcf04d70"}
 {"feature": "admin.ai-models.web-consent.acknowledge", "fingerprint": "d5a018d05c6c.42e8a0e75559.s2e3b0c44298fc.c4e0ff894e9c", "status": "unchanged", "reason": "changed: sources", "checked_commit": "014afcf04d70"}
 {"feature": "admin.audit", "fingerprint": "a2137f3d03c1.f84b696b925c.s2e3b0c44298fc.1be04c7c1a17", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.audit.everything-audited", "fingerprint": "0857e7dc5985.a8b6898324f6.s2e3b0c44298fc.ad6b96140ee3", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.audit.everything-audited", "fingerprint": "0857e7dc5985.a8b6898324f6.s2e3b0c44298fc.ad6b96140ee3", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.audit.export", "fingerprint": "e356f1b7b98e.4ef872560f38.s2e3b0c44298fc.aae5e7118106", "status": "changed", "reason": "changed: sources", "checked_commit": "903c175e4b55"}
 {"feature": "admin.audit.filters", "fingerprint": "fab04cd9a201.ac08039030b9.s2e3b0c44298fc.c957b5ff1371", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.audit.filters.action", "fingerprint": "a2137f3d03c1.5938637e79f5.s2e3b0c44298fc.1ed61dfff5ce", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
@@ -1599,7 +1599,7 @@
 {"feature": "admin.plugins.assemblies.card.revoke", "fingerprint": "fa014ce6714e.e06faa962c8b.s2e3b0c44298fc.304e836af62a", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.assemblies.card.status", "fingerprint": "cc574bd53b3b.9d3a5def289c.s2e3b0c44298fc.b4710b2f75be", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.assemblies.card.test", "fingerprint": "3785fe60c51a.54618307de92.s2e3b0c44298fc.c2ffbaab7e8f", "status": "changed", "reason": "changed: sources", "checked_commit": "ee887174fdb6"}
-{"feature": "admin.plugins.assemblies.card.uninstall", "fingerprint": "82746dacfe5f.b2dcbd657322.s2e3b0c44298fc.e32c05500ab0", "status": "new", "reason": "entry changed: fingerprint recorded again", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.assemblies.card.uninstall", "fingerprint": "82746dacfe5f.b2dcbd657322.s2e3b0c44298fc.e32c05500ab0", "status": "unchanged", "reason": "entry changed: fingerprint recorded again", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.assemblies.card.untested-flag", "fingerprint": "14a39db98725.0afbd808f881.s2e3b0c44298fc.7b597e216b41", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.plugins.assemblies.card.untested-flag.offer", "fingerprint": "e486356fddb9.fbb478e7f49d.s2e3b0c44298fc.5b6da5f8cd9d", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.plugins.assemblies.card.usage-sharing", "fingerprint": "f52a95ca7b9e.2f214a8a7d2c.s2e3b0c44298fc.a9086f468050", "status": "changed", "reason": "changed: sources", "checked_commit": "ee887174fdb6"}
@@ -1625,7 +1625,7 @@
 {"feature": "admin.plugins.catalog.install.dialog", "fingerprint": "6700e1d48305.b4f7e50fd08b.s2e3b0c44298fc.d42506ff7980", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
 {"feature": "admin.plugins.catalog.install.error", "fingerprint": "4600fd696933.8420511dcf0f.s2e3b0c44298fc.c703d2e26dcc", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
 {"feature": "admin.plugins.catalog.install.error.refresh", "fingerprint": "95f3dff031a4.8bb1438f31d5.s2e3b0c44298fc.5a522e1ba91d", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
-{"feature": "admin.plugins.catalog.install.licence-terms", "fingerprint": "1d3868ec6358.8ed97296548a.s2e3b0c44298fc.dab4f2def21f", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.catalog.install.licence-terms", "fingerprint": "1d3868ec6358.8ed97296548a.s2e3b0c44298fc.dab4f2def21f", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.catalog.install.refreshed", "fingerprint": "95f3dff031a4.813697ce7208.s2e3b0c44298fc.c6116a9cc9a6", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
 {"feature": "admin.plugins.catalog.locked", "fingerprint": "2a476764c7ac.158760a2a198.s2e3b0c44298fc.2c1922f12f27", "status": "changed", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "admin.plugins.catalog.open-store", "fingerprint": "c27c98931219.8d3cf70b83c2.s2e3b0c44298fc.1ba880194d9b", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
@@ -1637,7 +1637,7 @@
 {"feature": "admin.plugins.catalog.save-bar.discard", "fingerprint": "920f8b1adf6d.aed4d1705478.s2e3b0c44298fc.10c8c4af4b48", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.plugins.catalog.save-bar.errors", "fingerprint": "920f8b1adf6d.261558abe658.s2e3b0c44298fc.5b3baf725acc", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.plugins.catalog.url", "fingerprint": "ca9b24e65573.0020cd1219db.s2e3b0c44298fc.abfb6bd01b44", "status": "changed", "reason": "changed: sources", "checked_commit": "d047455f79bd"}
-{"feature": "admin.plugins.cli", "fingerprint": "eabcbfbd4102.a8b6898324f6.s2e3b0c44298fc.3ff4764277f1", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.cli", "fingerprint": "eabcbfbd4102.a8b6898324f6.s2e3b0c44298fc.3ff4764277f1", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.cloud", "fingerprint": "05557cd3f197.dc29015e6fb3.s2e3b0c44298fc.7c37be47a8ec", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
 {"feature": "admin.plugins.cloud.artifacts.close", "fingerprint": "68cdcf427388.5a34f5047f1d.s2e3b0c44298fc.2afd0cbc319d", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
 {"feature": "admin.plugins.cloud.artifacts.dialog", "fingerprint": "68cdcf427388.9e80bdeff64a.s2e3b0c44298fc.6b4c4c06570f", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
@@ -1805,11 +1805,11 @@
 {"feature": "admin.plugins.host-version.cancel", "fingerprint": "2796c05f561b.0bcd02fa635c.s2e3b0c44298fc.9e7a53603370", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.host-version.confirm", "fingerprint": "2796c05f561b.6b7f816466da.s2e3b0c44298fc.09c3d4b431fa", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.host-version.consent", "fingerprint": "2796c05f561b.4166dc24ac95.s2e3b0c44298fc.fe40eea1f5fd", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.plugins.host-version.dialog", "fingerprint": "2796c05f561b.b00fcc3713f5.s2e3b0c44298fc.8db2fbee0fdb", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.host-version.dialog", "fingerprint": "2796c05f561b.b00fcc3713f5.s2e3b0c44298fc.8db2fbee0fdb", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.host-version.entry", "fingerprint": "2796c05f561b.63dd5089bed9.s2e3b0c44298fc.fdd1e74fccdc", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.host-version.entry.state", "fingerprint": "40c5303ba65c.66c715769b82.s2e3b0c44298fc.01a7929ee8aa", "status": "changed", "reason": "changed: sources", "checked_commit": "ee887174fdb6"}
 {"feature": "admin.plugins.host-version.licence-terms", "fingerprint": "aa2964c23595.8ed97296548a.s2e3b0c44298fc.d57999446382", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.plugins.host-version.update", "fingerprint": "2796c05f561b.6b7f816466da.s2e3b0c44298fc.09c3d4b431fa", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.host-version.update", "fingerprint": "2796c05f561b.6b7f816466da.s2e3b0c44298fc.09c3d4b431fa", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.incompatible", "fingerprint": "3d288db14be8.b33d5fc031da.s2e3b0c44298fc.a6a28e21192a", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
 {"feature": "admin.plugins.incompatible.close", "fingerprint": "3d288db14be8.5a34f5047f1d.s2e3b0c44298fc.10c986c73e73", "status": "changed", "reason": "changed: sources", "checked_commit": "9fb8e723ab9a"}
 {"feature": "admin.plugins.install", "fingerprint": "7742a733ad3b.84dacab92d94.s2b421ab88fc96.d18ba3a1b170", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
@@ -1821,11 +1821,11 @@
 {"feature": "admin.plugins.install.free-terms", "fingerprint": "b618657d473c.db4616a1cc21.s2e3b0c44298fc.bb77d1cf5b81", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.install.free-terms.accept", "fingerprint": "b618657d473c.cbed33cd919d.s2e3b0c44298fc.63373d3d9aec", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.install.free-terms.install", "fingerprint": "b618657d473c.a7164ab0ded7.s2e3b0c44298fc.093b1549cb26", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.plugins.install.free-terms.licence-terms", "fingerprint": "5925706efbc6.8ed97296548a.s2e3b0c44298fc.50509cf36930", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.install.free-terms.licence-terms", "fingerprint": "5925706efbc6.8ed97296548a.s2e3b0c44298fc.50509cf36930", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.install.instance-id", "fingerprint": "431f5092d0ca.9358ecad19d6.s2e3b0c44298fc.2a558be90c5e", "status": "unchanged", "reason": "changed: strings", "checked_commit": "a24567737fd4"}
 {"feature": "admin.plugins.install.internet-required", "fingerprint": "431f5092d0ca.eaceb45d8ca1.s2e3b0c44298fc.f15f8f0dfeb6", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
-{"feature": "admin.plugins.install.upload", "fingerprint": "7ea948146668.40f7bb59dd2c.s2c4ed901fa9f3.0fc64d943007", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.plugins.install.upload.errors", "fingerprint": "7ea948146668.617078d6d2ff.s2e3b0c44298fc.53aa52ab0dc8", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.install.upload", "fingerprint": "7ea948146668.40f7bb59dd2c.s2c4ed901fa9f3.0fc64d943007", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.install.upload.errors", "fingerprint": "7ea948146668.617078d6d2ff.s2e3b0c44298fc.53aa52ab0dc8", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.installed", "fingerprint": "bdd0a3486fdc.613480a0d8bd.s2e3b0c44298fc.cff262e3909a", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.installed.browse", "fingerprint": "bdd0a3486fdc.8d3cf70b83c2.s2e3b0c44298fc.405669d8499a", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.installed.built-in", "fingerprint": "3785fe60c51a.b77e58614243.s2e3b0c44298fc.ddbe11d0e919", "status": "changed", "reason": "changed: sources", "checked_commit": "ee887174fdb6"}
@@ -1845,7 +1845,7 @@
 {"feature": "admin.plugins.licenses.settings.user", "fingerprint": "59cb404da61f.005cd2c08db1.s2e3b0c44298fc.fa5b29dc0c54", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.plugins.licenses.settings.warning-days", "fingerprint": "354edf574ffd.a032ba63adcd.s2e3b0c44298fc.1da9fefa2737", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.plugins.licenses.table", "fingerprint": "59cb404da61f.980d46282bb6.s2e3b0c44298fc.df404de0d930", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
-{"feature": "admin.plugins.loader-safety", "fingerprint": "61c4743cd9b5.a8b6898324f6.s2d0d756c4c701.47633850b2cb", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.loader-safety", "fingerprint": "61c4743cd9b5.a8b6898324f6.s2d0d756c4c701.47633850b2cb", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.loading", "fingerprint": "69bbb4f0cd1d.b49194c56dae.s24c7c3c43f1d4.a0d423a41f0c", "status": "changed", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "admin.plugins.loading.enable-how-to", "fingerprint": "bdd0a3486fdc.61b93072c99b.s23793b40109ac.f04bf2d10594", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.open-core-gpu", "fingerprint": "76af0b2b13b2.a8b6898324f6.s2e3b0c44298fc.ede1174ebbd1", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
@@ -1922,10 +1922,10 @@
 {"feature": "admin.plugins.store.sort", "fingerprint": "d52f63f11fb7.a8b6898324f6.s2e3b0c44298fc.404ff7d4b497", "status": "changed", "reason": "changed: sources", "checked_commit": "daa683d1b75e"}
 {"feature": "admin.plugins.tabs", "fingerprint": "d18ab549de82.a8b6898324f6.s2e3b0c44298fc.b43c3e11d65e", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "admin.plugins.tabs.link", "fingerprint": "d18ab549de82.a8b6898324f6.s2e3b0c44298fc.b43c3e11d65e", "status": "changed", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
-{"feature": "admin.plugins.uninstall-dialog", "fingerprint": "a422893a359b.3917e6cac87f.s2e3b0c44298fc.215676392ece", "status": "new", "reason": "first check", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.plugins.uninstall-dialog.confirm", "fingerprint": "a422893a359b.0c14d22d222c.s2e3b0c44298fc.4e2877a892ee", "status": "new", "reason": "first check", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.plugins.uninstall-dialog.data", "fingerprint": "a422893a359b.e4385a70b8c7.s2e3b0c44298fc.73a2b8b23389", "status": "new", "reason": "first check", "checked_commit": "d0ab265192ec"}
-{"feature": "admin.plugins.uninstall-dialog.remove", "fingerprint": "a422893a359b.4e15ba54b02a.s2e3b0c44298fc.767fd59bc579", "status": "new", "reason": "first check", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.uninstall-dialog", "fingerprint": "a422893a359b.3917e6cac87f.s2e3b0c44298fc.215676392ece", "status": "unchanged", "reason": "first check", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.uninstall-dialog.confirm", "fingerprint": "a422893a359b.0c14d22d222c.s2e3b0c44298fc.4e2877a892ee", "status": "unchanged", "reason": "first check", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.uninstall-dialog.data", "fingerprint": "a422893a359b.e4385a70b8c7.s2e3b0c44298fc.73a2b8b23389", "status": "unchanged", "reason": "first check", "checked_commit": "d0ab265192ec"}
+{"feature": "admin.plugins.uninstall-dialog.remove", "fingerprint": "a422893a359b.4e15ba54b02a.s2e3b0c44298fc.767fd59bc579", "status": "unchanged", "reason": "first check", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.unload-pending", "fingerprint": "4e57a5b68f10.bee96f7664a5.s2e3b0c44298fc.202bd3b8e9ff", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.upload-dialog", "fingerprint": "bdd0a3486fdc.a8b6898324f6.s2e3b0c44298fc.630894dd1ac4", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "admin.plugins.warnings", "fingerprint": "4e57a5b68f10.a8b6898324f6.s2e3b0c44298fc.159be29812f4", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
@@ -2196,8 +2196,8 @@
 {"feature": "api.docs.auth", "fingerprint": "24f26fb29503.eade01237779.s2e3b0c44298fc.6215e96d8df0", "status": "unchanged", "reason": "changed: sources", "checked_commit": "48d0bf6e37cf"}
 {"feature": "api.docs.csrf", "fingerprint": "d37905836cc1.27a1060ad0f1.s2e3b0c44298fc.fbcd5601d7d8", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "api.docs.introduction", "fingerprint": "d37905836cc1.c4d89c4d68dd.s2e3b0c44298fc.0bc288258dcf", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
-{"feature": "api.docs.language", "fingerprint": "bf6ab39c2813.396b77d52a36.s2e3b0c44298fc.4fb1ff23ad8c", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "api.docs.parameters", "fingerprint": "6c19701895bb.c185a156a6a2.s2e3b0c44298fc.372cae2376cb", "status": "unchanged", "reason": "changed: sources", "checked_commit": "903c175e4b55"}
+{"feature": "api.docs.language", "fingerprint": "459de399bdbf.396b77d52a36.s2e3b0c44298fc.4fb1ff23ad8c", "status": "changed", "reason": "changed: sources", "checked_commit": "7e522231146b"}
+{"feature": "api.docs.parameters", "fingerprint": "4fd860ed9a95.c185a156a6a2.s2e3b0c44298fc.372cae2376cb", "status": "changed", "reason": "changed: sources", "checked_commit": "7e522231146b"}
 {"feature": "chat", "fingerprint": "ce36172b0715.bc41ce011e91.s25fb14afcbd35.1dde48527c3a", "status": "changed", "reason": "changed: strings", "checked_commit": "a24567737fd4"}
 {"feature": "chat.answer-pipeline", "fingerprint": "0cb811aea31b.a8b6898324f6.s283411d57ef7b.a6b5cf8883e4", "status": "changed", "reason": "changed: sources", "checked_commit": "0e5f05a2b7d4"}
 {"feature": "chat.answer-pipeline.citation-validation", "fingerprint": "799c33fbae9c.a8b6898324f6.s2e3b0c44298fc.032eba23d0ee", "status": "changed", "reason": "changed: sources", "checked_commit": "0e5f05a2b7d4"}
@@ -2212,7 +2212,7 @@
 {"feature": "chat.answer-pipeline.web-search", "fingerprint": "f1d29a65f266.a8b6898324f6.s2365f2bc8fdf8.f84fcaa6e27b", "status": "changed", "reason": "changed: sources", "checked_commit": "b4127db38844"}
 {"feature": "chat.attachments-plugin-dialog", "fingerprint": "93153bf05061.c801da6a78d4.s2e3b0c44298fc.53e03603e9d6", "status": "unchanged", "reason": "changed: strings", "checked_commit": "a24567737fd4"}
 {"feature": "chat.attachments-plugin-dialog.store", "fingerprint": "93153bf05061.7021cc8403d2.s2e3b0c44298fc.06aabf51b30f", "status": "unchanged", "reason": "first check", "checked_commit": "3e4c712bf41c"}
-{"feature": "chat.audit", "fingerprint": "911ef2d7aa7e.a8b6898324f6.s2e3b0c44298fc.648663636089", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "chat.audit", "fingerprint": "911ef2d7aa7e.a8b6898324f6.s2e3b0c44298fc.648663636089", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "chat.background-answers", "fingerprint": "62878ac1f9a2.a8b6898324f6.s20b2b6483cc2f.35d0429d5619", "status": "changed", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "chat.composer", "fingerprint": "0a69d3eecad9.a8b6898324f6.s2e3b0c44298fc.c953eda42e9b", "status": "changed", "reason": "changed: sources", "checked_commit": "48d0bf6e37cf"}
 {"feature": "chat.composer.attachments", "fingerprint": "e188040522f0.4e2af9ae4f01.s2e3b0c44298fc.9ad1f1ac57e5", "status": "changed", "reason": "changed: sources", "checked_commit": "803ccdc52421"}
@@ -2492,9 +2492,9 @@
 {"feature": "config.plugins.licensing.service-attempts", "fingerprint": "37a2dd5ac3d7.a8b6898324f6.s2cf68d0ccbcd0.6ed861108fc6", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "config.plugins.licensing.service-retry-delay", "fingerprint": "37a2dd5ac3d7.a8b6898324f6.s2ba07c002cd96.4f44ee3f2ef4", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "config.plugins.licensing.service-timeout", "fingerprint": "37a2dd5ac3d7.a8b6898324f6.s2a04cedbcb3f4.3286484bd095", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
-{"feature": "config.plugins.max-package-size", "fingerprint": "45db463e28af.a8b6898324f6.s23a6e2f29f3a6.6966c936de9c", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "config.plugins.package-install-available", "fingerprint": "8f8109073d0f.a8b6898324f6.s21645cb6b2d76.d9a955794832", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
-{"feature": "config.plugins.registration-timeout", "fingerprint": "147105d54694.a8b6898324f6.s2971a5eb03761.6a8e911249b6", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "config.plugins.max-package-size", "fingerprint": "45db463e28af.a8b6898324f6.s23a6e2f29f3a6.6966c936de9c", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "config.plugins.package-install-available", "fingerprint": "8f8109073d0f.a8b6898324f6.s21645cb6b2d76.d9a955794832", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "config.plugins.registration-timeout", "fingerprint": "147105d54694.a8b6898324f6.s2971a5eb03761.6a8e911249b6", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "config.plugins.require-trusted-signature", "fingerprint": "82aea628aa10.a8b6898324f6.s2ffa24459fd85.57130621e2dd", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "config.plugins.trusted-publisher-keys", "fingerprint": "82aea628aa10.a8b6898324f6.s2350515fedb16.61d1868fcdcb", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "config.remote-mcp", "fingerprint": "00f75dd2b94f.a8b6898324f6.s2e3b0c44298fc.da92c3f3bcfe", "status": "changed", "reason": "changed: sources", "checked_commit": "444468ac199f"}
@@ -2502,7 +2502,7 @@
 {"feature": "config.remote-mcp.enabled", "fingerprint": "f5e56b7bfa47.a8b6898324f6.s24dbd3281b716.601328cc93bb", "status": "changed", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "config.remote-mcp.requests-per-minute", "fingerprint": "b8f3b348e773.a8b6898324f6.s24078b505d08c.1a516c4fb9f0", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "config.search", "fingerprint": "db79c8874833.a8b6898324f6.s2d4e4433c53f7.f085ab146199", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
-{"feature": "config.search.warm-up", "fingerprint": "4eab43a9f34d.a8b6898324f6.s2d4e4433c53f7.a0be35a9e14f", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "config.search.warm-up", "fingerprint": "4eab43a9f34d.a8b6898324f6.s2d4e4433c53f7.a0be35a9e14f", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "config.search.warm-up.auto", "fingerprint": "95dfdf9f014e.a8b6898324f6.s2d4e4433c53f7.58541ceb671e", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
 {"feature": "config.search.warm-up.budget", "fingerprint": "ff45a5261d3d.a8b6898324f6.s2f26d954b33c3.77482b22103f", "status": "unchanged", "reason": "changed: sources", "checked_commit": "9b16ef66d9c5"}
 {"feature": "config.search.warm-up.keyword", "fingerprint": "db79c8874833.a8b6898324f6.s2d4e4433c53f7.f085ab146199", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
@@ -2869,7 +2869,7 @@
 {"feature": "indexing.diagnostics.project", "fingerprint": "22969a69b91b.5b1c5c3b5e63.s2e3b0c44298fc.1cfc61d8358a", "status": "changed", "reason": "changed: sources", "checked_commit": "e10aeb68f926"}
 {"feature": "indexing.diagnostics.run-filter", "fingerprint": "22969a69b91b.4e98bb6d77ef.s2e3b0c44298fc.e5183fcf5923", "status": "changed", "reason": "changed: strings", "checked_commit": "a24567737fd4"}
 {"feature": "indexing.engine", "fingerprint": "d19f341e74e6.a8b6898324f6.s2e3b0c44298fc.db8d23d36cdf", "status": "unchanged", "reason": "changed: sources", "checked_commit": "444468ac199f"}
-{"feature": "indexing.engine.audit", "fingerprint": "295588294d0b.a8b6898324f6.s2e3b0c44298fc.9bf3cbfb5a39", "status": "changed", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
+{"feature": "indexing.engine.audit", "fingerprint": "295588294d0b.a8b6898324f6.s2e3b0c44298fc.9bf3cbfb5a39", "status": "unchanged", "reason": "changed: sources", "checked_commit": "d0ab265192ec"}
 {"feature": "indexing.engine.auto-index-after-download", "fingerprint": "e8a487e8855c.a8b6898324f6.s23f95bb1b442d.cc398d51082a", "status": "unchanged", "reason": "changed: sources", "checked_commit": "014afcf04d70"}
 {"feature": "indexing.engine.cli", "fingerprint": "004da8ddf98d.a8b6898324f6.s2e3b0c44298fc.ef5a55a466b0", "status": "unchanged", "reason": "changed: sources", "checked_commit": "f12eda18ecc3"}
 {"feature": "indexing.engine.configuration-change", "fingerprint": "d0829b5e4284.a8b6898324f6.s2e3b0c44298fc.b2e763a0a8a8", "status": "changed", "reason": "changed: sources", "checked_commit": "444468ac199f"}
