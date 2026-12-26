@@ -288,6 +288,10 @@ Pour exécuter ContextIndex sous **ton** compte tant que ta session est ouverte 
 crée plutôt un agent launchd : [Démarrer à l'ouverture de session (launchd)](../installation/macos.md#4-start-at-login-launchd). `contextindex service` gère
 uniquement le daemon.
 
+## Au lieu d'un service : l'icône de notification (Windows) {#tray-icon}
+
+Un service Windows ne peut pas afficher d'icône : il s'exécute dans une session sans bureau. Sur un ordinateur sur lequel quelqu'un travaille, [`contextindex tray`](../cli/reference.mdx#tray) est l'alternative : l'hôte web s'exécute comme un processus normal de l'utilisateur connecté, démarre à l'ouverture de session et s'arrête et se démarre depuis son icône dans la zone de notification ([mise en place](../installation/windows.md#5-start-automatically-at-sign-in)). Il ne s'exécute que pendant ta session et utilise ton propre répertoire de données. Pour un serveur sans session de bureau, installe le service.
+
 ## Pages connexes {#related-pages}
 
 - [contextindex service](../cli/service.md) : la commande, ses options, sa sortie et ses codes de sortie.

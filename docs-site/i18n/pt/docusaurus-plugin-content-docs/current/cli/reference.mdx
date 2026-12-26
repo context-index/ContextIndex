@@ -11,7 +11,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 
 **Local**: neste processo, sobre o diretório de dados (sem servidor nem chave de API). **Remoto**: a HTTP API de um servidor em execução (`--server` ou `CONTEXTINDEX_SERVER` e uma chave de API). Todos os comandos aceitam também `--json` (saída JSON), `--help` e, no modo local, `--data`; os comandos remotos aceitam `--server` e `--api-key-file`; os comandos que alteram algo aceitam `--yes` (confirmar sem perguntar).
 
-437 comandos em 52 grupos.
+442 comandos em 54 grupos.
 
 | Comando | Modo | Resumo |
 |---|---|---|
@@ -28,6 +28,11 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`service install`](#service-install) | Local | Executa o anfitrião web como serviço do Windows, serviço systemd ou daemon do launchd (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Local | Remove o serviço do Windows, o serviço systemd ou o daemon do launchd. |
 | [`service status`](#service-status) | Local | Mostra se o serviço está instalado e em execução (saída 0 em execução, 3 parado, 4 não instalado). |
+| [`tray`](#tray) | Local | Executar o anfitrião web com um ícone na área de notificação para o iniciar, parar e abrir (Windows). |
+| [`tray install`](#tray-install) | Local | Iniciar o anfitrião web e o respetivo ícone em cada início de sessão (uma tarefa agendada do teu utilizador). |
+| [`tray uninstall`](#tray-uninstall) | Local | Parar o anfitrião web do ícone e remover a tarefa de início de sessão. |
+| [`tray status`](#tray-status) | Local | Mostrar se o anfitrião web do ícone está em execução e arranca no início de sessão (código de saída 0 em execução, 3 parado, 4 não instalado). |
+| [`setup-info`](#setup-info) | Local | Mostrar o token de configuração e a página de configuração de um serviço do Windows acabado de instalar. |
 | [`projects list`](#projects-list) | Local ou remoto | Lista os projetos com as respetivas pastas. |
 | [`projects show`](#projects-show) | Local ou remoto | Mostra a configuração de um projeto (pastas, ligações, agendamento, perfil de embedding). |
 | [`projects stats`](#projects-stats) | Remoto | Estatísticas de um projeto (documentos, fragmentos, entidades, última indexação). |
@@ -714,6 +719,102 @@ contextindex service status [--name <name>]
 | Opção | Descrição |
 |---|---|
 | `--name <name>` | O nome do serviço (predefinição ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Executar o anfitrião web com um ícone na área de notificação para o iniciar, parar e abrir (Windows).
+
+Para um computador em que alguém trabalha: um serviço do Windows não pode mostrar um ícone. O anfitrião web é executado como o teu utilizador com o teu diretório de dados. Ao ocultar o ícone continua em execução; executa tray novamente para mostrar o ícone.
+
+```text
+contextindex tray [--web <path>] [--url <url>]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| HTTP API | Nenhum |
+| Auditado | `host.tray-started`<br/>`host.tray-stopped` |
+
+| Opção | Descrição |
+|---|---|
+| `--web <path>` | O executável do anfitrião web. |
+| `--url <url>` | O endereço em que o anfitrião web está à escuta (predefinição: a sua configuração, http://127.0.0.1:5184). |
+
+### `contextindex tray install` {#tray-install}
+
+Iniciar o anfitrião web e o respetivo ícone em cada início de sessão (uma tarefa agendada do teu utilizador).
+
+Não requer direitos de administrador. contextindex service install continua a ser a escolha para servidores sem sessão de ambiente de trabalho.
+
+```text
+contextindex tray install [--web <path>] [--url <url>] [--start]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| HTTP API | Nenhum |
+| Auditado | Nenhum |
+
+| Opção | Descrição |
+|---|---|
+| `--web <path>` | O executável do anfitrião web. |
+| `--url <url>` | O endereço em que o anfitrião web está à escuta (predefinição: a sua configuração, http://127.0.0.1:5184). |
+| `--start` | Iniciar também agora. |
+
+### `contextindex tray uninstall` {#tray-uninstall}
+
+Parar o anfitrião web do ícone e remover a tarefa de início de sessão.
+
+```text
+contextindex tray uninstall
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| HTTP API | Nenhum |
+| Auditado | Nenhum |
+
+### `contextindex tray status` {#tray-status}
+
+Mostrar se o anfitrião web do ícone está em execução e arranca no início de sessão (código de saída 0 em execução, 3 parado, 4 não instalado).
+
+```text
+contextindex tray status
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| HTTP API | Nenhum |
+| Auditado | Nenhum |
+
+## `setup-info` {#setup-info}
+
+### `contextindex setup-info` {#setup-info}
+
+Mostrar o token de configuração e a página de configuração de um serviço do Windows acabado de instalar.
+
+Lê o token que o serviço escreveu no registo de eventos do Windows nos últimos dez minutos; não abre nenhuma base de dados e não emite nenhum token.
+
+```text
+contextindex setup-info [--window] [--wait <seconds>]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| HTTP API | Nenhum |
+| Auditado | Nenhum |
+
+| Opção | Descrição |
+|---|---|
+| `--window` | Mostrá-los numa janela com botões de cópia (é o que o instalador faz). |
+| `--wait <seconds>` | Esperar pelo token no máximo este tempo (predefinição 0). |
 
 ## `projects` {#projects}
 

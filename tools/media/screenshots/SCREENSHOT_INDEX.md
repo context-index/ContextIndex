@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 2482 |
-| outdated | 162 |
+| valid | 2464 |
+| outdated | 180 |
 | missing | 54 |
 | failed | 6392 |
 
@@ -591,7 +591,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 75 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -1563,6 +1563,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/wizard-schedule` | all | outdated | changed: code |
 | `projects/wizard-sources` | all | outdated | changed: code |
 | `release-notes/new-for-you` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `release-notes/page` | all | outdated | changed: code |
 | `reports/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/tab-api-mcp` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/tab-indexing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |

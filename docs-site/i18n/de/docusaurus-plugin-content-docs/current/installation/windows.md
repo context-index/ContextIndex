@@ -73,6 +73,14 @@ msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 Das entfernt das Programm, den Dienst und den `PATH`-Eintrag. Das Datenverzeichnis `C:\ProgramData\ContextIndex` bleibt erhalten; lösche es
 selbst, wenn du es nicht mehr brauchst ([Deinstallieren](./uninstall)).
 
+**Nach einer interaktiven Installation** zeigt ein Fenster das Einrichtungs-Token und die Adresse der Einrichtungsseite, je mit einer Kopierschaltfläche. Hat der Dienst das Token nach 20 Sekunden noch nicht geschrieben, sagt das Fenster, wo du suchen kannst. Eine stille Installation (`/qn`, `/passive`) zeigt kein Fenster.
+
+**Ein Symbol im Infobereich statt eines Dienstes** (für einen Computer, an dem du arbeitest): Gib `CONTEXTINDEX_MODE=tray` mit. Es wird kein Dienst registriert; das Installationsprogramm führt [`contextindex tray install`](#5-start-automatically-at-sign-in) für den installierenden Benutzer aus, mit dessen Datenverzeichnis. Upgrades behalten die Wahl. Die Deinstallation entfernt nur die Anmeldeaufgabe des deinstallierenden Benutzers; andere Benutzer führen vorher `contextindex tray uninstall` aus.
+
+```powershell
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi CONTEXTINDEX_MODE=tray
+```
+
 ## 1. Herunterladen und überprüfen {#1-download-and-verify}
 
 Lade `contextindex-<version>-win-x64.zip` und `SHA256SUMS.txt` von der GitHub-Releases-Seite des Projekts herunter. Vergleiche die Prüfsumme in
@@ -149,20 +157,20 @@ PowerShell und was zu tun ist, wenn `contextindex` *nicht erkannt* wird, findest
 
 ## 5. Bei der Anmeldung automatisch starten {#5-start-automatically-at-sign-in}
 
-ContextIndex hat kein Symbol im Infobereich und keine Autostart-Einstellung. Verwende die Aufgabenplanung, um es bei deiner Anmeldung zu starten:
+`contextindex tray install` startet ContextIndex bei jeder Anmeldung, mit einem Symbol im Infobereich. Dafür brauchst du keine Administratorrechte ([die CLI im PATH](#4-put-the-cli-on-the-path)):
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
-$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+contextindex tray install --start
 ```
 
-- `-ExecutionTimeLimit 0` hebt die standardmässige Begrenzung auf drei Tage auf, nach der Windows die Aufgabe beenden würde.
-- Die Aufgabe läuft unter deinem Konto in deiner Sitzung: Datenverzeichnis, Schlüsselbund und GPU sind dieselben wie beim manuellen
-  Start. Bei der Anmeldung öffnet sich ein Konsolenfenster; minimiere es.
-- Beende die Aufgabe mit `Stop-ScheduledTask ContextIndex` und entferne sie mit `Unregister-ScheduledTask ContextIndex`.
+Der Webhost läuft unter deinem Konto ohne Konsolenfenster: Datenverzeichnis, Schlüsselring und GPU sind dieselben wie beim Start von Hand. Das Menü des Symbols zeigt Status und Zustand des Servers und bietet:
+
+- **Server anhalten** / **Server starten**
+- **Dashboard öffnen**
+- **Einrichtungstoken anzeigen** (bei einer neuen Installation; das Fenster öffnet sich auch einmal von selbst)
+- **Dieses Symbol ausblenden**: Der Server läuft weiter; `contextindex tray` zeigt das Symbol wieder an
+
+`contextindex tray status` zeigt, ob er läuft und bei der Anmeldung startet, `contextindex tray uninstall` hält den Server an und entfernt die Anmeldeaufgabe. Nachdem du eine neue Version entpackt hast, führe `tray uninstall` mit der alten und `tray install` mit der neuen aus.
 
 ## Als Windows-Dienst ausführen {#run-as-a-windows-service}
 

@@ -1647,7 +1647,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
           - Cancel `admin.plugins.cloud.purchase-pending.cancel` (action): 13 / 0 / 0 — **changed**
           - Open checkout `admin.plugins.cloud.purchase-pending.checkout` (action): 12 / 0 / 0 — **changed**
         - Recover with a licence key `admin.plugins.cloud.recover` (action): 12 / 0 / 0 — **changed**
-          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 12 / 0 / 0 — **changed**
+          - Link again with a licence key `admin.plugins.cloud.recover.dialog` (dialog): 12 / 0 / 0
             - Cancel `admin.plugins.cloud.recover.cancel` (action): 13 / 0 / 0 — **changed**
             - Recover with a licence key `admin.plugins.cloud.recover.confirm` (action): 12 / 0 / 0 — **changed**
             - E-mail used at checkout `admin.plugins.cloud.recover.email` (setting): 12 / 0 / 0 — **changed**
@@ -1667,7 +1667,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
         - Unsaved changes `admin.plugins.cloud.save-bar.changed` (element): 4 / 0 / 0 — **changed**
         - Discard changes `admin.plugins.cloud.save-bar.discard` (action): 4 / 0 / 0 — **changed**
         - Review validation errors `admin.plugins.cloud.save-bar.errors` (action): 3 / 0 / 0 — **changed**
-      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 13 / 0 / 0 — **changed**
+      - Cloud store plugin `admin.plugins.cloud.store.entry` (element): 13 / 0 / 0
         - Buy `admin.plugins.cloud.store.buy` (action): 12 / 0 / 0 — **changed**
           - Buy a plugin `admin.plugins.cloud.purchase.dialog` (dialog): 12 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.purchase.cancel` (action): 13 / 0 / 0 — **changed**
@@ -1683,13 +1683,13 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - Tax note `admin.plugins.cloud.purchase.tax-note` (element): 12 / 0 / 0 — **changed**
             - Users `admin.plugins.cloud.purchase.user-seats` (setting): 12 / 0 / 0 — **changed**
         - Not compatible (store) `admin.plugins.cloud.store.compatibility` (element): 12 / 0 / 0 — **changed**
-        - Downloads `admin.plugins.cloud.store.downloads` (action): 12 / 0 / 0 — **changed**
+        - Downloads `admin.plugins.cloud.store.downloads` (action): 12 / 0 / 0
           - Downloads of a plugin `admin.plugins.cloud.artifacts.dialog` (dialog): 14 / 0 / 0 — **changed**
             - Close `admin.plugins.cloud.artifacts.close` (action): 13 / 0 / 0 — **changed**
-            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 14 / 0 / 0 — **changed**
+            - Download of a plugin `admin.plugins.cloud.artifacts.entry` (element): 14 / 0 / 0
               - Download `admin.plugins.cloud.artifacts.download` (action): 14 / 0 / 0 — **changed**
               - Test badge `admin.plugins.cloud.artifacts.entry.test` (element): 13 / 0 / 0 — **changed**
-        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 12 / 0 / 0 — **changed**
+        - Get the free licence `admin.plugins.cloud.store.free-license` (action): 12 / 0 / 0
           - Free Personal licence `admin.plugins.cloud.free-license.dialog` (dialog): 12 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.free-license.cancel` (action): 13 / 0 / 0 — **changed**
             - Get the free licence `admin.plugins.cloud.free-license.confirm` (action): 12 / 0 / 0 — **changed**
@@ -1699,7 +1699,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
             - I use the plugin for non-commercial purposes only `admin.plugins.cloud.free-license.non-commercial` (setting): 12 / 0 / 0 — **changed**
             - Licence terms `admin.plugins.cloud.free-license.terms` (action): 12 / 0 / 0 — **changed**
         - Download `admin.plugins.cloud.store.install` (action): 13 / 0 / 0 — **changed**
-          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 12 / 0 / 0 — **changed**
+          - Download a plugin `admin.plugins.cloud.store.install.dialog` (dialog): 12 / 0 / 0
             - Accept the free-plugin terms `admin.plugins.cloud.store.install.accept-free-terms` (setting): 12 / 0 / 0 — **changed**
             - Cancel `admin.plugins.cloud.store.install.cancel` (action): 13 / 0 / 0 — **changed**
             - Download (confirm) `admin.plugins.cloud.store.install.confirm` (action): 13 / 0 / 0 — **changed**
@@ -1717,10 +1717,10 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Account link needed to download `admin.plugins.cloud.store.needs-link` (element): 3 / 0 / 0 — **changed**
         - Link to an account `admin.plugins.cloud.store.needs-link.link` (action): 3 / 0 / 0 — **changed**
       - Check the catalog `admin.plugins.cloud.store.refresh` (action): 12 / 0 / 0 — **changed**
-      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 12 / 0 / 0 — **changed**
-        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 12 / 0 / 0 — **changed**
-          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 12 / 0 / 0 — **changed**
-            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 12 / 0 / 0 — **changed**
+      - Subscriptions `admin.plugins.cloud.subscriptions` (section): 12 / 0 / 0
+        - Subscription `admin.plugins.cloud.subscriptions.entry` (element): 12 / 0 / 0
+          - Request a refund `admin.plugins.cloud.subscriptions.refund` (action): 12 / 0 / 0
+            - Request a refund `admin.plugins.cloud.refund.dialog` (dialog): 12 / 0 / 0
               - Cancel `admin.plugins.cloud.refund.cancel` (action): 13 / 0 / 0 — **changed**
               - Request a refund `admin.plugins.cloud.refund.confirm` (action): 12 / 0 / 0 — **changed**
               - Reason (optional) `admin.plugins.cloud.refund.reason` (setting): 12 / 0 / 0 — **changed**
@@ -1783,7 +1783,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Free-plugin terms of an upload `admin.plugins.install.free-terms` (element): 7 / 0 / 0 — **changed**
         - Accept the free-plugin terms `admin.plugins.install.free-terms.accept` (setting): 7 / 0 / 0 — **changed**
         - Install with the terms accepted `admin.plugins.install.free-terms.install` (action): 7 / 0 / 0 — **changed**
-        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0 — **changed**
+        - Licence terms link `admin.plugins.install.free-terms.licence-terms` (element): 0 / 0 / 0
       - Installation id `admin.plugins.install.instance-id` (element): 0 / 0 / 0
       - Internet required for activation (warning) `admin.plugins.install.internet-required` (element): 6 / 0 / 0 — **changed**
       - Drop a plugin package (.cipkg) here `admin.plugins.install.upload` (action): 0 / 0 / 0
@@ -1817,7 +1817,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
               - I use ContextIndex as `admin.plugins.catalog.install.declaration.who` (setting): 0 / 0 / 0
             - Install error `admin.plugins.catalog.install.error` (element): 8 / 0 / 0 — **changed**
               - Refresh catalog `admin.plugins.catalog.install.error.refresh` (action): 8 / 0 / 0 — **changed**
-            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0 — **changed**
+            - Licence terms link `admin.plugins.catalog.install.licence-terms` (element): 0 / 0 / 0
             - Catalog loaded again `admin.plugins.catalog.install.refreshed` (element): 6 / 0 / 0 — **changed**
         - Catalog set by the configuration `admin.plugins.catalog.locked` (element): 7 / 0 / 0 — **changed**
         - Open the plugin store `admin.plugins.catalog.open-store` (action): 10 / 0 / 0 — **changed**
@@ -1881,18 +1881,18 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Tested with this version `admin.plugins.store.card.tested` (element): 3 / 0 / 0 — **changed**
     - Categories `admin.plugins.store.categories` (element): 6 / 0 / 0 — **changed**
     - Category chip `admin.plugins.store.category` (action): 6 / 0 / 0 — **changed**
-    - ContextIndex Cloud `admin.plugins.store.cloud-link` (action): 7 / 0 / 0 — **changed**
+    - ContextIndex Cloud `admin.plugins.store.cloud-link` (action): 7 / 0 / 0
     - Compatible with this computer `admin.plugins.store.compatible` (action): 7 / 0 / 0 — **changed**
     - Plugin details `admin.plugins.store.detail` (dialog): 11 / 0 / 0 — **changed**
       - Actions `admin.plugins.store.detail.actions` (element): 10 / 0 / 0 — **changed**
       - Store detail.approve `admin.plugins.store.detail.approve` (section): 10 / 0 / 0 — **changed**
-      - Buy `admin.plugins.store.detail.buy` (action): 12 / 0 / 0 — **changed**
+      - Buy `admin.plugins.store.detail.buy` (action): 12 / 0 / 0
       - Close `admin.plugins.store.detail.close` (action): 10 / 0 / 0 — **changed**
       - Description `admin.plugins.store.detail.description` (element): 11 / 0 / 0 — **changed**
-      - Download `admin.plugins.store.detail.download` (action): 14 / 0 / 0 — **changed**
-      - Downloads `admin.plugins.store.detail.downloads` (action): 13 / 0 / 0 — **changed**
+      - Download `admin.plugins.store.detail.download` (action): 14 / 0 / 0
+      - Downloads `admin.plugins.store.detail.downloads` (action): 13 / 0 / 0
       - Facts `admin.plugins.store.detail.facts` (element): 11 / 0 / 0 — **changed**
-      - Get the free licence `admin.plugins.store.detail.free-license` (action): 13 / 0 / 0 — **changed**
+      - Get the free licence `admin.plugins.store.detail.free-license` (action): 13 / 0 / 0
       - Screenshots `admin.plugins.store.detail.gallery` (element): 9 / 0 / 0 — **changed**
         - Next screenshot `admin.plugins.store.detail.gallery.next` (action): 9 / 0 / 0 — **changed**
         - Previous screenshot `admin.plugins.store.detail.gallery.previous` (action): 9 / 0 / 0 — **changed**
@@ -1911,7 +1911,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Requirements and compatibility `admin.plugins.store.detail.requirements` (element): 11 / 0 / 0 — **changed**
       - Test badge `admin.plugins.store.detail.test` (element): 10 / 0 / 0 — **changed**
       - Tested with this version `admin.plugins.store.detail.tested` (element): 5 / 0 / 0 — **changed**
-      - Try `admin.plugins.store.detail.trial` (action): 13 / 0 / 0 — **changed**
+      - Try `admin.plugins.store.detail.trial` (action): 13 / 0 / 0
       - Not tested with this version `admin.plugins.store.detail.untested` (element): 9 / 0 / 0 — **changed**
       - Details `admin.plugins.store.detail.website` (action): 10 / 0 / 0 — **changed**
     - Nothing to show (empty state) `admin.plugins.store.empty` (element): 8 / 0 / 0 — **changed**
@@ -3685,8 +3685,8 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Add folder `projects.new.code-folders.add-folder` (action): 4 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.code-folders.empty` (element): 3 / 0 / 0 — **changed**
     - Create and start indexing `projects.new.create-and-index` (action): 10 / 0 / 0 — **changed**
-    - Create project `projects.new.create-only` (action): 10 / 0 / 0 — **changed**
-    - Database step `projects.new.database` (section): 9 / 0 / 0 — **changed**
+    - Create project `projects.new.create-only` (action): 10 / 0 / 0
+    - Database step `projects.new.database` (section): 9 / 0 / 0
       - Database provider `projects.new.database.provider` (setting): 4 / 0 / 0 — **changed**
     - Project details `projects.new.details` (section): 11 / 0 / 0 — **changed**
       - Description `projects.new.details.description` (setting): 6 / 0 / 0 — **changed**
@@ -3695,7 +3695,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Documentation folders `projects.new.documentation-folders` (section): 5 / 0 / 0 — **changed**
       - Add folder `projects.new.documentation-folders.add-folder` (action): 4 / 0 / 0 — **changed**
       - No folders in this group. `projects.new.documentation-folders.empty` (element): 3 / 0 / 0 — **changed**
-    - Embedding model step `projects.new.embedding` (section): 10 / 0 / 0 — **changed**
+    - Embedding model step `projects.new.embedding` (section): 10 / 0 / 0
       - Embedding model for this project `projects.new.embedding.picker` (setting): 3 / 0 / 0 — **changed**
     - Problems of this step `projects.new.error-summary` (element): 9 / 0 / 0 — **changed**
     - File types & exclusions `projects.new.file-types` (section): 10 / 0 / 0 — **changed**
@@ -3709,12 +3709,12 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
       - Code folder {0}: server path `projects.new.folder-row.path` (setting): 5 / 0 / 0 — **changed**
       - Accepted `projects.new.folder-row.path-state` (element): 1 / 0 / 0 — **changed**
       - Remove folder `projects.new.folder-row.remove` (action): 0 / 0 / 0 — **changed**
-    - Schedule step `projects.new.indexing` (section): 9 / 0 / 0 — **changed**
+    - Schedule step `projects.new.indexing` (section): 9 / 0 / 0
       - Interval (minutes) `projects.new.indexing.interval` (setting): 9 / 0 / 0 — **changed**
       - Indexing mode `projects.new.indexing.mode` (setting): 4 / 0 / 0 — **changed**
     - Next `projects.new.next` (action): 12 / 0 / 0 — **changed**
     - Review `projects.new.review` (section): 13 / 0 / 0 — **changed**
-      - No dry run `projects.new.review.no-dry-run` (element): 10 / 0 / 0 — **changed**
+      - No dry run `projects.new.review.no-dry-run` (element): 10 / 0 / 0
       - PostgreSQL is not available for this project `projects.new.review.postgres-unavailable` (element): 9 / 0 / 0 — **changed**
       - Sources stay read-only `projects.new.review.read-only` (element): 10 / 0 / 0 — **changed**
       - Use SQLite instead `projects.new.review.use-sqlite-instead` (action): 9 / 0 / 0 — **changed**
@@ -44635,7 +44635,7 @@ English strings or settings of a feature the page describes changed after the pa
 
 - `about/accessibility`: 2 feature(s)
 - `administration/client-agents`: 6 feature(s)
-- `administration/configuration-reference`: 1 feature(s)
+- `administration/configuration-reference`: 10 feature(s)
 - `administration/contextindex-cloud`: 43 feature(s)
 - `administration/data-directory`: 13 feature(s)
 - `administration/database`: 13 feature(s)
@@ -44655,7 +44655,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `administration/plugin-ui`: 13 feature(s)
 - `administration/plugins`: 179 feature(s)
 - `administration/resource-limits`: 27 feature(s)
-- `administration/running-as-a-service`: 4 feature(s)
 - `administration/security-hardening`: 26 feature(s)
 - `administration/settings`: 86 feature(s)
 - `administration/sign-in-methods`: 41 feature(s)
@@ -44683,9 +44682,11 @@ English strings or settings of a feature the page describes changed after the pa
 - `getting-started/how-indexing-works`: 14 feature(s)
 - `getting-started/quick-start`: 40 feature(s)
 - `getting-started/system-requirements`: 5 feature(s)
+- `http-api/authentication`: 4 feature(s)
 - `http-api/errors`: 9 feature(s)
 - `http-api/index`: 5 feature(s)
 - `http-api/reference/administration`: 7 feature(s)
+- `http-api/reference/index`: 1 feature(s)
 - `http-api/versioning`: 5 feature(s)
 - `installation/backup-and-restore`: 5 feature(s)
 - `installation/client-agent`: 7 feature(s)
@@ -44699,7 +44700,6 @@ English strings or settings of a feature the page describes changed after the pa
 - `installation/sqlite`: 14 feature(s)
 - `installation/uninstall`: 12 feature(s)
 - `installation/upgrading`: 6 feature(s)
-- `installation/windows`: 5 feature(s)
 - `mcp/clickable-citations`: 4 feature(s)
 - `mcp/connect-a-client`: 24 feature(s)
 - `mcp/remote-mcp`: 22 feature(s)

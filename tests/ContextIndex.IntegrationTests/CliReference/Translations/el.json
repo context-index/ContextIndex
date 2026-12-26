@@ -1003,5 +1003,17 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "Το ευρετήριο αναζήτησης του ContextIndex Engine του έργου: κατάσταση, εκδόσεις που δημιουργήθηκαν, τελευταία αναδημιουργία.",
   "Build the search index from the stored content and check it (searches do not change yet).": "Δημιουργία του ευρετηρίου αναζήτησης από το αποθηκευμένο περιεχόμενο και έλεγχός του (οι αναζητήσεις δεν αλλάζουν ακόμη).",
   "Let searches of the project use the rebuilt search index.": "Οι αναζητήσεις του έργου να χρησιμοποιούν το αναδημιουργημένο ευρετήριο αναζήτησης.",
-  "Let searches use the project's own tables again and delete the search index.": "Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί."
+  "Let searches use the project's own tables again and delete the search index.": "Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί.",
+  "The address the web host listens on (default: its configuration, http://127.0.0.1:5184).": "Η διεύθυνση στην οποία ακούει ο κεντρικός υπολογιστής ιστού (προεπιλογή: η διαμόρφωσή του, http://127.0.0.1:5184).",
+  "Run the web host with a tray icon to start, stop and open it (Windows).": "Εκτέλεση του κεντρικού υπολογιστή ιστού με εικονίδιο στην περιοχή ειδοποιήσεων για εκκίνηση, διακοπή και άνοιγμα (Windows).",
+  "For a computer someone works on: a Windows service cannot show an icon. The web host runs as your user with your data directory. Hide this icon leaves it running; run tray again to show the icon.": "Για υπολογιστή στον οποίο εργάζεται κάποιος: μια υπηρεσία των Windows δεν μπορεί να εμφανίσει εικονίδιο. Ο κεντρικός υπολογιστής ιστού εκτελείται ως ο χρήστης σου με τον δικό σου κατάλογο δεδομένων. Η απόκρυψη του εικονιδίου τον αφήνει σε λειτουργία· εκτέλεσε ξανά το tray για να εμφανιστεί το εικονίδιο.",
+  "Start the web host and its tray icon at every sign-in (a scheduled task of your user).": "Εκκίνηση του κεντρικού υπολογιστή ιστού και του εικονιδίου του σε κάθε σύνδεση (προγραμματισμένη εργασία του χρήστη σου).",
+  "Also start it now.": "Εκκίνηση και τώρα.",
+  "Needs no administrator rights. contextindex service install stays the choice for servers without a desktop session.": "Δεν χρειάζεται δικαιώματα διαχειριστή. Για διακομιστές χωρίς συνεδρία επιφάνειας εργασίας η επιλογή παραμένει το contextindex service install.",
+  "Stop the web host of the tray icon and remove the sign-in task.": "Διακοπή του κεντρικού υπολογιστή ιστού του εικονιδίου και κατάργηση της εργασίας σύνδεσης.",
+  "Show whether the tray's web host is running and starts at sign-in (exit 0 running, 3 stopped, 4 not installed).": "Εμφάνιση του αν ο κεντρικός υπολογιστής ιστού του εικονιδίου εκτελείται και ξεκινά στη σύνδεση (κωδικός εξόδου 0 εκτελείται, 3 σταματημένος, 4 μη εγκατεστημένος).",
+  "Show the setup token and the setup page of a newly installed Windows service.": "Εμφάνιση του διακριτικού εγκατάστασης και της σελίδας εγκατάστασης μιας νεοεγκατεστημένης υπηρεσίας των Windows.",
+  "Show them in a window with copy buttons (the installer does this).": "Εμφάνισή τους σε παράθυρο με κουμπιά αντιγραφής (αυτό κάνει το πρόγραμμα εγκατάστασης).",
+  "Wait up to this long for the token (default 0).": "Αναμονή για το διακριτικό το πολύ τόσο (προεπιλογή 0).",
+  "Reads the token the service wrote to the Windows event log in the last ten minutes; opens no database and issues no token.": "Διαβάζει το διακριτικό που έγραψε η υπηρεσία στο αρχείο καταγραφής συμβάντων των Windows τα τελευταία δέκα λεπτά· δεν ανοίγει βάση δεδομένων και δεν εκδίδει διακριτικό."
 }

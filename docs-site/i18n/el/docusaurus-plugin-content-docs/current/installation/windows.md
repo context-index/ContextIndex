@@ -73,6 +73,14 @@ msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 Αφαιρούνται το πρόγραμμα, η υπηρεσία και η καταχώριση στο `PATH`. Ο κατάλογος δεδομένων `C:\ProgramData\ContextIndex` διατηρείται· διάγραψέ τον
 εσύ αν δεν τον χρειάζεσαι πια ([Απεγκατάσταση](./uninstall)).
 
+**Μετά από διαδραστική εγκατάσταση** ένα παράθυρο εμφανίζει το διακριτικό εγκατάστασης και τη διεύθυνση της σελίδας εγκατάστασης, το καθένα με κουμπί αντιγραφής. Αν η υπηρεσία δεν έχει γράψει το διακριτικό μετά από 20 δευτερόλεπτα, το παράθυρο λέει πού να ψάξεις. Μια αθόρυβη εγκατάσταση (`/qn`, `/passive`) δεν εμφανίζει παράθυρο.
+
+**Εικονίδιο ειδοποιήσεων αντί για υπηρεσία** (για υπολογιστή στον οποίο εργάζεσαι): πρόσθεσε `CONTEXTINDEX_MODE=tray`. Δεν καταχωρείται υπηρεσία· το πρόγραμμα εγκατάστασης εκτελεί το [`contextindex tray install`](#5-start-automatically-at-sign-in) για τον χρήστη που κάνει την εγκατάσταση, με τον δικό του κατάλογο δεδομένων. Οι αναβαθμίσεις διατηρούν την επιλογή. Η απεγκατάσταση καταργεί μόνο την εργασία σύνδεσης του χρήστη που απεγκαθιστά· οι άλλοι χρήστες εκτελούν πρώτα `contextindex tray uninstall`.
+
+```powershell
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi CONTEXTINDEX_MODE=tray
+```
+
 ## 1. Λήψη και επαλήθευση {#1-download-and-verify}
 
 Κατέβασε τα `contextindex-<version>-win-x64.zip` και `SHA256SUMS.txt` από τη σελίδα GitHub Releases του έργου. Σύγκρινε το άθροισμα ελέγχου στο
@@ -149,20 +157,20 @@ contextindex info
 
 ## 5. Αυτόματη εκκίνηση κατά τη σύνδεση {#5-start-automatically-at-sign-in}
 
-Το ContextIndex δεν διαθέτει εικονίδιο στην περιοχή ειδοποιήσεων ούτε ρύθμιση αυτόματης εκκίνησης. Χρησιμοποίησε το Χρονοδιάγραμμα εργασιών για να εκκινείται όταν συνδέεσαι:
+Το `contextindex tray install` εκκινεί το ContextIndex σε κάθε σύνδεση, με εικονίδιο στην περιοχή ειδοποιήσεων. Δεν χρειάζεται δικαιώματα διαχειριστή ([η CLI στο PATH](#4-put-the-cli-on-the-path)):
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
-$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+contextindex tray install --start
 ```
 
-- Το `-ExecutionTimeLimit 0` καταργεί το προεπιλεγμένο όριο των τριών ημερών, μετά το οποίο τα Windows θα σταματούσαν την εργασία.
-- Η εργασία εκτελείται με τον λογαριασμό σου, στη συνεδρία σου: ο κατάλογος δεδομένων, η κλειδοθήκη και η GPU είναι τα ίδια όπως όταν την εκκινείς
-  χειροκίνητα. Κατά τη σύνδεση ανοίγει ένα παράθυρο κονσόλας· ελαχιστοποίησέ το.
-- Σταμάτησέ την με `Stop-ScheduledTask ContextIndex` και αφαίρεσέ την με `Unregister-ScheduledTask ContextIndex`.
+Ο κεντρικός υπολογιστής ιστού εκτελείται με τον λογαριασμό σου χωρίς παράθυρο κονσόλας: ο κατάλογος δεδομένων, ο δακτύλιος κλειδιών και η GPU είναι ίδια με όταν τον ξεκινάς με το χέρι. Το μενού του εικονιδίου δείχνει την κατάσταση και την υγεία του διακομιστή και προσφέρει:
+
+- **Διακοπή του διακομιστή** / **Εκκίνηση του διακομιστή**
+- **Άνοιγμα του πίνακα ελέγχου**
+- **Εμφάνιση του διακριτικού εγκατάστασης** (νέα εγκατάσταση· το παράθυρο ανοίγει και μία φορά μόνο του)
+- **Απόκρυψη αυτού του εικονιδίου**: ο διακομιστής συνεχίζει να εκτελείται· το `contextindex tray` εμφανίζει ξανά το εικονίδιο
+
+Το `contextindex tray status` δείχνει αν εκτελείται και αν ξεκινά στη σύνδεση, το `contextindex tray uninstall` σταματά τον διακομιστή και καταργεί την εργασία. Αφού αποσυμπιέσεις νέα έκδοση, εκτέλεσε `tray uninstall` με την παλιά και `tray install` με τη νέα.
 
 ## Εκτέλεση ως υπηρεσία Windows {#run-as-a-windows-service}
 

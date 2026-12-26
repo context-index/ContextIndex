@@ -73,6 +73,14 @@ msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 This removes the program, the service and the `PATH` entry. The data directory `C:\ProgramData\ContextIndex` is kept; delete it
 yourself if you no longer need it ([Uninstall](./uninstall)).
 
+**After an interactive installation** a window shows the setup token and the address of the setup page, each with a copy button. If the service has not written the token after 20 seconds, the window says where to look. A silent installation (`/qn`, `/passive`) shows no window.
+
+**A tray icon instead of a service** (for a computer you work on): pass `CONTEXTINDEX_MODE=tray`. No service is registered; the installer runs [`contextindex tray install`](#5-start-automatically-at-sign-in) for the installing user, with that user's data directory. Upgrades keep the choice. Uninstalling removes the sign-in task of the uninstalling user only; other users run `contextindex tray uninstall` first.
+
+```powershell
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi CONTEXTINDEX_MODE=tray
+```
+
 ## 1. Download and verify {#1-download-and-verify}
 
 Download `contextindex-<version>-win-x64.zip` and `SHA256SUMS.txt` from the project's GitHub Releases page. Compare the checksum in
@@ -149,20 +157,20 @@ what to do when `contextindex` is *not recognized*: [Installing the CLI](../cli/
 
 ## 5. Start automatically at sign-in {#5-start-automatically-at-sign-in}
 
-ContextIndex has no tray icon and no autostart setting. Use the Task Scheduler to start it when you sign in:
+`contextindex tray install` starts ContextIndex at every sign-in, with an icon in the notification area. It needs no administrator rights ([the CLI on the PATH](#4-put-the-cli-on-the-path)):
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
-$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+contextindex tray install --start
 ```
 
-- `-ExecutionTimeLimit 0` removes the default limit of three days, after which Windows would stop the task.
-- The task runs under your account, in your session: the data directory, the key ring and the GPU are the same as when you start it by
-  hand. A console window opens at sign-in; minimize it.
-- Stop it with `Stop-ScheduledTask ContextIndex`, remove it with `Unregister-ScheduledTask ContextIndex`.
+The web host runs under your account without a console window: the data directory, the key ring and the GPU are the same as when you start it by hand. The menu of the icon shows the state and health of the server and offers:
+
+- **Stop the server** / **Start the server**
+- **Open the dashboard**
+- **Show the setup token** (a new installation; the window also opens by itself once)
+- **Hide this icon**: the server keeps running; `contextindex tray` shows the icon again
+
+`contextindex tray status` shows whether it runs and starts at sign-in, `contextindex tray uninstall` stops the server and removes the sign-in task. After you extract a new version, run `tray uninstall` with the old one and `tray install` with the new one.
 
 ## Run as a Windows service {#run-as-a-windows-service}
 

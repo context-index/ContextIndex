@@ -100,9 +100,9 @@ public sealed partial class FeatureUsageTests
     // lines "category:name" and "settings.<list>:<value>" joined by \n); the receiver's features.test.ts pins the same receiver triple.
     // When this test fails, sync: add the new keys (and settings) to the receiver's list and raise its version by one, set this list's version
     // to the receiver's, move a key removed here into ReceiverOnlyKeys (the receiver never drops one), then update the triples here and there.
-    private const int KeyListVersion = 7;
-    private static readonly (int Keys, string Sha256) AppKeyList = (2290, "19db2d198f8dc61f70efd62fa6b3d7ffaabc212580e4cf05332c5a26547b491e");
-    private static readonly (int Keys, string Sha256) ReceiverKeyList = (2316, "2f801eb20caf12dc14a019025109351fa8a094250b652b465bcf01247a0d5886");
+    private const int KeyListVersion = 8;
+    private static readonly (int Keys, string Sha256) AppKeyList = (2291, "4d3b98948eed01cf55cad48e85f086d017d2bb9cf141b741e0211833db261fe3");
+    private static readonly (int Keys, string Sha256) ReceiverKeyList = (2317, "e6bb63ac3ebf058e5e8f9592cb3a73e585c1db82800ad548f37b451ba40ac3cd");
 
     /// <summary>Keys only the receiver keeps: older clients still send them, this build no longer counts them.</summary>
     private static readonly string[] ReceiverOnlyKeys =

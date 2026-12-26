@@ -287,6 +287,10 @@ Um ContextIndex unter **deinem** Benutzer auszuführen, während du angemeldet b
 stattdessen einen Launch-Agent: [Bei der Anmeldung starten (launchd)](../installation/macos.md#4-start-at-login-launchd). `contextindex service` verwaltet nur
 den Daemon.
 
+## Statt eines Dienstes: das Symbol im Infobereich (Windows) {#tray-icon}
+
+Ein Windows-Dienst kann kein Symbol anzeigen: Er läuft in einer Sitzung ohne Desktop. Auf einem Computer, an dem jemand arbeitet, ist [`contextindex tray`](../cli/reference.mdx#tray) die Alternative: Der Webhost läuft als normaler Prozess des angemeldeten Benutzers, startet bei der Anmeldung und wird über sein Symbol im Infobereich angehalten und gestartet ([so richtest du es ein](../installation/windows.md#5-start-automatically-at-sign-in)). Er läuft nur, solange du angemeldet bist, und nutzt dein eigenes Datenverzeichnis. Für einen Server ohne Desktopsitzung installiere den Dienst.
+
 ## Verwandte Seiten {#related-pages}
 
 - [contextindex service](../cli/service.md): der Befehl, seine Optionen, Ausgabe und Exitcodes.

@@ -73,6 +73,14 @@ msiexec /x contextindex-0.9.0-beta.4-win-x64.msi
 Bu işlem programı, hizmeti ve `PATH` girdisini kaldırır. `C:\ProgramData\ContextIndex` veri dizini korunur; artık gerekmiyorsa
 kendin sil ([Kaldırma](./uninstall)).
 
+**Etkileşimli bir kurulumdan sonra** bir pencere kurulum belirtecini ve kurulum sayfasının adresini, her biri bir kopyalama düğmesiyle gösterir. Hizmet 20 saniye sonra belirteci henüz yazmadıysa pencere nereye bakacağını söyler. Sessiz kurulum (`/qn`, `/passive`) pencere göstermez.
+
+**Hizmet yerine bildirim alanı simgesi** (üzerinde çalıştığın bilgisayar için): `CONTEXTINDEX_MODE=tray` ekle. Hizmet kaydedilmez; yükleyici, kurulumu yapan kullanıcı için onun veri diziniyle [`contextindex tray install`](#5-start-automatically-at-sign-in) komutunu çalıştırır. Yükseltmeler bu seçimi korur. Kaldırma yalnızca kaldıran kullanıcının oturum açma görevini siler; diğer kullanıcılar önce `contextindex tray uninstall` çalıştırır.
+
+```powershell
+msiexec /i contextindex-0.9.0-beta.4-win-x64.msi CONTEXTINDEX_MODE=tray
+```
+
 ## 1. İndir ve doğrula {#1-download-and-verify}
 
 Projenin GitHub Releases sayfasından `contextindex-<version>-win-x64.zip` ve `SHA256SUMS.txt` dosyalarını indir. Sağlama toplamını
@@ -149,20 +157,20 @@ PowerShell yerine ayarlar iletişim kutusunu kullanma ve `contextindex` komutu *
 
 ## 5. Oturum açıldığında otomatik başlat {#5-start-automatically-at-sign-in}
 
-ContextIndex'in sistem tepsisi simgesi veya otomatik başlatma ayarı yoktur. Oturum açtığında başlatmak için Görev Zamanlayıcı'yı kullan:
+`contextindex tray install`, ContextIndex'i her oturum açılışında bildirim alanında bir simgeyle başlatır. Yönetici hakkı gerektirmez ([CLI PATH'te](#4-put-the-cli-on-the-path)):
 
 ```powershell
-$exe = "$env:LOCALAPPDATA\Programs\ContextIndex\contextindex-<version>-win-x64\web\ContextIndex.Web.exe"
-$action  = New-ScheduledTaskAction -Execute $exe -WorkingDirectory (Split-Path $exe)
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-Register-ScheduledTask -TaskName 'ContextIndex' -Action $action -Trigger $trigger -Settings $settings
+contextindex tray install --start
 ```
 
-- `-ExecutionTimeLimit 0` seçeneği, Windows'un görevi durdurmasına neden olan varsayılan üç günlük sınırı kaldırır.
-- Görev, senin hesabın altında ve senin oturumunda çalışır: veri dizini, anahtar halkası ve GPU, elle
-  başlattığında kullanılanlarla aynıdır. Oturum açıldığında bir konsol penceresi açılır; bu pencereyi simge durumuna küçült.
-- `Stop-ScheduledTask ContextIndex` komutuyla durdur, `Unregister-ScheduledTask ContextIndex` komutuyla kaldır.
+Web ana bilgisayarı konsol penceresi olmadan senin hesabınla çalışır: veri dizini, anahtar halkası ve GPU, elle başlattığındakiyle aynıdır. Simgenin menüsü sunucunun durumunu ve sağlığını gösterir ve şunları sunar:
+
+- **Sunucuyu durdur** / **Sunucuyu başlat**
+- **Panoyu aç**
+- **Kurulum belirtecini göster** (yeni kurulum; pencere bir kez kendiliğinden de açılır)
+- **Bu simgeyi gizle**: sunucu çalışmaya devam eder; `contextindex tray` simgeyi yeniden gösterir
+
+`contextindex tray status` çalışıp çalışmadığını ve oturum açılışında başlayıp başlamadığını gösterir, `contextindex tray uninstall` sunucuyu durdurur ve görevi siler. Yeni bir sürümü açtıktan sonra eskisiyle `tray uninstall`, yenisiyle `tray install` çalıştır.
 
 ## Windows hizmeti olarak çalıştırma {#run-as-a-windows-service}
 

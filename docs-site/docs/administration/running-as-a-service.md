@@ -288,6 +288,10 @@ To run ContextIndex as **your** user while you are logged in (your data director
 agent instead: [Start at login (launchd)](../installation/macos.md#4-start-at-login-launchd). `contextindex service` manages only the
 daemon.
 
+## Instead of a service: the tray icon (Windows) {#tray-icon}
+
+A Windows service cannot show an icon: it runs in a session without a desktop. On a computer someone works on, [`contextindex tray`](../cli/reference.mdx#tray) is the alternative: the web host runs as a normal process of the signed-in user, starts at sign-in and is stopped and started from its icon in the notification area ([how to set it up](../installation/windows.md#5-start-automatically-at-sign-in)). It runs only while you are signed in, and it uses your own data directory. For a server without a desktop session, install the service.
+
 ## Related pages {#related-pages}
 
 - [contextindex service](../cli/service.md): the command, its options, output and exit codes.

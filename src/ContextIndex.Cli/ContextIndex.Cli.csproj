@@ -46,11 +46,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Tray\host-tray-strings.json" LogicalName="host-tray-strings.json" />
+    <EmbeddedResource Include="..\ContextIndex.Web\wwwroot\favicon.ico" LogicalName="host-tray.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- `contextindex service install|uninstall|status` on Windows (ServiceCommands.cs). -->
     <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
   <ItemGroup>
+    <!-- `contextindex tray` (Tray/): the client agent's tray icon and sign-in task code. -->
+    <ProjectReference Include="..\ContextIndex.Agent.Core\ContextIndex.Agent.Core.csproj" />
     <ProjectReference Include="..\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
     <ProjectReference Include="..\ContextIndex.Mcp\ContextIndex.Mcp.csproj" />
     <ProjectReference Include="..\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />

@@ -294,6 +294,10 @@ ContextIndex'i oturumun açıkken **senin** kullanıcın olarak çalıştırmak 
 olmadan) bunun yerine bir launch aracısı yaz: [Oturum açıldığında başlat (launchd)](../installation/macos.md#4-start-at-login-launchd).
 `contextindex service` yalnızca arka plan hizmetini yönetir.
 
+## Hizmet yerine: bildirim alanı simgesi (Windows) {#tray-icon}
+
+Windows hizmeti simge gösteremez: masaüstü olmayan bir oturumda çalışır. Birinin üzerinde çalıştığı bilgisayarda seçenek [`contextindex tray`](../cli/reference.mdx#tray) komutudur: web ana bilgisayarı oturum açmış kullanıcının normal bir işlemi olarak çalışır, oturum açılışında başlar ve bildirim alanındaki simgesinden durdurulup başlatılır ([nasıl kurulur](../installation/windows.md#5-start-automatically-at-sign-in)). Yalnızca oturumun açıkken çalışır ve kendi veri dizinini kullanır. Masaüstü oturumu olmayan bir sunucu için hizmeti kur.
+
 ## İlgili sayfalar {#related-pages}
 
 - [contextindex service](../cli/service.md): komut, seçenekleri, çıktısı ve çıkış kodları.

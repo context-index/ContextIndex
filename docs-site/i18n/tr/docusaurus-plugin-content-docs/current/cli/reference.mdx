@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 437 komut.
+54 grupta 442 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -28,6 +28,11 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`service install`](#service-install) | Yerel | Web barındırıcısını Windows hizmeti, systemd hizmeti veya launchd arka plan hizmeti olarak çalıştırır (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Yerel | Windows hizmetini, systemd hizmetini veya launchd arka plan hizmetini kaldırır. |
 | [`service status`](#service-status) | Yerel | Hizmetin yüklü olup olmadığını ve çalışıp çalışmadığını gösterir (çıkış kodu 0 çalışıyor, 3 durdurulmuş, 4 yüklü değil). |
+| [`tray`](#tray) | Yerel | Web ana bilgisayarını başlatmak, durdurmak ve açmak için bildirim alanı simgesiyle çalıştır (Windows). |
+| [`tray install`](#tray-install) | Yerel | Web ana bilgisayarını ve simgesini her oturum açışta başlat (kullanıcına ait zamanlanmış görev). |
+| [`tray uninstall`](#tray-uninstall) | Yerel | Simgenin web ana bilgisayarını durdur ve oturum açma görevini kaldır. |
+| [`tray status`](#tray-status) | Yerel | Simgenin web ana bilgisayarının çalışıp çalışmadığını ve oturum açılışında başlayıp başlamadığını göster (çıkış kodu 0 çalışıyor, 3 durdu, 4 yüklü değil). |
+| [`setup-info`](#setup-info) | Yerel | Yeni yüklenen bir Windows hizmetinin kurulum belirtecini ve kurulum sayfasını göster. |
 | [`projects list`](#projects-list) | Yerel veya uzak | Projeleri klasörleriyle birlikte listeler. |
 | [`projects show`](#projects-show) | Yerel veya uzak | Bir projenin yapılandırmasını gösterir (klasörler, bağlantılar, zamanlama, embedding profili). |
 | [`projects stats`](#projects-stats) | Uzak | Bir projenin istatistikleri (belgeler, parçalar, varlıklar, son dizinleme). |
@@ -714,6 +719,102 @@ contextindex service status [--name <name>]
 | Seçenek | Açıklama |
 |---|---|
 | `--name <name>` | Hizmet adı (varsayılan ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Web ana bilgisayarını başlatmak, durdurmak ve açmak için bildirim alanı simgesiyle çalıştır (Windows).
+
+Birinin üzerinde çalıştığı bilgisayar için: Windows hizmeti simge gösteremez. Web ana bilgisayarı senin kullanıcın olarak, senin veri dizininle çalışır. Simgeyi gizlemek onu çalışır durumda bırakır; simgeyi göstermek için tray komutunu yeniden çalıştır.
+
+```text
+contextindex tray [--web <path>] [--url <url>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | `host.tray-started`<br/>`host.tray-stopped` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--web <path>` | Web barındırıcısının yürütülebilir dosyası. |
+| `--url <url>` | Web ana bilgisayarının dinlediği adres (varsayılan: kendi yapılandırması, http://127.0.0.1:5184). |
+
+### `contextindex tray install` {#tray-install}
+
+Web ana bilgisayarını ve simgesini her oturum açışta başlat (kullanıcına ait zamanlanmış görev).
+
+Yönetici hakkı gerektirmez. Masaüstü oturumu olmayan sunucular için seçim contextindex service install olarak kalır.
+
+```text
+contextindex tray install [--web <path>] [--url <url>] [--start]
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--web <path>` | Web barındırıcısının yürütülebilir dosyası. |
+| `--url <url>` | Web ana bilgisayarının dinlediği adres (varsayılan: kendi yapılandırması, http://127.0.0.1:5184). |
+| `--start` | Şimdi de başlat. |
+
+### `contextindex tray uninstall` {#tray-uninstall}
+
+Simgenin web ana bilgisayarını durdur ve oturum açma görevini kaldır.
+
+```text
+contextindex tray uninstall
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | Yok |
+
+### `contextindex tray status` {#tray-status}
+
+Simgenin web ana bilgisayarının çalışıp çalışmadığını ve oturum açılışında başlayıp başlamadığını göster (çıkış kodu 0 çalışıyor, 3 durdu, 4 yüklü değil).
+
+```text
+contextindex tray status
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | Yok |
+
+## `setup-info` {#setup-info}
+
+### `contextindex setup-info` {#setup-info}
+
+Yeni yüklenen bir Windows hizmetinin kurulum belirtecini ve kurulum sayfasını göster.
+
+Hizmetin son on dakikada Windows olay günlüğüne yazdığı belirteci okur; veritabanı açmaz ve belirteç vermez.
+
+```text
+contextindex setup-info [--window] [--wait <seconds>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--window` | Kopyalama düğmeleri olan bir pencerede göster (yükleyici bunu yapar). |
+| `--wait <seconds>` | Belirteç için en fazla bu kadar bekle (varsayılan 0). |
 
 ## `projects` {#projects}
 

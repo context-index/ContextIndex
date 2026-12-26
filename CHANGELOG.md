@@ -14,7 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **A tray icon for the web host (Windows):** `contextindex tray` runs the web host as your own user with a notification-area icon to see
+  its state, start and stop it and open the dashboard; `contextindex tray install` starts it at every sign-in. It is the alternative to
+  `contextindex service install` for a computer you work on (a Windows service cannot show an icon).
+- **The Windows installer shows the setup token:** after an interactive installation a window shows the token and the setup page with copy
+  buttons. `CONTEXTINDEX_MODE=tray` installs the tray icon instead of the service.
 
 ## [0.9.0-beta.8] - 2026-12-25
 

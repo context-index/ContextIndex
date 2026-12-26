@@ -51,6 +51,9 @@ public static partial class AuditActions
         new("setup.email-skipped", "The e-mail step of the first-run setup was skipped."),
         new("setup.models-chosen", "The default embedding and chat models were chosen in the first-run setup and their licences accepted (model ids)."),
 
+        new("host.tray-started", "The web host was started by its tray icon (contextindex tray)."),
+        new("host.tray-stopped", "A stop of the web host was requested from its tray icon (contextindex tray)."),
+
         // Users, roles, grants, API keys
         new("user.created", "A user was created (role)."),
         new("user.updated", "A user was changed (display name, e-mail, role, enabled: old → new)."),

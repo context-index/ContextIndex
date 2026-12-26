@@ -372,6 +372,7 @@ public static class ContextIndexWebHost
                 app.Logger.LogCritical("Central mode is serving plain HTTP on a non-loopback address. Use HTTPS or a TLS-terminating reverse proxy " +
                                        "(and set ContextIndex:AllowInsecureHttp=true only behind such a proxy).");
         }
+        await TrayHosting.AttachAsync(app);
     }
 
     /// <summary>

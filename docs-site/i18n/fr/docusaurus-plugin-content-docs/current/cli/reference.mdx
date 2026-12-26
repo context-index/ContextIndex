@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-437 commandes dans 52 groupes.
+442 commandes dans 54 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -28,6 +28,11 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`service install`](#service-install) | Local | Exécuter l'hôte web en tant que service Windows, service systemd ou daemon launchd (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Local | Supprimer le service Windows, le service systemd ou le daemon launchd. |
 | [`service status`](#service-status) | Local | Indiquer si le service est installé et en cours d'exécution (code de sortie 0 : en cours d'exécution, 3 : arrêté, 4 : non installé). |
+| [`tray`](#tray) | Local | Exécuter l’hôte web avec une icône de zone de notification pour le démarrer, l’arrêter et l’ouvrir (Windows). |
+| [`tray install`](#tray-install) | Local | Démarrer l’hôte web et son icône à chaque ouverture de session (une tâche planifiée de ton utilisateur). |
+| [`tray uninstall`](#tray-uninstall) | Local | Arrêter l’hôte web de l’icône et supprimer la tâche d’ouverture de session. |
+| [`tray status`](#tray-status) | Local | Indiquer si l’hôte web de l’icône s’exécute et démarre à l’ouverture de session (code de sortie 0 en cours d’exécution, 3 arrêté, 4 non installé). |
+| [`setup-info`](#setup-info) | Local | Afficher le jeton de configuration et la page de configuration d’un service Windows nouvellement installé. |
 | [`projects list`](#projects-list) | Local ou distant | Répertorier les projets avec leurs dossiers. |
 | [`projects show`](#projects-show) | Local ou distant | Afficher la configuration d'un projet (dossiers, liens, planification, profil d'embedding). |
 | [`projects stats`](#projects-stats) | Distant | Statistiques d'un projet (documents, fragments, entités, dernière indexation). |
@@ -714,6 +719,102 @@ contextindex service status [--name <name>]
 | Option | Description |
 |---|---|
 | `--name <name>` | Le nom du service (ContextIndex par défaut). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Exécuter l’hôte web avec une icône de zone de notification pour le démarrer, l’arrêter et l’ouvrir (Windows).
+
+Pour un ordinateur sur lequel quelqu’un travaille : un service Windows ne peut pas afficher d’icône. L’hôte web s’exécute sous ton utilisateur avec ton répertoire de données. Masquer l’icône le laisse en cours d’exécution ; relance tray pour afficher l’icône.
+
+```text
+contextindex tray [--web <path>] [--url <url>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| API HTTP | Aucun |
+| Audité | `host.tray-started`<br/>`host.tray-stopped` |
+
+| Option | Description |
+|---|---|
+| `--web <path>` | L'exécutable de l'hôte web. |
+| `--url <url>` | L’adresse sur laquelle l’hôte web écoute (par défaut : sa configuration, http://127.0.0.1:5184). |
+
+### `contextindex tray install` {#tray-install}
+
+Démarrer l’hôte web et son icône à chaque ouverture de session (une tâche planifiée de ton utilisateur).
+
+Ne demande aucun droit d’administrateur. contextindex service install reste le choix pour les serveurs sans session de bureau.
+
+```text
+contextindex tray install [--web <path>] [--url <url>] [--start]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| API HTTP | Aucun |
+| Audité | Aucun |
+
+| Option | Description |
+|---|---|
+| `--web <path>` | L'exécutable de l'hôte web. |
+| `--url <url>` | L’adresse sur laquelle l’hôte web écoute (par défaut : sa configuration, http://127.0.0.1:5184). |
+| `--start` | Le démarrer aussi maintenant. |
+
+### `contextindex tray uninstall` {#tray-uninstall}
+
+Arrêter l’hôte web de l’icône et supprimer la tâche d’ouverture de session.
+
+```text
+contextindex tray uninstall
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| API HTTP | Aucun |
+| Audité | Aucun |
+
+### `contextindex tray status` {#tray-status}
+
+Indiquer si l’hôte web de l’icône s’exécute et démarre à l’ouverture de session (code de sortie 0 en cours d’exécution, 3 arrêté, 4 non installé).
+
+```text
+contextindex tray status
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| API HTTP | Aucun |
+| Audité | Aucun |
+
+## `setup-info` {#setup-info}
+
+### `contextindex setup-info` {#setup-info}
+
+Afficher le jeton de configuration et la page de configuration d’un service Windows nouvellement installé.
+
+Lit le jeton que le service a écrit dans le journal des événements Windows au cours des dix dernières minutes ; n’ouvre aucune base de données et n’émet aucun jeton.
+
+```text
+contextindex setup-info [--window] [--wait <seconds>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| API HTTP | Aucun |
+| Audité | Aucun |
+
+| Option | Description |
+|---|---|
+| `--window` | Les afficher dans une fenêtre avec des boutons de copie (c’est ce que fait le programme d’installation). |
+| `--wait <seconds>` | Attendre le jeton au maximum pendant cette durée (0 par défaut). |
 
 ## `projects` {#projects}
 

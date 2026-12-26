@@ -16,6 +16,7 @@ public static class CliCatalog
         var all = new List<CliCommand>();
         // Database infrastructure commands also run locally (InfrastructureCommands): applied after the definitions below.
         all.AddRange(CoreCommands.All());
+        all.AddRange(ContextIndex.Cli.Tray.HostTrayCommands.All());
         all.AddRange(ProjectCommands.All());
         all.AddRange(IndexingCommands.All());
         all.AddRange(KnowledgeCommands.All());

@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-437 Befehle in 52 Gruppen.
+442 Befehle in 54 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -28,6 +28,11 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`service install`](#service-install) | Lokal | Den Webhost als Windows-Dienst, systemd-Dienst oder launchd-Daemon ausführen (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Lokal | Den Windows-Dienst, systemd-Dienst oder launchd-Daemon entfernen. |
 | [`service status`](#service-status) | Lokal | Anzeigen, ob der Dienst installiert ist und läuft (Exitcode 0 läuft, 3 angehalten, 4 nicht installiert). |
+| [`tray`](#tray) | Lokal | Den Webhost mit einem Symbol im Infobereich ausführen, um ihn zu starten, anzuhalten und zu öffnen (Windows). |
+| [`tray install`](#tray-install) | Lokal | Den Webhost und sein Symbol im Infobereich bei jeder Anmeldung starten (eine geplante Aufgabe deines Benutzers). |
+| [`tray uninstall`](#tray-uninstall) | Lokal | Den Webhost des Symbols anhalten und die Anmeldeaufgabe entfernen. |
+| [`tray status`](#tray-status) | Lokal | Anzeigen, ob der Webhost des Symbols läuft und bei der Anmeldung startet (Exit-Code 0 läuft, 3 angehalten, 4 nicht installiert). |
+| [`setup-info`](#setup-info) | Lokal | Das Einrichtungstoken und die Einrichtungsseite eines neu installierten Windows-Dienstes anzeigen. |
 | [`projects list`](#projects-list) | Lokal oder remote | Die Projekte mit ihren Ordnern auflisten. |
 | [`projects show`](#projects-show) | Lokal oder remote | Die Konfiguration eines Projekts anzeigen (Ordner, Verknüpfungen, Zeitplan, Embedding-Profil). |
 | [`projects stats`](#projects-stats) | Remote | Statistiken eines Projekts (Dokumente, Chunks, Entitäten, letzte Indizierung). |
@@ -714,6 +719,102 @@ contextindex service status [--name <name>]
 | Option | Beschreibung |
 |---|---|
 | `--name <name>` | Der Dienstname (Standard ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Den Webhost mit einem Symbol im Infobereich ausführen, um ihn zu starten, anzuhalten und zu öffnen (Windows).
+
+Für einen Computer, an dem jemand arbeitet: Ein Windows-Dienst kann kein Symbol anzeigen. Der Webhost läuft als dein Benutzer mit deinem Datenverzeichnis. Beim Ausblenden des Symbols läuft er weiter; führe tray erneut aus, um das Symbol wieder anzuzeigen.
+
+```text
+contextindex tray [--web <path>] [--url <url>]
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | `host.tray-started`<br/>`host.tray-stopped` |
+
+| Option | Beschreibung |
+|---|---|
+| `--web <path>` | Die ausführbare Datei des Webhosts. |
+| `--url <url>` | Die Adresse, auf der der Webhost lauscht (Standard: seine Konfiguration, http://127.0.0.1:5184). |
+
+### `contextindex tray install` {#tray-install}
+
+Den Webhost und sein Symbol im Infobereich bei jeder Anmeldung starten (eine geplante Aufgabe deines Benutzers).
+
+Braucht keine Administratorrechte. Für Server ohne Desktopsitzung bleibt contextindex service install die richtige Wahl.
+
+```text
+contextindex tray install [--web <path>] [--url <url>] [--start]
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--web <path>` | Die ausführbare Datei des Webhosts. |
+| `--url <url>` | Die Adresse, auf der der Webhost lauscht (Standard: seine Konfiguration, http://127.0.0.1:5184). |
+| `--start` | Auch jetzt starten. |
+
+### `contextindex tray uninstall` {#tray-uninstall}
+
+Den Webhost des Symbols anhalten und die Anmeldeaufgabe entfernen.
+
+```text
+contextindex tray uninstall
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+### `contextindex tray status` {#tray-status}
+
+Anzeigen, ob der Webhost des Symbols läuft und bei der Anmeldung startet (Exit-Code 0 läuft, 3 angehalten, 4 nicht installiert).
+
+```text
+contextindex tray status
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+## `setup-info` {#setup-info}
+
+### `contextindex setup-info` {#setup-info}
+
+Das Einrichtungstoken und die Einrichtungsseite eines neu installierten Windows-Dienstes anzeigen.
+
+Liest das Token, das der Dienst in den letzten zehn Minuten in das Windows-Ereignisprotokoll geschrieben hat; öffnet keine Datenbank und stellt kein Token aus.
+
+```text
+contextindex setup-info [--window] [--wait <seconds>]
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--window` | In einem Fenster mit Kopierschaltflächen anzeigen (das macht das Installationsprogramm). |
+| `--wait <seconds>` | Höchstens so lange auf das Token warten (Standard 0). |
 
 ## `projects` {#projects}
 

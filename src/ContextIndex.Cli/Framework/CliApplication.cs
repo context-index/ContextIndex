@@ -204,7 +204,7 @@ public static class CliApplication
 
     /// <summary>Every feature usage key a command run can produce (the allow-list of the cli category is this list).</summary>
     public static IEnumerable<string> UsageKeys() => CliCatalog.All
-        .Where(c => c.Noun is not ("version" or "service"))
+        .Where(c => c.Noun is not ("version" or "service" or "tray" or "setup-info"))
         .SelectMany(c => new[] { c.Modes.HasFlag(CliModes.Local) ? UsageKey(c, false) : null, c.Modes.HasFlag(CliModes.Remote) ? UsageKey(c, true) : null })
         .OfType<string>();
 

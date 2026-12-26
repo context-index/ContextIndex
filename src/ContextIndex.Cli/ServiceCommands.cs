@@ -541,7 +541,7 @@ public static class ServiceCommands
 
     // ------------------------------------------------------------------------------------------------------------- shared
 
-    private static string ResolveWebExecutable(string? option)
+    internal static string ResolveWebExecutable(string? option)
     {
         var fileName = OperatingSystem.IsWindows() ? "ContextIndex.Web.exe" : "ContextIndex.Web";
         var path = Path.GetFullPath(option ?? Path.Combine(AppContext.BaseDirectory, "..", "web", fileName));
