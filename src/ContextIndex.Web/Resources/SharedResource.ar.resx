@@ -8411,4 +8411,30 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>يقع هذا المجلد خارج المجلدات التي يُسمح لهذا الخادم بفهرستها.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>اختيار هذا المجلد</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} مجلد على حاسوبك لا يستطيع ContextIndex في Docker رؤيته. شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضف هذا المجلد أو مجلدًا أعلى منه، أو اربطه في ملف Compose، ثم اختره مرة أخرى.</value></data>
+  <data name="ImportProject" xml:space="preserve"><value>استيراد مشروع</value></data>
+  <data name="ExportProject" xml:space="preserve"><value>تصدير المشروع</value></data>
+  <data name="ImportProjectSubtitle" xml:space="preserve"><value>انقل مشروعًا من خادم ContextIndex آخر دون فهرسته أو تضمينه من جديد.</value></data>
+  <data name="ProjectBundle" xml:space="preserve"><value>حزمة المشروع</value></data>
+  <data name="ProjectBundleFile" xml:space="preserve"><value>ملف الحزمة (.ciproject)</value></data>
+  <data name="ProjectBundleHint" xml:space="preserve"><value>اختر ملفًا أُنشئ بواسطة «تصدير المشروع». يُفحص أولًا، ولا يتغير شيء حتى تستورده.</value></data>
+  <data name="ImportBundleSummary" xml:space="preserve"><value>المستندات: {0}، المقاطع: {1}، المتجهات: {2}، صُدِّرت بواسطة ContextIndex {3}.</value></data>
+  <data name="ImportProjectExists" xml:space="preserve"><value>يوجد مشروع بالمعرّف {0} بالفعل. أدخل معرّفًا آخر.</value></data>
+  <data name="ImportModelCompatible" xml:space="preserve"><value>نموذج التضمين {0} يعطي المتجهات نفسها هنا: لن يُعاد تضمين أي شيء.</value></data>
+  <data name="ImportNoVectors" xml:space="preserve"><value>لا تحتوي الحزمة على متجهات (لم يكن للمشروع بحث دلالي).</value></data>
+  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>نزّل نموذج التضمين {0} أولًا، ثم تُفحص الحزمة من جديد.</value></data>
+  <data name="ImportAcceptLicense" xml:space="preserve"><value>أوافق على ترخيص النموذج ({0})</value></data>
+  <data name="ImportDownloadModel" xml:space="preserve"><value>تنزيل النموذج</value></data>
+  <data name="ImportModelUnavailable" xml:space="preserve"><value>لا يوجد في هذا الخادم ملف تضمين بفضاء المتجهات {0}. أعِدّ الملف أو استورد مع إعادة التضمين.</value></data>
+  <data name="ImportModelMismatch" xml:space="preserve"><value>النموذج {0} يعطي متجهات مختلفة على هذا الخادم، لذا لا يمكن استخدام متجهات الحزمة. يمكنك الاستيراد مع إعادة التضمين.</value></data>
+  <data name="ImportModelUnverified" xml:space="preserve"><value>تتعذّر مقارنة متجهات {0} على هذا الخادم، لذا لا يُعاد استخدامها. يمكنك الاستيراد مع إعادة التضمين.</value></data>
+  <data name="ImportReembed" xml:space="preserve"><value>استبعاد المتجهات وإعادة التضمين بالنموذج الافتراضي لهذا الخادم</value></data>
+  <data name="ImportSourceFolders" xml:space="preserve"><value>مجلدات المصادر على هذا الخادم</value></data>
+  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>أدخل موقع كل مجلد على هذا الخادم. يُستورد المجلد المتروك فارغًا معطّلًا: تبقى مستنداته قابلة للبحث، ولا يُقرأ أو يُحذف شيء حتى تربطه في إعدادات المشروع.</value></data>
+  <data name="ImportFolderWas" xml:space="preserve"><value>على الخادم المُصدِّر: {0}</value></data>
+  <data name="ProjectImported" xml:space="preserve"><value>استُورد المشروع {0}. المجلدات غير المربوطة بعد: {1}.</value></data>
+  <data name="ImportErrorInvalid" xml:space="preserve"><value>الملف ليس حزمة مشروع صالحة.</value></data>
+  <data name="ImportErrorTooLarge" xml:space="preserve"><value>الحزمة أكبر من المساحة الخالية على قرص هذا الخادم.</value></data>
+  <data name="ImportErrorDamaged" xml:space="preserve"><value>الحزمة تالفة أو أن محتواها لا يطابق بيانها.</value></data>
+  <data name="ImportErrorNewer" xml:space="preserve"><value>أُنشئت الحزمة بإصدار أحدث من ContextIndex. حدّث هذا الخادم أولًا.</value></data>
+  <data name="ImportErrorNotImportable" xml:space="preserve"><value>لا يمكن استيراد الحزمة بهذه الصورة. تحقق من معرّف المشروع والمجلدات.</value></data>
 </root>

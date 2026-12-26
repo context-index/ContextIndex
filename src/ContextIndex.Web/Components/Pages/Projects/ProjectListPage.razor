@@ -20,6 +20,7 @@
     <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Refresh" OnClick="LoadAsync" Loading="loading">@L["Refresh"]</Button>
     @if (CurrentScope?.IsAdministrator == true)
     {
+        <Button Href="/projects/new/import" Variant="ButtonVariant.Secondary" Icon="@Icons.Upload" data-ui-id="projects.import">@L["ImportProject"]</Button>
         <Button Href="/projects/new" Variant="ButtonVariant.Primary" Icon="@Icons.Plus">@L["NewProject"]</Button>
     }
 </PageHeader>

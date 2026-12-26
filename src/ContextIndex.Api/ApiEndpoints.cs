@@ -226,6 +226,7 @@ public static class ApiEndpoints
 
     private static void MapManagement(RouteGroupBuilder api)
     {
+        ProjectBundleEndpoints.Map(api);
         var projects = api.MapGroup("/manage/projects").WithTags("Project management");
         projects.MapGet("", async (HttpContext http, ProjectService service) =>
             {

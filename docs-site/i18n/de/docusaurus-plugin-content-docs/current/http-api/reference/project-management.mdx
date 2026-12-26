@@ -14,6 +14,9 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 
 | Endpunkt | Zusammenfassung | Zugriff |
 |---|---|---|
+| [`GET /api/v1/manage/projects/{id}/export`](#get-manage-projects-id-export) | Ein Projekt als Paket herunterladen: seine indizierten Dokumente und Vektoren (eine SQLite-Datei) und ein Manifest mit dem Embedding-Modell und den Quellordnern. | Administrator |
+| [`POST /api/v1/manage/project-bundles/inspect`](#post-manage-project-bundles-inspect) | Ein Projektpaket prüfen, ohne es zu importieren: multipart/form-data mit der Paketdatei und optional den Feldern projectId und folder=name=path. | Administrator |
+| [`POST /api/v1/manage/project-bundles/import`](#post-manage-project-bundles-import) | Ein Projektpaket importieren: multipart/form-data mit der Paketdatei, optional projectId, reembed=true und je ein Feld folder=name=path pro Quellordner dieses Servers. Ordner ohne Pfad werden deaktiviert importiert. | Administrator |
 | [`GET /api/v1/manage/projects`](#get-manage-projects) | Für den Aufrufer sichtbare Projektkonfigurationen (Ordnerpfade nur für Projekte, die der Aufrufer verwalten darf). | Sitzung |
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Ein Projekt und seine Wissensdatenbank anlegen. | Administrator |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts. | Sitzung |
@@ -23,6 +26,130 @@ Hinweise zum Lesen dieser Seite und der `curl`-Beispiele: [API-Referenz](../refe
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Der Zustand einer Projektlöschung: pending, running, failed (mit dem Grund) oder completed. | Administrator |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Einen Indizierungslauf einreihen. | Sitzung |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Git-Branch, Commit, Worktrees und nicht committete Änderungen der Projektordner. | Sitzung |
+
+## `GET /api/v1/manage/projects/{id}/export` {#get-manage-projects-id-export}
+
+Ein Projekt als Paket herunterladen: seine indizierten Dokumente und Vektoren (eine SQLite-Datei) und ein Manifest mit dem Embedding-Modell und den Quellordnern.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge | ja |  | Projekt-ID (Slug in Kleinbuchstaben). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | Kein Inhalt |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/export"
+```
+
+## `POST /api/v1/manage/project-bundles/inspect` {#post-manage-project-bundles-inspect}
+
+Ein Projektpaket prüfen, ohne es zu importieren: multipart/form-data mit der Paketdatei und optional den Feldern projectId und folder=name=path.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectImportPlan`](#schema-projectimportplan) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/manage/project-bundles/inspect"
+```
+
+## `POST /api/v1/manage/project-bundles/import` {#post-manage-project-bundles-import}
+
+Ein Projektpaket importieren: multipart/form-data mit der Paketdatei, optional projectId, reembed=true und je ein Feld folder=name=path pro Quellordner dieses Servers. Ordner ohne Pfad werden deaktiviert importiert.
+
+| | |
+|---|---|
+| Zugriff | Administrator: die Administratorrolle (Browser-Sitzung oder ein API-Schlüssel eines Administrators mit dem Scope `admin`). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `admin`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Anfrageinhalt** (erforderlich)
+
+| Inhaltstyp | Schema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `201` | Erstellt | `application/json`: [`ProjectImportResult`](#schema-projectimportresult) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/manage/project-bundles/import"
+```
 
 ## `GET /api/v1/manage/projects` {#get-manage-projects}
 
@@ -479,6 +606,28 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Die JSON-Objekte der Anfragen und Antworten auf dieser Seite. Eigenschaftsnamen verwenden `camelCase`; Eigenschaften mit dem Wert `null` werden in Antworten weggelassen.
 
+### `BundleCounts` {#schema-bundlecounts}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `documents` | Ganzzahl (int64) | ja |  |
+| `chunks` | Ganzzahl (int64) | ja |  |
+| `sections` | Ganzzahl (int64) | ja |  |
+| `entities` | Ganzzahl (int64) | ja |  |
+| `relations` | Ganzzahl (int64) | ja |  |
+| `vectors` | Ganzzahl (int64) | ja |  |
+| `documentFingerprint` | Zeichenfolge | ja |  |
+
+### `BundleFolderPlan` {#schema-bundlefolderplan}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `name` | Zeichenfolge | ja |  |
+| `sourcePath` | Zeichenfolge | ja |  |
+| `kind` | [`SourceKind`](#schema-sourcekind) | ja |  |
+| `gitMode` | [`GitMode`](#schema-gitmode) | ja |  |
+| `mappedPath` | Zeichenfolge, null zulässig | ja |  |
+
 ### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
 
 | Eigenschaft | Typ | Erforderlich | Beschreibung |
@@ -513,6 +662,10 @@ Typ: einer der Werte `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`, `Clie
 | `branch` | Zeichenfolge, null zulässig | ja |  |
 | `commit` | Zeichenfolge, null zulässig | ja |  |
 | `isMain` | boolesch | ja |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Typ: Zeichenfolge (binary).
 
 ### `IndexDeviceProgress` {#schema-indexdeviceprogress}
 
@@ -680,6 +833,37 @@ Typ: einer der Werte `Local`, `Approved`.
 | `error` | Zeichenfolge, null zulässig | nein |  |
 | `summary` | Zeichenfolge, null zulässig | nein |  |
 | `done` | boolesch | nein |  |
+
+### `ProjectImportPlan` {#schema-projectimportplan}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `name` | Zeichenfolge | ja |  |
+| `productVersion` | Zeichenfolge | ja |  |
+| `createdAt` | Zeichenfolge (date-time) | nein |  |
+| `projectExists` | boolesch | nein |  |
+| `modelState` | Zeichenfolge | ja |  |
+| `modelKey` | Zeichenfolge, null zulässig | nein |  |
+| `catalogModelId` | Zeichenfolge, null zulässig | nein |  |
+| `license` | Zeichenfolge, null zulässig | nein |  |
+| `licenseUrl` | Zeichenfolge, null zulässig | nein |  |
+| `licenseAcceptanceRequired` | boolesch | nein |  |
+| `minCosine` | Zahl (double), null zulässig | nein |  |
+| `counts` | [`BundleCounts`](#schema-bundlecounts) | nein |  |
+| `folders` | Array von [`BundleFolderPlan`](#schema-bundlefolderplan) | nein |  |
+| `needsMapping` | boolesch | nein |  |
+| `ready` | boolesch | nein |  |
+
+### `ProjectImportResult` {#schema-projectimportresult}
+
+| Eigenschaft | Typ | Erforderlich | Beschreibung |
+|---|---|---|---|
+| `projectId` | Zeichenfolge | ja |  |
+| `vectorsKept` | boolesch | ja |  |
+| `unmappedFolders` | Array von Zeichenfolgen | ja |  |
+| `documents` | Ganzzahl (int64) | ja |  |
+| `vectors` | Ganzzahl (int64) | ja |  |
 
 ### `ProjectLink` {#schema-projectlink}
 

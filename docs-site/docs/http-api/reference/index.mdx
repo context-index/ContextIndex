@@ -92,7 +92,7 @@ and other tools can read them too:
 | [System](./reference/system) | 1 | Public |
 | [Knowledge](./reference/knowledge) | 23 | Public, Read |
 | [Graph explorer](./reference/graph-explorer) | 5 | Read |
-| [Project management](./reference/project-management) | 9 | Session, Administrator |
+| [Project management](./reference/project-management) | 12 | Session, Administrator |
 | [Indexing](./reference/indexing) | 6 | Read, Session |
 | [Project databases](./reference/project-databases) | 19 | Session, Administrator |
 | [API keys](./reference/api-keys) | 3 | Session |
@@ -114,7 +114,7 @@ and other tools can read them too:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-435 endpoints in 24 groups.
+438 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -149,6 +149,9 @@ and other tools can read them too:
 | [`GET /api/v1/graph/explorer/knowledge`](./reference/graph-explorer#get-graph-explorer-knowledge) | Knowledge graph around an entity (focus). | Graph explorer | Read |
 | [`GET /api/v1/graph/explorer/cross-project`](./reference/graph-explorer#get-graph-explorer-cross-project) | Cross-project map: projects, their databases, project links and resolved cross-project relations. | Graph explorer | Read |
 | [`GET /api/v1/graph/explorer/{view}/mermaid`](./reference/graph-explorer#get-graph-explorer-view-mermaid) | Mermaid flowchart of an explorer view (files, architecture, knowledge, cross-project). | Graph explorer | Read |
+| [`GET /api/v1/manage/projects/{id}/export`](./reference/project-management#get-manage-projects-id-export) | Download a project as a bundle: its indexed documents and vectors (a SQLite file) and a manifest with the embedding model and source folders. | Project management | Administrator |
+| [`POST /api/v1/manage/project-bundles/inspect`](./reference/project-management#post-manage-project-bundles-inspect) | Check a project bundle without importing it: multipart/form-data with the bundle file and optionally projectId and folder=name=path fields. | Project management | Administrator |
+| [`POST /api/v1/manage/project-bundles/import`](./reference/project-management#post-manage-project-bundles-import) | Import a project bundle: multipart/form-data with the bundle file, optionally projectId, reembed=true and one folder=name=path field per source folder of this server. Folders without a path are imported disabled. | Project management | Administrator |
 | [`GET /api/v1/manage/projects`](./reference/project-management#get-manage-projects) | Project configurations visible to the caller (folder paths only for projects the caller can manage). | Project management | Session |
 | [`POST /api/v1/manage/projects`](./reference/project-management#post-manage-projects) | Create a project and its knowledge database. | Project management | Administrator |
 | [`GET /api/v1/manage/projects/{id}`](./reference/project-management#get-manage-projects-id) | One project configuration (folder paths only when the caller can manage the project); the Location of a created project. | Project management | Session |

@@ -287,6 +287,10 @@ di lettura sottoposte ad audit (esportazioni e download).
 | `project.deletion-requested` | È stata richiesta l'eliminazione di un progetto (il progetto viene nascosto e bloccato; una richiesta ripetuta si unisce a quella in corso o la riprova). |
 | `project.deleted` | Sono stati eliminati un progetto, i suoi database e i dati del suo indice, oppure l'eliminazione non è riuscita, con il motivo (i file sorgente non vengono mai toccati). |
 | `project.access-removed` | Sono state rimosse le concessioni di permessi di un progetto eliminato. |
+| `project.exported` | Un progetto è stato esportato come pacchetto (documenti indicizzati, vettori e configurazione). |
+| `project.import-checked` | Un pacchetto di progetto è stato controllato su questo server (modello, spazio vettoriale, id); nulla è stato modificato. |
+| `project.imported` | Un progetto è stato importato da un pacchetto: vettori conservati o ricalcolati e cartelle non ancora associate. |
+| `project.import-failed` | L’importazione di un pacchetto di progetto è stata rifiutata o non è riuscita (con il motivo); nessun progetto è stato creato. |
 | `project.embedding-changed` | È stato modificato il profilo di embedding di un progetto (precedente → nuovo). |
 | `project.embedding-bulk-changed` | È stato modificato contemporaneamente il profilo di embedding di più progetti. |
 | `project.storage.provisioned` | È stato creato il database di un progetto. |

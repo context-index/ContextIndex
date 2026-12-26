@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 437 komut.
+52 grupta 440 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -61,6 +61,9 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Yerel veya uzak | Arama dizinini kayıtlı içerikten oluştur ve denetle (aramalar henüz değişmez). |
 | [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Yerel veya uzak | Projenin aramalarının yeniden oluşturulan arama dizinini kullanmasını sağla. |
 | [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Yerel veya uzak | Aramaların yeniden projenin kendi tablolarını kullanmasını sağla ve arama dizinini sil. |
+| [`projects export`](#projects-export) | Yerel veya uzak | Bir projeyi (belgeler, vektörler ve yapılandırma) başka bir sunucu için paket olarak dışa aktar. |
+| [`projects import-check`](#projects-import-check) | Yerel veya uzak | Bir proje paketini denetle: model, vektör uzayı, proje kimliği ve kaynak klasörler. Hiçbir şeyi değiştirmez. |
+| [`projects import`](#projects-import) | Yerel veya uzak | Bir proje paketini yeniden dizinlemeden veya gömmeden içe aktar. |
 | [`indexing status`](#indexing-status) | Uzak | Projelerin dizinleme durumu; süren çalışmaların canlı ilerlemesiyle birlikte. |
 | [`indexing watch`](#indexing-watch) | Uzak | Git'in sunucuda kullanılabilir olup olmadığı ve hangi projelerin izlendiği; şu anda izlenmeyen klasörlerle birlikte. |
 | [`runs list`](#runs-list) | Uzak | Dizinleme çalışmaları, en yenisi önce, filtrelerle. |
@@ -1313,6 +1316,67 @@ contextindex projects storage engine-index revert <id>
 | Mod | Yerel veya uzak |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
 | Denetim kaydı | `project.storage.engine-index-reverted` |
+
+### `contextindex projects export` {#projects-export}
+
+Bir projeyi (belgeler, vektörler ve yapılandırma) başka bir sunucu için paket olarak dışa aktar.
+
+Paket her belgenin dizinlenmiş metnini içerir: ona kaynak dosyalar gibi davran.
+
+```text
+contextindex projects export <id> [--output <file>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `GET /api/v1/manage/projects/{id}/export` |
+| Denetim kaydı | `project.exported` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--output <file>` | Dosyanın kaydedileceği yer (bir dosya veya klasör; varsayılan: geçerli klasörde, sunucunun verdiği dosya adıyla). |
+
+### `contextindex projects import-check` {#projects-import-check}
+
+Bir proje paketini denetle: model, vektör uzayı, proje kimliği ve kaynak klasörler. Hiçbir şeyi değiştirmez.
+
+```text
+contextindex projects import-check <file> [--id <id>] [--folder <name=path>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `POST /api/v1/manage/project-bundles/inspect` |
+| Denetim kaydı | `project.import-checked` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--id <id>` | İçe aktarılan projenin kimliği (varsayılan: paketteki kimlik). |
+| `--folder <name=path>` | Sunucudaki bir kaynak klasörün yolu (yinelenebilir). Yolu olmayan klasörler devre dışı içe aktarılır. (tekrarlanabilir) |
+
+### `contextindex projects import` {#projects-import}
+
+Bir proje paketini yeniden dizinlemeden veya gömmeden içe aktar.
+
+Eksik bir katalog modeli önce 'contextindex models download &lt;model>' ile indirilir (modelin kabul edilecek bir lisansı varsa --accept-license ekle).
+
+```text
+contextindex projects import <file> [--id <id>] [--folder <name=path>] [--reembed]
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `POST /api/v1/manage/project-bundles/import` |
+| Denetim kaydı | `project.imported`<br/>`project.import-failed` |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--id <id>` | İçe aktarılan projenin kimliği (varsayılan: paketteki kimlik). |
+| `--folder <name=path>` | Sunucudaki bir kaynak klasörün yolu (yinelenebilir). Yolu olmayan klasörler devre dışı içe aktarılır. (tekrarlanabilir) |
+| `--reembed` | Paketteki vektörleri dahil etme ve bu sunucunun varsayılan modeliyle göm (burada kullanılamadıklarında). |
 
 ### `contextindex projects features` {#projects-features}
 

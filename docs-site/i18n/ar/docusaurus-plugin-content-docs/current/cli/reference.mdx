@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-437 من الأوامر في 52 من المجموعات.
+440 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -61,6 +61,9 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | محلي أو بعيد | بناء فهرس البحث من المحتوى المخزَّن والتحقق منه (لا تتغير عمليات البحث بعد). |
 | [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | محلي أو بعيد | جعل عمليات البحث في المشروع تستخدم فهرس البحث المعاد بناؤه. |
 | [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | محلي أو بعيد | جعل عمليات البحث تستخدم جداول المشروع الخاصة من جديد وحذف فهرس البحث. |
+| [`projects export`](#projects-export) | محلي أو بعيد | تصدير مشروع (المستندات والمتجهات والإعدادات) في حزمة لخادم آخر. |
+| [`projects import-check`](#projects-import-check) | محلي أو بعيد | فحص حزمة مشروع: النموذج وفضاء المتجهات ومعرّف المشروع ومجلدات المصادر. لا يغيّر شيئًا. |
+| [`projects import`](#projects-import) | محلي أو بعيد | استيراد حزمة مشروع دون فهرستها أو تضمينها من جديد. |
 | [`indexing status`](#indexing-status) | بعيد | حالة فهرسة المشاريع مع التقدّم المباشر للتشغيلات الجارية. |
 | [`indexing watch`](#indexing-watch) | بعيد | هل Git متاح على الخادم، وأي المشاريع تخضع للمراقبة، مع المجلدات غير المراقَبة حاليًا. |
 | [`runs list`](#runs-list) | بعيد | تشغيلات الفهرسة، الأحدث أولًا، مع عوامل تصفية. |
@@ -1313,6 +1316,67 @@ contextindex projects storage engine-index revert <id>
 | الوضع | محلي أو بعيد |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
 | سجل التدقيق | `project.storage.engine-index-reverted` |
+
+### `contextindex projects export` {#projects-export}
+
+تصدير مشروع (المستندات والمتجهات والإعدادات) في حزمة لخادم آخر.
+
+تحتوي الحزمة على النص المفهرس لكل مستند: عاملها كما تعامل ملفات المصدر.
+
+```text
+contextindex projects export <id> [--output <file>]
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `GET /api/v1/manage/projects/{id}/export` |
+| سجل التدقيق | `project.exported` |
+
+| الخيار | الوصف |
+|---|---|
+| `--output <file>` | موضع حفظ الملف (ملف أو مجلد؛ الافتراضي: اسم الملف الذي يحدده الخادم في المجلد الحالي). |
+
+### `contextindex projects import-check` {#projects-import-check}
+
+فحص حزمة مشروع: النموذج وفضاء المتجهات ومعرّف المشروع ومجلدات المصادر. لا يغيّر شيئًا.
+
+```text
+contextindex projects import-check <file> [--id <id>] [--folder <name=path>]
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `POST /api/v1/manage/project-bundles/inspect` |
+| سجل التدقيق | `project.import-checked` |
+
+| الخيار | الوصف |
+|---|---|
+| `--id <id>` | معرّف المشروع المستورد (الافتراضي: المعرّف الموجود في الحزمة). |
+| `--folder <name=path>` | مسار مجلد مصدر على الخادم (يمكن تكراره). تُستورد المجلدات التي لا مسار لها معطّلة. (قابل للتكرار) |
+
+### `contextindex projects import` {#projects-import}
+
+استيراد حزمة مشروع دون فهرستها أو تضمينها من جديد.
+
+يُنزَّل أولًا نموذج الكتالوج المفقود بالأمر 'contextindex models download &lt;model>' (أضف --accept-license إذا كان للنموذج ترخيص يجب قبوله).
+
+```text
+contextindex projects import <file> [--id <id>] [--folder <name=path>] [--reembed]
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `POST /api/v1/manage/project-bundles/import` |
+| سجل التدقيق | `project.imported`<br/>`project.import-failed` |
+
+| الخيار | الوصف |
+|---|---|
+| `--id <id>` | معرّف المشروع المستورد (الافتراضي: المعرّف الموجود في الحزمة). |
+| `--folder <name=path>` | مسار مجلد مصدر على الخادم (يمكن تكراره). تُستورد المجلدات التي لا مسار لها معطّلة. (قابل للتكرار) |
+| `--reembed` | استبعاد متجهات الحزمة والتضمين بالنموذج الافتراضي لهذا الخادم (عندما يتعذّر استخدامها هنا). |
 
 ### `contextindex projects features` {#projects-features}
 

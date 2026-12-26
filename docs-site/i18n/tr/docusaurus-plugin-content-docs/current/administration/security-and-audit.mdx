@@ -290,6 +290,10 @@ okuma işlemleridir (dışa aktarma ve indirme).
 | `project.deletion-requested` | Bir projenin silinmesi istendi (proje gizlenir ve kilitlenir; yinelenen bir istek ona katılır veya onu yeniden dener). |
 | `project.deleted` | Bir proje, veritabanları ve dizin verileri silindi ya da silme işlemi nedeniyle birlikte başarısız oldu (kaynak dosyalara asla dokunulmaz). |
 | `project.access-removed` | Silinen bir proje için verilen erişim izinleri kaldırıldı. |
+| `project.exported` | Bir proje paket olarak dışa aktarıldı (dizinlenmiş belgeler, vektörler ve yapılandırma). |
+| `project.import-checked` | Bir proje paketi bu sunucuya karşı denetlendi (model, vektör uzayı, kimlik); hiçbir şey değiştirilmedi. |
+| `project.imported` | Bir proje paketten içe aktarıldı: vektörler korundu veya yeniden gömülecek; henüz eşlenmemiş klasörler. |
+| `project.import-failed` | Proje paketinin içe aktarılması reddedildi veya başarısız oldu (nedeniyle); proje oluşturulmadı. |
 | `project.embedding-changed` | Bir projenin embedding profili değiştirildi (eski → yeni). |
 | `project.embedding-bulk-changed` | Birden fazla projenin embedding profili aynı anda değiştirildi. |
 | `project.storage.provisioned` | Bir projenin veritabanı oluşturuldu. |

@@ -8424,4 +8424,30 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>This folder is outside the folders this server may index.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Choose this folder</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} is a folder of your computer that ContextIndex in Docker cannot see. Run the start file (start-contextindex) again and add this folder or a folder above it, or mount it in your Compose file; then choose it again.</value></data>
+  <data name="ImportProject" xml:space="preserve"><value>Import project</value></data>
+  <data name="ExportProject" xml:space="preserve"><value>Export project</value></data>
+  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Bring a project from another ContextIndex server without indexing or embedding it again.</value></data>
+  <data name="ProjectBundle" xml:space="preserve"><value>Project bundle</value></data>
+  <data name="ProjectBundleFile" xml:space="preserve"><value>Bundle file (.ciproject)</value></data>
+  <data name="ProjectBundleHint" xml:space="preserve"><value>Choose a file made with Export project. It is checked first; nothing changes until you import.</value></data>
+  <data name="ImportBundleSummary" xml:space="preserve"><value>{0} documents, {1} chunks, {2} vectors, exported by ContextIndex {3}.</value></data>
+  <data name="ImportProjectExists" xml:space="preserve"><value>A project with the id {0} exists already. Enter another id.</value></data>
+  <data name="ImportModelCompatible" xml:space="preserve"><value>The embedding model {0} gives the same vectors here: nothing is embedded again.</value></data>
+  <data name="ImportNoVectors" xml:space="preserve"><value>The bundle has no vectors (the project had no semantic search).</value></data>
+  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Download the embedding model {0} first; the bundle is checked again afterwards.</value></data>
+  <data name="ImportAcceptLicense" xml:space="preserve"><value>I accept the license of the model ({0})</value></data>
+  <data name="ImportDownloadModel" xml:space="preserve"><value>Download model</value></data>
+  <data name="ImportModelUnavailable" xml:space="preserve"><value>No embedding profile of this server has the vector space {0}. Set up the profile, or import with re-embedding.</value></data>
+  <data name="ImportModelMismatch" xml:space="preserve"><value>The model {0} gives other vectors on this server, so the bundled vectors cannot be used. You can import with re-embedding.</value></data>
+  <data name="ImportModelUnverified" xml:space="preserve"><value>The vectors of {0} cannot be compared on this server, so they are not reused. You can import with re-embedding.</value></data>
+  <data name="ImportReembed" xml:space="preserve"><value>Leave the vectors out and embed again with the default model of this server</value></data>
+  <data name="ImportSourceFolders" xml:space="preserve"><value>Source folders on this server</value></data>
+  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Enter where each folder is on this server. A folder left empty is imported disabled: its documents stay searchable, and nothing is read or deleted until you map it in the project settings.</value></data>
+  <data name="ImportFolderWas" xml:space="preserve"><value>On the exporting server: {0}</value></data>
+  <data name="ProjectImported" xml:space="preserve"><value>Project {0} imported. Folders not mapped yet: {1}.</value></data>
+  <data name="ImportErrorInvalid" xml:space="preserve"><value>The file is not a valid project bundle.</value></data>
+  <data name="ImportErrorTooLarge" xml:space="preserve"><value>The bundle is too large for the free disk space of this server.</value></data>
+  <data name="ImportErrorDamaged" xml:space="preserve"><value>The bundle is damaged or its content does not match its manifest.</value></data>
+  <data name="ImportErrorNewer" xml:space="preserve"><value>The bundle was written by a newer ContextIndex version. Update this server first.</value></data>
+  <data name="ImportErrorNotImportable" xml:space="preserve"><value>The bundle cannot be imported like this. Check the project id and the folders.</value></data>
 </root>
