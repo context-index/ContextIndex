@@ -16,6 +16,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Added
 
+- **Usage statistics include the Token analytics totals:** calls, returned tokens and the estimate without the index, per channel
+  (`analytics.*` counters; counts only). Every installation that has usage statistics on sends them; the preview shows them before they
+  are sent. Nothing is added while Token analytics is off.
 - **A tray icon for the web host (Windows):** `contextindex tray` runs the web host as your own user with a notification-area icon to see
   its state, start and stop it and open the dashboard; `contextindex tray install` starts it at every sign-in. It is the alternative to
   `contextindex service install` for a computer you work on (a Windows service cannot show an icon).

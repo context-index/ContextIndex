@@ -9786,35 +9786,36 @@
 {"feature": "monitoring.tokens", "page": "user-guide/my-usage", "rules": ["child monitoring.tokens.delete-dialog","child monitoring.tokens.header.refresh","child monitoring.tokens.summary.by-channel"]}
 {"feature": "monitoring.tokens", "page": "user-guide/search-quality", "rules": ["child monitoring.tokens.filters","child monitoring.tokens.header.refresh","child monitoring.tokens.summary.per-day"]}
 {"feature": "monitoring.tokens", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/by-channel","screenshot token-analytics/collection","screenshot token-analytics/delete"]}
-{"feature": "monitoring.tokens.collection", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsDropped","quote TokenAnalyticsPerBatch","quote TokenAnalyticsPerCall","screenshot token-analytics/collection","screenshot token-analytics/page"]}
-{"feature": "monitoring.tokens.collection-off", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsOffTitle"]}
+{"feature": "monitoring.tokens.collection", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsDropped","quote TokenAnalyticsPerBatch","quote TokenAnalyticsPerCall","screenshot token-analytics/collection","screenshot token-analytics/math","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.collection-off", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsOffTitle","screenshot token-analytics/math"]}
 {"feature": "monitoring.tokens.delete-dialog", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "monitoring.tokens.delete-dialog", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
-{"feature": "monitoring.tokens.delete-dialog", "page": "user-guide/token-analytics", "rules": ["quote Delete","quote TokenAnalyticsDeleteAll","quote TokenAnalyticsDeleteTitle","screenshot token-analytics/delete","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.delete-dialog", "page": "user-guide/token-analytics", "rules": ["quote Delete","quote TokenAnalyticsDeleteAll","quote TokenAnalyticsDeleteTitle","screenshot token-analytics/delete","screenshot token-analytics/math","screenshot token-analytics/page"]}
 {"feature": "monitoring.tokens.filters", "page": "user-guide/api-analytics", "rules": ["quote AllProjects","quote AllUsers","quote Channel"]}
 {"feature": "monitoring.tokens.filters", "page": "user-guide/chat-analytics", "rules": ["quote AllUsers"]}
 {"feature": "monitoring.tokens.filters", "page": "user-guide/mcp-analytics", "rules": ["quote AllProjects","quote AllUsers"]}
 {"feature": "monitoring.tokens.filters", "page": "user-guide/search-quality", "rules": ["quote AllProjects"]}
-{"feature": "monitoring.tokens.filters", "page": "user-guide/token-analytics", "rules": ["quote AllProjects","quote AllUsers","quote Channel","screenshot token-analytics/by-channel","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.filters", "page": "user-guide/token-analytics", "rules": ["quote AllProjects","quote AllUsers","quote Channel","screenshot token-analytics/by-channel","screenshot token-analytics/math","screenshot token-analytics/page"]}
 {"feature": "monitoring.tokens.header", "page": "user-guide/api-analytics", "rules": ["child monitoring.tokens.header.refresh"]}
 {"feature": "monitoring.tokens.header", "page": "user-guide/chat-analytics", "rules": ["child monitoring.tokens.header.refresh"]}
 {"feature": "monitoring.tokens.header", "page": "user-guide/mcp-analytics", "rules": ["child monitoring.tokens.header.refresh"]}
 {"feature": "monitoring.tokens.header", "page": "user-guide/my-usage", "rules": ["child monitoring.tokens.header.refresh"]}
 {"feature": "monitoring.tokens.header", "page": "user-guide/search-quality", "rules": ["child monitoring.tokens.header.refresh"]}
-{"feature": "monitoring.tokens.header", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/page"]}
-{"feature": "monitoring.tokens.header.delete", "page": "user-guide/token-analytics", "rules": ["quote Delete","screenshot token-analytics/delete","screenshot token-analytics/page"]}
-{"feature": "monitoring.tokens.header.export", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsExportDailyCsv","quote TokenAnalyticsExportDailyJson","quote TokenAnalyticsExportRecordsCsv","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.header", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.header.delete", "page": "user-guide/token-analytics", "rules": ["quote Delete","screenshot token-analytics/delete","screenshot token-analytics/math","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.header.export", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsExportDailyCsv","quote TokenAnalyticsExportDailyJson","quote TokenAnalyticsExportRecordsCsv","screenshot token-analytics/math","screenshot token-analytics/page"]}
 {"feature": "monitoring.tokens.header.refresh", "page": "user-guide/api-analytics", "rules": ["quote Refresh"]}
 {"feature": "monitoring.tokens.header.refresh", "page": "user-guide/chat-analytics", "rules": ["quote Refresh"]}
 {"feature": "monitoring.tokens.header.refresh", "page": "user-guide/mcp-analytics", "rules": ["quote Refresh"]}
 {"feature": "monitoring.tokens.header.refresh", "page": "user-guide/my-usage", "rules": ["quote Refresh"]}
 {"feature": "monitoring.tokens.header.refresh", "page": "user-guide/search-quality", "rules": ["quote Refresh"]}
-{"feature": "monitoring.tokens.header.refresh", "page": "user-guide/token-analytics", "rules": ["quote Refresh","screenshot token-analytics/page"]}
-{"feature": "monitoring.tokens.stored", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsStoredTitle","screenshot token-analytics/page","screenshot token-analytics/stored"]}
+{"feature": "monitoring.tokens.header.refresh", "page": "user-guide/token-analytics", "rules": ["quote Refresh","screenshot token-analytics/math","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.math", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math"]}
+{"feature": "monitoring.tokens.stored", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsStoredTitle","screenshot token-analytics/math","screenshot token-analytics/page","screenshot token-analytics/stored"]}
 {"feature": "monitoring.tokens.summary", "page": "user-guide/api-analytics", "rules": ["child monitoring.tokens.summary.by-channel"]}
 {"feature": "monitoring.tokens.summary", "page": "user-guide/my-usage", "rules": ["child monitoring.tokens.summary.by-channel","child monitoring.tokens.summary.kpis","child monitoring.tokens.summary.per-day"]}
 {"feature": "monitoring.tokens.summary", "page": "user-guide/search-quality", "rules": ["child monitoring.tokens.summary.per-day"]}
-{"feature": "monitoring.tokens.summary", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.summary", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math","screenshot token-analytics/page"]}
 {"feature": "monitoring.tokens.summary.by-channel", "page": "user-guide/api-analytics", "rules": ["quote Channel"]}
 {"feature": "monitoring.tokens.summary.by-channel", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsByChannel"]}
 {"feature": "monitoring.tokens.summary.by-channel", "page": "user-guide/token-analytics", "rules": ["quote Channel","quote TokenAnalyticsByChannel","screenshot token-analytics/by-channel","screenshot token-analytics/page"]}
@@ -9962,6 +9963,7 @@
 {"feature": "plugins.teaser", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-licensing-change","screenshot plugins/store-detail-licensing-change"]}
 {"feature": "plugins.teaser.dialog", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
@@ -9995,6 +9997,7 @@
 {"feature": "plugins.teaser.dialog", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dialog", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dialog", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-licensing-change","screenshot plugins/store-detail-licensing-change"]}
 {"feature": "plugins.teaser.dialog.close", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
@@ -10028,6 +10031,7 @@
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dialog.close", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dialog.close", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-licensing-change","screenshot plugins/store-detail-licensing-change"]}
 {"feature": "plugins.teaser.dialog.store", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
@@ -10061,6 +10065,7 @@
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dialog.store", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dialog.store", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-licensing-change","screenshot plugins/store-detail-licensing-change"]}
 {"feature": "plugins.teaser.dismiss", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
@@ -10094,6 +10099,7 @@
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.dismiss", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.dismiss", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math"]}
 {"feature": "plugins.teaser.open", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-diagnostics"]}
 {"feature": "plugins.teaser.open", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/cloud-install-free-terms","screenshot plugins/cloud-licensing-change","screenshot plugins/store-detail-licensing-change"]}
 {"feature": "plugins.teaser.open", "page": "administration/database-connections", "rules": ["screenshot database-connections/usage"]}
@@ -10127,6 +10133,7 @@
 {"feature": "plugins.teaser.open", "page": "user-guide/search-quality", "rules": ["screenshot search-quality/kpis","screenshot search-quality/reference"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "plugins.teaser.open", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/memory","screenshot system-monitor/process"]}
+{"feature": "plugins.teaser.open", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math"]}
 {"feature": "projects", "page": "administration/database", "rules": ["child projects.id.database.change-dialog.check-target","child projects.id.database.change-dialog.target","child projects.id.save-bar.discard"]}
 {"feature": "projects", "page": "administration/database-connections", "rules": ["child projects.id.database.change-dialog.target","child projects.id.database.earlier-databases","child projects.id.database.facts"]}
 {"feature": "projects", "page": "administration/deployment-modes", "rules": ["child projects.id","child projects.id.folders.folder-editor.enabled","child projects.id.folders.source-policy"]}

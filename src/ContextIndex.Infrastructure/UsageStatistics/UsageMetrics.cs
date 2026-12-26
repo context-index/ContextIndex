@@ -131,6 +131,18 @@ public static partial class UsageMetrics
     /// </summary>
     public const string IndexDbWriteMinutes = "index.db_write_minutes";
 
+    /// <summary>
+    /// Calls measured by the token analytics: <c>channel</c> (ui, api, mcp, chat, other). This and the three token counters below are the
+    /// totals of the Token analytics page; all are absent while its collection is off.
+    /// </summary>
+    public const string AnalyticsCalls = "analytics.calls";
+    /// <summary>Tokens returned by those calls: <c>channel</c> (chat: the prompt tokens of the chat model).</summary>
+    public const string AnalyticsReturnedTokens = "analytics.returned_tokens";
+    /// <summary>Estimated tokens without the index, of the calls that have such an estimate: <c>channel</c>.</summary>
+    public const string AnalyticsBaselineTokens = "analytics.baseline_tokens";
+    /// <summary>Tokens returned by the calls that have an estimate (saved = baseline minus this): <c>channel</c>.</summary>
+    public const string AnalyticsBaselineReturnedTokens = "analytics.baseline_returned_tokens";
+
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
         EmbeddingThroughput,
@@ -138,6 +150,7 @@ public static partial class UsageMetrics
         IndexDurationMs, IndexFiles, IndexChunks, EmbeddingChunks, EmbeddingTokens, ChatAnswers, ChatConversations, ChatTokensGenerated, ChatPromptTokens,
         ChatTokensPerSecond, ChatTools, ModelLoads, ModelLoadFailures, ModelLoadPlacements, ModelLoadNoSingleGpuFit, ModelLoadFitsCombinedGpus, ModelDownloads,
         EmbeddingModelDownloads, EmbeddingIndexingSeconds, IndexConcurrencyMinutes, IndexDbWriteMinutes,
+        AnalyticsCalls, AnalyticsReturnedTokens, AnalyticsBaselineTokens, AnalyticsBaselineReturnedTokens,
     };
 
     /// <summary>The key grammar the receiver enforces.</summary>
@@ -410,6 +423,8 @@ public static partial class UsageClasses
     }
 
     public static string SearchChannel(string? channel) => channel is "ui" or "api" or "mcp" or "cli" ? channel : "other";
+
+    public static string TokenChannel(string? channel) => channel is "ui" or "api" or "mcp" or "chat" ? channel : "other";
 
     public static string SearchMode(string? mode) => mode is "hybrid" or "keyword" or "semantic" ? mode : "none";
 

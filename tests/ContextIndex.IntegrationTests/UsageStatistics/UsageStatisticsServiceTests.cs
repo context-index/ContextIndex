@@ -10,6 +10,7 @@ using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Settings;
 using ContextIndex.Infrastructure.Persistence;
+using ContextIndex.Infrastructure.TokenAnalytics;
 using ContextIndex.Infrastructure.UsageStatistics;
 using ContextIndex.IntegrationTests.Chat;
 using ContextIndex.Modules.Chat.Conversations;
@@ -102,6 +103,13 @@ public sealed class UsageStatisticsServiceTests
                     PromptTokens = 1000, DurationMs = 11000, FirstTokenMs = 1000, ToolCalls = 2, WebSearches = 1,
                 },
                 new ChatUsageRecord { Timestamp = at, UserId = SentinelUser, Model = "local:" + SentinelModel, DocumentationOnly = true, Status = "error", CompletionTokens = 10, DurationMs = 100, FirstTokenMs = 50 });
+            db.TokenUsage.AddRange(
+                Measured("api", 300, 2_000), Measured("api", 100, null), Measured("chat", 900, null), Measured(SentinelModel, 5, null));
+            TokenUsageRecord Measured(string channel, long returned, long? baseline) => new()
+            {
+                Timestamp = at, Day = DateOnly.FromDateTime(at.UtcDateTime).DayNumber, Channel = channel.Length <= 16 ? channel : channel[..16], Operation = "search",
+                ProjectId = SentinelProject, UserId = SentinelUser, ClientName = SentinelModel, ReturnedTokens = returned, NaiveTokens = baseline,
+            };
             db.ChatModelEvents.AddRange(
                 new ChatModelEventRecord { At = at, Model = "local:qwen3-4b-q4km", Kind = ModelRuntimeEventKinds.AutoLoaded, Detail = "GPU NVIDIA GeForce RTX 4090, 36/36 layers, 2 parallel; load 800 ms", Actor = SentinelUser },
                 new ChatModelEventRecord { At = at, Model = "local:" + SentinelModel, Kind = ModelRuntimeEventKinds.LoadFailed, Detail = SentinelPath },
@@ -176,6 +184,14 @@ public sealed class UsageStatisticsServiceTests
             ["ai.model_load_failures{model=local-custom}"] = 1,
             ["ai.model_downloads{model=qwen3-4b-q4km}"] = 1,
             ["ai.model_downloads{model=local-custom}"] = 1,
+            ["analytics.calls{channel=api}"] = 2,
+            ["analytics.calls{channel=chat}"] = 1,
+            ["analytics.calls{channel=other}"] = 1,
+            ["analytics.returned_tokens{channel=api}"] = 400,
+            ["analytics.returned_tokens{channel=chat}"] = 900,
+            ["analytics.returned_tokens{channel=other}"] = 5,
+            ["analytics.baseline_tokens{channel=api}"] = 2_000,
+            ["analytics.baseline_returned_tokens{channel=api}"] = 300,
         };
         Assert.Equal(expected.OrderBy(e => e.Key, StringComparer.Ordinal), counters.OrderBy(e => e.Key, StringComparer.Ordinal));
         Assert.All(counters.Keys, k => Assert.True(UsageMetrics.IsValidKey(k), k));
