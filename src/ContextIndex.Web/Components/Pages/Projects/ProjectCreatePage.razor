@@ -234,7 +234,7 @@
     private bool idEdited;
     private string? excludes;
     private bool respectGitIgnore = true;
-    private Schedule schedule = Schedule.Default;
+    private Schedule schedule = Schedule.Watch;
     private int customMinutes = 30;
     private bool creating;
     private string storage = ProjectStorageProviders.Sqlite;
@@ -412,9 +412,9 @@
         };
         scheduleOptions =
         [
+            new(Schedule.Watch, L["ScheduleOnChange"], L["IndexingModeWatchHint"]),
             new(Schedule.Default, L["ScheduleDefault"], L["ScheduleDefaultHint", defaultMode]),
             new(Schedule.Manual, L["ScheduleManual"], L["IndexingModeManualHint"]),
-            new(Schedule.Watch, L["ScheduleOnChange"], L["IndexingModeWatchHint"]),
             new(Schedule.Every1, L["EveryNMinutes", 1], L["ScheduleIncremental"]),
             new(Schedule.Every5, L["EveryNMinutes", 5], L["ScheduleRecommendedShared"]),
             new(Schedule.Custom, L["ScheduleCustom"], L["ScheduleCustomHint"]),

@@ -6,8 +6,8 @@
 
 | Status | Variants |
 |---|---|
-| valid | 2644 |
-| outdated | 0 |
+| valid | 2482 |
+| outdated | 162 |
 | missing | 54 |
 | failed | 6392 |
 
@@ -576,15 +576,15 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `projects/tab-sources` | detail |  | ProjectDetailPage | 64 | 83 | workspace | 18/18 |  |
 | `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 65 | workspace | 18/18 | user-guide/projects.mdx |
 | `projects/wizard-browse` | detail | `/projects/new` | FolderBrowseButton | 9 | 23 | workspace | 18/18 |  |
-| `projects/wizard-database` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 110 | 201 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-embedding` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 110 | 213 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 34 | 22 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-database` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 110 | 201 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-embedding` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 110 | 213 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 34 | 22 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 19 | 14 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 84 | 222 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-schedule` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 18/18 | user-guide/projects.mdx |
-| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 84 | 238 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 84 | 222 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-schedule` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 84 | 238 | workspace | 0/18 | user-guide/projects.mdx |
 
 ### release-notes
 
@@ -615,7 +615,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 384 | 6512 | workspace | 18/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 384 | 6512 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -1554,6 +1554,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `profile/rename-method` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `profile/security` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `projects/compositions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `projects/wizard-database` | all | outdated | changed: code |
+| `projects/wizard-details` | all | outdated | changed: code |
+| `projects/wizard-embedding` | all | outdated | changed: code |
+| `projects/wizard-errors` | all | outdated | changed: code |
+| `projects/wizard-filetypes` | all | outdated | changed: code |
+| `projects/wizard-review` | all | outdated | changed: code |
+| `projects/wizard-schedule` | all | outdated | changed: code |
+| `projects/wizard-sources` | all | outdated | changed: code |
 | `release-notes/new-for-you` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/tab-api-mcp` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1564,6 +1572,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `search-quality/kpis` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/reference` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `search/reranked` | all | outdated | changed: code |
 | `settings/attachments` | all | missing | not generated yet |
 | `settings/code-extensions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/embedding-scope` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
