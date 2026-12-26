@@ -8413,28 +8413,28 @@
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>Το {0} είναι φάκελος του υπολογιστή σου που το ContextIndex στο Docker δεν μπορεί να δει. Εκτέλεσε ξανά το αρχείο εκκίνησης (start-contextindex) και πρόσθεσε αυτόν τον φάκελο ή έναν φάκελο πιο πάνω, ή προσάρτησέ τον στο αρχείο Compose· έπειτα επίλεξέ τον ξανά.</value></data>
   <data name="ImportProject" xml:space="preserve"><value>Εισαγωγή έργου</value></data>
   <data name="ExportProject" xml:space="preserve"><value>Εξαγωγή έργου</value></data>
-  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Μεταφέρετε ένα έργο από άλλον διακομιστή ContextIndex χωρίς νέα ευρετηρίαση ή ενσωμάτωση.</value></data>
+  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Μετάφερε ένα έργο από άλλον διακομιστή ContextIndex χωρίς νέα ευρετηρίαση ή ενσωμάτωση.</value></data>
   <data name="ProjectBundle" xml:space="preserve"><value>Πακέτο έργου</value></data>
   <data name="ProjectBundleFile" xml:space="preserve"><value>Αρχείο πακέτου (.ciproject)</value></data>
-  <data name="ProjectBundleHint" xml:space="preserve"><value>Επιλέξτε ένα αρχείο που δημιουργήθηκε με την «Εξαγωγή έργου». Πρώτα ελέγχεται· τίποτα δεν αλλάζει μέχρι την εισαγωγή.</value></data>
+  <data name="ProjectBundleHint" xml:space="preserve"><value>Επίλεξε ένα αρχείο που δημιουργήθηκε με την «Εξαγωγή έργου». Πρώτα ελέγχεται· τίποτα δεν αλλάζει μέχρι την εισαγωγή.</value></data>
   <data name="ImportBundleSummary" xml:space="preserve"><value>{0} έγγραφα, {1} τμήματα, {2} διανύσματα, εξαγωγή από το ContextIndex {3}.</value></data>
-  <data name="ImportProjectExists" xml:space="preserve"><value>Υπάρχει ήδη έργο με το αναγνωριστικό {0}. Εισαγάγετε άλλο.</value></data>
+  <data name="ImportProjectExists" xml:space="preserve"><value>Υπάρχει ήδη έργο με το αναγνωριστικό {0}. Δώσε άλλο.</value></data>
   <data name="ImportModelCompatible" xml:space="preserve"><value>Το μοντέλο ενσωμάτωσης {0} δίνει εδώ τα ίδια διανύσματα: τίποτα δεν ενσωματώνεται ξανά.</value></data>
   <data name="ImportNoVectors" xml:space="preserve"><value>Το πακέτο δεν έχει διανύσματα (το έργο δεν είχε σημασιολογική αναζήτηση).</value></data>
-  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Κατεβάστε πρώτα το μοντέλο ενσωμάτωσης {0}· μετά το πακέτο ελέγχεται ξανά.</value></data>
+  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Κατέβασε πρώτα το μοντέλο ενσωμάτωσης {0}· μετά το πακέτο ελέγχεται ξανά.</value></data>
   <data name="ImportAcceptLicense" xml:space="preserve"><value>Αποδέχομαι την άδεια του μοντέλου ({0})</value></data>
   <data name="ImportDownloadModel" xml:space="preserve"><value>Λήψη μοντέλου</value></data>
-  <data name="ImportModelUnavailable" xml:space="preserve"><value>Κανένα προφίλ ενσωμάτωσης αυτού του διακομιστή δεν έχει τον διανυσματικό χώρο {0}. Ρυθμίστε το προφίλ ή κάντε εισαγωγή με νέα ενσωμάτωση.</value></data>
-  <data name="ImportModelMismatch" xml:space="preserve"><value>Το μοντέλο {0} δίνει άλλα διανύσματα σε αυτόν τον διακομιστή, οπότε τα διανύσματα του πακέτου δεν μπορούν να χρησιμοποιηθούν. Μπορείτε να κάνετε εισαγωγή με νέα ενσωμάτωση.</value></data>
-  <data name="ImportModelUnverified" xml:space="preserve"><value>Τα διανύσματα του {0} δεν μπορούν να συγκριθούν σε αυτόν τον διακομιστή, οπότε δεν χρησιμοποιούνται. Μπορείτε να κάνετε εισαγωγή με νέα ενσωμάτωση.</value></data>
+  <data name="ImportModelUnavailable" xml:space="preserve"><value>Κανένα προφίλ ενσωμάτωσης αυτού του διακομιστή δεν έχει τον διανυσματικό χώρο {0}. Ρύθμισε το προφίλ ή κάνε εισαγωγή με νέα ενσωμάτωση.</value></data>
+  <data name="ImportModelMismatch" xml:space="preserve"><value>Το μοντέλο {0} δίνει άλλα διανύσματα σε αυτόν τον διακομιστή, οπότε τα διανύσματα του πακέτου δεν μπορούν να χρησιμοποιηθούν. Μπορείς να κάνεις εισαγωγή με νέα ενσωμάτωση.</value></data>
+  <data name="ImportModelUnverified" xml:space="preserve"><value>Τα διανύσματα του {0} δεν μπορούν να συγκριθούν σε αυτόν τον διακομιστή, οπότε δεν χρησιμοποιούνται. Μπορείς να κάνεις εισαγωγή με νέα ενσωμάτωση.</value></data>
   <data name="ImportReembed" xml:space="preserve"><value>Παράλειψη των διανυσμάτων και νέα ενσωμάτωση με το προεπιλεγμένο μοντέλο του διακομιστή</value></data>
   <data name="ImportSourceFolders" xml:space="preserve"><value>Φάκελοι πηγών σε αυτόν τον διακομιστή</value></data>
-  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Εισαγάγετε τη θέση κάθε φακέλου σε αυτόν τον διακομιστή. Ένας κενός φάκελος εισάγεται απενεργοποιημένος: τα έγγραφά του παραμένουν αναζητήσιμα και τίποτα δεν διαβάζεται ή διαγράφεται μέχρι να τον αντιστοιχίσετε στις ρυθμίσεις του έργου.</value></data>
+  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Δώσε τη θέση κάθε φακέλου σε αυτόν τον διακομιστή. Ένας κενός φάκελος εισάγεται απενεργοποιημένος: τα έγγραφά του παραμένουν αναζητήσιμα και τίποτα δεν διαβάζεται ή διαγράφεται μέχρι να τον αντιστοιχίσεις στις ρυθμίσεις του έργου.</value></data>
   <data name="ImportFolderWas" xml:space="preserve"><value>Στον διακομιστή εξαγωγής: {0}</value></data>
   <data name="ProjectImported" xml:space="preserve"><value>Το έργο {0} εισήχθη. Φάκελοι χωρίς αντιστοίχιση: {1}.</value></data>
   <data name="ImportErrorInvalid" xml:space="preserve"><value>Το αρχείο δεν είναι έγκυρο πακέτο έργου.</value></data>
   <data name="ImportErrorTooLarge" xml:space="preserve"><value>Το πακέτο είναι πολύ μεγάλο για τον ελεύθερο χώρο του διακομιστή.</value></data>
   <data name="ImportErrorDamaged" xml:space="preserve"><value>Το πακέτο είναι κατεστραμμένο ή το περιεχόμενό του δεν συμφωνεί με το μανιφέστο.</value></data>
-  <data name="ImportErrorNewer" xml:space="preserve"><value>Το πακέτο δημιουργήθηκε από νεότερη έκδοση του ContextIndex. Ενημερώστε πρώτα τον διακομιστή.</value></data>
-  <data name="ImportErrorNotImportable" xml:space="preserve"><value>Το πακέτο δεν μπορεί να εισαχθεί έτσι. Ελέγξτε το αναγνωριστικό του έργου και τους φακέλους.</value></data>
+  <data name="ImportErrorNewer" xml:space="preserve"><value>Το πακέτο δημιουργήθηκε από νεότερη έκδοση του ContextIndex. Ενημέρωσε πρώτα τον διακομιστή.</value></data>
+  <data name="ImportErrorNotImportable" xml:space="preserve"><value>Το πακέτο δεν μπορεί να εισαχθεί έτσι. Έλεγξε το αναγνωριστικό του έργου και τους φακέλους.</value></data>
 </root>

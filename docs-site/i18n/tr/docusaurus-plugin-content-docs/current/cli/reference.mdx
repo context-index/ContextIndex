@@ -61,9 +61,9 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Yerel veya uzak | Arama dizinini kayıtlı içerikten oluştur ve denetle (aramalar henüz değişmez). |
 | [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Yerel veya uzak | Projenin aramalarının yeniden oluşturulan arama dizinini kullanmasını sağla. |
 | [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Yerel veya uzak | Aramaların yeniden projenin kendi tablolarını kullanmasını sağla ve arama dizinini sil. |
-| [`projects export`](#projects-export) | Yerel veya uzak | Bir projeyi (belgeler, vektörler ve yapılandırma) başka bir sunucu için paket olarak dışa aktarın. |
-| [`projects import-check`](#projects-import-check) | Yerel veya uzak | Bir proje paketini denetleyin: model, vektör uzayı, proje kimliği ve kaynak klasörler. Hiçbir şeyi değiştirmez. |
-| [`projects import`](#projects-import) | Yerel veya uzak | Bir proje paketini yeniden dizinlemeden veya gömmeden içe aktarın. |
+| [`projects export`](#projects-export) | Yerel veya uzak | Bir projeyi (belgeler, vektörler ve yapılandırma) başka bir sunucu için paket olarak dışa aktar. |
+| [`projects import-check`](#projects-import-check) | Yerel veya uzak | Bir proje paketini denetle: model, vektör uzayı, proje kimliği ve kaynak klasörler. Hiçbir şeyi değiştirmez. |
+| [`projects import`](#projects-import) | Yerel veya uzak | Bir proje paketini yeniden dizinlemeden veya gömmeden içe aktar. |
 | [`indexing status`](#indexing-status) | Uzak | Projelerin dizinleme durumu; süren çalışmaların canlı ilerlemesiyle birlikte. |
 | [`indexing watch`](#indexing-watch) | Uzak | Git'in sunucuda kullanılabilir olup olmadığı ve hangi projelerin izlendiği; şu anda izlenmeyen klasörlerle birlikte. |
 | [`runs list`](#runs-list) | Uzak | Dizinleme çalışmaları, en yenisi önce, filtrelerle. |
@@ -1319,9 +1319,9 @@ contextindex projects storage engine-index revert <id>
 
 ### `contextindex projects export` {#projects-export}
 
-Bir projeyi (belgeler, vektörler ve yapılandırma) başka bir sunucu için paket olarak dışa aktarın.
+Bir projeyi (belgeler, vektörler ve yapılandırma) başka bir sunucu için paket olarak dışa aktar.
 
-Paket her belgenin dizinlenmiş metnini içerir: ona kaynak dosyalar gibi davranın.
+Paket her belgenin dizinlenmiş metnini içerir: ona kaynak dosyalar gibi davran.
 
 ```text
 contextindex projects export <id> [--output <file>]
@@ -1339,7 +1339,7 @@ contextindex projects export <id> [--output <file>]
 
 ### `contextindex projects import-check` {#projects-import-check}
 
-Bir proje paketini denetleyin: model, vektör uzayı, proje kimliği ve kaynak klasörler. Hiçbir şeyi değiştirmez.
+Bir proje paketini denetle: model, vektör uzayı, proje kimliği ve kaynak klasörler. Hiçbir şeyi değiştirmez.
 
 ```text
 contextindex projects import-check <file> [--id <id>] [--folder <name=path>]
@@ -1358,9 +1358,9 @@ contextindex projects import-check <file> [--id <id>] [--folder <name=path>]
 
 ### `contextindex projects import` {#projects-import}
 
-Bir proje paketini yeniden dizinlemeden veya gömmeden içe aktarın.
+Bir proje paketini yeniden dizinlemeden veya gömmeden içe aktar.
 
-Eksik bir katalog modeli önce 'contextindex models download &lt;model>' ile indirilir (modelin kabul edilecek bir lisansı varsa --accept-license ekleyin).
+Eksik bir katalog modeli önce 'contextindex models download &lt;model>' ile indirilir (modelin kabul edilecek bir lisansı varsa --accept-license ekle).
 
 ```text
 contextindex projects import <file> [--id <id>] [--folder <name=path>] [--reembed]

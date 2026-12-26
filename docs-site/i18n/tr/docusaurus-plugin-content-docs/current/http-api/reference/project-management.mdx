@@ -14,9 +14,9 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
-| [`GET /api/v1/manage/projects/{id}/export`](#get-manage-projects-id-export) | Bir projeyi paket olarak indirin: dizinlenmiş belgeleri ve vektörleri (bir SQLite dosyası) ile gömme modelini ve kaynak klasörleri içeren bir bildirim dosyası. | Yönetici |
-| [`POST /api/v1/manage/project-bundles/inspect`](#post-manage-project-bundles-inspect) | Bir proje paketini içe aktarmadan denetleyin: paket dosyasıyla multipart/form-data ve isteğe bağlı projectId ile folder=name=path alanları. | Yönetici |
-| [`POST /api/v1/manage/project-bundles/import`](#post-manage-project-bundles-import) | Bir proje paketini içe aktarın: paket dosyasıyla multipart/form-data; isteğe bağlı projectId, reembed=true ve bu sunucudaki her kaynak klasör için bir folder=name=path alanı. Yolu olmayan klasörler devre dışı içe aktarılır. | Yönetici |
+| [`GET /api/v1/manage/projects/{id}/export`](#get-manage-projects-id-export) | Bir projeyi paket olarak indir: dizinlenmiş belgeleri ve vektörleri (bir SQLite dosyası) ile gömme modelini ve kaynak klasörleri içeren bir bildirim dosyası. | Yönetici |
+| [`POST /api/v1/manage/project-bundles/inspect`](#post-manage-project-bundles-inspect) | Bir proje paketini içe aktarmadan denetle: paket dosyasıyla multipart/form-data ve isteğe bağlı projectId ile folder=name=path alanları. | Yönetici |
+| [`POST /api/v1/manage/project-bundles/import`](#post-manage-project-bundles-import) | Bir proje paketini içe aktar: paket dosyasıyla multipart/form-data; isteğe bağlı projectId, reembed=true ve bu sunucudaki her kaynak klasör için bir folder=name=path alanı. Yolu olmayan klasörler devre dışı içe aktarılır. | Yönetici |
 | [`GET /api/v1/manage/projects`](#get-manage-projects) | Çağıranın görebildiği proje yapılandırmaları (klasör yolları yalnızca çağıranın yönetebildiği projeler için gösterilir). | Oturum |
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Bir proje ve bilgi veritabanını oluştur. | Yönetici |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Tek bir proje yapılandırması (klasör yolları yalnızca çağıran projeyi yönetebiliyorsa); oluşturulan bir projenin Location değeri. | Oturum |
@@ -29,7 +29,7 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 ## `GET /api/v1/manage/projects/{id}/export` {#get-manage-projects-id-export}
 
-Bir projeyi paket olarak indirin: dizinlenmiş belgeleri ve vektörleri (bir SQLite dosyası) ile gömme modelini ve kaynak klasörleri içeren bir bildirim dosyası.
+Bir projeyi paket olarak indir: dizinlenmiş belgeleri ve vektörleri (bir SQLite dosyası) ile gömme modelini ve kaynak klasörleri içeren bir bildirim dosyası.
 
 | | |
 |---|---|
@@ -63,7 +63,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 ## `POST /api/v1/manage/project-bundles/inspect` {#post-manage-project-bundles-inspect}
 
-Bir proje paketini içe aktarmadan denetleyin: paket dosyasıyla multipart/form-data ve isteğe bağlı projectId ile folder=name=path alanları.
+Bir proje paketini içe aktarmadan denetle: paket dosyasıyla multipart/form-data ve isteğe bağlı projectId ile folder=name=path alanları.
 
 | | |
 |---|---|
@@ -108,7 +108,7 @@ curl -X POST \
 
 ## `POST /api/v1/manage/project-bundles/import` {#post-manage-project-bundles-import}
 
-Bir proje paketini içe aktarın: paket dosyasıyla multipart/form-data; isteğe bağlı projectId, reembed=true ve bu sunucudaki her kaynak klasör için bir folder=name=path alanı. Yolu olmayan klasörler devre dışı içe aktarılır.
+Bir proje paketini içe aktar: paket dosyasıyla multipart/form-data; isteğe bağlı projectId, reembed=true ve bu sunucudaki her kaynak klasör için bir folder=name=path alanı. Yolu olmayan klasörler devre dışı içe aktarılır.
 
 | | |
 |---|---|

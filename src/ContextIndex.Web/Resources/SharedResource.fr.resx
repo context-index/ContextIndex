@@ -8413,28 +8413,28 @@
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} est un dossier de ton ordinateur que ContextIndex dans Docker ne voit pas. Relance le fichier de démarrage (start-contextindex) et ajoute ce dossier ou un dossier parent, ou monte-le dans ton fichier Compose ; puis choisis-le à nouveau.</value></data>
   <data name="ImportProject" xml:space="preserve"><value>Importer un projet</value></data>
   <data name="ExportProject" xml:space="preserve"><value>Exporter le projet</value></data>
-  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Reprenez un projet d’un autre serveur ContextIndex sans l’indexer ni calculer ses vecteurs à nouveau.</value></data>
+  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Reprends un projet d’un autre serveur ContextIndex sans l’indexer ni calculer ses vecteurs à nouveau.</value></data>
   <data name="ProjectBundle" xml:space="preserve"><value>Paquet de projet</value></data>
   <data name="ProjectBundleFile" xml:space="preserve"><value>Fichier du paquet (.ciproject)</value></data>
-  <data name="ProjectBundleHint" xml:space="preserve"><value>Choisissez un fichier créé avec « Exporter le projet ». Il est d’abord vérifié ; rien ne change avant l’importation.</value></data>
+  <data name="ProjectBundleHint" xml:space="preserve"><value>Choisis un fichier créé avec « Exporter le projet ». Il est d’abord vérifié ; rien ne change avant l’importation.</value></data>
   <data name="ImportBundleSummary" xml:space="preserve"><value>{0} documents, {1} fragments, {2} vecteurs, exporté par ContextIndex {3}.</value></data>
-  <data name="ImportProjectExists" xml:space="preserve"><value>Un projet avec l’identifiant {0} existe déjà. Saisissez-en un autre.</value></data>
+  <data name="ImportProjectExists" xml:space="preserve"><value>Un projet avec l’identifiant {0} existe déjà. Saisis-en un autre.</value></data>
   <data name="ImportModelCompatible" xml:space="preserve"><value>Le modèle d’embedding {0} donne ici les mêmes vecteurs : rien n’est recalculé.</value></data>
   <data name="ImportNoVectors" xml:space="preserve"><value>Le paquet ne contient aucun vecteur (le projet n’avait pas de recherche sémantique).</value></data>
-  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Téléchargez d’abord le modèle d’embedding {0} ; le paquet est ensuite vérifié à nouveau.</value></data>
+  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Télécharge d’abord le modèle d’embedding {0} ; le paquet est ensuite vérifié à nouveau.</value></data>
   <data name="ImportAcceptLicense" xml:space="preserve"><value>J’accepte la licence du modèle ({0})</value></data>
   <data name="ImportDownloadModel" xml:space="preserve"><value>Télécharger le modèle</value></data>
-  <data name="ImportModelUnavailable" xml:space="preserve"><value>Aucun profil d’embedding de ce serveur n’a l’espace vectoriel {0}. Configurez le profil, ou importez en recalculant les vecteurs.</value></data>
-  <data name="ImportModelMismatch" xml:space="preserve"><value>Le modèle {0} donne d’autres vecteurs sur ce serveur : ceux du paquet ne peuvent pas être utilisés. Vous pouvez importer en les recalculant.</value></data>
-  <data name="ImportModelUnverified" xml:space="preserve"><value>Les vecteurs de {0} ne peuvent pas être comparés sur ce serveur et ne sont donc pas réutilisés. Vous pouvez importer en les recalculant.</value></data>
+  <data name="ImportModelUnavailable" xml:space="preserve"><value>Aucun profil d’embedding de ce serveur n’a l’espace vectoriel {0}. Configure le profil, ou importe en recalculant les vecteurs.</value></data>
+  <data name="ImportModelMismatch" xml:space="preserve"><value>Le modèle {0} donne d’autres vecteurs sur ce serveur : ceux du paquet ne peuvent pas être utilisés. Tu peux importer en les recalculant.</value></data>
+  <data name="ImportModelUnverified" xml:space="preserve"><value>Les vecteurs de {0} ne peuvent pas être comparés sur ce serveur et ne sont donc pas réutilisés. Tu peux importer en les recalculant.</value></data>
   <data name="ImportReembed" xml:space="preserve"><value>Ignorer les vecteurs et les recalculer avec le modèle par défaut de ce serveur</value></data>
   <data name="ImportSourceFolders" xml:space="preserve"><value>Dossiers sources sur ce serveur</value></data>
-  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Indiquez où se trouve chaque dossier sur ce serveur. Un dossier laissé vide est importé désactivé : ses documents restent consultables, et rien n’est lu ni supprimé tant que vous ne l’associez pas dans les paramètres du projet.</value></data>
+  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Indique où se trouve chaque dossier sur ce serveur. Un dossier laissé vide est importé désactivé : ses documents restent consultables, et rien n’est lu ni supprimé tant que tu ne l’associes pas dans les paramètres du projet.</value></data>
   <data name="ImportFolderWas" xml:space="preserve"><value>Sur le serveur d’origine : {0}</value></data>
   <data name="ProjectImported" xml:space="preserve"><value>Projet {0} importé. Dossiers non encore associés : {1}.</value></data>
   <data name="ImportErrorInvalid" xml:space="preserve"><value>Le fichier n’est pas un paquet de projet valide.</value></data>
   <data name="ImportErrorTooLarge" xml:space="preserve"><value>Le paquet est trop volumineux pour l’espace libre de ce serveur.</value></data>
   <data name="ImportErrorDamaged" xml:space="preserve"><value>Le paquet est endommagé ou son contenu ne correspond pas à son manifeste.</value></data>
-  <data name="ImportErrorNewer" xml:space="preserve"><value>Le paquet a été créé par une version plus récente de ContextIndex. Mettez d’abord ce serveur à jour.</value></data>
-  <data name="ImportErrorNotImportable" xml:space="preserve"><value>Le paquet ne peut pas être importé ainsi. Vérifiez l’identifiant du projet et les dossiers.</value></data>
+  <data name="ImportErrorNewer" xml:space="preserve"><value>Le paquet a été créé par une version plus récente de ContextIndex. Mets d’abord ce serveur à jour.</value></data>
+  <data name="ImportErrorNotImportable" xml:space="preserve"><value>Le paquet ne peut pas être importé ainsi. Vérifie l’identifiant du projet et les dossiers.</value></data>
 </root>
