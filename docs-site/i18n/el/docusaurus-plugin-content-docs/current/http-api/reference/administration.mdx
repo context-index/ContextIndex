@@ -79,6 +79,7 @@ toc_max_heading_level: 2
 | [`PUT /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#put-admin-plugins-credentials-pluginid-name) | Εισαγωγή ή αντικατάσταση διαπιστευτηρίων που δηλώνει το πρόσθετο· κρυπτογραφούνται αμέσως και δεν επιστρέφονται, δεν καταγράφονται στα αρχεία καταγραφής ούτε στο αρχείο ελέγχου. | Διαχειριστής |
 | [`DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#delete-admin-plugins-credentials-pluginid-name) | Αφαίρεση αποθηκευμένων διαπιστευτηρίων ενός πρόσθετου. | Διαχειριστής |
 | [`POST /api/v1/admin/plugins/packages`](#post-admin-plugins-packages) | Εγκατάσταση ή ενημέρωση ενός πακέτου προσθέτου (.cipkg) χωρίς επανεκκίνηση· στη συνέχεια το πακέτο πρέπει να εγκριθεί για να εκτελεστεί. | Διαχειριστής |
+| [`GET /api/v1/admin/plugins/packages/{pluginId}/data`](#get-admin-plugins-packages-pluginid-data) | Τα δεδομένα που κρατά ένα πρόσθετο, ανά είδος με πλήθος και μέγεθος: όσα μπορεί να διαγράψει η αφαίρεσή του (δοκιμαστική εκτέλεση). | Διαχειριστής |
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](#delete-admin-plugins-packages-pluginid) | Αφαίρεση ενός εγκατεστημένου προσθέτου: ανάκληση των εγκρίσεών του, απενεργοποίησή του χωρίς επανεκκίνηση και διαγραφή του φακέλου πακέτου του. | Διαχειριστής |
 | [`GET /api/v1/admin/plugins/host-version`](#get-admin-plugins-host-version) | Επίσημα πρόσθετα και αυτή η έκδοση του ContextIndex: αν κάθε εγκατεστημένο πρόσθετο είναι δοκιμασμένο, μη δοκιμασμένο ή μη συμβατό με αυτήν την έκδοση, και η έκδοση που προσφέρει το κατάστημα cloud. | Διαχειριστής |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](#post-admin-plugins-host-version-acknowledge) | Επιβεβαίωση ότι τα εγκατεστημένα επίσημα πρόσθετα που δεν έχουν δοκιμαστεί με αυτήν την έκδοση του ContextIndex συνεχίζουν να εκτελούνται. | Διαχειριστής |
@@ -3070,11 +3071,49 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/plugins/packages"
 ```
 
+## `GET /api/v1/admin/plugins/packages/{pluginId}/data` {#get-admin-plugins-packages-pluginid-data}
+
+Τα δεδομένα που κρατά ένα πρόσθετο, ανά είδος με πλήθος και μέγεθος: όσα μπορεί να διαγράψει η αφαίρεσή του (δοκιμαστική εκτέλεση).
+
+Τα είδη: data-store, protected-store, credentials, permissions, licence, selections, settings και, για πρόσθετο με σύνδεσμο πηγών, indexed-documents (τα ευρετηριασμένα έγγραφα των φακέλων που διαβάζει ο σύνδεσμός του).
+
+| | |
+|---|---|
+| Πρόσβαση | Διαχειριστής: ο ρόλος διαχειριστή (συνεδρία προγράμματος περιήγησης ή κλειδί API ενός διαχειριστή με το εύρος `admin`). |
+| Έλεγχος ταυτότητας | Κλειδί API στο `X-Api-Key`· `Authorization: Bearer` με κλειδί API (`cix_…`) ή token πρόσβασης OAuth (εύρος `contextindex.read`)· συνεδρία προγράμματος περιήγησης (cookie `ContextIndex.Auth`)· Τα κλειδιά API απαιτούν το εύρος `admin`· τα tokens πρόσβασης OAuth λαμβάνουν `403` |
+| Όριο ρυθμού αιτημάτων | [Διαχείριση πρόσθετων](../versioning#rate-limits): ανά κλειδί API, διαφορετικά ανά χρήστη, διαφορετικά ανά διεύθυνση πελάτη |
+
+**Παράμετροι**
+
+| Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
+|---|---|---|---|---|---|
+| `pluginId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό προσθέτου (id στο manifest του προσθέτου). |
+
+**Αποκρίσεις**
+
+| Κατάσταση | Σημασία | Σώμα |
+|---|---|---|
+| `200` | OK | `application/json`: [`PluginUninstallPreview`](#schema-pluginuninstallpreview) |
+| `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `404` | Δεν βρέθηκε | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `409` | Σύγκρουση | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `413` | Πολύ μεγάλο φορτίο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+| `429` | Πάρα πολλά αιτήματα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
+
+**Παράδειγμα**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/plugins/packages/acme.search-boost/data"
+```
+
 ## `DELETE /api/v1/admin/plugins/packages/{pluginId}` {#delete-admin-plugins-packages-pluginid}
 
 Αφαίρεση ενός εγκατεστημένου προσθέτου: ανάκληση των εγκρίσεών του, απενεργοποίησή του χωρίς επανεκκίνηση και διαγραφή του φακέλου πακέτου του.
 
-Τα πρόσθετα που παρέχουν συνδέσμους πηγών ή παρόχους ενσωματώσεων παραμένουν ενεργά μέχρι την επανεκκίνηση. Η άδεια και τα προστατευμένα δεδομένα του προσθέτου διατηρούνται.
+Τα πρόσθετα που παρέχουν συνδέσμους πηγών ή παρόχους ενσωματώσεων παραμένουν ενεργά μέχρι την επανεκκίνηση. Τα δεδομένα του προσθέτου διατηρούνται και χρησιμοποιούνται ξανά μετά από επανεγκατάσταση, εκτός από τα είδη που ορίζονται με delete (επανάλαβε την παράμετρο· δες τη λίστα δεδομένων), κάτι που απαιτεί και confirm=&lt;plugin id>. Τα διαγραμμένα δεδομένα δεν μπορούν να ανακτηθούν.
 
 | | |
 |---|---|
@@ -3088,13 +3127,15 @@ curl -X POST \
 | Όνομα | Θέση | Τύπος | Υποχρεωτικό | Προεπιλογή | Περιγραφή |
 |---|---|---|---|---|---|
 | `pluginId` | διαδρομή | συμβολοσειρά | ναι |  | Αναγνωριστικό προσθέτου (id στο manifest του προσθέτου). |
+| `delete` | ερώτημα | πίνακας συμβολοσειρών | όχι |  | Ένα είδος δεδομένων του προσθέτου προς διαγραφή (επανάλαβέ το για περισσότερα)· αν παραλειφθεί, διατηρούνται όλα. Ποια είδη έχει το πρόσθετο: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Συνήθεις τιμές:<br/>- `data-store`: Καταχωρήσεις της αποθήκης δεδομένων του προσθέτου<br/>- `protected-store`: Τα προστατευμένα δεδομένα του προσθέτου<br/>- `credentials`: Αποθηκευμένα διαπιστευτήρια<br/>- `permissions`: Χορηγημένα δικαιώματα<br/>- `licence`: Η άδεια χρήσης του προσθέτου<br/>- `selections`: Επιλογές από όσα παρέχει το πρόσθετο<br/>- `settings`: Οι ρυθμίσεις του προσθέτου<br/>- `indexed-documents`: Τα ευρετηριασμένα έγγραφα των φακέλων που διαβάζει ο σύνδεσμος πηγής του |
+| `confirm` | ερώτημα | συμβολοσειρά | όχι |  | Ξανά το αναγνωριστικό του προσθέτου, απαιτείται όταν δίνεται το delete: επιβεβαιώνει ότι τα δεδομένα διαγράφονται οριστικά. |
 | `X-Requested-With` | κεφαλίδα | συμβολοσειρά, μία από τις τιμές `ContextIndex` | ναι | `ContextIndex` | Προστασία CSRF της συνεδρίας προγράμματος περιήγησης: τα αιτήματα που αλλάζουν κατάσταση πρέπει να στέλνουν ακριβώς αυτή την κεφαλίδα και αυτή την τιμή (προσυμπληρωμένη εδώ). |
 
 **Αποκρίσεις**
 
 | Κατάσταση | Σημασία | Σώμα |
 |---|---|---|
-| `200` | OK | `application/json`: [`PluginActionResult`](#schema-pluginactionresult) |
+| `200` | OK | `application/json`: [`PluginUninstallResult`](#schema-pluginuninstallresult) |
 | `400` | Μη έγκυρο αίτημα | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `401` | Μη εξουσιοδοτημένο | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
 | `403` | Απαγορεύεται | `application/problem+json`: [λεπτομέρειες προβλήματος](../errors#the-format) |
@@ -10072,6 +10113,14 @@ curl -X DELETE \
 | `entries` | πίνακας από [`PluginDataEntryInfo`](#schema-plugindataentryinfo) | ναι |  |
 | `next` | συμβολοσειρά, με δυνατότητα null | ναι |  |
 
+### `PluginDataKindInfo` {#schema-plugindatakindinfo}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `kind` | συμβολοσειρά | ναι |  |
+| `count` | ακέραιος (int64) | ναι |  |
+| `bytes` | ακέραιος (int64), με δυνατότητα null | ναι |  |
+
 ### `PluginDataOverview` {#schema-plugindataoverview}
 
 | Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
@@ -10672,6 +10721,24 @@ curl -X DELETE \
 | `kind` | συμβολοσειρά | ναι |  |
 | `releasedAt` | συμβολοσειρά (date-time) | ναι |  |
 | `releasedBy` | συμβολοσειρά | ναι |  |
+
+### `PluginUninstallPreview` {#schema-pluginuninstallpreview}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `pluginId` | συμβολοσειρά | ναι |  |
+| `data` | πίνακας από [`PluginDataKindInfo`](#schema-plugindatakindinfo) | ναι |  |
+
+### `PluginUninstallResult` {#schema-pluginuninstallresult}
+
+| Ιδιότητα | Τύπος | Υποχρεωτικό | Περιγραφή |
+|---|---|---|---|
+| `outcome` | συμβολοσειρά | ναι |  |
+| `message` | συμβολοσειρά | ναι |  |
+| `plugin` | [`PluginInfo`](#schema-plugininfo), με δυνατότητα null | ναι |  |
+| `reindexRecommended` | λογική τιμή | ναι |  |
+| `deleted` | πίνακας από [`PluginDataKindInfo`](#schema-plugindatakindinfo) | ναι |  |
+| `failed` | πίνακας συμβολοσειρών | ναι |  |
 
 ### `PluginUnloadInfo` {#schema-pluginunloadinfo}
 

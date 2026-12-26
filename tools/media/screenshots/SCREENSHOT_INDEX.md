@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-508 screenshots, 9090 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
+509 screenshots, 9108 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
 
 | Status | Variants |
 |---|---|
 | valid | 3213 |
 | outdated | 5769 |
-| missing | 108 |
+| missing | 126 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -534,6 +534,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
 | `plugins/test-index-download` | detail |  | PluginCloudSection | 35 | 11 | admin | 0/18 |  |
+| `plugins/uninstall-dialog` | detail | `/admin/plugins` | PluginUninstallDialog | 10 | 35 | admin | 0/18 |  |
 | `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 8/18 | administration/plugins.mdx |
 
 ### profile
@@ -898,6 +899,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | PluginStorePage | `plugins/cloud-settings-save-bar`, `plugins/cloud-store-needs-link`, `plugins/store-cloud-link` |
 | PluginTabs | `plugins/tabs` |
 | PluginUiContributionsSection | `plugin-ui/admin-list` |
+| PluginUninstallDialog | `plugins/uninstall-dialog` |
 | PluginsPage | `plugins/install`, `plugins/overview`, `plugins/page` |
 | PrivacyScopeNotice | `settings/privacy-scope` |
 | ProcessPanel | `system-monitor/process` |
@@ -958,22 +960,22 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 508 |
-| Routes | 508 |
-| Icon | 505 |
-| Button | 490 |
-| FrameSweep | 490 |
-| Callout | 476 |
+| App | 509 |
+| Routes | 509 |
+| Icon | 506 |
+| Button | 491 |
+| FrameSweep | 491 |
+| Callout | 477 |
 | Badge | 451 |
-| Dialog | 433 |
+| Dialog | 434 |
 | PluginTeaser | 410 |
 | Section | 397 |
-| TextField | 380 |
+| TextField | 381 |
 | ErrorState | 375 |
 | LogoProgress | 365 |
 | BrandWordmark | 362 |
 | Skeleton | 362 |
-| Checkbox | 360 |
+| Checkbox | 361 |
 | Orbit | 358 |
 | StatusChip | 358 |
 | BrandedPageTitle | 353 |
@@ -1623,6 +1625,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/store-test-detail` | all | outdated | changed: code |
 | `plugins/store-untested` | all | outdated | changed: code, text |
 | `plugins/test-index-download` | all | outdated | changed: code |
+| `plugins/uninstall-dialog` | all | missing | not generated yet |
 | `plugins/upload-free-terms` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `profile/account` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `profile/password-fields` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |

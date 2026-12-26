@@ -2962,7 +2962,24 @@
   <data name="PluginUpdateReplaces" xml:space="preserve"><value>Η έκδοση {0} συνεχίζει να εκτελείται μέχρι να εγκριθεί αυτή η ενημέρωση· η έγκριση κάνει την εναλλαγή χωρίς επανεκκίνηση.</value></data>
   <data name="PluginUninstall" xml:space="preserve"><value>Αφαίρεση</value></data>
   <data name="PluginUninstallNamed" xml:space="preserve"><value>Αφαίρεση προσθέτου {0}</value></data>
-  <data name="PluginUninstallConfirm" xml:space="preserve"><value>Αφαίρεση του προσθέτου {0}; Η έγκρισή του ανακαλείται, απενεργοποιείται χωρίς επανεκκίνηση και τα αρχεία του διαγράφονται. Η άδεια χρήσης και τα δεδομένα του διατηρούνται.</value></data>
+  <data name="PluginUninstallIntro" xml:space="preserve"><value>Η έγκριση του προσθέτου ανακαλείται, το πρόσθετο απενεργοποιείται και τα αρχεία του διαγράφονται. Τα δεδομένα του διατηρούνται και χρησιμοποιούνται ξανά μετά από επανεγκατάσταση, εκτός αν τα επιλέξεις εδώ.</value></data>
+  <data name="PluginUninstallDataLoading" xml:space="preserve"><value>Ανάγνωση των δεδομένων του προσθέτου…</value></data>
+  <data name="PluginUninstallDataFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η εμφάνιση των δεδομένων του προσθέτου. Μπορείς και πάλι να αφαιρέσεις το πρόσθετο· τα δεδομένα του διατηρούνται.</value></data>
+  <data name="PluginUninstallNoData" xml:space="preserve"><value>Αυτό το πρόσθετο δεν κρατά δεδομένα.</value></data>
+  <data name="PluginUninstallDataLegend" xml:space="preserve"><value>Διαγραφή και αυτών των δεδομένων</value></data>
+  <data name="PluginUninstallDeleteWarning" xml:space="preserve"><value>Τα επιλεγμένα δεδομένα διαγράφονται οριστικά και δεν μπορούν να ανακτηθούν.</value></data>
+  <data name="PluginUninstallTypeId" xml:space="preserve"><value>Πληκτρολόγησε {0} για επιβεβαίωση</value></data>
+  <data name="PluginUninstallDeleteFailed" xml:space="preserve"><value>Δεν διαγράφηκαν: {0}. Δες το αρχείο καταγραφής του διακομιστή.</value></data>
+  <data name="PluginUninstallKindDataStore" xml:space="preserve"><value>Αποθήκη δεδομένων του προσθέτου</value></data>
+  <data name="PluginUninstallKindProtectedStore" xml:space="preserve"><value>Προστατευμένες τιμές</value></data>
+  <data name="PluginUninstallKindCredentials" xml:space="preserve"><value>Αποθηκευμένα διαπιστευτήρια</value></data>
+  <data name="PluginUninstallKindPermissions" xml:space="preserve"><value>Χορηγημένα δικαιώματα</value></data>
+  <data name="PluginUninstallKindLicence" xml:space="preserve"><value>Άδεια χρήσης</value></data>
+  <data name="PluginUninstallKindSelections" xml:space="preserve"><value>Επιλογές στα σημεία επέκτασης</value></data>
+  <data name="PluginUninstallKindSettings" xml:space="preserve"><value>Ρυθμίσεις προσθέτου</value></data>
+  <data name="PluginUninstallKindIndexedDocuments" xml:space="preserve"><value>Ευρετηριασμένα έγγραφα των φακέλων πηγής του</value></data>
+  <data name="PluginUninstallItems" xml:space="preserve"><value>{0, plural, one {# στοιχείο} other {# στοιχεία}}</value></data>
+  <data name="PluginUninstallItemsSize" xml:space="preserve"><value>{0, plural, one {# στοιχείο} other {# στοιχεία}} · {1}</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>Το {0} αφαιρέθηκε χωρίς επανεκκίνηση.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>Το {0} αφαιρέθηκε· παρέχει υπηρεσίες και παραμένει ενεργό μέχρι την επανεκκίνηση του ContextIndex.</value></data>
   <data name="ExtensionPointsTitle" xml:space="preserve"><value>Σημεία επέκτασης</value></data>

@@ -2962,7 +2962,24 @@
   <data name="PluginUpdateReplaces" xml:space="preserve"><value>La version {0} continue de s'exécuter jusqu'à l'approbation de cette mise à jour ; l'approbation bascule sans redémarrage.</value></data>
   <data name="PluginUninstall" xml:space="preserve"><value>Supprimer</value></data>
   <data name="PluginUninstallNamed" xml:space="preserve"><value>Supprimer le plugin {0}</value></data>
-  <data name="PluginUninstallConfirm" xml:space="preserve"><value>Supprimer le plugin {0} ? Son approbation est révoquée, il est désactivé sans redémarrage et ses fichiers sont supprimés. Sa licence et ses données sont conservées.</value></data>
+  <data name="PluginUninstallIntro" xml:space="preserve"><value>L'approbation du plugin est révoquée, il est désactivé et ses fichiers sont supprimés. Ses données sont conservées et réutilisées après une réinstallation, sauf si tu les sélectionnes ici.</value></data>
+  <data name="PluginUninstallDataLoading" xml:space="preserve"><value>Lecture des données du plugin…</value></data>
+  <data name="PluginUninstallDataFailed" xml:space="preserve"><value>Impossible de lister les données du plugin. Tu peux quand même supprimer le plugin ; ses données sont conservées.</value></data>
+  <data name="PluginUninstallNoData" xml:space="preserve"><value>Ce plugin ne conserve aucune donnée.</value></data>
+  <data name="PluginUninstallDataLegend" xml:space="preserve"><value>Supprimer aussi ces données</value></data>
+  <data name="PluginUninstallDeleteWarning" xml:space="preserve"><value>Les données sélectionnées sont supprimées définitivement et ne peuvent pas être restaurées.</value></data>
+  <data name="PluginUninstallTypeId" xml:space="preserve"><value>Saisis {0} pour confirmer</value></data>
+  <data name="PluginUninstallDeleteFailed" xml:space="preserve"><value>Non supprimé : {0}. Consulte le journal du serveur.</value></data>
+  <data name="PluginUninstallKindDataStore" xml:space="preserve"><value>Magasin de données du plugin</value></data>
+  <data name="PluginUninstallKindProtectedStore" xml:space="preserve"><value>Valeurs protégées</value></data>
+  <data name="PluginUninstallKindCredentials" xml:space="preserve"><value>Identifiants enregistrés</value></data>
+  <data name="PluginUninstallKindPermissions" xml:space="preserve"><value>Autorisations accordées</value></data>
+  <data name="PluginUninstallKindLicence" xml:space="preserve"><value>Licence</value></data>
+  <data name="PluginUninstallKindSelections" xml:space="preserve"><value>Choix aux points d'extension</value></data>
+  <data name="PluginUninstallKindSettings" xml:space="preserve"><value>Paramètres du plugin</value></data>
+  <data name="PluginUninstallKindIndexedDocuments" xml:space="preserve"><value>Documents indexés de ses dossiers sources</value></data>
+  <data name="PluginUninstallItems" xml:space="preserve"><value>{0, plural, one {# élément} other {# éléments}}</value></data>
+  <data name="PluginUninstallItemsSize" xml:space="preserve"><value>{0, plural, one {# élément} other {# éléments}} · {1}</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>{0} a été supprimé sans redémarrage.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} a été supprimé ; comme il fournit des services, il reste actif jusqu'au redémarrage de ContextIndex.</value></data>
   <data name="ExtensionPointsTitle" xml:space="preserve"><value>Points d'extension</value></data>

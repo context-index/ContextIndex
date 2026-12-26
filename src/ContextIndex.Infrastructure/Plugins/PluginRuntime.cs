@@ -238,6 +238,13 @@ public sealed partial class PluginRuntime : IPluginAnalyzerSource, IDisposable
     /// <summary>Embedding provider factories of plugins loaded at startup (registered as services).</summary>
     public List<IEmbeddingProviderFactory> StartupEmbeddingProviderFactories { get; } = [];
 
+    /// <summary>The source connectors of the loaded versions of one plugin.</summary>
+    public IReadOnlyList<ISourceConnector> SourceConnectorsOf(string pluginId)
+    {
+        lock (sync)
+            return entries.Values.Where(e => e.PluginId == pluginId && e.Loaded is not null).SelectMany(e => e.Loaded!.SourceConnectors).ToList();
+    }
+
     public PluginScan Scan() => PluginPackageScanner.Scan(PluginsDirectory, logger);
 
     /// <summary>Matches a package against configuration and database approvals.</summary>

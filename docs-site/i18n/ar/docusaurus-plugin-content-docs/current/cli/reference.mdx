@@ -336,7 +336,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`plugins status`](#plugins-status) | بعيد | اعرض حالة المكوّن الإضافي وما يقدّمه والخطوة التالية. |
 | [`plugins list`](#plugins-list) | محلي أو بعيد | سرد حزم المكوّنات الإضافية مع حالتها والتحقق من ناشرها. |
 | [`plugins install`](#plugins-install) | محلي أو بعيد | تثبيت حزمة مكوّن إضافي أو تحديثها (يُتحقَّق منها ومن توقيعها كما في الرفع؛ ولا تعمل إلا بعد اعتمادها). |
-| [`plugins uninstall`](#plugins-uninstall) | محلي أو بعيد | إبطال حزمة مكوّن إضافي مثبَّتة وإلغاء تنشيطها وإزالتها. |
+| [`plugins uninstall`](#plugins-uninstall) | محلي أو بعيد | إلغاء اعتماد حزمة مكوّن إضافي مثبّتة وتعطيلها وإزالتها. يُحتفظ ببياناتها ما لم يذكرها --delete-data. |
 | [`plugins approve`](#plugins-approve) | بعيد | اعتماد مكوّن إضافي مثبّت. |
 | [`plugins revoke`](#plugins-revoke) | بعيد | إبطال اعتماد مكوّن إضافي (يتوقف عن العمل). |
 | [`plugins rescan`](#plugins-rescan) | بعيد | إعادة فحص دليل المكوّنات الإضافية. |
@@ -6107,17 +6107,24 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
-إبطال حزمة مكوّن إضافي مثبَّتة وإلغاء تنشيطها وإزالتها.
+إلغاء اعتماد حزمة مكوّن إضافي مثبّتة وتعطيلها وإزالتها. يُحتفظ ببياناتها ما لم يذكرها --delete-data.
+
+دون --delete-data تُستخدم البيانات من جديد بعد إعادة التثبيت. قائمة --dry-run متاحة أيضًا عبر GET /api/v1/admin/plugins/packages/\{pluginId\}/data.
 
 ```text
-contextindex plugins uninstall <plugin-id>
+contextindex plugins uninstall <plugin-id> [--delete-data <kinds>] [--dry-run]
 ```
 
 | | |
 |---|---|
 | الوضع | محلي أو بعيد |
 | HTTP API | `DELETE /api/v1/admin/plugins/packages/{pluginId}` |
-| سجل التدقيق | `plugin.package.uninstalled` |
+| سجل التدقيق | `plugin.package.uninstalled`<br/>`plugin.uninstall.data-deleted` |
+
+| الخيار | الوصف |
+|---|---|
+| `--delete-data <kinds>` | حذف هذه البيانات الخاصة بالمكوّن الإضافي نهائيًا أيضًا: قائمة مفصولة بفواصل من data-store, protected-store, credentials, permissions, licence, selections, settings, indexed-documents، أو all. يطلب منك كتابة معرّف المكوّن الإضافي. |
+| `--dry-run` | عرض بيانات المكوّن الإضافي فقط حسب النوع مع العدد؛ لا يُزال شيء. |
 
 ### `contextindex plugins approve` {#plugins-approve}
 

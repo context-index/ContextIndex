@@ -2962,7 +2962,24 @@
   <data name="PluginUpdateReplaces" xml:space="preserve"><value>Bu güncelleme onaylanana kadar {0} sürümü çalışmaya devam eder; onay, yeniden başlatma olmadan geçişi yapar.</value></data>
   <data name="PluginUninstall" xml:space="preserve"><value>Kaldır</value></data>
   <data name="PluginUninstallNamed" xml:space="preserve"><value>Eklentiyi kaldır: {0}</value></data>
-  <data name="PluginUninstallConfirm" xml:space="preserve"><value>'{0}' eklentisi kaldırılsın mı? Onayı iptal edilir, yeniden başlatma olmadan devre dışı bırakılır ve dosyaları silinir. Lisansı ve verileri korunur.</value></data>
+  <data name="PluginUninstallIntro" xml:space="preserve"><value>Eklentinin onayı iptal edilir, eklenti devre dışı bırakılır ve dosyaları silinir. Burada seçmediğin sürece verileri korunur ve yeniden kurulumdan sonra tekrar kullanılır.</value></data>
+  <data name="PluginUninstallDataLoading" xml:space="preserve"><value>Eklentinin verileri okunuyor…</value></data>
+  <data name="PluginUninstallDataFailed" xml:space="preserve"><value>Eklentinin verileri listelenemedi. Eklentiyi yine de kaldırabilirsin; verileri korunur.</value></data>
+  <data name="PluginUninstallNoData" xml:space="preserve"><value>Bu eklenti veri tutmuyor.</value></data>
+  <data name="PluginUninstallDataLegend" xml:space="preserve"><value>Bu verileri de sil</value></data>
+  <data name="PluginUninstallDeleteWarning" xml:space="preserve"><value>Seçilen veriler kalıcı olarak silinir ve geri getirilemez.</value></data>
+  <data name="PluginUninstallTypeId" xml:space="preserve"><value>Onaylamak için {0} yaz</value></data>
+  <data name="PluginUninstallDeleteFailed" xml:space="preserve"><value>Silinemedi: {0}. Sunucu günlüğüne bak.</value></data>
+  <data name="PluginUninstallKindDataStore" xml:space="preserve"><value>Eklenti veri deposu</value></data>
+  <data name="PluginUninstallKindProtectedStore" xml:space="preserve"><value>Korunan değerler</value></data>
+  <data name="PluginUninstallKindCredentials" xml:space="preserve"><value>Kayıtlı kimlik bilgileri</value></data>
+  <data name="PluginUninstallKindPermissions" xml:space="preserve"><value>Verilen izinler</value></data>
+  <data name="PluginUninstallKindLicence" xml:space="preserve"><value>Lisans</value></data>
+  <data name="PluginUninstallKindSelections" xml:space="preserve"><value>Uzantı noktalarındaki seçimler</value></data>
+  <data name="PluginUninstallKindSettings" xml:space="preserve"><value>Eklenti ayarları</value></data>
+  <data name="PluginUninstallKindIndexedDocuments" xml:space="preserve"><value>Kaynak klasörlerinin dizine alınmış belgeleri</value></data>
+  <data name="PluginUninstallItems" xml:space="preserve"><value>{0, plural, one {# öğe} other {# öğe}}</value></data>
+  <data name="PluginUninstallItemsSize" xml:space="preserve"><value>{0, plural, one {# öğe} other {# öğe}} · {1}</value></data>
   <data name="PluginUninstalled" xml:space="preserve"><value>{0} yeniden başlatma olmadan kaldırıldı.</value></data>
   <data name="PluginUninstalledRestart" xml:space="preserve"><value>{0} kaldırıldı; hizmet sağladığı için ContextIndex yeniden başlatılana kadar etkin kalır.</value></data>
   <data name="ExtensionPointsTitle" xml:space="preserve"><value>Genişletme noktaları</value></data>

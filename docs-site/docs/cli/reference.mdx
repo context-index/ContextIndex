@@ -336,7 +336,7 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`plugins status`](#plugins-status) | Remote | Show the plugin lifecycle, contributions and next action. |
 | [`plugins list`](#plugins-list) | Local or remote | List plugin packages with status and publisher verification. |
 | [`plugins install`](#plugins-install) | Local or remote | Install or update a plugin package (validated and signature-checked like an upload; it runs only after approval). |
-| [`plugins uninstall`](#plugins-uninstall) | Local or remote | Revoke, deactivate and remove an installed plugin package. |
+| [`plugins uninstall`](#plugins-uninstall) | Local or remote | Revoke, deactivate and remove an installed plugin package. Its data is kept unless --delete-data names it. |
 | [`plugins approve`](#plugins-approve) | Remote | Approve an installed plugin. |
 | [`plugins revoke`](#plugins-revoke) | Remote | Revoke a plugin's approval (it stops running). |
 | [`plugins rescan`](#plugins-rescan) | Remote | Rescan the plugin directory. |
@@ -6107,17 +6107,24 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
-Revoke, deactivate and remove an installed plugin package.
+Revoke, deactivate and remove an installed plugin package. Its data is kept unless --delete-data names it.
+
+Without --delete-data the data is used again after a reinstall. The listing of --dry-run is also GET /api/v1/admin/plugins/packages/\{pluginId\}/data.
 
 ```text
-contextindex plugins uninstall <plugin-id>
+contextindex plugins uninstall <plugin-id> [--delete-data <kinds>] [--dry-run]
 ```
 
 | | |
 |---|---|
 | Mode | Local or remote |
 | HTTP API | `DELETE /api/v1/admin/plugins/packages/{pluginId}` |
-| Audited | `plugin.package.uninstalled` |
+| Audited | `plugin.package.uninstalled`<br/>`plugin.uninstall.data-deleted` |
+
+| Option | Description |
+|---|---|
+| `--delete-data <kinds>` | Also delete this data of the plugin, for good: a comma separated list of data-store, protected-store, credentials, permissions, licence, selections, settings, indexed-documents, or all. Asks you to type the plugin id. |
+| `--dry-run` | Only list the plugin's data by kind with counts; nothing is removed. |
 
 ### `contextindex plugins approve` {#plugins-approve}
 

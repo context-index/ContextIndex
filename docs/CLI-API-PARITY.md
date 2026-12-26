@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 238 | 117 | 18 | 10 |
-| Now | 238 | 224 | 226 | 221 |
+| Before | 239 | 118 | 19 | 11 |
+| Now | 239 | 225 | 227 | 222 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 220 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 445 (16 local only, 330 remote only, 99 both).
+Status now: 221 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 445 (16 local only, 330 remote only, 99 both).
 
 ## Sign-in and account
 
@@ -192,6 +192,7 @@ Status now: 220 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | PluginInstalledList | Plugin lifecycle and next action | R | PluginAdministrationService.GetLifecycleAsync | `GET /api/v1/admin/plugins/{pluginId}/lifecycle` | `plugins status` | administrator | – | ✅ | none |
 | PluginsPage | Plugins overview | R | PluginAdministrationService.GetOverviewAsync | `GET /api/v1/admin/plugins` | `plugins list` | administrator | – | ✅: The analyzer registry and Tree-sitter grammar details of the page are not in the API yet. | api+cli |
 | PluginsPage, PluginPackageUpload | Install (upload) and uninstall packages | W | PluginPackageInstaller | `POST /api/v1/admin/plugins/packages`<br/>`DELETE /api/v1/admin/plugins/packages/{pluginId}` | `plugins install`<br/>`plugins uninstall` | administrator | `plugin.package.installed`<br/>`plugin.package.updated`<br/>`plugin.package.unchanged`<br/>`plugin.package.rejected`<br/>`plugin.package.uninstalled`<br/>`plugin.free-terms.accepted` | ✅ | api+cli |
+| PluginUninstallDialog | Remove a plugin and choose which of its data is deleted (listing first) | W | PluginUninstallService | `GET /api/v1/admin/plugins/packages/{pluginId}/data`<br/>`DELETE /api/v1/admin/plugins/packages/{pluginId}` | `plugins uninstall` | administrator | `plugin.package.uninstalled`<br/>`plugin.uninstall.data-deleted` | ✅ | api+cli |
 | PluginApprovePanel, PluginsPage | Approve (reviewed signature or typed id), revoke, rescan, re-index all | W | PluginAdministrationService | `POST /api/v1/admin/plugins/approvals`<br/>`DELETE /api/v1/admin/plugins/approvals/{sha256}`<br/>`POST /api/v1/admin/plugins/rescan`<br/>`POST /api/v1/admin/plugins/reindex` | `plugins approve`<br/>`plugins revoke`<br/>`plugins rescan`<br/>`plugins reindex` | administrator | `plugin.approved`<br/>`plugin.revoked`<br/>`plugin.rescanned`<br/>`plugin.reindex-requested` | ✅ | api |
 | PluginsPage, PluginPermissionsPanel | Declared plugin permissions (network hosts, credentials, sensitive capabilities) with the decisions | R | PluginAdministrationService.ListPermissionsAsync / GetPermissionsAsync | `GET /api/v1/admin/plugins/permissions`<br/>`GET /api/v1/admin/plugins/permissions/{pluginId}` | `plugins permissions` | administrator | – | ✅: Credentials show only whether a value is stored, never the value; not offered over MCP (MCP never acts as an administrator). | none |
 | PluginsPage, PluginPermissionsPanel | Grant or deny declared plugin permissions (with the approval or later) | W | PluginAdministrationService.ApproveAsync / DecidePermissionsAsync | `POST /api/v1/admin/plugins/approvals`<br/>`PUT /api/v1/admin/plugins/permissions/{pluginId}` | `plugins approve`<br/>`plugins permission-grant`<br/>`plugins permission-deny` | administrator | `plugin.permission.granted`<br/>`plugin.permission.denied` | ✅ | none |

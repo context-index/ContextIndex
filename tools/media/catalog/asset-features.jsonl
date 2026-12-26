@@ -14839,6 +14839,11 @@
 {"asset": "screenshot:plugins/test-index-download", "feature": "admin.plugins.cloud.artifacts.download", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/test-index-download", "feature": "admin.plugins.cloud.artifacts.entry", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/test-index-download", "feature": "admin.plugins.cloud.artifacts.entry.test", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/uninstall-dialog", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
+{"asset": "screenshot:plugins/uninstall-dialog", "feature": "admin.plugins.uninstall-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/uninstall-dialog", "feature": "admin.plugins.uninstall-dialog.confirm", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/uninstall-dialog", "feature": "admin.plugins.uninstall-dialog.data", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:plugins/uninstall-dialog", "feature": "admin.plugins.uninstall-dialog.remove", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins", "relation": "shows", "origin": "auto", "rule": "route /admin/plugins"}
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugins/upload-free-terms", "feature": "admin.plugins.install.free-terms.accept", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

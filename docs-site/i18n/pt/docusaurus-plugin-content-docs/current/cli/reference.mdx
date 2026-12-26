@@ -336,7 +336,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`plugins status`](#plugins-status) | Remoto | Mostra o ciclo de vida do plugin, os seus contributos e a próxima ação. |
 | [`plugins list`](#plugins-list) | Local ou remoto | Lista os pacotes de plugins com o estado e a verificação do editor. |
 | [`plugins install`](#plugins-install) | Local ou remoto | Instala ou atualiza um pacote de plugin (validado e com a assinatura verificada, como um carregamento; só é executado após aprovação). |
-| [`plugins uninstall`](#plugins-uninstall) | Local ou remoto | Revoga, desativa e remove um pacote de plugin instalado. |
+| [`plugins uninstall`](#plugins-uninstall) | Local ou remoto | Revogar, desativar e remover um pacote de plugin instalado. Os dados são mantidos, a menos que --delete-data os indique. |
 | [`plugins approve`](#plugins-approve) | Remoto | Aprovar um plugin instalado. |
 | [`plugins revoke`](#plugins-revoke) | Remoto | Revoga a aprovação de um plugin (deixa de ser executado). |
 | [`plugins rescan`](#plugins-rescan) | Remoto | Analisa novamente o diretório de plugins. |
@@ -6107,17 +6107,24 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
-Revoga, desativa e remove um pacote de plugin instalado.
+Revogar, desativar e remover um pacote de plugin instalado. Os dados são mantidos, a menos que --delete-data os indique.
+
+Sem --delete-data os dados são usados novamente após uma reinstalação. A lista de --dry-run também está em GET /api/v1/admin/plugins/packages/\{pluginId\}/data.
 
 ```text
-contextindex plugins uninstall <plugin-id>
+contextindex plugins uninstall <plugin-id> [--delete-data <kinds>] [--dry-run]
 ```
 
 | | |
 |---|---|
 | Modo | Local ou remoto |
 | HTTP API | `DELETE /api/v1/admin/plugins/packages/{pluginId}` |
-| Auditado | `plugin.package.uninstalled` |
+| Auditado | `plugin.package.uninstalled`<br/>`plugin.uninstall.data-deleted` |
+
+| Opção | Descrição |
+|---|---|
+| `--delete-data <kinds>` | Eliminar também definitivamente estes dados do plugin: uma lista separada por vírgulas de data-store, protected-store, credentials, permissions, licence, selections, settings, indexed-documents, ou all. Pede-te para escreveres o id do plugin. |
+| `--dry-run` | Apenas listar os dados do plugin por tipo com as quantidades; nada é removido. |
 
 ### `contextindex plugins approve` {#plugins-approve}
 

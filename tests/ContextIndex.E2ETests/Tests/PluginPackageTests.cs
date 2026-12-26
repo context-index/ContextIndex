@@ -273,7 +273,7 @@ public sealed class PluginPackageUiTests(PackageServerFixture fixture, Playwrigh
         // Remove (in the row's menu): deactivated and deleted at runtime.
         await card.GetByTestId("plugin-actions").ClickAsync();
         await card.GetByTestId("plugin-uninstall").ClickAsync();
-        await ConfirmDialogAsync("Remove");
+        await Page.GetByTestId("plugin-uninstall-submit").ClickAsync();
         await ExpectSnackbarAsync("acme.lines was removed without a restart.");
         await Expect(CardOf("acme.lines")).ToHaveCountAsync(0);
         await GotoAsync("/admin/settings?tab=code-extensions");

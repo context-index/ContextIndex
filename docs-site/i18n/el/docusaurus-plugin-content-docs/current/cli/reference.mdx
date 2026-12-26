@@ -336,7 +336,7 @@ description: "Κάθε εντολή του εργαλείου γραμμής ε�
 | [`plugins status`](#plugins-status) | Απομακρυσμένη | Εμφάνισε τον κύκλο ζωής του πρόσθετου, τις συνεισφορές του και την επόμενη ενέργεια. |
 | [`plugins list`](#plugins-list) | Τοπική ή απομακρυσμένη | Λίστα πακέτων προσθέτων με κατάσταση και επαλήθευση εκδότη. |
 | [`plugins install`](#plugins-install) | Τοπική ή απομακρυσμένη | Εγκατάσταση ή ενημέρωση ενός πακέτου προσθέτου (επικύρωση και έλεγχος υπογραφής όπως σε μια μεταφόρτωση· εκτελείται μόνο μετά από έγκριση). |
-| [`plugins uninstall`](#plugins-uninstall) | Τοπική ή απομακρυσμένη | Ανάκληση, απενεργοποίηση και αφαίρεση ενός εγκατεστημένου πακέτου προσθέτου. |
+| [`plugins uninstall`](#plugins-uninstall) | Τοπική ή απομακρυσμένη | Ανάκληση, απενεργοποίηση και αφαίρεση ενός εγκατεστημένου πακέτου προσθέτου. Τα δεδομένα του διατηρούνται, εκτός αν τα ορίζει το --delete-data. |
 | [`plugins approve`](#plugins-approve) | Απομακρυσμένη | Έγκριση εγκατεστημένου προσθέτου. |
 | [`plugins revoke`](#plugins-revoke) | Απομακρυσμένη | Ανάκληση της έγκρισης ενός προσθέτου (παύει να εκτελείται). |
 | [`plugins rescan`](#plugins-rescan) | Απομακρυσμένη | Εκ νέου σάρωση του καταλόγου προσθέτων. |
@@ -6107,17 +6107,24 @@ contextindex plugins install <package.cipkg> [--accept-free-terms] [--use <perso
 
 ### `contextindex plugins uninstall` {#plugins-uninstall}
 
-Ανάκληση, απενεργοποίηση και αφαίρεση ενός εγκατεστημένου πακέτου προσθέτου.
+Ανάκληση, απενεργοποίηση και αφαίρεση ενός εγκατεστημένου πακέτου προσθέτου. Τα δεδομένα του διατηρούνται, εκτός αν τα ορίζει το --delete-data.
+
+Χωρίς --delete-data τα δεδομένα χρησιμοποιούνται ξανά μετά από επανεγκατάσταση. Η λίστα του --dry-run είναι διαθέσιμη και με GET /api/v1/admin/plugins/packages/\{pluginId\}/data.
 
 ```text
-contextindex plugins uninstall <plugin-id>
+contextindex plugins uninstall <plugin-id> [--delete-data <kinds>] [--dry-run]
 ```
 
 | | |
 |---|---|
 | Λειτουργία | Τοπική ή απομακρυσμένη |
 | HTTP API | `DELETE /api/v1/admin/plugins/packages/{pluginId}` |
-| Καταγραφή ελέγχου | `plugin.package.uninstalled` |
+| Καταγραφή ελέγχου | `plugin.package.uninstalled`<br/>`plugin.uninstall.data-deleted` |
+
+| Επιλογή | Περιγραφή |
+|---|---|
+| `--delete-data <kinds>` | Οριστική διαγραφή και αυτών των δεδομένων του προσθέτου: λίστα χωρισμένη με κόμματα από data-store, protected-store, credentials, permissions, licence, selections, settings, indexed-documents ή all. Σου ζητά να πληκτρολογήσεις το αναγνωριστικό του προσθέτου. |
+| `--dry-run` | Μόνο εμφάνιση των δεδομένων του προσθέτου ανά είδος με πλήθος· δεν αφαιρείται τίποτα. |
 
 ### `contextindex plugins approve` {#plugins-approve}
 

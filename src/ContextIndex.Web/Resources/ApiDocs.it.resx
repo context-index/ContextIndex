@@ -516,7 +516,9 @@
   <data name="PlacementSettingTypes_22c26b48" xml:space="preserve"><value>PlacementSettingTypes.</value></data>
   <data name="Plain_files_Git_is_dc165d8d" xml:space="preserve"><value>File semplici; Git viene ignorato.</value></data>
   <data name="Plugin_id_id_in_e10ccd2a" xml:space="preserve"><value>Id del plugin (id nel manifest del plugin).</value></data>
-  <data name="Plugins_contributing_source_connectors_4bc8f05e" xml:space="preserve"><value>I plugin che forniscono connettori di sorgenti o provider di embedding restano attivi fino a un riavvio. La licenza e i dati protetti del plugin vengono mantenuti.</value></data>
+  <data name="The_data_a_plugin_34112782" xml:space="preserve"><value>I dati conservati da un plugin, per tipo con quantità e dimensioni: ciò che la rimozione può eliminare (una simulazione).</value></data>
+  <data name="The_kinds_data_store_8f4ee5ab" xml:space="preserve"><value>I tipi: data-store, protected-store, credentials, permissions, licence, selections, settings e, per un plugin con un connettore di sorgenti, indexed-documents (i documenti indicizzati delle cartelle lette dal suo connettore).</value></data>
+  <data name="Plugins_contributing_source_connectors_ea51abe2" xml:space="preserve"><value>I plugin che forniscono connettori di sorgenti o provider di embedding restano attivi fino a un riavvio. I dati del plugin vengono mantenuti e riutilizzati dopo una reinstallazione, tranne i tipi indicati con delete (ripeti il parametro; vedi l'elenco dei dati), che richiede anche confirm=&lt;plugin id&gt;. I dati eliminati non possono essere ripristinati.</value></data>
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>Database PostgreSQL</value></data>
   <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: per ogni server, i pool di questo processo (database di gestione, tabelle della conoscenza condivise, database di progetto, proprietario dello schema) con Max/Min Pool Size, timeout, multiplexing e le connessioni in uso e inattive (statistiche dei pool Npgsql), max_connections, superuser_reserved_connections e reserved_connections, e le sessioni dei database di ContextIndex per applicazione e stato (pg_stat_activity). budgets confronta il caso peggiore (dimensioni dei pool x processi) con le connessioni disponibili; canExceed=true significa che il server può esaurire le connessioni. SQLite: il file del database di gestione, la modalità journal e il busy timeout.</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>Server PostgreSQL con pgvector.</value></data>
@@ -1629,4 +1631,16 @@ versione minima, così che nessuna versione precedente venga eseguita con una li
   <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Elenca le cartelle che un amministratore può scegliere come cartelle sorgente, un livello alla volta (solo nomi di cartelle, mai file).</value></data>
   <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>La cartella di cui vengono elencate le sottocartelle (un percorso del server o il percorso dell'host di una cartella montata dall'host Docker); vuoto: le cartelle di partenza.</value></data>
   <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Senza path: le cartelle di partenza (le cartelle montate dall'host Docker, altrimenti le radici sorgente consentite, altrimenti le unità locali). Con path (un percorso del server o il percorso dell'host di una cartella montata): le sue sottocartelle. displayPath è il percorso dell'host in Docker; registra path. selectable: la policy delle sorgenti accetta la cartella. I collegamenti che escono dalla cartella di partenza, i percorsi di rete e le posizioni protette non vengono mai elencati. Le chiavi API di sola lettura vengono rifiutate.</value></data>
+  <data name="A_kind_of_the_ad703425" xml:space="preserve"><value>Un tipo di dati del plugin da eliminare (ripetilo per più tipi); se omesso, si mantiene tutto. Quali tipi ha il plugin: GET /api/v1/admin/plugins/packages/{pluginId}/data.</value></data>
+  <data name="Entries_of_the_plugin_95788930" xml:space="preserve"><value>Voci dell'archivio dati del plugin</value></data>
+  <data name="Granted_permissions_1c7260d9" xml:space="preserve"><value>Autorizzazioni concesse</value></data>
+  <data name="Selections_of_what_the_ac3e871f" xml:space="preserve"><value>Scelte di ciò che il plugin fornisce</value></data>
+  <data name="Settings_and_credentials_9224dbd9" xml:space="preserve"><value>Impostazioni e credenziali</value></data>
+  <data name="Stored_credentials_2b086509" xml:space="preserve"><value>Credenziali salvate</value></data>
+  <data name="The_data_store_fb568260" xml:space="preserve"><value>L'archivio dati</value></data>
+  <data name="The_indexed_documents_of_6754fd63" xml:space="preserve"><value>I documenti indicizzati delle cartelle lette dal suo connettore sorgente</value></data>
+  <data name="The_plugin_id_again_c76bacf8" xml:space="preserve"><value>Di nuovo l'id del plugin, obbligatorio quando è indicato delete: conferma che i dati vengono eliminati definitivamente.</value></data>
+  <data name="The_plugin_license_fdf1f67d" xml:space="preserve"><value>La licenza del plugin</value></data>
+  <data name="The_plugin_s_protected_98dec956" xml:space="preserve"><value>I dati protetti del plugin</value></data>
+  <data name="The_plugin_s_settings_664a4ecb" xml:space="preserve"><value>Le impostazioni del plugin</value></data>
 </root>

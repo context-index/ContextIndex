@@ -79,6 +79,7 @@ toc_max_heading_level: 2
 | [`PUT /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#put-admin-plugins-credentials-pluginid-name) | إدخال بيانات اعتماد يعلنها المكوّن الإضافي أو استبدالها؛ تُشفَّر فورًا ولا تُعاد أبدًا ولا تُسجَّل في السجلات ولا في سجل التدقيق. | مسؤول |
 | [`DELETE /api/v1/admin/plugins/credentials/{pluginId}/{name}`](#delete-admin-plugins-credentials-pluginid-name) | إزالة بيانات اعتماد مخزَّنة لمكوّن إضافي. | مسؤول |
 | [`POST /api/v1/admin/plugins/packages`](#post-admin-plugins-packages) | تثبيت حزمة مكوّن إضافي (.cipkg) أو تحديثها دون إعادة تشغيل؛ ويجب بعد ذلك اعتماد الحزمة لتعمل. | مسؤول |
+| [`GET /api/v1/admin/plugins/packages/{pluginId}/data`](#get-admin-plugins-packages-pluginid-data) | البيانات التي يحتفظ بها المكوّن الإضافي حسب النوع مع العدد والحجم: ما يمكن حذفه عند إزالته (تشغيل تجريبي). | مسؤول |
 | [`DELETE /api/v1/admin/plugins/packages/{pluginId}`](#delete-admin-plugins-packages-pluginid) | إزالة مكوّن إضافي مثبَّت: إبطال اعتماداته، وتعطيله دون إعادة تشغيل، وحذف مجلد حزمته. | مسؤول |
 | [`GET /api/v1/admin/plugins/host-version`](#get-admin-plugins-host-version) | المكوّنات الإضافية الرسمية وهذا الإصدار من ContextIndex: هل كل مكوّن إضافي مثبَّت مختبَر أو غير مختبَر أو غير متوافق مع هذا الإصدار، والإصدار الذي يعرضه متجر السحابة. | مسؤول |
 | [`POST /api/v1/admin/plugins/host-version/acknowledge`](#post-admin-plugins-host-version-acknowledge) | تأكيد أن المكوّنات الإضافية الرسمية المثبَّتة غير المختبَرة مع هذا الإصدار من ContextIndex تواصل عملها. | مسؤول |
@@ -3070,11 +3071,49 @@ curl -X POST \
   "http://127.0.0.1:5184/api/v1/admin/plugins/packages"
 ```
 
+## `GET /api/v1/admin/plugins/packages/{pluginId}/data` {#get-admin-plugins-packages-pluginid-data}
+
+البيانات التي يحتفظ بها المكوّن الإضافي حسب النوع مع العدد والحجم: ما يمكن حذفه عند إزالته (تشغيل تجريبي).
+
+الأنواع: data-store, protected-store, credentials, permissions, licence, selections, settings، وكذلك indexed-documents للمكوّن الذي يوفّر موصّل مصادر (المستندات المفهرسة من المجلدات التي يقرؤها الموصّل).
+
+| | |
+|---|---|
+| الوصول | المسؤول: دور المسؤول (جلسة متصفح، أو مفتاح API لمسؤول بالنطاق `admin`). |
+| المصادقة | مفتاح API في `X-Api-Key`؛ `Authorization: Bearer` مع مفتاح API (`cix_…`) أو رمز وصول OAuth (النطاق `contextindex.read`)؛ جلسة المتصفح (ملف تعريف الارتباط `ContextIndex.Auth`)؛ تحتاج مفاتيح API إلى النطاق `admin`؛ وتتلقى رموز وصول OAuth الاستجابة `403` |
+| حد المعدل | [إدارة المكوّنات الإضافية](../versioning#rate-limits): لكل مفتاح API، وإلا فلكل مستخدم، وإلا فلكل عنوان عميل |
+
+**المعلمات**
+
+| الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
+|---|---|---|---|---|---|
+| `pluginId` | المسار | سلسلة نصية | نعم |  | معرّف المكوّن الإضافي (قيمة id في بيان المكوّن الإضافي). |
+
+**الاستجابات**
+
+| الحالة | المعنى | المتن |
+|---|---|---|
+| `200` | تم بنجاح | `application/json`: [`PluginUninstallPreview`](#schema-pluginuninstallpreview) |
+| `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `404` | غير موجود | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `409` | تعارض | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `413` | الحمولة كبيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+| `429` | طلبات كثيرة جدًا | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
+
+**مثال**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/admin/plugins/packages/acme.search-boost/data"
+```
+
 ## `DELETE /api/v1/admin/plugins/packages/{pluginId}` {#delete-admin-plugins-packages-pluginid}
 
 إزالة مكوّن إضافي مثبَّت: إبطال اعتماداته، وتعطيله دون إعادة تشغيل، وحذف مجلد حزمته.
 
-تظل المكوّنات الإضافية التي تضيف موصلات مصادر أو مزوّدي تضمين نشطة حتى إعادة التشغيل. يُحتفظ بترخيص المكوّن الإضافي وبياناته المحمية.
+تظل المكوّنات الإضافية التي تضيف موصلات مصادر أو مزوّدي تضمين نشطة حتى إعادة التشغيل. يُحتفظ ببيانات المكوّن الإضافي وتُستخدم من جديد بعد إعادة تثبيته، باستثناء الأنواع المذكورة في delete (كرّر المعامل؛ راجع قائمة البيانات)، ويتطلب ذلك أيضًا confirm=&lt;plugin id>. لا يمكن استرجاع البيانات المحذوفة.
 
 | | |
 |---|---|
@@ -3088,13 +3127,15 @@ curl -X POST \
 | الاسم | الموضع | النوع | مطلوب | الافتراضي | الوصف |
 |---|---|---|---|---|---|
 | `pluginId` | المسار | سلسلة نصية | نعم |  | معرّف المكوّن الإضافي (قيمة id في بيان المكوّن الإضافي). |
+| `delete` | الاستعلام | مصفوفة من السلاسل النصية | لا |  | نوع من بيانات المكوّن الإضافي المطلوب حذفها (كرّر المعامل لأكثر من نوع)؛ عند تركه تبقى البيانات كلها. لمعرفة أنواع البيانات لدى المكوّن الإضافي: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>القيم الشائعة:<br/>- `data-store`: مدخلات مخزن بيانات المكوّن الإضافي<br/>- `protected-store`: البيانات المحمية للمكوّن الإضافي<br/>- `credentials`: بيانات الاعتماد المحفوظة<br/>- `permissions`: الأذونات الممنوحة<br/>- `licence`: ترخيص المكوّن الإضافي<br/>- `selections`: الاختيارات لما يوفّره المكوّن الإضافي<br/>- `settings`: إعدادات المكوّن الإضافي<br/>- `indexed-documents`: المستندات المفهرسة من المجلدات التي يقرأها موصّل المصدر الخاص به |
+| `confirm` | الاستعلام | سلسلة نصية | لا |  | معرّف المكوّن الإضافي مرة أخرى، وهو مطلوب عند تحديد delete: يؤكد حذف البيانات نهائيًا. |
 | `X-Requested-With` | الترويسة | سلسلة نصية، إحدى القيم `ContextIndex` | نعم | `ContextIndex` | حماية CSRF لجلسة المتصفح: يجب أن ترسل الطلبات التي تغيّر الحالة هذه الترويسة وهذه القيمة بالضبط (معبّأة مسبقًا هنا). |
 
 **الاستجابات**
 
 | الحالة | المعنى | المتن |
 |---|---|---|
-| `200` | تم بنجاح | `application/json`: [`PluginActionResult`](#schema-pluginactionresult) |
+| `200` | تم بنجاح | `application/json`: [`PluginUninstallResult`](#schema-pluginuninstallresult) |
 | `400` | طلب غير صالح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `401` | غير مصرَّح | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
 | `403` | محظور | `application/problem+json`: [تفاصيل المشكلة](../errors#the-format) |
@@ -10072,6 +10113,14 @@ curl -X DELETE \
 | `entries` | مصفوفة من [`PluginDataEntryInfo`](#schema-plugindataentryinfo) | نعم |  |
 | `next` | سلسلة نصية، يقبل null | نعم |  |
 
+### `PluginDataKindInfo` {#schema-plugindatakindinfo}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `kind` | سلسلة نصية | نعم |  |
+| `count` | عدد صحيح (int64) | نعم |  |
+| `bytes` | عدد صحيح (int64)، يقبل null | نعم |  |
+
 ### `PluginDataOverview` {#schema-plugindataoverview}
 
 | الخاصية | النوع | مطلوب | الوصف |
@@ -10672,6 +10721,24 @@ curl -X DELETE \
 | `kind` | سلسلة نصية | نعم |  |
 | `releasedAt` | سلسلة نصية (date-time) | نعم |  |
 | `releasedBy` | سلسلة نصية | نعم |  |
+
+### `PluginUninstallPreview` {#schema-pluginuninstallpreview}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `pluginId` | سلسلة نصية | نعم |  |
+| `data` | مصفوفة من [`PluginDataKindInfo`](#schema-plugindatakindinfo) | نعم |  |
+
+### `PluginUninstallResult` {#schema-pluginuninstallresult}
+
+| الخاصية | النوع | مطلوب | الوصف |
+|---|---|---|---|
+| `outcome` | سلسلة نصية | نعم |  |
+| `message` | سلسلة نصية | نعم |  |
+| `plugin` | [`PluginInfo`](#schema-plugininfo)، يقبل null | نعم |  |
+| `reindexRecommended` | قيمة منطقية | نعم |  |
+| `deleted` | مصفوفة من [`PluginDataKindInfo`](#schema-plugindatakindinfo) | نعم |  |
+| `failed` | مصفوفة من السلاسل النصية | نعم |  |
 
 ### `PluginUnloadInfo` {#schema-pluginunloadinfo}
 

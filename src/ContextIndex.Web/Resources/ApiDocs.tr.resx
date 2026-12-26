@@ -516,7 +516,9 @@
   <data name="PlacementSettingTypes_22c26b48" xml:space="preserve"><value>PlacementSettingTypes.</value></data>
   <data name="Plain_files_Git_is_dc165d8d" xml:space="preserve"><value>Düz dosyalar; Git yok sayılır.</value></data>
   <data name="Plugin_id_id_in_e10ccd2a" xml:space="preserve"><value>Eklenti kimliği (eklenti manifestindeki id).</value></data>
-  <data name="Plugins_contributing_source_connectors_4bc8f05e" xml:space="preserve"><value>Kaynak bağlayıcıları veya embedding sağlayıcıları ekleyen eklentiler yeniden başlatmaya kadar etkin kalır. Eklentinin lisansı ve korunan verileri saklanır.</value></data>
+  <data name="The_data_a_plugin_34112782" xml:space="preserve"><value>Bir eklentinin tuttuğu veriler, türe göre sayı ve boyutlarıyla: kaldırılırken silinebilecekler (deneme çalıştırması).</value></data>
+  <data name="The_kinds_data_store_8f4ee5ab" xml:space="preserve"><value>Türler: data-store, protected-store, credentials, permissions, licence, selections, settings ve kaynak bağlayıcısı olan bir eklenti için indexed-documents (bağlayıcısının okuduğu klasörlerin dizine alınmış belgeleri).</value></data>
+  <data name="Plugins_contributing_source_connectors_ea51abe2" xml:space="preserve"><value>Kaynak bağlayıcıları veya embedding sağlayıcıları ekleyen eklentiler yeniden başlatmaya kadar etkin kalır. Eklentinin verileri korunur ve yeniden kurulumdan sonra tekrar kullanılır; delete ile adı verilen türler hariç (parametreyi tekrarla; veri listesine bak), bu ayrıca confirm=&lt;plugin id&gt; gerektirir. Silinen veriler geri getirilemez.</value></data>
   <data name="PostgreSQL_database_31c8bd45" xml:space="preserve"><value>PostgreSQL veritabanı</value></data>
   <data name="PostgreSQL_per_server_the_c75e3283" xml:space="preserve"><value>PostgreSQL: sunucu başına bu işlemin havuzları (yönetim veritabanı, paylaşılan bilgi tabloları, proje veritabanları, şema sahibi); Max/Min Pool Size, zaman aşımları, multiplexing ile kullanımdaki ve boştaki bağlantılar (Npgsql havuz istatistikleri), max_connections, superuser_reserved_connections ve reserved_connections, ayrıca ContextIndex veritabanlarının oturumları, uygulamaya ve duruma göre (pg_stat_activity). budgets en kötü durumu (havuz boyutları x işlemler) kullanılabilir bağlantılarla karşılaştırır; canExceed=true sunucunun bağlantılarının tükenebileceği anlamına gelir. SQLite: yönetim veritabanı dosyası, günlük modu (journal mode) ve meşgul zaman aşımı (busy timeout).</value></data>
   <data name="PostgreSQL_server_with_pgvector_b2312816" xml:space="preserve"><value>pgvector içeren PostgreSQL sunucusu.</value></data>
@@ -1629,4 +1631,16 @@ daha eski hiçbir sürümün böyle bir lisansla çalışmaması için bir en d�
   <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Bir yöneticinin kaynak klasör olarak seçebileceği klasörleri her seferinde bir düzey listeler (yalnızca klasör adları, asla dosyalar).</value></data>
   <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>Alt klasörleri listelenen klasör (bir sunucu yolu veya Docker ana makinesinden bağlanmış bir klasörün ana makine yolu); boş: başlangıç klasörleri.</value></data>
   <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>path olmadan: başlangıç klasörleri (Docker ana makinesinden bağlanan klasörler, yoksa izin verilen kaynak kökleri, yoksa yerel sürücüler). path ile (bir sunucu yolu veya bağlanmış bir klasörün ana makine yolu): alt klasörleri. displayPath, Docker'daki ana makine yoludur; path değerini kaydet. selectable: kaynak ilkesi klasörü kabul eder. Başlangıç klasöründen çıkan bağlantılar, ağ yolları ve korumalı konumlar asla listelenmez. Salt okunur API anahtarları reddedilir.</value></data>
+  <data name="A_kind_of_the_ad703425" xml:space="preserve"><value>Eklentinin silinecek bir veri türü (birden fazlası için yinele); belirtilmezse tümü korunur. Eklentide hangi türlerin olduğu: GET /api/v1/admin/plugins/packages/{pluginId}/data.</value></data>
+  <data name="Entries_of_the_plugin_95788930" xml:space="preserve"><value>Eklenti veri deposundaki girdiler</value></data>
+  <data name="Granted_permissions_1c7260d9" xml:space="preserve"><value>Verilen izinler</value></data>
+  <data name="Selections_of_what_the_ac3e871f" xml:space="preserve"><value>Eklentinin sağladıklarına ilişkin seçimler</value></data>
+  <data name="Settings_and_credentials_9224dbd9" xml:space="preserve"><value>Ayarlar ve kimlik bilgileri</value></data>
+  <data name="Stored_credentials_2b086509" xml:space="preserve"><value>Kayıtlı kimlik bilgileri</value></data>
+  <data name="The_data_store_fb568260" xml:space="preserve"><value>Veri deposu</value></data>
+  <data name="The_indexed_documents_of_6754fd63" xml:space="preserve"><value>Kaynak bağlayıcısının okuduğu klasörlerin dizine alınmış belgeleri</value></data>
+  <data name="The_plugin_id_again_c76bacf8" xml:space="preserve"><value>Yine eklenti kimliği; delete verildiğinde zorunludur: verilerin kalıcı olarak silineceğini onaylar.</value></data>
+  <data name="The_plugin_license_fdf1f67d" xml:space="preserve"><value>Eklenti lisansı</value></data>
+  <data name="The_plugin_s_protected_98dec956" xml:space="preserve"><value>Eklentinin korunan verileri</value></data>
+  <data name="The_plugin_s_settings_664a4ecb" xml:space="preserve"><value>Eklentinin ayarları</value></data>
 </root>
