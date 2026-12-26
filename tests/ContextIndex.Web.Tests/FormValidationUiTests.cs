@@ -219,7 +219,7 @@ public sealed class FormValidationUiTests : IAsyncDisposable
         Assert.Empty(All(cut, "[data-testid=project-storage]"));
         Assert.NotEmpty(All(cut, "[data-ui-id='projects.new.indexing.mode']"));
         var choices = One(cut, "[data-testid=wizard-summary-choices]");
-        Assert.Equal("System default", choices.QuerySelector("[data-ui-key=schedule]")!.TextContent.Trim());
+        Assert.Equal("On change", choices.QuerySelector("[data-ui-key=schedule]")!.TextContent.Trim());
         Assert.Equal("SQLite", choices.QuerySelector("[data-ui-key=database]")!.TextContent.Trim());
 
         Click(cut, "Next");
@@ -247,7 +247,7 @@ public sealed class FormValidationUiTests : IAsyncDisposable
         // The review lists the choices in the order of the steps.
         Assert.Equal(["Name", "Code folders", "Documentation folders", "Indexing mode", "Knowledge database", "Embedding model for this project"],
             All(cut, "[data-testid=wizard-review] dt").Select(d => d.TextContent.Trim()));
-        Assert.Equal("System default", One(cut, "[data-testid=review-schedule]").TextContent.Trim());
+        Assert.Equal("On change", One(cut, "[data-testid=review-schedule]").TextContent.Trim());
     }
 
     [Fact]
