@@ -330,6 +330,7 @@
     private bool committedOnly;
     private bool includeLinked;
     private bool filtersOpen;
+    private bool filtersOpenInitialized;
     private int pageSize = 10;
     private int page = 1;
     private bool searching;
@@ -423,9 +424,13 @@
         collapseDuplicates = DedupeParameter ?? false;
         pageSize = Math.Clamp(SizeParameter ?? defaultPageSize, 1, 50);
         page = Math.Max(1, PageParameter ?? 1);
-        if (!string.IsNullOrWhiteSpace(branch) || !string.IsNullOrWhiteSpace(pathPrefix) || approvedOnly || committedOnly || includeLinked || selectedProjects.Count > 0
-            || SizeParameter is not null)
-            filtersOpen = true;
+        if (!filtersOpenInitialized)
+        {
+            filtersOpenInitialized = true;
+            if (!string.IsNullOrWhiteSpace(branch) || !string.IsNullOrWhiteSpace(pathPrefix) || approvedOnly || committedOnly || includeLinked || selectedProjects.Count > 0
+                || SizeParameter is not null)
+                filtersOpen = true;
+        }
         var current = Navigation.Uri;
         if (string.IsNullOrWhiteSpace(query))
         {
