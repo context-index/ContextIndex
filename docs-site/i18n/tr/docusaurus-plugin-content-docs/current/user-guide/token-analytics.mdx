@@ -72,7 +72,7 @@ sen silene kadar kalır.
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Çağrılar</span> | Bağlam döndüren aramalar, MCP araç çağrıları, sohbet yanıtları ve API okumaları; sonuç sayısıyla birlikte. |
 | 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Döndürülen token</span> | Dizinin döndürdüğü bağlamın token'ları: bir aramanın metin parçaları, bir MCP aracı sonucunun metni, bir API okumasının yanıtı, bir sohbet yanıtının istemi. Altında: çağrılardan kaçının tahmini olduğu. |
-| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Dizin olmadan (tahmini)</span> | Bir istemcinin bunun yerine okuyacağı token'lar: isabetlerin dosyalarının tamamı ([nasıl tahmin edildiği](#how-tokens-are-counted)). |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Dizin olmadan (tahmini)</span> | Bir istemcinin bunun yerine okuyacağı token'lar: isabetlerin arkasındaki belgeler ([nasıl tahmin edildiği](#how-tokens-are-counted)). |
 | 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Tasarruf edilen token (tahmini)</span> | Tahmini olan çağrılarda dizin olmadan tahminden döndürülen token'ların çıkarılmasıyla elde edilen değer ve tahmin içindeki payı. |
 
 <Screenshot name="token-analytics/by-channel" pending alt="Kanala göre: kanal başına çağrılar, döndürülen token'lar, dizin olmadan tahmin ve tasarruf edilen token'lar" />
@@ -88,9 +88,20 @@ Her şey sunucunda sayılır; hiçbir şey bir yere gönderilmez.
 - **Döndürülen token'lar** **karakter / 4** olarak sayılır ve tahmin olarak işaretlenir (`chars4`): yapay zekâ istemcinin modeline
   (örneğin Claude veya GPT) ait bir tokenizer çevrimdışı kullanılamaz. **Sohbet yanıtları**, sohbet modelinin istemi için bildirdiği token
   sayısını (`model`), yani gerçek bir sayımı kullanır. Her kayıt hangi yöntemin kullanıldığını saklar.
-- **Dizin olmadan tahmin** (yöntem `whole-files`, sürüm 1), döndürülen metin parçalarının geldiği her farklı belgenin boyutunu bir kez,
-  bayt / 4 olarak toplar. İhtiyatlıdır: dizini kullanmayan bir istemci en azından bu dosyaları açardı; onları ararken açacağı dosyalar
-  sayılmaz. Her kayıt yöntemi ve sürümünü saklar; böylece daha sonraki, daha iyi bir yöntem eski göstergelerle karışmaz.
+- **Dizin olmadan sayı** (yöntem `whole-files`, sürüm 2), döndürülen metin parçalarının geldiği her farklı belgeyi bir kez toplar.
+  İhtiyatlıdır: dizin olmadan bir istemci en azından bu belgeleri açardı; onları ararken açacağı dosyalar sayılmaz. Her kayıt yöntemi ve
+  sürümünü saklar.
+- **Tokenizer ile sayılan** (`tokenizer`): dizinleme sırasında projenin embedding modelinin tokenizer'ı (WordPiece, SentencePiece Unigram
+  veya BPE; her parçayı embedding için hazırlayan aynı tokenizer) metni token'lara böler. ContextIndex her parçanın kendi metninin
+  sayısını, başlık, ara başlık ve özel token'lar olmadan saklar ve bir belgenin parçalarını toplar. Arama bu saklanan sayıyı okur; hiçbir
+  dosyayı okumaz veya bölmez.
+- **Tahmin edilen** (`chars4`): sayımı olmayan belge bayt cinsinden boyutu / 4 ile katılır. Bu, önceki bir sürümle dizinlenmiş,
+  embedding'i olmayan (anlamsal arama kapalı, sınırın üzerinde) veya bir sunucu ya da eklenti modeliyle işlenmiş bir belgedir. İkisinden
+  oluşan sayı `mixed` olur. Mevcut kurulumlar yeniden dizinlenmez: bir belge, tüm parçaları bu sürümle işlendiğinde sayımını alır.
+- **Tasarruf** = dizin olmadan − döndürülen (hiçbir zaman 0'ın altında değil), dizin olmadan sayısı olan çağrılar üzerinden.
+  **Tasarruf yüzdesi** = tasarruf / dizin olmadan × 100.
+
+<Screenshot name="token-analytics/math" pending alt="Bu sayılar nasıl hesaplanır: dizinleme, dizin olmadan, döndürülen ve tasarruf" />
 
 ## Dışa aktarma {#export}
 

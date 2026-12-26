@@ -7408,13 +7408,13 @@
   <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Jetons renvoyés</value></data>
   <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Contexte renvoyé par l'index. {0} appels sur {1} sont estimés (caractères / 4).</value></data>
   <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Sans l'index (estimation)</value></data>
-  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Les fichiers entiers des résultats qu'un client aurait lus à la place (estimation prudente, version de la méthode {0}).</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Les documents derrière les résultats, qu'un client aurait lus à la place. Comptés par un tokeniseur : {1} ; estimés d'après la taille des fichiers : {2} (version de la méthode {0}).</value></data>
   <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Jetons économisés (estimation)</value></data>
   <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} de l'estimation, comparé sur les {1} appels qui en ont une.</value></data>
   <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Jetons par jour</value></data>
   <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>Aucun appel n'a renvoyé de contexte sur cette période.</value></data>
   <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Par canal</value></data>
-  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Les jetons sont comptés sur ce serveur : les réponses du chat avec le nombre de jetons du modèle de chat, tout le reste en caractères / 4 (une estimation, car aucun tokeniseur du modèle de ton client IA n'est disponible hors ligne). L'estimation sans l'index compte les fichiers entiers dont proviennent les passages renvoyés, chacun une seule fois ; leur recherche n'est pas comptée.</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Les jetons sont comptés sur ce serveur. Sans l'index : chaque document dont proviennent les passages renvoyés, une seule fois, avec les jetons comptés par le tokeniseur du modèle d'embedding pendant l'indexation ; un document sans ce compte, avec sa taille en octets / 4. Jetons renvoyés : les réponses du chat avec le nombre de jetons du modèle de chat, tout le reste en caractères / 4 (une estimation, car aucun tokeniseur du modèle de ton client IA n'est disponible hors ligne). La recherche des fichiers n'est pas comptée.</value></data>
   <data name="TokenChannelUi" xml:space="preserve"><value>Interface web</value></data>
   <data name="TokenChannelApi" xml:space="preserve"><value>API HTTP</value></data>
   <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
@@ -7458,9 +7458,14 @@
   <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Quand : l'heure et son jour UTC.</value></data>
   <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Qui : l'identifiant du projet (lorsque l'appel portait sur un seul projet), l'identifiant de l'utilisateur, le type de client et son identifiant (identifiant de la clé d'API, identifiant du client OAuth ou nom du client MCP).</value></data>
   <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Quoi : le canal et l'opération (le mode de recherche, le nom de l'outil MCP, le modèle de route de l'API ou 'answer').</value></data>
-  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Décomptes : les jetons renvoyés et leur mode de comptage, les jetons estimés sans l'index avec leur méthode et sa version, le nombre de résultats et la durée.</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Décomptes : les jetons renvoyés et leur mode de comptage, les jetons sans l'index avec la part comptée par un tokeniseur, la méthode et sa version, le nombre de résultats et la durée.</value></data>
   <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Jamais : une requête, une question, une réponse, un passage, un nom de fichier ou un chemin.</value></data>
   <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Les enregistrements bruts sont supprimés après {0, plural, one {# jour} other {# jours}} (Paramètres) ; leurs totaux journaliers restent jusqu'à ce qu'un administrateur les supprime.</value></data>
+  <data name="TokenMathTitle" xml:space="preserve"><value>Comment ces chiffres sont calculés</value></data>
+  <data name="TokenMathIndexing" xml:space="preserve"><value>Pendant l'indexation, le tokeniseur du modèle d'embedding du projet (WordPiece, SentencePiece Unigram ou BPE, le même qui prépare chaque fragment pour l'embedding) découpe le texte en jetons. ContextIndex conserve le nombre de jetons du texte propre à chaque fragment, sans titre, intertitre ni jetons spéciaux, et additionne les fragments d'un document.</value></data>
+  <data name="TokenMathBaseline" xml:space="preserve"><value>Sans l'index = la somme sur les différents documents des résultats. Un document doté d'un compte du tokeniseur apporte ce nombre. Tout autre document (indexé par une version antérieure, sans embedding, ou traité par un modèle de serveur ou de plugin) apporte sa taille en octets / 4.</value></data>
+  <data name="TokenMathReturned" xml:space="preserve"><value>Renvoyés = ce que l'index a retourné. Recherches, appels d'outils MCP et lectures d'API : caractères ou octets / 4, une estimation. Réponses du chat : les jetons de prompt indiqués par le modèle de chat.</value></data>
+  <data name="TokenMathSaved" xml:space="preserve"><value>Économisés = sans l'index − renvoyés (jamais sous 0), sur les appels qui ont un nombre sans l'index. Pourcentage économisé = économisés / sans l'index × 100.</value></data>
   <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Supprimer l'analyse des jetons</value></data>
   <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Supprime les enregistrements bruts et les totaux journaliers du {0} au {1}. Cette action est irréversible.</value></data>
   <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Supprime tous les enregistrements bruts et tous les totaux journaliers collectés depuis l'installation. Cette action est irréversible.</value></data>

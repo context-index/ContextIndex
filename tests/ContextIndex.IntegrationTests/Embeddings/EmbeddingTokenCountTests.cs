@@ -74,6 +74,20 @@ public sealed class EmbeddingTokenCountTests
             (await parallel.EmbedCountingTokensAsync(["where are orders archived"], EmbeddingPurpose.Query, Ct)).Tokens);
         Assert.Equal(0, (await parallel.EmbedCountingTokensAsync([], EmbeddingPurpose.Passage, Ct)).Tokens);
 
+        // The stored counts are those of the chunk text alone: no prefix, title line or special tokens, and not truncated.
+        const string body = "Orders are archived nightly by the archive job.";
+        var composed = EmbeddingText.Compose("Orders", "Orders > Archive", body);
+        var dense = string.Join(' ', Enumerable.Range(0, 1000).Select(i => $"a{i}"))[..3000];
+        var longComposed = EmbeddingText.Compose("Long", null, dense);
+        var bodies = await parallel.EmbedCountingTokensAsync([composed, longComposed, "no header line"], EmbeddingPurpose.Passage, Ct);
+        var specials = tokenizer.Encode("", 512).Length;
+        Assert.InRange(bodies.TextTokens![0]!.Value, tokenizer.Encode(body, 512).Length - specials - 1, tokenizer.Encode(body, 512).Length - specials + 1);
+        var longBody = tokenizer.Encode(dense, 1 << 16).Length - specials;
+        Assert.True(longBody > profile.MaxInputTokens, "longer than the model reads");
+        Assert.InRange(bodies.TextTokens[1]!.Value, longBody - 2, longBody + 2);
+        Assert.Null(bodies.TextTokens[2]);
+        Assert.Null((await parallel.EmbedCountingTokensAsync([composed], EmbeddingPurpose.Query, Ct)).TextTokens);
+
         // Counting does not change the vectors.
         var plain = await parallel.EmbedAsync(texts, EmbeddingPurpose.Passage, Ct);
         for (var i = 0; i < texts.Count; i++) Assert.Equal(plain[i], counted.Vectors[i]);

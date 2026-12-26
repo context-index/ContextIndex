@@ -7408,13 +7408,13 @@
   <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Tokens devueltos</value></data>
   <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Contexto que devolvió el índice. {0} de {1} llamadas son estimadas (caracteres / 4).</value></data>
   <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Sin el índice (estimación)</value></data>
-  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Los archivos completos de los resultados que un cliente habría leído en su lugar (estimación conservadora, versión {0} del método).</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Los documentos de los resultados, que un cliente habría leído en su lugar. Contados por un tokenizador: {1}; estimados por el tamaño del archivo: {2} (versión {0} del método).</value></data>
   <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Tokens ahorrados (estimación)</value></data>
   <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} de la estimación, comparado en las {1} llamadas que tienen una.</value></data>
   <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Tokens por día</value></data>
   <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>Ninguna llamada devolvió contexto en este periodo.</value></data>
   <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Por canal</value></data>
-  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Los tokens se cuentan en este servidor: las respuestas del chat con el recuento de tokens del modelo de chat, todo lo demás como caracteres / 4 (una estimación, porque no hay disponible sin conexión ningún tokenizador del modelo de tu cliente de IA). La estimación sin el índice cuenta los archivos completos de los que proceden los pasajes devueltos, cada uno una vez; la búsqueda de esos archivos no se cuenta.</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Los tokens se cuentan en este servidor. Sin el índice: cada documento del que proceden los pasajes devueltos, una vez, con los tokens que el tokenizador del modelo de embeddings contó al indexar; un documento sin ese recuento, con su tamaño en bytes / 4. Tokens devueltos: las respuestas del chat con el recuento de tokens del modelo de chat, todo lo demás como caracteres / 4 (una estimación, porque no hay disponible sin conexión ningún tokenizador del modelo de tu cliente de IA). La búsqueda de los archivos no se cuenta.</value></data>
   <data name="TokenChannelUi" xml:space="preserve"><value>Interfaz web</value></data>
   <data name="TokenChannelApi" xml:space="preserve"><value>API HTTP</value></data>
   <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
@@ -7458,9 +7458,14 @@
   <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Cuándo: la hora y su día UTC.</value></data>
   <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Quién: el id del proyecto (cuando la llamada se refería a un solo proyecto), el id del usuario, el tipo de cliente y su id (id de la clave de API, id del cliente OAuth o el nombre del cliente MCP).</value></data>
   <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Qué: el canal y la operación (el modo de búsqueda, el nombre de la herramienta MCP, la plantilla de ruta de la API o 'answer').</value></data>
-  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Recuentos: los tokens devueltos y cómo se contaron, los tokens estimados sin el índice con su método y versión, el número de resultados y la duración.</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Recuentos: los tokens devueltos y cómo se contaron, los tokens sin el índice con la parte contada por un tokenizador, el método y su versión, el número de resultados y la duración.</value></data>
   <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Nunca: una consulta, una pregunta, una respuesta, un pasaje, un nombre de archivo ni una ruta.</value></data>
   <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Los registros sin procesar se eliminan pasados {0, plural, one {# día} other {# días}} (Configuración); sus totales diarios se conservan hasta que un administrador los elimine.</value></data>
+  <data name="TokenMathTitle" xml:space="preserve"><value>Cómo se calculan estas cifras</value></data>
+  <data name="TokenMathIndexing" xml:space="preserve"><value>Durante la indexación, el tokenizador del modelo de embeddings del proyecto (WordPiece, SentencePiece Unigram o BPE, el mismo que prepara cada fragmento para el embedding) divide el texto en tokens. ContextIndex guarda el recuento del texto propio de cada fragmento, sin título, encabezado ni tokens especiales, y suma los fragmentos de un documento.</value></data>
+  <data name="TokenMathBaseline" xml:space="preserve"><value>Sin el índice = la suma sobre los distintos documentos de los resultados. Un documento con recuento del tokenizador aporta ese número. Cualquier otro documento (indexado por una versión anterior, sin embeddings o procesado por un modelo de servidor o de plugin) aporta su tamaño en bytes / 4.</value></data>
+  <data name="TokenMathReturned" xml:space="preserve"><value>Devueltos = lo que entregó el índice. Búsquedas, llamadas a herramientas MCP y lecturas de la API: caracteres o bytes / 4, una estimación. Respuestas del chat: los tokens del prompt que indica el modelo de chat.</value></data>
+  <data name="TokenMathSaved" xml:space="preserve"><value>Ahorrados = sin el índice − devueltos (nunca por debajo de 0), en las llamadas que tienen un número sin el índice. Porcentaje ahorrado = ahorrados / sin el índice × 100.</value></data>
   <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Eliminar la analítica de tokens</value></data>
   <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Elimina los registros sin procesar y los totales diarios del {0} al {1}. No se puede deshacer.</value></data>
   <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Elimina todos los registros sin procesar y todos los totales diarios recopilados desde la instalación. No se puede deshacer.</value></data>

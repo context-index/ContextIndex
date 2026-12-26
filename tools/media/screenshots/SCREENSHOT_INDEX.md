@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-508 screenshots, 9090 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
+509 screenshots, 9108 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
 
 | Status | Variants |
 |---|---|
 | valid | 3213 |
 | outdated | 5769 |
-| missing | 108 |
+| missing | 126 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -735,6 +735,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `token-analytics/by-channel` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 33 | admin | 18/18 | user-guide/token-analytics.mdx |
 | `token-analytics/collection` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 23 | admin | 18/18 | user-guide/token-analytics.mdx |
 | `token-analytics/delete` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 19 | admin | 18/18 | user-guide/token-analytics.mdx |
+| `token-analytics/math` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 169 | admin | 0/18 | user-guide/token-analytics.mdx |
 | `token-analytics/page` | page | `/monitoring/tokens` | TokenAnalyticsPage | 109 | 241 | admin | 8/18 | user-guide/token-analytics.mdx |
 | `token-analytics/stored` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 16 | admin | 18/18 | user-guide/token-analytics.mdx |
 | `token-analytics/totals` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 20 | admin | 18/18 | user-guide/token-analytics.mdx |
@@ -940,7 +941,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | TablePage | `explorer/table`, `explorer/table-tab-columns`, `explorer/table-tab-definitions`, `explorer/table-tab-relationships` |
 | ThemeNotice | `interface/dark-mode-notice` |
 | ThemeToggle | `dark-mode/theme-switch`, `interface/theme-switch`, `plugin-ui/theme-switch` |
-| TokenAnalyticsPage | `token-analytics/by-channel`, `token-analytics/collection`, `token-analytics/delete`, `token-analytics/page`, `token-analytics/stored`, `token-analytics/totals` |
+| TokenAnalyticsPage | `token-analytics/by-channel`, `token-analytics/collection`, `token-analytics/delete`, `token-analytics/page`, `token-analytics/math`, `token-analytics/stored`, `token-analytics/totals` |
 | TopBar | `interface/topbar`, `plugin-ui/top-bar` |
 | TwoFactorSetup | `sign-in/two-factor-setup` |
 | UpdateInstallPanel | `updates/install` |
@@ -958,34 +959,34 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 508 |
-| Routes | 508 |
-| Icon | 505 |
-| Button | 490 |
-| FrameSweep | 490 |
-| Callout | 476 |
-| Badge | 451 |
-| Dialog | 433 |
-| PluginTeaser | 410 |
-| Section | 397 |
-| TextField | 380 |
-| ErrorState | 375 |
+| App | 509 |
+| Routes | 509 |
+| Icon | 506 |
+| Button | 491 |
+| FrameSweep | 491 |
+| Callout | 477 |
+| Badge | 452 |
+| Dialog | 434 |
+| PluginTeaser | 411 |
+| Section | 398 |
+| TextField | 381 |
+| ErrorState | 376 |
 | LogoProgress | 365 |
-| BrandWordmark | 362 |
-| Skeleton | 362 |
-| Checkbox | 360 |
+| BrandWordmark | 363 |
+| Skeleton | 363 |
+| Checkbox | 361 |
 | Orbit | 358 |
 | StatusChip | 358 |
-| BrandedPageTitle | 353 |
-| PageHeader | 320 |
+| BrandedPageTitle | 354 |
+| PageHeader | 321 |
 | CopyButton | 312 |
 | EmptyState | 307 |
-| Pagination | 305 |
-| Select | 295 |
-| SelectOption | 295 |
-| Card | 293 |
-| DataTable | 290 |
-| SortHeader | 290 |
+| Pagination | 306 |
+| Select | 296 |
+| SelectOption | 296 |
+| Card | 294 |
+| DataTable | 291 |
+| SortHeader | 291 |
 | CodeBlock | 273 |
 | IndexScan | 247 |
 | TabBar | 235 |
@@ -993,8 +994,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Tabs | 235 |
 | ProgressBar | 233 |
 | RadioCards | 233 |
-| Menu | 218 |
-| MenuItem | 218 |
+| Menu | 219 |
+| MenuItem | 219 |
 | NumberField | 200 |
 | Kbd | 192 |
 | ErrorSummary | 166 |
@@ -1003,7 +1004,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | BrandMark | 157 |
 | PluginSettingField | 157 |
 | SettingsSaveBar | 154 |
-| SegmentedControl | 145 |
+| SegmentedControl | 146 |
 | LanguageSwitch | 143 |
 | Avatar | 142 |
 | TopBarSettingsDialog | 142 |
@@ -1042,15 +1043,15 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ToastHost | 130 |
 | TopBar | 130 |
 | WhatsNewNotice | 130 |
+| Disclosure | 117 |
 | FilterChip | 117 |
-| Disclosure | 116 |
-| StatTile | 107 |
+| StatTile | 108 |
 | Breathe | 106 |
 | SearchField | 96 |
 | RowAction | 88 |
 | RowActions | 88 |
 | Truncated | 69 |
-| LineChart | 62 |
+| LineChart | 63 |
 | NpuPluginDialog | 61 |
 | RunStatusChip | 59 |
 | LiveDeviceMark | 55 |
@@ -1065,9 +1066,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginSlot | 51 |
 | HfSearchStart | 50 |
 | ConnectorChecks | 49 |
+| TimeRangePicker | 48 |
 | InfoHint | 47 |
 | PageListSearch | 47 |
-| TimeRangePicker | 47 |
 | PluginAccelerationSection | 46 |
 | ModelResourceLimits | 45 |
 | ModelResourceLimitsDialog | 45 |
@@ -1222,6 +1223,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginCompositionsSection | 16 |
 | PluginStoreDetail | 16 |
 | ProjectStructurePanel | 16 |
+| TokenUsageSummaryView | 16 |
 | DevelopersPage | 15 |
 | ExplorerTable | 15 |
 | GraphExplorerView | 15 |
@@ -1230,7 +1232,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ProjectDetailPage | 15 |
 | RelationshipTable | 15 |
 | ReleaseTimeline | 15 |
-| TokenUsageSummaryView | 15 |
 | UpdateInstallPanel | 15 |
 | UpdatesPage | 15 |
 | UpgradeDocsLink | 15 |
@@ -1254,6 +1255,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | GraphWorkbench | 12 |
 | PluginLicensesSection | 12 |
 | PluginStoreGrid | 12 |
+| TokenAnalyticsPage | 12 |
 | UsageStatisticsPanel | 12 |
 | DatabaseConnectionsPage | 11 |
 | EntityPage | 11 |
@@ -1269,7 +1271,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ReportsPage | 11 |
 | SignInMethodsSection | 11 |
 | SubscriptionMatrix | 11 |
-| TokenAnalyticsPage | 11 |
 | TraceOptions | 11 |
 | UsersPage | 11 |
 | CitationLinkSettings | 10 |
@@ -1788,6 +1789,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `system-monitor/process` | tr.dark, tr.light | outdated | changed: text |
 | `system-monitor/tab-disk` | tr.dark, tr.light | outdated | changed: text |
 | `system-monitor/tab-processor` | tr.dark, tr.light | outdated | changed: text |
+| `token-analytics/math` | all | missing | not generated yet |
 | `token-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `troubleshooting/checks-auth-failed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |
 | `troubleshooting/checks-ready` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text |

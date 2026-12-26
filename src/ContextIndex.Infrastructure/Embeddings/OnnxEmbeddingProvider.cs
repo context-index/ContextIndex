@@ -464,11 +464,11 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
     /// them) minus those of its title and heading line, so that prefix, header and special tokens cancel out. Null for an input that is not a
     /// composed chunk text.
     /// </summary>
-    private int? ChunkTextTokens(string input, int[] ids, string prefix, int maxTokens)
+    internal static int? ChunkTextTokens(IEmbeddingTokenizer tokenizer, string input, int[] ids, string prefix, int maxTokens)
     {
         if (EmbeddingText.HeaderOf(input) is not { } header) return null;
-        var total = ids.Length < maxTokens ? ids.Length : tokenizer!.Encode(prefix + input, CountingLimit).Length;
-        return Math.Max(0, total - tokenizer!.Encode(prefix + header, CountingLimit).Length);
+        var total = ids.Length < maxTokens ? ids.Length : tokenizer.Encode(prefix + input, CountingLimit).Length;
+        return Math.Max(0, total - tokenizer.Encode(prefix + header, CountingLimit).Length);
     }
 
     private (float[][] Vectors, long Tokens) EmbedAll(LoadedSessions sessions, IReadOnlyList<string> inputs, EmbeddingPurpose purpose, int?[]? textTokens,
@@ -500,7 +500,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
                     {
                         var ids = tokenizer!.Encode(prefix + inputs[i], maxTokens);
                         tokens += ids.Length;
-                        if (textTokens is not null) textTokens[i] = ChunkTextTokens(inputs[i], ids, prefix, maxTokens);
+                        if (textTokens is not null) textTokens[i] = ChunkTextTokens(tokenizer!, inputs[i], ids, prefix, maxTokens);
                         results[i] = EmbedOne(session, ids, stop: calibration ? cancellationToken : default);
                     }
                 }
@@ -522,7 +522,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
         if (passage) IndexingCpuBudget.ParallelFor(inputs.Count, i =>
         {
             encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens);
-            if (textTokens is not null) textTokens[i] = ChunkTextTokens(inputs[i], encoded[i], prefix, maxTokens);
+            if (textTokens is not null) textTokens[i] = ChunkTextTokens(tokenizer!, inputs[i], encoded[i], prefix, maxTokens);
         }, cancellationToken, "ContextIndex tokenizer", workers);
         else RunParallel(() => Parallel.For(0, inputs.Count, new ParallelOptions { MaxDegreeOfParallelism = workers }, i => encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens)));
         foreach (var ids in encoded) tokens += ids.Length;
@@ -577,7 +577,7 @@ public sealed partial class OnnxEmbeddingProvider : ITokenCountingEmbeddingProvi
             IndexingCpuBudget.ParallelFor(inputs.Count, i =>
                 {
                     encoded[i] = tokenizer!.Encode(prefix + inputs[i], maxTokens);
-                    if (textTokens is not null) textTokens[i] = ChunkTextTokens(inputs[i], encoded[i], prefix, maxTokens);
+                    if (textTokens is not null) textTokens[i] = ChunkTextTokens(tokenizer!, inputs[i], encoded[i], prefix, maxTokens);
                 }, cancellationToken, "ContextIndex tokenizer",
                 ResourceLimits.CpuThreads(ResourceFeature.Embedding, parallelism, profile.Model));
         else

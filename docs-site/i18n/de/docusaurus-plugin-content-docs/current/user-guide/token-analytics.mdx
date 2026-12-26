@@ -74,7 +74,7 @@ die bisher erfassten Daten bleiben, bis du sie löschst.
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Aufrufe</span> | Suchen, MCP-Tool-Aufrufe, Chat-Antworten und API-Abfragen, die Kontext zurückgegeben haben, mit der Zahl der Ergebnisse. |
 | 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Zurückgegebene Tokens</span> | Die Tokens des Kontexts, den der Index zurückgegeben hat: die Passagen einer Suche, der Text eines MCP-Tool-Ergebnisses, die Antwort einer API-Abfrage, der Prompt einer Chat-Antwort. Darunter: wie viele der Aufrufe geschätzt sind. |
-| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Ohne den Index (geschätzt)</span> | Die Tokens, die ein Client stattdessen gelesen hätte: die ganzen Dateien der Treffer ([wie geschätzt wird](#how-tokens-are-counted)). |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Ohne den Index (geschätzt)</span> | Die Tokens, die ein Client stattdessen gelesen hätte: die Dokumente hinter den Treffern ([wie geschätzt wird](#how-tokens-are-counted)). |
 | 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Gesparte Tokens (geschätzt)</span> | Die Schätzung ohne den Index minus die zurückgegebenen Tokens, über die Aufrufe mit einer Schätzung, und der Anteil an der Schätzung. |
 
 <Screenshot name="token-analytics/by-channel" pending alt="Nach Kanal: Aufrufe, zurückgegebene Tokens, die Schätzung ohne den Index und die gesparten Tokens pro Kanal" />
@@ -90,10 +90,21 @@ Alles wird auf deinem Server gezählt; nichts wird irgendwohin gesendet.
 - **Zurückgegebene Tokens** werden als **Zeichen / 4** gezählt und als Schätzung gekennzeichnet (`chars4`): Offline ist kein Tokenizer
   des Modells deines KI-Clients (zum Beispiel Claude oder GPT) verfügbar. **Chat-Antworten** verwenden die Tokenzahl, die das Chat-Modell
   für seinen Prompt gemeldet hat (`model`), eine echte Zählung. Jeder Eintrag speichert, welche Methode verwendet wurde.
-- **Die Schätzung ohne den Index** (Methode `whole-files`, Version 1) addiert die Grösse jedes einzelnen Dokuments, aus dem die
-  zurückgegebenen Passagen stammen, einmal, in Bytes / 4. Die Schätzung ist vorsichtig: Ein Client ohne den Index hätte mindestens diese Dateien
-  geöffnet; die Dateien, die er bei der Suche nach ihnen geöffnet hätte, werden nicht gezählt. Jeder Eintrag speichert die Methode und
-  ihre Version, damit sich eine spätere, bessere Methode nicht mit älteren Zahlen vermischt.
+- **Die Zahl ohne den Index** (Methode `whole-files`, Version 2) addiert jedes einzelne Dokument, aus dem die zurückgegebenen Passagen
+  stammen, einmal. Die Zahl ist vorsichtig: ohne den Index hätte ein Client mindestens diese Dokumente geöffnet; die Dateien, die er beim
+  Suchen geöffnet hätte, werden nicht gezählt. Jeder Eintrag speichert die Methode und ihre Version.
+- **Von einem Tokenizer gezählt** (`tokenizer`): beim Indexieren zerlegt der Tokenizer des Embedding-Modells des Projekts (WordPiece,
+  SentencePiece Unigram oder BPE, derselbe, der jeden Abschnitt für das Embedding vorbereitet) den Text in Tokens. ContextIndex behält
+  die Zahl für den eigenen Text jedes Abschnitts, ohne Titel, Überschrift und Spezialtokens, und addiert die Abschnitte eines Dokuments.
+  Die Suche liest diese gespeicherte Zahl; sie liest und zerlegt keine Datei.
+- **Geschätzt** (`chars4`): ein Dokument ohne Zahl zählt mit seiner Grösse in Bytes / 4. Das ist ein Dokument, das von einer früheren
+  Version indexiert, nicht eingebettet (semantische Suche aus, über der Embedding-Grenze) oder mit einem Server- oder Plugin-Modell
+  eingebettet wurde. Eine Zahl aus beidem ist `mixed`. Bestehende Installationen werden nicht neu indexiert: ein Dokument bekommt seine
+  Zahl, sobald alle seine Abschnitte von dieser Version eingebettet wurden.
+- **Gespart** = ohne den Index − zurückgegeben (nie unter 0), über die Aufrufe, die eine Zahl ohne den Index haben.
+  **Ersparnis in Prozent** = gespart / ohne den Index × 100.
+
+<Screenshot name="token-analytics/math" pending alt="So werden diese Zahlen berechnet: Indexierung, ohne den Index, zurückgegeben und gespart" />
 
 ## Exportieren {#export}
 
