@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-508 screenshots, 9090 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
+509 screenshots, 9108 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
 
 | Status | Variants |
 |---|---|
 | valid | 3213 |
 | outdated | 5769 |
-| missing | 108 |
+| missing | 126 |
 | failed | 0 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -557,6 +557,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 107 | 320 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 16 | 33 | workspace | 0/18 | user-guide/large-files.md |
 | `projects/folder` | detail |  | FolderEditor | 18 | 65 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/import` | page | `/projects/new/import` | ProjectImportPage | 71 | 438 | workspace | 0/18 |  |
 | `projects/links` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 14 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/list` | page | `/projects` | ProjectListPage | 79 | 206 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 42 | 39 | workspace | 0/18 | user-guide/projects.mdx |
@@ -906,6 +907,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | ProjectDatabasePanel | `projects/change-database`, `projects/database` |
 | ProjectDetailPage | `projects/detail`, `projects/links`, `projects/savebar`, `projects/tab-indexing`, `projects/tab-overview`, `projects/tab-search`, `projects/tab-settings`, `projects/tab-sources` |
 | ProjectEmbeddingsPanel | `embeddings/change-model`, `embeddings/projects` |
+| ProjectImportPage | `projects/import` |
 | ProjectListPage | `projects/list` |
 | ProjectStatisticsPage | `projects/quality`, `projects/statistics`, `projects/statistics-tab-indexing`, `projects/statistics-tab-overview`, `projects/statistics-tab-quality`, `projects/statistics-tab-usage` |
 | ProjectStructurePanel | `projects/structure` |
@@ -958,90 +960,90 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 508 |
-| Routes | 508 |
-| Icon | 505 |
-| Button | 490 |
-| FrameSweep | 490 |
-| Callout | 476 |
-| Badge | 451 |
-| Dialog | 433 |
-| PluginTeaser | 410 |
-| Section | 397 |
-| TextField | 380 |
-| ErrorState | 375 |
-| LogoProgress | 365 |
-| BrandWordmark | 362 |
-| Skeleton | 362 |
-| Checkbox | 360 |
-| Orbit | 358 |
-| StatusChip | 358 |
-| BrandedPageTitle | 353 |
-| PageHeader | 320 |
-| CopyButton | 312 |
-| EmptyState | 307 |
+| App | 509 |
+| Routes | 509 |
+| Icon | 506 |
+| Button | 491 |
+| FrameSweep | 491 |
+| Callout | 477 |
+| Badge | 452 |
+| Dialog | 434 |
+| PluginTeaser | 411 |
+| Section | 398 |
+| TextField | 381 |
+| ErrorState | 376 |
+| LogoProgress | 366 |
+| BrandWordmark | 363 |
+| Skeleton | 363 |
+| Checkbox | 361 |
+| Orbit | 359 |
+| StatusChip | 359 |
+| BrandedPageTitle | 354 |
+| PageHeader | 321 |
+| CopyButton | 313 |
+| EmptyState | 308 |
 | Pagination | 305 |
 | Select | 295 |
 | SelectOption | 295 |
 | Card | 293 |
 | DataTable | 290 |
 | SortHeader | 290 |
-| CodeBlock | 273 |
-| IndexScan | 247 |
+| CodeBlock | 274 |
+| IndexScan | 248 |
 | TabBar | 235 |
 | TabPanel | 235 |
 | Tabs | 235 |
-| ProgressBar | 233 |
-| RadioCards | 233 |
-| Menu | 218 |
-| MenuItem | 218 |
+| ProgressBar | 234 |
+| RadioCards | 234 |
+| Menu | 219 |
+| MenuItem | 219 |
 | NumberField | 200 |
-| Kbd | 192 |
+| Kbd | 193 |
 | ErrorSummary | 166 |
 | PageTabs | 163 |
-| Drawer | 161 |
-| BrandMark | 157 |
-| PluginSettingField | 157 |
+| Drawer | 162 |
+| BrandMark | 158 |
+| PluginSettingField | 158 |
 | SettingsSaveBar | 154 |
 | SegmentedControl | 145 |
-| LanguageSwitch | 143 |
-| Avatar | 142 |
-| TopBarSettingsDialog | 142 |
-| MadeInSwitzerland | 140 |
-| PluginLifecycleSteps | 140 |
-| DarkModePluginDialog | 135 |
-| PluginOfferDialog | 135 |
-| NotificationBell | 133 |
-| UserMenu | 133 |
-| UserMenuCloudItem | 133 |
-| ActivityMenu | 132 |
-| SideNav | 132 |
-| SideNavSection | 132 |
-| AppShell | 131 |
-| ConfirmHost | 131 |
-| IndexingActivityMenu | 131 |
-| InstanceCard | 131 |
-| ModelDownloadsMenu | 131 |
-| ProjectSwitcher | 131 |
-| ThemeNotice | 131 |
-| Breadcrumbs | 130 |
-| FeatureUsageTracker | 130 |
-| GlobalSearch | 130 |
-| HelpLink | 130 |
-| Highlight | 130 |
-| MainLayout | 130 |
-| PluginNavSection | 130 |
-| PluginTopBarItems | 130 |
-| ReconnectModal | 130 |
-| RedirectToLogin | 130 |
-| ShellBreadcrumbs | 130 |
-| ShellSidebar | 130 |
-| ShellTopBar | 130 |
-| SystemIndicator | 130 |
-| ThemeToggle | 130 |
-| ToastHost | 130 |
-| TopBar | 130 |
-| WhatsNewNotice | 130 |
+| LanguageSwitch | 144 |
+| Avatar | 143 |
+| TopBarSettingsDialog | 143 |
+| MadeInSwitzerland | 141 |
+| PluginLifecycleSteps | 141 |
+| DarkModePluginDialog | 136 |
+| PluginOfferDialog | 136 |
+| NotificationBell | 134 |
+| UserMenu | 134 |
+| UserMenuCloudItem | 134 |
+| ActivityMenu | 133 |
+| SideNav | 133 |
+| SideNavSection | 133 |
+| AppShell | 132 |
+| ConfirmHost | 132 |
+| IndexingActivityMenu | 132 |
+| InstanceCard | 132 |
+| ModelDownloadsMenu | 132 |
+| ProjectSwitcher | 132 |
+| ThemeNotice | 132 |
+| Breadcrumbs | 131 |
+| FeatureUsageTracker | 131 |
+| GlobalSearch | 131 |
+| HelpLink | 131 |
+| Highlight | 131 |
+| MainLayout | 131 |
+| PluginNavSection | 131 |
+| PluginTopBarItems | 131 |
+| ReconnectModal | 131 |
+| RedirectToLogin | 131 |
+| ShellBreadcrumbs | 131 |
+| ShellSidebar | 131 |
+| ShellTopBar | 131 |
+| SystemIndicator | 131 |
+| ThemeToggle | 131 |
+| ToastHost | 131 |
+| TopBar | 131 |
+| WhatsNewNotice | 131 |
 | FilterChip | 117 |
 | Disclosure | 116 |
 | StatTile | 107 |
@@ -1637,6 +1639,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/file-limits` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
 | `projects/file-limits` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |
 | `projects/folder` | all | outdated | changed: capture |
+| `projects/import` | all | missing | not generated yet |
 | `projects/links` | all | outdated | changed: capture |
 | `projects/list` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: capture |
 | `projects/list` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: text, capture |

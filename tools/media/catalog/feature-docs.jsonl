@@ -10139,6 +10139,7 @@
 {"feature": "projects", "page": "user-guide/models-and-embeddings", "rules": ["child projects.id","child projects.id.compositions.composition.delete","child projects.id.compositions.composition.edit"]}
 {"feature": "projects", "page": "user-guide/operations-dashboard", "rules": ["child projects.id.statistics.indexing.embedding-model","child projects.id.statistics.indexing.recent-runs","child projects.id.statistics.indexing.reindex-estimate"]}
 {"feature": "projects", "page": "user-guide/overview", "rules": ["child projects.id","child projects.id.database.facts","child projects.id.folders.source-policy"]}
+{"feature": "projects", "page": "user-guide/project-export-import", "rules": ["child projects.id.export","child projects.import","child projects.new.import"]}
 {"feature": "projects", "page": "user-guide/projects", "rules": ["quote NewProject","quote Refresh","screenshot projects/list"]}
 {"feature": "projects", "page": "user-guide/reports", "rules": ["child projects.id.statistics.indexing.content-by-kind","child projects.id.statistics.kpis.entities","child projects.id.statistics.kpis.files-indexed"]}
 {"feature": "projects", "page": "user-guide/search", "rules": ["child projects.id","child projects.id.folders.folder-editor.scope","child projects.id.folders.folder-editor.worktrees"]}
@@ -10169,6 +10170,7 @@
 {"feature": "projects.id", "page": "user-guide/models-and-embeddings", "rules": ["quote Disabled","quote EmbeddingModel","quote Search"]}
 {"feature": "projects.id", "page": "user-guide/operations-dashboard", "rules": ["child projects.id.statistics.indexing.embedding-model","child projects.id.statistics.indexing.recent-runs","child projects.id.statistics.indexing.reindex-estimate"]}
 {"feature": "projects.id", "page": "user-guide/overview", "rules": ["quote Entities","quote IndexNow","quote SourcePolicyRootsMissing"]}
+{"feature": "projects.id", "page": "user-guide/project-export-import", "rules": ["child projects.id.export"]}
 {"feature": "projects.id", "page": "user-guide/projects", "rules": ["quote AddFolder","quote AddLink","quote CentralPathsText","screenshot projects/change-database","screenshot projects/database","screenshot projects/detail"]}
 {"feature": "projects.id", "page": "user-guide/reports", "rules": ["child projects.id.statistics.indexing.content-by-kind","child projects.id.statistics.kpis.entities","child projects.id.statistics.kpis.files-indexed"]}
 {"feature": "projects.id", "page": "user-guide/search", "rules": ["quote Hierarchy"]}
@@ -10278,6 +10280,7 @@
 {"feature": "projects.id.database.remove-shared-copy", "page": "user-guide/projects", "rules": ["quote RemoveSharedCopy"]}
 {"feature": "projects.id.database.shared-copy", "page": "user-guide/projects", "rules": ["quote RemoveSharedCopy"]}
 {"feature": "projects.id.database.shared-storage", "page": "user-guide/projects", "rules": ["quote SharedStorageHint"]}
+{"feature": "projects.id.export", "page": "user-guide/project-export-import", "rules": ["quote ExportProject"]}
 {"feature": "projects.id.features", "page": "user-guide/projects", "rules": ["quote FeatureMapProvidedBy","quote FeatureMapTitle","quote FeatureMapUnavailable"]}
 {"feature": "projects.id.features.group", "page": "user-guide/projects", "rules": ["quote FeatureMapKind_feature","quote FeatureMapKind_infrastructure","quote FeatureMapKind_structure"]}
 {"feature": "projects.id.features.search", "page": "user-guide/projects", "rules": ["quote FeatureMapSearch","quote Search"]}
@@ -10686,6 +10689,7 @@
 {"feature": "projects.id.vector-spaces.version.remove", "page": "user-guide/projects", "rules": ["quote Remove","quote VectorSpaceRemoveConfirm","quote VectorSpaceRemoved"]}
 {"feature": "projects.id.watch-problem", "page": "troubleshooting/indexing-problems", "rules": ["quote WatchProblemTitle"]}
 {"feature": "projects.id.watch-problem", "page": "user-guide/projects", "rules": ["quote WatchProblemTitle"]}
+{"feature": "projects.import", "page": "user-guide/project-export-import", "rules": ["quote ImportProject"]}
 {"feature": "projects.list", "page": "http-api/errors", "rules": ["child projects.list.table.index-now"]}
 {"feature": "projects.list", "page": "user-guide/indexing-jobs", "rules": ["quote Documents","quote Entities","quote IndexNow"]}
 {"feature": "projects.list", "page": "user-guide/overview", "rules": ["quote Entities","quote FirstRunText","quote IndexNow"]}
@@ -10726,6 +10730,7 @@
 {"feature": "projects.new", "page": "installation/postgresql", "rules": ["child projects.new.review"]}
 {"feature": "projects.new", "page": "installation/sqlite", "rules": ["child projects.new.review"]}
 {"feature": "projects.new", "page": "troubleshooting/indexing-problems", "rules": ["child projects.new.file-types","child projects.new.file-types.exclude-patterns","child projects.new.file-types.respect-gitignore"]}
+{"feature": "projects.new", "page": "user-guide/project-export-import", "rules": ["child projects.new.import","child projects.new.import.check","child projects.new.import.download"]}
 {"feature": "projects.new", "page": "user-guide/projects", "rules": ["quote AddAProject","quote CodeFolders","quote CodeFoldersHint","screenshot projects/wizard-database","screenshot projects/wizard-details","screenshot projects/wizard-embedding"]}
 {"feature": "projects.new-project", "page": "user-guide/projects", "rules": ["quote NewProject","screenshot projects/list"]}
 {"feature": "projects.new.access", "page": "getting-started/quick-start", "rules": ["quote NewProject"]}
@@ -10782,6 +10787,12 @@
 {"feature": "projects.new.folder-row.path-state", "page": "administration/usage-statistics", "rules": ["quote PathOk"]}
 {"feature": "projects.new.folder-row.path-state", "page": "user-guide/projects", "rules": ["quote PathChecking","quote PathDuplicate","quote PathInvalid","screenshot projects/wizard-folder"]}
 {"feature": "projects.new.folder-row.remove", "page": "user-guide/projects", "rules": ["quote RemoveDuplicate","quote RemoveEmptyFolder","quote RemoveFolder"]}
+{"feature": "projects.new.import", "page": "user-guide/project-export-import", "rules": ["quote ImportProject"]}
+{"feature": "projects.new.import", "page": "user-guide/projects", "rules": ["child projects.new.import.check"]}
+{"feature": "projects.new.import.check", "page": "user-guide/project-export-import", "rules": ["quote ImportReembed"]}
+{"feature": "projects.new.import.check", "page": "user-guide/projects", "rules": ["quote Id"]}
+{"feature": "projects.new.import.download", "page": "user-guide/project-export-import", "rules": ["quote ImportDownloadModel"]}
+{"feature": "projects.new.import.run", "page": "user-guide/project-export-import", "rules": ["quote ImportProject"]}
 {"feature": "projects.new.indexing", "page": "administration/settings", "rules": ["child projects.new.indexing.interval"]}
 {"feature": "projects.new.indexing", "page": "getting-started/quick-start", "rules": ["child projects.new.indexing.mode"]}
 {"feature": "projects.new.indexing", "page": "user-guide/projects", "rules": ["quote IndexingMode","quote StepSchedule","quote WizardScheduleQuestion","screenshot projects/wizard-database","screenshot projects/wizard-embedding","screenshot projects/wizard-filetypes"]}
