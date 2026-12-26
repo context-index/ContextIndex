@@ -8,6 +8,7 @@ using System.Text.Json;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Plugins;
 using ContextIndex.Core.Projects;
+using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Persistence;
@@ -144,6 +145,7 @@ public sealed class ProjectPortabilityTests
         var imported = await target.CountAsync(Project);
         var run = await target.IndexAsync(Project);
         Assert.Equal(IndexRunStatus.Succeeded, run.Status);
+        Assert.Equal(0, run.ChunksEmbedded);
         var indexed = await target.CountAsync(Project);
         Assert.Equal(imported.Documents, indexed.Documents);
         Assert.Equal(imported.EmbeddingsByModel, indexed.EmbeddingsByModel);
@@ -186,7 +188,7 @@ public sealed class ProjectPortabilityTests
         var reader = await source.LoginAsync("port-reader", WebTestFactory.UserPassword);
         Assert.Equal(HttpStatusCode.Forbidden, (await reader.GetAsync($"/api/v1/manage/projects/{Project}/export", Ct)).StatusCode);
 
-        var client = source.CreateKeyClient(await source.CreateKeyAsync(admin));
+        var client = source.CreateKeyClient(await source.CreateScopedKeyAsync(admin, [ApiKeyScopes.Admin]));
         var export = await client.GetAsync($"/api/v1/manage/projects/{Project}/export", Ct);
         Assert.Equal(HttpStatusCode.OK, export.StatusCode);
         var bytes = await export.Content.ReadAsByteArrayAsync(Ct);

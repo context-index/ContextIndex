@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 238 | 117 | 18 | 10 |
-| Now | 238 | 224 | 226 | 221 |
+| Before | 241 | 117 | 18 | 10 |
+| Now | 241 | 227 | 229 | 224 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 220 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 445 (16 local only, 330 remote only, 99 both).
+Status now: 223 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 448 (16 local only, 330 remote only, 102 both).
 
 ## Sign-in and account
 
@@ -128,6 +128,9 @@ Status now: 220 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | ProjectDetailPage | Git branch, commit and worktrees of the folders | R | IGitInspector.InspectAsync | `GET /api/v1/manage/projects/{id}/git` | `projects git` | project manager (Maintainer with a Manage grant, or administrator) | – | ✅ | api |
 | ProjectDetailPage | Watch status and watch problems | R | IIndexingCoordinator.WatchProblems | `GET /api/v1/indexing/watch` | `indexing watch` | reader of the project | – | ✅ | none |
 | ProjectListPage, ProjectDetailPage, DatabaseConnectionsPage | Delete a project (in the background; retry a failed deletion) | W | ProjectService.RequestDeletionAsync / WaitForDeletionAsync | `DELETE /api/v1/manage/projects/{id}` | `projects remove` | administrator | `project.deletion-requested`<br/>`project.deleted`<br/>`project.access-removed`<br/>`project.storage.deletion-scheduled` | ✅: The deletion is not tied to the request; the CLI sends one DELETE and polls the status. | api+cli |
+| ProjectDetailPage | Export a project as a bundle | W | ProjectPortabilityService.ExportAsync | `GET /api/v1/manage/projects/{id}/export` | `projects export` | administrator | `project.exported` | ✅ | none |
+| ProjectImportPage | Check a project bundle | W | ProjectPortabilityService.InspectAsync | `POST /api/v1/manage/project-bundles/inspect` | `projects import-check` | administrator | `project.import-checked` | ✅ | none |
+| ProjectImportPage | Import a project bundle | W | ProjectPortabilityService.ImportAsync | `POST /api/v1/manage/project-bundles/import` | `projects import` | administrator | `project.imported`<br/>`project.import-failed` | ✅ | none |
 | DatabaseConnectionsPage | State of a project deletion | R | ProjectService.GetDeletionAsync / ListUnfinishedDeletionsAsync | `GET /api/v1/manage/projects/{id}/deletion` | `projects deletion` | administrator | – | ✅ | none |
 | ProjectStructurePanel | Sub-project structure | R | ProjectStructureService.GetAsync | `GET /api/v1/projects/{projectId}/structure` | `projects structure` | reader of the project | – | ✅ | none |
 | ProjectStatisticsPage | Indexing analytics, knowledge quality and usage of a project | R | IndexingAnalyticsService / KnowledgeQualityService / RequestAnalyticsService | `GET /api/v1/monitoring/projects/{projectId}/indexing`<br/>`GET /api/v1/monitoring/projects/{projectId}/quality`<br/>`GET /api/v1/monitoring/projects/{projectId}/usage` | `monitoring project`<br/>`monitoring quality`<br/>`monitoring usage` | reader of the project | – | ✅ | api |

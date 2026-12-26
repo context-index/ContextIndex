@@ -14,6 +14,9 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 
 | Point de terminaison | Résumé | Accès |
 |---|---|---|
+| [`GET /api/v1/manage/projects/{id}/export`](#get-manage-projects-id-export) | Télécharger un projet sous forme de paquet : ses documents indexés et ses vecteurs (un fichier SQLite) et un manifeste avec le modèle d’embedding et les dossiers sources. | Administrateur |
+| [`POST /api/v1/manage/project-bundles/inspect`](#post-manage-project-bundles-inspect) | Vérifier un paquet de projet sans l’importer : multipart/form-data avec le fichier du paquet et, en option, les champs projectId et folder=name=path. | Administrateur |
+| [`POST /api/v1/manage/project-bundles/import`](#post-manage-project-bundles-import) | Importer un paquet de projet : multipart/form-data avec le fichier du paquet et, en option, projectId, reembed=true et un champ folder=name=path par dossier source de ce serveur. Les dossiers sans chemin sont importés désactivés. | Administrateur |
 | [`GET /api/v1/manage/projects`](#get-manage-projects) | Configurations de projet visibles par l'appelant (chemins des dossiers uniquement pour les projets que l'appelant peut gérer). | Session |
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Créer un projet et sa base de données de connaissances. | Administrateur |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé. | Session |
@@ -23,6 +26,130 @@ Comment lire cette page et les exemples `curl` : [Référence de l'API](../refe
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | L'état d'une suppression de projet : pending, running, failed (avec la raison) ou completed. | Administrateur |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Mettre en file d'attente une exécution d'indexation. | Session |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Branche Git, commit, worktrees et modifications non commitées des dossiers du projet. | Session |
+
+## `GET /api/v1/manage/projects/{id}/export` {#get-manage-projects-id-export}
+
+Télécharger un projet sous forme de paquet : ses documents indexés et ses vecteurs (un fichier SQLite) et un manifeste avec le modèle d’embedding et les dossiers sources.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `id` | chemin | chaîne | oui |  | Id du projet (slug en minuscules). |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | Aucun corps |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/export"
+```
+
+## `POST /api/v1/manage/project-bundles/inspect` {#post-manage-project-bundles-inspect}
+
+Vérifier un paquet de projet sans l’importer : multipart/form-data avec le fichier du paquet et, en option, les champs projectId et folder=name=path.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `200` | OK | `application/json` : [`ProjectImportPlan`](#schema-projectimportplan) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/manage/project-bundles/inspect"
+```
+
+## `POST /api/v1/manage/project-bundles/import` {#post-manage-project-bundles-import}
+
+Importer un paquet de projet : multipart/form-data avec le fichier du paquet et, en option, projectId, reembed=true et un champ folder=name=path par dossier source de ce serveur. Les dossiers sans chemin sont importés désactivés.
+
+| | |
+|---|---|
+| Accès | Administrateur : le rôle administrateur (session du navigateur, ou clé d'API d'un administrateur avec la portée `admin`). |
+| Authentification | Clé d'API dans `X-Api-Key` ; `Authorization: Bearer` avec une clé d'API (`cix_…`) ou un jeton d'accès OAuth (portée `contextindex.read`) ; session du navigateur (cookie `ContextIndex.Auth`) ; Les clés d'API nécessitent la portée `admin` ; les jetons d'accès OAuth reçoivent `403` |
+| En-tête CSRF | `X-Requested-With: ContextIndex` avec la session du navigateur ([pourquoi](../authentication#the-csrf-header)) |
+| Limite de débit | [API](../versioning#rate-limits) : par clé d'API, sinon par utilisateur, sinon par adresse du client |
+
+**Paramètres**
+
+| Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
+|---|---|---|---|---|---|
+| `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
+
+**Corps de la requête** (obligatoire)
+
+| Type de contenu | Schéma |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Réponses**
+
+| Statut | Signification | Corps |
+|---|---|---|
+| `201` | Créé | `application/json` : [`ProjectImportResult`](#schema-projectimportresult) |
+| `400` | Requête incorrecte | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `401` | Non autorisé | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `403` | Interdit | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `404` | Introuvable | `application/problem+json` : [détails du problème](../errors#the-format) |
+| `429` | Trop de requêtes | `application/problem+json` : [détails du problème](../errors#the-format) |
+
+**Exemple**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/manage/project-bundles/import"
+```
 
 ## `GET /api/v1/manage/projects` {#get-manage-projects}
 
@@ -479,6 +606,28 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Les objets JSON des requêtes et des réponses de cette page. Les noms des propriétés sont en `camelCase` ; les propriétés dont la valeur est `null` sont omises des réponses.
 
+### `BundleCounts` {#schema-bundlecounts}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `documents` | entier (int64) | oui |  |
+| `chunks` | entier (int64) | oui |  |
+| `sections` | entier (int64) | oui |  |
+| `entities` | entier (int64) | oui |  |
+| `relations` | entier (int64) | oui |  |
+| `vectors` | entier (int64) | oui |  |
+| `documentFingerprint` | chaîne | oui |  |
+
+### `BundleFolderPlan` {#schema-bundlefolderplan}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `name` | chaîne | oui |  |
+| `sourcePath` | chaîne | oui |  |
+| `kind` | [`SourceKind`](#schema-sourcekind) | oui |  |
+| `gitMode` | [`GitMode`](#schema-gitmode) | oui |  |
+| `mappedPath` | chaîne, accepte null | oui |  |
+
 ### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
 
 | Propriété | Type | Obligatoire | Description |
@@ -513,6 +662,10 @@ Type : l'une des valeurs `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None`, 
 | `branch` | chaîne, accepte null | oui |  |
 | `commit` | chaîne, accepte null | oui |  |
 | `isMain` | booléen | oui |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Type : chaîne (binary).
 
 ### `IndexDeviceProgress` {#schema-indexdeviceprogress}
 
@@ -680,6 +833,37 @@ Type : l'une des valeurs `Local`, `Approved`.
 | `error` | chaîne, accepte null | non |  |
 | `summary` | chaîne, accepte null | non |  |
 | `done` | booléen | non |  |
+
+### `ProjectImportPlan` {#schema-projectimportplan}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `name` | chaîne | oui |  |
+| `productVersion` | chaîne | oui |  |
+| `createdAt` | chaîne (date-time) | non |  |
+| `projectExists` | booléen | non |  |
+| `modelState` | chaîne | oui |  |
+| `modelKey` | chaîne, accepte null | non |  |
+| `catalogModelId` | chaîne, accepte null | non |  |
+| `license` | chaîne, accepte null | non |  |
+| `licenseUrl` | chaîne, accepte null | non |  |
+| `licenseAcceptanceRequired` | booléen | non |  |
+| `minCosine` | nombre (double), accepte null | non |  |
+| `counts` | [`BundleCounts`](#schema-bundlecounts) | non |  |
+| `folders` | tableau de [`BundleFolderPlan`](#schema-bundlefolderplan) | non |  |
+| `needsMapping` | booléen | non |  |
+| `ready` | booléen | non |  |
+
+### `ProjectImportResult` {#schema-projectimportresult}
+
+| Propriété | Type | Obligatoire | Description |
+|---|---|---|---|
+| `projectId` | chaîne | oui |  |
+| `vectorsKept` | booléen | oui |  |
+| `unmappedFolders` | tableau de chaînes | oui |  |
+| `documents` | entier (int64) | oui |  |
+| `vectors` | entier (int64) | oui |  |
 
 ### `ProjectLink` {#schema-projectlink}
 

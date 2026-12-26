@@ -5,6 +5,7 @@
 @page "/projects/new/import"
 @attribute [Authorize(Policy = Policies.Interactive)]
 @inherits AppComponentBase
+@using ContextIndex.Core.Auditing
 @using ContextIndex.Infrastructure.Embeddings
 @using ContextIndex.Infrastructure.Portability
 
@@ -159,10 +160,21 @@
         downloading = true;
         await RunAsync(async () =>
         {
-            await RequireAdministratorAsync();
+            var scope = await RequireAdministratorAsync();
             var model = ModelCatalog.Find(plan!.CatalogModelId!)!;
             var accepted = licenseAccepted;
-            await WithServicesAsync((sp, ct) => sp.Get<ModelDownloadService>().DownloadAsync(model, ct, null, accepted));
+            await WithServicesAsync(async (sp, ct) =>
+            {
+                var audit = sp.Get<IAuditLog>();
+                if (accepted && model.RequiresLicenseAcceptance)
+                    await audit.WriteAsync(new AuditEvent
+                    {
+                        Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.license-accepted", Target = model.Id, Details = $"{model.License} ({model.LicenseUrl})",
+                    }, ct);
+                await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "model.download-started", Target = model.Id }, ct);
+                await sp.Get<ModelDownloadService>().DownloadAsync(model, ct, null, accepted);
+                return true;
+            });
             await InspectAsync();
         });
         downloading = false;

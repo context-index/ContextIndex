@@ -14,6 +14,9 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 
 | Uç nokta | Özet | Erişim |
 |---|---|---|
+| [`GET /api/v1/manage/projects/{id}/export`](#get-manage-projects-id-export) | Bir projeyi paket olarak indirin: dizinlenmiş belgeleri ve vektörleri (bir SQLite dosyası) ile gömme modelini ve kaynak klasörleri içeren bir bildirim dosyası. | Yönetici |
+| [`POST /api/v1/manage/project-bundles/inspect`](#post-manage-project-bundles-inspect) | Bir proje paketini içe aktarmadan denetleyin: paket dosyasıyla multipart/form-data ve isteğe bağlı projectId ile folder=name=path alanları. | Yönetici |
+| [`POST /api/v1/manage/project-bundles/import`](#post-manage-project-bundles-import) | Bir proje paketini içe aktarın: paket dosyasıyla multipart/form-data; isteğe bağlı projectId, reembed=true ve bu sunucudaki her kaynak klasör için bir folder=name=path alanı. Yolu olmayan klasörler devre dışı içe aktarılır. | Yönetici |
 | [`GET /api/v1/manage/projects`](#get-manage-projects) | Çağıranın görebildiği proje yapılandırmaları (klasör yolları yalnızca çağıranın yönetebildiği projeler için gösterilir). | Oturum |
 | [`POST /api/v1/manage/projects`](#post-manage-projects) | Bir proje ve bilgi veritabanını oluştur. | Yönetici |
 | [`GET /api/v1/manage/projects/{id}`](#get-manage-projects-id) | Tek bir proje yapılandırması (klasör yolları yalnızca çağıran projeyi yönetebiliyorsa); oluşturulan bir projenin Location değeri. | Oturum |
@@ -23,6 +26,130 @@ Bu sayfanın ve `curl` örneklerinin nasıl okunacağı: [API başvurusu](../ref
 | [`GET /api/v1/manage/projects/{id}/deletion`](#get-manage-projects-id-deletion) | Bir proje silme işleminin durumu: pending, running, failed (nedeniyle birlikte) veya completed. | Yönetici |
 | [`POST /api/v1/manage/projects/{id}/index`](#post-manage-projects-id-index) | Bir dizinleme çalışması kuyruğa al. | Oturum |
 | [`GET /api/v1/manage/projects/{id}/git`](#get-manage-projects-id-git) | Projenin klasörlerine ait Git dalı, commit, çalışma ağaçları ve commit edilmemiş değişiklikler. | Oturum |
+
+## `GET /api/v1/manage/projects/{id}/export` {#get-manage-projects-id-export}
+
+Bir projeyi paket olarak indirin: dizinlenmiş belgeleri ve vektörleri (bir SQLite dosyası) ile gömme modelini ve kaynak klasörleri içeren bir bildirim dosyası.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `id` | yol | dize | evet |  | Proje kimliği (küçük harfli slug). |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | Gövde yok |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  "http://127.0.0.1:5184/api/v1/manage/projects/shop-backend/export"
+```
+
+## `POST /api/v1/manage/project-bundles/inspect` {#post-manage-project-bundles-inspect}
+
+Bir proje paketini içe aktarmadan denetleyin: paket dosyasıyla multipart/form-data ve isteğe bağlı projectId ile folder=name=path alanları.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `200` | OK | `application/json`: [`ProjectImportPlan`](#schema-projectimportplan) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/manage/project-bundles/inspect"
+```
+
+## `POST /api/v1/manage/project-bundles/import` {#post-manage-project-bundles-import}
+
+Bir proje paketini içe aktarın: paket dosyasıyla multipart/form-data; isteğe bağlı projectId, reembed=true ve bu sunucudaki her kaynak klasör için bir folder=name=path alanı. Yolu olmayan klasörler devre dışı içe aktarılır.
+
+| | |
+|---|---|
+| Erişim | Yönetici: yönetici rolü (tarayıcı oturumu veya bir yöneticinin `admin` kapsamına sahip API anahtarı). |
+| Kimlik doğrulama | `X-Api-Key` içinde API anahtarı; API anahtarı (`cix_…`) veya OAuth erişim token'ı (`contextindex.read` kapsamı) ile `Authorization: Bearer`; tarayıcı oturumu (`ContextIndex.Auth` çerezi); API anahtarları `admin` kapsamını gerektirir; OAuth erişim token'ları `403` alır |
+| CSRF üst bilgisi | Tarayıcı oturumuyla birlikte `X-Requested-With: ContextIndex` ([nedeni](../authentication#the-csrf-header)) |
+| Hız sınırı | [API](../versioning#rate-limits): API anahtarı başına, yoksa kullanıcı başına, o da yoksa istemci adresi başına |
+
+**Parametreler**
+
+| Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|---|---|
+| `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
+
+**İstek gövdesi** (zorunlu)
+
+| İçerik türü | Şema |
+|---|---|
+| `multipart/form-data` | [`IFormFile`](#schema-iformfile) |
+
+**Yanıtlar**
+
+| Durum | Anlamı | Gövde |
+|---|---|---|
+| `201` | Oluşturuldu | `application/json`: [`ProjectImportResult`](#schema-projectimportresult) |
+| `400` | Hatalı İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `401` | Yetkisiz | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `403` | Yasak | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `404` | Bulunamadı | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+| `429` | Çok Fazla İstek | `application/problem+json`: [sorun ayrıntıları](../errors#the-format) |
+
+**Örnek**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  -H "Content-Type: multipart/form-data" \
+  --data-binary "@file.bin" \
+  "http://127.0.0.1:5184/api/v1/manage/project-bundles/import"
+```
 
 ## `GET /api/v1/manage/projects` {#get-manage-projects}
 
@@ -479,6 +606,28 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" \
 
 Bu sayfadaki istek ve yanıtların JSON nesneleri. Özellik adları `camelCase` biçimindedir; değeri `null` olan özellikler yanıtlara dahil edilmez.
 
+### `BundleCounts` {#schema-bundlecounts}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `documents` | tam sayı (int64) | evet |  |
+| `chunks` | tam sayı (int64) | evet |  |
+| `sections` | tam sayı (int64) | evet |  |
+| `entities` | tam sayı (int64) | evet |  |
+| `relations` | tam sayı (int64) | evet |  |
+| `vectors` | tam sayı (int64) | evet |  |
+| `documentFingerprint` | dize | evet |  |
+
+### `BundleFolderPlan` {#schema-bundlefolderplan}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `name` | dize | evet |  |
+| `sourcePath` | dize | evet |  |
+| `kind` | [`SourceKind`](#schema-sourcekind) | evet |  |
+| `gitMode` | [`GitMode`](#schema-gitmode) | evet |  |
+| `mappedPath` | dize, null olabilir | evet |  |
+
 ### `FileSizeLimitUpdate` {#schema-filesizelimitupdate}
 
 | Özellik | Tür | Zorunlu | Açıklama |
@@ -513,6 +662,10 @@ Tür: şu değerlerden biri: `Auto`, `WorkingTree`, `Ref`, `RemoteMirror`, `None
 | `branch` | dize, null olabilir | evet |  |
 | `commit` | dize, null olabilir | evet |  |
 | `isMain` | mantıksal | evet |  |
+
+### `IFormFile` {#schema-iformfile}
+
+Tür: dize (binary).
 
 ### `IndexDeviceProgress` {#schema-indexdeviceprogress}
 
@@ -680,6 +833,37 @@ Tür: şu değerlerden biri: `Local`, `Approved`.
 | `error` | dize, null olabilir | hayır |  |
 | `summary` | dize, null olabilir | hayır |  |
 | `done` | mantıksal | hayır |  |
+
+### `ProjectImportPlan` {#schema-projectimportplan}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `name` | dize | evet |  |
+| `productVersion` | dize | evet |  |
+| `createdAt` | dize (date-time) | hayır |  |
+| `projectExists` | mantıksal | hayır |  |
+| `modelState` | dize | evet |  |
+| `modelKey` | dize, null olabilir | hayır |  |
+| `catalogModelId` | dize, null olabilir | hayır |  |
+| `license` | dize, null olabilir | hayır |  |
+| `licenseUrl` | dize, null olabilir | hayır |  |
+| `licenseAcceptanceRequired` | mantıksal | hayır |  |
+| `minCosine` | sayı (double), null olabilir | hayır |  |
+| `counts` | [`BundleCounts`](#schema-bundlecounts) | hayır |  |
+| `folders` | [`BundleFolderPlan`](#schema-bundlefolderplan) dizisi | hayır |  |
+| `needsMapping` | mantıksal | hayır |  |
+| `ready` | mantıksal | hayır |  |
+
+### `ProjectImportResult` {#schema-projectimportresult}
+
+| Özellik | Tür | Zorunlu | Açıklama |
+|---|---|---|---|
+| `projectId` | dize | evet |  |
+| `vectorsKept` | mantıksal | evet |  |
+| `unmappedFolders` | dize dizisi | evet |  |
+| `documents` | tam sayı (int64) | evet |  |
+| `vectors` | tam sayı (int64) | evet |  |
 
 ### `ProjectLink` {#schema-projectlink}
 

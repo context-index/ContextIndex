@@ -19,6 +19,8 @@ public static class ProjectBundleCommands
         CliOption.Text("folder", "name=path", "The path of a source folder on the server (repeatable). Folders without a path are imported disabled.", repeatable: true),
     ];
 
+    private static Core.Security.AccessScope Admin => CliIdentity.Administrator;
+
     public static IEnumerable<CliCommand> All()
     {
         yield return new("projects export", "<id>", "Export a project (documents, vectors and configuration) as a bundle for another server.", CliModes.Both,

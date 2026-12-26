@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-437 commands in 52 groups.
+440 commands in 52 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -61,6 +61,9 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Local or remote | Build the search index from the stored content and check it (searches do not change yet). |
 | [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Local or remote | Let searches of the project use the rebuilt search index. |
 | [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Local or remote | Let searches use the project's own tables again and delete the search index. |
+| [`projects export`](#projects-export) | Local or remote | Export a project (documents, vectors and configuration) as a bundle for another server. |
+| [`projects import-check`](#projects-import-check) | Local or remote | Check a project bundle: model, vector space, project id and source folders. Changes nothing. |
+| [`projects import`](#projects-import) | Local or remote | Import a project bundle without indexing or embedding it again. |
 | [`indexing status`](#indexing-status) | Remote | Indexing status of the projects with the live progress of running runs. |
 | [`indexing watch`](#indexing-watch) | Remote | Whether Git is available on the server and which projects are watched, with the folders that are not watched now. |
 | [`runs list`](#runs-list) | Remote | Indexing runs, newest first, with filters. |
@@ -1313,6 +1316,67 @@ contextindex projects storage engine-index revert <id>
 | Mode | Local or remote |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
 | Audited | `project.storage.engine-index-reverted` |
+
+### `contextindex projects export` {#projects-export}
+
+Export a project (documents, vectors and configuration) as a bundle for another server.
+
+The bundle holds the indexed text of every document: treat it like the source files.
+
+```text
+contextindex projects export <id> [--output <file>]
+```
+
+| | |
+|---|---|
+| Mode | Local or remote |
+| HTTP API | `GET /api/v1/manage/projects/{id}/export` |
+| Audited | `project.exported` |
+
+| Option | Description |
+|---|---|
+| `--output <file>` | Where to save the file (a file or a folder; default: the server's file name in the current folder). |
+
+### `contextindex projects import-check` {#projects-import-check}
+
+Check a project bundle: model, vector space, project id and source folders. Changes nothing.
+
+```text
+contextindex projects import-check <file> [--id <id>] [--folder <name=path>]
+```
+
+| | |
+|---|---|
+| Mode | Local or remote |
+| HTTP API | `POST /api/v1/manage/project-bundles/inspect` |
+| Audited | `project.import-checked` |
+
+| Option | Description |
+|---|---|
+| `--id <id>` | The id of the imported project (default: the id in the bundle). |
+| `--folder <name=path>` | The path of a source folder on the server (repeatable). Folders without a path are imported disabled. (repeatable) |
+
+### `contextindex projects import` {#projects-import}
+
+Import a project bundle without indexing or embedding it again.
+
+A catalog model that is missing is downloaded first with 'contextindex models download &lt;model>' (add --accept-license when the model has a license to accept).
+
+```text
+contextindex projects import <file> [--id <id>] [--folder <name=path>] [--reembed]
+```
+
+| | |
+|---|---|
+| Mode | Local or remote |
+| HTTP API | `POST /api/v1/manage/project-bundles/import` |
+| Audited | `project.imported`<br/>`project.import-failed` |
+
+| Option | Description |
+|---|---|
+| `--id <id>` | The id of the imported project (default: the id in the bundle). |
+| `--folder <name=path>` | The path of a source folder on the server (repeatable). Folders without a path are imported disabled. (repeatable) |
+| `--reembed` | Leave the bundled vectors out and embed with this server's default model (when they cannot be used here). |
 
 ### `contextindex projects features` {#projects-features}
 
