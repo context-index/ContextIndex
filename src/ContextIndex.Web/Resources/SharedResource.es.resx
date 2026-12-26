@@ -8411,4 +8411,30 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Esta carpeta está fuera de las carpetas que este servidor puede indexar.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Elegir esta carpeta</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} es una carpeta de tu equipo que ContextIndex en Docker no puede ver. Ejecuta de nuevo el archivo de inicio (start-contextindex) y añade esta carpeta o una superior, o móntala en tu archivo de Compose; después vuelve a elegirla.</value></data>
+  <data name="ImportProject" xml:space="preserve"><value>Importar proyecto</value></data>
+  <data name="ExportProject" xml:space="preserve"><value>Exportar proyecto</value></data>
+  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Traiga un proyecto desde otro servidor ContextIndex sin volver a indexarlo ni a generar sus embeddings.</value></data>
+  <data name="ProjectBundle" xml:space="preserve"><value>Paquete de proyecto</value></data>
+  <data name="ProjectBundleFile" xml:space="preserve"><value>Archivo del paquete (.ciproject)</value></data>
+  <data name="ProjectBundleHint" xml:space="preserve"><value>Elija un archivo creado con «Exportar proyecto». Primero se comprueba; nada cambia hasta que lo importe.</value></data>
+  <data name="ImportBundleSummary" xml:space="preserve"><value>{0} documentos, {1} fragmentos, {2} vectores, exportado por ContextIndex {3}.</value></data>
+  <data name="ImportProjectExists" xml:space="preserve"><value>Ya existe un proyecto con el id {0}. Introduzca otro.</value></data>
+  <data name="ImportModelCompatible" xml:space="preserve"><value>El modelo de embeddings {0} da aquí los mismos vectores: no se vuelve a generar ninguno.</value></data>
+  <data name="ImportNoVectors" xml:space="preserve"><value>El paquete no contiene vectores (el proyecto no tenía búsqueda semántica).</value></data>
+  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Descargue primero el modelo de embeddings {0}; después se vuelve a comprobar el paquete.</value></data>
+  <data name="ImportAcceptLicense" xml:space="preserve"><value>Acepto la licencia del modelo ({0})</value></data>
+  <data name="ImportDownloadModel" xml:space="preserve"><value>Descargar modelo</value></data>
+  <data name="ImportModelUnavailable" xml:space="preserve"><value>Ningún perfil de embeddings de este servidor tiene el espacio vectorial {0}. Configure el perfil o importe volviendo a generar los embeddings.</value></data>
+  <data name="ImportModelMismatch" xml:space="preserve"><value>El modelo {0} da otros vectores en este servidor, así que los del paquete no se pueden usar. Puede importar volviendo a generar los embeddings.</value></data>
+  <data name="ImportModelUnverified" xml:space="preserve"><value>Los vectores de {0} no se pueden comparar en este servidor, así que no se reutilizan. Puede importar volviendo a generar los embeddings.</value></data>
+  <data name="ImportReembed" xml:space="preserve"><value>Omitir los vectores y volver a generarlos con el modelo predeterminado de este servidor</value></data>
+  <data name="ImportSourceFolders" xml:space="preserve"><value>Carpetas de origen en este servidor</value></data>
+  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Indique dónde está cada carpeta en este servidor. Una carpeta vacía se importa desactivada: sus documentos siguen disponibles en las búsquedas y nada se lee ni se borra hasta que la asigne en la configuración del proyecto.</value></data>
+  <data name="ImportFolderWas" xml:space="preserve"><value>En el servidor de origen: {0}</value></data>
+  <data name="ProjectImported" xml:space="preserve"><value>Proyecto {0} importado. Carpetas sin asignar: {1}.</value></data>
+  <data name="ImportErrorInvalid" xml:space="preserve"><value>El archivo no es un paquete de proyecto válido.</value></data>
+  <data name="ImportErrorTooLarge" xml:space="preserve"><value>El paquete es demasiado grande para el espacio libre de este servidor.</value></data>
+  <data name="ImportErrorDamaged" xml:space="preserve"><value>El paquete está dañado o su contenido no coincide con su manifiesto.</value></data>
+  <data name="ImportErrorNewer" xml:space="preserve"><value>El paquete se creó con una versión más reciente de ContextIndex. Actualice primero este servidor.</value></data>
+  <data name="ImportErrorNotImportable" xml:space="preserve"><value>El paquete no se puede importar así. Revise el id del proyecto y las carpetas.</value></data>
 </root>

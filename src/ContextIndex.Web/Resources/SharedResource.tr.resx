@@ -8411,4 +8411,30 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Bu klasör, bu sunucunun dizinleyebileceği klasörlerin dışında.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Bu klasörü seç</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0}, bilgisayarında Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekle veya klasörü Compose dosyana bağla; ardından yeniden seç.</value></data>
+  <data name="ImportProject" xml:space="preserve"><value>Projeyi içe aktar</value></data>
+  <data name="ExportProject" xml:space="preserve"><value>Projeyi dışa aktar</value></data>
+  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Başka bir ContextIndex sunucusundaki bir projeyi yeniden dizinlemeden veya gömmeden getirin.</value></data>
+  <data name="ProjectBundle" xml:space="preserve"><value>Proje paketi</value></data>
+  <data name="ProjectBundleFile" xml:space="preserve"><value>Paket dosyası (.ciproject)</value></data>
+  <data name="ProjectBundleHint" xml:space="preserve"><value>«Projeyi dışa aktar» ile oluşturulmuş bir dosya seçin. Önce denetlenir; içe aktarana kadar hiçbir şey değişmez.</value></data>
+  <data name="ImportBundleSummary" xml:space="preserve"><value>{0} belge, {1} parça, {2} vektör; ContextIndex {3} ile dışa aktarıldı.</value></data>
+  <data name="ImportProjectExists" xml:space="preserve"><value>{0} kimlikli bir proje zaten var. Başka bir kimlik girin.</value></data>
+  <data name="ImportModelCompatible" xml:space="preserve"><value>{0} gömme modeli burada aynı vektörleri veriyor: hiçbir şey yeniden gömülmez.</value></data>
+  <data name="ImportNoVectors" xml:space="preserve"><value>Pakette vektör yok (projede anlamsal arama yoktu).</value></data>
+  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Önce {0} gömme modelini indirin; ardından paket yeniden denetlenir.</value></data>
+  <data name="ImportAcceptLicense" xml:space="preserve"><value>Modelin lisansını kabul ediyorum ({0})</value></data>
+  <data name="ImportDownloadModel" xml:space="preserve"><value>Modeli indir</value></data>
+  <data name="ImportModelUnavailable" xml:space="preserve"><value>Bu sunucudaki hiçbir gömme profili {0} vektör uzayına sahip değil. Profili kurun veya yeniden gömerek içe aktarın.</value></data>
+  <data name="ImportModelMismatch" xml:space="preserve"><value>{0} modeli bu sunucuda farklı vektörler veriyor; paketteki vektörler kullanılamaz. Yeniden gömerek içe aktarabilirsiniz.</value></data>
+  <data name="ImportModelUnverified" xml:space="preserve"><value>{0} vektörleri bu sunucuda karşılaştırılamıyor, bu yüzden yeniden kullanılmıyor. Yeniden gömerek içe aktarabilirsiniz.</value></data>
+  <data name="ImportReembed" xml:space="preserve"><value>Vektörleri dahil etme ve bu sunucunun varsayılan modeliyle yeniden göm</value></data>
+  <data name="ImportSourceFolders" xml:space="preserve"><value>Bu sunucudaki kaynak klasörler</value></data>
+  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Her klasörün bu sunucuda nerede olduğunu girin. Boş bırakılan klasör devre dışı içe aktarılır: belgeleri aranabilir kalır ve proje ayarlarında eşleyene kadar hiçbir şey okunmaz veya silinmez.</value></data>
+  <data name="ImportFolderWas" xml:space="preserve"><value>Dışa aktaran sunucuda: {0}</value></data>
+  <data name="ProjectImported" xml:space="preserve"><value>{0} projesi içe aktarıldı. Henüz eşlenmemiş klasörler: {1}.</value></data>
+  <data name="ImportErrorInvalid" xml:space="preserve"><value>Dosya geçerli bir proje paketi değil.</value></data>
+  <data name="ImportErrorTooLarge" xml:space="preserve"><value>Paket, bu sunucunun boş disk alanı için fazla büyük.</value></data>
+  <data name="ImportErrorDamaged" xml:space="preserve"><value>Paket hasarlı veya içeriği bildirim dosyasıyla uyuşmuyor.</value></data>
+  <data name="ImportErrorNewer" xml:space="preserve"><value>Paket daha yeni bir ContextIndex sürümüyle oluşturulmuş. Önce bu sunucuyu güncelleyin.</value></data>
+  <data name="ImportErrorNotImportable" xml:space="preserve"><value>Paket bu şekilde içe aktarılamıyor. Proje kimliğini ve klasörleri denetleyin.</value></data>
 </root>

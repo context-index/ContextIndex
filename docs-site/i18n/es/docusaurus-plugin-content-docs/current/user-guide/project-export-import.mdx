@@ -1,0 +1,60 @@
+---
+title: "Trasladar un proyecto a otro servidor"
+description: "Exporte un proyecto como paquete e impórtelo en otro servidor ContextIndex sin volver a indexarlo ni a generar sus embeddings."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+Exporte un proyecto en un servidor e impórtelo en otro, o entrégueselo a un compañero. Los documentos indexados y sus vectores viajan con él, así que el otro servidor no los indexa ni genera de nuevo. Solo para administradores; cada paso queda en el registro de auditoría.
+
+## Qué contiene un paquete {#bundle}
+
+Un paquete es un archivo `.ciproject` con el conocimiento del proyecto en un archivo SQLite y un manifiesto: el modelo de embeddings, la variante, la precisión y el espacio vectorial, las versiones del esquema y de los analizadores y las carpetas de origen. Los proyectos en PostgreSQL o en la base de datos compartida se exportan con el mismo formato, por lo que un paquete se puede importar en cualquiera de las dos.
+
+:::warning
+
+Un paquete contiene el texto indexado de todos los documentos y las rutas de las carpetas de su servidor. Protéjalo como los archivos de origen e importe solo paquetes de personas de confianza.
+
+:::
+
+## Exportar {#export}
+
+Abra el proyecto y elija <span class="ci-ui" data-key="ExportProject">Exportar proyecto</span>. El navegador descarga el paquete.
+
+## Importar {#import}
+
+En el otro servidor, abra **Proyectos**, elija <span class="ci-ui" data-key="ImportProject">Importar proyecto</span> y seleccione el archivo. ContextIndex primero lo comprueba sin cambiar nada:
+
+| Resultado de la comprobación | Qué puede hacer |
+|---|---|
+| El modelo da los mismos vectores | Importar. No se genera nada de nuevo. |
+| Falta el modelo de embeddings | Elija <span class="ci-ui" data-key="ImportDownloadModel">Descargar modelo</span> (acepte su licencia si se le pide) o use la descarga de modelos del servidor. |
+| Ningún perfil tiene este espacio vectorial (por ejemplo, un servidor de modelos) | Configure el perfil de embeddings de ese modelo o importe volviendo a generarlos. |
+| El modelo da otros vectores o no se puede comparar | Marque <span class="ci-ui" data-key="ImportReembed">Omitir los vectores y volver a generarlos con el modelo predeterminado de este servidor</span>: los documentos se trasladan y los vectores se calculan de nuevo con el modelo predeterminado de este servidor. |
+| Ya existe un proyecto con este id | Introduzca otro id. |
+| El paquete es de un ContextIndex más reciente | Actualice primero este servidor. |
+
+La comprobación genera los embeddings de los mismos textos de prueba en ambos servidores y compara los vectores con el umbral de la comprobación de coherencia del hardware de embeddings.
+
+## Carpetas de origen {#source-folders}
+
+Las rutas cambian de un equipo a otro, por eso ContextIndex nunca usa por sí solo las rutas de un paquete. Indique dónde está cada carpeta en este servidor. Una carpeta vacía se importa desactivada: sus documentos siguen disponibles en las búsquedas y nada los lee ni los borra hasta que indique su ruta y la active en la configuración del proyecto. La siguiente indexación conserva los vectores de los archivos sin cambios. Un espejo remoto de Git que asigne pasa a ser una carpeta local.
+
+## Línea de comandos y API {#cli-and-api}
+
+Los mismos pasos existen como comandos (`projects export`, `projects import-check`, `projects import`, consulte la [referencia de la CLI](../cli/reference.mdx)) y como endpoints HTTP bajo `/api/v1/manage`.
+
+## Qué no se traslada {#not-moved}
+
+- Usuarios, permisos y claves de API, enlaces entre proyectos, historial de ejecuciones, historial de chat y estadísticas de uso.
+- Los archivos de las carpetas de origen y los modelos.
+- Los proyectos personales del agente cliente: pertenecen a su propietario.
+
+## No admitido: compartir una base de datos entre servidores {#not-supported}
+
+Use la exportación y la importación para trabajar con el mismo índice en dos lugares. Estos dos atajos **no se admiten**:
+
+- **Un archivo de proyecto SQLite en un recurso de red (SMB o NFS) usado por varios servidores.** El bloqueo de archivos en recursos de red no es fiable y la base de datos puede corromperse.
+- **Varios servidores leyendo una misma base de datos de proyecto PostgreSQL (conexión de solo lectura).** Una base de datos de proyecto pertenece a un único servidor, que almacena en caché su contenido y cambia su esquema al actualizarse.

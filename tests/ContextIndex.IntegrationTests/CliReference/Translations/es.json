@@ -1003,5 +1003,13 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "El índice de búsqueda de ContextIndex Engine del proyecto: estado, versiones construidas, última reconstrucción.",
   "Build the search index from the stored content and check it (searches do not change yet).": "Construir el índice de búsqueda a partir del contenido guardado y comprobarlo (las búsquedas aún no cambian).",
   "Let searches of the project use the rebuilt search index.": "Hacer que las búsquedas del proyecto usen el índice de búsqueda reconstruido.",
-  "Let searches use the project's own tables again and delete the search index.": "Hacer que las búsquedas vuelvan a usar las tablas propias del proyecto y eliminar el índice de búsqueda."
+  "Let searches use the project's own tables again and delete the search index.": "Hacer que las búsquedas vuelvan a usar las tablas propias del proyecto y eliminar el índice de búsqueda.",
+  "Export a project (documents, vectors and configuration) as a bundle for another server.": "Exportar un proyecto (documentos, vectores y configuración) como paquete para otro servidor.",
+  "The bundle holds the indexed text of every document: treat it like the source files.": "El paquete contiene el texto indexado de todos los documentos: trátelo como los archivos de origen.",
+  "Check a project bundle: model, vector space, project id and source folders. Changes nothing.": "Comprobar un paquete de proyecto: modelo, espacio vectorial, id del proyecto y carpetas de origen. No cambia nada.",
+  "Import a project bundle without indexing or embedding it again.": "Importar un paquete de proyecto sin volver a indexarlo ni a generar sus embeddings.",
+  "A catalog model that is missing is downloaded first with 'contextindex models download <model>' (add --accept-license when the model has a license to accept).": "Un modelo del catálogo que falte se descarga primero con 'contextindex models download <model>' (añada --accept-license cuando el modelo tenga una licencia que aceptar).",
+  "The id of the imported project (default: the id in the bundle).": "El id del proyecto importado (predeterminado: el del paquete).",
+  "The path of a source folder on the server (repeatable). Folders without a path are imported disabled.": "La ruta de una carpeta de origen en el servidor (repetible). Las carpetas sin ruta se importan desactivadas.",
+  "Leave the bundled vectors out and embed with this server's default model (when they cannot be used here).": "Omitir los vectores del paquete y generarlos con el modelo predeterminado de este servidor (cuando no se puedan usar aquí)."
 }

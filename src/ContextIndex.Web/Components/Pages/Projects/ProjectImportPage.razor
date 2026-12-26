@@ -1,0 +1,225 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@page "/projects/new/import"
+@attribute [Authorize(Policy = Policies.Interactive)]
+@inherits AppComponentBase
+@using ContextIndex.Infrastructure.Embeddings
+@using ContextIndex.Infrastructure.Portability
+
+<BrandedPageTitle>@L["ImportProject"]</BrandedPageTitle>
+
+<div class="ci-page" data-ui-id="projects.new.import">
+<PageHeader Title="@L["ImportProject"]" Subtitle="@L["ImportProjectSubtitle"]">
+    <Button Href="/projects" Variant="ButtonVariant.Secondary" Icon="@Icons.ArrowLeft">@L["Projects"]</Button>
+</PageHeader>
+
+<Section Title="@L["ProjectBundle"]" data-ui-id="projects.new.import.bundle">
+    <div class="ci-stack ci-stack-sm">
+        <p class="ci-help">@L["ProjectBundleHint"]</p>
+        <label class="ci-label" for="project-bundle-input">@L["ProjectBundleFile"]</label>
+        <InputFile id="project-bundle-input" accept="@ProjectBundleFile.Extension" OnChange="UploadAsync" disabled="@busy" data-testid="project-bundle-input" />
+        <div aria-live="polite">
+            @if (busy)
+            {
+                <IndexScan Block="true" Size="32" />
+            }
+            else if (failure is not null)
+            {
+                <Callout Tone="Tone.Error" data-testid="project-import-error">@failure</Callout>
+            }
+        </div>
+    </div>
+</Section>
+
+@if (plan is not null)
+{
+    <Section Title="@plan.Name" data-testid="project-import-plan" data-ui-id="projects.new.import.check">
+        <div class="ci-stack ci-stack-sm">
+            <p class="ci-small ci-text-2">@L["ImportBundleSummary", plan.Counts.Documents, plan.Counts.Chunks, plan.Counts.Vectors, plan.ProductVersion]</p>
+            <TextField @bind-Value="projectId" Label="@L["Id"]" Mono="true" MaxLength="63" />
+            @if (plan.ProjectExists)
+            {
+                <Callout Tone="Tone.Warning" data-testid="project-import-exists">@L["ImportProjectExists", plan.ProjectId]</Callout>
+            }
+            @switch (plan.ModelState)
+            {
+                case BundleModelStates.Compatible:
+                    <Callout Tone="Tone.Success">@L["ImportModelCompatible", plan.ModelKey!]</Callout>
+                    break;
+                case BundleModelStates.NoVectors:
+                    <Callout Tone="Tone.Info">@L["ImportNoVectors"]</Callout>
+                    break;
+                case BundleModelStates.DownloadRequired:
+                    <Callout Tone="Tone.Warning">
+                        <ChildContent>@L["ImportModelDownloadRequired", plan.CatalogModelId!]</ChildContent>
+                    </Callout>
+                    @if (plan.LicenseAcceptanceRequired)
+                    {
+                        <Checkbox @bind-Value="licenseAccepted" Label="@L["ImportAcceptLicense", plan.License!]" />
+                        <a class="ci-small" href="@plan.LicenseUrl" target="_blank" rel="noopener noreferrer">@plan.LicenseUrl</a>
+                    }
+                    <div>
+                        <Button Variant="ButtonVariant.Secondary" Icon="@Icons.Download" OnClick="DownloadModelAsync" Loading="downloading"
+                                Disabled="@(plan.LicenseAcceptanceRequired && !licenseAccepted)" data-ui-id="projects.new.import.download">@L["ImportDownloadModel"]</Button>
+                    </div>
+                    break;
+                case BundleModelStates.Unavailable:
+                    <Callout Tone="Tone.Warning">@L["ImportModelUnavailable", plan.ModelKey!]</Callout>
+                    break;
+                case BundleModelStates.Mismatch:
+                    <Callout Tone="Tone.Warning">@L["ImportModelMismatch", plan.ModelKey!]</Callout>
+                    break;
+                default:
+                    <Callout Tone="Tone.Warning">@L["ImportModelUnverified", plan.ModelKey!]</Callout>
+                    break;
+            }
+            @if (!BundleModelStates.VectorsUsable(plan.ModelState))
+            {
+                <Checkbox @bind-Value="reembed" Label="@L["ImportReembed"]" />
+            }
+        </div>
+    </Section>
+
+    <Section Title="@L["ImportSourceFolders"]" data-ui-id="projects.new.import.folders">
+        <div class="ci-stack ci-stack-sm">
+            <p class="ci-help">@L["ImportSourceFoldersHint"]</p>
+            @foreach (var folder in plan.Folders)
+            {
+                <TextField Value="@paths.GetValueOrDefault(folder.Name)" ValueChanged="v => paths[folder.Name] = v" Label="@folder.Name" Mono="true"
+                           HelperText="@L["ImportFolderWas", folder.SourcePath]" />
+            }
+        </div>
+    </Section>
+
+    <div class="ci-cluster">
+        <Button Variant="ButtonVariant.Primary" Icon="@Icons.Upload" OnClick="ImportAsync" Loading="importing"
+                Disabled="@(!BundleModelStates.VectorsUsable(plan.ModelState) && !reembed)" data-testid="project-import-run"
+                data-ui-id="projects.new.import.run">@L["ImportProject"]</Button>
+    </div>
+}
+</div>
+
+@code {
+    private string? directory;
+    private string? bundle;
+    private ProjectImportPlan? plan;
+    private string? projectId;
+    private string? failure;
+    private bool busy;
+    private bool importing;
+    private bool downloading;
+    private bool reembed;
+    private bool licenseAccepted;
+    private readonly Dictionary<string, string?> paths = new(StringComparer.OrdinalIgnoreCase);
+
+    protected override async Task OnInitializedAsync() => await TryAsync(async () => await RequireAdministratorAsync());
+
+    private ProjectImportOptions Options => new()
+    {
+        ProjectId = projectId,
+        Reembed = reembed,
+        Folders = paths.Where(p => !string.IsNullOrWhiteSpace(p.Value)).ToDictionary(p => p.Key, p => p.Value!.Trim()),
+    };
+
+    private async Task UploadAsync(InputFileChangeEventArgs e)
+    {
+        busy = true;
+        plan = null;
+        failure = null;
+        projectId = null;
+        reembed = licenseAccepted = false;
+        paths.Clear();
+        RemoveWorkingDirectory();
+        await RunAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            directory = await WithServicesAsync((sp, _) => Task.FromResult(sp.Get<ProjectPortabilityService>().CreateWorkingDirectory()));
+            bundle = Path.Combine(directory, "upload.zip");
+            await using (var source = e.File.OpenReadStream(ProjectBundleFile.MaxBytes, Aborted))
+            await using (var target = File.Create(bundle))
+                await source.CopyToAsync(target, Aborted);
+            await InspectAsync();
+        });
+        busy = false;
+    }
+
+    private async Task InspectAsync()
+    {
+        var options = Options;
+        var file = bundle!;
+        var scope = await RequireAdministratorAsync();
+        plan = await WithServicesAsync((sp, ct) => sp.Get<ProjectPortabilityService>().InspectAsync(scope, file, options, ct));
+        projectId ??= plan.ProjectId;
+    }
+
+    private async Task DownloadModelAsync()
+    {
+        downloading = true;
+        await RunAsync(async () =>
+        {
+            await RequireAdministratorAsync();
+            var model = ModelCatalog.Find(plan!.CatalogModelId!)!;
+            var accepted = licenseAccepted;
+            await WithServicesAsync((sp, ct) => sp.Get<ModelDownloadService>().DownloadAsync(model, ct, null, accepted));
+            await InspectAsync();
+        });
+        downloading = false;
+    }
+
+    private async Task ImportAsync()
+    {
+        importing = true;
+        await RunAsync(async () =>
+        {
+            var options = Options;
+            var file = bundle!;
+            var scope = await RequireAdministratorAsync();
+            // The chosen id may be taken: check again before anything is created.
+            await InspectAsync();
+            if (plan!.ProjectExists) return;
+            var result = await WithServicesAsync((sp, ct) => sp.Get<ProjectPortabilityService>().ImportAsync(scope, file, options, ct));
+            RemoveWorkingDirectory();
+            Toast.Success(L["ProjectImported", result.ProjectId, result.UnmappedFolders.Count]);
+            Navigation.NavigateTo(Ui.ProjectUrl(result.ProjectId));
+        });
+        importing = false;
+    }
+
+    /// <summary>A refused bundle is explained on the page; everything else as on other pages.</summary>
+    private Task RunAsync(Func<Task> action) => TryAsync(async () =>
+    {
+        failure = null;
+        try
+        {
+            await action();
+        }
+        catch (ProjectBundleException ex)
+        {
+            failure = L[ex.Code switch
+            {
+                ProjectBundleException.TooLarge => "ImportErrorTooLarge",
+                ProjectBundleException.Damaged => "ImportErrorDamaged",
+                ProjectBundleException.SchemaNewer => "ImportErrorNewer",
+                ProjectBundleException.NotImportable => "ImportErrorNotImportable",
+                _ => "ImportErrorInvalid",
+            }];
+        }
+    });
+
+    private void RemoveWorkingDirectory()
+    {
+        try
+        {
+            if (directory is not null && Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+        }
+        catch (IOException)
+        {
+            // Still in use by a running check: it stays in the data folder's portability directory.
+        }
+        directory = bundle = null;
+    }
+
+    protected override void OnDispose() => RemoveWorkingDirectory();
+}

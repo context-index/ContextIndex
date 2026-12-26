@@ -8411,4 +8411,30 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Dieser Ordner liegt ausserhalb der Ordner, die dieser Server indexieren darf.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Diesen Ordner wählen</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} ist ein Ordner deines Computers, den ContextIndex in Docker nicht sieht. Führe die Startdatei (start-contextindex) erneut aus und füge diesen Ordner oder einen übergeordneten Ordner hinzu, oder binde ihn in deiner Compose-Datei ein; wähle ihn dann erneut.</value></data>
+  <data name="ImportProject" xml:space="preserve"><value>Projekt importieren</value></data>
+  <data name="ExportProject" xml:space="preserve"><value>Projekt exportieren</value></data>
+  <data name="ImportProjectSubtitle" xml:space="preserve"><value>Übernimm ein Projekt von einem anderen ContextIndex-Server, ohne es neu zu indizieren oder einzubetten.</value></data>
+  <data name="ProjectBundle" xml:space="preserve"><value>Projektpaket</value></data>
+  <data name="ProjectBundleFile" xml:space="preserve"><value>Paketdatei (.ciproject)</value></data>
+  <data name="ProjectBundleHint" xml:space="preserve"><value>Wähle eine Datei, die mit «Projekt exportieren» erstellt wurde. Sie wird zuerst geprüft; bis zum Import ändert sich nichts.</value></data>
+  <data name="ImportBundleSummary" xml:space="preserve"><value>{0} Dokumente, {1} Abschnitte, {2} Vektoren, exportiert von ContextIndex {3}.</value></data>
+  <data name="ImportProjectExists" xml:space="preserve"><value>Ein Projekt mit der ID {0} existiert bereits. Gib eine andere ID ein.</value></data>
+  <data name="ImportModelCompatible" xml:space="preserve"><value>Das Embedding-Modell {0} liefert hier dieselben Vektoren: Nichts wird neu eingebettet.</value></data>
+  <data name="ImportNoVectors" xml:space="preserve"><value>Das Paket enthält keine Vektoren (das Projekt hatte keine semantische Suche).</value></data>
+  <data name="ImportModelDownloadRequired" xml:space="preserve"><value>Lade zuerst das Embedding-Modell {0} herunter; danach wird das Paket erneut geprüft.</value></data>
+  <data name="ImportAcceptLicense" xml:space="preserve"><value>Ich akzeptiere die Lizenz des Modells ({0})</value></data>
+  <data name="ImportDownloadModel" xml:space="preserve"><value>Modell herunterladen</value></data>
+  <data name="ImportModelUnavailable" xml:space="preserve"><value>Kein Embedding-Profil dieses Servers hat den Vektorraum {0}. Richte das Profil ein, oder importiere mit erneutem Einbetten.</value></data>
+  <data name="ImportModelMismatch" xml:space="preserve"><value>Das Modell {0} liefert auf diesem Server andere Vektoren, die Vektoren des Pakets sind daher nicht nutzbar. Du kannst mit erneutem Einbetten importieren.</value></data>
+  <data name="ImportModelUnverified" xml:space="preserve"><value>Die Vektoren von {0} lassen sich auf diesem Server nicht vergleichen und werden daher nicht übernommen. Du kannst mit erneutem Einbetten importieren.</value></data>
+  <data name="ImportReembed" xml:space="preserve"><value>Vektoren weglassen und mit dem Standardmodell dieses Servers neu einbetten</value></data>
+  <data name="ImportSourceFolders" xml:space="preserve"><value>Quellordner auf diesem Server</value></data>
+  <data name="ImportSourceFoldersHint" xml:space="preserve"><value>Gib an, wo jeder Ordner auf diesem Server liegt. Ein leer gelassener Ordner wird deaktiviert importiert: Seine Dokumente bleiben durchsuchbar, und nichts wird gelesen oder gelöscht, bis du ihn in den Projekteinstellungen zuordnest.</value></data>
+  <data name="ImportFolderWas" xml:space="preserve"><value>Auf dem exportierenden Server: {0}</value></data>
+  <data name="ProjectImported" xml:space="preserve"><value>Projekt {0} importiert. Noch nicht zugeordnete Ordner: {1}.</value></data>
+  <data name="ImportErrorInvalid" xml:space="preserve"><value>Die Datei ist kein gültiges Projektpaket.</value></data>
+  <data name="ImportErrorTooLarge" xml:space="preserve"><value>Das Paket ist zu gross für den freien Speicherplatz dieses Servers.</value></data>
+  <data name="ImportErrorDamaged" xml:space="preserve"><value>Das Paket ist beschädigt, oder sein Inhalt passt nicht zu seinem Manifest.</value></data>
+  <data name="ImportErrorNewer" xml:space="preserve"><value>Das Paket wurde mit einer neueren ContextIndex-Version erstellt. Aktualisiere zuerst diesen Server.</value></data>
+  <data name="ImportErrorNotImportable" xml:space="preserve"><value>So lässt sich das Paket nicht importieren. Prüfe die Projekt-ID und die Ordner.</value></data>
 </root>
