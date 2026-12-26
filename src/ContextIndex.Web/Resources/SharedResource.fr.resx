@@ -947,6 +947,9 @@
   <data name="ProfileIdHint" xml:space="preserve"><value>Lettres minuscules, chiffres, '-', '_' ou '.'</value></data>
   <data name="ProfileIdInvalid" xml:space="preserve"><value>L'identifiant du profil ne peut contenir que des lettres, des chiffres, '-', '_' et '.'.</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>Profil d'embedding enregistré.</value></data>
+  <data name="ProfileEmailNone" xml:space="preserve"><value>Aucune adresse e-mail</value></data>
+  <data name="ProfileEmailChange" xml:space="preserve"><value>Modifier sous Administration → Utilisateurs et autorisations</value></data>
+  <data name="ProfileEmailAskAdministrator" xml:space="preserve"><value>Un administrateur peut l'ajouter ou la modifier.</value></data>
   <data name="ProfileSubtitle" xml:space="preserve"><value>Ton compte, tes accès aux projets et ton mot de passe.</value></data>
   <data name="ProfileTestResult" xml:space="preserve"><value>{0} · embedding de test avec {1} dimensions</value></data>
   <data name="ProjectAccess" xml:space="preserve"><value>Accès aux projets</value></data>
@@ -7046,7 +7049,7 @@
   <data name="CloudLastSync" xml:space="preserve"><value>Dernière vérification des licences {0} : {1}</value></data>
   <data name="CloudLicenceUntil" xml:space="preserve"><value>jusqu'au {0}</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>E-mail de licence</value></data>
-  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Le compte de cette installation pour lequel les postes sont activés. Vide : l'administrateur qui agit.</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>L'adresse e-mail d'un compte de cette installation pour lequel les postes sont activés, et non celle de ton compte ContextIndex Cloud. Ajoute-la sous Administration → Utilisateurs et autorisations. Vide : l'administrateur qui agit.</value></data>
   <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Vérifier automatiquement le catalogue de plugins</value></data>
   <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>À l'ouverture de la boutique de plugins et une fois par jour. Désactivé : ContextIndex Cloud n'est contacté pour le catalogue qu'avec Vérifier le catalogue ou Réessayer.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Lier à un compte</value></data>
@@ -7138,7 +7141,7 @@
   <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>La licence gratuite de cette installation appartient à un autre compte ContextIndex Cloud : lie cette installation à ce compte ou saisis son e-mail.</value></data>
   <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>Il manque l'autorisation {0} à la liaison avec ContextIndex Cloud ; lie à nouveau cette installation.</value></data>
   <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>ContextIndex Cloud {0} n'a envoyé aucune réponse valide ; réessaie plus tard.</value></data>
-  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>L'e-mail {0} ne correspond à aucun compte actif de cette installation : {1}</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>L'e-mail {0} ne correspond à aucun compte actif de cette installation : {1} La comparaison porte sur les adresses e-mail des utilisateurs de cette installation (Administration → Utilisateurs et autorisations), pas sur ton compte ContextIndex Cloud.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>ContextIndex Cloud a envoyé une licence illisible.</value></data>
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>La licence de {0} n'est pas une licence ContextIndex Cloud.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>La licence de ContextIndex Cloud est destinée à {0}, et non à {1}.</value></data>
@@ -7154,7 +7157,7 @@
   <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>Le catalogue cloud ne contient aucun plugin '{0}' pour ContextIndex {1} ; vérifie d'abord le catalogue.</value></data>
   <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>Confirme à nouveau que tu utilises {0} à des fins non commerciales uniquement (une fois par an, conditions de licence {1}).</value></data>
   <data name="Svc_CloudRefused" xml:space="preserve"><value>ContextIndex Cloud {0} a refusé la requête ({1}) : {2}</value></data>
-  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Définis l'e-mail de licence (l'e-mail d'un compte de cette installation) pour que le poste puisse être activé.</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Aucun compte de cette installation n'a d'adresse e-mail pour laquelle le poste peut être activé. Ajoute ton adresse e-mail sous Administration → Utilisateurs et autorisations, puis réessaie.</value></data>
   <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Les conditions de licence ont changé (version {0}) ; lis-les et confirme à nouveau.</value></data>
   <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Lis les conditions de licence et confirme-les (la version des conditions affichées manque).</value></data>
   <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>ContextIndex Cloud n'accepte plus la liaison de cette installation (révoquée ou expirée) ; lie-la à nouveau.</value></data>

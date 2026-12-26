@@ -947,6 +947,9 @@
   <data name="ProfileIdHint" xml:space="preserve"><value>Lowercase letters, digits, '-', '_' or '.'</value></data>
   <data name="ProfileIdInvalid" xml:space="preserve"><value>The profile id may only contain letters, digits, '-', '_' and '.'.</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>Embedding profile saved.</value></data>
+  <data name="ProfileEmailNone" xml:space="preserve"><value>No e-mail address</value></data>
+  <data name="ProfileEmailChange" xml:space="preserve"><value>Change under Administration → Users &amp; permissions</value></data>
+  <data name="ProfileEmailAskAdministrator" xml:space="preserve"><value>An administrator can add or change it.</value></data>
   <data name="ProfileSubtitle" xml:space="preserve"><value>Your account, project access and password.</value></data>
   <data name="ProfileTestResult" xml:space="preserve"><value>{0} · sample embedding with {1} dimensions</value></data>
   <data name="ProjectAccess" xml:space="preserve"><value>Project access</value></data>
@@ -7101,7 +7104,7 @@
   <data name="CloudLink" xml:space="preserve"><value>Link to an account</value></data>
   <data name="CloudLinkHint" xml:space="preserve"><value>Linking this server to a ContextIndex Cloud account provides the licences of its plugins. Free Personal licences need no account.</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>Licence e-mail</value></data>
-  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>The account of this installation that seats are activated for. Empty: the administrator who acts.</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>The e-mail address of an account of this installation that seats are activated for, not your ContextIndex Cloud account. Add it under Administration → Users &amp; permissions. Empty: the administrator who acts.</value></data>
   <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Check the plugin catalog automatically</value></data>
   <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>When the plugin store opens and once a day. Off: the ContextIndex Cloud is contacted for the catalog only with Check the catalog or Retry.</value></data>
   <data name="CloudFreeLicenseState" xml:space="preserve"><value>Free Personal licence of {0}: valid until {1}, renews automatically after {2} while this server is online.</value></data>
@@ -7216,8 +7219,8 @@
   <data name="Svc_CloudTrialRateLimited" xml:space="preserve"><value>Too many trials from this network; try again later or contact support.</value></data>
   <data name="Svc_CloudEmailDomainBlocked" xml:space="preserve"><value>Trials are not available for disposable e-mail addresses.</value></data>
   <data name="Svc_CloudTrialEmailRequired" xml:space="preserve"><value>Enter the e-mail of the administrator (or link this installation to a ContextIndex Cloud account) to start a trial.</value></data>
-  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Set the licence e-mail (the e-mail of an account of this installation) so the seat can be activated.</value></data>
-  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>The e-mail {0} does not match an enabled account of this installation: {1}</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>No account of this installation has an e-mail address the seat can be activated for. Add your e-mail address under Administration → Users &amp; permissions, then try again.</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>The e-mail {0} does not match an enabled account of this installation: {1} It is compared with the e-mail addresses of this installation's users (Administration → Users &amp; permissions), not with your ContextIndex Cloud account.</value></data>
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>The licence of {0} is not a ContextIndex Cloud licence.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>The ContextIndex Cloud sent a licence that cannot be read.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>The licence from the ContextIndex Cloud is for {0}, not for {1}.</value></data>

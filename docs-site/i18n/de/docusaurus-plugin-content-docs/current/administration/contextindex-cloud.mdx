@@ -42,6 +42,8 @@ Solange die Verknüpfung aussteht, zeigt der Bereich den Code. <span class="ci-u
 <span class="ci-ui" data-key="CloudUnlink">Verknüpfung aufheben</span> entfernt die Verknüpfung (die Cloud wird informiert, wenn sie erreichbar ist); installierte Lizenzen bleiben. Die
 <span class="ci-ui" data-key="CloudLicenseEmail">Lizenz-E-Mail</span> ist das Konto dieser Installation, für das Plätze aktiviert werden (leer: der Administrator, der handelt).
 
+Die E-Mail-Adresse eines Platzes wird mit den E-Mail-Adressen der Benutzer dieser Installation verglichen, nie mit deinem ContextIndex-Cloud-Konto. Der erste Administrator hat keine, ausser der E-Mail-Schritt der Ersteinrichtung hat eine gespeichert: Trage sie unter <span class="ci-ui" data-key="Administration">Administration</span> → <span class="ci-ui" data-key="Users">Benutzer &amp; Berechtigungen</span> ein. Eine kostenlose Personal-Lizenz, die ohne Verknüpfung angefordert wird, braucht keine E-Mail-Adresse.
+
 Ist der Server verknüpft, zeigt der Abschnitt das Konto und wer den Server wann verknüpft hat. <span class="ci-ui" data-key="CloudSyncLicenses">Lizenzen jetzt prüfen</span> ruft die Lizenzen des Kontos ab, installiert neue und erneuerte Lizenzen und aktiviert ihre Plätze; <span class="ci-ui" data-key="CloudCheck">Prüfen</span> fragt den Status der Cloud ab und lädt den Abschnitt neu.
 
 Über die CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.

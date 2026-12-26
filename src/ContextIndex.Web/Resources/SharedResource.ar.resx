@@ -947,6 +947,9 @@
   <data name="ProfileIdHint" xml:space="preserve"><value>أحرف لاتينية صغيرة أو أرقام أو '-' أو '_' أو '.'</value></data>
   <data name="ProfileIdInvalid" xml:space="preserve"><value>يجب أن يقتصر معرّف الملف التعريفي على الأحرف والأرقام و'-' و'_' و'.'.</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>حُفظ ملف التضمين التعريفي.</value></data>
+  <data name="ProfileEmailNone" xml:space="preserve"><value>لا يوجد عنوان بريد إلكتروني</value></data>
+  <data name="ProfileEmailChange" xml:space="preserve"><value>التغيير من الإدارة ← المستخدمون والأذونات</value></data>
+  <data name="ProfileEmailAskAdministrator" xml:space="preserve"><value>يمكن لأحد المسؤولين إضافته أو تغييره.</value></data>
   <data name="ProfileSubtitle" xml:space="preserve"><value>الحساب والوصول إلى المشاريع وكلمة المرور.</value></data>
   <data name="ProfileTestResult" xml:space="preserve"><value>{0} · تضمين تجريبي بـ {1, plural, zero {# بُعد} one {بُعد واحد} two {بُعدين} few {# أبعاد} many {# بُعدًا} other {# بُعد}}</value></data>
   <data name="ProjectAccess" xml:space="preserve"><value>الوصول إلى المشاريع</value></data>
@@ -7046,7 +7049,7 @@
   <data name="CloudLastSync" xml:space="preserve"><value>آخر تحقق من التراخيص {0}: {1}</value></data>
   <data name="CloudLicenceUntil" xml:space="preserve"><value>حتى {0}</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>البريد الإلكتروني للترخيص</value></data>
-  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>حساب هذا التثبيت الذي تُفعَّل له المقاعد. إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء.</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>عنوان البريد الإلكتروني لحساب في هذا التثبيت تُفعَّل له المقاعد، وليس عنوان حسابك في ContextIndex Cloud. أضفه من الإدارة ← المستخدمون والأذونات. إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء.</value></data>
   <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>التحقق من كتالوج المكوّنات الإضافية تلقائيًا</value></data>
   <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>عند فتح متجر المكوّنات الإضافية ومرة كل يوم. عند الإيقاف: لا يُتّصل بـ ContextIndex Cloud لجلب الكتالوج إلا عبر التحقق من الكتالوج أو إعادة المحاولة.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>الربط بحساب</value></data>
@@ -7138,7 +7141,7 @@
   <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>الترخيص المجاني لهذا التثبيت يخص حسابًا آخر في ContextIndex Cloud: اربط هذا التثبيت بذلك الحساب أو أدخل بريده الإلكتروني.</value></data>
   <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>يفتقر الربط بخدمة ContextIndex Cloud إلى الإذن {0}؛ اربط هذا التثبيت مجددًا.</value></data>
   <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>لم ترسل خدمة ContextIndex Cloud على {0} ردًّا صالحًا؛ حاول مجددًا لاحقًا.</value></data>
-  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>البريد الإلكتروني {0} لا يطابق حسابًا مفعَّلًا في هذا التثبيت: {1}</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>البريد الإلكتروني {0} لا يطابق حسابًا مفعَّلًا في هذا التثبيت: {1} تتم المقارنة مع عناوين البريد الإلكتروني لمستخدمي هذا التثبيت (الإدارة ← المستخدمون والأذونات)، وليس مع حسابك في ContextIndex Cloud.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>أرسلت خدمة ContextIndex Cloud ترخيصًا تتعذّر قراءته.</value></data>
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>ترخيص {0} ليس ترخيصًا صادرًا عن ContextIndex Cloud.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>الترخيص الوارد من ContextIndex Cloud مخصص لـ {0}، لا لـ {1}.</value></data>
@@ -7154,7 +7157,7 @@
   <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>لا يتضمن كتالوج السحابة مكوّنًا إضافيًا باسم '{0}' لرقم الإصدار {1} من ContextIndex؛ تحقّق من الكتالوج أولًا.</value></data>
   <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>أكِّد مجددًا أنك تستخدم {0} لأغراض غير تجارية فقط (مرة كل عام، وفق شروط الترخيص {1}).</value></data>
   <data name="Svc_CloudRefused" xml:space="preserve"><value>رفضت خدمة ContextIndex Cloud على {0} الطلب ({1}): {2}</value></data>
-  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>عيِّن البريد الإلكتروني للترخيص (البريد الإلكتروني لحساب في هذا التثبيت) حتى يمكن تفعيل المقعد.</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>لا يملك أي حساب في هذا التثبيت عنوان بريد إلكتروني يمكن تفعيل المقعد له. أضف عنوان بريدك الإلكتروني من الإدارة ← المستخدمون والأذونات، ثم أعد المحاولة.</value></data>
   <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>تغيّرت شروط الترخيص (رقم الإصدار {0})؛ اقرأها وأكِّدها مجددًا.</value></data>
   <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>اقرأ شروط الترخيص وأكِّدها (رقم إصدار الشروط التي عُرضت مفقود).</value></data>
   <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>لم تعد خدمة ContextIndex Cloud تقبل ربط هذا التثبيت (أُلغي أو انتهت صلاحيته)؛ اربطه مجددًا.</value></data>

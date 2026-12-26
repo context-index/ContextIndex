@@ -947,6 +947,9 @@
   <data name="ProfileIdHint" xml:space="preserve"><value>Küçük harfler, rakamlar, '-', '_' veya '.'</value></data>
   <data name="ProfileIdInvalid" xml:space="preserve"><value>Profil kimliği yalnızca harf, rakam, '-', '_' ve '.' içerebilir.</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>Embedding profili kaydedildi.</value></data>
+  <data name="ProfileEmailNone" xml:space="preserve"><value>E-posta adresi yok</value></data>
+  <data name="ProfileEmailChange" xml:space="preserve"><value>Yönetim → Kullanıcılar ve izinler altından değiştir</value></data>
+  <data name="ProfileEmailAskAdministrator" xml:space="preserve"><value>Bir yönetici ekleyebilir veya değiştirebilir.</value></data>
   <data name="ProfileSubtitle" xml:space="preserve"><value>Hesabın, proje erişimin ve parolan.</value></data>
   <data name="ProfileTestResult" xml:space="preserve"><value>{0} · {1} boyutlu örnek embedding</value></data>
   <data name="ProjectAccess" xml:space="preserve"><value>Proje erişimi</value></data>
@@ -7046,7 +7049,7 @@
   <data name="CloudLastSync" xml:space="preserve"><value>Son lisans denetimi {0}: {1}</value></data>
   <data name="CloudLicenceUntil" xml:space="preserve"><value>{0} tarihine kadar</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>Lisans e-postası</value></data>
-  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Bu kurulumda koltukların etkinleştirildiği hesap. Boşsa: işlemi yapan yönetici.</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Bu kurulumda koltukların etkinleştirildiği hesabın e-posta adresi; ContextIndex Cloud hesabınınki değil. Yönetim → Kullanıcılar ve izinler altından ekle. Boşsa: işlemi yapan yönetici.</value></data>
   <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Eklenti kataloğunu otomatik denetle</value></data>
   <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>Eklenti mağazası açıldığında ve günde bir kez. Kapalı: ContextIndex Cloud'a katalog için yalnızca Kataloğu denetle veya Yeniden dene ile başvurulur.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Bir hesaba bağla</value></data>
@@ -7138,7 +7141,7 @@
   <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>Bu kurulumun ücretsiz lisansı başka bir ContextIndex Cloud hesabına ait: bu kurulumu o hesaba bağla veya o hesabın e-postasını gir.</value></data>
   <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>ContextIndex Cloud bağlantısında {0} izni eksik; bu kurulumu yeniden bağla.</value></data>
   <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>ContextIndex Cloud ({0}) geçerli bir yanıt göndermedi; daha sonra yeniden dene.</value></data>
-  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>{0} e-postası bu kurulumun etkin bir hesabıyla eşleşmiyor: {1}</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>{0} e-postası bu kurulumun etkin bir hesabıyla eşleşmiyor: {1} Karşılaştırma bu kurulumdaki kullanıcıların e-posta adresleriyle yapılır (Yönetim → Kullanıcılar ve izinler), ContextIndex Cloud hesabınla değil.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>ContextIndex Cloud okunamayan bir lisans gönderdi.</value></data>
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>{0} lisansı bir ContextIndex Cloud lisansı değil.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>ContextIndex Cloud'dan gelen lisans {1} için değil, {0} içindir.</value></data>
@@ -7154,7 +7157,7 @@
   <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>Bulut kataloğu ContextIndex {1} için '{0}' adlı bir eklenti listelemiyor; önce kataloğu denetle.</value></data>
   <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>{0} eklentisini yalnızca ticari olmayan amaçlarla kullandığını yeniden onayla (yılda bir, lisans koşulları {1}).</value></data>
   <data name="Svc_CloudRefused" xml:space="preserve"><value>ContextIndex Cloud ({0}) isteği reddetti ({1}): {2}</value></data>
-  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Koltuğun etkinleştirilebilmesi için lisans e-postasını (bu kurulumdaki bir hesabın e-postası) ayarla.</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Bu kurulumdaki hiçbir hesabın, koltuğun etkinleştirilebileceği bir e-posta adresi yok. E-posta adresini Yönetim → Kullanıcılar ve izinler altından ekle ve yeniden dene.</value></data>
   <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Lisans koşulları değişti (sürüm {0}); oku ve yeniden onayla.</value></data>
   <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Lisans koşullarını oku ve onayla (gösterilen koşulların sürümü eksik).</value></data>
   <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>ContextIndex Cloud bu kurulumun bağlantısını artık kabul etmiyor (iptal edilmiş veya süresi dolmuş); yeniden bağla.</value></data>

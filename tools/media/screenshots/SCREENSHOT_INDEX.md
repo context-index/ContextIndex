@@ -1572,7 +1572,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `search-quality/kpis` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/reference` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `search/reranked` | all | outdated | changed: code |
+| `search/reranked` | all | outdated | changed: code, text |
 | `settings/attachments` | all | missing | not generated yet |
 | `settings/code-extensions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/embedding-scope` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |

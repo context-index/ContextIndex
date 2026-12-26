@@ -43,6 +43,8 @@ Mientras la vinculación está pendiente, la sección muestra el código. <span 
 <span class="ci-ui" data-key="CloudUnlink">Desvincular</span> elimina la vinculación (se avisa a la nube cuando se puede contactar con ella); las licencias instaladas se conservan. El campo
 <span class="ci-ui" data-key="CloudLicenseEmail">Correo electrónico de la licencia</span> indica la cuenta de esta instalación para la que se activan los puestos (vacío: el administrador que actúa).
 
+Los correos de los puestos se comparan con las direcciones de correo de los usuarios de esta instalación, nunca con tu cuenta de ContextIndex Cloud. El primer administrador no tiene ninguna salvo que el paso de correo de la configuración inicial la haya guardado: añádela en <span class="ci-ui" data-key="Administration">Administración</span> → <span class="ci-ui" data-key="Users">Usuarios y permisos</span>. Una licencia Personal gratuita solicitada sin vinculación no necesita dirección de correo.
+
 Cuando el servidor está vinculado, la sección muestra la cuenta, quién vinculó el servidor y cuándo. <span class="ci-ui" data-key="CloudSyncLicenses">Comprobar las licencias ahora</span> obtiene las licencias de la cuenta, instala las nuevas y las renovadas y activa sus puestos; <span class="ci-ui" data-key="CloudCheck">Comprobar</span> consulta el estado de la nube y vuelve a cargar la sección.
 
 Desde la CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.

@@ -128,6 +128,9 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         var account = Page.GetByRole(AriaRole.Region, new() { Name = "Account" });
         await Expect(account).ToContainTextAsync(user);
         await Expect(account).ToContainTextAsync("Reader");
+        // A reader cannot change the address, so the page says who can.
+        await Expect(account).ToContainTextAsync("No e-mail address");
+        await Expect(account).ToContainTextAsync("An administrator can add or change it.");
 
         var current = Page.GetByLabel("Current password");
         var next = Page.GetByLabel("New password");

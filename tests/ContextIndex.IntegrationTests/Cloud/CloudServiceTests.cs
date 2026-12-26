@@ -732,6 +732,48 @@ public sealed class CloudServiceTests
         Assert.DoesNotContain((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins, p => p.IsTest);
     }
 
+    /// <summary>The first administrator of the web first-run setup has no e-mail address (the e-mail step is optional).</summary>
+    [Fact]
+    public async Task A_free_Personal_licence_without_a_link_needs_no_account_with_an_e_mail_address()
+    {
+        await using var setup = await CreateAsync();
+        await RemoveAccountEmailsAsync(setup);
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+
+        var result = await setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, PluginId, Confirmed(setup.Cloud), Ct));
+
+        Assert.StartsWith("seat 1 activated on this machine for installation-", result.Activation, StringComparison.Ordinal);
+        var license = await setup.LicenseAsync();
+        Assert.Equal(PluginLicenseStates.Valid, license.HostState);
+        Assert.True(license.Details!.Account.CustomerMatched);
+    }
+
+    /// <summary>A linked installation gets the licence in the account's name: its seat needs a local account, and the message says where to add the address.</summary>
+    [Fact]
+    public async Task A_linked_installation_without_an_account_e_mail_is_told_where_to_add_one_before_anything_is_requested()
+    {
+        await using var setup = await CreateAsync();
+        await RemoveAccountEmailsAsync(setup);
+        await setup.RunAsync(s => s.RefreshCatalogAsync(TestEnvironment.Admin, Ct));
+        await setup.RunAsync(s => s.StartLinkAsync(TestEnvironment.Admin, Ct));
+        setup.Cloud.ApproveLink();
+        setup.Time.Now += TimeSpan.FromSeconds(2);
+        Assert.True((await setup.RunAsync(s => s.PollLinkAsync(TestEnvironment.Admin, Ct))).Linked);
+
+        var refused = await Assert.ThrowsAsync<ValidationException>(() => setup.RunAsync(s => s.RequestFreeLicenseAsync(TestEnvironment.Admin, PluginId,
+            Confirmed(setup.Cloud), Ct)));
+
+        Assert.Contains("Users & permissions", Assert.Single(refused.Errors["licenseEmail"]), StringComparison.Ordinal);
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path == "/api/v1/free-licenses");
+    }
+
+    private static Task RemoveAccountEmailsAsync(Setup setup) => setup.Env.WithScopeAsync(async sp =>
+    {
+        var db = sp.GetRequiredService<ContextIndexDbContext>();
+        foreach (var user in db.Users) (user.Email, user.NormalizedEmail) = (null, null);
+        return await db.SaveChangesAsync(Ct);
+    });
+
     internal static async Task LinkAsync(Setup setup)
     {
         await setup.RunAsync(s => s.StartLinkAsync(TestEnvironment.Admin, Ct));

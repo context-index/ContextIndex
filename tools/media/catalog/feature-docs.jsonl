@@ -390,23 +390,30 @@
 {"feature": "account.notifications.targets.telegram.steps", "page": "user-guide/my-notifications", "rules": ["quote NtfOpenTelegram","quote NtfTelegramStep1","quote NtfTelegramStep2"]}
 {"feature": "account.notifications.test-button", "page": "administration/notifications", "rules": ["quote NtfTestSent"]}
 {"feature": "account.notifications.test-button", "page": "user-guide/my-notifications", "rules": ["quote NtfSendTest","quote NtfTestSent"]}
+{"feature": "account.profile", "page": "administration/notifications", "rules": ["child account.profile.account.email","child account.profile.plugin-settings"]}
 {"feature": "account.profile", "page": "administration/plugin-ui", "rules": ["screenshot plugin-ui/settings"]}
 {"feature": "account.profile", "page": "administration/sign-in-methods", "rules": ["child account.profile.security.methods"]}
-{"feature": "account.profile", "page": "administration/users-and-access", "rules": ["child account.profile.account","child account.profile.account.project-access","child account.profile.account.role"]}
+{"feature": "account.profile", "page": "administration/users-and-access", "rules": ["child account.profile.account","child account.profile.account.email","child account.profile.account.project-access"]}
 {"feature": "account.profile", "page": "getting-started/concepts", "rules": ["child account.profile.account.role"]}
 {"feature": "account.profile", "page": "getting-started/first-run-setup", "rules": ["child account.profile.password","child account.profile.password.confirm-password","child account.profile.password.password"]}
 {"feature": "account.profile", "page": "mcp/clickable-citations", "rules": ["screenshot profile/citation-links"]}
 {"feature": "account.profile", "page": "troubleshooting/sign-in-problems", "rules": ["child account.profile.password","child account.profile.password.confirm-password","child account.profile.password.current-password"]}
 {"feature": "account.profile", "page": "user-guide/interface", "rules": ["child account.profile.account","child account.profile.account.api-keys","child account.profile.account.project-access"]}
+{"feature": "account.profile", "page": "user-guide/my-notifications", "rules": ["child account.profile.account.email","child account.profile.plugin-settings"]}
 {"feature": "account.profile", "page": "user-guide/overview", "rules": ["child account.profile.account","child account.profile.account.project-access"]}
 {"feature": "account.profile", "page": "user-guide/signing-in", "rules": ["screenshot profile/account","screenshot profile/recovery-codes","screenshot profile/rename-method"]}
+{"feature": "account.profile.account", "page": "administration/notifications", "rules": ["child account.profile.account.email"]}
 {"feature": "account.profile.account", "page": "administration/users-and-access", "rules": ["quote AccessManage","quote AccessRead"]}
 {"feature": "account.profile.account", "page": "getting-started/concepts", "rules": ["child account.profile.account.role"]}
 {"feature": "account.profile.account", "page": "user-guide/interface", "rules": ["quote AllProjects","quote ApiKeys"]}
+{"feature": "account.profile.account", "page": "user-guide/my-notifications", "rules": ["child account.profile.account.email"]}
 {"feature": "account.profile.account", "page": "user-guide/overview", "rules": ["quote AccessManage"]}
 {"feature": "account.profile.account", "page": "user-guide/signing-in", "rules": ["quote Language","screenshot profile/account"]}
 {"feature": "account.profile.account.api-keys", "page": "user-guide/interface", "rules": ["quote ApiKeys"]}
 {"feature": "account.profile.account.api-keys", "page": "user-guide/signing-in", "rules": ["screenshot profile/account"]}
+{"feature": "account.profile.account.email", "page": "administration/notifications", "rules": ["quote Email"]}
+{"feature": "account.profile.account.email", "page": "administration/users-and-access", "rules": ["quote Email"]}
+{"feature": "account.profile.account.email", "page": "user-guide/my-notifications", "rules": ["quote Email"]}
 {"feature": "account.profile.account.language", "page": "user-guide/signing-in", "rules": ["quote Language","screenshot profile/account"]}
 {"feature": "account.profile.account.project-access", "page": "administration/users-and-access", "rules": ["quote AccessManage","quote AccessRead"]}
 {"feature": "account.profile.account.project-access", "page": "user-guide/interface", "rules": ["quote AllProjects"]}
@@ -442,7 +449,9 @@
 {"feature": "account.profile.password.submit", "page": "troubleshooting/sign-in-problems", "rules": ["quote ChangePassword","quote PasswordChanged","quote PasswordMismatch"]}
 {"feature": "account.profile.password.submit", "page": "user-guide/interface", "rules": ["quote ChangePassword"]}
 {"feature": "account.profile.password.submit", "page": "user-guide/signing-in", "rules": ["quote ChangePassword","quote PasswordMismatch"]}
+{"feature": "account.profile.plugin-settings", "page": "administration/notifications", "rules": ["quote PluginContributedBy","quote Save"]}
 {"feature": "account.profile.plugin-settings", "page": "administration/plugin-ui", "rules": ["quote PluginContributedBy","quote PluginContributionFailed","quote PluginSettingNumberRange","screenshot plugin-ui/settings"]}
+{"feature": "account.profile.plugin-settings", "page": "user-guide/my-notifications", "rules": ["quote PluginContributedBy"]}
 {"feature": "account.profile.plugin-settings", "page": "user-guide/signing-in", "rules": ["quote Save"]}
 {"feature": "account.profile.recovery-codes", "page": "getting-started/first-run-setup", "rules": ["quote RecoveryCodesTitle"]}
 {"feature": "account.profile.recovery-codes", "page": "troubleshooting/sign-in-problems", "rules": ["quote RecoveryCodesRegenerate","quote RecoveryCodesTitle"]}
@@ -1024,7 +1033,7 @@
 {"feature": "account.usage.tokens.summary.per-day", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsPerDay"]}
 {"feature": "admin", "page": "administration/client-agents", "rules": ["child admin.client-agents","child admin.client-agents.areas","child admin.client-agents.areas.delete"]}
 {"feature": "admin", "page": "administration/configuration-reference", "rules": ["child admin.ai-models.disabled-by-config","child admin.ai-models.download-row.limits","child admin.ai-models.hugging-face.mirror-only"]}
-{"feature": "admin", "page": "administration/contextindex-cloud", "rules": ["child admin.plugins.approve-dialog","child admin.plugins.approve-dialog.approve","child admin.plugins.approve-dialog.confirm-id"]}
+{"feature": "admin", "page": "administration/contextindex-cloud", "rules": ["child admin.diagnostics.counts","child admin.plugins.approve-dialog","child admin.plugins.approve-dialog.approve"]}
 {"feature": "admin", "page": "administration/data-directory", "rules": ["child admin.database.schema-upgrades","child admin.plugins.loader-safety"]}
 {"feature": "admin", "page": "administration/database", "rules": ["child admin.ai-models","child admin.ai-models.catalog.specs","child admin.database"]}
 {"feature": "admin", "page": "administration/database-connections", "rules": ["child admin.ai-models","child admin.ai-models.hardware.acceleration.pack","child admin.ai-models.hardware.device-pool.refresh"]}
@@ -2741,6 +2750,7 @@
 {"feature": "admin.database.schema-upgrades", "page": "installation/uninstall", "rules": ["setting ContextIndex:Database:Migrations:BackupDirectory"]}
 {"feature": "admin.database.schema-upgrades", "page": "installation/upgrading", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
 {"feature": "admin.database.schema-upgrades", "page": "troubleshooting/startup-problems", "rules": ["setting ContextIndex:Database:Migrations:AutomaticUpgrade"]}
+{"feature": "admin.diagnostics", "page": "administration/contextindex-cloud", "rules": ["child admin.diagnostics.counts"]}
 {"feature": "admin.diagnostics", "page": "administration/database", "rules": ["child admin.diagnostics.storage"]}
 {"feature": "admin.diagnostics", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-brand","screenshot deployment/central-policy","screenshot deployment/central-system"]}
 {"feature": "admin.diagnostics", "page": "administration/diagnostics", "rules": ["quote DiagnosticsSubtitle","screenshot diagnostics/page"]}
@@ -2757,6 +2767,7 @@
 {"feature": "admin.diagnostics", "page": "user-guide/system-monitor", "rules": ["child admin.diagnostics.storage","child admin.diagnostics.system"]}
 {"feature": "admin.diagnostics.build-state", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-policy","screenshot deployment/central-system"]}
 {"feature": "admin.diagnostics.build-state", "page": "administration/diagnostics", "rules": ["screenshot diagnostics/page"]}
+{"feature": "admin.diagnostics.counts", "page": "administration/contextindex-cloud", "rules": ["quote Users"]}
 {"feature": "admin.diagnostics.counts", "page": "administration/diagnostics", "rules": ["quote ActiveApiKeys","quote AuditEvents","screenshot diagnostics/page"]}
 {"feature": "admin.diagnostics.counts", "page": "administration/security-and-audit", "rules": ["quote AuditEvents"]}
 {"feature": "admin.diagnostics.header", "page": "administration/diagnostics", "rules": ["quote DiagnosticsSubtitle","screenshot diagnostics/page"]}
@@ -7901,6 +7912,7 @@
 {"feature": "layout.reconnect-dialog", "page": "user-guide/projects", "rules": ["screenshot projects/wizard-database","screenshot projects/wizard-embedding","screenshot projects/wizard-schedule"]}
 {"feature": "layout.reconnect-dialog", "page": "user-guide/signing-in", "rules": ["screenshot sign-in/forgot-password","screenshot sign-in/recover","screenshot sign-in/reset-password"]}
 {"feature": "layout.sidebar", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-downloads"]}
+{"feature": "layout.sidebar", "page": "administration/contextindex-cloud", "rules": ["child layout.sidebar.administration","child layout.sidebar.section-toggle"]}
 {"feature": "layout.sidebar", "page": "administration/database", "rules": ["screenshot database/page"]}
 {"feature": "layout.sidebar", "page": "administration/database-connections", "rules": ["screenshot database-connections/page"]}
 {"feature": "layout.sidebar", "page": "administration/deployment-modes", "rules": ["child layout.sidebar.badges","child layout.sidebar.brand","child layout.sidebar.instance-card"]}
@@ -7957,6 +7969,7 @@
 {"feature": "layout.sidebar", "page": "user-guide/support", "rules": ["screenshot support/page"]}
 {"feature": "layout.sidebar", "page": "user-guide/system-monitor", "rules": ["screenshot system-monitor/page"]}
 {"feature": "layout.sidebar", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/page"]}
+{"feature": "layout.sidebar.administration", "page": "administration/contextindex-cloud", "rules": ["quote Administration"]}
 {"feature": "layout.sidebar.administration", "page": "administration/notifications", "rules": ["child layout.sidebar.administration.updates"]}
 {"feature": "layout.sidebar.administration", "page": "administration/observability", "rules": ["child layout.sidebar.administration.database","child layout.sidebar.administration.notifications"]}
 {"feature": "layout.sidebar.administration", "page": "administration/plugins", "rules": ["quote Administration"]}
@@ -8128,6 +8141,7 @@
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/search-quality", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/token-analytics", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.section-toggle", "page": "administration/client-agents", "rules": ["screenshot client-agents/admin-areas","screenshot client-agents/admin-devices","screenshot client-agents/admin-downloads"]}
+{"feature": "layout.sidebar.section-toggle", "page": "administration/contextindex-cloud", "rules": ["quote Administration"]}
 {"feature": "layout.sidebar.section-toggle", "page": "administration/deployment-modes", "rules": ["screenshot deployment/central-brand"]}
 {"feature": "layout.sidebar.section-toggle", "page": "administration/oauth-clients", "rules": ["screenshot oauth-clients/consent","screenshot oauth-clients/consent-dynamic"]}
 {"feature": "layout.sidebar.section-toggle", "page": "administration/plugin-ui", "rules": ["quote NavPluginPages"]}

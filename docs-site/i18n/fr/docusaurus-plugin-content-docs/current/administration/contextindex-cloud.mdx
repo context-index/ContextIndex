@@ -42,6 +42,8 @@ Tant que l'association est en attente, la section affiche le code. <span class="
 <span class="ci-ui" data-key="CloudUnlink">Délier</span> supprime la liaison (le cloud en est informé lorsqu'il est joignable) ; les licences installées sont conservées. Le champ <span class="ci-ui" data-key="CloudLicenseEmail">E-mail de licence</span>
 désigne le compte de cette installation pour lequel les postes sont activés (vide : l'administrateur qui agit).
 
+Les e-mails des postes sont comparés aux adresses e-mail des utilisateurs de cette installation, jamais à ton compte ContextIndex Cloud. Le premier administrateur n'en a aucune, sauf si l'étape e-mail de la première configuration en a enregistré une : ajoute-la sous <span class="ci-ui" data-key="Administration">Administration</span> → <span class="ci-ui" data-key="Users">Utilisateurs et autorisations</span>. Une licence Personal gratuite demandée sans liaison n'a besoin d'aucune adresse e-mail.
+
 Une fois le serveur lié, la section affiche le compte, qui a lié le serveur et quand. <span class="ci-ui" data-key="CloudSyncLicenses">Vérifier les licences maintenant</span> récupère les licences du compte, installe les nouvelles et celles qui ont été renouvelées et active leurs postes ; <span class="ci-ui" data-key="CloudCheck">Vérifier</span> demande son état au cloud et recharge la section.
 
 Depuis la CLI : `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.

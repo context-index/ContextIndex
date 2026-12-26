@@ -649,12 +649,16 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             await SetFreeLicenseDeclarationAsync(scope, new CloudFreeLicenseDeclarationRequest(request.Use, request.TermsVersion.Trim()), cancellationToken);
         await EnsureStatementAsync(scope, pluginId, "cloud.free-license.requested", "free Personal licence", cancellationToken);
         var state = await store.ReadConnectionAsync(db, cancellationToken);
-        var seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
+        // Without a link the licence is issued to this installation (placeholder customer e-mail), so no account needs an e-mail address; a linked
+        // installation gets it in the name of the Cloud account and needs a local account for the seat, checked before anything is requested.
+        var seatEmail = state.Linked
+            ? await SeatEmailAsync(scope, state, null, cancellationToken)
+            : await SeatEmailOrNullAsync(scope, state, cancellationToken);
         var result = await FreeLicenseCoreAsync(scope, plugin, request.TermsVersion.Trim(), email, seatEmail, automatic: false, cancellationToken);
         return result;
     }
 
-    private async Task<CloudLicenseResult> FreeLicenseCoreAsync(AccessScope scope, CloudCatalogPlugin plugin, string termsVersion, string? email, string seatEmail,
+    private async Task<CloudLicenseResult> FreeLicenseCoreAsync(AccessScope scope, CloudCatalogPlugin plugin, string termsVersion, string? email, string? seatEmail,
         bool automatic, CancellationToken cancellationToken)
     {
         var pluginId = plugin.Id!;
@@ -691,8 +695,13 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             throw FreeLicenseFailure(result, name);
         }
         var file = Decode(issued.File);
-        var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"personal-{pluginId}.cilic", seatEmail, null, cancellationToken);
         var payload = LicenseVerifier.Peek(file).Payload;
+        // A licence issued without an account: its seat is activated for the placeholder when no account of this installation has an e-mail address.
+        if (payload?.Customer?.Email is { } customer && LicenseEditions.IsAnonymousPersonalEmail(customer))
+            seatEmail = seatEmail is null || LicenseEditions.IsAnonymousPersonalEmail(seatEmail) ? customer : seatEmail;
+        else if (seatEmail is null || LicenseEditions.IsAnonymousPersonalEmail(seatEmail))
+            seatEmail = await SeatEmailAsync(scope, state, null, cancellationToken);
+        var (installed, activation) = await InstallAndActivateAsync(scope, pluginId, file, $"personal-{pluginId}.cilic", seatEmail, null, cancellationToken);
         var nonCommercial = issued.NonCommercial ?? (payload?.NonCommercial is { } n ? new CloudNonCommercial(n.ConfirmedAt, n.TermsVersion, n.ReconfirmAfter) : null);
         var record = new CloudFreeLicenseState
         {
@@ -1053,7 +1062,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             try
             {
                 var plugin = new CloudCatalogPlugin { Id = free.PluginId, Name = free.PluginId };
-                await FreeLicenseCoreAsync(SystemScope, plugin, free.TermsVersion ?? "", null, free.SeatEmail ?? await SeatEmailAsync(SystemScope, state, null, cancellationToken),
+                await FreeLicenseCoreAsync(SystemScope, plugin, free.TermsVersion ?? "", null, free.SeatEmail ?? await SeatEmailOrNullAsync(SystemScope, state, cancellationToken),
                     automatic: true, cancellationToken);
                 renewed++;
             }

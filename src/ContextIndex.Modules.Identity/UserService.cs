@@ -77,6 +77,14 @@ public sealed class UserService(
         return (await ListAsync(scope, cancellationToken)).First(u => u.Id == user.Id);
     }
 
+    /// <summary>The signed-in user's own e-mail address (the profile page); null when the account has none.</summary>
+    public async Task<string?> GetOwnEmailAsync(AccessScope scope, CancellationToken cancellationToken)
+    {
+        if (scope.UserId is null || scope.ApiKeyId is not null) return null;
+        var email = await db.Users.AsNoTracking().Where(u => u.Id == scope.UserId).Select(u => u.Email).FirstOrDefaultAsync(cancellationToken);
+        return string.IsNullOrWhiteSpace(email) ? null : email;
+    }
+
     /// <summary>
     /// Serializes changes that can remove an administrator, so the "at least one enabled administrator" check and the
     /// change are atomic within the process (two administrators cannot demote each other concurrently).

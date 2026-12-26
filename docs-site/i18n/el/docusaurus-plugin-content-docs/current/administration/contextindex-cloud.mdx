@@ -44,6 +44,8 @@ import Screenshot from '@site/src/components/Screenshot';
 Η <span class="ci-ui" data-key="CloudUnlink">Αποσύνδεση</span> αφαιρεί τη σύνδεση (το cloud ενημερώνεται όταν είναι προσβάσιμο)· οι εγκατεστημένες άδειες παραμένουν. Το πεδίο <span class="ci-ui" data-key="CloudLicenseEmail">E-mail άδειας</span>
 ορίζει τον λογαριασμό αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις (κενό: ο διαχειριστής που ενεργεί).
 
+Τα e-mail των θέσεων συγκρίνονται με τις διευθύνσεις e-mail των χρηστών αυτής της εγκατάστασης, ποτέ με τον λογαριασμό σου ContextIndex Cloud. Ο πρώτος διαχειριστής δεν έχει διεύθυνση, εκτός αν την αποθήκευσε το βήμα e-mail της αρχικής ρύθμισης: πρόσθεσέ την στο <span class="ci-ui" data-key="Administration">Διαχείριση</span> → <span class="ci-ui" data-key="Users">Χρήστες &amp; δικαιώματα</span>. Μια δωρεάν άδεια Personal που ζητείται χωρίς σύνδεση δεν χρειάζεται διεύθυνση e-mail.
+
 Όταν ο διακομιστής είναι συνδεδεμένος, η ενότητα δείχνει τον λογαριασμό, ποιος συνέδεσε τον διακομιστή και πότε. Ο <span class="ci-ui" data-key="CloudSyncLicenses">Έλεγχος αδειών τώρα</span> φέρνει τις άδειες του λογαριασμού, εγκαθιστά τις νέες και τις ανανεωμένες και ενεργοποιεί τις θέσεις τους· ο <span class="ci-ui" data-key="CloudCheck">Έλεγχος</span> ζητά από το cloud την κατάστασή του και φορτώνει ξανά την ενότητα.
 
 Από το CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.

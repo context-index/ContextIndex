@@ -947,6 +947,9 @@
   <data name="ProfileIdHint" xml:space="preserve"><value>Πεζά λατινικά γράμματα, ψηφία, '-', '_' ή '.'</value></data>
   <data name="ProfileIdInvalid" xml:space="preserve"><value>Το id προφίλ μπορεί να περιέχει μόνο γράμματα, ψηφία, '-', '_' και '.'.</value></data>
   <data name="ProfileSaved" xml:space="preserve"><value>Το προφίλ ενσωματώσεων αποθηκεύτηκε.</value></data>
+  <data name="ProfileEmailNone" xml:space="preserve"><value>Χωρίς διεύθυνση e-mail</value></data>
+  <data name="ProfileEmailChange" xml:space="preserve"><value>Αλλαγή στη Διαχείριση → Χρήστες &amp; δικαιώματα</value></data>
+  <data name="ProfileEmailAskAdministrator" xml:space="preserve"><value>Ένας διαχειριστής μπορεί να την προσθέσει ή να την αλλάξει.</value></data>
   <data name="ProfileSubtitle" xml:space="preserve"><value>Ο λογαριασμός σου, η πρόσβαση σε έργα και ο κωδικός πρόσβασης.</value></data>
   <data name="ProfileTestResult" xml:space="preserve"><value>{0} · δείγμα ενσωμάτωσης με {1} διαστάσεις</value></data>
   <data name="ProjectAccess" xml:space="preserve"><value>Πρόσβαση σε έργα</value></data>
@@ -7046,7 +7049,7 @@
   <data name="CloudLastSync" xml:space="preserve"><value>Τελευταίος έλεγχος αδειών {0}: {1}</value></data>
   <data name="CloudLicenceUntil" xml:space="preserve"><value>έως {0}</value></data>
   <data name="CloudLicenseEmail" xml:space="preserve"><value>E-mail άδειας</value></data>
-  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Ο λογαριασμός αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις. Κενό: ο διαχειριστής που ενεργεί.</value></data>
+  <data name="CloudLicenseEmailHint" xml:space="preserve"><value>Η διεύθυνση e-mail ενός λογαριασμού αυτής της εγκατάστασης για τον οποίο ενεργοποιούνται οι θέσεις, όχι του λογαριασμού σου ContextIndex Cloud. Πρόσθεσέ την στη Διαχείριση → Χρήστες &amp; δικαιώματα. Κενό: ο διαχειριστής που ενεργεί.</value></data>
   <data name="CloudCatalogAutoCheck" xml:space="preserve"><value>Αυτόματος έλεγχος του καταλόγου προσθέτων</value></data>
   <data name="CloudCatalogAutoCheckHint" xml:space="preserve"><value>Όταν ανοίγει το κατάστημα προσθέτων και μία φορά την ημέρα. Απενεργοποιημένο: το ContextIndex Cloud καλείται για τον κατάλογο μόνο με Έλεγχος καταλόγου ή Νέα δοκιμή.</value></data>
   <data name="CloudLink" xml:space="preserve"><value>Σύνδεση με λογαριασμό</value></data>
@@ -7138,7 +7141,7 @@
   <data name="Svc_CloudFreeLicenseOwned" xml:space="preserve"><value>Η δωρεάν άδεια αυτής της εγκατάστασης ανήκει σε άλλον λογαριασμό ContextIndex Cloud: σύνδεσε αυτή την εγκατάσταση με εκείνον τον λογαριασμό ή εισάγαγε το e-mail του.</value></data>
   <data name="Svc_CloudInsufficientScope" xml:space="preserve"><value>Η σύνδεση με το ContextIndex Cloud δεν έχει το δικαίωμα {0}· σύνδεσε ξανά αυτή την εγκατάσταση.</value></data>
   <data name="Svc_CloudInvalidAnswer" xml:space="preserve"><value>Το ContextIndex Cloud {0} δεν έστειλε έγκυρη απάντηση· δοκίμασε ξανά αργότερα.</value></data>
-  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>Το e-mail {0} δεν αντιστοιχεί σε ενεργό λογαριασμό αυτής της εγκατάστασης: {1}</value></data>
+  <data name="Svc_CloudLicenseEmailNoAccount" xml:space="preserve"><value>Το e-mail {0} δεν αντιστοιχεί σε ενεργό λογαριασμό αυτής της εγκατάστασης: {1} Συγκρίνεται με τις διευθύνσεις e-mail των χρηστών αυτής της εγκατάστασης (Διαχείριση → Χρήστες &amp; δικαιώματα), όχι με τον λογαριασμό σου ContextIndex Cloud.</value></data>
   <data name="Svc_CloudLicenseInvalidFile" xml:space="preserve"><value>Το ContextIndex Cloud έστειλε μια άδεια που δεν μπορεί να διαβαστεί.</value></data>
   <data name="Svc_CloudLicenseNotFromCloud" xml:space="preserve"><value>Η άδεια του {0} δεν είναι άδεια του ContextIndex Cloud.</value></data>
   <data name="Svc_CloudLicenseOtherPlugin" xml:space="preserve"><value>Η άδεια από το ContextIndex Cloud είναι για το {0}, όχι για το {1}.</value></data>
@@ -7154,7 +7157,7 @@
   <data name="Svc_CloudPluginNotListed" xml:space="preserve"><value>Ο κατάλογος cloud δεν περιλαμβάνει πρόσθετο '{0}' για το ContextIndex {1}· έλεγξε πρώτα τον κατάλογο.</value></data>
   <data name="Svc_CloudReconfirmRequired" xml:space="preserve"><value>Επιβεβαίωσε ξανά ότι χρησιμοποιείς το {0} μόνο για μη εμπορικούς σκοπούς (μία φορά τον χρόνο, όροι άδειας {1}).</value></data>
   <data name="Svc_CloudRefused" xml:space="preserve"><value>Το ContextIndex Cloud {0} απέρριψε το αίτημα ({1}): {2}</value></data>
-  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Όρισε το e-mail άδειας (το e-mail ενός λογαριασμού αυτής της εγκατάστασης) ώστε να μπορεί να ενεργοποιηθεί η θέση.</value></data>
+  <data name="Svc_CloudSeatEmailMissing" xml:space="preserve"><value>Κανένας λογαριασμός αυτής της εγκατάστασης δεν έχει διεύθυνση e-mail για την οποία να μπορεί να ενεργοποιηθεί η θέση. Πρόσθεσε τη διεύθυνση e-mail σου στη Διαχείριση → Χρήστες &amp; δικαιώματα και δοκίμασε ξανά.</value></data>
   <data name="Svc_CloudTermsOutdated" xml:space="preserve"><value>Οι όροι άδειας χρήσης άλλαξαν (έκδοση {0})· διάβασέ τους και επιβεβαίωσε ξανά.</value></data>
   <data name="Svc_CloudTermsVersionRequired" xml:space="preserve"><value>Διάβασε τους όρους άδειας χρήσης και επιβεβαίωσέ τους (λείπει η έκδοση των όρων που εμφανίστηκαν).</value></data>
   <data name="Svc_CloudTokenRejected" xml:space="preserve"><value>Το ContextIndex Cloud δεν δέχεται πλέον τη σύνδεση αυτής της εγκατάστασης (ανακλήθηκε ή έληξε)· σύνδεσέ την ξανά.</value></data>

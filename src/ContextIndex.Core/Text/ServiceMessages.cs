@@ -662,8 +662,8 @@ public static class ServiceMessages
     public const string CloudTrialRateLimited = "Too many trials from this network; try again later or contact support.";
     public const string CloudEmailDomainBlocked = "Trials are not available for disposable e-mail addresses.";
     public const string CloudTrialEmailRequired = "Enter the e-mail of the administrator (or link this installation to a ContextIndex Cloud account) to start a trial.";
-    public const string CloudSeatEmailMissing = "Set the licence e-mail (the e-mail of an account of this installation) so the seat can be activated.";
-    public const string CloudLicenseEmailNoAccount = "The e-mail {0} does not match an enabled account of this installation: {1}";
+    public const string CloudSeatEmailMissing = "No account of this installation has an e-mail address the seat can be activated for. Add your e-mail address under Administration → Users & permissions, then try again.";
+    public const string CloudLicenseEmailNoAccount = "The e-mail {0} does not match an enabled account of this installation: {1} It is compared with the e-mail addresses of this installation's users (Administration → Users & permissions), not with your ContextIndex Cloud account.";
     public const string CloudLicenseNotFromCloud = "The licence of {0} is not a ContextIndex Cloud licence.";
     public const string CloudLicenseInvalidFile = "The ContextIndex Cloud sent a licence that cannot be read.";
     public const string CloudLicenseOtherPlugin = "The licence from the ContextIndex Cloud is for {0}, not for {1}.";

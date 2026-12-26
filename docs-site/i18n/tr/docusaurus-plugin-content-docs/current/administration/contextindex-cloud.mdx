@@ -42,6 +42,8 @@ Bağlama beklerken bölüm kodu gösterir. <span class="ci-ui" data-key="CloudAp
 <span class="ci-ui" data-key="CloudUnlink">Bağlantıyı kaldır</span> bağlantıyı kaldırır (buluta ulaşılabildiğinde bulut bilgilendirilir); kurulu lisanslar kalır. <span class="ci-ui" data-key="CloudLicenseEmail">Lisans e-postası</span>, bu
 kurulumda koltukların etkinleştirildiği hesaptır (boşsa: işlemi yapan yönetici).
 
+Koltuk e-postaları bu kurulumdaki kullanıcıların e-posta adresleriyle karşılaştırılır, ContextIndex Cloud hesabınla asla karşılaştırılmaz. İlk kurulumun e-posta adımı kaydetmediyse ilk yöneticinin e-posta adresi yoktur: <span class="ci-ui" data-key="Administration">Yönetim</span> → <span class="ci-ui" data-key="Users">Kullanıcılar ve izinler</span> altından ekle. Bağlantı olmadan istenen ücretsiz bir Personal lisansı için e-posta adresi gerekmez.
+
 Sunucu bağlandığında bölüm hesabı, sunucuyu kimin ve ne zaman bağladığını gösterir. <span class="ci-ui" data-key="CloudSyncLicenses">Lisansları şimdi denetle</span> hesabın lisanslarını getirir, yeni ve yenilenmiş lisansları kurar ve koltuklarını etkinleştirir; <span class="ci-ui" data-key="CloudCheck">Denetle</span> buluttan durumunu sorar ve bölümü yeniden yükler.
 
 CLI'dan: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.

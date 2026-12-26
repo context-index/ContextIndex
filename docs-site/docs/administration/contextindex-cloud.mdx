@@ -42,6 +42,8 @@ While the link is pending, the section shows the code. <span class="ci-ui" data-
 <span class="ci-ui" data-key="CloudUnlink">Unlink</span> removes the link (the cloud is told when it can be reached); installed licences stay. The <span class="ci-ui" data-key="CloudLicenseEmail">Licence e-mail</span> field names the account of
 this installation that seats are activated for (empty: the administrator who acts).
 
+Seat e-mails are compared with the e-mail addresses of this installation's users, never with your ContextIndex Cloud account. The first administrator has none unless the e-mail step of the first-run setup saved one: add it under <span class="ci-ui" data-key="Administration">Administration</span> → <span class="ci-ui" data-key="Users">Users &amp; permissions</span>. A free Personal licence requested without a link needs no e-mail address.
+
 Once the server is linked, the section shows the account, who linked the server and when. <span class="ci-ui" data-key="CloudSyncLicenses">Check licences now</span> fetches the account's licences, installs new and renewed ones and activates their seats; <span class="ci-ui" data-key="CloudCheck">Check</span> asks the cloud for its status and reloads the section.
 
 From the CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.

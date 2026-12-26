@@ -22,6 +22,32 @@
                     </div>
                 </div>
                 <dl class="ci-profile-facts">
+                    <div data-ui-id="account.profile.account.email">
+                        <dt>@L["Email"]</dt>
+                        <dd>
+                            @if (emailLoaded)
+                            {
+                                @if (email is null)
+                                {
+                                    <span class="ci-muted" data-testid="profile-email-none">@L["ProfileEmailNone"]</span>
+                                }
+                                else
+                                {
+                                    <span class="ci-break" data-testid="profile-email">@email</span>
+                                }
+                                <p class="ci-help ci-m0">
+                                    @if (roles.Contains(Roles.Administrator))
+                                    {
+                                        <a href="/admin/users" data-testid="profile-email-manage" data-ui-id="account.profile.account.email.manage">@L["ProfileEmailChange"]</a>
+                                    }
+                                    else
+                                    {
+                                        @L["ProfileEmailAskAdministrator"]
+                                    }
+                                </p>
+                            }
+                        </dd>
+                    </div>
                     <div><dt>@L["Role"]</dt><dd>@(roles.Count == 0 ? "–" : string.Join(", ", roles.Select(r => L["Role_" + r].ResourceNotFound ? r : L["Role_" + r].Value)))</dd></div>
                     <div>
                         <dt>@L["ProjectAccess"]</dt>
@@ -121,6 +147,8 @@
 
     private string? userName;
     private IReadOnlyList<string> roles = [];
+    private string? email;
+    private bool emailLoaded;
     private string? currentPassword;
     private string? newPassword;
     private string? confirmPassword;
@@ -144,6 +172,13 @@
         await TryAsync(GetScopeAsync);
         await TryAsync(LoadRecoveryStatusAsync);
         await TryAsync(LoadCitationStyleAsync);
+        await TryAsync(LoadEmailAsync);
+    }
+
+    private async Task LoadEmailAsync()
+    {
+        email = await QueryAsync((sp, scope, ct) => sp.Get<UserService>().GetOwnEmailAsync(scope, ct));
+        emailLoaded = true;
     }
 
     private async Task LoadRecoveryStatusAsync() =>

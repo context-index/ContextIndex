@@ -42,6 +42,8 @@ Finché il collegamento è in sospeso, la sezione mostra il codice. <span class=
 <span class="ci-ui" data-key="CloudUnlink">Scollega</span> rimuove il collegamento (il cloud viene informato quando è raggiungibile); le licenze installate restano. Il campo <span class="ci-ui" data-key="CloudLicenseEmail">E-mail di licenza</span> indica
 l'account di questa installazione per cui vengono attivate le postazioni (vuoto: l'amministratore che agisce).
 
+Le e-mail delle postazioni vengono confrontate con gli indirizzi e-mail degli utenti di questa installazione, mai con il tuo account ContextIndex Cloud. Il primo amministratore non ne ha, a meno che il passaggio e-mail della configurazione iniziale ne abbia salvato uno: aggiungilo in <span class="ci-ui" data-key="Administration">Amministrazione</span> → <span class="ci-ui" data-key="Users">Utenti e permessi</span>. Una licenza Personal gratuita richiesta senza collegamento non richiede alcun indirizzo e-mail.
+
 Quando il server è collegato, la sezione mostra l'account, chi ha collegato il server e quando. <span class="ci-ui" data-key="CloudSyncLicenses">Verifica ora le licenze</span> recupera le licenze dell'account, installa quelle nuove e rinnovate e ne attiva le postazioni; <span class="ci-ui" data-key="CloudCheck">Verifica</span> chiede al cloud il suo stato e ricarica la sezione.
 
 Dalla CLI: `contextindex cloud link --wait`, `contextindex cloud show`, `contextindex cloud unlink`.

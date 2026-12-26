@@ -42,6 +42,8 @@ import Screenshot from '@site/src/components/Screenshot';
 يزيل <span class="ci-ui" data-key="CloudUnlink">إلغاء الربط</span> الربطَ (وتُبلَّغ السحابة متى أمكن الوصول إليها)؛ وتبقى التراخيص المثبَّتة. و<span class="ci-ui" data-key="CloudLicenseEmail">البريد الإلكتروني للترخيص</span> هو حساب
 هذا التثبيت الذي تُفعَّل له المقاعد (إن تُرك فارغًا: المسؤول الذي ينفّذ الإجراء).
 
+تُقارَن عناوين البريد الإلكتروني للمقاعد بعناوين مستخدمي هذا التثبيت، وليس بحسابك في ContextIndex Cloud إطلاقًا. لا يملك المسؤول الأول عنوانًا ما لم تحفظه خطوة البريد الإلكتروني في الإعداد الأول: أضفه من <span class="ci-ui" data-key="Administration">الإدارة</span> → <span class="ci-ui" data-key="Users">المستخدمون والأذونات</span>. ولا يحتاج الترخيص الشخصي المجاني المطلوب دون ربط إلى أي عنوان بريد إلكتروني.
+
 عند ربط الخادم، يعرض القسم الحساب، ومن ربط الخادم ومتى. ويجلب <span class="ci-ui" data-key="CloudSyncLicenses">التحقق من التراخيص الآن</span> تراخيص الحساب، ويثبّت الجديدة والمجدَّدة منها، ويفعّل مقاعدها؛ أما <span class="ci-ui" data-key="CloudCheck">التحقق</span> فيسأل السحابة عن حالتها ويعيد تحميل القسم.
 
 من واجهة سطر الأوامر: `contextindex cloud link --wait` و`contextindex cloud show` و`contextindex cloud unlink`.
