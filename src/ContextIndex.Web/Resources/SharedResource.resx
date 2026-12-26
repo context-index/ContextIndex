@@ -5475,8 +5475,8 @@
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Audit entries older than {0} days will be deleted permanently every day. The change and every cleanup are recorded in the audit log. Delete them automatically?</value></data>
   <data name="AuditRetentionHint" xml:space="preserve"><value>Audit entries older than this are deleted permanently every day. 0 keeps them forever (the default); turning the deletion on needs a second confirmation.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Deleting audit entries automatically needs a second confirmation: entries older than the retention are deleted permanently every day.</value></data>
-  <data name="SetupStepCodes" xml:space="preserve"><value>First run · step 2 of 3</value></data>
-  <data name="SetupStepEmail" xml:space="preserve"><value>First run · step 3 of 3 (optional)</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>First run · step 2 of {0}</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>First run · step 3 of {0} (optional)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Every first-run setup needs the one-time setup token. It is never shown on this page. You can find it:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>in the console window or terminal that started ContextIndex (a framed banner);</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>in the log of the service:</value></data>
@@ -5546,6 +5546,12 @@
   <data name="SetupEmailSuccess" xml:space="preserve"><value>The test message was sent to {0}. E-mail works: notifications and "Forgot password?" are available.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>The test message could not be sent: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>Continue to ContextIndex</value></data>
+  <data name="SetupStepCloud" xml:space="preserve"><value>First run · step 4 of 4 (optional)</value></data>
+  <data name="SetupCloudTitle" xml:space="preserve"><value>ContextIndex Cloud (optional)</value></data>
+  <data name="SetupCloudIntro" xml:space="preserve"><value>You can link this server to a ContextIndex Cloud account. A linked server gets the account's licences and can download plugins from the plugin store. Free Personal licences for plugins need no account. Linking needs an internet connection.</value></data>
+  <data name="SetupCloudCheck" xml:space="preserve"><value>Check approval</value></data>
+  <data name="SetupCloudSkipped" xml:space="preserve"><value>You can link later from Administration → Plugin store → ContextIndex Cloud at any time.</value></data>
+  <data name="SetupCloudLaterLink" xml:space="preserve"><value>Administration → Plugin store → ContextIndex Cloud</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>One-time codes to reset a forgotten password without e-mail.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Your account signs in with an identity provider. Reset a forgotten password there; recovery codes are not used.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Unused recovery codes: {0} of 10.</value></data>

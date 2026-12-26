@@ -10,6 +10,7 @@
 @using ContextIndex.Modules.Identity
 @inject IStringLocalizer<SharedResource> L
 @inject PasswordRecoveryService Recovery
+@inject ContextIndex.Infrastructure.Configuration.ContextIndexOptions Options
 @* Recovery codes to save before using the application (first-run setup, new users, codes regenerated or credentials reset by an
    administrator, accounts from before recovery codes). Every visit while the account must save codes shows a new set (the previous unsaved
    one stops working); the confirmation names the set it saves, so an older tab cannot confirm a newer set. The only other way out is
@@ -20,7 +21,7 @@
 <div class="ci-stack ci-stack-sm">
     @if (Setup)
     {
-        <span class="ci-mono ci-small ci-muted">@L["SetupStepCodes"]</span>
+        <span class="ci-mono ci-small ci-muted">@L["SetupStepCodes", Options.Commerce.Enabled ? 4 : 3]</span>
     }
     <h1>@L["RecoveryCodesTitle"]</h1>
 </div>

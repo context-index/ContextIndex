@@ -14,7 +14,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **First-run setup: optional ContextIndex Cloud step.** After the e-mail step the setup offers to link the server to a ContextIndex Cloud
+  account (the same link as in the plugin store) or to skip. Only while the ContextIndex Cloud is switched on.
 
 ## [0.9.0-beta.8] - 2026-12-25
 

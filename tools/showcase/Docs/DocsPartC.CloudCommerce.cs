@@ -54,6 +54,18 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
+
+                // The optional ContextIndex Cloud step of the first-run setup, not linked yet (opening it makes no request to the cloud).
+                await GuardAsync($"setup/cloud [{variant}]", async () =>
+                {
+                    await GotoAsync(page, "/account/setup/cloud");
+                    await DetailAsync(page, variant, "setup/cloud", "[data-testid=setup-cloud]", new Regions
+                    {
+                        { "link", "[data-testid=setup-cloud-link]" },
+                        { "skip", "[data-testid=setup-cloud-skip]" },
+                    }, pad: PanelPad);
+                });
+
                 await GotoAsync(page, "/admin/plugins/store");
 
                 // Not linked: the store entries show no download; the hint above the cloud store list and in the detail view says that

@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-508 screenshots, 9090 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `014afcf0`.
+509 screenshots, 9108 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `dfd1bb84`.
 
 | Status | Variants |
 |---|---|
-| valid | 2482 |
-| outdated | 162 |
-| missing | 54 |
+| valid | 2176 |
+| outdated | 468 |
+| missing | 72 |
 | failed | 6392 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -209,8 +209,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 385 | 6518 | admin | 0/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 385 | 6518 | admin | 0/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -223,7 +223,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 385 | 6518 | admin | 0/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -233,7 +233,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 0/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 0/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 384 | 6512 | admin | 0/18 |  |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 385 | 6518 | admin | 0/18 |  |
 
 ### explorer
 
@@ -591,7 +591,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 75 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
 
 ### reports
 
@@ -615,7 +615,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 18/18 | user-guide/search.mdx |
 | `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
 | `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 18/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 384 | 6512 | workspace | 0/18 |  |
+| `search/reranked` | detail |  |  (unresolved) | 385 | 6518 | workspace | 0/18 |  |
 | `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
@@ -655,24 +655,25 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 31 | 39 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 245 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/central-database` | detail | `/account/setup` | SetupWizard | 28 | 10 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 31 | 39 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 245 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/central-database` | detail | `/account/setup` | SetupWizard | 28 | 10 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 69 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 0/18 | troubleshooting/pgvector-not-available.mdx |
-| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 28 | 9 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/email` | page | `/account/setup/email` | SetupEmail | 35 | 45 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/models` | detail | `/account/setup?step=models` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/page` | page | `/account/setup` | Setup | 34 | 65 | setup | 18/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
-| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 1 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/cloud` | detail | `/account/setup/cloud` | SetupCloud | 29 | 239 | admin | 0/18 |  |
+| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 28 | 9 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/email` | page | `/account/setup/email` | SetupEmail | 35 | 45 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/models` | detail | `/account/setup?step=models` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/page` | page | `/account/setup` | Setup | 34 | 65 | setup | 0/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
+| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 1 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 98 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 36 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/token` | detail | `/account/setup` | SetupWizard | 28 | 15 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/token-error` | detail | `/account/setup` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
-| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 36 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/token` | detail | `/account/setup` | SetupWizard | 28 | 15 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/token-error` | detail | `/account/setup` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 26 | setup | 18/18 | getting-started/first-run-setup.mdx |
 
 ### sign-in
@@ -747,7 +748,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 65 | troubleshooting | 0/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 0/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 19 | troubleshooting | 18/18 | troubleshooting/gpu-not-used.mdx |
-| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 89 | 28 | troubleshooting | 18/18 | troubleshooting/sign-in-problems.mdx |
+| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 89 | 28 | troubleshooting | 0/18 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
 
@@ -926,6 +927,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | SettingsPage | `settings/attachments`, `settings/embedding-scope`, `settings/file-types`, `settings/graph`, `settings/indexing`, `settings/page`, `settings/privacy`, `settings/save-bar`, `settings/search`, `settings/tab-code-extensions`, `settings/tab-general`, `settings/tab-indexing-search`, `settings/tab-privacy-retention`, `settings/token-analytics`, `settings/validation` |
 | SettingsSaveBar | `projects/savebar-dirty` |
 | Setup | `setup/page` |
+| SetupCloud | `setup/cloud` |
 | SetupEmail | `setup/email` |
 | SetupUsagePreview | `setup/usage-statistics-preview` |
 | SetupWizard | `setup/administrator`, `setup/administrator-error`, `setup/central-database`, `setup/database-sqlite`, `setup/models`, `setup/postgres-docker-hint`, `setup/postgres-form`, `setup/postgres-invalid-name`, `setup/postgres-refused`, `setup/postgres-test-failed`, `setup/token`, `setup/token-error`, `setup/usage` |
@@ -958,27 +960,27 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 508 |
-| Routes | 508 |
-| Icon | 505 |
-| Button | 490 |
-| FrameSweep | 490 |
-| Callout | 476 |
+| App | 509 |
+| Routes | 509 |
+| Icon | 506 |
+| Button | 491 |
+| FrameSweep | 491 |
+| Callout | 477 |
 | Badge | 451 |
 | Dialog | 433 |
 | PluginTeaser | 410 |
 | Section | 397 |
-| TextField | 380 |
+| TextField | 381 |
 | ErrorState | 375 |
-| LogoProgress | 365 |
-| BrandWordmark | 362 |
+| LogoProgress | 366 |
+| BrandWordmark | 363 |
 | Skeleton | 362 |
 | Checkbox | 360 |
-| Orbit | 358 |
-| StatusChip | 358 |
-| BrandedPageTitle | 353 |
+| Orbit | 359 |
+| StatusChip | 359 |
+| BrandedPageTitle | 354 |
 | PageHeader | 320 |
-| CopyButton | 312 |
+| CopyButton | 313 |
 | EmptyState | 307 |
 | Pagination | 305 |
 | Select | 295 |
@@ -986,18 +988,18 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Card | 293 |
 | DataTable | 290 |
 | SortHeader | 290 |
-| CodeBlock | 273 |
+| CodeBlock | 274 |
 | IndexScan | 247 |
-| TabBar | 235 |
-| TabPanel | 235 |
-| Tabs | 235 |
+| TabBar | 236 |
+| TabPanel | 236 |
+| Tabs | 236 |
+| RadioCards | 234 |
 | ProgressBar | 233 |
-| RadioCards | 233 |
 | Menu | 218 |
 | MenuItem | 218 |
 | NumberField | 200 |
 | Kbd | 192 |
-| ErrorSummary | 166 |
+| ErrorSummary | 167 |
 | PageTabs | 163 |
 | Drawer | 161 |
 | BrandMark | 157 |
@@ -1042,8 +1044,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | ToastHost | 130 |
 | TopBar | 130 |
 | WhatsNewNotice | 130 |
+| Disclosure | 117 |
 | FilterChip | 117 |
-| Disclosure | 116 |
 | StatTile | 107 |
 | Breathe | 106 |
 | SearchField | 96 |
@@ -1056,35 +1058,35 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | LiveDeviceMark | 55 |
 | ThinkingShimmer | 55 |
 | TypingIndicator | 55 |
+| PgvectorSetupGuide | 53 |
 | PluginContent | 53 |
 | PluginContribution | 53 |
 | ModelLoadProgressBar | 52 |
 | ModelStateChip | 52 |
 | ModelWarmupMeter | 52 |
-| PgvectorSetupGuide | 52 |
 | PluginSlot | 51 |
+| ConnectorChecks | 50 |
 | HfSearchStart | 50 |
-| ConnectorChecks | 49 |
 | InfoHint | 47 |
 | PageListSearch | 47 |
 | TimeRangePicker | 47 |
 | PluginAccelerationSection | 46 |
+| Stepper | 46 |
+| UsageStatisticsExplanation | 46 |
 | ModelResourceLimits | 45 |
 | ModelResourceLimitsDialog | 45 |
-| Stepper | 45 |
 | StorageBadge | 45 |
-| UsageStatisticsExplanation | 45 |
 | BarList | 42 |
 | PluginStatusChip | 42 |
 | BarChart | 40 |
 | PluginNextActionButton | 40 |
 | Tooltip | 40 |
+| Assemble | 38 |
 | ChatLiveUsage | 38 |
-| Assemble | 37 |
+| Setup | 38 |
+| SetupWizard | 38 |
+| UsageStatisticsSetupOption | 38 |
 | EmbeddingModelPicker | 37 |
-| Setup | 37 |
-| SetupWizard | 37 |
-| UsageStatisticsSetupOption | 37 |
 | ModelRuntimePanel | 36 |
 | ModelDeviceSelect | 35 |
 | CertaintyBadge | 34 |
@@ -1563,6 +1565,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/wizard-schedule` | all | outdated | changed: code |
 | `projects/wizard-sources` | all | outdated | changed: code |
 | `release-notes/new-for-you` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `release-notes/page` | all | outdated | changed: code |
 | `reports/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/tab-api-mcp` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/tab-indexing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1572,7 +1575,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `search-quality/kpis` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/reference` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `search/reranked` | all | outdated | changed: code |
+| `search/reranked` | all | outdated | changed: code, text |
 | `settings/attachments` | all | missing | not generated yet |
 | `settings/code-extensions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/embedding-scope` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1593,9 +1596,25 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `settings/token-analytics` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/validation` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/validation-summary` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `setup/administrator` | all | outdated | changed: code |
+| `setup/administrator-error` | all | outdated | changed: code |
+| `setup/central-database` | all | outdated | changed: code |
 | `setup/checks-no-createdb` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `setup/checks-no-pgvector` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `setup/cloud` | all | missing | not generated yet |
+| `setup/database-sqlite` | all | outdated | changed: code |
+| `setup/email` | all | outdated | changed: code, text |
+| `setup/models` | all | outdated | changed: code |
+| `setup/page` | all | outdated | changed: code |
+| `setup/postgres-docker-hint` | all | outdated | changed: code |
+| `setup/postgres-form` | all | outdated | changed: code |
+| `setup/postgres-invalid-name` | all | outdated | changed: code |
 | `setup/postgres-refused` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `setup/postgres-test-failed` | all | outdated | changed: code |
+| `setup/recovery-codes` | all | outdated | changed: code, text |
+| `setup/token` | all | outdated | changed: code |
+| `setup/token-error` | all | outdated | changed: code |
+| `setup/usage` | all | outdated | changed: code |
 | `sign-in-methods/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `sign-in-methods/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `sign-in-methods/sms` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1632,6 +1651,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `troubleshooting/checks-auth-failed` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `troubleshooting/checks-ready` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `troubleshooting/checks-refused` | all | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `troubleshooting/sign-in-locked` | all | outdated | changed: code |
 | `updates/container` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/install` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/notification-turn-off` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |

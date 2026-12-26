@@ -5422,8 +5422,8 @@
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>ستُحذف سجلات التدقيق الأقدم من {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} نهائيًا كل يوم. يُسجَّل هذا التغيير وكل عملية تنظيف في سجل التدقيق. هل تريد حذفها تلقائيًا؟</value></data>
   <data name="AuditRetentionHint" xml:space="preserve"><value>تُحذَف كل يوم نهائيًا سجلات التدقيق الأقدم من هذه المدة. القيمة 0 تحتفظ بها إلى الأبد (الافتراضي)، ويتطلب تفعيل الحذف تأكيدًا ثانيًا.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>يتطلب حذف سجلات التدقيق تلقائيًا تأكيدًا ثانيًا: تُحذف السجلات الأقدم من مدة الاحتفاظ نهائيًا كل يوم.</value></data>
-  <data name="SetupStepCodes" xml:space="preserve"><value>التشغيل الأول · الخطوة 2 من 3</value></data>
-  <data name="SetupStepEmail" xml:space="preserve"><value>التشغيل الأول · الخطوة 3 من 3 (اختيارية)</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>التشغيل الأول · الخطوة 2 من {0}</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>التشغيل الأول · الخطوة 3 من {0} (اختيارية)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>يحتاج كل إعداد أولي إلى رمز الإعداد الصالح لمرة واحدة، ولا يُعرض أبدًا في هذه الصفحة. تجده:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>في نافذة وحدة التحكم أو الطرفية التي شغّلت ContextIndex (إطار بارز)؛</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>في سجل الخدمة:</value></data>
@@ -5493,6 +5493,12 @@
   <data name="SetupEmailSuccess" xml:space="preserve"><value>أُرسلت رسالة الاختبار إلى {0}. البريد الإلكتروني يعمل، فالإشعارات و«هل نسيت كلمة المرور؟» متاحة.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>تعذّر إرسال رسالة الاختبار: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>المتابعة إلى ContextIndex</value></data>
+  <data name="SetupStepCloud" xml:space="preserve"><value>التشغيل الأول · الخطوة 4 من 4 (اختيارية)</value></data>
+  <data name="SetupCloudTitle" xml:space="preserve"><value>ContextIndex Cloud (اختياري)</value></data>
+  <data name="SetupCloudIntro" xml:space="preserve"><value>يمكنك ربط هذا الخادم بحساب ContextIndex Cloud. يحصل الخادم المرتبط على تراخيص الحساب ويمكنه تنزيل المكوّنات الإضافية من متجر المكوّنات الإضافية. لا تحتاج تراخيص Personal المجانية للمكوّنات الإضافية إلى حساب. يتطلب الربط اتصالًا بالإنترنت.</value></data>
+  <data name="SetupCloudCheck" xml:space="preserve"><value>التحقق من الموافقة</value></data>
+  <data name="SetupCloudSkipped" xml:space="preserve"><value>يمكنك الربط لاحقًا في أي وقت من الإدارة ← متجر المكوّنات الإضافية ← ContextIndex Cloud.</value></data>
+  <data name="SetupCloudLaterLink" xml:space="preserve"><value>الإدارة ← متجر المكوّنات الإضافية ← ContextIndex Cloud</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>رموز لمرة واحدة لإعادة تعيين كلمة مرور منسية دون بريد إلكتروني.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>يسجّل حسابك الدخول عبر موفّر هوية. أعد تعيين كلمة المرور المنسية هناك؛ لا تُستخدم رموز الاسترداد.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>رموز الاسترداد غير المستخدمة: {0} من 10.</value></data>

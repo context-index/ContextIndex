@@ -10,13 +10,14 @@ description: The setup token, the database, the usage statistics, the default mo
 import Screenshot from '@site/src/components/Screenshot';
 
 The first time ContextIndex starts, it has no users. Until the first administrator exists, every page of the web interface opens
-the **setup page** (`/account/setup`). The first run has three steps:
+the **setup page** (`/account/setup`). The first run has three steps, four with the ContextIndex Cloud switched on:
 
 1. The **setup page** (<span class="ci-ui" data-key="SetupTitle">Welcome to ContextIndex</span>), one part at a time: the one-time
    **setup token** from the server's console or log, the **database** that stores users, settings and projects, the **usage
    statistics** choice, the default **models**, and the **administrator account**.
 2. The administrator's **recovery codes** (<span class="ci-ui" data-key="SetupStepCodes">First run · step 2 of 3</span>).
 3. Optionally **e-mail (SMTP)** with a test message (<span class="ci-ui" data-key="SetupStepEmail">First run · step 3 of 3 (optional)</span>).
+4. Optionally linking to **ContextIndex Cloud** (<span class="ci-ui" data-key="SetupStepCloud">First run · step 4 of 4 (optional)</span>), when the ContextIndex Cloud is switched on.
 
 Most installations only need the token and a password: SQLite is the default and needs no input.
 
@@ -601,7 +602,7 @@ previous unsaved one stops working. More about the codes: [Signing in and accoun
 5. <span class="ci-ui" data-key="SetupEmailTest">Save and send a test message</span>: saves the settings in the e-mail channel of
    [Notifications](../administration/notifications#e-mail-smtp) (and turns it on), stores your address in your account if it has none, and
    sends a test message.
-6. <span class="ci-ui" data-key="SetupEmailSkip">Skip for now</span>: opens the Overview without e-mail.
+6. <span class="ci-ui" data-key="SetupEmailSkip">Skip for now</span>: opens the Overview without e-mail. With the ContextIndex Cloud switched on, step 4 follows instead, also after a successful test.
 
 | Result | Meaning |
 |---|---|
@@ -611,6 +612,17 @@ previous unsaved one stops working. More about the codes: [Signing in and accoun
 
 <span class="ci-ui" data-key="SetupEmailLater">You can set up e-mail at any time later:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">Administration → Notifications → Channels →
 E-mail</span>. Skipping is recorded in the audit log (`setup.email-skipped`).
+
+## Step 4 · ContextIndex Cloud (optional) {#step-4--contextindex-cloud}
+
+<span class="ci-ui" data-key="SetupCloudTitle">ContextIndex Cloud (optional)</span> (`/account/setup/cloud`, <span class="ci-ui" data-key="SetupStepCloud">First run · step 4 of 4 (optional)</span>): <span class="ci-ui" data-key="SetupCloudIntro">You can link this server to a ContextIndex Cloud account. A linked server gets the account's licences and can download plugins from the plugin store. Free Personal licences for plugins need no account. Linking needs an internet connection.</span>
+
+This step appears only while the ContextIndex Cloud is switched on (`ContextIndex:Commerce:Enabled`, on in the shipped configuration).
+
+- <span class="ci-ui" data-key="CloudLink">Link to an account</span>: starts the same device link as [Plugins](../administration/plugins): the page shows a code and a link to the approval page. It checks for the approval by itself; <span class="ci-ui" data-key="SetupCloudCheck">Check approval</span> does it at once.
+- <span class="ci-ui" data-key="SetupEmailSkip">Skip for now</span>: goes on without linking and cancels a link that is still waiting for its approval. The page then says: <span class="ci-ui" data-key="SetupCloudSkipped">You can link later from Administration → Plugin store → ContextIndex Cloud at any time.</span>
+
+Linking and skipping are recorded in the audit log (`cloud.link-started`, `cloud.linked`, `setup.cloud-link-skipped`).
 
 ## The setup token {#the-setup-token}
 

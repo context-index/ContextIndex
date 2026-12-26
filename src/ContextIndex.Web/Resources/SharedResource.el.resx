@@ -5422,8 +5422,8 @@
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>Οι εγγραφές ελέγχου παλαιότερες από {0} ημέρες θα διαγράφονται οριστικά κάθε μέρα. Η αλλαγή και κάθε εκκαθάριση καταγράφονται στο αρχείο ελέγχου. Να διαγράφονται αυτόματα;</value></data>
   <data name="AuditRetentionHint" xml:space="preserve"><value>Οι εγγραφές ελέγχου που είναι παλαιότερες από αυτό διαγράφονται οριστικά κάθε μέρα. Το 0 τις διατηρεί για πάντα (προεπιλογή)· η ενεργοποίηση της διαγραφής απαιτεί δεύτερη επιβεβαίωση.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Η αυτόματη διαγραφή εγγραφών ελέγχου απαιτεί δεύτερη επιβεβαίωση: οι εγγραφές παλαιότερες από την περίοδο διατήρησης διαγράφονται οριστικά κάθε μέρα.</value></data>
-  <data name="SetupStepCodes" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 2 από 3</value></data>
-  <data name="SetupStepEmail" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 3 από 3 (προαιρετικό)</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 2 από {0}</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 3 από {0} (προαιρετικό)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Κάθε αρχική ρύθμιση χρειάζεται το token ρύθμισης μίας χρήσης. Δεν εμφανίζεται ποτέ σε αυτή τη σελίδα. Θα το βρεις:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>στο παράθυρο κονσόλας ή στο τερματικό που ξεκίνησε το ContextIndex (ένα πλαίσιο)·</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>στο αρχείο καταγραφής της υπηρεσίας:</value></data>
@@ -5493,6 +5493,12 @@
   <data name="SetupEmailSuccess" xml:space="preserve"><value>Το δοκιμαστικό μήνυμα στάλθηκε στο {0}. Το email λειτουργεί: οι ειδοποιήσεις και το «Ξέχασες τον κωδικό πρόσβασης;» είναι διαθέσιμα.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>Δεν ήταν δυνατή η αποστολή του δοκιμαστικού μηνύματος: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>Συνέχεια στο ContextIndex</value></data>
+  <data name="SetupStepCloud" xml:space="preserve"><value>Πρώτη εκκίνηση · βήμα 4 από 4 (προαιρετικό)</value></data>
+  <data name="SetupCloudTitle" xml:space="preserve"><value>ContextIndex Cloud (προαιρετικό)</value></data>
+  <data name="SetupCloudIntro" xml:space="preserve"><value>Μπορείς να συνδέσεις αυτόν τον διακομιστή με λογαριασμό ContextIndex Cloud. Ένας συνδεδεμένος διακομιστής λαμβάνει τις άδειες του λογαριασμού και μπορεί να κατεβάζει πρόσθετα από το κατάστημα προσθέτων. Οι δωρεάν άδειες Personal για πρόσθετα δεν χρειάζονται λογαριασμό. Η σύνδεση απαιτεί σύνδεση στο Διαδίκτυο.</value></data>
+  <data name="SetupCloudCheck" xml:space="preserve"><value>Έλεγχος έγκρισης</value></data>
+  <data name="SetupCloudSkipped" xml:space="preserve"><value>Μπορείς να τον συνδέσεις αργότερα, οποιαδήποτε στιγμή, από Διαχείριση → Κατάστημα προσθέτων → ContextIndex Cloud.</value></data>
+  <data name="SetupCloudLaterLink" xml:space="preserve"><value>Διαχείριση → Κατάστημα προσθέτων → ContextIndex Cloud</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Κωδικοί μίας χρήσης για επαναφορά ξεχασμένου κωδικού πρόσβασης χωρίς email.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>Ο λογαριασμός σου συνδέεται μέσω παρόχου ταυτότητας. Επανάφερε εκεί έναν ξεχασμένο κωδικό· οι κωδικοί ανάκτησης δεν χρησιμοποιούνται.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Αχρησιμοποίητοι κωδικοί ανάκτησης: {0} από 10.</value></data>

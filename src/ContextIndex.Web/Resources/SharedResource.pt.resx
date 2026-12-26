@@ -5422,8 +5422,8 @@
   <data name="AuditCleanupConfirm" xml:space="preserve"><value>As entradas de auditoria com mais de {0} dias serão eliminadas definitivamente todos os dias. A alteração e cada limpeza ficam registadas no registo de auditoria. Eliminá-las automaticamente?</value></data>
   <data name="AuditRetentionHint" xml:space="preserve"><value>As entradas de auditoria mais antigas do que isto são eliminadas definitivamente todos os dias. 0 mantém-nas para sempre (predefinição); ativar a eliminação requer uma segunda confirmação.</value></data>
   <data name="Svc_SettingsAuditCleanupConfirmation" xml:space="preserve"><value>Eliminar automaticamente as entradas de auditoria requer uma segunda confirmação: as entradas mais antigas do que o período de retenção são eliminadas definitivamente todos os dias.</value></data>
-  <data name="SetupStepCodes" xml:space="preserve"><value>Primeira execução · passo 2 de 3</value></data>
-  <data name="SetupStepEmail" xml:space="preserve"><value>Primeira execução · passo 3 de 3 (opcional)</value></data>
+  <data name="SetupStepCodes" xml:space="preserve"><value>Primeira execução · passo 2 de {0}</value></data>
+  <data name="SetupStepEmail" xml:space="preserve"><value>Primeira execução · passo 3 de {0} (opcional)</value></data>
   <data name="SetupTokenWhere" xml:space="preserve"><value>Cada primeira configuração precisa do token de configuração de utilização única. Nunca é mostrado nesta página. Podes encontrá-lo:</value></data>
   <data name="SetupTokenConsole" xml:space="preserve"><value>na janela de consola ou no terminal que iniciou o ContextIndex (numa faixa com moldura);</value></data>
   <data name="SetupTokenLog" xml:space="preserve"><value>no registo do serviço:</value></data>
@@ -5493,6 +5493,12 @@
   <data name="SetupEmailSuccess" xml:space="preserve"><value>A mensagem de teste foi enviada para {0}. O e-mail funciona: as notificações e «Esqueceste-te da palavra-passe?» estão disponíveis.</value></data>
   <data name="SetupEmailFailed" xml:space="preserve"><value>Não foi possível enviar a mensagem de teste: {0}</value></data>
   <data name="SetupEmailContinue" xml:space="preserve"><value>Continuar para o ContextIndex</value></data>
+  <data name="SetupStepCloud" xml:space="preserve"><value>Primeira execução · passo 4 de 4 (opcional)</value></data>
+  <data name="SetupCloudTitle" xml:space="preserve"><value>ContextIndex Cloud (opcional)</value></data>
+  <data name="SetupCloudIntro" xml:space="preserve"><value>Podes vincular este servidor a uma conta do ContextIndex Cloud. Um servidor vinculado recebe as licenças da conta e pode transferir plugins da loja de plugins. As licenças Personal gratuitas dos plugins não precisam de conta. A vinculação precisa de uma ligação à Internet.</value></data>
+  <data name="SetupCloudCheck" xml:space="preserve"><value>Verificar aprovação</value></data>
+  <data name="SetupCloudSkipped" xml:space="preserve"><value>Podes vinculá-lo mais tarde a qualquer momento em Administração → Loja de plugins → ContextIndex Cloud.</value></data>
+  <data name="SetupCloudLaterLink" xml:space="preserve"><value>Administração → Loja de plugins → ContextIndex Cloud</value></data>
   <data name="RecoveryCodesProfileHint" xml:space="preserve"><value>Códigos de utilização única para repor uma palavra-passe esquecida sem e-mail.</value></data>
   <data name="RecoveryCodesExternalAccount" xml:space="preserve"><value>A tua conta inicia sessão através de um fornecedor de identidade. Repõe aí uma palavra-passe esquecida; os códigos de recuperação não são usados.</value></data>
   <data name="RecoveryCodesLeft" xml:space="preserve"><value>Códigos de recuperação por utilizar: {0} de 10.</value></data>

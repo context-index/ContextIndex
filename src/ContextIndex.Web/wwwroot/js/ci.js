@@ -644,6 +644,20 @@ function setupRestart() {
     setTimeout(poll, 1500);
 }
 
+// The setup's ContextIndex Cloud step while the approval is pending: the check form is submitted at the cloud's interval (enhanced form
+// handling, no page load) until the step shows another state. Hidden tabs wait.
+function setupSubmitEvery() {
+    const form = document.querySelector("form[data-ci-submit-every]");
+    if (!form || form.ciTimer) return;
+    const seconds = Math.min(60, Math.max(1, Number(form.getAttribute("data-ci-submit-every")) || 5));
+    form.ciTimer = setTimeout(() => {
+        form.ciTimer = 0;
+        if (!form.isConnected || !form.hasAttribute("data-ci-submit-every")) return;
+        if (document.hidden) setupSubmitEvery();
+        else form.requestSubmit();
+    }, seconds * 1000 + 500);
+}
+
 // The setup's PostgreSQL host: inside a container localhost is the container itself. The hint (rendered when ContextIndex runs in a
 // container) shows while the field holds localhost or a loopback address, before the connection is tested.
 function isLoopbackHost(value) {
@@ -664,6 +678,7 @@ document.addEventListener("input", (event) => {
 function staticPageLoaded() {
     focusOnLoad(false);
     setupRestart();
+    setupSubmitEvery();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", staticPageLoaded);
 else staticPageLoaded();
@@ -674,6 +689,7 @@ function reapplyTheme() {
     localTimes();
     focusOnLoad(true);
     setupRestart();
+    setupSubmitEvery();
 }
 if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
     window.Blazor.addEventListener("enhancedload", reapplyTheme);

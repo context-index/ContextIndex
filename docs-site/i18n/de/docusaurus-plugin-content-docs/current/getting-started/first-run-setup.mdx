@@ -10,13 +10,14 @@ description: Das Einrichtungs-Token, die Datenbank, die Nutzungsstatistik, die S
 import Screenshot from '@site/src/components/Screenshot';
 
 Beim ersten Start hat ContextIndex noch keine Benutzer. Bis der erste Administrator angelegt ist, öffnet jede Seite der Weboberfläche
-die **Einrichtungsseite** (`/account/setup`). Die Ersteinrichtung hat drei Schritte:
+die **Einrichtungsseite** (`/account/setup`). Die Ersteinrichtung hat drei Schritte, mit eingeschalteter ContextIndex Cloud vier:
 
 1. Die **Einrichtungsseite** (<span class="ci-ui" data-key="SetupTitle">Willkommen bei ContextIndex</span>), ein Teil nach dem anderen: das einmalige
    **Einrichtungs-Token** aus der Konsole oder dem Protokoll des Servers, die **Datenbank**, die Benutzer, Einstellungen und Projekte speichert, die
    Entscheidung zur **Nutzungsstatistik**, die **Standardmodelle** und das **Administratorkonto**.
 2. Die **Wiederherstellungscodes** des Administrators (<span class="ci-ui" data-key="SetupStepCodes">Ersteinrichtung · Schritt 2 von 3</span>).
 3. Optional **E-Mail (SMTP)** mit einer Testnachricht (<span class="ci-ui" data-key="SetupStepEmail">Ersteinrichtung · Schritt 3 von 3 (optional)</span>).
+4. Optional die Verknüpfung mit der **ContextIndex Cloud** (<span class="ci-ui" data-key="SetupStepCloud">Ersteinrichtung · Schritt 4 von 4 (optional)</span>), wenn die ContextIndex Cloud eingeschaltet ist.
 
 Bei den meisten Installationen brauchst du nur das Token und ein Passwort: SQLite ist der Standard und benötigt keine Eingaben.
 
@@ -605,7 +606,7 @@ der bisherige, nicht gespeicherte Satz wird ungültig. Mehr zu den Codes: [Anmel
 5. <span class="ci-ui" data-key="SetupEmailTest">Speichern und Testnachricht senden</span>: speichert die Einstellungen im E-Mail-Kanal unter
    [Benachrichtigungen](../administration/notifications#e-mail-smtp) (und aktiviert ihn), speichert deine Adresse in deinem Konto, falls dort noch keine hinterlegt ist, und
    sendet eine Testnachricht.
-6. <span class="ci-ui" data-key="SetupEmailSkip">Vorerst überspringen</span>: öffnet die Übersicht ohne E-Mail.
+6. <span class="ci-ui" data-key="SetupEmailSkip">Vorerst überspringen</span>: öffnet die Übersicht ohne E-Mail. Ist die ContextIndex Cloud eingeschaltet, folgt stattdessen Schritt 4, auch nach einem erfolgreichen Test.
 
 | Ergebnis | Bedeutung |
 |---|---|
@@ -615,6 +616,17 @@ der bisherige, nicht gespeicherte Satz wird ungültig. Mehr zu den Codes: [Anmel
 
 <span class="ci-ui" data-key="SetupEmailLater">Du kannst E-Mail jederzeit später einrichten:</span> <span class="ci-ui" data-key="SetupEmailLaterLink">Administration → Benachrichtigungen → Kanäle →
 E-Mail</span>. Das Überspringen wird im Audit-Protokoll festgehalten (`setup.email-skipped`).
+
+## Schritt 4 · ContextIndex Cloud (optional) {#step-4--contextindex-cloud}
+
+<span class="ci-ui" data-key="SetupCloudTitle">ContextIndex Cloud (optional)</span> (`/account/setup/cloud`, <span class="ci-ui" data-key="SetupStepCloud">Ersteinrichtung · Schritt 4 von 4 (optional)</span>): <span class="ci-ui" data-key="SetupCloudIntro">Du kannst diesen Server mit einem ContextIndex-Cloud-Konto verknüpfen. Ein verknüpfter Server erhält die Lizenzen des Kontos und kann Plugins aus dem Plugin-Store herunterladen. Kostenlose Personal-Lizenzen für Plugins brauchen kein Konto. Für das Verknüpfen ist eine Internetverbindung nötig.</span>
+
+Dieser Schritt erscheint nur, solange die ContextIndex Cloud eingeschaltet ist (`ContextIndex:Commerce:Enabled`, in der ausgelieferten Konfiguration eingeschaltet).
+
+- <span class="ci-ui" data-key="CloudLink">Mit einem Konto verknüpfen</span>: startet dieselbe Geräteverknüpfung wie unter [Plugins](../administration/plugins): Die Seite zeigt einen Code und einen Link zur Bestätigungsseite. Die Seite prüft die Bestätigung von selbst; <span class="ci-ui" data-key="SetupCloudCheck">Bestätigung prüfen</span> tut es sofort.
+- <span class="ci-ui" data-key="SetupEmailSkip">Vorerst überspringen</span>: geht ohne Verknüpfung weiter und bricht eine Verknüpfung ab, die noch auf ihre Bestätigung wartet. Die Seite meldet dann: <span class="ci-ui" data-key="SetupCloudSkipped">Du kannst den Server jederzeit später unter Administration → Plugin-Store → ContextIndex Cloud verknüpfen.</span>
+
+Verknüpfen und Überspringen werden im Audit-Protokoll festgehalten (`cloud.link-started`, `cloud.linked`, `setup.cloud-link-skipped`).
 
 ## Das Einrichtungs-Token {#the-setup-token}
 
