@@ -14,6 +14,7 @@ using ContextIndex.Core.Storage;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Portability;
 using ContextIndex.Infrastructure.Storage;
+using ContextIndex.IntegrationTests.PostgreSql;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
 using Microsoft.EntityFrameworkCore;
@@ -28,8 +29,14 @@ public sealed class ProjectPortabilityTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private sealed class Server : WebTestFactory
+    private sealed class Server(string? postgres = null) : WebTestFactory
     {
+        protected override IReadOnlyDictionary<string, string?> Settings => postgres is null ? base.Settings : new Dictionary<string, string?>
+        {
+            ["ContextIndex:Database:Provider"] = "PostgreSql",
+            ["ContextIndex:Database:ConnectionString"] = postgres,
+        };
+
         protected override void ConfigureTestServices(IServiceCollection services) =>
             services.AddSingleton<IEmbeddingProviderFactory, HashEmbeddingProviderFactory>();
 
@@ -64,9 +71,9 @@ public sealed class ProjectPortabilityTests
             });
     }
 
-    private static async Task<(Server Source, string Bundle)> ExportAsync()
+    private static async Task<(Server Source, string Bundle)> ExportAsync(string? postgres = null)
     {
-        var source = new Server();
+        var source = new Server(postgres);
         await source.AddHashProfileAsync(isDefault: true);
         await source.CreateIndexedProjectAsync(Project, new Dictionary<string, string>
         {
@@ -153,6 +160,42 @@ public sealed class ProjectPortabilityTests
         var second = await target.ImportAsync(bundle, new ProjectImportOptions { ProjectId = "port-copy", Reembed = true });
         Assert.False(second.VectorsKept);
         Assert.Empty((await target.CountAsync("port-copy")).EmbeddingsByModel);
+    }
+
+    /// <summary>The bundle is the same SQLite format whatever database the project is in, on both sides.</summary>
+    [PostgresFact]
+    public async Task A_project_in_postgresql_is_imported_into_sqlite_and_into_postgresql()
+    {
+        var server = Environment.GetEnvironmentVariable(PostgresTestDatabase.EnvironmentVariable)!;
+        var names = new List<string>();
+        async Task<string> DatabaseAsync()
+        {
+            var name = await PostgresTestServer.CreateDatabaseAsync(server, "port", Ct);
+            names.Add(name);
+            return new Npgsql.NpgsqlConnectionStringBuilder(server) { Database = name }.ConnectionString;
+        }
+
+        try
+        {
+            var (source, bundle) = await ExportAsync(await DatabaseAsync());
+            await using var first = source;
+            var before = await source.CountAsync(Project);
+            foreach (var postgres in new[] { null, await DatabaseAsync() })
+            {
+                await using var target = new Server(postgres);
+                await target.AddHashProfileAsync(isDefault: true);
+                var result = await target.ImportAsync(bundle);
+                Assert.True(result.VectorsKept);
+                var after = await target.CountAsync(Project);
+                Assert.Equal(before.Documents, after.Documents);
+                Assert.Equal(before.DocumentFingerprint, after.DocumentFingerprint);
+                Assert.Equal(before.EmbeddingsByModel, after.EmbeddingsByModel);
+            }
+        }
+        finally
+        {
+            foreach (var name in names) await PostgresTestServer.DropDatabaseAsync(server, name);
+        }
     }
 
     [Fact]
