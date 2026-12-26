@@ -75,7 +75,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [النظام](./reference/system) | 1 | عام |
 | [المعرفة](./reference/knowledge) | 23 | عام، قراءة |
 | [مستكشف الرسم البياني](./reference/graph-explorer) | 5 | قراءة |
-| [إدارة المشاريع](./reference/project-management) | 9 | جلسة، مسؤول |
+| [إدارة المشاريع](./reference/project-management) | 12 | جلسة، مسؤول |
 | [الفهرسة](./reference/indexing) | 6 | قراءة، جلسة |
 | [قواعد بيانات المشاريع](./reference/project-databases) | 19 | جلسة، مسؤول |
 | [مفاتيح API](./reference/api-keys) | 3 | جلسة |
@@ -97,7 +97,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
-435 نقطة نهاية في 24 مجموعة.
+438 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -132,6 +132,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/graph/explorer/knowledge`](./reference/graph-explorer#get-graph-explorer-knowledge) | الرسم البياني للمعرفة حول كيان (عنصر التركيز). | مستكشف الرسم البياني | قراءة |
 | [`GET /api/v1/graph/explorer/cross-project`](./reference/graph-explorer#get-graph-explorer-cross-project) | خريطة عابرة للمشاريع: المشاريع، وقواعد بياناتها، وروابط المشاريع، والعلاقات المحلولة بين المشاريع. | مستكشف الرسم البياني | قراءة |
 | [`GET /api/v1/graph/explorer/{view}/mermaid`](./reference/graph-explorer#get-graph-explorer-view-mermaid) | مخطط انسيابي Mermaid لطريقة عرض في المستكشف (الملفات، والبنية، والمعرفة، والعرض العابر للمشاريع). | مستكشف الرسم البياني | قراءة |
+| [`GET /api/v1/manage/projects/{id}/export`](./reference/project-management#get-manage-projects-id-export) | تنزيل مشروع في حزمة: مستنداته المفهرسة ومتجهاته (ملف SQLite) وبيان يتضمن نموذج التضمين ومجلدات المصادر. | إدارة المشاريع | مسؤول |
+| [`POST /api/v1/manage/project-bundles/inspect`](./reference/project-management#post-manage-project-bundles-inspect) | فحص حزمة مشروع دون استيرادها: ‏multipart/form-data مع ملف الحزمة، واختياريًا الحقلان projectId و folder=name=path. | إدارة المشاريع | مسؤول |
+| [`POST /api/v1/manage/project-bundles/import`](./reference/project-management#post-manage-project-bundles-import) | استيراد حزمة مشروع: ‏multipart/form-data مع ملف الحزمة، واختياريًا projectId و reembed=true وحقل folder=name=path لكل مجلد مصدر على هذا الخادم. تُستورد المجلدات التي لا مسار لها معطّلة. | إدارة المشاريع | مسؤول |
 | [`GET /api/v1/manage/projects`](./reference/project-management#get-manage-projects) | إعدادات المشاريع المرئية للمستدعي (مسارات المجلدات فقط للمشاريع التي يمكن للمستدعي إدارتها). | إدارة المشاريع | جلسة |
 | [`POST /api/v1/manage/projects`](./reference/project-management#post-manage-projects) | إنشاء مشروع وقاعدة بيانات المعرفة الخاصة به. | إدارة المشاريع | مسؤول |
 | [`GET /api/v1/manage/projects/{id}`](./reference/project-management#get-manage-projects-id) | إعداد مشروع واحد (مسارات المجلدات فقط عندما يستطيع المستدعي إدارة المشروع)؛ عنوان Location لمشروع مُنشأ. | إدارة المشاريع | جلسة |

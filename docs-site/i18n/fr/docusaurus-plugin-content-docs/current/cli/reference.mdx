@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-437 commandes dans 52 groupes.
+440 commandes dans 52 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -61,6 +61,9 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Local ou distant | Construire l'index de recherche à partir du contenu enregistré et le vérifier (les recherches ne changent pas encore). |
 | [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Local ou distant | Faire utiliser l'index de recherche reconstruit par les recherches du projet. |
 | [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Local ou distant | Faire de nouveau utiliser les propres tables du projet par les recherches et supprimer l'index de recherche. |
+| [`projects export`](#projects-export) | Local ou distant | Exporter un projet (documents, vecteurs et configuration) sous forme de paquet pour un autre serveur. |
+| [`projects import-check`](#projects-import-check) | Local ou distant | Vérifier un paquet de projet : modèle, espace vectoriel, identifiant du projet et dossiers sources. Ne modifie rien. |
+| [`projects import`](#projects-import) | Local ou distant | Importer un paquet de projet sans l’indexer ni calculer ses vecteurs à nouveau. |
 | [`indexing status`](#indexing-status) | Distant | État de l'indexation des projets avec la progression en direct des exécutions en cours. |
 | [`indexing watch`](#indexing-watch) | Distant | Si Git est disponible sur le serveur et quels projets sont surveillés, avec les dossiers qui ne sont pas surveillés actuellement. |
 | [`runs list`](#runs-list) | Distant | Exécutions d'indexation, les plus récentes en premier, avec filtres. |
@@ -1313,6 +1316,67 @@ contextindex projects storage engine-index revert <id>
 | Mode | Local ou distant |
 | API HTTP | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
 | Audité | `project.storage.engine-index-reverted` |
+
+### `contextindex projects export` {#projects-export}
+
+Exporter un projet (documents, vecteurs et configuration) sous forme de paquet pour un autre serveur.
+
+Le paquet contient le texte indexé de chaque document : traitez-le comme les fichiers sources.
+
+```text
+contextindex projects export <id> [--output <file>]
+```
+
+| | |
+|---|---|
+| Mode | Local ou distant |
+| API HTTP | `GET /api/v1/manage/projects/{id}/export` |
+| Audité | `project.exported` |
+
+| Option | Description |
+|---|---|
+| `--output <file>` | Où enregistrer le fichier (un fichier ou un dossier ; par défaut : le nom de fichier du serveur dans le dossier actuel). |
+
+### `contextindex projects import-check` {#projects-import-check}
+
+Vérifier un paquet de projet : modèle, espace vectoriel, identifiant du projet et dossiers sources. Ne modifie rien.
+
+```text
+contextindex projects import-check <file> [--id <id>] [--folder <name=path>]
+```
+
+| | |
+|---|---|
+| Mode | Local ou distant |
+| API HTTP | `POST /api/v1/manage/project-bundles/inspect` |
+| Audité | `project.import-checked` |
+
+| Option | Description |
+|---|---|
+| `--id <id>` | L’identifiant du projet importé (par défaut : celui du paquet). |
+| `--folder <name=path>` | Le chemin d’un dossier source sur le serveur (répétable). Les dossiers sans chemin sont importés désactivés. (répétable) |
+
+### `contextindex projects import` {#projects-import}
+
+Importer un paquet de projet sans l’indexer ni calculer ses vecteurs à nouveau.
+
+Un modèle du catalogue manquant est d’abord téléchargé avec 'contextindex models download &lt;model>' (ajoutez --accept-license si le modèle a une licence à accepter).
+
+```text
+contextindex projects import <file> [--id <id>] [--folder <name=path>] [--reembed]
+```
+
+| | |
+|---|---|
+| Mode | Local ou distant |
+| API HTTP | `POST /api/v1/manage/project-bundles/import` |
+| Audité | `project.imported`<br/>`project.import-failed` |
+
+| Option | Description |
+|---|---|
+| `--id <id>` | L’identifiant du projet importé (par défaut : celui du paquet). |
+| `--folder <name=path>` | Le chemin d’un dossier source sur le serveur (répétable). Les dossiers sans chemin sont importés désactivés. (répétable) |
+| `--reembed` | Ignorer les vecteurs du paquet et les calculer avec le modèle par défaut de ce serveur (quand ils ne sont pas utilisables ici). |
 
 ### `contextindex projects features` {#projects-features}
 

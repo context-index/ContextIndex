@@ -113,6 +113,8 @@ public sealed class ProjectService(
         foreach (var folder in project.Folders.Where(f => unmapped.Contains(f.Id)))
         {
             folder.Enabled = false;
+            // Not validated below, so a remote that could not be saved by hand (credentials in the URL, another scheme) is not stored.
+            if (folder.RemoteUrl is { } remote && !ProjectValidation.IsSupportedRemote(remote)) folder.RemoteUrl = null;
             if (folder.Path.Length > 4096) throw ValidationException.For(nameof(SourceFolder.Path), ServiceMessages.FolderPathNotAbsolute);
         }
         // Everything is validated as for a new project; only the paths of unmapped folders are not looked at (they are not read).

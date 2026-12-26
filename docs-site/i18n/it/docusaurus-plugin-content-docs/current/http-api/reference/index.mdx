@@ -91,7 +91,7 @@ e altri strumenti possono leggerle:
 | [Sistema](./reference/system) | 1 | Pubblico |
 | [Conoscenza](./reference/knowledge) | 23 | Pubblico, Lettura |
 | [Esplora grafo](./reference/graph-explorer) | 5 | Lettura |
-| [Gestione dei progetti](./reference/project-management) | 9 | Sessione, Amministratore |
+| [Gestione dei progetti](./reference/project-management) | 12 | Sessione, Amministratore |
 | [Indicizzazione](./reference/indexing) | 6 | Lettura, Sessione |
 | [Database di progetto](./reference/project-databases) | 19 | Sessione, Amministratore |
 | [Chiavi API](./reference/api-keys) | 3 | Sessione |
@@ -113,7 +113,7 @@ e altri strumenti possono leggerle:
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-435 endpoint in 24 gruppi.
+438 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -148,6 +148,9 @@ e altri strumenti possono leggerle:
 | [`GET /api/v1/graph/explorer/knowledge`](./reference/graph-explorer#get-graph-explorer-knowledge) | Grafo della conoscenza attorno a un'entità (focus). | Esplora grafo | Lettura |
 | [`GET /api/v1/graph/explorer/cross-project`](./reference/graph-explorer#get-graph-explorer-cross-project) | Mappa tra progetti: progetti, relativi database, collegamenti tra progetti e relazioni tra progetti risolte. | Esplora grafo | Lettura |
 | [`GET /api/v1/graph/explorer/{view}/mermaid`](./reference/graph-explorer#get-graph-explorer-view-mermaid) | Diagramma di flusso Mermaid di una vista dell'esploratore (file, architettura, conoscenza, tra progetti). | Esplora grafo | Lettura |
+| [`GET /api/v1/manage/projects/{id}/export`](./reference/project-management#get-manage-projects-id-export) | Scarica un progetto come pacchetto: i documenti indicizzati e i vettori (un file SQLite) e un manifest con il modello di embedding e le cartelle sorgente. | Gestione dei progetti | Amministratore |
+| [`POST /api/v1/manage/project-bundles/inspect`](./reference/project-management#post-manage-project-bundles-inspect) | Controlla un pacchetto di progetto senza importarlo: multipart/form-data con il file del pacchetto e, facoltativamente, i campi projectId e folder=name=path. | Gestione dei progetti | Amministratore |
+| [`POST /api/v1/manage/project-bundles/import`](./reference/project-management#post-manage-project-bundles-import) | Importa un pacchetto di progetto: multipart/form-data con il file del pacchetto e, facoltativamente, projectId, reembed=true e un campo folder=name=path per ogni cartella sorgente di questo server. Le cartelle senza percorso vengono importate disattivate. | Gestione dei progetti | Amministratore |
 | [`GET /api/v1/manage/projects`](./reference/project-management#get-manage-projects) | Configurazioni dei progetti visibili al chiamante (percorsi delle cartelle solo per i progetti che il chiamante può gestire). | Gestione dei progetti | Sessione |
 | [`POST /api/v1/manage/projects`](./reference/project-management#post-manage-projects) | Creare un progetto e il relativo database della conoscenza. | Gestione dei progetti | Amministratore |
 | [`GET /api/v1/manage/projects/{id}`](./reference/project-management#get-manage-projects-id) | Una configurazione di progetto (percorsi delle cartelle solo se il chiamante può gestire il progetto); la Location di un progetto creato. | Gestione dei progetti | Sessione |
