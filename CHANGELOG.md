@@ -14,6 +14,10 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.9.0-beta.8] - 2026-12-25
+
 ### Changed
 
 - **Usage statistics send exact index totals:** `state.files`, `state.chunks`, `state.entities` and `state.relations` of the anonymous
