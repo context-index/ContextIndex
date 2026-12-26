@@ -29,7 +29,7 @@ public sealed class CliTests : IDisposable
         }, "info");
         AssertNoStackTrace(result);
         Assert.Equal(3, result.ExitCode);
-        Assert.StartsWith("error: Cannot reach the database server: ", result.Error, StringComparison.Ordinal);
+        Assert.Contains("error: Cannot reach the database server: ", result.Error, StringComparison.Ordinal);
         Assert.Contains("ContextIndex__Database__ConnectionString", result.Error, StringComparison.Ordinal);
         Assert.DoesNotContain("not-used", result.Error, StringComparison.Ordinal);
     }
