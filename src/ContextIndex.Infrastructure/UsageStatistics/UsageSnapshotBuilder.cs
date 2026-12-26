@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Globalization;
 using System.Runtime.InteropServices;
 using ContextIndex.Core.Storage;
 using ContextIndex.Core.Versioning;
@@ -22,7 +23,7 @@ namespace ContextIndex.Infrastructure.UsageStatistics;
 
 /// <summary>
 /// The installation and state sections of a report: software and hardware classes and current totals. Exact values that could
-/// fingerprint a machine (GPU or CPU model names, exact memory sizes, exact file counts) are reduced to classes.
+/// fingerprint a machine (GPU or CPU model names, exact memory sizes) are reduced to classes.
 /// </summary>
 public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<UsageSnapshotBuilder> logger)
 {
@@ -127,10 +128,10 @@ public sealed class UsageSnapshotBuilder(IServiceProvider services, ILogger<Usag
         {
             Projects = projects.Count,
             ProjectsByDatabase = byDatabase,
-            Files = UsageClasses.Count(files),
-            Chunks = UsageClasses.Count(chunks),
-            Entities = UsageClasses.Count(entities),
-            Relations = UsageClasses.Count(relations),
+            Files = files?.ToString(CultureInfo.InvariantCulture) ?? "unknown",
+            Chunks = chunks?.ToString(CultureInfo.InvariantCulture) ?? "unknown",
+            Entities = entities?.ToString(CultureInfo.InvariantCulture) ?? "unknown",
+            Relations = relations?.ToString(CultureInfo.InvariantCulture) ?? "unknown",
             EmbeddingModels = embedding,
             InstalledChatModels = chatModels.ToList(),
             InstalledEmbeddingModels = embeddingModels,
