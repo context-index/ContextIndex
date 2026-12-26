@@ -210,6 +210,18 @@ Der Standard hängt vom **Benutzer** ab, der den Befehl ausführt. Wenn die Web-
 festgelegten Datenverzeichnis läuft, gib der CLI dasselbe Verzeichnis mit `--data` oder `ContextIndex__DataDirectory` an. Unter
 [Das Datenverzeichnis](../administration/data-directory.md) erfährst du, was der Ordner enthält.
 
+Jeder lokale Befehl schreibt das verwendete Verzeichnis auf die Standardfehlerausgabe (`Local mode, data directory: …`). Die CLI sucht
+ausserdem nach einem ContextIndex-Dienst auf diesem Computer (Windows-Dienst, systemd-Unit oder launchd-Daemon). Verwendet der Dienst ein
+anderes Verzeichnis, gilt:
+
+- Ein Befehl, der Daten ändert, wird ohne `--data`, `ContextIndex__DataDirectory` oder `CONTEXTINDEX_DATA` **nicht ausgeführt**
+  (Exit-Code `2`).
+- Ein Befehl, der nur liest, und jeder Befehl mit einem von dir gewählten Verzeichnis läuft mit einer `warning:`, dass der Dienst dieses
+  Verzeichnis nicht sieht.
+
+Der Standard wechselt nicht auf das Verzeichnis des Dienstes, weil dessen Schlüsselring und Dateirechte dem Dienstkonto gehören. Um die
+laufende Installation zu erreichen, verwende den [Remote-Modus](./remote-mode.md).
+
 ### Die Datenbank {#the-database}
 
 Die CLI verwendet dieselbe Datenbank wie die Web-App, ausgewählt in dieser Reihenfolge:

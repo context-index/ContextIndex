@@ -22,6 +22,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **The CLI no longer works on another data directory than the installed service without saying so:** every local command says which data
+  directory it uses. When an installed service uses another one, a command that changes data is refused unless you choose the directory
+  (`--data` or `ContextIndex__DataDirectory`); other commands warn.
 - **Grafana dashboard shows the first chat answer:** *Tokens per second by model*, *Tokens in and out by model*, *p95 time to first token*,
   *Retrieved passages per answer* and *p95 model load time* stayed empty or at zero for the first answer after a start. They now show it,
   also right after a restart. Import `deploy/grafana/contextindex-dashboard.json` again to get the change.

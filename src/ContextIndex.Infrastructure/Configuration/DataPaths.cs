@@ -15,9 +15,7 @@ public sealed class DataPaths : IDataPaths
 {
     public DataPaths(string? configuredDirectory)
     {
-        DataDirectory = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredDirectory)
-            ? DefaultDataDirectory()
-            : Environment.ExpandEnvironmentVariables(configuredDirectory));
+        DataDirectory = Resolve(configuredDirectory);
         ModelsDirectory = Path.Combine(DataDirectory, "models");
         GitMirrorsDirectory = Path.Combine(DataDirectory, "git-mirrors");
         PluginsDirectory = Path.Combine(DataDirectory, "plugins");
@@ -56,6 +54,11 @@ public sealed class DataPaths : IDataPaths
     public string ProjectDatabasesDirectory => Path.Combine(DataDirectory, "projects");
     /// <summary>Trusted root certificates that database connector profiles may reference (by file name only).</summary>
     public string CertificatesDirectory => Path.Combine(DataDirectory, "certificates");
+
+    /// <summary>The full data directory for a configured value (none: the default), without creating it.</summary>
+    public static string Resolve(string? configuredDirectory) => Path.GetFullPath(string.IsNullOrWhiteSpace(configuredDirectory)
+        ? DefaultDataDirectory()
+        : Environment.ExpandEnvironmentVariables(configuredDirectory));
 
     public static string DefaultDataDirectory()
     {

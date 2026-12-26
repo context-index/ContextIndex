@@ -214,6 +214,16 @@ Varsayılan, komutu çalıştıran **kullanıcıya** bağlıdır. Web uygulamas�
 belirtilmiş bir veri diziniyle çalışıyorsa, CLI için de aynı dizini `--data` veya `ContextIndex__DataDirectory` ile belirt. Klasörün
 içeriği için [Veri dizini](../administration/data-directory.md) sayfasına bak.
 
+Her yerel komut, kullandığı dizini standart hata akışına yazar (`Local mode, data directory: …`). CLI ayrıca bu bilgisayarda bir ContextIndex
+hizmeti arar (Windows hizmeti, systemd birimi veya launchd arka plan programı). Hizmet başka bir dizin kullanıyorsa:
+
+- `--data`, `ContextIndex__DataDirectory` veya `CONTEXTINDEX_DATA` olmadan verilen, veri değiştiren bir komut **çalıştırılmaz** (çıkış kodu
+  `2`);
+- yalnızca okuyan bir komut ve dizinini senin seçtiğin her komut, hizmetin o dizini görmediğini belirten bir `warning:` ile çalışır.
+
+Varsayılan dizin hizmetin dizinine geçmez, çünkü oradaki anahtar halkası ve dosya izinleri hizmet hesabına aittir. Çalışan kuruluma ulaşmak
+için [uzak modu](./remote-mode.md) kullan.
+
 ### Veritabanı {#the-database}
 
 CLI, web uygulamasıyla aynı veritabanını kullanır; veritabanı şu sırayla seçilir:

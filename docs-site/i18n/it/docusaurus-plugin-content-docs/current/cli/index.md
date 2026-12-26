@@ -210,6 +210,17 @@ Il percorso predefinito dipende dall'**utente** che esegue il comando. Quando l'
 dei dati specificata nella configurazione, indica alla CLI la stessa directory tramite `--data` o `ContextIndex__DataDirectory`. Consulta
 [La directory dei dati](../administration/data-directory.md) per sapere cosa contiene la cartella.
 
+Ogni comando locale scrive sullo standard error la directory che usa (`Local mode, data directory: …`). La CLI cerca inoltre un servizio
+ContextIndex su questo computer (servizio Windows, unità systemd o daemon launchd). Quando il servizio usa un'altra directory:
+
+- un comando che modifica i dati, senza `--data`, `ContextIndex__DataDirectory` o `CONTEXTINDEX_DATA`, **non viene eseguito** (codice di
+  uscita `2`);
+- un comando che legge soltanto, e ogni comando con una directory scelta da te, viene eseguito con una `warning:` che avvisa che il servizio
+  non vede quella directory.
+
+Il percorso predefinito non passa alla directory del servizio, perché il key ring e i permessi dei file appartengono all'account del
+servizio. Per raggiungere l'installazione in esecuzione, usa la [modalità remota](./remote-mode.md).
+
 ### Il database {#the-database}
 
 La CLI usa lo stesso database dell'app web, scelto in quest'ordine:
