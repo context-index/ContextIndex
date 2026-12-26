@@ -366,10 +366,11 @@ public sealed partial class OnnxEmbeddingProvider : IEmbeddingDevicePoolSource
                 var maxTokens = Math.Clamp(owner.profile.MaxInputTokens, 16, owner.catalogModel?.MaxTokens ?? 8192);
                 try
                 {
+                    var counts = new int?[texts.Count];
                     var (vectors, tokens) = Sessions is { } gpu
-                        ? owner.EmbedOnGpu(gpu, texts, prefix, maxTokens, EmbeddingPurpose.Passage, cancellationToken)
-                        : owner.EmbedOnCpu(cpu!, texts, prefix, maxTokens, EmbeddingPurpose.Passage, threads, cancellationToken);
-                    return new EmbeddingCallResult(vectors, tokens, EmbeddingTokenSource.Tokenizer);
+                        ? owner.EmbedOnGpu(gpu, texts, prefix, maxTokens, EmbeddingPurpose.Passage, cancellationToken, textTokens: counts)
+                        : owner.EmbedOnCpu(cpu!, texts, prefix, maxTokens, EmbeddingPurpose.Passage, threads, cancellationToken, textTokens: counts);
+                    return new EmbeddingCallResult(vectors, tokens, EmbeddingTokenSource.Tokenizer) { TextTokens = counts };
                 }
                 catch (Exception ex) when (ex is OnnxRuntimeException or DllNotFoundException or EntryPointNotFoundException or SEHException
                                                or InvalidOperationException && !cancellationToken.IsCancellationRequested)

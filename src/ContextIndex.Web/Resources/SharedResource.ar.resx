@@ -7408,13 +7408,13 @@
   <data name="TokenAnalyticsReturned" xml:space="preserve"><value>الوحدات النصية المُعادة</value></data>
   <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>السياق الذي أعاده الفهرس. الاستدعاءات المقدّرة (الأحرف / 4): {0} من أصل {1}.</value></data>
   <data name="TokenAnalyticsNaive" xml:space="preserve"><value>دون الفهرس (تقديريًا)</value></data>
-  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>الملفات الكاملة للنتائج التي كان العميل سيقرؤها بدلًا من ذلك (تقدير متحفّظ، رقم إصدار الطريقة {0}).</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>المستندات التي تقف خلف النتائج، وهي التي كان العميل سيقرؤها بدلًا من ذلك. ما عدّه مقسِّم الوحدات النصية: {1}؛ وما قُدِّر من حجم الملف: {2} (رقم إصدار الطريقة {0}).</value></data>
   <data name="TokenAnalyticsSaved" xml:space="preserve"><value>الوحدات النصية الموفَّرة (تقديريًا)</value></data>
   <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} من التقدير، بالمقارنة على الاستدعاءات التي لها تقدير (عددها {1}).</value></data>
   <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>الوحدات النصية يوميًا</value></data>
   <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>لم يُعِد أي استدعاء سياقًا في هذه الفترة.</value></data>
   <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>حسب القناة</value></data>
-  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>تُحسب الوحدات النصية على هذا الخادم: إجابات المحادثة بعدد الوحدات النصية الذي يذكره نموذج المحادثة، وكل ما عداها بقسمة عدد الأحرف على 4 (تقدير، إذ لا يتوفر دون اتصال أي مُقسِّم لنموذج عميل الذكاء الاصطناعي الذي تستخدمه). ويحسب التقدير دون الفهرس الملفات الكاملة التي تأتي منها المقاطع المُعادة، كل ملف مرة واحدة؛ أما البحث عنها فلا يُحتسب.</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>تُحسب الوحدات النصية على هذا الخادم. دون الفهرس: كل مستند تأتي منه المقاطع المُعادة، مرة واحدة، بعدد الوحدات النصية الذي عدّه مقسِّم نموذج التضمين أثناء الفهرسة؛ والمستند الذي ليس له هذا العدد يُحسب بحجمه بالبايت / 4. الوحدات النصية المُعادة: إجابات المحادثة بعدد الوحدات النصية الذي يذكره نموذج المحادثة، وكل ما عداها بقسمة عدد الأحرف على 4 (تقدير، إذ لا يتوفر دون اتصال أي مقسِّم لنموذج عميل الذكاء الاصطناعي الذي تستخدمه). ولا يُحتسب البحث عن الملفات.</value></data>
   <data name="TokenChannelUi" xml:space="preserve"><value>واجهة الويب</value></data>
   <data name="TokenChannelApi" xml:space="preserve"><value>HTTP API</value></data>
   <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
@@ -7458,9 +7458,14 @@
   <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>متى: الوقت واليوم بتوقيت UTC.</value></data>
   <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>مَن: معرّف المشروع (عندما يخص الاستدعاء مشروعًا واحدًا)، ومعرّف المستخدم، ونوع العميل ومعرّفه (معرّف مفتاح API أو معرّف عميل OAuth أو الاسم الذي يذكره عميل MCP).</value></data>
   <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>ماذا: القناة والعملية (وضع البحث أو اسم أداة MCP أو قالب مسار API أو 'answer').</value></data>
-  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>الأعداد: الوحدات النصية المُعادة وطريقة عدّها، والوحدات النصية المقدّرة دون الفهرس مع طريقتها ورقم إصدارها، وعدد النتائج والمدة.</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>الأعداد: الوحدات النصية المُعادة وطريقة عدّها، والوحدات النصية دون الفهرس مع الجزء الذي عدّه مقسِّم، وطريقتها ورقم إصدارها، وعدد النتائج والمدة.</value></data>
   <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>لا يُخزَّن أبدًا: أي استعلام أو سؤال أو إجابة أو مقطع أو اسم ملف أو مسار.</value></data>
   <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>تُحذف السجلات الخام بعد {0, plural, zero {# يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} (الإعدادات)؛ وتبقى مجاميعها اليومية إلى أن يحذفها أحد المسؤولين.</value></data>
+  <data name="TokenMathTitle" xml:space="preserve"><value>كيف تُحسب هذه الأرقام</value></data>
+  <data name="TokenMathIndexing" xml:space="preserve"><value>أثناء الفهرسة يقسّم مقسِّم نموذج التضمين الخاص بالمشروع النص إلى وحدات نصية (WordPiece أو SentencePiece Unigram أو BPE، وهو نفسه الذي يجهّز كل جزء للتضمين). ويحتفظ ContextIndex بعدد الوحدات النصية لنص كل جزء وحده، دون العنوان والعنوان الفرعي والوحدات الخاصة، ويجمع أجزاء المستند الواحد.</value></data>
+  <data name="TokenMathBaseline" xml:space="preserve"><value>دون الفهرس = مجموع المستندات المختلفة في النتائج. المستند الذي عدّ المقسِّم وحداته يساهم بذلك العدد. وأي مستند آخر (فهرسه إصدار أقدم، أو بلا تضمين، أو ضمّنه نموذج خادم أو إضافة) يساهم بحجمه بالبايت / 4.</value></data>
+  <data name="TokenMathReturned" xml:space="preserve"><value>المُعادة = ما أرسله الفهرس. عمليات البحث واستدعاءات أدوات MCP وقراءات الواجهة البرمجية: عدد الأحرف أو البايتات / 4، وهو تقدير. إجابات المحادثة: وحدات الموجّه النصية التي يذكرها نموذج المحادثة.</value></data>
+  <data name="TokenMathSaved" xml:space="preserve"><value>الموفَّرة = دون الفهرس − المُعادة (ولا تقل عن 0)، على الاستدعاءات التي لها رقم دون الفهرس. نسبة التوفير = الموفَّرة / دون الفهرس × 100.</value></data>
   <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>حذف تحليلات الوحدات النصية</value></data>
   <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>يحذف السجلات الخام والمجاميع اليومية من {0} إلى {1}. لا يمكن التراجع عن ذلك.</value></data>
   <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>يحذف كل السجلات الخام وكل المجاميع اليومية المجموعة منذ التثبيت. لا يمكن التراجع عن ذلك.</value></data>

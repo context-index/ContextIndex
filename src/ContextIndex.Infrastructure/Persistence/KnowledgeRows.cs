@@ -100,6 +100,7 @@ public static class KnowledgeRows
         public string AnalysisStatus { get; set; } = "ok";
         public string? Content { get; set; }
         public string? ChangeToken { get; set; }
+        public long? TokenCount { get; set; }
 
         public DocumentRecord ToRecord() => new()
         {
@@ -108,7 +109,7 @@ public static class KnowledgeRows
             ContentHash = ContentHash, SizeBytes = SizeBytes, LineCount = (int)LineCount, GitBranch = GitBranch, GitCommit = GitCommit,
             Uncommitted = Uncommitted, Scope = Enum.TryParse<KnowledgeScope>(Scope, true, out var s) ? s : KnowledgeScope.Local,
             ModifiedAt = ModifiedAt is { } m ? FromUnixMs(m) : null, IndexedAt = FromUnixMs(IndexedAt), AnalysisStatus = AnalysisStatus, Content = Content,
-            ChangeToken = ChangeToken,
+            ChangeToken = ChangeToken, TokenCount = TokenCount,
         };
     }
 
@@ -252,7 +253,7 @@ public static class KnowledgeRows
 public static class KnowledgeTransferRows
 {
     public const string DocumentColumns = "id, project_id, source_id, source_name, path, document_key, title, kind, numbering, language, content, content_hash, " +
-        "size_bytes, line_count, modified_at, change_token, git_branch, git_commit, uncommitted, scope, analyzer_fingerprint, analysis_status, indexed_at";
+        "size_bytes, line_count, modified_at, change_token, git_branch, git_commit, uncommitted, scope, analyzer_fingerprint, analysis_status, indexed_at, token_count";
     public const string ChunkColumns = "id, document_id, project_id, ordinal, start_line, end_line, heading_path, text, search_text, text_hash, token_estimate";
     public const string SectionColumns = "id, document_id, project_id, source_id, numbering, title, level, start_line, end_line";
     public const string EntityColumns = "id, document_id, project_id, key, kind, name, qualified_name, container_key, start_line, end_line, certainty, " +
@@ -262,7 +263,7 @@ public static class KnowledgeTransferRows
 
     public static DocumentRow ReadDocument(System.Data.Common.DbDataReader r) => new(
         I64(r, 0), Str(r, 1), Str(r, 2), Str(r, 3), Str(r, 4), Str(r, 5), Str(r, 6), Str(r, 7), NStr(r, 8), NStr(r, 9), Str(r, 10), Str(r, 11),
-        I64(r, 12), I32(r, 13), NI64(r, 14), NStr(r, 15), NStr(r, 16), NStr(r, 17), Bool(r, 18), Str(r, 19), Str(r, 20), Str(r, 21), I64(r, 22));
+        I64(r, 12), I32(r, 13), NI64(r, 14), NStr(r, 15), NStr(r, 16), NStr(r, 17), Bool(r, 18), Str(r, 19), Str(r, 20), Str(r, 21), I64(r, 22)) { TokenCount = NI64(r, 23) };
 
     public static ChunkRow ReadChunk(System.Data.Common.DbDataReader r) => new(
         I64(r, 0), I64(r, 1), Str(r, 2), I32(r, 3), I32(r, 4), I32(r, 5), NStr(r, 6), Str(r, 7), Str(r, 8), Str(r, 9), I32(r, 10));

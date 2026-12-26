@@ -72,7 +72,7 @@ data collected before stays until you delete it.
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Calls</span> | Searches, MCP tool calls, chat answers and API reads that returned context, with the number of results. |
 | 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens returned</span> | The tokens of the context the index returned: the passages of a search, the text of an MCP tool result, the response of an API read, the prompt of a chat answer. Below: how many of the calls are estimated. |
-| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Without the index (estimate)</span> | The tokens a client would have read instead: the whole files of the hits ([how it is estimated](#how-tokens-are-counted)). |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Without the index (estimate)</span> | The tokens a client would have read instead: the documents behind the hits ([how it is estimated](#how-tokens-are-counted)). |
 | 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens saved (estimate)</span> | The estimate without the index minus the tokens returned, on the calls that have an estimate, and the share of the estimate. |
 
 <Screenshot name="token-analytics/by-channel" pending alt="By channel: calls, tokens returned, the estimate without the index and the tokens saved per channel" />
@@ -88,10 +88,21 @@ Everything is counted on your server; nothing is sent anywhere.
 - **Tokens returned** are counted as **characters / 4** and labelled as an estimate (`chars4`): no tokenizer of your AI client's model
   (for example Claude or GPT) is available offline. **Chat answers** use the token count the chat model reported for its prompt
   (`model`), an actual count. Every record stores which method was used.
-- **The estimate without the index** (method `whole-files`, version 1) adds up the size of every distinct document the returned
-  passages come from, once, in bytes / 4. It is conservative: a client without the index would at least have opened those files;
-  the files it would have opened while searching for them are not counted. Every record stores the method and its version, so a later,
-  better method does not mix with older figures.
+- **The number without the index** (method `whole-files`, version 2) adds up every distinct document the returned passages come from,
+  once. It is conservative: a client without the index would at least have opened those documents; the files it would have opened while
+  searching for them are not counted. Every record stores the method and its version.
+- **Counted by a tokenizer** (`tokenizer`): while indexing, the tokenizer of the project's embedding model (WordPiece, SentencePiece
+  Unigram or BPE, the same one that prepares each chunk for embedding) splits the text into tokens. ContextIndex keeps the count of each
+  chunk's own text, without title, heading and special tokens, and adds up the chunks of a document. The search reads this stored number;
+  it does not read or tokenize any file.
+- **Estimated** (`chars4`): a document without a count contributes its size in bytes / 4. That is a document indexed by an earlier
+  version, not embedded (semantic search off, beyond the embedding limit) or embedded by a server or plugin model. A number made of both
+  is `mixed`. Existing installations are not re-indexed: a document gets its count once all of its chunks have been embedded by this
+  version.
+- **Saved** = without the index − returned (never below 0), over the calls that have a number without the index.
+  **Saved percent** = saved / without the index × 100.
+
+<Screenshot name="token-analytics/math" pending alt="How these numbers are calculated: indexing, without the index, returned and saved" />
 
 ## Export {#export}
 

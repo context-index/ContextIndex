@@ -7408,13 +7408,13 @@
   <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Token restituiti</value></data>
   <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Contesto restituito dall'indice. {0} chiamate su {1} sono stimate (caratteri / 4).</value></data>
   <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Senza l'indice (stima)</value></data>
-  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>I file interi dei risultati che un client avrebbe letto al loro posto (stima prudente, versione del metodo {0}).</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>I documenti dietro i risultati, che un client avrebbe letto al loro posto. Contati da un tokenizer: {1}; stimati dalla dimensione dei file: {2} (versione del metodo {0}).</value></data>
   <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Token risparmiati (stima)</value></data>
   <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} della stima, confrontato sulle {1} chiamate che ne hanno una.</value></data>
   <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Token al giorno</value></data>
   <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>Nessuna chiamata ha restituito contesto in questo periodo.</value></data>
   <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Per canale</value></data>
-  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>I token vengono contati su questo server: le risposte della chat con il conteggio dei token del modello di chat, tutto il resto come caratteri / 4 (una stima, perché nessun tokenizer del modello del tuo client IA è disponibile offline). La stima senza l'indice conta i file interi da cui provengono i passaggi restituiti, ciascuno una sola volta; la loro ricerca non viene conteggiata.</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>I token vengono contati su questo server. Senza l'indice: ogni documento da cui provengono i passaggi restituiti, una sola volta, con i token che il tokenizer del modello di embedding ha contato durante l'indicizzazione; un documento senza questo conteggio con la sua dimensione in byte / 4. Token restituiti: le risposte della chat con il conteggio dei token del modello di chat, tutto il resto come caratteri / 4 (una stima, perché nessun tokenizer del modello del tuo client IA è disponibile offline). La ricerca dei file non viene conteggiata.</value></data>
   <data name="TokenChannelUi" xml:space="preserve"><value>Interfaccia web</value></data>
   <data name="TokenChannelApi" xml:space="preserve"><value>API HTTP</value></data>
   <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
@@ -7458,9 +7458,14 @@
   <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Quando: l'ora e il relativo giorno UTC.</value></data>
   <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Chi: l'id del progetto (quando la chiamata riguardava un solo progetto), l'id dell'utente, il tipo di client e il suo id (id della chiave API, id del client OAuth o nome del client MCP).</value></data>
   <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Cosa: il canale e l'operazione (la modalità di ricerca, il nome dello strumento MCP, il modello di route dell'API o 'answer').</value></data>
-  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Conteggi: i token restituiti e come sono stati contati, i token stimati senza l'indice con il metodo e la sua versione, il numero di risultati e la durata.</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Conteggi: i token restituiti e come sono stati contati, i token senza l'indice con la parte contata da un tokenizer, il metodo e la sua versione, il numero di risultati e la durata.</value></data>
   <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Mai: una query, una domanda, una risposta, un passaggio, un nome di file o un percorso.</value></data>
   <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>I record grezzi vengono eliminati dopo {0, plural, one {# giorno} other {# giorni}} (Impostazioni); i loro totali giornalieri restano finché un amministratore non li elimina.</value></data>
+  <data name="TokenMathTitle" xml:space="preserve"><value>Come vengono calcolati questi numeri</value></data>
+  <data name="TokenMathIndexing" xml:space="preserve"><value>Durante l'indicizzazione il tokenizer del modello di embedding del progetto (WordPiece, SentencePiece Unigram o BPE, lo stesso che prepara ogni frammento per l'embedding) divide il testo in token. ContextIndex conserva il conteggio del testo proprio di ogni frammento, senza titolo, intestazione e token speciali, e somma i frammenti di un documento.</value></data>
+  <data name="TokenMathBaseline" xml:space="preserve"><value>Senza l'indice = la somma sui diversi documenti dei risultati. Un documento con un conteggio del tokenizer contribuisce con quel numero. Ogni altro documento (indicizzato da una versione precedente, senza embedding o elaborato da un modello di server o di plugin) contribuisce con la sua dimensione in byte / 4.</value></data>
+  <data name="TokenMathReturned" xml:space="preserve"><value>Restituiti = ciò che l'indice ha consegnato. Ricerche, chiamate di strumenti MCP e letture API: caratteri o byte / 4, una stima. Risposte della chat: i token del prompt indicati dal modello di chat.</value></data>
+  <data name="TokenMathSaved" xml:space="preserve"><value>Risparmiati = senza l'indice − restituiti (mai sotto 0), sulle chiamate che hanno un numero senza l'indice. Percentuale risparmiata = risparmiati / senza l'indice × 100.</value></data>
   <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Elimina l'analisi dei token</value></data>
   <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Elimina i record grezzi e i totali giornalieri dal {0} al {1}. L'operazione non può essere annullata.</value></data>
   <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Elimina tutti i record grezzi e tutti i totali giornalieri raccolti dall'installazione. L'operazione non può essere annullata.</value></data>

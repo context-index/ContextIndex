@@ -39,7 +39,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
         d.document_key AS DocumentKey, d.title AS Title, d.kind AS Kind, d.numbering AS Numbering, d.language AS Language,
         d.content_hash AS ContentHash, d.size_bytes AS SizeBytes, d.line_count AS LineCount, d.git_branch AS GitBranch,
         d.git_commit AS GitCommit, d.uncommitted AS Uncommitted, d.scope AS Scope, d.modified_at AS ModifiedAt,
-        d.indexed_at AS IndexedAt, d.analysis_status AS AnalysisStatus, d.change_token AS ChangeToken
+        d.indexed_at AS IndexedAt, d.analysis_status AS AnalysisStatus, d.change_token AS ChangeToken, d.token_count AS TokenCount
         """;
     private const string EntityColumns = """
         e.id AS Id, e.project_id AS ProjectId, e.document_id AS DocumentId, d.path AS DocumentPath, d.source_name AS SourceName,
@@ -286,7 +286,7 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
                         document_key=@DocumentKey, title=@Title, kind=@Kind, numbering=@Numbering, language=@Language, content=@Content,
                         content_hash=@ContentHash, size_bytes=@SizeBytes, line_count=@LineCount, modified_at=@ModifiedAt,
                         change_token=@ChangeToken, git_branch=@GitBranch, git_commit=@GitCommit, uncommitted=@Uncommitted, scope=@Scope,
-                        analyzer_fingerprint=@AnalyzerFingerprint, analysis_status=@AnalysisStatus, indexed_at=@IndexedAt
+                        analyzer_fingerprint=@AnalyzerFingerprint, analysis_status=@AnalysisStatus, indexed_at=@IndexedAt, token_count=NULL
                     WHERE id=@Id
                     """, parameters, tx, cancellationToken: cancellationToken));
             }
@@ -304,7 +304,8 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
                         content_hash=excluded.content_hash, size_bytes=excluded.size_bytes, line_count=excluded.line_count,
                         modified_at=excluded.modified_at, change_token=excluded.change_token, git_branch=excluded.git_branch,
                         git_commit=excluded.git_commit, uncommitted=excluded.uncommitted, scope=excluded.scope,
-                        analyzer_fingerprint=excluded.analyzer_fingerprint, analysis_status=excluded.analysis_status, indexed_at=excluded.indexed_at
+                        analyzer_fingerprint=excluded.analyzer_fingerprint, analysis_status=excluded.analysis_status, indexed_at=excluded.indexed_at,
+                        token_count=NULL
                     RETURNING id
                     """, parameters, tx, cancellationToken: cancellationToken));
             }
@@ -586,6 +587,35 @@ public sealed partial class PostgresKnowledgeStore : IKnowledgeStore, IKeywordCo
             return true;
         }, cancellationToken);
         modelStats.TryRemove((modelKey, dimensions != 0 ? dimensions : items[0].Vector.Length), out _);
+    }
+
+    public async Task StoreEmbeddingTokenCountsAsync(string projectId, string modelKey, IReadOnlyList<(string TextHash, int Tokens)> counts,
+        CancellationToken cancellationToken)
+    {
+        if (counts.Count == 0) return;
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition("""
+            UPDATE kn_embeddings e SET token_count = u.tokens
+            FROM unnest(@hashes, @tokens) AS u(text_hash, tokens)
+            WHERE e.model_key = @modelKey AND e.text_hash = u.text_hash
+            """, new { modelKey, hashes = counts.Select(c => c.TextHash).ToArray(), tokens = counts.Select(c => c.Tokens).ToArray() },
+            cancellationToken: cancellationToken));
+    }
+
+    public async Task UpdateDocumentTokenCountsAsync(string projectId, string modelKey, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition("""
+            UPDATE kn_documents SET token_count = counted.tokens FROM (
+                SELECT c.document_id AS id, SUM(e.token_count)::bigint AS tokens
+                FROM kn_documents d
+                JOIN kn_chunks c ON c.document_id = d.id
+                LEFT JOIN kn_embeddings e ON e.model_key = @modelKey AND e.text_hash = c.text_hash
+                WHERE d.project_id = @projectId AND d.token_count IS NULL
+                GROUP BY c.document_id
+                HAVING COUNT(*) = COUNT(e.token_count)) AS counted
+            WHERE kn_documents.id = counted.id
+            """, new { projectId, modelKey }, commandTimeout: 0, cancellationToken: cancellationToken));
     }
 
     public async Task<int> PruneEmbeddingsAsync(IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken)

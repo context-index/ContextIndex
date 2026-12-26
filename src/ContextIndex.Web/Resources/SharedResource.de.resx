@@ -7408,13 +7408,13 @@
   <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Zurückgegebene Tokens</value></data>
   <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Kontext, den der Index zurückgegeben hat. {0} von {1} Aufrufen sind geschätzt (Zeichen / 4).</value></data>
   <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Ohne den Index (geschätzt)</value></data>
-  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Die ganzen Dateien der Treffer, die ein Client stattdessen gelesen hätte (vorsichtige Schätzung, Methodenversion {0}).</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Die Dokumente hinter den Treffern, die ein Client stattdessen gelesen hätte. Von einem Tokenizer gezählt: {1}; aus der Dateigrösse geschätzt: {2} (Methodenversion {0}).</value></data>
   <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Gesparte Tokens (geschätzt)</value></data>
   <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} der Schätzung, verglichen über die {1} Aufrufe, die eine haben.</value></data>
   <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Tokens pro Tag</value></data>
   <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>In diesem Zeitraum hat kein Aufruf Kontext zurückgegeben.</value></data>
   <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Nach Kanal</value></data>
-  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Tokens werden auf diesem Server gezählt: Chat-Antworten mit der Tokenzahl des Chat-Modells, alles andere als Zeichen / 4 (eine Schätzung, weil offline kein Tokenizer des Modells deines KI-Clients verfügbar ist). Die Schätzung ohne den Index zählt die ganzen Dateien, aus denen die zurückgegebenen Passagen stammen, jede einmal; die Suche nach ihnen wird nicht gezählt.</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Tokens werden auf diesem Server gezählt. Ohne den Index: jedes Dokument, aus dem die zurückgegebenen Passagen stammen, einmal, mit den Tokens, die der Tokenizer des Embedding-Modells beim Indexieren gezählt hat; ein Dokument ohne diese Zahl mit seiner Grösse in Bytes / 4. Zurückgegebene Tokens: Chat-Antworten mit der Tokenzahl des Chat-Modells, alles andere als Zeichen / 4 (eine Schätzung, weil offline kein Tokenizer des Modells deines KI-Clients verfügbar ist). Die Suche nach den Dateien wird nicht gezählt.</value></data>
   <data name="TokenChannelUi" xml:space="preserve"><value>Web-Oberfläche</value></data>
   <data name="TokenChannelApi" xml:space="preserve"><value>HTTP-API</value></data>
   <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
@@ -7458,9 +7458,14 @@
   <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Wann: der Zeitpunkt und sein UTC-Tag.</value></data>
   <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Wer: die Projekt-ID (wenn der Aufruf ein einzelnes Projekt betraf), die Benutzer-ID, die Art des Clients und seine ID (ID des API-Schlüssels, ID des OAuth-Clients oder der Name des MCP-Clients).</value></data>
   <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>Was: der Kanal und der Vorgang (der Suchmodus, der Name des MCP-Tools, die Routenvorlage der API oder 'answer').</value></data>
-  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Zahlen: die zurückgegebenen Tokens und wie sie gezählt wurden, die geschätzten Tokens ohne den Index mit Methode und Version, die Zahl der Ergebnisse und die Dauer.</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Zahlen: die zurückgegebenen Tokens und wie sie gezählt wurden, die Tokens ohne den Index mit dem von einem Tokenizer gezählten Anteil, Methode und Version, die Zahl der Ergebnisse und die Dauer.</value></data>
   <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Nie: eine Anfrage, eine Frage, eine Antwort, eine Passage, ein Dateiname oder ein Pfad.</value></data>
   <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Einzelne Einträge werden nach {0, plural, one {# Tag} other {# Tagen}} gelöscht (Einstellungen); ihre Tagessummen bleiben, bis ein Administrator sie löscht.</value></data>
+  <data name="TokenMathTitle" xml:space="preserve"><value>So werden diese Zahlen berechnet</value></data>
+  <data name="TokenMathIndexing" xml:space="preserve"><value>Beim Indexieren zerlegt der Tokenizer des Embedding-Modells des Projekts (WordPiece, SentencePiece Unigram oder BPE, derselbe, der jeden Abschnitt für das Embedding vorbereitet) den Text in Tokens. ContextIndex behält die Zahl für den eigenen Text jedes Abschnitts, ohne Titel, Überschrift und Spezialtokens, und addiert die Abschnitte eines Dokuments.</value></data>
+  <data name="TokenMathBaseline" xml:space="preserve"><value>Ohne den Index = die Summe über die verschiedenen Dokumente der Ergebnisse. Ein Dokument mit Tokenizer-Zahl zählt mit dieser Zahl. Jedes andere Dokument (von einer früheren Version indexiert, nicht eingebettet oder mit einem Server- oder Plugin-Modell eingebettet) zählt mit seiner Grösse in Bytes / 4.</value></data>
+  <data name="TokenMathReturned" xml:space="preserve"><value>Zurückgegeben = was der Index geliefert hat. Suchen, MCP-Tool-Aufrufe und API-Abrufe: Zeichen oder Bytes / 4, eine Schätzung. Chat-Antworten: die vom Chat-Modell gemeldeten Prompt-Tokens.</value></data>
+  <data name="TokenMathSaved" xml:space="preserve"><value>Gespart = ohne den Index − zurückgegeben (nie unter 0), über die Aufrufe, die eine Zahl ohne den Index haben. Ersparnis in Prozent = gespart / ohne den Index × 100.</value></data>
   <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Token-Analyse löschen</value></data>
   <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Löscht die einzelnen Einträge und die Tagessummen vom {0} bis {1}. Das lässt sich nicht rückgängig machen.</value></data>
   <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Löscht alle einzelnen Einträge und alle Tagessummen seit der Installation. Das lässt sich nicht rückgängig machen.</value></data>

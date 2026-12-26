@@ -33,6 +33,7 @@ public sealed class TokenUsageRecord
     public string? ClientName { get; set; }
     public long ReturnedTokens { get; set; }
     public long? NaiveTokens { get; set; }
+    public long NaiveCountedTokens { get; set; }
     public string EstimationMethod { get; set; } = "";
     public int EstimationVersion { get; set; }
     public string CountingMethod { get; set; } = "";
@@ -62,6 +63,7 @@ public sealed class TokenUsageDaily
     public long Calls { get; set; }
     public long ReturnedTokens { get; set; }
     public long NaiveTokens { get; set; }
+    public long NaiveCountedTokens { get; set; }
     public long NaiveCalls { get; set; }
     public long NaiveReturnedTokens { get; set; }
     public long Results { get; set; }

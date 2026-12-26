@@ -497,6 +497,9 @@ public sealed partial class DocsPartC
         }, pad: PanelPad);
         await DetailAsync(page, variant, "token-analytics/by-channel", "[data-testid=token-analytics-channels]");
         await DetailAsync(page, variant, "token-analytics/collection", "[data-testid=token-analytics-overhead]");
+        await page.Locator("[data-testid=token-analytics-math] summary").ClickAsync();
+        await SettleAsync(page, 300);
+        await DetailAsync(page, variant, "token-analytics/math", "[data-testid=token-analytics-math]");
         await page.Locator("[data-testid=token-analytics-stored] summary").ClickAsync();
         await SettleAsync(page, 300);
         await DetailAsync(page, variant, "token-analytics/stored", "[data-testid=token-analytics-stored]");

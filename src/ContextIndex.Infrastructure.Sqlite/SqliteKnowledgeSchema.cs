@@ -14,7 +14,7 @@ namespace ContextIndex.Infrastructure.Sqlite;
 public static class SqliteKnowledgeSchema
 {
     /// <summary>Upgrade steps after version 1, in order (the step at index i upgrades version i+1 to i+2).</summary>
-    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2, RequiresBackup: false), new(2, V3, RequiresBackup: false), new(3, V4, RequiresBackup: false), new(4, V5, RequiresBackup: false)];
+    public static IReadOnlyList<Storage.KnowledgeSchemaStep> Steps { get; } = [new(1, V2, RequiresBackup: false), new(2, V3, RequiresBackup: false), new(3, V4, RequiresBackup: false), new(4, V5, RequiresBackup: false), new(5, V6, RequiresBackup: false)];
 
     /// <summary>
     /// FROZEN version-2 step: no change. Version 2 adds PostgreSQL's FTS5-equivalent keyword index (<c>PostgresKnowledgeSchema.V2</c>);
@@ -37,6 +37,12 @@ public static class SqliteKnowledgeSchema
 
     /// <summary>Version 5 adds the optional analyzer-supplied target project. Existing rows keep their prior resolution rules.</summary>
     public const string V5 = "ALTER TABLE kn_relations ADD COLUMN target_project_id TEXT NULL;";
+
+    /// <summary>Version 6 adds the tokenizer token counts (null: not counted). Existing rows stay without a count.</summary>
+    public const string V6 = """
+        ALTER TABLE kn_documents ADD COLUMN token_count INTEGER NULL;
+        ALTER TABLE kn_embeddings ADD COLUMN token_count INTEGER NULL;
+        """;
 
     /// <summary>
     /// FROZEN version-4 step: indexes for searches on large projects. <c>ix_kn_entities_name_rank</c> (name, project, kind, certainty) lets an

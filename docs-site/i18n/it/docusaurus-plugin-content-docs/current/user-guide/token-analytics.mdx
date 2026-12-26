@@ -72,7 +72,7 @@ dati raccolti in precedenza restano finché non li elimini.
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Chiamate</span> | Le ricerche, chiamate agli strumenti MCP, risposte della chat e letture API che hanno restituito contesto, con il numero di risultati. |
 | 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Token restituiti</span> | I token del contesto restituito dall'indice: i passaggi di una ricerca, il testo del risultato di uno strumento MCP, la risposta di una lettura API, il prompt di una risposta della chat. Sotto: quante chiamate sono stimate. |
-| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Senza l'indice (stima)</span> | I token che un client avrebbe letto al loro posto: i file interi dei risultati ([come viene stimato](#how-tokens-are-counted)). |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Senza l'indice (stima)</span> | I token che un client avrebbe letto al loro posto: i documenti dietro i risultati ([come viene stimato](#how-tokens-are-counted)). |
 | 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Token risparmiati (stima)</span> | La stima senza l'indice meno i token restituiti, sulle chiamate che hanno una stima, e la quota della stima. |
 
 <Screenshot name="token-analytics/by-channel" pending alt="Per canale: chiamate, token restituiti, stima senza l'indice e token risparmiati per canale" />
@@ -88,10 +88,21 @@ Tutto viene contato sul tuo server; nulla viene inviato altrove.
 - **I token restituiti** vengono contati come **caratteri / 4** e indicati come stima (`chars4`): nessun tokenizer del modello del tuo client IA
   (ad esempio Claude o GPT) è disponibile offline. **Le risposte della chat** usano il conteggio dei token che il modello di chat ha indicato per il suo prompt
   (`model`), un conteggio reale. Ogni record salva il metodo usato.
-- **La stima senza l'indice** (metodo `whole-files`, versione 1) somma la dimensione di ogni documento distinto da cui provengono i
-  passaggi restituiti, una sola volta, in byte / 4. È prudente: un client senza l'indice avrebbe almeno aperto quei file;
-  i file che avrebbe aperto cercandoli non vengono contati. Ogni record salva il metodo e la sua versione, così un metodo successivo
-  e migliore non si mescola con i dati precedenti.
+- **Il numero senza l'indice** (metodo `whole-files`, versione 2) somma ogni documento distinto da cui provengono i passaggi restituiti,
+  una sola volta. È prudente: senza l'indice un client avrebbe aperto almeno quei documenti; i file che avrebbe aperto cercandoli non
+  vengono contati. Ogni record conserva il metodo e la sua versione.
+- **Contato da un tokenizer** (`tokenizer`): durante l'indicizzazione il tokenizer del modello di embedding del progetto (WordPiece,
+  SentencePiece Unigram o BPE, lo stesso che prepara ogni frammento per l'embedding) divide il testo in token. ContextIndex conserva il
+  conteggio del testo proprio di ogni frammento, senza titolo, intestazione e token speciali, e somma i frammenti di un documento. La
+  ricerca legge questo numero salvato; non legge né suddivide alcun file.
+- **Stimato** (`chars4`): un documento senza conteggio contribuisce con la sua dimensione in byte / 4. È un documento indicizzato da una
+  versione precedente, senza embedding (ricerca semantica disattivata, oltre il limite) o elaborato da un modello di server o di plugin.
+  Un numero composto da entrambi è `mixed`. Le installazioni esistenti non vengono reindicizzate: un documento riceve il conteggio quando
+  tutti i suoi frammenti sono stati elaborati da questa versione.
+- **Risparmiati** = senza l'indice − restituiti (mai sotto 0), sulle chiamate che hanno un numero senza l'indice.
+  **Percentuale risparmiata** = risparmiati / senza l'indice × 100.
+
+<Screenshot name="token-analytics/math" pending alt="Come vengono calcolati questi numeri: indicizzazione, senza l'indice, restituiti e risparmiati" />
 
 ## Esportazione {#export}
 

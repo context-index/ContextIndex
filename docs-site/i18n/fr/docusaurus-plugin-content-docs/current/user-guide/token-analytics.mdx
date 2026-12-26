@@ -72,7 +72,7 @@ données collectées auparavant restent jusqu'à ce que tu les supprimes.
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Appels</span> | Les recherches, appels d'outils MCP, réponses du chat et lectures d'API qui ont renvoyé du contexte, avec le nombre de résultats. |
 | 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Jetons renvoyés</span> | Les jetons du contexte renvoyé par l'index : les passages d'une recherche, le texte du résultat d'un outil MCP, la réponse d'une lecture d'API, le prompt d'une réponse du chat. En dessous : combien d'appels sont estimés. |
-| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Sans l'index (estimation)</span> | Les jetons qu'un client aurait lus à la place : les fichiers entiers des résultats ([mode d'estimation](#how-tokens-are-counted)). |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Sans l'index (estimation)</span> | Les jetons qu'un client aurait lus à la place : les documents derrière les résultats ([mode d'estimation](#how-tokens-are-counted)). |
 | 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Jetons économisés (estimation)</span> | L'estimation sans l'index moins les jetons renvoyés, sur les appels qui ont une estimation, et la part de l'estimation. |
 
 <Screenshot name="token-analytics/by-channel" pending alt="Par canal : appels, jetons renvoyés, estimation sans l'index et jetons économisés par canal" />
@@ -88,10 +88,21 @@ Tout est compté sur ton serveur ; rien n'est envoyé nulle part.
 - **Les jetons renvoyés** sont comptés en **caractères / 4** et signalés comme une estimation (`chars4`) : aucun tokeniseur du modèle de ton client IA
   (par exemple Claude ou GPT) n'est disponible hors ligne. **Les réponses du chat** utilisent le nombre de jetons que le modèle de chat a indiqué pour son prompt
   (`model`), un décompte réel. Chaque enregistrement conserve la méthode utilisée.
-- **L'estimation sans l'index** (méthode `whole-files`, version 1) additionne la taille de chaque document distinct dont proviennent les
-  passages renvoyés, une seule fois, en octets / 4. Elle est prudente : un client sans l'index aurait au moins ouvert ces fichiers ;
-  les fichiers qu'il aurait ouverts en les cherchant ne sont pas comptés. Chaque enregistrement conserve la méthode et sa version, afin qu'une méthode
-  ultérieure et meilleure ne se mélange pas aux chiffres plus anciens.
+- **Le nombre sans l'index** (méthode `whole-files`, version 2) additionne chaque document distinct dont proviennent les passages
+  renvoyés, une seule fois. Il est prudent : sans l'index, un client aurait au moins ouvert ces documents ; les fichiers qu'il aurait
+  ouverts en les cherchant ne sont pas comptés. Chaque enregistrement garde la méthode et sa version.
+- **Compté par un tokeniseur** (`tokenizer`) : pendant l'indexation, le tokeniseur du modèle d'embedding du projet (WordPiece,
+  SentencePiece Unigram ou BPE, le même qui prépare chaque fragment pour l'embedding) découpe le texte en jetons. ContextIndex conserve
+  le nombre du texte propre à chaque fragment, sans titre, intertitre ni jetons spéciaux, et additionne les fragments d'un document. La
+  recherche lit ce nombre enregistré ; elle ne lit ni ne découpe aucun fichier.
+- **Estimé** (`chars4`) : un document sans ce nombre apporte sa taille en octets / 4. C'est un document indexé par une version
+  antérieure, sans embedding (recherche sémantique désactivée, au-delà de la limite d'embedding) ou traité par un modèle de serveur ou de
+  plugin. Un nombre composé des deux est `mixed`. Les installations existantes ne sont pas réindexées : un document reçoit son nombre dès
+  que tous ses fragments ont été traités par cette version.
+- **Économisés** = sans l'index − renvoyés (jamais sous 0), sur les appels qui ont un nombre sans l'index.
+  **Pourcentage économisé** = économisés / sans l'index × 100.
+
+<Screenshot name="token-analytics/math" pending alt="Comment ces chiffres sont calculés : indexation, sans l'index, renvoyés et économisés" />
 
 ## Export {#export}
 

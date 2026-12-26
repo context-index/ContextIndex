@@ -298,6 +298,11 @@ public sealed record DocumentRecord
     public string? Content { get; init; }
     /// <summary>The connector's change identity of the indexed version (e.g. <c>blob:&lt;id&gt;</c> of a Git ref), used to read the original file again.</summary>
     public string? ChangeToken { get; init; }
+    /// <summary>
+    /// The tokens of the document's chunk texts as counted by the embedding model's tokenizer while indexing; null when not every chunk has a
+    /// count (indexed by an older version, not embedded, or embedded by a server or plugin model).
+    /// </summary>
+    public long? TokenCount { get; init; }
 }
 
 public sealed record ChunkRecord(long Id, long DocumentId, int Ordinal, int StartLine, int EndLine, string Text,

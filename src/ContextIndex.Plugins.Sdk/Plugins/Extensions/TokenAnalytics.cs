@@ -112,7 +112,17 @@ public sealed record TokenAnalyticsInfo(bool Enabled, int RawRetentionDays, Date
 /// <param name="CountingMethod">One of <see cref="TokenCountingMethods"/>: how <paramref name="ReturnedTokens"/> were counted.</param>
 public sealed record TokenUsageRecordView(long Id, DateTimeOffset Timestamp, string Channel, string Operation, string? ProjectId, string? UserId, string ClientKind,
     string? ClientId, string? ClientName, long ReturnedTokens, long? NaiveTokens, string EstimationMethod, int EstimationVersion, string CountingMethod, int ResultCount,
-    int DurationMs);
+    int DurationMs)
+{
+    /// <summary>The part of <see cref="NaiveTokens"/> counted by a tokenizer while indexing (the rest is size in bytes / 4).</summary>
+    public long NaiveCountedTokens { get; init; }
+
+    /// <summary>
+    /// How <see cref="NaiveTokens"/> were counted: <see cref="TokenCountingMethods.Tokenizer"/>, <see cref="TokenCountingMethods.Chars4"/> or
+    /// <see cref="TokenCountingMethods.Mixed"/>; null without a naive number.
+    /// </summary>
+    public string? BaselineCountingMethod => NaiveTokens is { } naive ? TokenCountingMethods.Baseline(naive, NaiveCountedTokens) : null;
+}
 
 /// <summary>The totals of one day and combination (a rollup row, or today's totals from the raw records).</summary>
 /// <param name="NaiveTokens">The sum of the naive estimates of the calls that have one (<paramref name="NaiveCalls"/>).</param>
@@ -126,9 +136,12 @@ public sealed record TokenUsageDailyView(DateOnly Day, string Channel, string Op
     /// </summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Cursor { get; init; }
+
+    /// <summary>The part of <see cref="NaiveTokens"/> counted by a tokenizer while indexing (the rest is size in bytes / 4).</summary>
+    public long NaiveCountedTokens { get; init; }
 }
 
-/// <summary>How the returned tokens of a record were counted.</summary>
+/// <summary>How the tokens of a record were counted.</summary>
 public static class TokenCountingMethods
 {
     /// <summary>An estimate: characters / 4 (no tokenizer of the client's model is available locally).</summary>
@@ -137,7 +150,19 @@ public static class TokenCountingMethods
     /// <summary>Counted by the tokenizer of the model that received the context (chat answers: the prompt tokens the chat model reported).</summary>
     public const string Model = "model";
 
+    /// <summary>
+    /// Baseline only: counted while indexing by the tokenizer of the embedding model, on the chunk texts of the documents. Never the method of
+    /// returned tokens, therefore not in <see cref="All"/>.
+    /// </summary>
+    public const string Tokenizer = "tokenizer";
+
+    /// <summary>Baseline only: some documents were counted by the tokenizer, the others estimated from their size.</summary>
+    public const string Mixed = "mixed";
+
     public static IReadOnlyList<string> All { get; } = [Chars4, Model];
+
+    /// <summary>The method of a naive number of which <paramref name="counted"/> tokens were counted by the tokenizer.</summary>
+    public static string Baseline(long naive, long counted) => counted <= 0 ? Chars4 : counted >= naive ? Tokenizer : Mixed;
 
     /// <summary>True when the count is an actual tokenizer count rather than an estimate.</summary>
     public static bool IsActual(string method) => method == Model;
@@ -155,8 +180,11 @@ public static class TokenEstimationMethods
     /// <summary>No estimate is possible for the call (MCP graph tools, chat answers, API reads).</summary>
     public const string None = "none";
 
-    /// <summary>The version of <see cref="WholeFiles"/> (1: document size in bytes / 4, each distinct document of the results once).</summary>
-    public const int WholeFilesVersion = 1;
+    /// <summary>
+    /// The version of <see cref="WholeFiles"/> (1: document size in bytes / 4; 2: the tokens the embedding model's tokenizer counted while
+    /// indexing, size in bytes / 4 for documents without a count; each distinct document of the results once).
+    /// </summary>
+    public const int WholeFilesVersion = 2;
 
     public static IReadOnlyList<string> All { get; } = [WholeFiles, None];
 }

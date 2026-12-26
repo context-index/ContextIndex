@@ -203,10 +203,13 @@ public sealed class SearchService(
             resultCount = results.Count;
             success = true;
             // Savings facts (free core metering): the excerpts returned against reading the whole documents they come from.
+            // A document counted by the tokenizer while indexing contributes that count, any other its size in bytes / 4.
+            var read = results.Select(r => r.DocumentId).Distinct().Select(id => documents.GetValueOrDefault(id)).OfType<DocumentRecord>().ToList();
+            var counted = read.Sum(d => d.TokenCount ?? 0);
+            var estimated = read.Where(d => d.TokenCount is null).Sum(d => d.SizeBytes) / 4;
             savings?.Record(new ContextIndex.Core.Extensions.SavingsObservation(scope.Channel, scope.Channel == "mcp" ? "search_knowledge" : "search-" + modeUsed,
                 projects.Count == 1 ? projects[0] : null, scope.UserId, results.Sum(r => (long)(r.Excerpt?.Length ?? 0)) / 4,
-                results.Select(r => r.DocumentId).Distinct().Sum(id => documents.TryGetValue(id, out var d) ? d.SizeBytes : 0) / 4, stopwatch.ElapsedMilliseconds,
-                results.Count));
+                counted + estimated, stopwatch.ElapsedMilliseconds, results.Count) { NaiveCountedTokens = counted });
             var failed = failures.Failures;
             if (failed.Count > 0)
                 warnings.Add($"{failed.Count} of {projects.Count} project(s) could not be searched; their results are missing: " +

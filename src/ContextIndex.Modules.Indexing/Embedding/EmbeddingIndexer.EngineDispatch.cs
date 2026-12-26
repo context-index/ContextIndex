@@ -178,7 +178,10 @@ public sealed partial class EmbeddingIndexer
                         tokens += result.Tokens;
                         characters += item.Text.Length;
                     }
-                    yield return new BatchResult(new WorkBatch(items, characters), new EmbeddingCallResult(vectors, tokens, EmbeddingTokenSource.Estimate));
+                    // The engine reports tokens per batch only: the counts of the single texts were noted by the device that computed them.
+                    var textTokens = items.Select(i => stage.textTokens.TryRemove(i.Text, out var counted) ? counted : (int?)null).ToList();
+                    yield return new BatchResult(new WorkBatch(items, characters),
+                        new EmbeddingCallResult(vectors, tokens, EmbeddingTokenSource.Estimate) { TextTokens = textTokens });
                 }
             }
 
@@ -341,6 +344,9 @@ public sealed partial class EmbeddingIndexer
                     cancellationToken.ThrowIfCancellationRequested();
                     embedded = texts.Count;
                     call.End(null);
+                    if (result.TextTokens is { } counted)
+                        for (var i = 0; i < texts.Count; i++)
+                            if (counted[i] is { } count) stage.textTokens[texts[i]] = count;
                     // The stage counts tokens per batch: the first text carries them.
                     var tokens = (int)Math.Clamp(result.Tokens, 0, int.MaxValue);
                     return [.. result.Vectors.Select((vector, i) => EngineEmbeddings.EmbeddingResult.Success(vector, i == 0 ? tokens : 0))];

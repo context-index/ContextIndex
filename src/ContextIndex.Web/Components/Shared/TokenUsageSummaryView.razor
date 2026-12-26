@@ -16,7 +16,8 @@
                   Hint="@L["TokenAnalyticsReturnedHint", MonitoringUi.Number(Summary.Totals.EstimatedCalls), MonitoringUi.Number(Summary.Totals.Calls)]"
                   data-testid="@(TestId + "-returned")" />
         <StatTile Label="@L["TokenAnalyticsNaive"]" Value="@MonitoringUi.Number(Summary.Totals.NaiveTokens)" Icon="@Icons.FileText"
-                  Hint="@L["TokenAnalyticsNaiveHint", Summary.EstimationVersion]" data-testid="@(TestId + "-naive")" />
+                  Hint="@L["TokenAnalyticsNaiveHint", Summary.EstimationVersion, MonitoringUi.Number(Summary.Totals.NaiveCountedTokens), MonitoringUi.Number(Summary.Totals.NaiveTokens - Summary.Totals.NaiveCountedTokens)]"
+                  data-testid="@(TestId + "-naive")" />
         <StatTile Label="@L["TokenAnalyticsSaved"]" Value="@MonitoringUi.Number(Summary.Totals.SavedTokens)" Icon="@Icons.Sparkle"
                   Hint="@L["TokenAnalyticsSavedHint", MonitoringUi.Percent(Summary.Totals.SavedPercent), MonitoringUi.Number(Summary.Totals.NaiveCalls)]"
                   data-testid="@(TestId + "-saved")" />

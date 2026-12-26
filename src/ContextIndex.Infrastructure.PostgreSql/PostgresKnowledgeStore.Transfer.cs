@@ -56,7 +56,7 @@ public sealed partial class PostgresKnowledgeStore
         {
             var rows = new List<(long Id, EmbeddingRow Row)>();
             await using (var command = new NpgsqlCommand("""
-                SELECT e.id, e.model_key, e.text_hash, e.dimensions, e.embedding, e.created_at FROM kn_embeddings e
+                SELECT e.id, e.model_key, e.text_hash, e.dimensions, e.embedding, e.created_at, e.token_count FROM kn_embeddings e
                 WHERE e.id > @after AND e.text_hash IN (SELECT text_hash FROM kn_chunks WHERE project_id = @p)
                 ORDER BY e.id LIMIT 1000
                 """, connection, tx))
@@ -67,7 +67,7 @@ public sealed partial class PostgresKnowledgeStore
                 while (await reader.ReadAsync(cancellationToken))
                 {
                     var vector = reader.GetFieldValue<Vector>(4).ToArray();
-                    rows.Add((reader.GetInt64(0), new EmbeddingRow(reader.GetString(1), reader.GetString(2), reader.GetInt32(3), vector, reader.GetInt64(5))));
+                    rows.Add((reader.GetInt64(0), new EmbeddingRow(reader.GetString(1), reader.GetString(2), reader.GetInt32(3), vector, reader.GetInt64(5)) { TokenCount = reader.IsDBNull(6) ? null : reader.GetInt32(6) }));
                 }
             }
             if (rows.Count == 0) break;
@@ -121,6 +121,7 @@ public sealed partial class PostgresKnowledgeStore
                 await copy.WriteAsync(d.AnalyzerFingerprint, NpgsqlDbType.Text, cancellationToken);
                 await copy.WriteAsync(d.AnalysisStatus, NpgsqlDbType.Text, cancellationToken);
                 await copy.WriteAsync(d.IndexedAt, NpgsqlDbType.Bigint, cancellationToken);
+                await WriteNullableAsync(copy, d.TokenCount, NpgsqlDbType.Bigint, cancellationToken);
             }
             await copy.CompleteAsync(cancellationToken);
         }
@@ -223,9 +224,9 @@ public sealed partial class PostgresKnowledgeStore
         foreach (var vectors in batch.Embeddings.Chunk(500))
         {
             await using var command = new NpgsqlCommand("""
-                INSERT INTO kn_embeddings (model_key, text_hash, dimensions, embedding, created_at)
-                SELECT u.model_key, u.text_hash, u.dimensions, u.embedding, u.created_at
-                FROM unnest(@models, @hashes, @dims, @vectors, @created) AS u(model_key, text_hash, dimensions, embedding, created_at)
+                INSERT INTO kn_embeddings (model_key, text_hash, dimensions, embedding, created_at, token_count)
+                SELECT u.model_key, u.text_hash, u.dimensions, u.embedding, u.created_at, u.token_count
+                FROM unnest(@models, @hashes, @dims, @vectors, @created, @tokens) AS u(model_key, text_hash, dimensions, embedding, created_at, token_count)
                 ON CONFLICT (model_key, text_hash) DO NOTHING
                 """, connection, tx);
             Add(command, "models", vectors.Select(v => v.ModelKey).ToArray());
@@ -233,6 +234,7 @@ public sealed partial class PostgresKnowledgeStore
             Add(command, "dims", vectors.Select(v => v.Dimensions).ToArray());
             command.Parameters.Add(new NpgsqlParameter("vectors", vectors.Select(v => new Vector(v.Vector)).ToArray()));
             Add(command, "created", vectors.Select(v => v.CreatedAt).ToArray());
+            command.Parameters.Add(new NpgsqlParameter("tokens", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = vectors.Select(v => v.TokenCount).ToArray() });
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
         foreach (var (key, value) in batch.Meta)

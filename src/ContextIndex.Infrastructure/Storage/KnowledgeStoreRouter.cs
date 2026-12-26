@@ -506,6 +506,19 @@ public sealed partial class KnowledgeStoreRouter(
         writes?.RecordVectors(projectId, vectors.Count, dimensions);
     }
 
+    public async Task StoreEmbeddingTokenCountsAsync(string projectId, string modelKey, IReadOnlyList<(string TextHash, int Tokens)> counts,
+        CancellationToken cancellationToken)
+    {
+        var (handle, _) = await OpenProjectAsync(projectId, cancellationToken);
+        using (handle) await handle.Store.StoreEmbeddingTokenCountsAsync(projectId, modelKey, counts, cancellationToken);
+    }
+
+    public async Task UpdateDocumentTokenCountsAsync(string projectId, string modelKey, CancellationToken cancellationToken)
+    {
+        var (handle, _) = await OpenProjectAsync(projectId, cancellationToken);
+        using (handle) await handle.Store.UpdateDocumentTokenCountsAsync(projectId, modelKey, cancellationToken);
+    }
+
     /// <summary>Prunes the shared tables and every active project database (daily maintenance).</summary>
     public async Task<int> PruneEmbeddingsAsync(IReadOnlyCollection<string> activeModelKeys, CancellationToken cancellationToken)
     {

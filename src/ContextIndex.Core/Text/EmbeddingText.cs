@@ -26,6 +26,17 @@ public static class EmbeddingText
     }
 
     /// <summary>
+    /// The title and heading line of a composed input, with its line break (null when the input is not a composed one, or was cut at
+    /// <see cref="MaxCharacters"/>, so that the chunk text in it is incomplete).
+    /// </summary>
+    public static string? HeaderOf(string composed)
+    {
+        if (composed.Length >= MaxCharacters) return null;
+        var end = composed.IndexOf('\n', StringComparison.Ordinal);
+        return end < 0 ? null : composed[..(end + 1)];
+    }
+
+    /// <summary>
     /// Rough token count of an embedding input (about four characters per token, at least one): the chunks' stored token estimate,
     /// and the embedding token count when a server returns no usage.
     /// </summary>

@@ -7408,13 +7408,13 @@
   <data name="TokenAnalyticsReturned" xml:space="preserve"><value>Tokens devolvidos</value></data>
   <data name="TokenAnalyticsReturnedHint" xml:space="preserve"><value>Contexto devolvido pelo índice. {0} de {1} chamadas são estimadas (caracteres / 4).</value></data>
   <data name="TokenAnalyticsNaive" xml:space="preserve"><value>Sem o índice (estimativa)</value></data>
-  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Os ficheiros completos dos resultados que um cliente teria lido em vez disso (estimativa conservadora, versão {0} do método).</value></data>
+  <data name="TokenAnalyticsNaiveHint" xml:space="preserve"><value>Os documentos por trás dos resultados, que um cliente teria lido em vez disso. Contados por um tokenizador: {1}; estimados pelo tamanho do ficheiro: {2} (versão {0} do método).</value></data>
   <data name="TokenAnalyticsSaved" xml:space="preserve"><value>Tokens poupados (estimativa)</value></data>
   <data name="TokenAnalyticsSavedHint" xml:space="preserve"><value>{0} da estimativa, comparado nas {1} chamadas que a têm.</value></data>
   <data name="TokenAnalyticsPerDay" xml:space="preserve"><value>Tokens por dia</value></data>
   <data name="TokenAnalyticsNoCalls" xml:space="preserve"><value>Nenhuma chamada devolveu contexto neste período.</value></data>
   <data name="TokenAnalyticsByChannel" xml:space="preserve"><value>Por canal</value></data>
-  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Os tokens são contados neste servidor: as respostas do chat com a contagem de tokens do modelo de chat, tudo o resto como caracteres / 4 (uma estimativa, porque nenhum tokenizador do modelo do teu cliente de IA está disponível offline). A estimativa sem o índice conta os ficheiros completos de onde provêm as passagens devolvidas, cada um uma vez; a procura desses ficheiros não é contada.</value></data>
+  <data name="TokenAnalyticsMethodNote" xml:space="preserve"><value>Os tokens são contados neste servidor. Sem o índice: cada documento de onde provêm as passagens devolvidas, uma vez, com os tokens que o tokenizador do modelo de embeddings contou durante a indexação; um documento sem essa contagem com o seu tamanho em bytes / 4. Tokens devolvidos: as respostas do chat com a contagem de tokens do modelo de chat, tudo o resto como caracteres / 4 (uma estimativa, porque nenhum tokenizador do modelo do teu cliente de IA está disponível offline). A procura dos ficheiros não é contada.</value></data>
   <data name="TokenChannelUi" xml:space="preserve"><value>Interface web</value></data>
   <data name="TokenChannelApi" xml:space="preserve"><value>API HTTP</value></data>
   <data name="TokenChannelMcp" xml:space="preserve"><value>MCP</value></data>
@@ -7458,9 +7458,14 @@
   <data name="TokenAnalyticsStoredWhen" xml:space="preserve"><value>Quando: a hora e o respetivo dia UTC.</value></data>
   <data name="TokenAnalyticsStoredWho" xml:space="preserve"><value>Quem: o id do projeto (quando a chamada dizia respeito a um único projeto), o id do utilizador, o tipo de cliente e o respetivo id (id da chave de API, id do cliente OAuth ou o nome do cliente MCP).</value></data>
   <data name="TokenAnalyticsStoredWhat" xml:space="preserve"><value>O quê: o canal e a operação (o modo de pesquisa, o nome da ferramenta MCP, o modelo de rota da API ou 'answer').</value></data>
-  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Contagens: os tokens devolvidos e como foram contados, os tokens estimados sem o índice com o respetivo método e versão, o número de resultados e a duração.</value></data>
+  <data name="TokenAnalyticsStoredCounts" xml:space="preserve"><value>Contagens: os tokens devolvidos e como foram contados, os tokens sem o índice com a parte contada por um tokenizador, o método e a versão, o número de resultados e a duração.</value></data>
   <data name="TokenAnalyticsStoredNever" xml:space="preserve"><value>Nunca: uma consulta, uma pergunta, uma resposta, uma passagem, um nome de ficheiro ou um caminho.</value></data>
   <data name="TokenAnalyticsStoredRetention" xml:space="preserve"><value>Os registos em bruto são eliminados após {0, plural, one {# dia} other {# dias}} (Definições); os respetivos totais diários ficam guardados até um administrador os eliminar.</value></data>
+  <data name="TokenMathTitle" xml:space="preserve"><value>Como são calculados estes números</value></data>
+  <data name="TokenMathIndexing" xml:space="preserve"><value>Durante a indexação, o tokenizador do modelo de embeddings do projeto (WordPiece, SentencePiece Unigram ou BPE, o mesmo que prepara cada fragmento para o embedding) divide o texto em tokens. O ContextIndex guarda a contagem do texto próprio de cada fragmento, sem título, cabeçalho nem tokens especiais, e soma os fragmentos de um documento.</value></data>
+  <data name="TokenMathBaseline" xml:space="preserve"><value>Sem o índice = a soma sobre os diferentes documentos dos resultados. Um documento com contagem do tokenizador contribui com esse número. Qualquer outro documento (indexado por uma versão anterior, sem embeddings ou processado por um modelo de servidor ou de plugin) contribui com o seu tamanho em bytes / 4.</value></data>
+  <data name="TokenMathReturned" xml:space="preserve"><value>Devolvidos = o que o índice entregou. Pesquisas, chamadas de ferramentas MCP e leituras da API: caracteres ou bytes / 4, uma estimativa. Respostas do chat: os tokens do prompt indicados pelo modelo de chat.</value></data>
+  <data name="TokenMathSaved" xml:space="preserve"><value>Poupados = sem o índice − devolvidos (nunca abaixo de 0), nas chamadas que têm um número sem o índice. Percentagem poupada = poupados / sem o índice × 100.</value></data>
   <data name="TokenAnalyticsDeleteTitle" xml:space="preserve"><value>Eliminar a análise de tokens</value></data>
   <data name="TokenAnalyticsDeletePeriodText" xml:space="preserve"><value>Elimina os registos em bruto e os totais diários de {0} a {1}. Esta ação não pode ser anulada.</value></data>
   <data name="TokenAnalyticsDeleteAllText" xml:space="preserve"><value>Elimina todos os registos em bruto e todos os totais diários recolhidos desde a instalação. Esta ação não pode ser anulada.</value></data>

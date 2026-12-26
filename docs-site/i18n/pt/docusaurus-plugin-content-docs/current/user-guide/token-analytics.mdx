@@ -73,7 +73,7 @@ definições; os dados recolhidos antes ficam guardados até os eliminar.
 |---|---|---|
 | 1 | <span class="ci-ui" data-key="LanguageFeatureCalls">Chamadas</span> | Pesquisas, chamadas de ferramentas MCP, respostas do chat e leituras da API que devolveram contexto, com o número de resultados. |
 | 2 | <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens devolvidos</span> | Os tokens do contexto que o índice devolveu: as passagens de uma pesquisa, o texto do resultado de uma ferramenta MCP, a resposta de uma leitura da API, o prompt de uma resposta do chat. Por baixo: quantas das chamadas são estimadas. |
-| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Sem o índice (estimativa)</span> | Os tokens que um cliente teria lido em vez disso: os ficheiros completos dos resultados ([como é estimado](#how-tokens-are-counted)). |
+| 3 | <span class="ci-ui" data-key="TokenAnalyticsNaive">Sem o índice (estimativa)</span> | Os tokens que um cliente teria lido em vez disso: os documentos por trás dos resultados ([como é estimado](#how-tokens-are-counted)). |
 | 4 | <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens poupados (estimativa)</span> | A estimativa sem o índice menos os tokens devolvidos, nas chamadas que têm uma estimativa, e a percentagem da estimativa. |
 
 <Screenshot name="token-analytics/by-channel" pending alt="Por canal: chamadas, tokens devolvidos, a estimativa sem o índice e os tokens poupados por canal" />
@@ -89,10 +89,21 @@ Tudo é contado no teu servidor; nada é enviado para lado nenhum.
 - **Os tokens devolvidos** são contados como **caracteres / 4** e marcados como estimativa (`chars4`): nenhum tokenizador do modelo do
   teu cliente de IA (por exemplo, Claude ou GPT) está disponível offline. **As respostas do chat** usam a contagem de tokens que o modelo
   de chat indicou para o seu prompt (`model`), uma contagem real. Cada registo guarda o método utilizado.
-- **A estimativa sem o índice** (método `whole-files`, versão 1) soma o tamanho de cada documento distinto de onde provêm as passagens
-  devolvidas, uma vez, em bytes / 4. É conservadora: um cliente sem o índice teria pelo menos aberto esses ficheiros; os ficheiros que
-  teria aberto enquanto os procurava não são contados. Cada registo guarda o método e a respetiva versão, para que um método posterior e
-  melhor não se misture com indicadores mais antigos.
+- **O número sem o índice** (método `whole-files`, versão 2) soma cada documento distinto de onde provêm as passagens devolvidas, uma
+  vez. É conservador: sem o índice, um cliente teria pelo menos aberto esses documentos; os ficheiros que teria aberto ao procurá-los não
+  são contados. Cada registo guarda o método e a sua versão.
+- **Contado por um tokenizador** (`tokenizer`): durante a indexação, o tokenizador do modelo de embeddings do projeto (WordPiece,
+  SentencePiece Unigram ou BPE, o mesmo que prepara cada fragmento para o embedding) divide o texto em tokens. O ContextIndex guarda a
+  contagem do texto próprio de cada fragmento, sem título, cabeçalho nem tokens especiais, e soma os fragmentos de um documento. A
+  pesquisa lê esse número guardado; não lê nem divide nenhum ficheiro.
+- **Estimado** (`chars4`): um documento sem contagem contribui com o seu tamanho em bytes / 4. É um documento indexado por uma versão
+  anterior, sem embeddings (pesquisa semântica desligada, acima do limite) ou processado por um modelo de servidor ou de plugin. Um número
+  feito de ambos é `mixed`. As instalações existentes não são reindexadas: um documento recebe a contagem quando todos os seus fragmentos
+  tiverem sido processados por esta versão.
+- **Poupados** = sem o índice − devolvidos (nunca abaixo de 0), nas chamadas que têm um número sem o índice.
+  **Percentagem poupada** = poupados / sem o índice × 100.
+
+<Screenshot name="token-analytics/math" pending alt="Como são calculados estes números: indexação, sem o índice, devolvidos e poupados" />
 
 ## Exportar {#export}
 

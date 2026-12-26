@@ -180,6 +180,16 @@ public sealed partial class MigrationHistoryTests
             Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations(provider, "_KnowledgeSchemaV5"))).Sql));
     }
 
+    [Theory]
+    [InlineData("sqlite", SqliteKnowledgeSchema.V6)]
+    [InlineData("postgresql", PostgresKnowledgeSchema.V6)]
+    public void Version_6_knowledge_migrations_run_the_same_sql_as_project_database_upgrades(string provider, string sql)
+    {
+        const string version = "UPDATE kn_meta SET value = '6' WHERE key = 'schema_version' AND value = '5';";
+        Assert.Equal(Normalize(sql) + "\n" + version,
+            Normalize(Assert.IsType<SqlOperation>(Assert.Single(UpOperations(provider, "_KnowledgeSchemaV6"))).Sql));
+    }
+
     [Fact]
     public void Knowledge_schema_versions_agree_between_providers()
     {
