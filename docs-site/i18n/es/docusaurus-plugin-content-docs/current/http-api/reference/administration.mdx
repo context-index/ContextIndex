@@ -3127,8 +3127,8 @@ Los plugins que aportan conectores de origen o proveedores de embeddings siguen 
 | Nombre | Ubicación | Tipo | Obligatorio | Predeterminado | Descripción |
 |---|---|---|---|---|---|
 | `pluginId` | ruta | cadena | sí |  | Id del plugin (id en el manifiesto del plugin). |
-| `delete` | consulta | matriz de cadenas | no |  |  |
-| `confirm` | consulta | cadena | no |  |  |
+| `delete` | consulta | matriz de cadenas | no |  | Un tipo de datos del plugin que se va a eliminar (repítelo para varios); si se omite, se conserva todo. Qué tipos tiene el plugin: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Valores habituales:<br/>- `data-store`: Entradas del almacén de datos del plugin<br/>- `protected-store`: Los datos protegidos del plugin<br/>- `credentials`: Credenciales guardadas<br/>- `permissions`: Permisos concedidos<br/>- `licence`: La licencia del plugin<br/>- `selections`: Elecciones de lo que ofrece el plugin<br/>- `settings`: La configuración del plugin<br/>- `indexed-documents`: Los documentos indexados de las carpetas que lee su conector de origen |
+| `confirm` | consulta | cadena | no |  | El id del plugin otra vez, obligatorio cuando se indica delete: confirma que los datos se eliminan definitivamente. |
 | `X-Requested-With` | encabezado | cadena, uno de los valores `ContextIndex` | sí | `ContextIndex` | Protección CSRF de la sesión del navegador: las solicitudes que modifican el estado deben enviar exactamente este encabezado y este valor (ya rellenados aquí). |
 
 **Respuestas**

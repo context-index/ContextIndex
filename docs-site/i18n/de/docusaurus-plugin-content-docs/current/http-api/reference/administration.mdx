@@ -3127,8 +3127,8 @@ Plugins, die Quell-Konnektoren oder Embedding-Anbieter beitragen, bleiben bis zu
 | Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
 |---|---|---|---|---|---|
 | `pluginId` | Pfad | Zeichenfolge | ja |  | Plugin-ID (id im Plugin-Manifest). |
-| `delete` | Abfrage | Array von Zeichenfolgen | nein |  |  |
-| `confirm` | Abfrage | Zeichenfolge | nein |  |  |
+| `delete` | Abfrage | Array von Zeichenfolgen | nein |  | Eine Art der Plugin-Daten, die gelöscht werden soll (für mehrere wiederholen); ohne Angabe bleibt alles erhalten. Welche Arten das Plugin hat: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Übliche Werte:<br/>- `data-store`: Einträge im Datenspeicher des Plugins<br/>- `protected-store`: Die geschützten Daten des Plugins<br/>- `credentials`: Gespeicherte Zugangsdaten<br/>- `permissions`: Erteilte Berechtigungen<br/>- `licence`: Die Plugin-Lizenz<br/>- `selections`: Auswahl dessen, was das Plugin bereitstellt<br/>- `settings`: Die Einstellungen des Plugins<br/>- `indexed-documents`: Die indexierten Dokumente der Ordner, die sein Quellen-Connector liest |
+| `confirm` | Abfrage | Zeichenfolge | nein |  | Noch einmal die Plugin-ID, erforderlich, wenn delete angegeben ist: bestätigt, dass die Daten endgültig gelöscht werden. |
 | `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
 
 **Antworten**

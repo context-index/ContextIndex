@@ -3127,8 +3127,8 @@ Plugins contributing source connectors or embedding providers stay active until 
 | Name | In | Type | Required | Default | Description |
 |---|---|---|---|---|---|
 | `pluginId` | path | string | yes |  | Plugin id (id in the plugin manifest). |
-| `delete` | query | array of string | no |  |  |
-| `confirm` | query | string | no |  |  |
+| `delete` | query | array of string | no |  | A kind of the plugin's data to delete (repeat for several); omit to keep all of it. Which kinds the plugin has: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Common values:<br/>- `data-store`: Entries of the plugin data store<br/>- `protected-store`: The plugin's protected data<br/>- `credentials`: Stored credentials<br/>- `permissions`: Granted permissions<br/>- `licence`: The plugin license<br/>- `selections`: Selections of what the plugin provides<br/>- `settings`: The plugin's settings<br/>- `indexed-documents`: The indexed documents of the folders its source connector reads |
+| `confirm` | query | string | no |  | The plugin id again, required when delete is given: confirms that the data is deleted for good. |
 | `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
 
 **Responses**

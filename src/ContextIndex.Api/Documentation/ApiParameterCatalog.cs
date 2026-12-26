@@ -673,6 +673,28 @@ public static partial class ApiParameterCatalog
             Name = "acceptFreeTerms", Description = "The version of the free-plugin terms the administrator accepted (required for a free plugin with free-plugin terms; GET /api/v1/admin/plugins/catalog/plugins shows the terms).", MaxLength = 20,
             Examples = [new("terms", "The terms version", Infrastructure.Plugins.FreePluginTerms.Version)],
         },
+        // Removing a plugin: which of its data is deleted with it.
+        new()
+        {
+            Name = "delete", Routes = ["api/v1/admin/plugins/packages/{pluginId}"],
+            Description = "A kind of the plugin's data to delete (repeat for several); omit to keep all of it. Which kinds the plugin has: GET /api/v1/admin/plugins/packages/{pluginId}/data.",
+            Values =
+            [
+                new(Infrastructure.Plugins.PluginDataKindNames.DataStore, "Entries of the plugin data store"), new(Infrastructure.Plugins.PluginDataKindNames.ProtectedStore, "The plugin's protected data"),
+                new(Infrastructure.Plugins.PluginDataKindNames.Credentials, "Stored credentials"), new(Infrastructure.Plugins.PluginDataKindNames.Permissions, "Granted permissions"),
+                new(Infrastructure.Plugins.PluginDataKindNames.Licence, "The plugin license"), new(Infrastructure.Plugins.PluginDataKindNames.Selections, "Selections of what the plugin provides"),
+                new(Infrastructure.Plugins.PluginDataKindNames.Settings, "The plugin's settings"),
+                new(Infrastructure.Plugins.PluginDataKindNames.IndexedDocuments, "The indexed documents of the folders its source connector reads"),
+            ],
+            Examples = [new("store", "The data store", new[] { Infrastructure.Plugins.PluginDataKindNames.DataStore }),
+                new("several", "Settings and credentials", new[] { Infrastructure.Plugins.PluginDataKindNames.Settings, Infrastructure.Plugins.PluginDataKindNames.Credentials })],
+        },
+        new()
+        {
+            Name = "confirm", Routes = ["api/v1/admin/plugins/packages/{pluginId}"],
+            Description = "The plugin id again, required when delete is given: confirms that the data is deleted for good.",
+            Examples = [new("plugin", "The id of the removed plugin", "acme.search-boost")],
+        },
         new()
         {
             Name = "pluginId", In = "path", Description = "Plugin id (id in the plugin manifest).", Examples = [new("plugin", "A plugin id", "acme.search-boost")],

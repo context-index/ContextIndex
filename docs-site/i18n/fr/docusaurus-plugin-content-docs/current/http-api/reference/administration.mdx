@@ -3127,8 +3127,8 @@ Les plugins qui fournissent des connecteurs de sources ou des fournisseurs d'emb
 | Nom | Emplacement | Type | Obligatoire | Valeur par défaut | Description |
 |---|---|---|---|---|---|
 | `pluginId` | chemin | chaîne | oui |  | Id du plugin (id dans le manifeste du plugin). |
-| `delete` | requête | tableau de chaînes | non |  |  |
-| `confirm` | requête | chaîne | non |  |  |
+| `delete` | requête | tableau de chaînes | non |  | Un type de données du plugin à supprimer (à répéter pour plusieurs) ; sans ce paramètre, tout est conservé. Les types que possède le plugin : GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Valeurs courantes :<br/>- `data-store`: Entrées du magasin de données du plugin<br/>- `protected-store`: Les données protégées du plugin<br/>- `credentials`: Identifiants enregistrés<br/>- `permissions`: Autorisations accordées<br/>- `licence`: La licence du plugin<br/>- `selections`: Choix de ce que fournit le plugin<br/>- `settings`: Les paramètres du plugin<br/>- `indexed-documents`: Les documents indexés des dossiers que lit son connecteur source |
+| `confirm` | requête | chaîne | non |  | L'identifiant du plugin une nouvelle fois, obligatoire quand delete est fourni : il confirme que les données sont supprimées définitivement. |
 | `X-Requested-With` | en-tête | chaîne, l'une des valeurs `ContextIndex` | oui | `ContextIndex` | Protection CSRF de la session du navigateur : les requêtes qui modifient l'état doivent envoyer exactement cet en-tête et cette valeur (prérempli ici). |
 
 **Réponses**

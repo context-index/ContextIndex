@@ -3127,8 +3127,8 @@ Os plugins que fornecem conectores de origem ou fornecedores de embedding perman
 | Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
 |---|---|---|---|---|---|
 | `pluginId` | caminho | cadeia de caracteres | sim |  | ID do plugin (id no manifesto do plugin). |
-| `delete` | consulta | array de cadeias de caracteres | não |  |  |
-| `confirm` | consulta | cadeia de caracteres | não |  |  |
+| `delete` | consulta | array de cadeias de caracteres | não |  | Um tipo de dados do plugin a eliminar (repete para vários); se for omitido, tudo é mantido. Os tipos que o plugin tem: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Valores comuns:<br/>- `data-store`: Entradas do armazenamento de dados do plugin<br/>- `protected-store`: Os dados protegidos do plugin<br/>- `credentials`: Credenciais guardadas<br/>- `permissions`: Permissões concedidas<br/>- `licence`: A licença do plugin<br/>- `selections`: Escolhas do que o plugin fornece<br/>- `settings`: As definições do plugin<br/>- `indexed-documents`: Os documentos indexados das pastas que o seu conector de origem lê |
+| `confirm` | consulta | cadeia de caracteres | não |  | O id do plugin novamente, obrigatório quando delete é indicado: confirma que os dados são eliminados definitivamente. |
 | `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
 
 **Respostas**

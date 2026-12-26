@@ -3127,8 +3127,8 @@ Kaynak bağlayıcıları veya embedding sağlayıcıları ekleyen eklentiler yen
 | Ad | Konum | Tür | Zorunlu | Varsayılan | Açıklama |
 |---|---|---|---|---|---|
 | `pluginId` | yol | dize | evet |  | Eklenti kimliği (eklenti manifestindeki id). |
-| `delete` | sorgu | dize dizisi | hayır |  |  |
-| `confirm` | sorgu | dize | hayır |  |  |
+| `delete` | sorgu | dize dizisi | hayır |  | Eklentinin silinecek bir veri türü (birden fazlası için yinele); belirtilmezse tümü korunur. Eklentide hangi türlerin olduğu: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Yaygın değerler:<br/>- `data-store`: Eklenti veri deposundaki girdiler<br/>- `protected-store`: Eklentinin korunan verileri<br/>- `credentials`: Kayıtlı kimlik bilgileri<br/>- `permissions`: Verilen izinler<br/>- `licence`: Eklenti lisansı<br/>- `selections`: Eklentinin sağladıklarına ilişkin seçimler<br/>- `settings`: Eklentinin ayarları<br/>- `indexed-documents`: Kaynak bağlayıcısının okuduğu klasörlerin dizine alınmış belgeleri |
+| `confirm` | sorgu | dize | hayır |  | Yine eklenti kimliği; delete verildiğinde zorunludur: verilerin kalıcı olarak silineceğini onaylar. |
 | `X-Requested-With` | üst bilgi | dize, şu değerlerden biri: `ContextIndex` | evet | `ContextIndex` | Tarayıcı oturumunun CSRF koruması: durum değiştiren istekler tam olarak bu başlığı ve değeri göndermelidir (burada önceden doldurulmuştur). |
 
 **Yanıtlar**

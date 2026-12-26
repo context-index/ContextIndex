@@ -3127,8 +3127,8 @@ I plugin che forniscono connettori di sorgenti o provider di embedding restano a
 | Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
 |---|---|---|---|---|---|
 | `pluginId` | percorso | stringa | sì |  | Id del plugin (id nel manifest del plugin). |
-| `delete` | query | array di stringhe | no |  |  |
-| `confirm` | query | stringa | no |  |  |
+| `delete` | query | array di stringhe | no |  | Un tipo di dati del plugin da eliminare (ripetilo per più tipi); se omesso, si mantiene tutto. Quali tipi ha il plugin: GET /api/v1/admin/plugins/packages/\{pluginId\}/data.<br/>Valori comuni:<br/>- `data-store`: Voci dell'archivio dati del plugin<br/>- `protected-store`: I dati protetti del plugin<br/>- `credentials`: Credenziali salvate<br/>- `permissions`: Autorizzazioni concesse<br/>- `licence`: La licenza del plugin<br/>- `selections`: Scelte di ciò che il plugin fornisce<br/>- `settings`: Le impostazioni del plugin<br/>- `indexed-documents`: I documenti indicizzati delle cartelle lette dal suo connettore sorgente |
+| `confirm` | query | stringa | no |  | Di nuovo l'id del plugin, obbligatorio quando è indicato delete: conferma che i dati vengono eliminati definitivamente. |
 | `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
 
 **Risposte**

@@ -1631,4 +1631,16 @@ string? PluginNetworkPermission.Endpoint.</value></data>
   <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>Παραθέτει τους φακέλους που μπορεί να επιλέξει ένας διαχειριστής ως φακέλους πηγών, ένα επίπεδο τη φορά (μόνο ονόματα φακέλων, ποτέ αρχεία).</value></data>
   <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>Ο φάκελος του οποίου παρατίθενται οι υποφάκελοι (διαδρομή του διακομιστή ή η διαδρομή κεντρικού υπολογιστή ενός φακέλου προσαρτημένου από τον κεντρικό υπολογιστή Docker)· κενό: οι φάκελοι εκκίνησης.</value></data>
   <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Χωρίς path: οι φάκελοι εκκίνησης (οι φάκελοι που είναι προσαρτημένοι από τον κεντρικό υπολογιστή Docker, αλλιώς οι επιτρεπόμενες ρίζες πηγών, αλλιώς οι τοπικοί δίσκοι). Με path (διαδρομή του διακομιστή ή διαδρομή κεντρικού υπολογιστή ενός προσαρτημένου φακέλου): οι υποφάκελοί του. Το displayPath είναι η διαδρομή του κεντρικού υπολογιστή στο Docker· καταχώρισε το path. selectable: η πολιτική πηγών δέχεται τον φάκελο. Σύνδεσμοι που βγαίνουν από τον φάκελο εκκίνησης, διαδρομές δικτύου και προστατευμένες τοποθεσίες δεν παρατίθενται ποτέ. Τα κλειδιά API μόνο ανάγνωσης απορρίπτονται.</value></data>
+  <data name="A_kind_of_the_ad703425" xml:space="preserve"><value>Ένα είδος δεδομένων του προσθέτου προς διαγραφή (επανάλαβέ το για περισσότερα)· αν παραλειφθεί, διατηρούνται όλα. Ποια είδη έχει το πρόσθετο: GET /api/v1/admin/plugins/packages/{pluginId}/data.</value></data>
+  <data name="Entries_of_the_plugin_95788930" xml:space="preserve"><value>Καταχωρήσεις της αποθήκης δεδομένων του προσθέτου</value></data>
+  <data name="Granted_permissions_1c7260d9" xml:space="preserve"><value>Χορηγημένα δικαιώματα</value></data>
+  <data name="Selections_of_what_the_ac3e871f" xml:space="preserve"><value>Επιλογές από όσα παρέχει το πρόσθετο</value></data>
+  <data name="Settings_and_credentials_9224dbd9" xml:space="preserve"><value>Ρυθμίσεις και διαπιστευτήρια</value></data>
+  <data name="Stored_credentials_2b086509" xml:space="preserve"><value>Αποθηκευμένα διαπιστευτήρια</value></data>
+  <data name="The_data_store_fb568260" xml:space="preserve"><value>Η αποθήκη δεδομένων</value></data>
+  <data name="The_indexed_documents_of_6754fd63" xml:space="preserve"><value>Τα ευρετηριασμένα έγγραφα των φακέλων που διαβάζει ο σύνδεσμος πηγής του</value></data>
+  <data name="The_plugin_id_again_c76bacf8" xml:space="preserve"><value>Ξανά το αναγνωριστικό του προσθέτου, απαιτείται όταν δίνεται το delete: επιβεβαιώνει ότι τα δεδομένα διαγράφονται οριστικά.</value></data>
+  <data name="The_plugin_license_fdf1f67d" xml:space="preserve"><value>Η άδεια χρήσης του προσθέτου</value></data>
+  <data name="The_plugin_s_protected_98dec956" xml:space="preserve"><value>Τα προστατευμένα δεδομένα του προσθέτου</value></data>
+  <data name="The_plugin_s_settings_664a4ecb" xml:space="preserve"><value>Οι ρυθμίσεις του προσθέτου</value></data>
 </root>

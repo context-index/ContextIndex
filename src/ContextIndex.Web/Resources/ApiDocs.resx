@@ -1632,4 +1632,16 @@ no older version runs with such a licence.</value></data>
   <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>List the folders an administrator may choose as source folders, one level at a time (folder names only, never files).</value></data>
   <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>The folder whose subfolders are listed (a server path, or the host path of a folder mounted from the Docker host); empty: the starting folders.</value></data>
   <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>Without path: the starting folders (the folders mounted from the Docker host, else the allowed source roots, else the local drives). With path (a server path, or a host path of a mounted folder): its subfolders. displayPath is the host path in Docker; register path. selectable: the source policy accepts the folder. Links that leave the starting folder, network paths and protected locations are never listed. Read-only API keys are refused.</value></data>
+  <data name="A_kind_of_the_ad703425" xml:space="preserve"><value>A kind of the plugin's data to delete (repeat for several); omit to keep all of it. Which kinds the plugin has: GET /api/v1/admin/plugins/packages/{pluginId}/data.</value></data>
+  <data name="Entries_of_the_plugin_95788930" xml:space="preserve"><value>Entries of the plugin data store</value></data>
+  <data name="Granted_permissions_1c7260d9" xml:space="preserve"><value>Granted permissions</value></data>
+  <data name="Selections_of_what_the_ac3e871f" xml:space="preserve"><value>Selections of what the plugin provides</value></data>
+  <data name="Settings_and_credentials_9224dbd9" xml:space="preserve"><value>Settings and credentials</value></data>
+  <data name="Stored_credentials_2b086509" xml:space="preserve"><value>Stored credentials</value></data>
+  <data name="The_data_store_fb568260" xml:space="preserve"><value>The data store</value></data>
+  <data name="The_indexed_documents_of_6754fd63" xml:space="preserve"><value>The indexed documents of the folders its source connector reads</value></data>
+  <data name="The_plugin_id_again_c76bacf8" xml:space="preserve"><value>The plugin id again, required when delete is given: confirms that the data is deleted for good.</value></data>
+  <data name="The_plugin_license_fdf1f67d" xml:space="preserve"><value>The plugin license</value></data>
+  <data name="The_plugin_s_protected_98dec956" xml:space="preserve"><value>The plugin's protected data</value></data>
+  <data name="The_plugin_s_settings_664a4ecb" xml:space="preserve"><value>The plugin's settings</value></data>
 </root>

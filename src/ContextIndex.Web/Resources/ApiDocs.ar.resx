@@ -1631,4 +1631,16 @@ string? PluginNetworkPermission.Endpoint.</value></data>
   <data name="List_the_folders_an_b3b274b9" xml:space="preserve"><value>يسرد المجلدات التي يجوز للمسؤول اختيارها مجلدات مصادر، مستوى واحدًا في كل مرة (أسماء المجلدات فقط، ولا ملفات أبدًا).</value></data>
   <data name="The_folder_whose_subfolders_2a1aeb4d" xml:space="preserve"><value>المجلد الذي تُسرد مجلداته الفرعية (مسار على الخادم، أو مسار المضيف لمجلد مربوط من مضيف Docker)؛ إذا كان فارغًا: مجلدات البداية.</value></data>
   <data name="Without_path_the_starting_5c9ac300" xml:space="preserve"><value>بدون path: مجلدات البداية (المجلدات المربوطة من مضيف Docker، وإلا جذور المصادر المسموح بها، وإلا الأقراص المحلية). مع path (مسار على الخادم، أو مسار المضيف لمجلد مربوط): مجلداته الفرعية. displayPath هو مسار المضيف في Docker؛ سجّل path. تعني selectable أن سياسة المصادر تقبل المجلد. لا تُسرد أبدًا الروابط التي تخرج من مجلد البداية ولا مسارات الشبكة ولا المواقع المحمية. تُرفض مفاتيح API المخصصة للقراءة فقط.</value></data>
+  <data name="A_kind_of_the_ad703425" xml:space="preserve"><value>نوع من بيانات المكوّن الإضافي المطلوب حذفها (كرّر المعامل لأكثر من نوع)؛ عند تركه تبقى البيانات كلها. لمعرفة أنواع البيانات لدى المكوّن الإضافي: GET /api/v1/admin/plugins/packages/{pluginId}/data.</value></data>
+  <data name="Entries_of_the_plugin_95788930" xml:space="preserve"><value>مدخلات مخزن بيانات المكوّن الإضافي</value></data>
+  <data name="Granted_permissions_1c7260d9" xml:space="preserve"><value>الأذونات الممنوحة</value></data>
+  <data name="Selections_of_what_the_ac3e871f" xml:space="preserve"><value>الاختيارات لما يوفّره المكوّن الإضافي</value></data>
+  <data name="Settings_and_credentials_9224dbd9" xml:space="preserve"><value>الإعدادات وبيانات الاعتماد</value></data>
+  <data name="Stored_credentials_2b086509" xml:space="preserve"><value>بيانات الاعتماد المحفوظة</value></data>
+  <data name="The_data_store_fb568260" xml:space="preserve"><value>مخزن البيانات</value></data>
+  <data name="The_indexed_documents_of_6754fd63" xml:space="preserve"><value>المستندات المفهرسة من المجلدات التي يقرأها موصّل المصدر الخاص به</value></data>
+  <data name="The_plugin_id_again_c76bacf8" xml:space="preserve"><value>معرّف المكوّن الإضافي مرة أخرى، وهو مطلوب عند تحديد delete: يؤكد حذف البيانات نهائيًا.</value></data>
+  <data name="The_plugin_license_fdf1f67d" xml:space="preserve"><value>ترخيص المكوّن الإضافي</value></data>
+  <data name="The_plugin_s_protected_98dec956" xml:space="preserve"><value>البيانات المحمية للمكوّن الإضافي</value></data>
+  <data name="The_plugin_s_settings_664a4ecb" xml:space="preserve"><value>إعدادات المكوّن الإضافي</value></data>
 </root>
