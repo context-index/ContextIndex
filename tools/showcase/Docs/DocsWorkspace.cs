@@ -1748,12 +1748,15 @@ public sealed partial class DocsScenario
                 await page.GetByTestId("chat-send").ClickAsync();
                 await page.Locator("[data-testid=chat-answer][data-status=complete]").Last.WaitForAsync(new() { Timeout = (CaptureGenerationSeconds + 60) * 1000 });
                 await page.WaitForTimeoutAsync(800);
+                // The chat scrolls to the end of a new answer: in a long one (French) the tool calls at its top leave the chat's scroll box.
+                var window = await FitScrollBoxesAsync(page, "[data-testid=chat-answer]", "chat/documentation");
                 await shots.DetailAsync(page, variant, "chat/documentation", "[data-testid=chat-answer]", await PresentAsync(page, new Regions
                 {
                     { "tools", "[data-testid=chat-tool-calls]" },
                     { "from", "[data-testid=chat-attribution-summary]" },
                     { "pages", "[data-ui-id='chat.log.answer.documentation']" },
                 }, "[data-testid=chat-answer]"));
+                await RestoreWindowAsync(page, window);
             });
             await DeleteConversationsAsync(host, scope, keep);
         }

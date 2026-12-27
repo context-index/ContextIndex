@@ -99,6 +99,7 @@ Every pull request that changes any page, component, string or style opens a scr
 | A20 | The PostgreSQL pages show a failed TLS check and an unusual port | The test server has no TLS and does not mark pgvector as trusted | **Open:** use a server with TLS and a trusted pgvector | Open `database-connections/checks` | `shots-pc2b` |
 | A21 | `search/attachment`, `search/attachment-link` and `search/document-load-more` were skipped in every language | The work folder held no suitable document or image | Index the example projects again | "index the example projects again" in the log | log `batch12-remaining` |
 | A22 | The client agent pages failed in every language | A development version carries `+<commit>`, which no package file name may hold | The stand-in packages use the version without it | Pilot on a development build | `7d3da961b` |
+| A23 | French `chat/documentation` was refused: marker 1 (tool calls) "scrolled out of view" | The chat scrolls to the end of a new answer; a longer translation is taller than the chat's scroll box, so the top of the answer leaves it | `FitScrollBoxesAsync` grows the window until nothing overflows, as for `chat/welcome` | Every capture of a chat answer needs a window that holds all of it | `shots-fr-chat-documentation` |
 
 No report names a wrong or missing Greek or Arabic letter in a published picture. The generator waits for `document.fonts.ready`; keep the fonts
 check in the pilot all the same.

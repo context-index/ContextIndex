@@ -2826,7 +2826,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Analyze the impact of a change `home.hero.impact` (action): 9 / 0 / 0 — **changed**
     - Search `home.hero.search` (action): 9 / 0 / 0 — **changed**
   - Projects `home.kpis` (section): 9 / 0 / 0 — **changed**
-    - Chunks · embeddings `home.kpis.chunks-embeddings` (element): 9 / 0 / 0 — **changed**
+    - Chunks · embeddings `home.kpis.chunks-embeddings` (element): 9 / 0 / 0
     - Entities `home.kpis.entities` (element): 9 / 0 / 0 — **changed**
     - Files indexed `home.kpis.files-indexed` (element): 9 / 0 / 0 — **changed**
     - Projects `home.kpis.projects` (element): 9 / 0 / 0 — **changed**
@@ -2835,7 +2835,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
   - Overview `home.live-updates` (behavior): 9 / 0 / 0 — **changed**
   - The overview could not be loaded. `home.load-error` (element): 4 / 0 / 0 — **changed**
   - Overview `home.loading` (element): 9 / 0 / 0 — **changed**
-  - Needs attention `home.needs-attention` (section): 9 / 0 / 0 — **changed**
+  - Needs attention `home.needs-attention` (section): 9 / 0 / 0
     - {0} chunks are waiting for embeddings `home.needs-attention.embedding-backlog` (element): 4 / 0 / 0 — **changed**
     - Last indexing run failed – {0} `home.needs-attention.failed-run` (element): 4 / 0 / 0 — **changed**
     - {0} has not been indexed yet `home.needs-attention.never-indexed` (element): 4 / 0 / 0 — **changed**
@@ -2850,7 +2850,7 @@ Screenshots / videos / tutorials that show or explain each feature; *changed* un
     - Status `home.projects.status` (element): 9 / 0 / 0 — **changed**
     - Updated `home.projects.updated` (element): 9 / 0 / 0 — **changed**
   - Recent activity `home.recent-activity` (section): 9 / 0 / 0 — **changed**
-  - Source folder policy `home.source-policy` (section): 9 / 0 / 0 — **changed**
+  - Source folder policy `home.source-policy` (section): 9 / 0 / 0
   - Indexing throughput `home.throughput` (section): 9 / 0 / 0 — **changed**
   - MCP use and token savings `home.token-kpis` (section): 9 / 0 / 0 — **changed**
     - MCP tool calls `home.token-kpis.mcp-calls` (element): 9 / 0 / 0 — **changed**
@@ -44842,7 +44842,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (2): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings
 - `user-guide/token-analytics` (2): home.token-kpis.returned: sources, strings; home.token-kpis.saved: sources, strings
 
-### Pages with changed source files only (107)
+### Pages with changed source files only (108)
 
 - `about/accessibility`: 2 feature(s)
 - `administration/client-agents`: 5 feature(s)
@@ -44942,6 +44942,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/my-notifications`: 71 feature(s)
 - `user-guide/my-usage`: 37 feature(s)
 - `user-guide/operations-dashboard`: 24 feature(s)
+- `user-guide/overview`: 42 feature(s)
 - `user-guide/projects`: 183 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
 - `user-guide/reports`: 8 feature(s)
