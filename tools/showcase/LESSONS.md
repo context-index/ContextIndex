@@ -149,6 +149,7 @@ check in the pilot all the same.
 | D4 | A model ran on the processor instead of the graphics card | Three generators loaded models at the same time | `GpuLease`: one at a time | Never two capture runs on one computer | `f60c7ef2f` |
 | D5 | On GitHub's runners the plugin, update and licence pages were lost too | `plugins/acceleration` waits for a graphics card, and the rest of its area is never reached | Left out there; **open:** make the wait conditional | Pilot on the runner | `shots-actions` |
 | D6 | Driver versions and schedule texts differ within one set | The pictures were taken on different days and at different times | Take a hardware group in one go | Compare the first and the last picture | `shots-pc1-gpu`, `shots-gpu-fix` |
+| D7 | Chat pictures said `CPU` instead of `GPU · RTX 5080`, and `ai-models/gpu-panel` ended the models step (markers "not found") | A run ended while the GPU was working (stopped by the memory guard or another run), so the product's crash guard `chat-models/.gpu-init` stayed in the model cache and the next runs avoided the GPU | **Open:** before a hardware batch, and after every stopped run, look for `<cache>/chat-models/.gpu-init` and move it away when its process is gone | Open the statistics line of one chat picture of every hardware batch | run of 2026-12-27 |
 
 ### E. The run itself
 
