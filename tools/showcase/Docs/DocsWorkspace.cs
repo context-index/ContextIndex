@@ -580,6 +580,7 @@ public sealed partial class DocsScenario
         }));
         await shots.DetailAsync(page, variant, "overview/health", "[data-ui-id='home.health']");
         await shots.DetailAsync(page, variant, "overview/token-kpis", "[data-ui-id='home.token-kpis']");
+        await shots.DetailAsync(page, variant, "overview/auto-refresh", "[data-ui-id='home.header.auto-refresh']");
     }
 
     // ------------------------------------------------------------------ projects

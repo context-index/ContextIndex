@@ -2651,6 +2651,9 @@
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
@@ -5630,6 +5633,9 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6950,6 +6956,9 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8868,6 +8877,9 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10677,6 +10689,9 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11514,6 +11529,9 @@
 {"asset": "screenshot:interface/phone", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:interface/phone", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:interface/phone", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
@@ -11569,6 +11587,9 @@
 {"asset": "screenshot:interface/phone-menu", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
@@ -13139,6 +13160,10 @@
 {"asset": "screenshot:operations/page", "feature": "operations.storage", "relation": "shows", "origin": "auto", "rule": "string Storage"}
 {"asset": "screenshot:operations/page", "feature": "operations.trends", "relation": "shows", "origin": "auto", "rule": "string McpApiTrends"}
 {"asset": "screenshot:operations/page", "feature": "operations.trends.chart", "relation": "shows", "origin": "auto", "rule": "string RequestsPerBucket"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/health", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
 {"asset": "screenshot:overview/health", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/health", "feature": "home.health.embedding-backlog", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBacklog"}
@@ -13198,6 +13223,9 @@
 {"asset": "screenshot:overview/token-kpis", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
@@ -17260,6 +17288,9 @@
 {"asset": "screenshot:search/reranked", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

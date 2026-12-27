@@ -7216,6 +7216,15 @@
 {"feature": "home.header.add-project", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
 {"feature": "home.header.add-project", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
 {"feature": "home.header.add-project", "page": "user-guide/overview", "rules": ["quote AddProject","screenshot overview/page"]}
+{"feature": "home.header.auto-refresh", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
+{"feature": "home.header.auto-refresh", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "home.header.auto-refresh", "page": "user-guide/overview", "rules": ["quote AutoRefresh"]}
+{"feature": "home.header.auto-refresh.interval", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
+{"feature": "home.header.auto-refresh.interval", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "home.header.auto-refresh.interval", "page": "user-guide/overview", "rules": ["quote RefreshInterval"]}
+{"feature": "home.header.auto-refresh.switch", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
+{"feature": "home.header.auto-refresh.switch", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "home.header.auto-refresh.switch", "page": "user-guide/overview", "rules": ["quote AutoRefresh"]}
 {"feature": "home.header.operations", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "home.header.operations", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
 {"feature": "home.header.operations", "page": "user-guide/interface", "rules": ["quote NavOperationsDashboard","screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
