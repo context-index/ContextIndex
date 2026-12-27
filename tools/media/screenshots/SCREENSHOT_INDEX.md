@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 1495 |
-| outdated | 2117 |
+| valid | 1631 |
+| outdated | 2069 |
 | missing | 90 |
-| failed | 5424 |
+| failed | 5336 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -19,45 +19,45 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `ai-models/accelerators` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 11/18 |  |
-| `ai-models/card-generating` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 81 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 11/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
-| `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/chat-defaults` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/device-pool` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 45 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/device-pool-selection` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 54 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/endpoints-private-http` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 11/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
-| `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 11/18 |  |
-| `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 11/18 |  |
-| `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/private-http-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 11/18 |  |
-| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 111 | 306 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/tab-find` | page | `/admin/ai-models?tab=find` | AiModelsPage | 111 | 244 | models | 11/18 |  |
-| `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 111 | 241 | models | 11/18 |  |
-| `ai-models/tab-loaded` | page | `/admin/ai-models?tab=loaded` | AiModelsPage | 111 | 302 | models | 11/18 |  |
-| `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 111 | 423 | models | 11/18 |  |
-| `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 11/18 |  |
-| `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 11/18 | user-guide/local-ai-models.mdx |
-| `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 11/18 | user-guide/local-ai-models.mdx |
+| `ai-models/accelerators` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 12/18 |  |
+| `ai-models/card-generating` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 81 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 12/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
+| `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/chat-defaults` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/device-pool` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 45 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/device-pool-selection` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 54 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/endpoints-private-http` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 12/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
+| `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 12/18 |  |
+| `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 12/18 |  |
+| `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/private-http-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 12/18 |  |
+| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 111 | 306 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/tab-find` | page | `/admin/ai-models?tab=find` | AiModelsPage | 111 | 244 | models | 12/18 |  |
+| `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 111 | 241 | models | 12/18 |  |
+| `ai-models/tab-loaded` | page | `/admin/ai-models?tab=loaded` | AiModelsPage | 111 | 302 | models | 12/18 |  |
+| `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 111 | 423 | models | 12/18 |  |
+| `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 12/18 |  |
+| `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 12/18 | user-guide/local-ai-models.mdx |
+| `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 12/18 | user-guide/local-ai-models.mdx |
 
 ### api-access
 
@@ -96,30 +96,30 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/attachment-plugin` | detail | `/chat/{…}` | ChatAttachmentBar | 8 | 21 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/background` | detail | `/chat` | ChatPage | 59 | 10 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/composer` | detail | `/chat/{…}` | ChatPage | 59 | 50 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/documentation` | detail | `/chat/{…}` | ChatAnswer | 22 | 113 | workspace | 10/18 |  |
-| `chat/header` | detail | `/chat/{…}` | ChatPage | 59 | 3 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/memory` | detail | `/chat/{…}` | ChatPage | 59 | 37 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 59 | 53 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/options` | detail | `/chat/{…}` | ChatPage | 59 | 29 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/page` | page | `/chat` | ChatPage | 107 | 213 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 16 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 14 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 11/18 |  |
-| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/scope` | detail | `/chat/{…}` | ChatPage | 59 | 22 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 59 | 7 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/sources` | detail | `/chat/{…}` | ChatPage | 59 | 34 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/stop` | detail | `/chat/{…}` | ChatPage | 59 | 41 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 59 | 51 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/unseen` | detail | `/chat` | ChatPage | 59 | 8 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 59 | 39 | models | 11/18 | user-guide/ai-chat.mdx |
-| `chat/welcome` | page | `/chat` | ChatPage | 107 | 218 | workspace | 11/18 | user-guide/ai-chat.mdx |
-| `chat/welcome-documentation` | page | `/chat` | ChatPage | 107 | 822 | workspace | 11/18 | user-guide/ai-chat.mdx |
+| `chat/answer` | detail | `/chat/{…}` | ChatAnswer | 28 | 25 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/attachment-plugin` | detail | `/chat/{…}` | ChatAttachmentBar | 8 | 21 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/background` | detail | `/chat` | ChatPage | 59 | 10 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/composer` | detail | `/chat/{…}` | ChatPage | 59 | 50 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/documentation` | detail | `/chat/{…}` | ChatAnswer | 22 | 113 | workspace | 11/18 |  |
+| `chat/header` | detail | `/chat/{…}` | ChatPage | 59 | 3 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/memory` | detail | `/chat/{…}` | ChatPage | 59 | 37 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 59 | 53 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/options` | detail | `/chat/{…}` | ChatPage | 59 | 29 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/page` | page | `/chat` | ChatPage | 107 | 213 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/picker` | detail | `/chat/{…}` | ChatModelPicker | 10 | 16 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/picker-busy` | detail | `/chat` | ChatModelPicker | 10 | 14 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/picker-vision` | detail | `/chat/{…}` | ChatModelPicker | 10 | 71 | workspace | 12/18 |  |
+| `chat/queued` | detail | `/chat/{…}` | ChatAnswer | 29 | 14 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/scope` | detail | `/chat/{…}` | ChatPage | 59 | 22 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/sidebar` | detail | `/chat/{…}` | ChatPage | 59 | 7 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/sources` | detail | `/chat/{…}` | ChatPage | 59 | 34 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/stop` | detail | `/chat/{…}` | ChatPage | 59 | 41 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 59 | 51 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/unseen` | detail | `/chat` | ChatPage | 59 | 8 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 59 | 39 | models | 12/18 | user-guide/ai-chat.mdx |
+| `chat/welcome` | page | `/chat` | ChatPage | 107 | 218 | workspace | 12/18 | user-guide/ai-chat.mdx |
+| `chat/welcome-documentation` | page | `/chat` | ChatPage | 107 | 822 | workspace | 12/18 | user-guide/ai-chat.mdx |
 
 ### chat-analytics
 
@@ -168,14 +168,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `database-connections/checks` | detail | `/admin/database-connections` | ConnectorChecks | 16 | 65 | admin | 11/18 | administration/database-connections.mdx |
-| `database-connections/defaults-save-bar` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 6 | admin | 11/18 |  |
-| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 121 | admin | 11/18 | administration/database-connections.mdx |
-| `database-connections/orphan-pending` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 306 | admin | 11/18 |  |
-| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 87 | 330 | admin | 11/18 | administration/database-connections.mdx |
-| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 35 | admin | 11/18 | administration/database-connections.mdx |
-| `database-connections/save-bar` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 4 | admin | 11/18 |  |
-| `database-connections/usage` | detail | `/admin/database-connections` | DatabaseConnectionUsage | 18 | 32 | admin | 11/18 | administration/database-connections.mdx |
+| `database-connections/checks` | detail | `/admin/database-connections` | ConnectorChecks | 16 | 65 | admin | 12/18 | administration/database-connections.mdx |
+| `database-connections/defaults-save-bar` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 6 | admin | 12/18 |  |
+| `database-connections/form` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 121 | admin | 12/18 | administration/database-connections.mdx |
+| `database-connections/orphan-pending` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 306 | admin | 12/18 |  |
+| `database-connections/page` | page | `/admin/database-connections` | DatabaseConnectionsPage | 87 | 330 | admin | 12/18 | administration/database-connections.mdx |
+| `database-connections/project-databases` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 35 | admin | 12/18 | administration/database-connections.mdx |
+| `database-connections/save-bar` | detail | `/admin/database-connections` | DatabaseConnectionsPage | 40 | 4 | admin | 12/18 |  |
+| `database-connections/usage` | detail | `/admin/database-connections` | DatabaseConnectionUsage | 18 | 32 | admin | 12/18 | administration/database-connections.mdx |
 
 ### deployment
 
@@ -209,12 +209,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `embeddings/accelerators` | detail |  |  (unresolved) | 385 | 6523 | admin | 11/18 |  |
-| `embeddings/calibration` | detail |  |  (unresolved) | 385 | 6523 | admin | 11/18 |  |
-| `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 11/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/accelerators` | detail |  |  (unresolved) | 385 | 6523 | admin | 12/18 |  |
+| `embeddings/calibration` | detail |  |  (unresolved) | 385 | 6523 | admin | 12/18 |  |
+| `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 12/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 11/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 119 | 329 | admin | 11/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 12/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 119 | 329 | admin | 12/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hf-installed` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 71 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -222,14 +222,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/hf-unusable` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 74 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 11/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 12/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 385 | 6523 | admin | 0/18 |  |
-| `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 11/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 12/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/projects` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 45 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/tab-acceleration` | page | `/admin/models?tab=acceleration` | ModelsPage | 118 | 266 | admin | 11/18 |  |
-| `embeddings/tab-models` | page | `/admin/models?tab=models` | ModelsPage | 118 | 338 | admin | 11/18 |  |
+| `embeddings/tab-acceleration` | page | `/admin/models?tab=acceleration` | ModelsPage | 118 | 266 | admin | 12/18 |  |
+| `embeddings/tab-models` | page | `/admin/models?tab=models` | ModelsPage | 118 | 338 | admin | 12/18 |  |
 | `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 0/18 |  |
 | `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 0/18 |  |
 | `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
@@ -316,7 +316,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `license/page` | page | `/license` | LicensePage | 73 | 165 | admin | 11/18 | user-guide/interface.mdx |
+| `license/page` | page | `/license` | LicensePage | 73 | 165 | admin | 12/18 | user-guide/interface.mdx |
 
 ### logs
 
@@ -450,23 +450,23 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-ui/admin-list` | detail | `/admin/plugins/features?point=ui-contributions` | PluginUiContributionsSection | 7 | 19 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/download` | detail | `/` | PluginContribution | 16 | 14 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/error-card` | detail | `/operations` | OperationsDashboardPage | 36 | 9 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/home-card` | detail | `/` | Home | 35 | 1 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/home-section` | detail | `/` | Home | 35 | 3 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 5 | admin | 11/18 | user-guide/my-notifications.mdx |
-| `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 6 | 12 | admin | 11/18 | administration/notifications.mdx |
-| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 75 | 156 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 51 | 14 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 69 | 2 | admin | 11/18 | administration/plugin-ui.mdx |
-| `plugin-ui/top-bar` | detail | `/` | TopBar | 69 | 13 | admin | 11/18 | administration/plugin-ui.mdx |
+| `plugin-ui/admin-list` | detail | `/admin/plugins/features?point=ui-contributions` | PluginUiContributionsSection | 7 | 19 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/download` | detail | `/` | PluginContribution | 16 | 14 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/error-card` | detail | `/operations` | OperationsDashboardPage | 36 | 9 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/home-card` | detail | `/` | Home | 35 | 1 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/home-section` | detail | `/` | Home | 35 | 3 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/notification-type` | detail | `/account/notifications` | SubscriptionMatrix | 5 | 5 | admin | 12/18 | user-guide/my-notifications.mdx |
+| `plugin-ui/notification-type-admin` | detail | `/admin/notifications` | NotificationTypeMatrix | 6 | 12 | admin | 12/18 | administration/notifications.mdx |
+| `plugin-ui/page` | page | `/plugins/{…}/{…}` | PluginPage | 75 | 156 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/settings` | detail | `/account/profile` | ProfilePage | 51 | 14 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/theme-switch` | detail | `/admin/notifications` | ThemeToggle | 69 | 2 | admin | 12/18 | administration/plugin-ui.mdx |
+| `plugin-ui/top-bar` | detail | `/` | TopBar | 69 | 13 | admin | 12/18 | administration/plugin-ui.mdx |
 
 ### plugins
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugins/acceleration` | detail | `/admin/ai-models#hardware` | PluginAccelerationSection | 20 | 43 | admin | 11/18 | user-guide/local-ai-models.mdx |
+| `plugins/acceleration` | detail | `/admin/ai-models#hardware` | PluginAccelerationSection | 20 | 43 | admin | 12/18 | user-guide/local-ai-models.mdx |
 | `plugins/analyzers` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 37 | admin | 0/18 | administration/settings.mdx |
 | `plugins/approval-help` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 15 | admin | 0/18 |  |
 | `plugins/approval-records` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 19 | admin | 0/18 |  |
@@ -475,7 +475,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/approve-permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 51 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/approve-verified` | detail | `/admin/plugins/sample-proto` | PluginApprovePanel | 15 | 38 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/attention` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 0/18 |  |
-| `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 11/18 |  |
+| `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 12/18 |  |
 | `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 0/18 |  |
 | `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
@@ -488,9 +488,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 7 | admin | 0/18 |  |
 | `plugins/cloud-store-needs-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 379 | admin | 0/18 |  |
 | `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 11/18 | administration/plugin-data.mdx |
-| `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 11/18 | administration/plugin-data.mdx |
-| `plugins/data-quota-dialog` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 27 | admin | 11/18 | administration/plugin-data.mdx |
+| `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 12/18 | administration/plugin-data.mdx |
+| `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 12/18 | administration/plugin-data.mdx |
+| `plugins/data-quota-dialog` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 27 | admin | 12/18 | administration/plugin-data.mdx |
 | `plugins/detail` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 87 | admin | 0/18 |  |
 | `plugins/detail-usage-sharing` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 14 | admin | 0/18 |  |
 | `plugins/detail-where` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 2 | admin | 0/18 |  |
@@ -504,8 +504,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 0/18 |  |
 | `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 11/18 | administration/plugins.mdx |
-| `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 11/18 |  |
+| `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 12/18 | administration/plugins.mdx |
+| `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 12/18 |  |
 | `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/installed-built-in` | detail | `/admin/plugins` | PluginInstalledList | 30 | 92 | admin | 0/18 | administration/plugins.mdx |
 | `plugins/installed-details` | detail | `/admin/plugins/example.search-connector?tab=technical` | PluginInstalledDetails | 19 | 21 | admin | 0/18 | administration/plugins.mdx |
@@ -531,7 +531,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 34 | admin | 0/18 | administration/plugin-store.mdx |
 | `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 0/18 |  |
 | `plugins/store-test-detail` | detail |  | PluginStoreDetail | 43 | 57 | admin | 0/18 |  |
-| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 11/18 |  |
+| `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 12/18 |  |
 | `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 0/18 |  |
 | `plugins/test-index-download` | detail |  | PluginCloudSection | 35 | 11 | admin | 0/18 |  |
 | `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 0/18 | administration/plugins.mdx |
@@ -551,9 +551,9 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `projects/change-database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 53 | workspace | 11/18 | user-guide/projects.mdx |
+| `projects/change-database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 53 | workspace | 12/18 | user-guide/projects.mdx |
 | `projects/compositions` | detail | `/projects/my-blog#compositions` | PluginCompositionsSection | 26 | 14 | admin | 0/18 |  |
-| `projects/database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 34 | workspace | 11/18 | user-guide/projects.mdx |
+| `projects/database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 34 | workspace | 12/18 | user-guide/projects.mdx |
 | `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 107 | 320 | workspace | 0/18 | user-guide/projects.mdx |
 | `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 16 | 33 | workspace | 0/18 | user-guide/large-files.md |
 | `projects/folder` | detail |  | FolderEditor | 18 | 65 | workspace | 0/18 | user-guide/projects.mdx |
@@ -639,13 +639,13 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `settings/page` | page | `/admin/settings` | SettingsPage | 91 | 201 | admin | 0/18 | administration/settings.mdx |
 | `settings/privacy` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 38 | admin | 0/18 | administration/settings.mdx |
 | `settings/privacy-scope` | detail | `/admin/settings?tab=general` | PrivacyScopeNotice | 7 | 17 | admin | 0/18 | administration/settings.mdx |
-| `settings/resource-limits` | detail | `/admin/settings?tab=general` | ResourceLimitsPanel | 14 | 70 | admin | 11/18 | administration/resource-limits.mdx |
+| `settings/resource-limits` | detail | `/admin/settings?tab=general` | ResourceLimitsPanel | 14 | 70 | admin | 12/18 | administration/resource-limits.mdx |
 | `settings/save-bar` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 11 | admin | 0/18 |  |
 | `settings/search` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 22 | admin | 0/18 | administration/settings.mdx |
 | `settings/search-reranking` | detail | `/admin/settings?tab=general` | SearchRerankingSection | 14 | 16 | admin | 0/18 | administration/settings.mdx |
 | `settings/tab-code-extensions` | page | `/admin/settings?tab=code-extensions` | SettingsPage | 91 | 222 | admin | 0/18 |  |
 | `settings/tab-general` | page | `/admin/settings?tab=general` | SettingsPage | 91 | 201 | admin | 0/18 |  |
-| `settings/tab-indexing-search` | page | `/admin/settings?tab=indexing-search` | SettingsPage | 91 | 286 | admin | 11/18 |  |
+| `settings/tab-indexing-search` | page | `/admin/settings?tab=indexing-search` | SettingsPage | 91 | 286 | admin | 12/18 |  |
 | `settings/tab-privacy-retention` | page | `/admin/settings?tab=privacy-retention` | SettingsPage | 91 | 184 | admin | 0/18 |  |
 | `settings/token-analytics` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 16 | admin | 0/18 | administration/settings.mdx |
 | `settings/validation` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 25 | admin | 0/18 | administration/settings.mdx |
@@ -658,8 +658,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 31 | 39 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 245 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/central-database` | detail | `/account/setup` | SetupWizard | 28 | 10 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 69 | setup | 11/18 | getting-started/first-run-setup.mdx |
-| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 11/18 | troubleshooting/pgvector-not-available.mdx |
+| `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 69 | setup | 12/18 | getting-started/first-run-setup.mdx |
+| `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 12/18 | troubleshooting/pgvector-not-available.mdx |
 | `setup/cloud` | detail | `/account/setup/cloud` | SetupCloud | 29 | 239 | admin | 0/18 |  |
 | `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 28 | 9 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/email` | page | `/account/setup/email` | SetupEmail | 35 | 45 | setup | 0/18 | getting-started/first-run-setup.mdx |
@@ -668,8 +668,8 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 1 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 98 | setup | 11/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 11/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 98 | setup | 12/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 12/18 | getting-started/first-run-setup.mdx |
 | `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 36 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/token` | detail | `/account/setup` | SetupWizard | 28 | 15 | setup | 0/18 | getting-started/first-run-setup.mdx |
 | `setup/token-error` | detail | `/account/setup` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
@@ -714,20 +714,20 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `system-monitor/cpu` | detail | `/monitoring/system?tab=overview` | CpuPanel | 15 | 82 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/disks` | detail | `/monitoring/system?tab=overview` | DisksPanel | 22 | 67 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/gpu` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 70 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/gpu-wsl2` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 72 | admin | 11/18 |  |
-| `system-monitor/memory` | detail | `/monitoring/system?tab=overview` | MemoryPanel | 15 | 45 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/network` | detail | `/monitoring/system?tab=overview` | NetworkPanel | 21 | 23 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 106 | 286 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/process` | detail | `/monitoring/system?tab=overview` | ProcessPanel | 12 | 63 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/sensors` | detail | `/monitoring/system?tab=overview` | SensorsPanel | 20 | 24 | admin | 11/18 | user-guide/system-monitor.mdx |
-| `system-monitor/tab-disk` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 67 | admin | 11/18 |  |
-| `system-monitor/tab-gpu` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 72 | admin | 11/18 |  |
-| `system-monitor/tab-memory` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 45 | admin | 11/18 |  |
-| `system-monitor/tab-overview` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 92 | admin | 11/18 |  |
-| `system-monitor/tab-processor` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 125 | admin | 11/18 |  |
+| `system-monitor/cpu` | detail | `/monitoring/system?tab=overview` | CpuPanel | 15 | 82 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/disks` | detail | `/monitoring/system?tab=overview` | DisksPanel | 22 | 67 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 70 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/gpu-wsl2` | detail | `/monitoring/system?tab=overview` | GpuPanel | 20 | 72 | admin | 12/18 |  |
+| `system-monitor/memory` | detail | `/monitoring/system?tab=overview` | MemoryPanel | 15 | 45 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/network` | detail | `/monitoring/system?tab=overview` | NetworkPanel | 21 | 23 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/page` | page | `/monitoring/system` | SystemMonitorPage | 106 | 286 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/process` | detail | `/monitoring/system?tab=overview` | ProcessPanel | 12 | 63 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/sensors` | detail | `/monitoring/system?tab=overview` | SensorsPanel | 20 | 24 | admin | 12/18 | user-guide/system-monitor.mdx |
+| `system-monitor/tab-disk` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 67 | admin | 12/18 |  |
+| `system-monitor/tab-gpu` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 72 | admin | 12/18 |  |
+| `system-monitor/tab-memory` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 45 | admin | 12/18 |  |
+| `system-monitor/tab-overview` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 92 | admin | 12/18 |  |
+| `system-monitor/tab-processor` | detail | `/monitoring/system?tab=overview` | SystemMonitorPage | 58 | 125 | admin | 12/18 |  |
 
 ### token-analytics
 
@@ -745,10 +745,10 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `troubleshooting/checks-auth-failed` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 11/18 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 65 | troubleshooting | 11/18 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 11/18 | troubleshooting/postgresql-connection.mdx |
-| `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 19 | troubleshooting | 11/18 | troubleshooting/gpu-not-used.mdx |
+| `troubleshooting/checks-auth-failed` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 12/18 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 65 | troubleshooting | 12/18 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 12/18 | troubleshooting/postgresql-connection.mdx |
+| `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 19 | troubleshooting | 12/18 | troubleshooting/gpu-not-used.mdx |
 | `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 89 | 28 | troubleshooting | 0/18 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
@@ -759,25 +759,25 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 34 | 22 | admin | 0/18 | administration/updates.mdx |
 | `updates/notification-turn-off` | detail |  | NotificationBell | 15 | 64 | admin | 0/18 | administration/updates.mdx |
 | `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 191 | admin | 0/18 | administration/updates.mdx |
-| `updates/page` | page | `/admin/updates` | UpdatesPage | 83 | 203 | admin | 11/18 | administration/updates.mdx |
-| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 7 | admin | 11/18 |  |
+| `updates/page` | page | `/admin/updates` | UpdatesPage | 83 | 203 | admin | 12/18 | administration/updates.mdx |
+| `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 7 | admin | 12/18 |  |
 | `updates/security-release` | page | `/admin/updates` | UpdatesPage | 83 | 209 | admin | 0/18 | administration/updates.mdx |
-| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 30 | admin | 11/18 | administration/updates.mdx |
-| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 83 | 209 | admin | 11/18 |  |
-| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 83 | 203 | admin | 11/18 |  |
-| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 83 | 166 | admin | 11/18 |  |
+| `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 30 | admin | 12/18 | administration/updates.mdx |
+| `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 83 | 209 | admin | 12/18 |  |
+| `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 83 | 203 | admin | 12/18 |  |
+| `updates/tab-history` | page | `/admin/updates?tab=history` | UpdatesPage | 83 | 166 | admin | 12/18 |  |
 
 ### usage-statistics
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 25 | 96 | admin | 0/18 | administration/usage-statistics.mdx |
-| `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 45 | admin | 11/18 | administration/usage-statistics.mdx |
-| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 77 | 245 | admin | 11/18 | administration/usage-statistics.mdx |
+| `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 45 | admin | 12/18 | administration/usage-statistics.mdx |
+| `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 77 | 245 | admin | 12/18 | administration/usage-statistics.mdx |
 | `usage-statistics/plugin-meters` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 11 | admin | 0/18 |  |
 | `usage-statistics/plugin-sharing` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 23 | admin | 0/18 |  |
-| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 20 | 27 | admin | 11/18 | administration/usage-statistics.mdx |
-| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 44 | admin | 11/18 | administration/usage-statistics.mdx |
+| `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 20 | 27 | admin | 12/18 | administration/usage-statistics.mdx |
+| `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 44 | admin | 12/18 | administration/usage-statistics.mdx |
 
 ### users
 
@@ -1288,45 +1288,45 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `ai-models/accelerators` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-generating` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-idle` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-loading` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-pinned` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/catalog-activate` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/catalog-entry` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/catalog-vision` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/chat-defaults` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/device-pool` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/device-pool-save-bar` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/device-pool-selection` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/endpoints` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/endpoints-private-http` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/energy-schedules` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/events` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/gpu-panel` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/hf-license` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/hf-search` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/installed-licences` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/license-dialog` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/memory-settings` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/model-editor` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/nvidia-vulkan` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/offline` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/private-http-consent` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/project-models` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/remote-consent` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/search-filters` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/settings-save-bar` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/status` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-find` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-installed` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-loaded` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-settings` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/totals` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/vulkan-driver` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/web-consent` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/web-search` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/accelerators` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-generating` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-idle` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-loading` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-pinned` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/catalog-activate` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/catalog-entry` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/catalog-vision` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/chat-defaults` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/device-pool` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/device-pool-save-bar` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/device-pool-selection` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/endpoints` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/endpoints-private-http` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/energy-schedules` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/events` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/gpu-panel` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/hf-license` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/hf-search` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/installed-licences` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/license-dialog` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/memory-settings` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/model-editor` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/nvidia-vulkan` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/offline` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/private-http-consent` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/project-models` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/remote-consent` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/search-filters` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/settings-save-bar` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/status` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-find` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-installed` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-loaded` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-settings` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/totals` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/vulkan-driver` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/web-consent` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `ai-models/web-search` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `api-access/create` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `api-access/list` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `api-access/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1344,32 +1344,32 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat-analytics/by-user` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `chat-analytics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `chat-analytics/totals` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat/answer` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/attachment-plugin` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/background` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/composer` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/consent` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/answer` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/attachment-plugin` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/background` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/composer` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/consent` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `chat/documentation` | es.dark | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat/documentation` | es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/documentation` | es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `chat/documentation` | fr.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `chat/header` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/memory` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/model-issue` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/options` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/picker` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/picker-busy` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/picker-vision` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/queued` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/scope` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/sidebar` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/sources` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/stop` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/think-hint` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/unseen` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/warmup` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/welcome` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
-| `chat/welcome-documentation` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/header` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/memory` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/model-issue` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/options` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/picker` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/picker-busy` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/picker-vision` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/queued` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/scope` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/sidebar` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/sources` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/stop` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/think-hint` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/unseen` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/warmup` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/welcome` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `chat/welcome-documentation` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `client-agents/account-approve` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `client-agents/account-code` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `client-agents/account-page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1386,14 +1386,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `dark-mode/dialog-ready` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `dark-mode/overview` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `dark-mode/theme-switch` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/checks` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/defaults-save-bar` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/form` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/orphan-pending` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/project-databases` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/save-bar` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database-connections/usage` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/checks` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/defaults-save-bar` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/form` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/orphan-pending` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/project-databases` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/save-bar` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `database-connections/usage` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database/postgres-selected` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1410,12 +1410,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `developers/tab-local` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `developers/tab-remote` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `diagnostics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/accelerators` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/calibration` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/catalog-compatibility` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/accelerators` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/calibration` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/catalog-compatibility` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/change-model` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/downloading` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/hardware` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/downloading` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/hardware` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/hf-check-incompatible` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/hf-check-ok` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/hf-installed` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1423,14 +1423,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `embeddings/hf-unusable` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/license` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/live-usage` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/model-card` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/model-card` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/nvidia-vulkan` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/profile-editor` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/profiles` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/projects` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/tab-acceleration` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/tab-models` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/tab-acceleration` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `embeddings/tab-models` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/tab-providers` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/tab-vector-spaces` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/use-model` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1487,7 +1487,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `interface/topbar` | all | outdated | changed: code |
 | `interface/user-menu` | all | outdated | changed: code |
 | `interface/user-menu-cloud` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `license/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `license/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `logs/delete-dialog` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `logs/email-dialog` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `logs/entry` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1556,18 +1556,18 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `overview/health` | all | outdated | changed: code |
 | `overview/page` | all | outdated | changed: code |
 | `plugin-store/card-states` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/admin-list` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/download` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/error-card` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/home-card` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/home-section` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/notification-type` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/notification-type-admin` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/settings` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/theme-switch` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugin-ui/top-bar` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/acceleration` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/admin-list` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/download` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/error-card` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/home-card` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/home-section` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/notification-type` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/notification-type-admin` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/settings` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/theme-switch` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugin-ui/top-bar` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/acceleration` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/analyzers` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/approval-help` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/approval-records` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1576,7 +1576,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/approve-permissions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/approve-verified` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/attention` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/catalog-locked` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/catalog-locked` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/catalog-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/catalog-source` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/cloud-artifacts` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1589,9 +1589,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/cloud-settings-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/cloud-store-needs-link` | all | missing | not generated yet |
 | `plugins/credential-remove` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/data` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/data-details` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/data-quota-dialog` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/data` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/data-details` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/data-quota-dialog` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/detail` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/detail-usage-sharing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/detail-where` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1605,8 +1605,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/features-search-phone` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/free-licence` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/free-licence-declaration-notification` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/host-version` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/incompatible-dialog` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/host-version` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/incompatible-dialog` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/install` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/installed-built-in` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/installed-details` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1632,7 +1632,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/store-offline` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/store-test-card` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/store-test-detail` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-untested` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `plugins/store-untested` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/tabs` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/test-index-download` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/upload-free-terms` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1642,9 +1642,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `profile/recovery-codes` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `profile/rename-method` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `profile/security` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `projects/change-database` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `projects/change-database` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `projects/compositions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `projects/database` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `projects/database` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `projects/detail` | all | outdated | changed: code |
 | `projects/file-limits` | all | outdated | changed: code |
 | `projects/folder` | all | outdated | changed: code |
@@ -1705,13 +1705,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `settings/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/privacy` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/privacy-scope` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/resource-limits` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `settings/resource-limits` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/search` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/search-reranking` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/tab-code-extensions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/tab-general` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/tab-indexing-search` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `settings/tab-indexing-search` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/tab-privacy-retention` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/token-analytics` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/validation` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1719,8 +1719,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `setup/administrator` | all | outdated | changed: code, text |
 | `setup/administrator-error` | all | outdated | changed: code, text |
 | `setup/central-database` | all | outdated | changed: code |
-| `setup/checks-no-createdb` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `setup/checks-no-pgvector` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `setup/checks-no-createdb` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `setup/checks-no-pgvector` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `setup/cloud` | all | missing | not generated yet |
 | `setup/database-sqlite` | all | outdated | changed: code |
 | `setup/email` | all | outdated | changed: code, text |
@@ -1729,8 +1729,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `setup/postgres-docker-hint` | all | outdated | changed: code, text |
 | `setup/postgres-form` | all | outdated | changed: code |
 | `setup/postgres-invalid-name` | all | outdated | changed: code |
-| `setup/postgres-refused` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `setup/postgres-test-failed` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code, text |
+| `setup/postgres-refused` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `setup/postgres-test-failed` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code, text |
 | `setup/recovery-codes` | all | outdated | changed: code, text |
 | `setup/token` | all | outdated | changed: code |
 | `setup/token-error` | all | outdated | changed: code, text |
@@ -1750,20 +1750,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `sign-in/two-factor-setup` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `sso/login` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `support/page` | all | outdated | changed: code |
-| `system-monitor/cpu` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/disks` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/gpu` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/gpu-wsl2` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/memory` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/network` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/process` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/sensors` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/tab-disk` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/tab-gpu` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/tab-memory` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/tab-overview` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `system-monitor/tab-processor` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/cpu` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/disks` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/gpu` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/gpu-wsl2` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/memory` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/network` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/process` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/sensors` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/tab-disk` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/tab-gpu` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/tab-memory` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/tab-overview` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `system-monitor/tab-processor` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `token-analytics/by-channel` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `token-analytics/collection` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `token-analytics/delete` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1771,29 +1771,29 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `token-analytics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `token-analytics/stored` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `token-analytics/totals` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `troubleshooting/checks-auth-failed` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `troubleshooting/checks-ready` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `troubleshooting/checks-refused` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `troubleshooting/gpu-off` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
+| `troubleshooting/checks-auth-failed` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `troubleshooting/checks-ready` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `troubleshooting/checks-refused` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
+| `troubleshooting/gpu-off` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `troubleshooting/sign-in-locked` | all | outdated | changed: code |
 | `updates/container` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/install` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/notification-turn-off` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/package` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/save-bar` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `updates/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `updates/save-bar` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/security-release` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/settings` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/tab-available` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/tab-current` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/tab-history` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `updates/settings` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `updates/tab-available` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `updates/tab-current` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `updates/tab-history` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `usage-statistics/feature-usage` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `usage-statistics/last-sent` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `usage-statistics/page` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `usage-statistics/last-sent` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `usage-statistics/page` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `usage-statistics/plugin-meters` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `usage-statistics/plugin-sharing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `usage-statistics/settings` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `usage-statistics/status` | es.dark, es.light, fr.dark, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `usage-statistics/settings` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
+| `usage-statistics/status` | es.dark, es.light, it.dark, it.light, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `users/accounts` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `users/edit-user` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `users/new-user` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
