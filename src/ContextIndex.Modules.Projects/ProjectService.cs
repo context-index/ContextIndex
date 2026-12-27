@@ -406,7 +406,10 @@ public sealed class ProjectService(
 
         // Where and what is read (path, Git mode, remote, Git ref, extension list or kind, .gitignore handling) and the knowledge scope
         // label are administrator-only; maintainers may still rename, schedule, enable/disable, change exclusions and remove folders.
-        var locationChanged = update.Folders.Where(f => existing.Folders.FirstOrDefault(e => e.Id == f.Id) is not { } current || LocationDiffers(current, f)).ToList();
+        // A folder turning enabled is checked too, even with the same stored path: an unmapped folder from a project import keeps the
+        // bundle's own claimed path or remote while disabled, unchecked by design (it is not read); enabling it is the moment it is read.
+        var locationChanged = update.Folders.Where(f => existing.Folders.FirstOrDefault(e => e.Id == f.Id) is not { } current
+            || LocationDiffers(current, f) || (!current.Enabled && f.Enabled)).ToList();
         if (!scope.IsAdministrator && locationChanged.Count > 0)
             throw new AccessDeniedException(ServiceMessages.ProjectLocationAdminOnly);
         ThrowIfAny(policy.ValidateFolders(locationChanged));
