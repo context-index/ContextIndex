@@ -7,13 +7,17 @@ using System.Security.Claims;
 using AngleSharp.Dom;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
+using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
+using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
+using ContextIndex.Infrastructure.TokenAnalytics;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Projects;
@@ -131,6 +135,30 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         Assert.Equal(["1"], Values(cut));
     }
 
+    [Fact]
+    public void The_token_tiles_show_the_token_analytics_of_the_last_30_days()
+    {
+        using (var db = CreateDb())
+        {
+            db.TokenUsage.Add(new TokenUsageRecord
+            {
+                Timestamp = now, Day = DateOnly.FromDateTime(now.UtcDateTime).DayNumber, Channel = "mcp", Operation = "search",
+                ClientKind = "local", CountingMethod = "chars4", ReturnedTokens = 1_500, NaiveTokens = 20_000,
+            });
+            db.SaveChanges();
+        }
+        context.Services.AddSingleton<ISettingsStore, DefaultSettings>();
+        context.Services.AddSingleton(IndexingPageLoadingTests.Stub<IExtensionPointResolver>.Create(new IndexingPageLoadingTests.BlockingStatistics()));
+        context.Services.AddSingleton<ExtensionStateStore>();
+        context.Services.AddSingleton<TokenAnalyticsRecorder>();
+        context.Services.AddSingleton<TokenAnalyticsService>();
+        var cut = Render();
+
+        cut.WaitForAssertion(() => Assert.Equal("18.5k", One(cut, "[data-testid=overview-tokens-saved] .ci-stat-value").TextContent.Trim()));
+        Assert.Equal("1,500", One(cut, "[data-testid=overview-tokens-returned] .ci-stat-value").TextContent.Trim());
+        Assert.Contains("93 % less than the 20k without the index", One(cut, "[data-testid=overview-tokens-saved]").TextContent, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(999, "999")]
     [InlineData(12_400, "12.4k")]
@@ -201,6 +229,12 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         options.UseOpenIddict();
         options.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, ProviderAwareModelCacheKeyFactory>();
         return new ContextIndexDbContext(options.Options);
+    }
+
+    private sealed class DefaultSettings : ISettingsStore
+    {
+        public Task<SystemSettings> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(new SystemSettings());
+        public Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private sealed class Anonymous : AuthenticationStateProvider
