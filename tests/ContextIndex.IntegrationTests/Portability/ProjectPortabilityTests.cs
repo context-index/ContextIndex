@@ -135,6 +135,31 @@ public sealed class ProjectPortabilityTests
     }
 
     [Fact]
+    public async Task Enabling_an_unmapped_folder_is_checked_like_a_location_change()
+    {
+        var (source, bundle) = await ExportAsync();
+        await using var first = source;
+        await using var target = new Server();
+        await target.EnsureAdminAsync();
+        await target.AddHashProfileAsync(isDefault: false);
+        await target.ImportAsync(bundle);
+
+        var project = await target.UseAsync(sp => sp.GetRequiredService<ProjectService>().GetAsync(Server.Admin, Project, Ct)) ?? throw new InvalidOperationException();
+        var folder = project.Folders.Single(f => !f.Enabled);
+        Assert.True(folder.Path.Length > 0);
+        folder.Enabled = true;
+
+        // A maintainer may enable/disable folders, but turning on this one needs an administrator: its path came from the bundle,
+        // unchecked while disabled (it is not read), so enabling it is itself a location change even though the path field is unchanged.
+        var maintainer = new AccessScope { IsAuthenticated = true, UserId = "maint", DisplayName = "maint", CanManageAll = true };
+        await Assert.ThrowsAsync<AccessDeniedException>(
+            () => target.UseAsync(sp => sp.GetRequiredService<ProjectService>().UpdateAsync(maintainer, project, Ct)));
+
+        var updated = await target.UseAsync(sp => sp.GetRequiredService<ProjectService>().UpdateAsync(Server.Admin, project, Ct));
+        Assert.True(updated.Folders.Single(f => f.Id == folder.Id).Enabled);
+    }
+
+    [Fact]
     public async Task A_mapped_folder_keeps_its_vectors_and_reembedding_leaves_them_out()
     {
         var (source, bundle) = await ExportAsync();
