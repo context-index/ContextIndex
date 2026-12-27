@@ -81,7 +81,7 @@ Passa il puntatore su una barra per vedere il progetto, l'ora e i conteggi. Le e
 
 <Screenshot
   name="overview/health"
-  alt="Il riquadro Stato del sistema: archivio vettoriale, copertura degli embedding, arretrato degli embedding, esecuzioni di indicizzazione, Git e richieste MCP"
+  alt="Il riquadro Stato del sistema: archivio vettoriale, copertura degli embedding, arretrato degli embedding, esecuzioni di indicizzazione e Git"
 />
 
 | Riga | Contenuto | Colore |
@@ -91,7 +91,6 @@ Passa il puntatore su una barra per vedere il progetto, l'ora e i conteggi. Le e
 | <span class="ci-ui" data-key="EmbeddingBacklog">Arretrato degli embedding</span> | <span class="ci-ui" data-key="BacklogEmpty">Vuoto</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Tutti i chunk indicizzati hanno un embedding.</span>) oppure <span class="ci-ui">… chunk</span> (<span class="ci-ui" data-key="BacklogPendingHint">Gli embedding vengono creati dopo l'indicizzazione; fino ad allora i risultati semantici sono incompleti.</span>) | Verde / blu |
 | <span class="ci-ui" data-key="IndexRunRetention">Esecuzioni di indicizzazione</span> | <span class="ci-ui">… in 30 giorni</span> e <span class="ci-ui">… esecuzioni non riuscite · … errori nei file</span> | Ambra se un'esecuzione non è riuscita |
 | Git | <span class="ci-ui" data-key="Available">Disponibile</span> (<span class="ci-ui" data-key="GitAvailableHint">Branch, commit e worktree vengono registrati.</span>) oppure <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponibile</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span>) | Verde / ambra |
-| <span class="ci-ui" data-key="McpRequests">Richieste MCP</span> | Richieste MCP degli ultimi 30 giorni | Neutro |
 
 In fondo gli amministratori trovano <span class="ci-ui" data-key="OpenOperationsDashboard">Apri dashboard operativa</span> e <span class="ci-ui" data-key="OpenDiagnostics">Apri diagnostica</span>;
 gli altri utenti <span class="ci-ui" data-key="NavIndexingJobs">Processi di indicizzazione</span>.

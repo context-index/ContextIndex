@@ -83,7 +83,7 @@ Pasa el cursor sobre una barra para ver el proyecto, la hora y las cifras. Las e
 
 <Screenshot
   name="overview/health"
-  alt="La tarjeta Estado del sistema: almacén de vectores, cobertura de embeddings, embeddings pendientes, ejecuciones de indexación, Git y solicitudes MCP"
+  alt="La tarjeta Estado del sistema: almacén de vectores, cobertura de embeddings, embeddings pendientes, ejecuciones de indexación y Git"
 />
 
 | Línea | Muestra | Color |
@@ -93,7 +93,6 @@ Pasa el cursor sobre una barra para ver el proyecto, la hora y las cifras. Las e
 | <span class="ci-ui" data-key="EmbeddingBacklog">Embeddings pendientes</span> | <span class="ci-ui" data-key="BacklogEmpty">Vacío</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Todos los fragmentos indexados tienen embeddings.</span>) o <span class="ci-ui">… fragmentos</span> (<span class="ci-ui" data-key="BacklogPendingHint">Los embeddings se crean después de la indexación; hasta entonces, los resultados semánticos están incompletos.</span>) | Verde / azul |
 | <span class="ci-ui" data-key="IndexRunRetention">Ejecuciones de indexación</span> | <span class="ci-ui">… en 30 días</span> y <span class="ci-ui">… ejecuciones con errores · … errores de archivo</span> | Ámbar cuando ha fallado una ejecución |
 | Git | <span class="ci-ui" data-key="Available">Disponible</span> (<span class="ci-ui" data-key="GitAvailableHint">Se registran ramas, commits y worktrees.</span>) o <span class="ci-ui" data-key="AccelerationState_unavailable">No disponible</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Instala Git y haz que esté disponible en el PATH para indexar referencias de Git y mostrar información del repositorio.</span>) | Verde / ámbar |
-| <span class="ci-ui" data-key="McpRequests">Solicitudes MCP</span> | Solicitudes MCP de los últimos 30 días | Neutro |
 
 En la parte inferior, los administradores encontrarán <span class="ci-ui" data-key="OpenOperationsDashboard">Abrir panel de operaciones</span> y <span class="ci-ui" data-key="OpenDiagnostics">Abrir diagnóstico</span>;
 los demás usuarios, <span class="ci-ui" data-key="NavIndexingJobs">Trabajos de indexación</span>.
