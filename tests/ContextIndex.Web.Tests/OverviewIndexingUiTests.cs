@@ -14,6 +14,7 @@ using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
 using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
+using ContextIndex.Core.Usage;
 using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
@@ -152,11 +153,20 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         context.Services.AddSingleton<ExtensionStateStore>();
         context.Services.AddSingleton<TokenAnalyticsRecorder>();
         context.Services.AddSingleton<TokenAnalyticsService>();
+        var counters = new FeatureUsageCounters();
+        context.Services.AddSingleton(counters);
         var cut = Render();
 
         cut.WaitForAssertion(() => Assert.Equal("18.5k", One(cut, "[data-testid=overview-tokens-saved] .ci-stat-value").TextContent.Trim()));
         Assert.Equal("1,500", One(cut, "[data-testid=overview-tokens-returned] .ci-stat-value").TextContent.Trim());
         Assert.Contains("93 % less than the 20k without the index", One(cut, "[data-testid=overview-tokens-saved]").TextContent, StringComparison.Ordinal);
+
+        // A finished run loads the figures again; the view of the tiles stays one use, counted under no other token analytics key.
+        AddRuns([Run(minutesAgo: 0, added: 4)]);
+        context.Services.GetRequiredService<IIndexProgressTracker>().Complete("alpha", nameof(IndexRunStatus.Succeeded));
+        cut.WaitForAssertion(() => Assert.Equal(["4"], Values(cut)), TimeSpan.FromSeconds(10));
+        var summaries = counters.Snapshot().Where(c => c.Key.StartsWith("feature:token-analytics.summary.", StringComparison.Ordinal));
+        Assert.Equal([KeyValuePair.Create("feature:token-analytics.summary.overview", 1L)], summaries);
     }
 
     [Theory]

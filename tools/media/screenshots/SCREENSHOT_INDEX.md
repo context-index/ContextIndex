@@ -1345,31 +1345,31 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat-analytics/by-user` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `chat-analytics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `chat-analytics/totals` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat/answer` | all | outdated | changed: code |
-| `chat/attachment-plugin` | all | outdated | changed: code |
-| `chat/background` | all | outdated | changed: code |
-| `chat/composer` | all | outdated | changed: code |
-| `chat/consent` | all | outdated | changed: code |
-| `chat/documentation` | ar.dark, ar.light, de.dark, de.light, el.light, en.dark, en.light, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code |
+| `chat/answer` | all | outdated | changed: code, capture |
+| `chat/attachment-plugin` | all | outdated | changed: code, capture |
+| `chat/background` | all | outdated | changed: code, capture |
+| `chat/composer` | all | outdated | changed: code, capture |
+| `chat/consent` | all | outdated | changed: code, capture |
+| `chat/documentation` | ar.dark, ar.light, de.dark, de.light, el.light, en.dark, en.light, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, capture |
 | `chat/documentation` | el.dark, es.dark | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat/header` | all | outdated | changed: code |
-| `chat/memory` | all | outdated | changed: code |
-| `chat/model-issue` | all | outdated | changed: code |
-| `chat/options` | all | outdated | changed: code |
-| `chat/page` | all | outdated | changed: code |
-| `chat/picker` | all | outdated | changed: code |
-| `chat/picker-busy` | all | outdated | changed: code |
-| `chat/picker-vision` | all | outdated | changed: code |
-| `chat/queued` | all | outdated | changed: code |
-| `chat/scope` | all | outdated | changed: code |
-| `chat/sidebar` | all | outdated | changed: code |
-| `chat/sources` | all | outdated | changed: code |
-| `chat/stop` | all | outdated | changed: code |
-| `chat/think-hint` | all | outdated | changed: code |
-| `chat/unseen` | all | outdated | changed: code |
+| `chat/header` | all | outdated | changed: code, capture |
+| `chat/memory` | all | outdated | changed: code, capture |
+| `chat/model-issue` | all | outdated | changed: code, capture |
+| `chat/options` | all | outdated | changed: code, capture |
+| `chat/page` | all | outdated | changed: code, capture |
+| `chat/picker` | all | outdated | changed: code, capture |
+| `chat/picker-busy` | all | outdated | changed: code, capture |
+| `chat/picker-vision` | all | outdated | changed: code, capture |
+| `chat/queued` | all | outdated | changed: code, capture |
+| `chat/scope` | all | outdated | changed: code, capture |
+| `chat/sidebar` | all | outdated | changed: code, capture |
+| `chat/sources` | all | outdated | changed: code, capture |
+| `chat/stop` | all | outdated | changed: code, capture |
+| `chat/think-hint` | all | outdated | changed: code, capture |
+| `chat/unseen` | all | outdated | changed: code, capture |
 | `chat/warmup` | all | outdated | changed: code |
-| `chat/welcome` | all | outdated | changed: code |
-| `chat/welcome-documentation` | all | outdated | changed: code |
+| `chat/welcome` | all | outdated | changed: code, capture |
+| `chat/welcome-documentation` | all | outdated | changed: code, capture |
 | `client-agents/account-approve` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `client-agents/account-code` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `client-agents/account-page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1435,31 +1435,31 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `embeddings/tab-vector-spaces` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/use-model` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/vulkan-driver` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `explorer/entity` | all | outdated | changed: code |
-| `explorer/entity-tab-diagram` | all | outdated | changed: code |
-| `explorer/entity-tab-impact` | all | outdated | changed: code |
-| `explorer/entity-tab-overview` | all | outdated | changed: code |
-| `explorer/entity-tab-relationships` | all | outdated | changed: code |
-| `explorer/entity-tab-trace` | all | outdated | changed: code |
-| `explorer/hierarchy` | all | outdated | changed: code |
-| `explorer/page` | all | outdated | changed: code |
-| `explorer/table` | all | outdated | changed: code |
-| `explorer/table-tab-columns` | all | outdated | changed: code |
-| `explorer/table-tab-definitions` | all | outdated | changed: code |
-| `explorer/table-tab-relationships` | all | outdated | changed: code |
-| `graph/architecture` | all | outdated | changed: code |
-| `graph/canvas-toolbar` | all | outdated | changed: code |
-| `graph/cross-project` | all | outdated | changed: code |
-| `graph/evidence` | all | outdated | changed: code |
-| `graph/files` | all | outdated | changed: code |
-| `graph/knowledge` | all | outdated | changed: code |
-| `graph/landing` | all | outdated | changed: code |
-| `graph/mermaid` | all | outdated | changed: code |
-| `graph/reset-expansions` | all | outdated | changed: code |
-| `graph/table` | all | outdated | changed: code |
-| `graph/toolbar` | all | outdated | changed: code |
-| `impact/page` | all | outdated | changed: code |
-| `impact/report` | all | outdated | changed: code |
+| `explorer/entity` | all | outdated | changed: code, capture |
+| `explorer/entity-tab-diagram` | all | outdated | changed: code, capture |
+| `explorer/entity-tab-impact` | all | outdated | changed: code, capture |
+| `explorer/entity-tab-overview` | all | outdated | changed: code, capture |
+| `explorer/entity-tab-relationships` | all | outdated | changed: code, capture |
+| `explorer/entity-tab-trace` | all | outdated | changed: code, capture |
+| `explorer/hierarchy` | all | outdated | changed: code, capture |
+| `explorer/page` | all | outdated | changed: code, capture |
+| `explorer/table` | all | outdated | changed: code, capture |
+| `explorer/table-tab-columns` | all | outdated | changed: code, capture |
+| `explorer/table-tab-definitions` | all | outdated | changed: code, capture |
+| `explorer/table-tab-relationships` | all | outdated | changed: code, capture |
+| `graph/architecture` | all | outdated | changed: code, capture |
+| `graph/canvas-toolbar` | all | outdated | changed: code, capture |
+| `graph/cross-project` | all | outdated | changed: code, capture |
+| `graph/evidence` | all | outdated | changed: code, capture |
+| `graph/files` | all | outdated | changed: code, capture |
+| `graph/knowledge` | all | outdated | changed: code, capture |
+| `graph/landing` | all | outdated | changed: code, capture |
+| `graph/mermaid` | all | outdated | changed: code, capture |
+| `graph/reset-expansions` | all | outdated | changed: code, capture |
+| `graph/table` | all | outdated | changed: code, capture |
+| `graph/toolbar` | all | outdated | changed: code, capture |
+| `impact/page` | all | outdated | changed: code, capture |
+| `impact/report` | all | outdated | changed: code, capture |
 | `indexing/all-running` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `indexing/diagnostics` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `indexing/now` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1468,24 +1468,24 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `indexing/run-filters` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `indexing/run-log` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `indexing/runs` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/build-state` | all | outdated | changed: code |
-| `interface/collapsed` | all | outdated | changed: code |
+| `interface/build-state` | all | outdated | changed: code, capture |
+| `interface/collapsed` | all | outdated | changed: code, capture |
 | `interface/dark-mode-dialog` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `interface/dark-mode-dialog-not-approved` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `interface/dark-mode-notice` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/indexing-menu` | all | outdated | changed: code |
-| `interface/language` | all | outdated | changed: code |
-| `interface/model-downloads-menu` | all | outdated | changed: code |
-| `interface/notifications` | all | outdated | changed: code |
-| `interface/phone` | all | outdated | changed: code |
-| `interface/phone-menu` | all | outdated | changed: code |
-| `interface/search` | all | outdated | changed: code |
-| `interface/shell` | all | outdated | changed: code |
-| `interface/sidenav` | all | outdated | changed: code |
-| `interface/switcher` | all | outdated | changed: code |
+| `interface/indexing-menu` | all | outdated | changed: code, capture |
+| `interface/language` | all | outdated | changed: code, capture |
+| `interface/model-downloads-menu` | all | outdated | changed: code, capture |
+| `interface/notifications` | all | outdated | changed: code, capture |
+| `interface/phone` | all | outdated | changed: code, text, capture |
+| `interface/phone-menu` | all | outdated | changed: code, text, capture |
+| `interface/search` | all | outdated | changed: code, capture |
+| `interface/shell` | all | outdated | changed: code, capture |
+| `interface/sidenav` | all | outdated | changed: code, capture |
+| `interface/switcher` | all | outdated | changed: code, capture |
 | `interface/theme-switch` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/topbar` | all | outdated | changed: code |
-| `interface/user-menu` | all | outdated | changed: code |
+| `interface/topbar` | all | outdated | changed: code, capture |
+| `interface/user-menu` | all | outdated | changed: code, capture |
 | `interface/user-menu-cloud` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `license/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `logs/delete-dialog` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1553,8 +1553,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `operations/health` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `operations/kpis` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `operations/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `overview/health` | all | outdated | changed: code |
-| `overview/page` | all | outdated | changed: code |
+| `overview/health` | all | outdated | changed: code, capture |
+| `overview/page` | all | outdated | changed: code, capture |
 | `overview/token-kpis` | all | missing | not generated yet |
 | `plugin-store/card-states` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugin-ui/admin-list` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1643,42 +1643,42 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `profile/recovery-codes` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `profile/rename-method` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `profile/security` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `projects/change-database` | all | outdated | changed: code |
+| `projects/change-database` | all | outdated | changed: code, capture |
 | `projects/compositions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `projects/database` | all | outdated | changed: code |
-| `projects/detail` | all | outdated | changed: code |
-| `projects/file-limits` | all | outdated | changed: code |
-| `projects/folder` | all | outdated | changed: code |
-| `projects/links` | all | outdated | changed: code |
-| `projects/list` | all | outdated | changed: code |
-| `projects/quality` | all | outdated | changed: code |
-| `projects/range-custom` | all | outdated | changed: code |
-| `projects/savebar` | all | outdated | changed: code |
-| `projects/savebar-dirty` | all | outdated | changed: code |
-| `projects/statistics` | all | outdated | changed: code |
-| `projects/statistics-tab-indexing` | all | outdated | changed: code |
-| `projects/statistics-tab-overview` | all | outdated | changed: code |
-| `projects/statistics-tab-quality` | all | outdated | changed: code |
-| `projects/statistics-tab-usage` | all | outdated | changed: code |
-| `projects/structure` | all | outdated | changed: code |
-| `projects/tab-indexing` | all | outdated | changed: code |
-| `projects/tab-overview` | all | outdated | changed: code |
-| `projects/tab-search` | all | outdated | changed: code |
-| `projects/tab-settings` | all | outdated | changed: code |
-| `projects/tab-sources` | all | outdated | changed: code |
-| `projects/usage` | all | outdated | changed: code |
-| `projects/wizard-browse` | all | outdated | changed: code |
-| `projects/wizard-database` | all | outdated | changed: code |
-| `projects/wizard-details` | all | outdated | changed: code |
-| `projects/wizard-embedding` | all | outdated | changed: code |
-| `projects/wizard-errors` | all | outdated | changed: code |
-| `projects/wizard-filetypes` | all | outdated | changed: code |
-| `projects/wizard-folder` | all | outdated | changed: code |
-| `projects/wizard-review` | all | outdated | changed: code |
-| `projects/wizard-schedule` | all | outdated | changed: code |
-| `projects/wizard-sources` | all | outdated | changed: code |
+| `projects/database` | all | outdated | changed: code, capture |
+| `projects/detail` | all | outdated | changed: code, capture |
+| `projects/file-limits` | all | outdated | changed: code, capture |
+| `projects/folder` | all | outdated | changed: code, capture |
+| `projects/links` | all | outdated | changed: code, capture |
+| `projects/list` | all | outdated | changed: code, capture |
+| `projects/quality` | all | outdated | changed: code, capture |
+| `projects/range-custom` | all | outdated | changed: code, capture |
+| `projects/savebar` | all | outdated | changed: code, capture |
+| `projects/savebar-dirty` | all | outdated | changed: code, capture |
+| `projects/statistics` | all | outdated | changed: code, capture |
+| `projects/statistics-tab-indexing` | all | outdated | changed: code, capture |
+| `projects/statistics-tab-overview` | all | outdated | changed: code, capture |
+| `projects/statistics-tab-quality` | all | outdated | changed: code, capture |
+| `projects/statistics-tab-usage` | all | outdated | changed: code, capture |
+| `projects/structure` | all | outdated | changed: code, capture |
+| `projects/tab-indexing` | all | outdated | changed: code, capture |
+| `projects/tab-overview` | all | outdated | changed: code, capture |
+| `projects/tab-search` | all | outdated | changed: code, capture |
+| `projects/tab-settings` | all | outdated | changed: code, capture |
+| `projects/tab-sources` | all | outdated | changed: code, capture |
+| `projects/usage` | all | outdated | changed: code, capture |
+| `projects/wizard-browse` | all | outdated | changed: code, capture |
+| `projects/wizard-database` | all | outdated | changed: code, capture |
+| `projects/wizard-details` | all | outdated | changed: code, capture |
+| `projects/wizard-embedding` | all | outdated | changed: code, capture |
+| `projects/wizard-errors` | all | outdated | changed: code, capture |
+| `projects/wizard-filetypes` | all | outdated | changed: code, capture |
+| `projects/wizard-folder` | all | outdated | changed: code, capture |
+| `projects/wizard-review` | all | outdated | changed: code, capture |
+| `projects/wizard-schedule` | all | outdated | changed: code, capture |
+| `projects/wizard-sources` | all | outdated | changed: code, capture |
 | `release-notes/new-for-you` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `release-notes/page` | all | outdated | changed: code |
+| `release-notes/page` | all | outdated | changed: code, capture |
 | `reports/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/tab-api-mcp` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `reports/tab-indexing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1688,15 +1688,15 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `search-quality/kpis` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `search-quality/reference` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `search/attachment` | all | outdated | changed: code |
-| `search/attachment-link` | all | outdated | changed: code |
-| `search/document` | all | outdated | changed: code |
-| `search/document-load-more` | all | outdated | changed: code |
-| `search/empty` | all | outdated | changed: code |
-| `search/filters` | all | outdated | changed: code |
-| `search/page` | all | outdated | changed: code |
-| `search/reranked` | all | outdated | changed: code, text |
-| `search/result` | all | outdated | changed: code |
+| `search/attachment` | all | outdated | changed: code, capture |
+| `search/attachment-link` | all | outdated | changed: code, capture |
+| `search/document` | all | outdated | changed: code, capture |
+| `search/document-load-more` | all | outdated | changed: code, capture |
+| `search/empty` | all | outdated | changed: code, capture |
+| `search/filters` | all | outdated | changed: code, capture |
+| `search/page` | all | outdated | changed: code, capture |
+| `search/reranked` | all | outdated | changed: code, text, capture |
+| `search/result` | all | outdated | changed: code, capture |
 | `settings/attachments` | all | missing | not generated yet |
 | `settings/code-extensions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/embedding-scope` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1750,7 +1750,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `sign-in/two-factor` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `sign-in/two-factor-setup` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `sso/login` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `support/page` | all | outdated | changed: code |
+| `support/page` | all | outdated | changed: code, capture |
 | `system-monitor/cpu` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `system-monitor/disks` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `system-monitor/gpu` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |

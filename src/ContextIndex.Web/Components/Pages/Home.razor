@@ -252,6 +252,7 @@ else
     private DateTime lastLoad;
     private bool reloading;
     private bool reloadRequested;
+    private bool tokensCounted;
     /// <summary>Runs that end shortly after each other are read together, at most this often.</summary>
     private static readonly TimeSpan ReloadInterval = TimeSpan.FromSeconds(2);
 
@@ -319,9 +320,14 @@ else
             Build(projects, status, changes, finished);
         });
         // Separate from the statistics: a failure leaves the two token tiles empty, not the whole page.
-        if (ok)
-            await TryAsync(async () => tokens = await QueryAsync((sp, scope, ct) =>
-                sp.Get<TokenAnalyticsService>().SummaryAsync(scope, new TokenAnalyticsQuery { Range = "30d" }, "overview", ct)));
+        if (ok && await TryAsync(async () => tokens = await QueryAsync((sp, scope, ct) =>
+                sp.Get<TokenAnalyticsService>().SummaryAsync(scope, new TokenAnalyticsQuery { Range = "30d" }, "overview", ct)))
+            && !tokensCounted)
+        {
+            // Once per view, not per reload: the page reads the figures again after every index run.
+            tokensCounted = true;
+            CountFeature("token-analytics.summary.overview");
+        }
         if (!ok && stats is null) loadError = L["OverviewLoadFailed"];
         lastLoad = DateTime.UtcNow;
     }

@@ -100,9 +100,9 @@ public sealed partial class FeatureUsageTests
     // lines "category:name" and "settings.<list>:<value>" joined by \n); the receiver's features.test.ts pins the same receiver triple.
     // When this test fails, sync: add the new keys (and settings) to the receiver's list and raise its version by one, set this list's version
     // to the receiver's, move a key removed here into ReceiverOnlyKeys (the receiver never drops one), then update the triples here and there.
-    private const int KeyListVersion = 8;
-    private static readonly (int Keys, string Sha256) AppKeyList = (2293, "303086d19e627e403413b7cc02ec14529d2b8b3c12732decf468e5ec7ce75276");
-    private static readonly (int Keys, string Sha256) ReceiverKeyList = (2319, "e233824a22f0a477c68131ec24f9cb2e3880c9e259e948c02234e290cd1920dc");
+    private const int KeyListVersion = 11;
+    private static readonly (int Keys, string Sha256) AppKeyList = (2294, "7d585fa025f02b29e72cd61b0a4f6b9a11bd97c035c55f3539ab2a316c203df5");
+    private static readonly (int Keys, string Sha256) ReceiverKeyList = (2331, "779a420dfe457f3180e88316bf276cc35d628ca3f88a19330412423923cee393");
 
     /// <summary>Keys only the receiver keeps: older clients still send them, this build no longer counts them.</summary>
     private static readonly string[] ReceiverOnlyKeys =
@@ -118,6 +118,11 @@ public sealed partial class FeatureUsageTests
         // keys synced to the receiver from a branch (2026-11-28) that never reached main
         "feature:plugins.upsell.qdrant.clicked", "feature:plugins.upsell.qdrant.comparison-shown", "feature:plugins.upsell.qdrant.dismissed",
         "feature:plugins.upsell.qdrant.opened", "feature:plugins.upsell.qdrant.shown",
+        // project export and import: synced to the receiver from the beta.9 branch (2026-12-26), not in this build; remove them from here
+        // when that branch is merged
+        "cli:projects.export.local", "cli:projects.export.remote", "cli:projects.import-check.local", "cli:projects.import-check.remote",
+        "cli:projects.import.local", "cli:projects.import.remote", "feature:project-export", "feature:project-import",
+        "feature:project-import.failed", "feature:project-import.reembed", "page:/projects/new/import",
     ];
 
     [Fact]

@@ -2660,7 +2660,7 @@
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:client-agents/account-approve", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string LastDays"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -2692,10 +2692,10 @@
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
-{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "string OverviewMcpCalls"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "string OverviewMcpCalls"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "string TokenAnalyticsReturned"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "string TokenAnalyticsSaved"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -5631,10 +5631,6 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6951,10 +6947,6 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8869,10 +8861,6 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10678,10 +10666,6 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11523,7 +11507,7 @@
 {"asset": "screenshot:interface/phone", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:interface/phone", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:interface/phone", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:interface/phone", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
+{"asset": "screenshot:interface/phone", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string LastDays"}
 {"asset": "screenshot:interface/phone", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:interface/phone", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:interface/phone", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -11555,10 +11539,10 @@
 {"asset": "screenshot:interface/phone", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/phone", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/phone", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
-{"asset": "screenshot:interface/phone", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "string OverviewMcpCalls"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "string OverviewMcpCalls"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "string TokenAnalyticsReturned"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "string TokenAnalyticsSaved"}
 {"asset": "screenshot:interface/phone", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11578,7 +11562,7 @@
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:interface/phone-menu", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string LastDays"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -11610,10 +11594,10 @@
 {"asset": "screenshot:interface/phone-menu", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
-{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "string OverviewMcpCalls"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "string OverviewMcpCalls"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "string TokenAnalyticsReturned"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "string TokenAnalyticsSaved"}
 {"asset": "screenshot:interface/phone-menu", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone-menu", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone-menu", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -13207,7 +13191,7 @@
 {"asset": "screenshot:overview/token-kpis", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:overview/token-kpis", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string LastDays"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:overview/token-kpis", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -17261,10 +17245,6 @@
 {"asset": "screenshot:search/reranked", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:search/reranked", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:search/reranked", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:search/reranked", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
-{"asset": "screenshot:search/reranked", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
