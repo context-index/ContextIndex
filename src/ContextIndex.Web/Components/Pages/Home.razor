@@ -33,6 +33,10 @@
         }
     </Description>
     <ChildContent>
+        @if (stats is not null)
+        {
+            <AutoRefreshControl OnRefresh="RefreshAsync" StorageKey="@(AutoRefreshKey + CurrentScope?.UserId)" />
+        }
         <Button Href="/reports" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.Chart">@L["Reports"]</Button>
         @if (CurrentScope?.IsAdministrator == true)
         {
@@ -252,6 +256,10 @@ else
     private DateTime lastLoad;
     private bool reloading;
     private bool reloadRequested;
+    /// <summary>A requested load that reports its errors (every one but the auto-refresh).</summary>
+    private bool reportRequested;
+    /// <summary>The browser storage key of the auto-refresh choice (followed by the user id).</summary>
+    public const string AutoRefreshKey = "ci-overview-auto-refresh:";
     private bool tokensCounted;
     /// <summary>Runs that end shortly after each other are read together, at most this often.</summary>
     private static readonly TimeSpan ReloadInterval = TimeSpan.FromSeconds(2);
@@ -274,8 +282,11 @@ else
     /// Loads the page's data; a request while a load runs or right after one is not dropped but served by one more load after
     /// <see cref="ReloadInterval"/> (a run of a few changed files ends within a second or two of the previous load).
     /// </summary>
-    private async Task ReloadAsync()
+    private async Task ReloadAsync(bool quiet = false)
     {
+        // An auto-refresh tick during a load has nothing to add to it.
+        if (quiet && reloading) return;
+        reportRequested |= !quiet;
         reloadRequested = true;
         if (reloading) return;
         reloading = true;
@@ -286,7 +297,9 @@ else
                 var wait = lastLoad + ReloadInterval - DateTime.UtcNow;
                 if (wait > TimeSpan.Zero) await Task.Delay(wait, Aborted);
                 reloadRequested = false;
-                await LoadAsync();
+                var report = reportRequested;
+                reportRequested = false;
+                await LoadAsync(quiet: !report);
                 StateHasChanged();
             }
         }
@@ -300,10 +313,29 @@ else
         }
     }
 
-    private async Task LoadAsync()
+    /// <summary>The auto-refresh: this page's data only, without error toasts (the last figures stay and the next tick tries again).</summary>
+    private Task RefreshAsync() => ReloadAsync(quiet: true);
+
+    private Task LoadAsync() => LoadAsync(quiet: false);
+
+    private async Task LoadAsync(bool quiet)
     {
         loadError = null;
-        var ok = await TryAsync(async () =>
+        async Task<bool> Attempt(Func<Task> read)
+        {
+            if (!quiet) return await TryAsync(read);
+            try
+            {
+                await read();
+                return true;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException && !Aborted.IsCancellationRequested)
+            {
+                return false;
+            }
+        }
+
+        var ok = await Attempt(async () =>
         {
             var scope = await GetScopeAsync();
             // The overview shows no usage breakdown (per day / channel / tool): those queries are skipped.
@@ -320,7 +352,7 @@ else
             Build(projects, status, changes, finished);
         });
         // Separate from the statistics: a failure leaves the two token tiles empty, not the whole page.
-        if (ok && await TryAsync(async () => tokens = await QueryAsync((sp, scope, ct) =>
+        if (ok && await Attempt(async () => tokens = await QueryAsync((sp, scope, ct) =>
                 sp.Get<TokenAnalyticsService>().SummaryAsync(scope, new TokenAnalyticsQuery { Range = "30d" }, "overview", ct)))
             && !tokensCounted)
         {

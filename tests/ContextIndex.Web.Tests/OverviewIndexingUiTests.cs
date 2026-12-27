@@ -47,6 +47,7 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
     private readonly string directory = Path.Combine(Path.GetTempPath(), "ci-overview-page-" + Guid.NewGuid().ToString("N"));
     private readonly string connectionString;
     private readonly DateTimeOffset now = DateTimeOffset.UtcNow;
+    private readonly ManualTimers clock = new();
 
     public OverviewIndexingUiTests()
     {
@@ -80,6 +81,8 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         context.Services.AddScoped<ProjectService>();
         context.Services.AddScoped<IndexStatusService>();
         context.Services.AddScoped<SourcePolicyService>();
+        context.Services.AddSingleton<TimeProvider>(clock);
+        context.Services.AddScoped<PageVisibility>();
         context.ComponentFactories.AddStub<PluginSlot>();
     }
 
@@ -201,6 +204,25 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         context.Services.GetRequiredService<IIndexProgressTracker>().Complete("alpha", nameof(IndexRunStatus.Succeeded));
 
         cut.WaitForAssertion(() => Assert.Equal(["10", "2"], Values(cut)));
+    }
+
+    [Fact]
+    public async Task With_auto_refresh_on_the_page_reads_its_data_again_until_it_is_left()
+    {
+        context.JSInterop.Setup<string?>("localStorage.getItem", invocation => invocation.Arguments[0] is string key && key.StartsWith(Home.AutoRefreshKey, StringComparison.Ordinal))
+            .SetResult("on:5");
+        AddRuns([Run(minutesAgo: 60, added: 10)]);
+        var cut = Render();
+        cut.WaitForAssertion(() => Assert.Equal(1, clock.Active));
+
+        // No indexing event announces this run: only the timer can bring it onto the page.
+        AddRuns([Run(minutesAgo: 0, changed: 2)]);
+        Assert.Equal(["10"], Values(cut));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        cut.WaitForAssertion(() => Assert.Equal(["10", "2"], Values(cut)));
+
+        await context.DisposeComponentsAsync();
+        Assert.True(SpinWait.SpinUntil(() => clock.Active == 0, TestHost.Wait), "The timer is still alive after the page was left");
     }
 
     private IRenderedComponent<Home> Render()
