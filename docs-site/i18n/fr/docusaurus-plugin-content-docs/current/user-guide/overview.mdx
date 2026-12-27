@@ -83,7 +83,7 @@ Survole une barre pour voir le projet, l'heure et les chiffres. Les exécutions 
 
 <Screenshot
   name="overview/health"
-  alt="La carte de l'état du système : magasin de vecteurs, couverture des embeddings, file d'attente des embeddings, exécutions d'indexation, Git et requêtes MCP"
+  alt="La carte de l'état du système : magasin de vecteurs, couverture des embeddings, file d'attente des embeddings, exécutions d'indexation et Git"
 />
 
 | Ligne | Contenu affiché | Couleur |
@@ -93,7 +93,6 @@ Survole une barre pour voir le projet, l'heure et les chiffres. Les exécutions 
 | <span class="ci-ui" data-key="EmbeddingBacklog">File d'attente des embeddings</span> | <span class="ci-ui" data-key="BacklogEmpty">Vide</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Tous les fragments indexés ont des embeddings.</span>) ou <span class="ci-ui">… fragments</span> (<span class="ci-ui" data-key="BacklogPendingHint">Les embeddings sont créés après l'indexation ; d'ici là, les résultats sémantiques sont incomplets.</span>) | Vert / bleu |
 | <span class="ci-ui" data-key="IndexRunRetention">Exécutions d'indexation</span> | <span class="ci-ui">… en 30 jours</span> et <span class="ci-ui">… exécutions en échec · … erreurs de fichiers</span> | Ambre lorsqu'une exécution a échoué |
 | Git | <span class="ci-ui" data-key="Available">Disponible</span> (<span class="ci-ui" data-key="GitAvailableHint">Les branches, commits et worktrees sont enregistrés.</span>) ou <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponible</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Installe Git et rends-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span>) | Vert / ambre |
-| <span class="ci-ui" data-key="McpRequests">Requêtes MCP</span> | Requêtes MCP des 30 derniers jours | Neutre |
 
 En bas, les administrateurs trouvent <span class="ci-ui" data-key="OpenOperationsDashboard">Ouvrir le tableau de bord d'exploitation</span> et <span class="ci-ui" data-key="OpenDiagnostics">Ouvrir les diagnostics</span> ;
 les autres utilisateurs, <span class="ci-ui" data-key="NavIndexingJobs">Tâches d'indexation</span>.

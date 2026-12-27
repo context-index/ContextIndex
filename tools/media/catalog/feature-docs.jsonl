@@ -7198,7 +7198,6 @@
 {"feature": "home", "page": "user-guide/operations-dashboard", "rules": ["quote NavOverview"]}
 {"feature": "home", "page": "user-guide/overview", "rules": ["quote AddProject","quote FirstRunTitle","quote HeroTitle","screenshot overview/health","screenshot overview/page"]}
 {"feature": "home", "page": "user-guide/projects", "rules": ["quote NavOverview"]}
-{"feature": "home", "page": "user-guide/reports", "rules": ["child home.health.mcp-requests","child home.kpis.entities","child home.kpis.files-indexed"]}
 {"feature": "home", "page": "user-guide/search-quality", "rules": ["child home.hero.search","child home.projects.status"]}
 {"feature": "home", "page": "user-guide/system-monitor", "rules": ["child home.health.vector-store","child home.hero.search"]}
 {"feature": "home", "page": "user-guide/token-analytics", "rules": ["child home.token-kpis.returned","child home.token-kpis.saved"]}
@@ -7248,7 +7247,6 @@
 {"feature": "home.health", "page": "user-guide/operations-dashboard", "rules": ["quote NavIndexingJobs"]}
 {"feature": "home.health", "page": "user-guide/overview", "rules": ["quote NavIndexingJobs","quote OpenDiagnostics","quote OpenOperationsDashboard","screenshot overview/health","screenshot overview/page"]}
 {"feature": "home.health", "page": "user-guide/projects", "rules": ["child home.health.embedding-coverage"]}
-{"feature": "home.health", "page": "user-guide/reports", "rules": ["child home.health.mcp-requests"]}
 {"feature": "home.health", "page": "user-guide/system-monitor", "rules": ["child home.health.vector-store"]}
 {"feature": "home.health.embedding-backlog", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "home.health.embedding-backlog", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
@@ -7280,11 +7278,6 @@
 {"feature": "home.health.links", "page": "user-guide/interface", "rules": ["quote NavIndexingJobs","screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
 {"feature": "home.health.links", "page": "user-guide/operations-dashboard", "rules": ["quote NavIndexingJobs"]}
 {"feature": "home.health.links", "page": "user-guide/overview", "rules": ["quote NavIndexingJobs","quote OpenDiagnostics","quote OpenOperationsDashboard","screenshot overview/health","screenshot overview/page"]}
-{"feature": "home.health.mcp-requests", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
-{"feature": "home.health.mcp-requests", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
-{"feature": "home.health.mcp-requests", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
-{"feature": "home.health.mcp-requests", "page": "user-guide/overview", "rules": ["quote McpRequests","screenshot overview/health","screenshot overview/page"]}
-{"feature": "home.health.mcp-requests", "page": "user-guide/reports", "rules": ["quote McpRequests"]}
 {"feature": "home.health.vector-store", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "home.health.vector-store", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
 {"feature": "home.health.vector-store", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
@@ -7322,7 +7315,6 @@
 {"feature": "home.kpis", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
 {"feature": "home.kpis", "page": "user-guide/overview", "rules": ["screenshot overview/page"]}
 {"feature": "home.kpis", "page": "user-guide/projects", "rules": ["child home.kpis.entities","child home.kpis.files-indexed"]}
-{"feature": "home.kpis", "page": "user-guide/reports", "rules": ["child home.kpis.entities","child home.kpis.files-indexed"]}
 {"feature": "home.kpis.chunks-embeddings", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "home.kpis.chunks-embeddings", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
 {"feature": "home.kpis.chunks-embeddings", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
@@ -7333,13 +7325,11 @@
 {"feature": "home.kpis.entities", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
 {"feature": "home.kpis.entities", "page": "user-guide/overview", "rules": ["quote Entities","screenshot overview/page"]}
 {"feature": "home.kpis.entities", "page": "user-guide/projects", "rules": ["quote Entities"]}
-{"feature": "home.kpis.entities", "page": "user-guide/reports", "rules": ["quote Entities"]}
 {"feature": "home.kpis.files-indexed", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "home.kpis.files-indexed", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
 {"feature": "home.kpis.files-indexed", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
 {"feature": "home.kpis.files-indexed", "page": "user-guide/overview", "rules": ["quote FilesIndexed","screenshot overview/page"]}
 {"feature": "home.kpis.files-indexed", "page": "user-guide/projects", "rules": ["quote FilesIndexed"]}
-{"feature": "home.kpis.files-indexed", "page": "user-guide/reports", "rules": ["quote FilesIndexed"]}
 {"feature": "home.kpis.projects", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "home.kpis.projects", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
 {"feature": "home.kpis.projects", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
@@ -10902,7 +10892,6 @@
 {"feature": "release-notes.update-check-timeline", "page": "administration/updates", "rules": ["quote UpdNoReleases","quote UpdNoReleasesHint","screenshot updates/package"]}
 {"feature": "reports", "page": "administration/logs", "rules": ["quote Content"]}
 {"feature": "reports", "page": "administration/usage-statistics", "rules": ["quote Content"]}
-{"feature": "reports", "page": "user-guide/overview", "rules": ["quote Entities","quote FilesIndexed","quote McpRequests"]}
 {"feature": "reports", "page": "user-guide/projects", "rules": ["quote DocumentsByKind","quote Entities","quote EntitiesByKind"]}
 {"feature": "reports", "page": "user-guide/reports", "rules": ["quote AllProjects","quote Content","quote DocumentsByKind","screenshot reports/page","screenshot reports/tiles"]}
 {"feature": "reports", "page": "user-guide/search-quality", "rules": ["quote AllProjects","quote LastSuccessfulIndex","quote NoSearchesInPeriod"]}
@@ -10910,11 +10899,9 @@
 {"feature": "reports.breakdowns", "page": "user-guide/reports", "rules": ["quote DocumentsByKind","quote EmbeddingsByModel","quote EntitiesByKind"]}
 {"feature": "reports.filters", "page": "user-guide/reports", "rules": ["quote AllProjects","quote Period","screenshot reports/page"]}
 {"feature": "reports.filters", "page": "user-guide/search-quality", "rules": ["quote AllProjects"]}
-{"feature": "reports.header", "page": "user-guide/overview", "rules": ["quote Reports"]}
 {"feature": "reports.header", "page": "user-guide/reports", "rules": ["screenshot reports/page"]}
 {"feature": "reports.header.html", "page": "user-guide/reports", "rules": ["quote OpenHtmlReport","screenshot reports/page"]}
 {"feature": "reports.header.pdf", "page": "user-guide/reports", "rules": ["quote DownloadPdf","screenshot reports/page"]}
-{"feature": "reports.kpis", "page": "user-guide/overview", "rules": ["quote Entities","quote FilesIndexed","quote McpRequests"]}
 {"feature": "reports.kpis", "page": "user-guide/projects", "rules": ["quote Entities","quote FilesIndexed"]}
 {"feature": "reports.kpis", "page": "user-guide/reports", "rules": ["quote Entities","quote FileErrors","quote FilesIndexed","screenshot reports/page","screenshot reports/tiles"]}
 {"feature": "reports.kpis", "page": "user-guide/search-quality", "rules": ["quote LastSuccessfulIndex"]}
@@ -10923,7 +10910,6 @@
 {"feature": "reports.operations.search", "page": "user-guide/reports", "rules": ["screenshot reports/page"]}
 {"feature": "reports.per-project", "page": "administration/logs", "rules": ["quote Content"]}
 {"feature": "reports.per-project", "page": "administration/usage-statistics", "rules": ["quote Content"]}
-{"feature": "reports.per-project", "page": "user-guide/overview", "rules": ["quote Entities","quote FilesIndexed"]}
 {"feature": "reports.per-project", "page": "user-guide/projects", "rules": ["quote Entities","quote FilesIndexed","quote NoProjectsYet"]}
 {"feature": "reports.per-project", "page": "user-guide/reports", "rules": ["quote Content","quote Entities","quote FailedRuns","screenshot reports/page"]}
 {"feature": "reports.per-project", "page": "user-guide/search-quality", "rules": ["quote LastSuccessfulIndex"]}
