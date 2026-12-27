@@ -44,6 +44,8 @@ import Screenshot from '@site/src/components/Screenshot';
 Η σελίδα παρακολουθεί την ευρετηρίαση σε πραγματικό χρόνο: μια εκτέλεση που ξεκινά εμφανίζεται αμέσως στον πίνακα έργων και, όταν ολοκληρώνεται μια εκτέλεση, η σελίδα διαβάζει
 ξανά τα μεγέθη της.
 
+Για να μένουν τα μεγέθη ενημερωμένα χωρίς επαναφόρτωση, ενεργοποιήστε την επιλογή <span class="ci-ui" data-key="AutoRefresh">Αυτόματη ανανέωση</span> δίπλα στα κουμπιά της κεφαλίδας και επιλέξτε <span class="ci-ui" data-key="RefreshInterval">Διάστημα ανανέωσης</span> (5, 10, 20 ή 50 δευτερόλεπτα). Είναι ανενεργή μέχρι να την ενεργοποιήσετε. Διαβάζονται ξανά μόνο τα δεδομένα αυτής της σελίδας. Διακόπτεται προσωρινά όσο η καρτέλα του προγράμματος περιήγησης είναι κρυφή και τερματίζεται όταν φεύγετε από τη σελίδα. Η επιλογή σας απομνημονεύεται σε αυτό το πρόγραμμα περιήγησης.
+
 ## Το πλαίσιο αναζήτησης {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">Ρώτα για τα συστήματά σου. Λάβε απαντήσεις με παραπομπή σε αρχείο και γραμμή.</span> Το πεδίο (<span class="ci-ui" data-key="HeroPlaceholder">Αναζήτηση σε κώδικα,
@@ -67,6 +69,8 @@ import Screenshot from '@site/src/components/Screenshot';
 Οι μεγάλοι αριθμοί εμφανίζονται συντομευμένοι (`12.4k`). Η σημασία των όρων *επαληθευμένο* και *συναγόμενο* εξηγείται στην ενότητα
 [βεβαιότητα](./knowledge-explorer#certainty).
 
+Κάτω από αυτά, μια δεύτερη σειρά δείχνει τη χρήση MCP και την εξοικονόμηση token των τελευταίων 30 ημερών: <span class="ci-ui" data-key="OverviewMcpCalls">Κλήσεις εργαλείων MCP</span> (όλες οι κλήσεις εργαλείων MCP), <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens που επιστράφηκαν</span> και <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens που εξοικονομήθηκαν (εκτίμηση)</span> (με το ποσοστό και την εκτίμηση χωρίς το ευρετήριο στη γραμμή από κάτω). Τα στοιχεία των token προέρχονται από τα [αναλυτικά token](./token-analytics): οι διαχειριστές βλέπουν ολόκληρη την εγκατάσταση, όλοι οι άλλοι τη δική τους χρήση. Το <span class="ci-ui" data-key="TokenAnalyticsOffTitle">Η συλλογή είναι απενεργοποιημένη</span> εμφανίζεται όταν δεν καταγράφεται τίποτα νέο.
+
 ## Ρυθμαπόδοση ευρετηρίασης {#indexing-throughput}
 
 Μία ράβδος ανά εκτέλεση ευρετηρίασης από τις τελευταίες 24 εκτελέσεις όλων των έργων σου που άλλαξαν αρχεία (<span class="ci-ui">Αρχεία που άλλαξαν ανά εκτέλεση · τελευταίες … εκτελέσεις με αλλαγές · όλα
@@ -78,7 +82,7 @@ class="ci-ui" data-key="FilesChangedShort">Άλλαξαν</span>), ενώ το �
 
 <Screenshot
   name="overview/health"
-  alt="Η κάρτα Υγεία συστήματος: αποθήκη διανυσμάτων, κάλυψη ενσωματώσεων, εκκρεμείς ενσωματώσεις, εκτελέσεις ευρετηρίασης, Git και αιτήματα MCP"
+  alt="Η κάρτα Υγεία συστήματος: αποθήκη διανυσμάτων, κάλυψη ενσωματώσεων, εκκρεμείς ενσωματώσεις, εκτελέσεις ευρετηρίασης και Git"
 />
 
 | Γραμμή | Εμφανίζει | Χρώμα |
@@ -88,7 +92,6 @@ class="ci-ui" data-key="FilesChangedShort">Άλλαξαν</span>), ενώ το �
 | <span class="ci-ui" data-key="EmbeddingBacklog">Εκκρεμείς ενσωματώσεις</span> | <span class="ci-ui" data-key="BacklogEmpty">Κενό</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Όλα τα ευρετηριασμένα τμήματα έχουν ενσωματώσεις.</span>) ή <span class="ci-ui">… τμήματα</span> (<span class="ci-ui" data-key="BacklogPendingHint">Οι ενσωματώσεις δημιουργούνται μετά την ευρετηρίαση· μέχρι τότε τα σημασιολογικά αποτελέσματα είναι ελλιπή.</span>) | Πράσινο / μπλε |
 | <span class="ci-ui" data-key="IndexRunRetention">Εκτελέσεις ευρετηρίασης</span> | <span class="ci-ui">… σε 30 ημέρες</span> και <span class="ci-ui">… αποτυχημένες εκτελέσεις · … σφάλματα αρχείων</span> | Κεχριμπαρί όταν έχει αποτύχει μια εκτέλεση |
 | Git | <span class="ci-ui" data-key="Available">Διαθέσιμο</span> (<span class="ci-ui" data-key="GitAvailableHint">Καταγράφονται κλάδοι, commits και worktrees.</span>) ή <span class="ci-ui" data-key="AccelerationState_unavailable">Μη διαθέσιμο</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Εγκατάστησε το Git και κάνε το διαθέσιμο στο PATH για να ευρετηριάζονται refs του Git και να εμφανίζονται πληροφορίες αποθετηρίου.</span>) | Πράσινο / κεχριμπαρί |
-| <span class="ci-ui" data-key="McpRequests">Αιτήματα MCP</span> | Τα αιτήματα MCP των τελευταίων 30 ημερών | Ουδέτερο |
 
 Στο κάτω μέρος οι διαχειριστές βρίσκουν τις επιλογές <span class="ci-ui" data-key="OpenOperationsDashboard">Άνοιγμα πίνακα ελέγχου λειτουργιών</span> και <span class="ci-ui" data-key="OpenDiagnostics">Άνοιγμα διαγνωστικών</span>·
 οι υπόλοιποι χρήστες την επιλογή <span class="ci-ui" data-key="NavIndexingJobs">Εργασίες ευρετηρίασης</span>.

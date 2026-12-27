@@ -44,6 +44,8 @@ Todo su contenido abarca **los proyectos que puedes leer**: un lector con acceso
 La página sigue la indexación en tiempo real: una ejecución aparece en la tabla de proyectos en cuanto se inicia y, cuando finaliza, la página vuelve a consultar sus
 cifras.
 
+Para mantener las cifras al día sin recargar, active <span class="ci-ui" data-key="AutoRefresh">Actualización automática</span> junto a los botones de la cabecera y elija el <span class="ci-ui" data-key="RefreshInterval">Intervalo de actualización</span> (5, 10, 20 o 50 segundos). Está desactivada hasta que usted la active. Solo se vuelven a leer los datos de esta página. Se pausa mientras la pestaña del navegador está oculta y termina al salir de la página. Su elección se recuerda en este navegador.
+
 ## El panel de búsqueda {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">Pregunta sobre tus sistemas. Obtén respuestas con referencias a archivo y línea.</span> El campo (<span class="ci-ui" data-key="HeroPlaceholder">Buscar código,
@@ -68,6 +70,8 @@ programación (MCP)</span> ([Integraciones y MCP](./integrations)).
 Los números grandes se abrevian (`12.4k`). El significado de *verificado* e *inferido* se explica en
 [certeza](./knowledge-explorer#certainty).
 
+Debajo, una segunda fila muestra el uso de MCP y el ahorro de tokens de los últimos 30 días: <span class="ci-ui" data-key="OverviewMcpCalls">Llamadas a herramientas MCP</span> (todas las llamadas a herramientas MCP), <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens devueltos</span> y <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens ahorrados (estimación)</span> (con la proporción y la estimación sin el índice en la línea inferior). Las cifras de tokens proceden del [análisis de tokens](./token-analytics): los administradores ven toda la instalación; los demás, su propio uso. <span class="ci-ui" data-key="TokenAnalyticsOffTitle">La recopilación está desactivada</span> aparece cuando no se registra nada nuevo.
+
 ## Rendimiento de la indexación {#indexing-throughput}
 
 Una barra por ejecución de indexación de las últimas 24 ejecuciones de todos tus proyectos que modificaron archivos (<span class="ci-ui">Archivos modificados por ejecución · últimas … ejecuciones con cambios · todos los
@@ -79,7 +83,7 @@ Pasa el cursor sobre una barra para ver el proyecto, la hora y las cifras. Las e
 
 <Screenshot
   name="overview/health"
-  alt="La tarjeta Estado del sistema: almacén de vectores, cobertura de embeddings, embeddings pendientes, ejecuciones de indexación, Git y solicitudes MCP"
+  alt="La tarjeta Estado del sistema: almacén de vectores, cobertura de embeddings, embeddings pendientes, ejecuciones de indexación y Git"
 />
 
 | Línea | Muestra | Color |
@@ -89,7 +93,6 @@ Pasa el cursor sobre una barra para ver el proyecto, la hora y las cifras. Las e
 | <span class="ci-ui" data-key="EmbeddingBacklog">Embeddings pendientes</span> | <span class="ci-ui" data-key="BacklogEmpty">Vacío</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Todos los fragmentos indexados tienen embeddings.</span>) o <span class="ci-ui">… fragmentos</span> (<span class="ci-ui" data-key="BacklogPendingHint">Los embeddings se crean después de la indexación; hasta entonces, los resultados semánticos están incompletos.</span>) | Verde / azul |
 | <span class="ci-ui" data-key="IndexRunRetention">Ejecuciones de indexación</span> | <span class="ci-ui">… en 30 días</span> y <span class="ci-ui">… ejecuciones con errores · … errores de archivo</span> | Ámbar cuando ha fallado una ejecución |
 | Git | <span class="ci-ui" data-key="Available">Disponible</span> (<span class="ci-ui" data-key="GitAvailableHint">Se registran ramas, commits y worktrees.</span>) o <span class="ci-ui" data-key="AccelerationState_unavailable">No disponible</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Instala Git y haz que esté disponible en el PATH para indexar referencias de Git y mostrar información del repositorio.</span>) | Verde / ámbar |
-| <span class="ci-ui" data-key="McpRequests">Solicitudes MCP</span> | Solicitudes MCP de los últimos 30 días | Neutro |
 
 En la parte inferior, los administradores encontrarán <span class="ci-ui" data-key="OpenOperationsDashboard">Abrir panel de operaciones</span> y <span class="ci-ui" data-key="OpenDiagnostics">Abrir diagnóstico</span>;
 los demás usuarios, <span class="ci-ui" data-key="NavIndexingJobs">Trabajos de indexación</span>.

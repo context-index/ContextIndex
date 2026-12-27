@@ -44,6 +44,8 @@ Sayfadaki her şey **okuyabildiğin projeleri** kapsar: iki projeye erişimi ola
 Sayfa, dizinlemeyi canlı olarak izler: başlayan bir çalışma proje tablosunda hemen görünür ve çalışma sona erdiğinde sayfa
 göstergelerini yeniden okur.
 
+Göstergeleri sayfayı yeniden yüklemeden güncel tutmak için başlık düğmelerinin yanındaki <span class="ci-ui" data-key="AutoRefresh">Otomatik yenileme</span> seçeneğini açın ve <span class="ci-ui" data-key="RefreshInterval">Yenileme aralığı</span> değerini seçin (5, 10, 20 veya 50 saniye). Siz açana kadar kapalıdır. Yalnızca bu sayfanın verileri yeniden okunur. Tarayıcı sekmesi gizliyken duraklar ve sayfadan ayrıldığınızda sona erer. Seçiminiz bu tarayıcıda hatırlanır.
+
 ## Arama paneli {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">Sistemlerin hakkında soru sor. Dosya ve satır kaynaklı yanıtlar al.</span> Alan (<span class="ci-ui" data-key="HeroPlaceholder">Kod,
@@ -68,6 +70,8 @@ ajanı bağla (MCP)</span> ([Entegrasyonlar ve MCP](./integrations)).
 Büyük sayılar kısaltılır (`12.4k`). *Doğrulanmış* ve *çıkarımsal* ifadelerinin anlamı
 [kesinlik](./knowledge-explorer#certainty) bölümünde açıklanır.
 
+Bunların altında ikinci bir satır, son 30 günün MCP kullanımını ve token tasarrufunu gösterir: <span class="ci-ui" data-key="OverviewMcpCalls">MCP araç çağrıları</span> (tüm MCP araç çağrıları), <span class="ci-ui" data-key="TokenAnalyticsReturned">Döndürülen token</span> ve <span class="ci-ui" data-key="TokenAnalyticsSaved">Tasarruf edilen token (tahmini)</span> (alt satırda oran ve dizin olmadan tahmin ile). Token rakamları [token analizinden](./token-analytics) gelir: yöneticiler tüm kurulumu, diğer herkes kendi kullanımını görür. Yeni bir şey kaydedilmediğinde <span class="ci-ui" data-key="TokenAnalyticsOffTitle">Toplama kapalı</span> görünür.
+
 ## Dizinleme işlem hızı {#indexing-throughput}
 
 Tüm projelerinin dosya değiştiren son 24 dizinleme çalışmasının her biri için bir çubuk gösterilir (<span class="ci-ui">Çalışma başına değişen dosyalar · değişiklik içeren son … çalışma ·
@@ -79,7 +83,7 @@ Projeyi, zamanı ve sayıları görmek için bir çubuğun üzerine gel. Kuyrukt
 
 <Screenshot
   name="overview/health"
-  alt="Sistem durumu kartı: vektör deposu, embedding kapsamı, embedding birikimi, dizinleme çalışmaları, Git ve MCP istekleri"
+  alt="Sistem durumu kartı: vektör deposu, embedding kapsamı, embedding birikimi, dizinleme çalışmaları ve Git"
 />
 
 | Satır | Gösterilenler | Renk |
@@ -89,7 +93,6 @@ Projeyi, zamanı ve sayıları görmek için bir çubuğun üzerine gel. Kuyrukt
 | <span class="ci-ui" data-key="EmbeddingBacklog">Embedding birikimi</span> | <span class="ci-ui" data-key="BacklogEmpty">Boş</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Dizinlenmiş tüm parçaların embedding'i var.</span>) veya <span class="ci-ui">… parça</span> (<span class="ci-ui" data-key="BacklogPendingHint">Embedding'ler dizinlemeden sonra oluşturulur; o zamana kadar anlamsal sonuçlar eksiktir.</span>) | Yeşil / mavi |
 | <span class="ci-ui" data-key="IndexRunRetention">Dizinleme çalışmaları</span> | <span class="ci-ui">30 günde …</span> ve <span class="ci-ui">… başarısız çalışma · … dosya hatası</span> | Bir çalışma başarısız olduğunda kehribar |
 | Git | <span class="ci-ui" data-key="Available">Kullanılabilir</span> (<span class="ci-ui" data-key="GitAvailableHint">Dallar, commit'ler ve çalışma ağaçları kaydedilir.</span>) veya <span class="ci-ui" data-key="AccelerationState_unavailable">Kullanılamıyor</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Git ref'lerini dizinlemek ve depo bilgilerini göstermek için Git'i yükle ve PATH üzerinde kullanılabilir hale getir.</span>) | Yeşil / kehribar |
-| <span class="ci-ui" data-key="McpRequests">MCP istekleri</span> | Son 30 gündeki MCP istekleri | Nötr |
 
 Alt kısımda yöneticiler <span class="ci-ui" data-key="OpenOperationsDashboard">İşlemler panosunu aç</span> ve <span class="ci-ui" data-key="OpenDiagnostics">Tanılamayı aç</span> seçeneklerini;
 diğer kullanıcılar ise <span class="ci-ui" data-key="NavIndexingJobs">Dizinleme İşleri</span> seçeneğini bulur.

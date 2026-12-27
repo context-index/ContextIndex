@@ -7,6 +7,7 @@
 @inherits AppComponentBase
 @using ContextIndex.Core.Indexing
 @using ContextIndex.Core.Projects
+@using ContextIndex.Infrastructure.TokenAnalytics
 @using ContextIndex.Modules.Indexing.Coordination
 @using ContextIndex.Modules.Knowledge
 @using ContextIndex.Modules.Reports
@@ -32,6 +33,10 @@
         }
     </Description>
     <ChildContent>
+        @if (stats is not null)
+        {
+            <AutoRefreshControl OnRefresh="RefreshAsync" StorageKey="@(AutoRefreshKey + CurrentScope?.UserId)" />
+        }
         <Button Href="/reports" Variant="ButtonVariant.Secondary" Size="ControlSize.Large" Icon="@Icons.Chart">@L["Reports"]</Button>
         @if (CurrentScope?.IsAdministrator == true)
         {
@@ -104,6 +109,17 @@ else
         <StatTile Label="@L["Entities"]" Value="@Ui.Compact(stats.Entities)" Hint="@L["SectionsCount", stats.Sections.ToString("N0")]" Icon="@Icons.Cube" Href="/explore" />
         <StatTile Label="@L["Relationships"]" Value="@Ui.Compact(stats.Relations)" Hint="@CertaintyShare" Icon="@Icons.Relation" />
         <StatTile Label="@L["SearchLatencyP95"]" Value="@(stats.SearchRequests > 0 ? Durations.Milliseconds(L, stats.SearchP95Ms) : "–")" Hint="@L["SearchRequestsPeriod", stats.SearchRequests.ToString("N0"), stats.PeriodDays]" Icon="@Icons.Impact" />
+    </div>
+
+    @* MCP use and token savings: the tool calls of the usage statistics and the free token analytics summary of the same 30 days
+       (administrators: the whole installation; everyone else: the own use). *@
+    <div class="ci-grid ci-kpis" style="--ci-min:168px;--ci-gap:12px" data-testid="token-kpis" data-ui-id="home.token-kpis">
+        <StatTile Label="@L["OverviewMcpCalls"]" Value="@Figure(stats.McpRequests)" Hint="@L["LastDays", stats.PeriodDays]" Icon="@Icons.Terminal"
+                  Href="@(IsAdministrator ? "/monitoring/mcp" : "/account/usage")" data-testid="overview-mcp-calls" data-ui-id="home.token-kpis.mcp-calls" />
+        <StatTile Label="@L["TokenAnalyticsReturned"]" Value="@(tokens is null ? "–" : Figure(tokens.Totals.ReturnedTokens))" Hint="@ReturnedHint" Icon="@Icons.Layers"
+                  Href="@TokensUrl" data-testid="overview-tokens-returned" data-ui-id="home.token-kpis.returned" />
+        <StatTile Label="@L["TokenAnalyticsSaved"]" Value="@(tokens is { Totals.NaiveCalls: > 0 } ? Figure(tokens.Totals.SavedTokens) : "–")" Hint="@SavedHint" Icon="@Icons.Sparkle"
+                  Href="@TokensUrl" data-testid="overview-tokens-saved" data-ui-id="home.token-kpis.saved" />
     </div>
 
     @* Cards of plugins (extension point ui-contributions, slot home): nothing without a plugin. *@
@@ -227,6 +243,7 @@ else
     private sealed record AttentionItem(string Title, string? Detail, string Href, string Action, Tone Tone, string Icon, bool MonoDetail = false);
 
     private DashboardStatistics? stats;
+    private TokenAnalyticsSummary? tokens;
     private SourcePolicyReport? sourcePolicy;
     private IReadOnlyList<ProjectRow> rows = [];
     private IReadOnlyList<ChartBar> throughput = [];
@@ -239,6 +256,11 @@ else
     private DateTime lastLoad;
     private bool reloading;
     private bool reloadRequested;
+    /// <summary>A requested load that reports its errors (every one but the auto-refresh).</summary>
+    private bool reportRequested;
+    /// <summary>The browser storage key of the auto-refresh choice (followed by the user id).</summary>
+    public const string AutoRefreshKey = "ci-overview-auto-refresh:";
+    private bool tokensCounted;
     /// <summary>Runs that end shortly after each other are read together, at most this often.</summary>
     private static readonly TimeSpan ReloadInterval = TimeSpan.FromSeconds(2);
 
@@ -260,8 +282,11 @@ else
     /// Loads the page's data; a request while a load runs or right after one is not dropped but served by one more load after
     /// <see cref="ReloadInterval"/> (a run of a few changed files ends within a second or two of the previous load).
     /// </summary>
-    private async Task ReloadAsync()
+    private async Task ReloadAsync(bool quiet = false)
     {
+        // An auto-refresh tick during a load has nothing to add to it.
+        if (quiet && reloading) return;
+        reportRequested |= !quiet;
         reloadRequested = true;
         if (reloading) return;
         reloading = true;
@@ -272,7 +297,9 @@ else
                 var wait = lastLoad + ReloadInterval - DateTime.UtcNow;
                 if (wait > TimeSpan.Zero) await Task.Delay(wait, Aborted);
                 reloadRequested = false;
-                await LoadAsync();
+                var report = reportRequested;
+                reportRequested = false;
+                await LoadAsync(quiet: !report);
                 StateHasChanged();
             }
         }
@@ -286,10 +313,29 @@ else
         }
     }
 
-    private async Task LoadAsync()
+    /// <summary>The auto-refresh: this page's data only, without error toasts (the last figures stay and the next tick tries again).</summary>
+    private Task RefreshAsync() => ReloadAsync(quiet: true);
+
+    private Task LoadAsync() => LoadAsync(quiet: false);
+
+    private async Task LoadAsync(bool quiet)
     {
         loadError = null;
-        var ok = await TryAsync(async () =>
+        async Task<bool> Attempt(Func<Task> read)
+        {
+            if (!quiet) return await TryAsync(read);
+            try
+            {
+                await read();
+                return true;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException && !Aborted.IsCancellationRequested)
+            {
+                return false;
+            }
+        }
+
+        var ok = await Attempt(async () =>
         {
             var scope = await GetScopeAsync();
             // The overview shows no usage breakdown (per day / channel / tool): those queries are skipped.
@@ -305,6 +351,15 @@ else
             if (policy is not null) sourcePolicy = policy;
             Build(projects, status, changes, finished);
         });
+        // Separate from the statistics: a failure leaves the two token tiles empty, not the whole page.
+        if (ok && await Attempt(async () => tokens = await QueryAsync((sp, scope, ct) =>
+                sp.Get<TokenAnalyticsService>().SummaryAsync(scope, new TokenAnalyticsQuery { Range = "30d" }, "overview", ct)))
+            && !tokensCounted)
+        {
+            // Once per view, not per reload: the page reads the figures again after every index run.
+            tokensCounted = true;
+            CountFeature("token-analytics.summary.overview");
+        }
         if (!ok && stats is null) loadError = L["OverviewLoadFailed"];
         lastLoad = DateTime.UtcNow;
     }
@@ -335,7 +390,6 @@ else
             L["FailedRunsAndFileErrors", stats.FailedRunsInPeriod, stats.FileErrorsInPeriod], stats.FailedRunsInPeriod > 0 ? Tone.Warning : Tone.Success));
         items.Add(new HealthItem("Git", Git.IsGitAvailable ? L["Available"] : L["NotAvailable"],
             Git.IsGitAvailable ? L["GitAvailableHint"] : L["GitNotAvailableHint"], Git.IsGitAvailable ? Tone.Success : Tone.Warning));
-        items.Add(new HealthItem(L["McpRequests"], stats.McpRequests.ToString("N0"), L["LastDays", stats.PeriodDays], Tone.Neutral));
         health = items;
 
         var needs = new List<AttentionItem>();
@@ -377,6 +431,25 @@ else
         var text = L["RunStatus_" + status];
         return text.ResourceNotFound ? status : text.Value;
     }
+
+    private bool IsAdministrator => CurrentScope?.IsAdministrator == true;
+
+    private string TokensUrl => IsAdministrator ? "/monitoring/tokens" : "/account/usage";
+
+    private string? ReturnedHint => tokens switch
+    {
+        null => null,
+        { Enabled: false } => L["TokenAnalyticsOffTitle"].Value,
+        { OwnOnly: true } => L["OverviewOwnUseLastDays", stats!.PeriodDays].Value,
+        _ => L["LastDays", stats!.PeriodDays].Value,
+    };
+
+    private string? SavedHint => tokens is { Totals.NaiveCalls: > 0 }
+        ? L["OverviewTokensSavedHint", MonitoringUi.Percent(tokens.Totals.SavedPercent), Figure(tokens.Totals.NaiveTokens)].Value
+        : null;
+
+    /// <summary><see cref="Ui.Compact"/> with a step for billions, which token totals reach.</summary>
+    internal static string Figure(long value) => value >= 1_000_000_000 ? (value / 1_000_000_000d).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture) + "B" : Ui.Compact(value);
 
     private string CertaintyShare
     {

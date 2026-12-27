@@ -1,0 +1,104 @@
+@* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. *@
+@* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. *@
+@* SPDX-FileCopyrightText: 2026 Husam Ebish *@
+@* SPDX-License-Identifier: LicenseRef-CISAL-1.1 *@
+@using System.Globalization
+@implements IDisposable
+@inject IStringLocalizer<SharedResource> L
+@inject IJSRuntime JS
+@inject PageVisibility Visibility
+@inject IServiceProvider Services
+
+@* Opt-in auto-refresh of the Overview's own data (off by default): a switch and, while it is on, the interval. The choice is remembered
+   per user in this browser (localStorage; nothing goes to the server). The clock lives only as long as this component: leaving the page
+   disposes it. No tick while the browser tab is hidden. *@
+<div class="ci-cluster" data-testid="auto-refresh" data-ui-id="home.header.auto-refresh">
+    <Checkbox Switch="true" Label="@L["AutoRefresh"]" Value="enabled" ValueChanged="SetEnabledAsync" data-ui-id="home.header.auto-refresh.switch" />
+    @if (enabled)
+    {
+        <Select TValue="int" Label="@L["RefreshInterval"]" HideLabel="true" Value="seconds" ValueChanged="SetSecondsAsync" data-ui-id="home.header.auto-refresh.interval">
+            @foreach (var choice in Intervals)
+            {
+                <SelectOption TValue="int" Value="choice">@L["EverySeconds", choice]</SelectOption>
+            }
+        </Select>
+    }
+</div>
+
+@code {
+    /// <summary>The intervals offered, in seconds.</summary>
+    public static readonly IReadOnlyList<int> Intervals = [5, 10, 20, 50];
+
+    private const int DefaultSeconds = 10;
+
+    /// <summary>Reads the page's data again and renders it; must not throw.</summary>
+    [Parameter, EditorRequired] public Func<Task> OnRefresh { get; set; } = default!;
+
+    /// <summary>The browser storage key of this page's choice (the user id is part of it).</summary>
+    [Parameter, EditorRequired] public string StorageKey { get; set; } = "";
+
+    private Poller? poller;
+    private bool enabled;
+    private int seconds = DefaultSeconds;
+    private bool changed;
+    private bool disposed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        string? stored = null;
+        // Browser storage may be unavailable (private mode, blocked site data) or the circuit gone: auto-refresh then stays off.
+        try { stored = await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+        catch (InvalidOperationException) { }
+        // The page may have been left while the browser answered: no clock then. A choice made meanwhile wins.
+        if (disposed || changed || stored?.Split(':') is not [var state, var interval]) return;
+        if (int.TryParse(interval, NumberStyles.None, CultureInfo.InvariantCulture, out var value) && Intervals.Contains(value)) seconds = value;
+        enabled = state == "on";
+        Apply();
+        StateHasChanged();
+    }
+
+    private Task SetEnabledAsync(bool value)
+    {
+        enabled = value;
+        return ChooseAsync();
+    }
+
+    private Task SetSecondsAsync(int value)
+    {
+        if (!Intervals.Contains(value)) return Task.CompletedTask;
+        seconds = value;
+        return ChooseAsync();
+    }
+
+    private async Task ChooseAsync()
+    {
+        changed = true;
+        Apply();
+        try { await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, (enabled ? "on:" : "off:") + seconds.ToString(CultureInfo.InvariantCulture)); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+    }
+
+    private void Apply()
+    {
+        if (disposed) return;
+        if (!enabled)
+        {
+            poller?.Stop();
+            return;
+        }
+        poller ??= new Poller(() => InvokeAsync(OnRefresh), Visibility, Services.GetService(typeof(TimeProvider)) as TimeProvider);
+        poller.Start(TimeSpan.FromSeconds(seconds));
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        poller?.Dispose();
+    }
+}

@@ -1492,6 +1492,7 @@
   <data name="RefreshPaused" xml:space="preserve"><value>Σε παύση</value></data>
   <data name="EverySeconds" xml:space="preserve"><value>Κάθε {0} s</value></data>
   <data name="SampledAt" xml:space="preserve"><value>Δείγμα {0}</value></data>
+  <data name="AutoRefresh" xml:space="preserve"><value>Αυτόματη ανανέωση</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>αυτόματη ανανέωση κάθε {0} s (σε παύση όσο η καρτέλα είναι κρυφή)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>η αυτόματη ανανέωση είναι σε παύση</value></data>
   <data name="HostCpu" xml:space="preserve"><value>CPU συστήματος υποδοχής</value></data>
@@ -8422,4 +8423,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Αυτός ο φάκελος βρίσκεται εκτός των φακέλων που επιτρέπεται να ευρετηριάσει αυτός ο διακομιστής.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Επιλογή αυτού του φακέλου</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>Το {0} είναι φάκελος του υπολογιστή σου που το ContextIndex στο Docker δεν μπορεί να δει. Εκτέλεσε ξανά το αρχείο εκκίνησης (start-contextindex) και πρόσθεσε αυτόν τον φάκελο ή έναν φάκελο πιο πάνω, ή προσάρτησέ τον στο αρχείο Compose· έπειτα επίλεξέ τον ξανά.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>Κλήσεις εργαλείων MCP</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Η χρήση σας · {0, plural, one {# ημέρα} other {# ημέρες}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} λιγότερα από τα {1} χωρίς το ευρετήριο</value></data>
 </root>

@@ -44,6 +44,8 @@ Tout ce qu'elle affiche concerne **les projets que tu peux lire** : un lecteur 
 La page suit l'indexation en direct : une exécution qui démarre apparaît immédiatement dans le tableau des projets et, lorsqu'une exécution se termine, la page actualise
 ses chiffres.
 
+Pour garder les chiffres à jour sans recharger la page, activez <span class="ci-ui" data-key="AutoRefresh">Actualisation automatique</span> à côté des boutons de l'en-tête et choisissez l'<span class="ci-ui" data-key="RefreshInterval">Intervalle d'actualisation</span> (5, 10, 20 ou 50 secondes). Elle est désactivée tant que vous ne l'activez pas. Seules les données de cette page sont relues. Elle se met en pause tant que l'onglet du navigateur est masqué et s'arrête quand vous quittez la page. Votre choix est mémorisé dans ce navigateur.
+
 ## Le panneau de recherche {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">Interroge tes systèmes. Obtiens des réponses sourcées au fichier et à la ligne près.</span> Le champ (<span class="ci-ui" data-key="HeroPlaceholder">Rechercher dans le code,
@@ -68,6 +70,8 @@ En dessous se trouvent trois raccourcis : <span class="ci-ui" data-key="HeroExp
 Les grands nombres sont abrégés (`12.4k`). La signification de *vérifiées* et *déduites* est expliquée dans la section
 [certitude](./knowledge-explorer#certainty).
 
+En dessous, une deuxième rangée montre l’utilisation MCP et les jetons économisés au cours des 30 derniers jours : <span class="ci-ui" data-key="OverviewMcpCalls">Appels d’outils MCP</span> (tous les appels d’outils MCP), <span class="ci-ui" data-key="TokenAnalyticsReturned">Jetons renvoyés</span> et <span class="ci-ui" data-key="TokenAnalyticsSaved">Jetons économisés (estimation)</span> (avec la part et l’estimation sans l’index sur la ligne du bas). Les chiffres de jetons viennent de l’[analyse des jetons](./token-analytics) : les administrateurs voient toute l’installation, les autres leur propre utilisation. <span class="ci-ui" data-key="TokenAnalyticsOffTitle">La collecte est désactivée</span> apparaît lorsque rien de nouveau n’est enregistré.
+
 ## Débit d'indexation {#indexing-throughput}
 
 Une barre par exécution d'indexation parmi les 24 dernières exécutions de tous tes projets qui ont modifié des fichiers (<span class="ci-ui">Fichiers modifiés par exécution · … dernières exécutions avec modifications · tous
@@ -79,7 +83,7 @@ Survole une barre pour voir le projet, l'heure et les chiffres. Les exécutions 
 
 <Screenshot
   name="overview/health"
-  alt="La carte de l'état du système : magasin de vecteurs, couverture des embeddings, file d'attente des embeddings, exécutions d'indexation, Git et requêtes MCP"
+  alt="La carte de l'état du système : magasin de vecteurs, couverture des embeddings, file d'attente des embeddings, exécutions d'indexation et Git"
 />
 
 | Ligne | Contenu affiché | Couleur |
@@ -89,7 +93,6 @@ Survole une barre pour voir le projet, l'heure et les chiffres. Les exécutions 
 | <span class="ci-ui" data-key="EmbeddingBacklog">File d'attente des embeddings</span> | <span class="ci-ui" data-key="BacklogEmpty">Vide</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Tous les fragments indexés ont des embeddings.</span>) ou <span class="ci-ui">… fragments</span> (<span class="ci-ui" data-key="BacklogPendingHint">Les embeddings sont créés après l'indexation ; d'ici là, les résultats sémantiques sont incomplets.</span>) | Vert / bleu |
 | <span class="ci-ui" data-key="IndexRunRetention">Exécutions d'indexation</span> | <span class="ci-ui">… en 30 jours</span> et <span class="ci-ui">… exécutions en échec · … erreurs de fichiers</span> | Ambre lorsqu'une exécution a échoué |
 | Git | <span class="ci-ui" data-key="Available">Disponible</span> (<span class="ci-ui" data-key="GitAvailableHint">Les branches, commits et worktrees sont enregistrés.</span>) ou <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponible</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Installe Git et rends-le disponible dans le PATH pour indexer des refs Git et afficher les informations du dépôt.</span>) | Vert / ambre |
-| <span class="ci-ui" data-key="McpRequests">Requêtes MCP</span> | Requêtes MCP des 30 derniers jours | Neutre |
 
 En bas, les administrateurs trouvent <span class="ci-ui" data-key="OpenOperationsDashboard">Ouvrir le tableau de bord d'exploitation</span> et <span class="ci-ui" data-key="OpenDiagnostics">Ouvrir les diagnostics</span> ;
 les autres utilisateurs, <span class="ci-ui" data-key="NavIndexingJobs">Tâches d'indexation</span>.

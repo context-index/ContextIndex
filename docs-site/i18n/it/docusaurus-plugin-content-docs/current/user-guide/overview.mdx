@@ -44,6 +44,8 @@ Tutto ciò che contiene riguarda **i progetti che puoi leggere**: un lettore con
 La pagina segue l'indicizzazione in tempo reale: un'esecuzione appena avviata compare subito nella tabella dei progetti e, quando termina, la pagina rilegge
 i dati.
 
+Per mantenere i dati aggiornati senza ricaricare, attiva <span class="ci-ui" data-key="AutoRefresh">Aggiornamento automatico</span> accanto ai pulsanti dell'intestazione e scegli l'<span class="ci-ui" data-key="RefreshInterval">Intervallo di aggiornamento</span> (5, 10, 20 o 50 secondi). È disattivato finché non lo attivi. Vengono riletti solo i dati di questa pagina. Si sospende mentre la scheda del browser è nascosta e termina quando lasci la pagina. La tua scelta viene ricordata in questo browser.
+
 ## Il pannello di ricerca {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">Fai domande sui tuoi sistemi. Ottieni risposte citate con file e riga.</span> Il campo (<span class="ci-ui" data-key="HeroPlaceholder">Cerca codice, documentazione, tabelle e funzionalità…</span>) apre la [pagina di ricerca](./search) con le parole che hai inserito in modalità **Ibrida**, indicata dal badge nel
@@ -66,6 +68,8 @@ Sotto trovi tre scorciatoie: <span class="ci-ui" data-key="HeroExploreEntities">
 I numeri grandi vengono abbreviati (`12.4k`). Il significato di *verificate* e *inferite* è spiegato nella sezione
 [certezza](./knowledge-explorer#certainty).
 
+Sotto, una seconda riga mostra l’uso di MCP e il risparmio di token degli ultimi 30 giorni: <span class="ci-ui" data-key="OverviewMcpCalls">Chiamate agli strumenti MCP</span> (tutte le chiamate agli strumenti MCP), <span class="ci-ui" data-key="TokenAnalyticsReturned">Token restituiti</span> e <span class="ci-ui" data-key="TokenAnalyticsSaved">Token risparmiati (stima)</span> (con la quota e la stima senza l’indice nella riga sottostante). I dati sui token provengono dall’[analisi dei token](./token-analytics): gli amministratori vedono l’intera installazione, tutti gli altri il proprio utilizzo. <span class="ci-ui" data-key="TokenAnalyticsOffTitle">La raccolta è disattivata</span> compare quando non viene registrato nulla di nuovo.
+
 ## Throughput di indicizzazione {#indexing-throughput}
 
 Una barra per ciascuna delle ultime 24 esecuzioni di indicizzazione di tutti i tuoi progetti che hanno modificato dei file (<span class="ci-ui">File modificati per esecuzione · ultime … esecuzioni con modifiche · tutti i
@@ -77,7 +81,7 @@ Passa il puntatore su una barra per vedere il progetto, l'ora e i conteggi. Le e
 
 <Screenshot
   name="overview/health"
-  alt="Il riquadro Stato del sistema: archivio vettoriale, copertura degli embedding, arretrato degli embedding, esecuzioni di indicizzazione, Git e richieste MCP"
+  alt="Il riquadro Stato del sistema: archivio vettoriale, copertura degli embedding, arretrato degli embedding, esecuzioni di indicizzazione e Git"
 />
 
 | Riga | Contenuto | Colore |
@@ -87,7 +91,6 @@ Passa il puntatore su una barra per vedere il progetto, l'ora e i conteggi. Le e
 | <span class="ci-ui" data-key="EmbeddingBacklog">Arretrato degli embedding</span> | <span class="ci-ui" data-key="BacklogEmpty">Vuoto</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Tutti i chunk indicizzati hanno un embedding.</span>) oppure <span class="ci-ui">… chunk</span> (<span class="ci-ui" data-key="BacklogPendingHint">Gli embedding vengono creati dopo l'indicizzazione; fino ad allora i risultati semantici sono incompleti.</span>) | Verde / blu |
 | <span class="ci-ui" data-key="IndexRunRetention">Esecuzioni di indicizzazione</span> | <span class="ci-ui">… in 30 giorni</span> e <span class="ci-ui">… esecuzioni non riuscite · … errori nei file</span> | Ambra se un'esecuzione non è riuscita |
 | Git | <span class="ci-ui" data-key="Available">Disponibile</span> (<span class="ci-ui" data-key="GitAvailableHint">Branch, commit e worktree vengono registrati.</span>) oppure <span class="ci-ui" data-key="AccelerationState_unavailable">Non disponibile</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Installare Git e renderlo disponibile nel PATH per indicizzare i ref Git e mostrare le informazioni sul repository.</span>) | Verde / ambra |
-| <span class="ci-ui" data-key="McpRequests">Richieste MCP</span> | Richieste MCP degli ultimi 30 giorni | Neutro |
 
 In fondo gli amministratori trovano <span class="ci-ui" data-key="OpenOperationsDashboard">Apri dashboard operativa</span> e <span class="ci-ui" data-key="OpenDiagnostics">Apri diagnostica</span>;
 gli altri utenti <span class="ci-ui" data-key="NavIndexingJobs">Processi di indicizzazione</span>.

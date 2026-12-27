@@ -44,6 +44,8 @@ import Screenshot from '@site/src/components/Screenshot';
 تتابع الصفحة الفهرسة مباشرةً؛ إذ يظهر التشغيل في جدول المشاريع فور بدئه، وعندما ينتهي تعيد الصفحة قراءة
 أرقامه.
 
+للإبقاء على الأرقام محدّثة دون إعادة تحميل الصفحة، فعّل <span class="ci-ui" data-key="AutoRefresh">التحديث التلقائي</span> بجانب أزرار رأس الصفحة واختر <span class="ci-ui" data-key="RefreshInterval">فاصل التحديث</span> (5 أو 10 أو 20 أو 50 ثانية). يبقى متوقفاً إلى أن تفعّله. لا تُقرأ من جديد إلا بيانات هذه الصفحة. ويتوقف مؤقتاً عندما تكون علامة تبويب المتصفح مخفية، وينتهي عند مغادرة الصفحة. ويُحفظ اختيارك في هذا المتصفح.
+
 ## لوحة البحث {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">اسأل عن أنظمتك واحصل على إجابات موثَّقة بالملف والسطر.</span> يفتح الحقل (<span class="ci-ui" data-key="HeroPlaceholder">ابحث في الكود البرمجي والتوثيق والجداول والميزات…</span>) [صفحة البحث](./search) بالكلمات التي أدخلتها في وضع **هجين**، كما توضّح الشارة داخل
@@ -66,6 +68,8 @@ import Screenshot from '@site/src/components/Screenshot';
 تُختصر الأعداد الكبيرة (`12.4k`). يُشرح معنى *متحقَّق منه* و*مستنتَج* ضمن
 [درجة اليقين](./knowledge-explorer#certainty).
 
+وأسفلها يعرض صف ثانٍ استخدام MCP وتوفير الرموز خلال آخر 30 يومًا: <span class="ci-ui" data-key="OverviewMcpCalls">استدعاءات أدوات MCP</span> (كل استدعاءات أدوات MCP) و<span class="ci-ui" data-key="TokenAnalyticsReturned">الوحدات النصية المُعادة</span> و<span class="ci-ui" data-key="TokenAnalyticsSaved">الوحدات النصية الموفَّرة (تقديريًا)</span> (مع النسبة والتقدير بدون الفهرس في السطر السفلي). تأتي أرقام الرموز من [تحليلات الرموز](./token-analytics): يرى المسؤولون التثبيت كله، ويرى غيرهم استخدامهم الخاص. تظهر <span class="ci-ui" data-key="TokenAnalyticsOffTitle">الجمع متوقف</span> عندما لا يُسجَّل أي جديد.
+
 ## إنتاجية الفهرسة {#indexing-throughput}
 
 شريط لكل تشغيل فهرسة من آخر 24 تشغيلًا غيّرت ملفات في جميع مشاريعك (<span class="ci-ui">الملفات المتغيرة في كل تشغيل · آخر … تشغيلات فيها تغييرات · جميع المشاريع التي يمكنك قراءتها</span>): يحصي الجزء الأخضر الملفات التي أُضيفت أو عُدّلت أو حُذفت أو أُعيدت تسميتها (<span
@@ -76,7 +80,7 @@ class="ci-ui" data-key="FilesChangedShort">المتغيرة</span>)، ويحصي
 
 <Screenshot
   name="overview/health"
-  alt="بطاقة صحة النظام: مخزن المتجهات، وتغطية التضمين، والتضمينات المتأخرة، وتشغيلات الفهرسة، وGit، وطلبات MCP"
+  alt="بطاقة صحة النظام: مخزن المتجهات، وتغطية التضمين، والتضمينات المتأخرة، وتشغيلات الفهرسة، وGit"
 />
 
 | السطر | ما يعرضه | اللون |
@@ -86,7 +90,6 @@ class="ci-ui" data-key="FilesChangedShort">المتغيرة</span>)، ويحصي
 | <span class="ci-ui" data-key="EmbeddingBacklog">التضمينات المتأخرة</span> | <span class="ci-ui" data-key="BacklogEmpty">فارغة</span> (<span class="ci-ui" data-key="BacklogEmptyHint">جميع المقاطع المفهرسة لها تضمينات.</span>) أو <span class="ci-ui">… مقاطع</span> (<span class="ci-ui" data-key="BacklogPendingHint">تُنشأ التضمينات بعد الفهرسة؛ وتبقى النتائج الدلالية غير مكتملة حتى ذلك الحين.</span>) | أخضر / أزرق |
 | <span class="ci-ui" data-key="IndexRunRetention">تشغيلات الفهرسة</span> | <span class="ci-ui">… في 30 يومًا</span> و<span class="ci-ui">… تشغيلات فاشلة · … أخطاء ملفات</span> | كهرماني عند فشل تشغيل |
 | Git | <span class="ci-ui" data-key="Available">متاح</span> (<span class="ci-ui" data-key="GitAvailableHint">تُسجَّل الفروع والإيداعات وأشجار العمل.</span>) أو <span class="ci-ui" data-key="AccelerationState_unavailable">غير متاح</span> (<span class="ci-ui" data-key="GitNotAvailableHint">ثبّت Git واجعله متاحًا في PATH لفهرسة مراجع Git وعرض معلومات المستودع.</span>) | أخضر / كهرماني |
-| <span class="ci-ui" data-key="McpRequests">طلبات MCP</span> | طلبات MCP خلال آخر 30 يومًا | محايد |
 
 في الأسفل، يجد المسؤولون <span class="ci-ui" data-key="OpenOperationsDashboard">فتح لوحة معلومات العمليات</span> و<span class="ci-ui" data-key="OpenDiagnostics">فتح التشخيص</span>؛
 ويجد المستخدمون الآخرون <span class="ci-ui" data-key="NavIndexingJobs">مهام الفهرسة</span>.

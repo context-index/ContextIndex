@@ -44,6 +44,8 @@ Everything on it covers **the projects you can read**: a reader with access to t
 The page follows indexing live: a run that starts shows up in the project table at once, and when a run ends the page reads its
 figures again.
 
+To keep the figures current without reloading, turn on <span class="ci-ui" data-key="AutoRefresh">Auto-refresh</span> next to the header buttons and pick the <span class="ci-ui" data-key="RefreshInterval">Refresh interval</span> (5, 10, 20 or 50 seconds). It is off until you turn it on. Only the data of this page is read again. It pauses while the browser tab is hidden and ends when you leave the page. Your choice is remembered in this browser.
+
 ## The search panel {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">Ask about your systems. Get answers cited to file and line.</span> The field (<span class="ci-ui" data-key="HeroPlaceholder">Search code,
@@ -68,6 +70,8 @@ agent (MCP)</span> ([Integrations & MCP](./integrations)).
 Large numbers are shortened (`12.4k`). What *verified* and *inferred* mean is explained under
 [certainty](./knowledge-explorer#certainty).
 
+Below them, a second row shows MCP use and token savings for the last 30 days: <span class="ci-ui" data-key="OverviewMcpCalls">MCP tool calls</span> (all MCP tool calls), <span class="ci-ui" data-key="TokenAnalyticsReturned">Tokens returned</span> and <span class="ci-ui" data-key="TokenAnalyticsSaved">Tokens saved (estimate)</span> (with the share and the estimate without the index in the line below). The token figures come from [Token analytics](./token-analytics): administrators see the whole installation, everyone else their own use. <span class="ci-ui" data-key="TokenAnalyticsOffTitle">The collection is off</span> appears when nothing new is recorded.
+
 ## Indexing throughput {#indexing-throughput}
 
 A bar per indexing run, for the last 24 runs of all your projects that changed files (<span class="ci-ui">Files changed per run · last … runs with
@@ -80,7 +84,7 @@ that found nothing to change (most scheduled runs) are not shown; [Indexing Jobs
 
 <Screenshot
   name="overview/health"
-  alt="The System health card: vector store, embedding coverage, embedding backlog, indexing runs, Git and MCP requests"
+  alt="The System health card: vector store, embedding coverage, embedding backlog, indexing runs and Git"
 />
 
 | Line | Shows | Colour |
@@ -90,7 +94,6 @@ that found nothing to change (most scheduled runs) are not shown; [Indexing Jobs
 | <span class="ci-ui" data-key="EmbeddingBacklog">Embedding backlog</span> | <span class="ci-ui" data-key="BacklogEmpty">Empty</span> (<span class="ci-ui" data-key="BacklogEmptyHint">All indexed chunks have embeddings.</span>) or <span class="ci-ui">… chunks</span> (<span class="ci-ui" data-key="BacklogPendingHint">Embeddings are created after indexing; semantic results are incomplete until then.</span>) | Green / blue |
 | <span class="ci-ui" data-key="IndexRunRetention">Indexing runs</span> | <span class="ci-ui">… in 30 days</span> and <span class="ci-ui">… failed runs · … file errors</span> | Amber when a run failed |
 | Git | <span class="ci-ui" data-key="Available">Available</span> (<span class="ci-ui" data-key="GitAvailableHint">Branches, commits and worktrees are recorded.</span>) or <span class="ci-ui" data-key="AccelerationState_unavailable">Not available</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Install Git and make it available on the PATH to index Git refs and show repository information.</span>) | Green / amber |
-| <span class="ci-ui" data-key="McpRequests">MCP requests</span> | MCP requests of the last 30 days | Neutral |
 
 At the bottom administrators find <span class="ci-ui" data-key="OpenOperationsDashboard">Open operations dashboard</span> and <span class="ci-ui" data-key="OpenDiagnostics">Open diagnostics</span>;
 other users <span class="ci-ui" data-key="NavIndexingJobs">Indexing Jobs</span>.

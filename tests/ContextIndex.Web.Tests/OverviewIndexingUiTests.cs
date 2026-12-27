@@ -7,13 +7,18 @@ using System.Security.Claims;
 using AngleSharp.Dom;
 using ContextIndex.Core.Auditing;
 using ContextIndex.Core.Events;
+using ContextIndex.Core.Extensions;
 using ContextIndex.Core.Indexing;
 using ContextIndex.Core.Knowledge;
 using ContextIndex.Core.Projects;
 using ContextIndex.Core.Security;
+using ContextIndex.Core.Settings;
 using ContextIndex.Core.Storage;
+using ContextIndex.Core.Usage;
+using ContextIndex.Infrastructure.Extensions;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
+using ContextIndex.Infrastructure.TokenAnalytics;
 using ContextIndex.Modules.Indexing;
 using ContextIndex.Modules.Indexing.Coordination;
 using ContextIndex.Modules.Projects;
@@ -42,6 +47,7 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
     private readonly string directory = Path.Combine(Path.GetTempPath(), "ci-overview-page-" + Guid.NewGuid().ToString("N"));
     private readonly string connectionString;
     private readonly DateTimeOffset now = DateTimeOffset.UtcNow;
+    private readonly ManualTimers clock = new();
 
     public OverviewIndexingUiTests()
     {
@@ -75,6 +81,8 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         context.Services.AddScoped<ProjectService>();
         context.Services.AddScoped<IndexStatusService>();
         context.Services.AddScoped<SourcePolicyService>();
+        context.Services.AddSingleton<TimeProvider>(clock);
+        context.Services.AddScoped<PageVisibility>();
         context.ComponentFactories.AddStub<PluginSlot>();
     }
 
@@ -119,6 +127,59 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void The_token_tiles_stay_empty_when_the_token_analytics_cannot_be_read()
+    {
+        AddRuns([Run(minutesAgo: 10, added: 1)]);
+        var cut = Render();
+
+        // No token analytics service is registered here: the page and its statistics still show.
+        Assert.Equal("0", One(cut, "[data-testid=overview-mcp-calls] .ci-stat-value").TextContent.Trim());
+        Assert.Equal("–", One(cut, "[data-testid=overview-tokens-returned] .ci-stat-value").TextContent.Trim());
+        Assert.Equal("–", One(cut, "[data-testid=overview-tokens-saved] .ci-stat-value").TextContent.Trim());
+        Assert.Equal(["1"], Values(cut));
+    }
+
+    [Fact]
+    public void The_token_tiles_show_the_token_analytics_of_the_last_30_days()
+    {
+        using (var db = CreateDb())
+        {
+            db.TokenUsage.Add(new TokenUsageRecord
+            {
+                Timestamp = now, Day = DateOnly.FromDateTime(now.UtcDateTime).DayNumber, Channel = "mcp", Operation = "search",
+                ClientKind = "local", CountingMethod = "chars4", ReturnedTokens = 1_500, NaiveTokens = 20_000,
+            });
+            db.SaveChanges();
+        }
+        context.Services.AddSingleton<ISettingsStore, DefaultSettings>();
+        context.Services.AddSingleton(IndexingPageLoadingTests.Stub<IExtensionPointResolver>.Create(new IndexingPageLoadingTests.BlockingStatistics()));
+        context.Services.AddSingleton<ExtensionStateStore>();
+        context.Services.AddSingleton<TokenAnalyticsRecorder>();
+        context.Services.AddSingleton<TokenAnalyticsService>();
+        var counters = new FeatureUsageCounters();
+        context.Services.AddSingleton(counters);
+        var cut = Render();
+
+        cut.WaitForAssertion(() => Assert.Equal("18.5k", One(cut, "[data-testid=overview-tokens-saved] .ci-stat-value").TextContent.Trim()));
+        Assert.Equal("1,500", One(cut, "[data-testid=overview-tokens-returned] .ci-stat-value").TextContent.Trim());
+        Assert.Contains("93 % less than the 20k without the index", One(cut, "[data-testid=overview-tokens-saved]").TextContent, StringComparison.Ordinal);
+
+        // A finished run loads the figures again; the view of the tiles stays one use, counted under no other token analytics key.
+        AddRuns([Run(minutesAgo: 0, added: 4)]);
+        context.Services.GetRequiredService<IIndexProgressTracker>().Complete("alpha", nameof(IndexRunStatus.Succeeded));
+        cut.WaitForAssertion(() => Assert.Equal(["4"], Values(cut)), TimeSpan.FromSeconds(10));
+        var summaries = counters.Snapshot().Where(c => c.Key.StartsWith("feature:token-analytics.summary.", StringComparison.Ordinal));
+        Assert.Equal([KeyValuePair.Create("feature:token-analytics.summary.overview", 1L)], summaries);
+    }
+
+    [Theory]
+    [InlineData(999, "999")]
+    [InlineData(12_400, "12.4k")]
+    [InlineData(4_100_000, "4.1M")]
+    [InlineData(2_500_000_000, "2.5B")]
+    public void Large_figures_are_shortened(long value, string text) => Assert.Equal(text, Home.Figure(value));
+
+    [Fact]
     public void A_small_run_next_to_a_large_one_has_a_visible_bar()
     {
         var cut = context.Render<BarChart>(p => p.Add(c => c.Title, "Runs").Add(c => c.Bars, [new ChartBar("first", 5000), new ChartBar("small", 1), new ChartBar("none", 0)]));
@@ -143,6 +204,25 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         context.Services.GetRequiredService<IIndexProgressTracker>().Complete("alpha", nameof(IndexRunStatus.Succeeded));
 
         cut.WaitForAssertion(() => Assert.Equal(["10", "2"], Values(cut)));
+    }
+
+    [Fact]
+    public async Task With_auto_refresh_on_the_page_reads_its_data_again_until_it_is_left()
+    {
+        context.JSInterop.Setup<string?>("localStorage.getItem", invocation => invocation.Arguments[0] is string key && key.StartsWith(Home.AutoRefreshKey, StringComparison.Ordinal))
+            .SetResult("on:5");
+        AddRuns([Run(minutesAgo: 60, added: 10)]);
+        var cut = Render();
+        cut.WaitForAssertion(() => Assert.Equal(1, clock.Active));
+
+        // No indexing event announces this run: only the timer can bring it onto the page.
+        AddRuns([Run(minutesAgo: 0, changed: 2)]);
+        Assert.Equal(["10"], Values(cut));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        cut.WaitForAssertion(() => Assert.Equal(["10", "2"], Values(cut)));
+
+        await context.DisposeComponentsAsync();
+        Assert.True(SpinWait.SpinUntil(() => clock.Active == 0, TestHost.Wait), "The timer is still alive after the page was left");
     }
 
     private IRenderedComponent<Home> Render()
@@ -181,6 +261,12 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
         options.UseOpenIddict();
         options.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, ProviderAwareModelCacheKeyFactory>();
         return new ContextIndexDbContext(options.Options);
+    }
+
+    private sealed class DefaultSettings : ISettingsStore
+    {
+        public Task<SystemSettings> GetAsync(CancellationToken cancellationToken = default) => Task.FromResult(new SystemSettings());
+        public Task SaveAsync(SystemSettings settings, string? actor, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private sealed class Anonymous : AuthenticationStateProvider

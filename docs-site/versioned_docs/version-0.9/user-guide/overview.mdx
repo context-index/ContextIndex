@@ -79,7 +79,7 @@ Hover a bar for the project, the time and the numbers. Queued runs are not shown
 
 <Screenshot
   name="overview/health"
-  alt="The System health card: vector store, embedding coverage, embedding backlog, indexing runs, Git and MCP requests"
+  alt="The System health card: vector store, embedding coverage, embedding backlog, indexing runs and Git"
 />
 
 | Line | Shows | Colour |
@@ -89,7 +89,6 @@ Hover a bar for the project, the time and the numbers. Queued runs are not shown
 | <span class="ci-ui" data-key="EmbeddingBacklog">Embedding backlog</span> | <span class="ci-ui" data-key="BacklogEmpty">Empty</span> (<span class="ci-ui" data-key="BacklogEmptyHint">All indexed chunks have embeddings.</span>) or <span class="ci-ui">… chunks</span> (<span class="ci-ui" data-key="BacklogPendingHint">Embeddings are created after indexing; semantic results are incomplete until then.</span>) | Green / blue |
 | <span class="ci-ui" data-key="IndexRunRetention">Indexing runs</span> | <span class="ci-ui">… in 30 days</span> and <span class="ci-ui">… failed runs · … file errors</span> | Amber when a run failed |
 | Git | <span class="ci-ui" data-key="Available">Available</span> (<span class="ci-ui" data-key="GitAvailableHint">Branches, commits and worktrees are recorded.</span>) or <span class="ci-ui" data-key="AccelerationState_unavailable">Not available</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Install Git and make it available on the PATH to index Git refs and show repository information.</span>) | Green / amber |
-| <span class="ci-ui" data-key="McpRequests">MCP requests</span> | MCP requests of the last 30 days | Neutral |
 
 At the bottom administrators find <span class="ci-ui" data-key="OpenOperationsDashboard">Open operations dashboard</span> and <span class="ci-ui" data-key="OpenDiagnostics">Open diagnostics</span>;
 other users <span class="ci-ui" data-key="NavIndexingJobs">Indexing Jobs</span>.

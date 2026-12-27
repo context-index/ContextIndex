@@ -79,12 +79,17 @@ public sealed class Poller : IDisposable
 {
     private readonly Func<Task> tick;
     private readonly PageVisibility visibility;
+    private readonly TimeProvider time;
     private CancellationTokenSource? loop;
     private TimeSpan interval;
     private int running;
 
-    public Poller(Func<Task> tick, PageVisibility visibility)
+    /// <param name="tick">The repeated action.</param>
+    /// <param name="visibility">Whether the tab is hidden.</param>
+    /// <param name="time">The clock of the interval (tests); null: the system clock.</param>
+    public Poller(Func<Task> tick, PageVisibility visibility, TimeProvider? time = null)
     {
+        this.time = time ?? TimeProvider.System;
         this.tick = tick;
         this.visibility = visibility;
         visibility.Changed += OnVisibilityChanged;
@@ -114,7 +119,7 @@ public sealed class Poller : IDisposable
     {
         try
         {
-            using var timer = new PeriodicTimer(every);
+            using var timer = new PeriodicTimer(every, time);
             while (await timer.WaitForNextTickAsync(cancellationToken))
             {
                 if (!visibility.Hidden) await TickAsync();

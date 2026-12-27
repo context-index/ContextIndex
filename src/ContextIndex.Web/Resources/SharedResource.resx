@@ -1497,6 +1497,7 @@
   <data name="RefreshPaused" xml:space="preserve"><value>Paused</value></data>
   <data name="EverySeconds" xml:space="preserve"><value>Every {0} s</value></data>
   <data name="SampledAt" xml:space="preserve"><value>Sampled {0}</value></data>
+  <data name="AutoRefresh" xml:space="preserve"><value>Auto-refresh</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>auto refresh every {0} s (paused while the tab is hidden)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>auto refresh paused</value></data>
   <data name="HostCpu" xml:space="preserve"><value>Host CPU</value></data>
@@ -8435,4 +8436,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>This folder is outside the folders this server may index.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Choose this folder</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} is a folder of your computer that ContextIndex in Docker cannot see. Run the start file (start-contextindex) again and add this folder or a folder above it, or mount it in your Compose file; then choose it again.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>MCP tool calls</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Your use · {0, plural, one {# day} other {# days}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} less than the {1} without the index</value></data>
 </root>

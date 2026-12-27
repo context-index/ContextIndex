@@ -1492,6 +1492,7 @@
   <data name="RefreshPaused" xml:space="preserve"><value>Em pausa</value></data>
   <data name="EverySeconds" xml:space="preserve"><value>A cada {0} s</value></data>
   <data name="SampledAt" xml:space="preserve"><value>Amostra de {0}</value></data>
+  <data name="AutoRefresh" xml:space="preserve"><value>Atualização automática</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>atualização automática a cada {0} s (em pausa enquanto o separador está oculto)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>atualização automática em pausa</value></data>
   <data name="HostCpu" xml:space="preserve"><value>CPU do anfitrião</value></data>
@@ -8422,4 +8423,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Esta pasta está fora das pastas que este servidor pode indexar.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Escolher esta pasta</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} é uma pasta do teu computador que o ContextIndex no Docker não consegue ver. Executa novamente o ficheiro de arranque (start-contextindex) e adiciona esta pasta ou uma pasta acima dela, ou monta-a no teu ficheiro Compose; depois escolhe-a novamente.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>Chamadas de ferramentas MCP</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>A sua utilização · {0, plural, one {# dia} other {# dias}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} menos do que os {1} sem o índice</value></data>
 </root>

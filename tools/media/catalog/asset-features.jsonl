@@ -2651,6 +2651,9 @@
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
@@ -2660,7 +2663,6 @@
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:client-agents/account-approve", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -2692,6 +2694,10 @@
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:client-agents/account-approve", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "layout.reconnect-dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "layout.sidebar", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:client-agents/account-approve", "feature": "layout.sidebar.badges", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -4157,7 +4163,6 @@
 {"asset": "screenshot:dark-mode/overview", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:dark-mode/overview", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:dark-mode/overview", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:dark-mode/overview", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:dark-mode/overview", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:dark-mode/overview", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:dark-mode/overview", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -5626,7 +5631,14 @@
 {"asset": "screenshot:embeddings/accelerators", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/accelerators", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/accelerators", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -6942,7 +6954,14 @@
 {"asset": "screenshot:embeddings/calibration", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/calibration", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/calibration", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -8856,7 +8875,14 @@
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/nvidia-vulkan", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -10661,7 +10687,14 @@
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:embeddings/vulkan-driver", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:embeddings/vulkan-driver", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11417,7 +11450,6 @@
 {"asset": "screenshot:interface/collapsed", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:interface/collapsed", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:interface/collapsed", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -11494,6 +11526,9 @@
 {"asset": "screenshot:interface/phone", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:interface/phone", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:interface/phone", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
 {"asset": "screenshot:interface/phone", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
@@ -11503,7 +11538,6 @@
 {"asset": "screenshot:interface/phone", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:interface/phone", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:interface/phone", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:interface/phone", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:interface/phone", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:interface/phone", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:interface/phone", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -11535,6 +11569,10 @@
 {"asset": "screenshot:interface/phone", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/phone", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/phone", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11545,6 +11583,9 @@
 {"asset": "screenshot:interface/phone-menu", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
@@ -11554,7 +11595,6 @@
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:interface/phone-menu", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -11586,6 +11626,10 @@
 {"asset": "screenshot:interface/phone-menu", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
 {"asset": "screenshot:interface/phone-menu", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:interface/phone-menu", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone-menu", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone-menu", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:interface/phone-menu", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -11605,7 +11649,6 @@
 {"asset": "screenshot:interface/search", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:interface/search", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:interface/search", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:interface/search", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:interface/search", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:interface/search", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:interface/search", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -11652,7 +11695,6 @@
 {"asset": "screenshot:interface/shell", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:interface/shell", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:interface/shell", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:interface/shell", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:interface/shell", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:interface/shell", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:interface/shell", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -13111,6 +13153,10 @@
 {"asset": "screenshot:operations/page", "feature": "operations.storage", "relation": "shows", "origin": "auto", "rule": "string Storage"}
 {"asset": "screenshot:operations/page", "feature": "operations.trends", "relation": "shows", "origin": "auto", "rule": "string McpApiTrends"}
 {"asset": "screenshot:operations/page", "feature": "operations.trends.chart", "relation": "shows", "origin": "auto", "rule": "string RequestsPerBucket"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/auto-refresh", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/health", "feature": "home", "relation": "shows", "origin": "auto", "rule": "route /"}
 {"asset": "screenshot:overview/health", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/health", "feature": "home.health.embedding-backlog", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBacklog"}
@@ -13118,7 +13164,6 @@
 {"asset": "screenshot:overview/health", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:overview/health", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:overview/health", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:overview/health", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:overview/health", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:overview/page", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/page", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
@@ -13133,7 +13178,6 @@
 {"asset": "screenshot:overview/page", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
 {"asset": "screenshot:overview/page", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
 {"asset": "screenshot:overview/page", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
-{"asset": "screenshot:overview/page", "feature": "home.health.mcp-requests", "relation": "shows", "origin": "auto", "rule": "string McpRequests"}
 {"asset": "screenshot:overview/page", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
 {"asset": "screenshot:overview/page", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
 {"asset": "screenshot:overview/page", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
@@ -13166,6 +13210,63 @@
 {"asset": "screenshot:overview/page", "feature": "layout.top-bar.notifications", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/page", "feature": "layout.top-bar.search", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:overview/page", "feature": "layout.top-bar.theme.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.first-run", "relation": "shows", "origin": "auto", "rule": "string FirstRunTitle"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.add-project", "relation": "shows", "origin": "auto", "rule": "string AddProject"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.operations", "relation": "shows", "origin": "auto", "rule": "string NavOperationsDashboard"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.reports", "relation": "shows", "origin": "auto", "rule": "string Reports"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.header.summary", "relation": "shows", "origin": "auto", "rule": "string OverviewSummaryProjects"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health.embedding-backlog", "relation": "shows", "origin": "auto", "rule": "string EmbeddingBacklog"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health.embedding-coverage", "relation": "shows", "origin": "auto", "rule": "string EmbeddingCoverageLabel"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health.git", "relation": "shows", "origin": "auto", "rule": "string Available"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health.indexing-runs", "relation": "shows", "origin": "auto", "rule": "string IndexingRuns"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health.links", "relation": "shows", "origin": "auto", "rule": "string OpenOperationsDashboard"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.health.vector-store", "relation": "shows", "origin": "auto", "rule": "string VectorStore"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.hero", "relation": "shows", "origin": "auto", "rule": "string HeroTitle"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.hero.connect-agent", "relation": "shows", "origin": "auto", "rule": "string HeroConnectAgent"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.hero.explore", "relation": "shows", "origin": "auto", "rule": "string HeroExploreEntities"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.hero.impact", "relation": "shows", "origin": "auto", "rule": "string HeroImpact"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.hero.search", "relation": "shows", "origin": "auto", "rule": "string Search"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.kpis", "relation": "shows", "origin": "auto", "rule": "string Projects"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.kpis.chunks-embeddings", "relation": "shows", "origin": "auto", "rule": "string ChunksEmbeddings"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.kpis.entities", "relation": "shows", "origin": "auto", "rule": "string Entities"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.kpis.files-indexed", "relation": "shows", "origin": "auto", "rule": "string FilesIndexed"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.kpis.projects", "relation": "shows", "origin": "auto", "rule": "string Projects"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.kpis.relationships", "relation": "shows", "origin": "auto", "rule": "string Relationships"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.kpis.search-latency", "relation": "shows", "origin": "auto", "rule": "string SearchLatencyP95"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.live-updates", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.load-error", "relation": "shows", "origin": "auto", "rule": "string OverviewLoadFailed"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.loading", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.needs-attention", "relation": "shows", "origin": "auto", "rule": "string NeedsAttention"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.needs-attention.embedding-backlog", "relation": "shows", "origin": "auto", "rule": "string AttentionBacklog"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.needs-attention.failed-run", "relation": "shows", "origin": "auto", "rule": "string AttentionRunFailed"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.needs-attention.never-indexed", "relation": "shows", "origin": "auto", "rule": "string AttentionNeverIndexed"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.needs-attention.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyViolationsTitle"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.permissions", "relation": "shows", "origin": "auto", "rule": "string NavOverview"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.projects", "relation": "shows", "origin": "auto", "rule": "string Projects"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.projects.branch", "relation": "shows", "origin": "auto", "rule": "string BranchWorktree"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.projects.project", "relation": "shows", "origin": "auto", "rule": "string Project"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.projects.sources", "relation": "shows", "origin": "auto", "rule": "string Sources"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.projects.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.projects.updated", "relation": "shows", "origin": "auto", "rule": "string Updated"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.recent-activity", "relation": "shows", "origin": "auto", "rule": "string RecentActivity"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.source-policy", "relation": "shows", "origin": "auto", "rule": "string SourcePolicyTitle"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.throughput", "relation": "shows", "origin": "auto", "rule": "string IndexingThroughput"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "plugins.teaser", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "plugins.teaser.dialog", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "plugins.teaser.dialog.close", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "plugins.teaser.dialog.store", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "plugins.teaser.dismiss", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:overview/token-kpis", "feature": "plugins.teaser.open", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-store/card-states", "feature": "admin.plugins.catalog.platform", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-store/card-states", "feature": "admin.plugins.store.card", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:plugin-store/card-states", "feature": "admin.plugins.store.card.builds", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
@@ -17177,7 +17278,14 @@
 {"asset": "screenshot:search/reranked", "feature": "documents.id.attachment.preview", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "documents.id.attachment.referenced-by", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.header.auto-refresh", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.header.auto-refresh.interval", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.header.auto-refresh.switch", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "home.health", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.token-kpis", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.token-kpis.mcp-calls", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.token-kpis.returned", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
+{"asset": "screenshot:search/reranked", "feature": "home.token-kpis.saved", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "indexing.diagnostics", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "indexing.indexing-now", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:search/reranked", "feature": "indexing.indexing-now.cancel", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}

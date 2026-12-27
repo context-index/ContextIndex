@@ -44,6 +44,8 @@ Alle Angaben darauf beziehen sich auf **die Projekte, die du lesen kannst**: Ein
 Die Seite verfolgt die Indizierung live: Ein gestarteter Lauf erscheint sofort in der Projekttabelle, und nach dem Ende eines Laufs liest die Seite ihre
 Zahlen erneut ein.
 
+Damit die Zahlen ohne Neuladen aktuell bleiben, schalte <span class="ci-ui" data-key="AutoRefresh">Automatische Aktualisierung</span> neben den Schaltflächen im Seitenkopf ein und wähle das <span class="ci-ui" data-key="RefreshInterval">Aktualisierungsintervall</span> (5, 10, 20 oder 50 Sekunden). Sie ist aus, bis du sie einschaltest. Nur die Daten dieser Seite werden erneut gelesen. Sie pausiert, solange der Browser-Tab verborgen ist, und endet, wenn du die Seite verlässt. Deine Wahl wird in diesem Browser gespeichert.
+
 ## Das Suchfeld {#the-search-panel}
 
 <span class="ci-ui" data-key="HeroTitle">Frage nach deinen Systemen. Antworten mit Datei und Zeile.</span> Das Feld (<span class="ci-ui" data-key="HeroPlaceholder">Code, Dokumentation, Tabellen und Features durchsuchen…</span>) öffnet die [Suchseite](./search) mit deinen Suchbegriffen im Modus **Hybrid**, der als Kennzeichnung im
@@ -66,6 +68,8 @@ Darunter befinden sich drei Direktzugriffe: <span class="ci-ui" data-key="HeroEx
 Grosse Zahlen werden abgekürzt (`12.4k`). Was *verifiziert* und *abgeleitet* bedeuten, wird unter
 [Sicherheit](./knowledge-explorer#certainty) erklärt.
 
+Darunter zeigt eine zweite Reihe die MCP-Nutzung und die Token-Einsparung der letzten 30 Tage: <span class="ci-ui" data-key="OverviewMcpCalls">MCP-Werkzeugaufrufe</span> (alle MCP-Werkzeugaufrufe), <span class="ci-ui" data-key="TokenAnalyticsReturned">Zurückgegebene Tokens</span> und <span class="ci-ui" data-key="TokenAnalyticsSaved">Gesparte Tokens (geschätzt)</span> (mit dem Anteil und der Schätzung ohne den Index in der Zeile darunter). Die Token-Zahlen stammen aus der [Token-Analyse](./token-analytics): Administratoren sehen die gesamte Installation, alle anderen ihre eigene Nutzung. <span class="ci-ui" data-key="TokenAnalyticsOffTitle">Die Erfassung ist aus</span> erscheint, wenn nichts Neues erfasst wird.
+
 ## Indizierungsdurchsatz {#indexing-throughput}
 
 Ein Balken pro Indizierungslauf für die letzten 24 Läufe aller deiner Projekte, die Dateien geändert haben (<span class="ci-ui">Geänderte Dateien pro Lauf · letzte … Läufe mit Änderungen · alle lesbaren Projekte</span>): Der grüne Teil zählt die hinzugefügten, geänderten, gelöschten oder umbenannten Dateien (<span
@@ -76,7 +80,7 @@ Bewege den Mauszeiger über einen Balken, um das Projekt, den Zeitpunkt und die 
 
 <Screenshot
   name="overview/health"
-  alt="Die Karte zum Systemzustand: Vektorspeicher, Embedding-Abdeckung, Embedding-Rückstand, Indizierungsläufe, Git und MCP-Anfragen"
+  alt="Die Karte zum Systemzustand: Vektorspeicher, Embedding-Abdeckung, Embedding-Rückstand, Indizierungsläufe und Git"
 />
 
 | Zeile | Anzeige | Farbe |
@@ -86,7 +90,6 @@ Bewege den Mauszeiger über einen Balken, um das Projekt, den Zeitpunkt und die 
 | <span class="ci-ui" data-key="EmbeddingBacklog">Embedding-Rückstand</span> | <span class="ci-ui" data-key="BacklogEmpty">Leer</span> (<span class="ci-ui" data-key="BacklogEmptyHint">Alle indizierten Chunks haben Embeddings.</span>) oder <span class="ci-ui">… Chunks</span> (<span class="ci-ui" data-key="BacklogPendingHint">Embeddings werden nach der Indizierung erzeugt; semantische Treffer sind bis dahin unvollständig.</span>) | Grün / blau |
 | <span class="ci-ui" data-key="IndexRunRetention">Indizierungsläufe</span> | <span class="ci-ui">… in 30 Tagen</span> und <span class="ci-ui">… fehlgeschlagene Läufe · … Dateifehler</span> | Bernsteinfarben, wenn ein Lauf fehlgeschlagen ist |
 | Git | <span class="ci-ui" data-key="Available">Verfügbar</span> (<span class="ci-ui" data-key="GitAvailableHint">Branches, Commits und Worktrees werden erfasst.</span>) oder <span class="ci-ui" data-key="AccelerationState_unavailable">Nicht verfügbar</span> (<span class="ci-ui" data-key="GitNotAvailableHint">Installiere Git und stelle es im PATH bereit, um Git-Referenzen zu indizieren und Repository-Informationen anzuzeigen.</span>) | Grün / bernsteinfarben |
-| <span class="ci-ui" data-key="McpRequests">MCP-Anfragen</span> | MCP-Anfragen der letzten 30 Tage | Neutral |
 
 Unten finden Administratoren <span class="ci-ui" data-key="OpenOperationsDashboard">Betriebsübersicht öffnen</span> und <span class="ci-ui" data-key="OpenDiagnostics">Diagnose öffnen</span>;
 andere Benutzer <span class="ci-ui" data-key="NavIndexingJobs">Indizierungsjobs</span>.

@@ -1492,6 +1492,7 @@
   <data name="RefreshPaused" xml:space="preserve"><value>En pausa</value></data>
   <data name="EverySeconds" xml:space="preserve"><value>Cada {0} s</value></data>
   <data name="SampledAt" xml:space="preserve"><value>Muestra tomada {0}</value></data>
+  <data name="AutoRefresh" xml:space="preserve"><value>Actualización automática</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>actualización automática cada {0} s (en pausa mientras la pestaña está oculta)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>actualización automática en pausa</value></data>
   <data name="HostCpu" xml:space="preserve"><value>CPU del host</value></data>
@@ -8422,4 +8423,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Esta carpeta está fuera de las carpetas que este servidor puede indexar.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Elegir esta carpeta</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} es una carpeta de tu equipo que ContextIndex en Docker no puede ver. Ejecuta de nuevo el archivo de inicio (start-contextindex) y añade esta carpeta o una superior, o móntala en tu archivo de Compose; después vuelve a elegirla.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>Llamadas a herramientas MCP</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Su uso · {0, plural, one {# día} other {# días}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} menos que los {1} sin el índice</value></data>
 </root>

@@ -1492,6 +1492,7 @@
   <data name="RefreshPaused" xml:space="preserve"><value>Angehalten</value></data>
   <data name="EverySeconds" xml:space="preserve"><value>Alle {0} s</value></data>
   <data name="SampledAt" xml:space="preserve"><value>Gemessen {0}</value></data>
+  <data name="AutoRefresh" xml:space="preserve"><value>Automatische Aktualisierung</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>automatische Aktualisierung alle {0} s (pausiert, solange der Tab verborgen ist)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>automatische Aktualisierung angehalten</value></data>
   <data name="HostCpu" xml:space="preserve"><value>Host-CPU</value></data>
@@ -8422,4 +8423,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Dieser Ordner liegt ausserhalb der Ordner, die dieser Server indexieren darf.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Diesen Ordner wählen</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} ist ein Ordner deines Computers, den ContextIndex in Docker nicht sieht. Führe die Startdatei (start-contextindex) erneut aus und füge diesen Ordner oder einen übergeordneten Ordner hinzu, oder binde ihn in deiner Compose-Datei ein; wähle ihn dann erneut.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>MCP-Werkzeugaufrufe</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Deine Nutzung · {0, plural, one {# Tag} other {# Tage}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} weniger als die {1} ohne den Index</value></data>
 </root>

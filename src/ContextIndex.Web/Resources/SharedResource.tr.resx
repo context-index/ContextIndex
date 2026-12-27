@@ -1492,6 +1492,7 @@
   <data name="RefreshPaused" xml:space="preserve"><value>Duraklatıldı</value></data>
   <data name="EverySeconds" xml:space="preserve"><value>{0} sn'de bir</value></data>
   <data name="SampledAt" xml:space="preserve"><value>Örnekleme: {0}</value></data>
+  <data name="AutoRefresh" xml:space="preserve"><value>Otomatik yenileme</value></data>
   <data name="AutoRefreshOn" xml:space="preserve"><value>{0} sn'de bir otomatik yenileme (sekme gizliyken duraklatılır)</value></data>
   <data name="AutoRefreshOff" xml:space="preserve"><value>otomatik yenileme duraklatıldı</value></data>
   <data name="HostCpu" xml:space="preserve"><value>Ana bilgisayar CPU</value></data>
@@ -8422,4 +8423,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Bu klasör, bu sunucunun dizinleyebileceği klasörlerin dışında.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Bu klasörü seç</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0}, bilgisayarında Docker'daki ContextIndex'in göremediği bir klasör. Başlatma dosyasını (start-contextindex) yeniden çalıştırıp bu klasörü ya da üstündeki bir klasörü ekle veya klasörü Compose dosyana bağla; ardından yeniden seç.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>MCP araç çağrıları</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Kullanımınız · {0, plural, one {# gün} other {# gün}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>İndeks olmadan {1}; {0} daha az</value></data>
 </root>
