@@ -2,13 +2,13 @@
 
 <!-- Generated from screenshots.registry.json by `dotnet run --project tools/media/ContextIndex.Media -- index`. Do not edit. -->
 
-510 screenshots, 9126 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `733b1fd3`.
+511 screenshots, 9144 variants (9 languages: en, de, ar (RTL), tr, fr, es, it, pt, el; themes: light, dark). Images: repository `context-index/contextindex-docs-screenshots`, branch `work`, `img/docs/{name}.{lang}.{theme}.webp`; metadata: `docs-site/src/data/screenshots.json`. Sources scanned at `733b1fd3`.
 
 | Status | Variants |
 |---|---|
 | valid | 0 |
 | outdated | 2644 |
-| missing | 90 |
+| missing | 108 |
 | failed | 6392 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
@@ -439,6 +439,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 |---|---|---|---|---|---|---|---|---|
 | `overview/health` | detail | `/` | Home | 35 | 20 | workspace | 0/18 | user-guide/overview.mdx |
 | `overview/page` | page | `/` | Home | 83 | 277 | workspace | 0/18 | user-guide/overview.mdx |
+| `overview/token-kpis` | detail | `/` | Home | 35 | 367 | workspace | 0/18 |  |
 
 ### plugin-store
 
@@ -842,7 +843,7 @@ Components that a screenshot shows as its subject (primary), with the screenshot
 | GraphExplorerView | `graph/evidence`, `graph/mermaid`, `graph/toolbar` |
 | HfEmbeddingSection | `embeddings/hf-check-incompatible`, `embeddings/hf-check-ok`, `embeddings/hf-installed`, `embeddings/hf-search`, `embeddings/hf-unusable` |
 | HierarchyPage | `explorer/hierarchy` |
-| Home | `client-agents/account-approve`, `dark-mode/overview`, `interface/collapsed`, `interface/phone`, `interface/phone-menu`, `interface/search`, `interface/shell`, `overview/health`, `overview/page`, `plugin-ui/home-card`, `plugin-ui/home-section` |
+| Home | `client-agents/account-approve`, `dark-mode/overview`, `interface/collapsed`, `interface/phone`, `interface/phone-menu`, `interface/search`, `interface/shell`, `overview/health`, `overview/page`, `overview/token-kpis`, `plugin-ui/home-card`, `plugin-ui/home-section` |
 | ImpactPage | `impact/page` |
 | ImpactReportView | `impact/report` |
 | IndexRunPage | `indexing/run`, `indexing/run-log` |
@@ -961,35 +962,35 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Component | Screenshots |
 |---|---|
-| App | 510 |
-| Routes | 510 |
-| Icon | 507 |
-| Button | 492 |
-| FrameSweep | 492 |
-| Callout | 478 |
-| Badge | 452 |
-| Dialog | 434 |
-| PluginTeaser | 411 |
-| Section | 398 |
+| App | 511 |
+| Routes | 511 |
+| Icon | 508 |
+| Button | 493 |
+| FrameSweep | 493 |
+| Callout | 479 |
+| Badge | 453 |
+| Dialog | 435 |
+| PluginTeaser | 412 |
+| Section | 399 |
 | TextField | 382 |
-| ErrorState | 376 |
-| LogoProgress | 366 |
-| BrandWordmark | 364 |
-| Skeleton | 363 |
+| ErrorState | 377 |
+| LogoProgress | 367 |
+| BrandWordmark | 365 |
+| Skeleton | 364 |
 | Checkbox | 361 |
-| Orbit | 359 |
-| StatusChip | 359 |
-| BrandedPageTitle | 355 |
-| PageHeader | 321 |
-| CopyButton | 313 |
-| EmptyState | 307 |
-| Pagination | 306 |
+| Orbit | 360 |
+| StatusChip | 360 |
+| BrandedPageTitle | 356 |
+| PageHeader | 322 |
+| CopyButton | 314 |
+| EmptyState | 308 |
+| Pagination | 307 |
 | Select | 296 |
 | SelectOption | 296 |
-| Card | 294 |
-| DataTable | 291 |
-| SortHeader | 291 |
-| CodeBlock | 274 |
+| Card | 295 |
+| DataTable | 292 |
+| SortHeader | 292 |
+| CodeBlock | 275 |
 | IndexScan | 247 |
 | TabBar | 236 |
 | TabPanel | 236 |
@@ -999,7 +1000,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | Menu | 219 |
 | MenuItem | 219 |
 | NumberField | 200 |
-| Kbd | 192 |
+| Kbd | 193 |
 | ErrorSummary | 167 |
 | PageTabs | 163 |
 | Drawer | 161 |
@@ -1047,9 +1048,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | WhatsNewNotice | 130 |
 | Disclosure | 118 |
 | FilterChip | 117 |
-| StatTile | 108 |
+| StatTile | 109 |
 | Breathe | 106 |
-| SearchField | 96 |
+| SearchField | 97 |
 | RowAction | 88 |
 | RowActions | 88 |
 | Truncated | 69 |
@@ -1059,13 +1060,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | LiveDeviceMark | 55 |
 | ThinkingShimmer | 55 |
 | TypingIndicator | 55 |
+| PluginContent | 54 |
+| PluginContribution | 54 |
 | PgvectorSetupGuide | 53 |
-| PluginContent | 53 |
-| PluginContribution | 53 |
 | ModelLoadProgressBar | 52 |
 | ModelStateChip | 52 |
 | ModelWarmupMeter | 52 |
-| PluginSlot | 51 |
+| PluginSlot | 52 |
 | ConnectorChecks | 50 |
 | HfSearchStart | 50 |
 | TimeRangePicker | 48 |
@@ -1079,7 +1080,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | StorageBadge | 45 |
 | BarList | 42 |
 | PluginStatusChip | 42 |
-| BarChart | 40 |
+| BarChart | 41 |
 | PluginNextActionButton | 40 |
 | Tooltip | 40 |
 | Assemble | 38 |
@@ -1173,6 +1174,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginCloudSection | 22 |
 | PluginCompatibilityStateBadge | 22 |
 | PluginStoreLinkHint | 22 |
+| ActivityList | 21 |
 | ChatConversationState | 21 |
 | ChatMemoryEditor | 21 |
 | ChatModelChip | 21 |
@@ -1189,11 +1191,11 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | RunsTable | 21 |
 | SearchRerankingSection | 21 |
 | TokenBudgetMeter | 21 |
-| ActivityList | 20 |
 | DevelopmentMailNotice | 20 |
 | PluginAttentionStrip | 20 |
 | PluginInstalledList | 20 |
 | SettingsPage | 20 |
+| SourcePolicyPanel | 20 |
 | AccelerationPackSuggestions | 19 |
 | AcceleratorHints | 19 |
 | DirectMlRedistributablePanel | 19 |
@@ -1210,17 +1212,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | PluginApprovalDialog | 19 |
 | PluginCatalogSection | 19 |
 | PluginDataSection | 19 |
-| SourcePolicyPanel | 19 |
 | EdgeTable | 18 |
 | PluginStoreCard | 18 |
 | PluginUiContributionsSection | 18 |
+| Home | 17 |
 | ProjectDatabasePanel | 17 |
 | AgentUsageTiles | 16 |
 | ClientAgentPage | 16 |
 | ExplorerEvidencePanel | 16 |
 | ExportedSignalsSection | 16 |
 | GraphCanvas | 16 |
-| Home | 16 |
 | McpCredentialsPanel | 16 |
 | PluginCompositionsSection | 16 |
 | PluginStoreDetail | 16 |
@@ -1554,6 +1555,7 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `operations/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `overview/health` | all | outdated | changed: code |
 | `overview/page` | all | outdated | changed: code |
+| `overview/token-kpis` | all | missing | not generated yet |
 | `plugin-store/card-states` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugin-ui/admin-list` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugin-ui/download` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |

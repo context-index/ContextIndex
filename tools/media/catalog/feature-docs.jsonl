@@ -47,7 +47,7 @@
 {"feature": "account", "page": "user-guide/models-and-embeddings", "rules": ["child account.setup.administrator.display-name","child account.setup.database.continue","child account.setup.models"]}
 {"feature": "account", "page": "user-guide/my-notifications", "rules": ["child account.notifications","child account.notifications.admin-link","child account.notifications.announcer"]}
 {"feature": "account", "page": "user-guide/my-usage", "rules": ["child account.agent.usage.period","child account.usage","child account.usage.chat"]}
-{"feature": "account", "page": "user-guide/overview", "rules": ["child account.profile.account","child account.profile.account.project-access"]}
+{"feature": "account", "page": "user-guide/overview", "rules": ["child account.profile.account","child account.profile.account.project-access","child account.usage.tokens.summary"]}
 {"feature": "account", "page": "user-guide/projects", "rules": ["child account.agent.devices","child account.agent.usage.period","child account.setup.administrator.back"]}
 {"feature": "account", "page": "user-guide/reports", "rules": ["child account.agent.usage.period"]}
 {"feature": "account", "page": "user-guide/search-quality", "rules": ["child account.agent.usage.period"]}
@@ -985,6 +985,7 @@
 {"feature": "account.usage", "page": "user-guide/interface", "rules": ["quote NavMyUsage"]}
 {"feature": "account.usage", "page": "user-guide/mcp-analytics", "rules": ["child account.usage.header.export","child account.usage.header.refresh","child account.usage.mcp.by-client"]}
 {"feature": "account.usage", "page": "user-guide/my-usage", "rules": ["screenshot my-usage/mcp","screenshot my-usage/page","screenshot my-usage/range"]}
+{"feature": "account.usage", "page": "user-guide/overview", "rules": ["child account.usage.tokens.summary"]}
 {"feature": "account.usage", "page": "user-guide/token-analytics", "rules": ["child account.usage.chat","child account.usage.header.refresh","child account.usage.range"]}
 {"feature": "account.usage.chat", "page": "administration/observability", "rules": ["quote MyUsageChat"]}
 {"feature": "account.usage.chat", "page": "user-guide/ai-chat", "rules": ["quote MyUsageChat"]}
@@ -1025,8 +1026,10 @@
 {"feature": "account.usage.tabs", "page": "user-guide/my-usage", "rules": ["quote MyUsageChat","screenshot my-usage/mcp","screenshot my-usage/page","screenshot my-usage/tokens"]}
 {"feature": "account.usage.tabs", "page": "user-guide/token-analytics", "rules": ["quote MyUsageChat"]}
 {"feature": "account.usage.tokens", "page": "user-guide/my-usage", "rules": ["quote MyUsageTokensHint","screenshot my-usage/mcp","screenshot my-usage/page","screenshot my-usage/range"]}
+{"feature": "account.usage.tokens", "page": "user-guide/overview", "rules": ["child account.usage.tokens.summary"]}
 {"feature": "account.usage.tokens", "page": "user-guide/token-analytics", "rules": ["child account.usage.tokens.summary","child account.usage.tokens.summary.by-channel","child account.usage.tokens.summary.per-day"]}
 {"feature": "account.usage.tokens.summary", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsNaive","quote TokenAnalyticsReturned","quote TokenAnalyticsSaved","screenshot my-usage/tokens"]}
+{"feature": "account.usage.tokens.summary", "page": "user-guide/overview", "rules": ["quote TokenAnalyticsReturned","quote TokenAnalyticsSaved"]}
 {"feature": "account.usage.tokens.summary", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsNaive","quote TokenAnalyticsReturned","quote TokenAnalyticsSaved"]}
 {"feature": "account.usage.tokens.summary.by-channel", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsByChannel","screenshot my-usage/tokens"]}
 {"feature": "account.usage.tokens.summary.by-channel", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsByChannel"]}
@@ -7191,12 +7194,14 @@
 {"feature": "home", "page": "user-guide/indexing-jobs", "rules": ["child home.health","child home.health.links","child home.kpis.entities"]}
 {"feature": "home", "page": "user-guide/interface", "rules": ["quote NavOperationsDashboard","quote NavOverview","quote Reports","screenshot interface/collapsed","screenshot interface/dark-mode-dialog","screenshot interface/dark-mode-notice"]}
 {"feature": "home", "page": "user-guide/model-performance", "rules": ["child home.health.embedding-coverage","child home.health.git"]}
+{"feature": "home", "page": "user-guide/my-usage", "rules": ["child home.token-kpis.returned","child home.token-kpis.saved"]}
 {"feature": "home", "page": "user-guide/operations-dashboard", "rules": ["quote NavOverview"]}
 {"feature": "home", "page": "user-guide/overview", "rules": ["quote AddProject","quote FirstRunTitle","quote HeroTitle","screenshot overview/health","screenshot overview/page"]}
 {"feature": "home", "page": "user-guide/projects", "rules": ["quote NavOverview"]}
 {"feature": "home", "page": "user-guide/reports", "rules": ["child home.health.mcp-requests","child home.kpis.entities","child home.kpis.files-indexed"]}
 {"feature": "home", "page": "user-guide/search-quality", "rules": ["child home.hero.search","child home.projects.status"]}
 {"feature": "home", "page": "user-guide/system-monitor", "rules": ["child home.health.vector-store","child home.hero.search"]}
+{"feature": "home", "page": "user-guide/token-analytics", "rules": ["child home.token-kpis.returned","child home.token-kpis.saved"]}
 {"feature": "home.first-run", "page": "plugins/dark-mode", "rules": ["screenshot dark-mode/overview"]}
 {"feature": "home.first-run", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
 {"feature": "home.first-run", "page": "user-guide/interface", "rules": ["quote NavIntegrations","screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
@@ -7431,6 +7436,24 @@
 {"feature": "home.throughput", "page": "user-guide/interface", "rules": ["screenshot interface/collapsed","screenshot interface/phone","screenshot interface/phone-menu"]}
 {"feature": "home.throughput", "page": "user-guide/operations-dashboard", "rules": ["quote FilesChangedShort"]}
 {"feature": "home.throughput", "page": "user-guide/overview", "rules": ["quote FilesChangedShort","screenshot overview/page"]}
+{"feature": "home.token-kpis", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
+{"feature": "home.token-kpis", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "home.token-kpis", "page": "user-guide/my-usage", "rules": ["child home.token-kpis.returned","child home.token-kpis.saved"]}
+{"feature": "home.token-kpis", "page": "user-guide/overview", "rules": ["quote OverviewMcpCalls"]}
+{"feature": "home.token-kpis", "page": "user-guide/token-analytics", "rules": ["child home.token-kpis.returned","child home.token-kpis.saved"]}
+{"feature": "home.token-kpis.mcp-calls", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
+{"feature": "home.token-kpis.mcp-calls", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "home.token-kpis.mcp-calls", "page": "user-guide/overview", "rules": ["quote OverviewMcpCalls"]}
+{"feature": "home.token-kpis.returned", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
+{"feature": "home.token-kpis.returned", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "home.token-kpis.returned", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsReturned"]}
+{"feature": "home.token-kpis.returned", "page": "user-guide/overview", "rules": ["quote TokenAnalyticsOffTitle","quote TokenAnalyticsReturned"]}
+{"feature": "home.token-kpis.returned", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsOffTitle","quote TokenAnalyticsReturned"]}
+{"feature": "home.token-kpis.saved", "page": "user-guide/client-agent", "rules": ["screenshot client-agents/account-approve"]}
+{"feature": "home.token-kpis.saved", "page": "user-guide/interface", "rules": ["screenshot interface/phone","screenshot interface/phone-menu"]}
+{"feature": "home.token-kpis.saved", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsSaved"]}
+{"feature": "home.token-kpis.saved", "page": "user-guide/overview", "rules": ["quote TokenAnalyticsSaved"]}
+{"feature": "home.token-kpis.saved", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsSaved"]}
 {"feature": "impact", "page": "getting-started/how-indexing-works", "rules": ["child impact.parameters.minimum-certainty"]}
 {"feature": "impact", "page": "user-guide/graph-explorer", "rules": ["child impact.graph.direction","child impact.header.copy-mermaid","child impact.header.download-mermaid"]}
 {"feature": "impact", "page": "user-guide/impact-analysis", "rules": ["quote ConfirmedImpact","quote NavImpactAnalysis","quote PossibleImpact","screenshot impact/page","screenshot impact/report"]}
@@ -9784,9 +9807,11 @@
 {"feature": "monitoring.tokens", "page": "user-guide/chat-analytics", "rules": ["child monitoring.tokens.filters","child monitoring.tokens.header.refresh"]}
 {"feature": "monitoring.tokens", "page": "user-guide/mcp-analytics", "rules": ["child monitoring.tokens.filters","child monitoring.tokens.header.refresh"]}
 {"feature": "monitoring.tokens", "page": "user-guide/my-usage", "rules": ["child monitoring.tokens.delete-dialog","child monitoring.tokens.header.refresh","child monitoring.tokens.summary.by-channel"]}
+{"feature": "monitoring.tokens", "page": "user-guide/overview", "rules": ["child monitoring.tokens.collection-off","child monitoring.tokens.summary.kpis"]}
 {"feature": "monitoring.tokens", "page": "user-guide/search-quality", "rules": ["child monitoring.tokens.filters","child monitoring.tokens.header.refresh","child monitoring.tokens.summary.per-day"]}
 {"feature": "monitoring.tokens", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/by-channel","screenshot token-analytics/collection","screenshot token-analytics/delete"]}
 {"feature": "monitoring.tokens.collection", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsDropped","quote TokenAnalyticsPerBatch","quote TokenAnalyticsPerCall","screenshot token-analytics/collection","screenshot token-analytics/math","screenshot token-analytics/page"]}
+{"feature": "monitoring.tokens.collection-off", "page": "user-guide/overview", "rules": ["quote TokenAnalyticsOffTitle"]}
 {"feature": "monitoring.tokens.collection-off", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsOffTitle","screenshot token-analytics/math"]}
 {"feature": "monitoring.tokens.delete-dialog", "page": "user-guide/api-analytics", "rules": ["quote Cancel"]}
 {"feature": "monitoring.tokens.delete-dialog", "page": "user-guide/my-usage", "rules": ["quote Cancel"]}
@@ -9814,12 +9839,14 @@
 {"feature": "monitoring.tokens.stored", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsStoredTitle","screenshot token-analytics/math","screenshot token-analytics/page","screenshot token-analytics/stored"]}
 {"feature": "monitoring.tokens.summary", "page": "user-guide/api-analytics", "rules": ["child monitoring.tokens.summary.by-channel"]}
 {"feature": "monitoring.tokens.summary", "page": "user-guide/my-usage", "rules": ["child monitoring.tokens.summary.by-channel","child monitoring.tokens.summary.kpis","child monitoring.tokens.summary.per-day"]}
+{"feature": "monitoring.tokens.summary", "page": "user-guide/overview", "rules": ["child monitoring.tokens.summary.kpis"]}
 {"feature": "monitoring.tokens.summary", "page": "user-guide/search-quality", "rules": ["child monitoring.tokens.summary.per-day"]}
 {"feature": "monitoring.tokens.summary", "page": "user-guide/token-analytics", "rules": ["screenshot token-analytics/math","screenshot token-analytics/page"]}
 {"feature": "monitoring.tokens.summary.by-channel", "page": "user-guide/api-analytics", "rules": ["quote Channel"]}
 {"feature": "monitoring.tokens.summary.by-channel", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsByChannel"]}
 {"feature": "monitoring.tokens.summary.by-channel", "page": "user-guide/token-analytics", "rules": ["quote Channel","quote TokenAnalyticsByChannel","screenshot token-analytics/by-channel","screenshot token-analytics/page"]}
 {"feature": "monitoring.tokens.summary.kpis", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsNaive","quote TokenAnalyticsReturned","quote TokenAnalyticsSaved"]}
+{"feature": "monitoring.tokens.summary.kpis", "page": "user-guide/overview", "rules": ["quote TokenAnalyticsReturned","quote TokenAnalyticsSaved"]}
 {"feature": "monitoring.tokens.summary.kpis", "page": "user-guide/token-analytics", "rules": ["quote TokenAnalyticsNaive","quote TokenAnalyticsReturned","quote TokenAnalyticsSaved","screenshot token-analytics/page","screenshot token-analytics/totals"]}
 {"feature": "monitoring.tokens.summary.per-day", "page": "user-guide/my-usage", "rules": ["quote TokenAnalyticsPerDay"]}
 {"feature": "monitoring.tokens.summary.per-day", "page": "user-guide/search-quality", "rules": ["quote ResolutionDailyTotals"]}
