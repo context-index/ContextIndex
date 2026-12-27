@@ -352,7 +352,6 @@ else
             L["FailedRunsAndFileErrors", stats.FailedRunsInPeriod, stats.FileErrorsInPeriod], stats.FailedRunsInPeriod > 0 ? Tone.Warning : Tone.Success));
         items.Add(new HealthItem("Git", Git.IsGitAvailable ? L["Available"] : L["NotAvailable"],
             Git.IsGitAvailable ? L["GitAvailableHint"] : L["GitNotAvailableHint"], Git.IsGitAvailable ? Tone.Success : Tone.Warning));
-        items.Add(new HealthItem(L["McpRequests"], stats.McpRequests.ToString("N0"), L["LastDays", stats.PeriodDays], Tone.Neutral));
         health = items;
 
         var needs = new List<AttentionItem>();
