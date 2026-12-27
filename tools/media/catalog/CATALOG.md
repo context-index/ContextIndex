@@ -44856,7 +44856,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/system-monitor` (2): admin.ai-models: sources, settings; admin.ai-models.catalog.query: sources, settings
 - `user-guide/token-analytics` (2): home.token-kpis.returned: sources, strings; home.token-kpis.saved: sources, strings
 
-### Pages with changed source files only (107)
+### Pages with changed source files only (108)
 
 - `about/accessibility`: 2 feature(s)
 - `administration/client-agents`: 5 feature(s)
@@ -44956,6 +44956,7 @@ English strings or settings of a feature the page describes changed after the pa
 - `user-guide/my-notifications`: 71 feature(s)
 - `user-guide/my-usage`: 37 feature(s)
 - `user-guide/operations-dashboard`: 24 feature(s)
+- `user-guide/overview`: 43 feature(s)
 - `user-guide/projects`: 183 feature(s)
 - `user-guide/release-notes`: 17 feature(s)
 - `user-guide/reports`: 11 feature(s)
