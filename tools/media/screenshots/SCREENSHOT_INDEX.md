@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 2038 |
-| outdated | 1926 |
-| missing | 90 |
-| failed | 5072 |
+| valid | 8737 |
+| outdated | 123 |
+| missing | 0 |
+| failed | 266 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -19,14 +19,14 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `ai-models/accelerators` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 15/18 |  |
-| `ai-models/card-generating` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 81 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 15/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
+| `ai-models/accelerators` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 16/18 |  |
+| `ai-models/card-generating` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 81 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-idle` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 98 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-loading` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 92 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/card-pinned` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 24 | 111 | models | 16/18 | developer-guide/documentation.md, user-guide/local-ai-models.mdx |
 | `ai-models/catalog-activate` | detail | `/admin/ai-models?tab=installed` | AiModelsPage | 67 | 99 | admin | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 15/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-entry` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 87 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/catalog-vision` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 64 | models | 16/18 | user-guide/local-ai-models.mdx |
 | `ai-models/chat-defaults` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/device-pool` | detail | `/admin/ai-models#hardware` | PluginDevicePoolSection | 13 | 45 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/device-pool-save-bar` | detail | `/admin/ai-models#hardware` | AiModelsPage | 67 | 7 | admin | 15/18 | user-guide/local-ai-models.mdx |
@@ -34,28 +34,28 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `ai-models/endpoints` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 28 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/endpoints-private-http` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/energy-schedules` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 63 | admin | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 15/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
+| `ai-models/events` | page | `/admin/ai-models/events` | AiModelEventsPage | 79 | 176 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/gpu-panel` | detail | `/admin/ai-models?tab=loaded` | GpuAccelerationStatus | 10 | 35 | models | 16/18 | troubleshooting/gpu-not-used.mdx, user-guide/local-ai-models.mdx |
 | `ai-models/hf-license` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 94 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/hf-search` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 73 | admin | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 15/18 |  |
+| `ai-models/installed-licences` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 6 | models | 16/18 |  |
 | `ai-models/license-dialog` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 37 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/memory-settings` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 27 | admin | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 15/18 |  |
+| `ai-models/model-editor` | detail | `/admin/ai-models?tab=loaded` | RuntimeSettingsFields | 21 | 34 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/nvidia-vulkan` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 16/18 |  |
 | `ai-models/offline` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 13 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/private-http-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 900 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/project-models` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 24 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/remote-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 18 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/search-filters` | detail | `/admin/ai-models?tab=find` | AiModelsPage | 67 | 25 | admin | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 15/18 |  |
-| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 111 | 306 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/tab-find` | page | `/admin/ai-models?tab=find` | AiModelsPage | 111 | 244 | models | 15/18 |  |
-| `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 111 | 241 | models | 15/18 |  |
-| `ai-models/tab-loaded` | page | `/admin/ai-models?tab=loaded` | AiModelsPage | 111 | 302 | models | 15/18 |  |
-| `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 111 | 423 | models | 15/18 |  |
-| `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 15/18 | user-guide/local-ai-models.mdx |
-| `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 15/18 |  |
+| `ai-models/settings-save-bar` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 7 | models | 16/18 |  |
+| `ai-models/status` | page | `/admin/ai-models` | AiModelsPage | 111 | 306 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/tab-find` | page | `/admin/ai-models?tab=find` | AiModelsPage | 111 | 244 | models | 16/18 |  |
+| `ai-models/tab-installed` | page | `/admin/ai-models?tab=installed` | AiModelsPage | 111 | 241 | models | 16/18 |  |
+| `ai-models/tab-loaded` | page | `/admin/ai-models?tab=loaded` | AiModelsPage | 111 | 302 | models | 16/18 |  |
+| `ai-models/tab-settings` | page | `/admin/ai-models?tab=settings` | AiModelsPage | 111 | 423 | models | 16/18 |  |
+| `ai-models/totals` | detail | `/admin/ai-models?tab=loaded` | ModelRuntimePanel | 20 | 38 | models | 16/18 | user-guide/local-ai-models.mdx |
+| `ai-models/vulkan-driver` | detail | `/admin/ai-models/events?model=` | AiModelEventsPage | 26 | 100 | models | 16/18 |  |
 | `ai-models/web-consent` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 15 | admin | 15/18 | user-guide/local-ai-models.mdx |
 | `ai-models/web-search` | detail | `/admin/ai-models?tab=settings` | AiModelsPage | 67 | 44 | admin | 15/18 | user-guide/local-ai-models.mdx |
 
@@ -63,34 +63,34 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-access/create` | detail | `/account/api-keys` | ApiKeysPage | 33 | 36 | admin | 0/18 | user-guide/api-access.mdx |
-| `api-access/list` | detail | `/account/api-keys` | ApiKeysPage | 33 | 46 | admin | 0/18 | user-guide/api-access.mdx |
-| `api-access/page` | page | `/account/api-keys` | ApiKeysPage | 79 | 209 | admin | 0/18 | user-guide/api-access.mdx |
-| `api-access/secret` | detail | `/account/api-keys` | ApiKeysPage | 33 | 9 | admin | 0/18 | user-guide/api-access.mdx |
+| `api-access/create` | detail | `/account/api-keys` | ApiKeysPage | 33 | 36 | admin | 18/18 | user-guide/api-access.mdx |
+| `api-access/list` | detail | `/account/api-keys` | ApiKeysPage | 33 | 46 | admin | 18/18 | user-guide/api-access.mdx |
+| `api-access/page` | page | `/account/api-keys` | ApiKeysPage | 79 | 209 | admin | 18/18 | user-guide/api-access.mdx |
+| `api-access/secret` | detail | `/account/api-keys` | ApiKeysPage | 33 | 9 | admin | 18/18 | user-guide/api-access.mdx |
 
 ### api-analytics
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-analytics/charts` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 20 | 40 | admin | 0/18 | user-guide/api-analytics.mdx |
-| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 58 | 31 | admin | 0/18 | user-guide/api-analytics.mdx |
-| `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 62 | 57 | admin | 0/18 | user-guide/api-analytics.mdx |
-| `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 20 | 21 | admin | 0/18 | user-guide/api-analytics.mdx |
-| `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 110 | 252 | admin | 0/18 | user-guide/api-analytics.mdx |
-| `api-analytics/totals` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 20 | 26 | admin | 0/18 | user-guide/api-analytics.mdx |
+| `api-analytics/charts` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 20 | 40 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/custom-range` | detail | `/monitoring/api?range=1h` | SystemMonitorPage | 58 | 31 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/filters` | detail | `/monitoring/api?range=1h` | ApiAnalyticsPage | 62 | 57 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/groups` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 20 | 21 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/page` | page | `/monitoring/api?range=1h` | ApiAnalyticsPage | 110 | 252 | admin | 18/18 | user-guide/api-analytics.mdx |
+| `api-analytics/totals` | detail | `/monitoring/api?range=1h` | RequestAnalyticsView | 20 | 26 | admin | 18/18 | user-guide/api-analytics.mdx |
 
 ### api-docs
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 0/18 | user-guide/api-docs.mdx |
+| `api-docs/page` | page | `/api/docs` |  | 2 | 116 | admin | 18/18 | user-guide/api-docs.mdx |
 
 ### audit
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `audit/failures` | detail | `/admin/audit` | AuditPage | 28 | 77 | admin | 0/18 | administration/security-and-audit.mdx |
-| `audit/page` | page | `/admin/audit` | AuditPage | 77 | 248 | admin | 0/18 | administration/security-and-audit.mdx |
+| `audit/failures` | detail | `/admin/audit` | AuditPage | 28 | 77 | admin | 18/18 | administration/security-and-audit.mdx |
+| `audit/page` | page | `/admin/audit` | AuditPage | 77 | 248 | admin | 18/18 | administration/security-and-audit.mdx |
 
 ### chat
 
@@ -117,7 +117,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `chat/stop` | detail | `/chat/{…}` | ChatPage | 59 | 41 | workspace | 15/18 | user-guide/ai-chat.mdx |
 | `chat/think-hint` | detail | `/chat/{…}` | ChatPage | 59 | 51 | workspace | 15/18 | user-guide/ai-chat.mdx |
 | `chat/unseen` | detail | `/chat` | ChatPage | 59 | 8 | workspace | 15/18 | user-guide/ai-chat.mdx |
-| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 59 | 39 | models | 15/18 | user-guide/ai-chat.mdx |
+| `chat/warmup` | detail | `/chat` | ChatAnswer, ChatPage | 59 | 39 | models | 16/18 | user-guide/ai-chat.mdx |
 | `chat/welcome` | page | `/chat` | ChatPage | 107 | 218 | workspace | 15/18 | user-guide/ai-chat.mdx |
 | `chat/welcome-documentation` | page | `/chat` | ChatPage | 107 | 822 | workspace | 15/18 | user-guide/ai-chat.mdx |
 
@@ -125,44 +125,44 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `chat-analytics/by-model` | detail | `/monitoring/chat` | ChatUsageView | 21 | 26 | admin | 0/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/by-user` | detail | `/monitoring/chat` | ChatAnalyticsPage | 30 | 29 | admin | 0/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/page` | page | `/monitoring/chat` | ChatAnalyticsPage | 109 | 218 | admin | 0/18 | user-guide/chat-analytics.mdx |
-| `chat-analytics/totals` | detail | `/monitoring/chat` | ChatUsageView | 21 | 31 | admin | 0/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/by-model` | detail | `/monitoring/chat` | ChatUsageView | 21 | 26 | admin | 18/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/by-user` | detail | `/monitoring/chat` | ChatAnalyticsPage | 30 | 29 | admin | 18/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/page` | page | `/monitoring/chat` | ChatAnalyticsPage | 109 | 218 | admin | 18/18 | user-guide/chat-analytics.mdx |
+| `chat-analytics/totals` | detail | `/monitoring/chat` | ChatUsageView | 21 | 31 | admin | 18/18 | user-guide/chat-analytics.mdx |
 
 ### client-agents
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `client-agents/account-approve` | page |  | Home | 83 | 542 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 84 | 511 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/account-usage` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 0/18 | user-guide/client-agent.mdx |
-| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 51 | 321 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
-| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 51 | 321 | admin | 0/18 |  |
-| `client-agents/admin-usage` | page | `/admin/client-agents?tab=usage` | ClientAgentsPage | 94 | 674 | admin | 0/18 | administration/client-agents.mdx |
+| `client-agents/account-approve` | page |  | Home | 83 | 542 | admin | 18/18 | user-guide/client-agent.mdx |
+| `client-agents/account-code` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 18/18 | user-guide/client-agent.mdx |
+| `client-agents/account-page` | page | `/account/agent` | ClientAgentPage | 84 | 511 | admin | 18/18 | user-guide/client-agent.mdx |
+| `client-agents/account-usage` | detail | `/account/agent` | ClientAgentPage | 41 | 151 | admin | 18/18 | user-guide/client-agent.mdx |
+| `client-agents/admin-areas` | page | `/admin/client-agents?tab=areas` | ClientAgentsPage | 94 | 674 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-devices` | page | `/admin/client-agents?tab=devices` | ClientAgentsPage | 94 | 674 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-diagnostics` | detail | `/admin/client-agents?tab=devices` | ClientAgentsPage | 51 | 321 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-downloads` | page | `/admin/client-agents?tab=downloads` | ClientAgentsPage | 94 | 674 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-notice` | page | `/admin/client-agents` | ClientAgentsPage | 94 | 674 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy` | page | `/admin/client-agents?tab=policy` | ClientAgentsPage | 94 | 674 | admin | 18/18 | administration/client-agents.mdx |
+| `client-agents/admin-policy-notifications` | detail | `/admin/client-agents?tab=policy` | ClientAgentsPage | 51 | 321 | admin | 18/18 |  |
+| `client-agents/admin-usage` | page | `/admin/client-agents?tab=usage` | ClientAgentsPage | 94 | 674 | admin | 18/18 | administration/client-agents.mdx |
 
 ### dark-mode
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `dark-mode/dialog-done` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 0/9 |  |
-| `dark-mode/dialog-ready` | detail | `/` | DarkModePluginDialog | 11 | 48 | admin | 0/9 |  |
-| `dark-mode/overview` | page | `/` | Home | 83 | 274 | admin | 0/18 | plugins/dark-mode.mdx |
-| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 69 | 2 | admin | 0/18 | plugins/dark-mode.mdx |
+| `dark-mode/dialog-done` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 9/9 |  |
+| `dark-mode/dialog-ready` | detail | `/` | DarkModePluginDialog | 11 | 48 | admin | 9/9 |  |
+| `dark-mode/overview` | page | `/` | Home | 83 | 274 | admin | 18/18 | plugins/dark-mode.mdx |
+| `dark-mode/theme-switch` | detail | `/` | ThemeToggle | 69 | 2 | admin | 18/18 | plugins/dark-mode.mdx |
 
 ### database
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `database/page` | page | `/admin/database` | DatabasePage | 77 | 178 | admin | 0/18 | administration/database.mdx |
-| `database/postgres-selected` | detail | `/admin/database` | DatabasePage | 25 | 47 | admin | 0/18 | administration/database.mdx |
-| `database/save-bar` | detail | `/admin/database` | DatabasePage | 25 | 4 | admin | 0/18 |  |
+| `database/page` | page | `/admin/database` | DatabasePage | 77 | 178 | admin | 18/18 | administration/database.mdx |
+| `database/postgres-selected` | detail | `/admin/database` | DatabasePage | 25 | 47 | admin | 18/18 | administration/database.mdx |
+| `database/save-bar` | detail | `/admin/database` | DatabasePage | 25 | 4 | admin | 18/18 |  |
 
 ### database-connections
 
@@ -181,29 +181,29 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 8 | 5 | admin | 0/18 | administration/deployment-modes.mdx |
-| `deployment/central-policy` | detail | `/admin/diagnostics` | DiagnosticsPage | 28 | 10 | admin | 0/18 | administration/deployment-modes.mdx |
-| `deployment/central-system` | detail | `/admin/diagnostics` | DiagnosticsPage, SourcePolicyPanel | 28 | 81 | admin | 0/18 | administration/deployment-modes.mdx |
+| `deployment/central-brand` | detail | `/admin/diagnostics` | SideNav | 8 | 5 | admin | 18/18 | administration/deployment-modes.mdx |
+| `deployment/central-policy` | detail | `/admin/diagnostics` | DiagnosticsPage | 28 | 10 | admin | 18/18 | administration/deployment-modes.mdx |
+| `deployment/central-system` | detail | `/admin/diagnostics` | DiagnosticsPage, SourcePolicyPanel | 28 | 81 | admin | 18/18 | administration/deployment-modes.mdx |
 
 ### developers
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `developers/credentials` | detail | `/developers?tab=local` | McpCredentialsPanel | 13 | 24 | admin | 0/18 | user-guide/integrations.mdx |
-| `developers/http-api` | detail | `/developers?tab=local` | DevelopersPage | 27 | 17 | admin | 0/18 | user-guide/integrations.mdx |
-| `developers/local` | detail | `/developers?tab=local` | DevelopersPage | 27 | 48 | admin | 0/18 | user-guide/integrations.mdx |
-| `developers/page` | page | `/developers` | DevelopersPage | 80 | 224 | admin | 0/18 | user-guide/integrations.mdx |
-| `developers/remote` | detail | `/developers?tab=local` | DevelopersPage | 40 | 35 | admin | 0/18 | user-guide/integrations.mdx |
-| `developers/tab-api` | detail | `/developers?tab=local` | DevelopersPage | 27 | 20 | admin | 0/18 |  |
-| `developers/tab-cli` | detail | `/developers?tab=local` | DevelopersPage | 27 | 31 | admin | 0/18 |  |
-| `developers/tab-local` | detail | `/developers?tab=local` | DevelopersPage | 27 | 76 | admin | 0/18 |  |
-| `developers/tab-remote` | detail | `/developers?tab=local` | DevelopersPage | 40 | 84 | admin | 0/18 |  |
+| `developers/credentials` | detail | `/developers?tab=local` | McpCredentialsPanel | 13 | 24 | admin | 18/18 | user-guide/integrations.mdx |
+| `developers/http-api` | detail | `/developers?tab=local` | DevelopersPage | 27 | 17 | admin | 18/18 | user-guide/integrations.mdx |
+| `developers/local` | detail | `/developers?tab=local` | DevelopersPage | 27 | 48 | admin | 18/18 | user-guide/integrations.mdx |
+| `developers/page` | page | `/developers` | DevelopersPage | 80 | 224 | admin | 18/18 | user-guide/integrations.mdx |
+| `developers/remote` | detail | `/developers?tab=local` | DevelopersPage | 40 | 35 | admin | 18/18 | user-guide/integrations.mdx |
+| `developers/tab-api` | detail | `/developers?tab=local` | DevelopersPage | 27 | 20 | admin | 18/18 |  |
+| `developers/tab-cli` | detail | `/developers?tab=local` | DevelopersPage | 27 | 31 | admin | 18/18 |  |
+| `developers/tab-local` | detail | `/developers?tab=local` | DevelopersPage | 27 | 76 | admin | 18/18 |  |
+| `developers/tab-remote` | detail | `/developers?tab=local` | DevelopersPage | 40 | 84 | admin | 18/18 |  |
 
 ### diagnostics
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `diagnostics/page` | page | `/admin/diagnostics` | DiagnosticsPage | 77 | 266 | admin | 0/18 | administration/diagnostics.mdx |
+| `diagnostics/page` | page | `/admin/diagnostics` | DiagnosticsPage | 77 | 266 | admin | 18/18 | administration/diagnostics.mdx |
 
 ### embeddings
 
@@ -212,105 +212,105 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `embeddings/accelerators` | detail |  |  (unresolved) | 385 | 6523 | admin | 15/18 |  |
 | `embeddings/calibration` | detail |  |  (unresolved) | 385 | 6523 | admin | 15/18 |  |
 | `embeddings/catalog-compatibility` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 67 | admin | 15/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/change-model` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 81 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/downloading` | detail |  | ModelsPage | 77 | 40 | admin | 15/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/hardware` | page | `/admin/models?tab=hardware` | ModelsPage | 119 | 329 | admin | 15/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-installed` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 71 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-search` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 51 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/hf-unusable` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 74 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-incompatible` | detail |  | HfEmbeddingSection | 29 | 103 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-check-ok` | detail |  | HfEmbeddingSection | 29 | 100 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-installed` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 71 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-search` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 51 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/hf-unusable` | detail | `/admin/models?tab=models` | HfEmbeddingSection | 29 | 74 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/license` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 20 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/live-usage` | detail | `/admin/models?tab=hardware` | ModelsPage | 78 | 34 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/model-card` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 82 | admin | 15/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 385 | 6523 | admin | 0/18 |  |
+| `embeddings/nvidia-vulkan` | detail |  |  (unresolved) | 385 | 6523 | admin | 18/18 |  |
 | `embeddings/page` | page | `/admin/models` | ModelsPage | 118 | 338 | admin | 15/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/projects` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 45 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/profile-editor` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 53 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/profiles` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 68 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/projects` | detail | `/admin/models?tab=projects` | ProjectEmbeddingsPanel | 32 | 45 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
 | `embeddings/tab-acceleration` | page | `/admin/models?tab=acceleration` | ModelsPage | 118 | 266 | admin | 15/18 |  |
 | `embeddings/tab-models` | page | `/admin/models?tab=models` | ModelsPage | 118 | 338 | admin | 15/18 |  |
-| `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 0/18 |  |
-| `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 0/18 |  |
-| `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 0/18 | user-guide/models-and-embeddings.mdx |
-| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 385 | 6523 | admin | 0/18 |  |
+| `embeddings/tab-providers` | page | `/admin/models?tab=providers` | ModelsPage | 118 | 233 | admin | 18/18 |  |
+| `embeddings/tab-vector-spaces` | page | `/admin/models?tab=vector-spaces` | ModelsPage | 118 | 225 | admin | 18/18 |  |
+| `embeddings/use-model` | detail | `/admin/models?tab=models` | ModelsPage | 77 | 27 | admin | 18/18 | user-guide/models-and-embeddings.mdx |
+| `embeddings/vulkan-driver` | detail |  |  (unresolved) | 385 | 6523 | admin | 18/18 |  |
 
 ### explorer
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `explorer/entity` | page | `/explore/entity` | EntityPage | 95 | 203 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/entity-tab-diagram` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 48 | 45 | workspace | 0/18 |  |
-| `explorer/entity-tab-impact` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 50 | workspace | 0/18 |  |
-| `explorer/entity-tab-overview` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 13 | workspace | 0/18 |  |
-| `explorer/entity-tab-relationships` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 46 | workspace | 0/18 |  |
-| `explorer/entity-tab-trace` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 77 | workspace | 0/18 |  |
-| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 76 | 170 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/page` | page | `/explore` | ExplorePage | 83 | 201 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/table` | page | `/explore/table` | TablePage | 86 | 176 | workspace | 0/18 | user-guide/knowledge-explorer.mdx |
-| `explorer/table-tab-columns` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 22 | workspace | 0/18 |  |
-| `explorer/table-tab-definitions` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 21 | workspace | 0/18 |  |
-| `explorer/table-tab-relationships` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 37 | workspace | 0/18 |  |
+| `explorer/entity` | page | `/explore/entity` | EntityPage | 95 | 203 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/entity-tab-diagram` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 48 | 45 | workspace | 18/18 |  |
+| `explorer/entity-tab-impact` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 50 | workspace | 18/18 |  |
+| `explorer/entity-tab-overview` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 13 | workspace | 18/18 |  |
+| `explorer/entity-tab-relationships` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 46 | workspace | 18/18 |  |
+| `explorer/entity-tab-trace` | detail | `/explore/entity?tab=relationships&key=` | EntityPage | 46 | 77 | workspace | 18/18 |  |
+| `explorer/hierarchy` | page | `/explore/hierarchy` | HierarchyPage | 76 | 170 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/page` | page | `/explore` | ExplorePage | 83 | 201 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/table` | page | `/explore/table` | TablePage | 86 | 176 | workspace | 18/18 | user-guide/knowledge-explorer.mdx |
+| `explorer/table-tab-columns` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 22 | workspace | 18/18 |  |
+| `explorer/table-tab-definitions` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 21 | workspace | 18/18 |  |
+| `explorer/table-tab-relationships` | detail | `/explore/table?name=owners&tab=columns` | TablePage | 36 | 37 | workspace | 18/18 |  |
 
 ### graph
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 95 | 202 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 5 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 95 | 204 | workspace | 0/18 |  |
-| `graph/evidence` | detail |  | GraphExplorerView | 36 | 13 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/files` | page | `/graph/files` | GraphExplorerPage | 95 | 219 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 225 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/landing` | page | `/graph` | GraphExplorerPage | 95 | 170 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 9 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/reset-expansions` | detail |  | GraphExplorerPage | 45 | 29 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 254 | workspace | 0/18 | user-guide/graph-explorer.mdx |
-| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 17 | workspace | 0/18 | user-guide/graph-explorer.mdx |
+| `graph/architecture` | page | `/graph/architecture` | GraphExplorerPage | 95 | 202 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/canvas-toolbar` | detail |  | GraphCanvas | 8 | 5 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/cross-project` | page | `/graph/cross-project` | GraphExplorerPage | 95 | 204 | workspace | 18/18 |  |
+| `graph/evidence` | detail |  | GraphExplorerView | 36 | 13 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/files` | page | `/graph/files` | GraphExplorerPage | 95 | 219 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/knowledge` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 225 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/landing` | page | `/graph` | GraphExplorerPage | 95 | 170 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/mermaid` | detail |  | GraphExplorerView | 36 | 9 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/reset-expansions` | detail |  | GraphExplorerPage | 45 | 29 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/table` | page | `/graph/knowledge` | GraphExplorerPage | 95 | 254 | workspace | 18/18 | user-guide/graph-explorer.mdx |
+| `graph/toolbar` | detail |  | GraphExplorerView | 36 | 17 | workspace | 18/18 | user-guide/graph-explorer.mdx |
 
 ### impact
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `impact/page` | page | `/impact` | ImpactPage | 91 | 215 | workspace | 0/18 | user-guide/impact-analysis.mdx |
-| `impact/report` | detail | `/impact?key=` | ImpactReportView | 25 | 35 | workspace | 0/18 | user-guide/impact-analysis.mdx |
+| `impact/page` | page | `/impact` | ImpactPage | 91 | 215 | workspace | 18/18 | user-guide/impact-analysis.mdx |
+| `impact/report` | detail | `/impact?key=` | ImpactReportView | 25 | 35 | workspace | 18/18 | user-guide/impact-analysis.mdx |
 
 ### indexing
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/diagnostics` | detail | `/indexing?project=eshop` | IndexingPage | 43 | 21 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/now` | detail |  | IndexingPage | 43 | 305 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/page` | page | `/indexing` | IndexingPage | 90 | 360 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/run` | page | `/indexing/runs/…` | IndexRunPage | 83 | 316 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/run-filters` | detail | `/indexing` | IndexingPage | 43 | 33 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/run-log` | detail | `/indexing/runs/{…}` | IndexRunPage | 34 | 34 | admin | 0/18 | user-guide/indexing-jobs.mdx |
-| `indexing/runs` | detail | `/indexing` | RunsTable | 23 | 97 | admin | 0/18 | user-guide/indexing-jobs.mdx |
+| `indexing/all-running` | detail | `/indexing` | IndexingPage | 43 | 74 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/diagnostics` | detail | `/indexing?project=eshop` | IndexingPage | 43 | 21 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/now` | detail |  | IndexingPage | 43 | 305 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/page` | page | `/indexing` | IndexingPage | 90 | 360 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/run` | page | `/indexing/runs/…` | IndexRunPage | 83 | 316 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/run-filters` | detail | `/indexing` | IndexingPage | 43 | 33 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/run-log` | detail | `/indexing/runs/{…}` | IndexRunPage | 34 | 34 | admin | 18/18 | user-guide/indexing-jobs.mdx |
+| `indexing/runs` | detail | `/indexing` | RunsTable | 23 | 97 | admin | 18/18 | user-guide/indexing-jobs.mdx |
 
 ### interface
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `interface/build-state` | detail | `/` | UserMenu | 9 | 3 | workspace | 0/18 |  |
-| `interface/collapsed` | page | `/` | Home | 83 | 254 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/dark-mode-dialog` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 0/9 | user-guide/interface.mdx |
-| `interface/dark-mode-dialog-not-approved` | detail | `/` | DarkModePluginDialog | 11 | 39 | admin | 0/9 |  |
-| `interface/dark-mode-notice` | detail | `/` | ThemeNotice | 12 | 5 | admin | 0/9 | user-guide/interface.mdx |
-| `interface/indexing-menu` | detail | `/` | IndexingActivityMenu | 8 | 18 | workspace | 0/18 |  |
-| `interface/language` | detail | `/` | LanguageSwitch | 4 | 14 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/model-downloads-menu` | detail | `/` | ModelDownloadsMenu | 8 | 23 | workspace | 0/18 |  |
-| `interface/notifications` | detail | `/` | NotificationBell | 15 | 61 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/phone` | detail | `/` | Home | 35 | 361 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/phone-menu` | detail | `/` | Home | 35 | 361 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/search` | page | `/` | Home | 83 | 299 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/shell` | page | `/` | Home | 86 | 270 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/sidenav` | detail | `/` | AppShell | 13 | 140 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/switcher` | detail | `/` | Menu | 5 | 2 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/theme-switch` | detail | `/` | ThemeToggle | 69 | 9 | admin | 0/9 | user-guide/interface.mdx |
-| `interface/topbar` | detail | `/` | TopBar | 69 | 13 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/user-menu` | detail | `/` | UserMenu | 9 | 33 | workspace | 0/18 | user-guide/interface.mdx |
-| `interface/user-menu-cloud` | detail | `/admin/plugins/store` | UserMenuCloudItem | 9 | 38 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `interface/build-state` | detail | `/` | UserMenu | 9 | 3 | workspace | 18/18 |  |
+| `interface/collapsed` | page | `/` | Home | 83 | 254 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/dark-mode-dialog` | detail | `/` | DarkModePluginDialog | 11 | 45 | admin | 9/9 | user-guide/interface.mdx |
+| `interface/dark-mode-dialog-not-approved` | detail | `/` | DarkModePluginDialog | 11 | 39 | admin | 9/9 |  |
+| `interface/dark-mode-notice` | detail | `/` | ThemeNotice | 12 | 5 | admin | 9/9 | user-guide/interface.mdx |
+| `interface/indexing-menu` | detail | `/` | IndexingActivityMenu | 8 | 18 | workspace | 18/18 |  |
+| `interface/language` | detail | `/` | LanguageSwitch | 4 | 14 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/model-downloads-menu` | detail | `/` | ModelDownloadsMenu | 8 | 23 | workspace | 18/18 |  |
+| `interface/notifications` | detail | `/` | NotificationBell | 15 | 61 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/phone` | detail | `/` | Home | 35 | 361 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/phone-menu` | detail | `/` | Home | 35 | 361 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/search` | page | `/` | Home | 83 | 299 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/shell` | page | `/` | Home | 86 | 270 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/sidenav` | detail | `/` | AppShell | 13 | 140 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/switcher` | detail | `/` | Menu | 5 | 2 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/theme-switch` | detail | `/` | ThemeToggle | 69 | 9 | admin | 9/9 | user-guide/interface.mdx |
+| `interface/topbar` | detail | `/` | TopBar | 69 | 13 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/user-menu` | detail | `/` | UserMenu | 9 | 33 | workspace | 18/18 | user-guide/interface.mdx |
+| `interface/user-menu-cloud` | detail | `/admin/plugins/store` | UserMenuCloudItem | 9 | 38 | admin | 18/18 | administration/contextindex-cloud.mdx |
 
 ### license
 
@@ -322,129 +322,129 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `logs/delete-dialog` | detail | `/admin/logs` | LogsPage | 33 | 29 | admin | 0/18 | administration/logs.mdx |
-| `logs/email-dialog` | detail | `/admin/logs` | LogsPage | 33 | 26 | admin | 0/18 | administration/logs.mdx |
-| `logs/entry` | detail | `/admin/logs` | LogsPage | 33 | 49 | admin | 0/18 | administration/logs.mdx |
-| `logs/filters` | detail | `/admin/logs` | LogsPage | 33 | 41 | admin | 0/18 | administration/logs.mdx |
-| `logs/page` | page | `/admin/logs` | LogsPage | 82 | 187 | admin | 0/18 | administration/logs.mdx |
-| `logs/security` | page | `/admin/logs` | LogsPage | 82 | 190 | admin | 0/18 | administration/logs.mdx |
+| `logs/delete-dialog` | detail | `/admin/logs` | LogsPage | 33 | 29 | admin | 18/18 | administration/logs.mdx |
+| `logs/email-dialog` | detail | `/admin/logs` | LogsPage | 33 | 26 | admin | 18/18 | administration/logs.mdx |
+| `logs/entry` | detail | `/admin/logs` | LogsPage | 33 | 49 | admin | 18/18 | administration/logs.mdx |
+| `logs/filters` | detail | `/admin/logs` | LogsPage | 33 | 41 | admin | 18/18 | administration/logs.mdx |
+| `logs/page` | page | `/admin/logs` | LogsPage | 82 | 187 | admin | 18/18 | administration/logs.mdx |
+| `logs/security` | page | `/admin/logs` | LogsPage | 82 | 190 | admin | 18/18 | administration/logs.mdx |
 
 ### mcp-analytics
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `mcp-analytics/breakdowns` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage, RequestAnalyticsView | 30 | 46 | admin | 0/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/filters` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 62 | 48 | admin | 0/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/page` | page | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 112 | 270 | admin | 0/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/sessions` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 40 | 14 | admin | 0/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/tools` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 20 | 17 | admin | 0/18 | user-guide/mcp-analytics.mdx |
-| `mcp-analytics/totals` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 20 | 29 | admin | 0/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/breakdowns` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage, RequestAnalyticsView | 30 | 46 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/filters` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 62 | 48 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/page` | page | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 112 | 270 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/sessions` | detail | `/monitoring/mcp?range=1h` | McpAnalyticsPage | 40 | 14 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/tools` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 20 | 17 | admin | 18/18 | user-guide/mcp-analytics.mdx |
+| `mcp-analytics/totals` | detail | `/monitoring/mcp?range=1h` | RequestAnalyticsView | 20 | 29 | admin | 18/18 | user-guide/mcp-analytics.mdx |
 
 ### model-performance
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `model-performance/page` | page | `/monitoring/models` | ModelPerformancePage | 77 | 220 | admin | 0/18 | user-guide/model-performance.mdx |
+| `model-performance/page` | page | `/monitoring/models` | ModelPerformancePage | 77 | 220 | admin | 18/18 | user-guide/model-performance.mdx |
 
 ### monitoring-settings
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `monitoring-settings/maintenance` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 66 | admin | 0/18 | administration/monitoring.mdx |
-| `monitoring-settings/page` | page | `/admin/monitoring` | MonitoringSettingsPage | 78 | 297 | admin | 0/18 | administration/monitoring.mdx |
-| `monitoring-settings/retention` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 71 | admin | 0/18 | administration/monitoring.mdx |
-| `monitoring-settings/save-bar` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 7 | admin | 0/18 |  |
-| `monitoring-settings/thresholds` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 42 | admin | 0/18 | administration/monitoring.mdx |
+| `monitoring-settings/maintenance` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 66 | admin | 18/18 | administration/monitoring.mdx |
+| `monitoring-settings/page` | page | `/admin/monitoring` | MonitoringSettingsPage | 78 | 297 | admin | 18/18 | administration/monitoring.mdx |
+| `monitoring-settings/retention` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 71 | admin | 18/18 | administration/monitoring.mdx |
+| `monitoring-settings/save-bar` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 7 | admin | 18/18 |  |
+| `monitoring-settings/thresholds` | detail | `/admin/monitoring` | MonitoringSettingsPage | 27 | 42 | admin | 18/18 | administration/monitoring.mdx |
 
 ### my-notifications
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `my-notifications/matrix` | detail | `/account/notifications` | Section | 12 | 162 | admin | 0/18 | user-guide/my-notifications.mdx |
-| `my-notifications/page` | page | `/account/notifications` | MyNotificationsPage | 79 | 323 | admin | 0/18 | user-guide/my-notifications.mdx |
-| `my-notifications/quiet-hours` | detail | `/account/notifications` | Section | 10 | 32 | admin | 0/18 | user-guide/my-notifications.mdx |
-| `my-notifications/quiet-save-bar` | detail | `/account/notifications` | MyNotificationsPage | 30 | 7 | admin | 0/18 |  |
-| `my-notifications/subscription-save-bar` | detail | `/account/notifications` | MyNotificationsPage | 30 | 7 | admin | 0/18 |  |
-| `my-notifications/targets` | detail | `/account/notifications` | Section | 30 | 20 | admin | 0/18 | user-guide/my-notifications.mdx |
+| `my-notifications/matrix` | detail | `/account/notifications` | Section | 12 | 162 | admin | 18/18 | user-guide/my-notifications.mdx |
+| `my-notifications/page` | page | `/account/notifications` | MyNotificationsPage | 79 | 323 | admin | 18/18 | user-guide/my-notifications.mdx |
+| `my-notifications/quiet-hours` | detail | `/account/notifications` | Section | 10 | 32 | admin | 18/18 | user-guide/my-notifications.mdx |
+| `my-notifications/quiet-save-bar` | detail | `/account/notifications` | MyNotificationsPage | 30 | 7 | admin | 18/18 |  |
+| `my-notifications/subscription-save-bar` | detail | `/account/notifications` | MyNotificationsPage | 30 | 7 | admin | 18/18 |  |
+| `my-notifications/targets` | detail | `/account/notifications` | Section | 30 | 20 | admin | 18/18 | user-guide/my-notifications.mdx |
 
 ### my-usage
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `my-usage/mcp` | page | `/account/usage` | MyUsagePage | 112 | 218 | admin | 0/18 | user-guide/my-usage.mdx |
-| `my-usage/page` | page | `/account/usage` | MyUsagePage | 112 | 214 | admin | 0/18 | user-guide/my-usage.mdx |
-| `my-usage/range` | detail | `/account/usage` | MyUsagePage | 64 | 31 | admin | 0/18 | user-guide/my-usage.mdx |
-| `my-usage/tokens` | page | `/account/usage` | MyUsagePage | 112 | 205 | admin | 0/18 | user-guide/my-usage.mdx |
+| `my-usage/mcp` | page | `/account/usage` | MyUsagePage | 112 | 218 | admin | 18/18 | user-guide/my-usage.mdx |
+| `my-usage/page` | page | `/account/usage` | MyUsagePage | 112 | 214 | admin | 18/18 | user-guide/my-usage.mdx |
+| `my-usage/range` | detail | `/account/usage` | MyUsagePage | 64 | 31 | admin | 18/18 | user-guide/my-usage.mdx |
+| `my-usage/tokens` | page | `/account/usage` | MyUsagePage | 112 | 205 | admin | 18/18 | user-guide/my-usage.mdx |
 
 ### notifications
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `notifications/channel-rules` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 43 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/channel-save-bar` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 7 | admin | 0/18 |  |
-| `notifications/delivery` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 24 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/email` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 47 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/email-layout` | detail |  |  | 2 | 21 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/log` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 122 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/mail-capture` | detail | `/admin/notifications` | DevelopmentMailNotice | 5 | 2 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 90 | 302 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/rules-save-bar` | detail | `/admin/notifications?tab=channels` | NotificationsPage | 43 | 7 | admin | 0/18 |  |
-| `notifications/tab-channels` | page | `/admin/notifications?tab=channels` | NotificationsPage | 90 | 312 | admin | 0/18 |  |
-| `notifications/tab-log` | page | `/admin/notifications?tab=log` | NotificationsPage | 90 | 273 | admin | 0/18 |  |
-| `notifications/tab-templates` | page | `/admin/notifications?tab=templates` | NotificationsPage | 90 | 305 | admin | 0/18 |  |
-| `notifications/tab-types` | page | `/admin/notifications?tab=types` | NotificationsPage | 90 | 340 | admin | 0/18 |  |
-| `notifications/telegram` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 27 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/types` | detail | `/admin/notifications?tab=types` | NotificationTypeMatrix | 6 | 174 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/webhook-editor` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 176 | admin | 0/18 | administration/notifications.mdx |
-| `notifications/webhooks` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 68 | admin | 0/18 | administration/notifications.mdx |
+| `notifications/channel-rules` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 43 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/channel-save-bar` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 7 | admin | 18/18 |  |
+| `notifications/delivery` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 24 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/email` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 47 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/email-layout` | detail |  |  | 2 | 21 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/log` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 122 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/mail-capture` | detail | `/admin/notifications` | DevelopmentMailNotice | 5 | 2 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/page` | page | `/admin/notifications` | NotificationsPage | 90 | 302 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/rules-save-bar` | detail | `/admin/notifications?tab=channels` | NotificationsPage | 43 | 7 | admin | 18/18 |  |
+| `notifications/tab-channels` | page | `/admin/notifications?tab=channels` | NotificationsPage | 90 | 312 | admin | 18/18 |  |
+| `notifications/tab-log` | page | `/admin/notifications?tab=log` | NotificationsPage | 90 | 273 | admin | 18/18 |  |
+| `notifications/tab-templates` | page | `/admin/notifications?tab=templates` | NotificationsPage | 90 | 305 | admin | 18/18 |  |
+| `notifications/tab-types` | page | `/admin/notifications?tab=types` | NotificationsPage | 90 | 340 | admin | 18/18 |  |
+| `notifications/telegram` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 27 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/types` | detail | `/admin/notifications?tab=types` | NotificationTypeMatrix | 6 | 174 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/webhook-editor` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 176 | admin | 18/18 | administration/notifications.mdx |
+| `notifications/webhooks` | detail | `/admin/notifications?tab=types` | NotificationsPage | 43 | 68 | admin | 18/18 | administration/notifications.mdx |
 
 ### oauth-clients
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 13 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 72 | 21 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 72 | 25 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/form` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 14 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/list` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 6 | admin | 0/18 | administration/oauth-clients.mdx |
-| `oauth-clients/page` | page | `/admin/oauth-clients` | OAuthClientsPage | 76 | 171 | admin | 0/18 | administration/oauth-clients.mdx |
+| `oauth-clients/connection` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 13 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/consent` | detail | `/account/consent?client_id=vscode-mcp&redirect_uri=` | AuthLayout, MainLayout | 72 | 21 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/consent-dynamic` | detail | `/account/consent?client_id=` | AuthLayout, MainLayout | 72 | 25 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/form` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 14 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/list` | detail | `/admin/oauth-clients` | OAuthClientsPage | 25 | 6 | admin | 18/18 | administration/oauth-clients.mdx |
+| `oauth-clients/page` | page | `/admin/oauth-clients` | OAuthClientsPage | 76 | 171 | admin | 18/18 | administration/oauth-clients.mdx |
 
 ### observability
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 34 | 45 | admin | 0/18 | administration/observability.mdx |
-| `observability/exported` | detail | `/admin/observability` | ExportedSignalsSection | 17 | 69 | admin | 0/18 | administration/observability.mdx |
-| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 34 | 52 | admin | 0/18 | administration/observability.mdx |
-| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 34 | 95 | admin | 0/18 | administration/observability.mdx |
-| `observability/page` | page | `/admin/observability` | ObservabilityPage | 84 | 224 | admin | 0/18 | administration/observability.mdx |
-| `observability/save-bar` | detail | `/admin/observability?tab=export` | ObservabilityPage | 34 | 7 | admin | 0/18 |  |
-| `observability/status-failing` | detail | `/admin/observability?tab=status` | ObservabilityPage | 34 | 28 | admin | 0/18 | administration/observability.mdx |
-| `observability/tab-export` | page | `/admin/observability?tab=export` | ObservabilityPage | 84 | 264 | admin | 0/18 |  |
-| `observability/tab-exported` | page | `/admin/observability?tab=exported` | ObservabilityPage | 84 | 245 | admin | 0/18 |  |
-| `observability/tab-grafana` | page | `/admin/observability?tab=grafana` | ObservabilityPage | 84 | 158 | admin | 0/18 |  |
-| `observability/tab-status` | page | `/admin/observability?tab=status` | ObservabilityPage | 84 | 227 | admin | 0/18 |  |
+| `observability/export` | detail | `/admin/observability` | ObservabilityPage | 34 | 45 | admin | 18/18 | administration/observability.mdx |
+| `observability/exported` | detail | `/admin/observability` | ExportedSignalsSection | 17 | 69 | admin | 18/18 | administration/observability.mdx |
+| `observability/log-store` | detail | `/admin/observability` | ObservabilityPage | 34 | 52 | admin | 18/18 | administration/observability.mdx |
+| `observability/metrics` | detail | `/admin/observability` | ObservabilityPage | 34 | 95 | admin | 18/18 | administration/observability.mdx |
+| `observability/page` | page | `/admin/observability` | ObservabilityPage | 84 | 224 | admin | 18/18 | administration/observability.mdx |
+| `observability/save-bar` | detail | `/admin/observability?tab=export` | ObservabilityPage | 34 | 7 | admin | 18/18 |  |
+| `observability/status-failing` | detail | `/admin/observability?tab=status` | ObservabilityPage | 34 | 28 | admin | 18/18 | administration/observability.mdx |
+| `observability/tab-export` | page | `/admin/observability?tab=export` | ObservabilityPage | 84 | 264 | admin | 18/18 |  |
+| `observability/tab-exported` | page | `/admin/observability?tab=exported` | ObservabilityPage | 84 | 245 | admin | 18/18 |  |
+| `observability/tab-grafana` | page | `/admin/observability?tab=grafana` | ObservabilityPage | 84 | 158 | admin | 18/18 |  |
+| `observability/tab-status` | page | `/admin/observability?tab=status` | ObservabilityPage | 84 | 227 | admin | 18/18 |  |
 
 ### operations
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `operations/health` | detail | `/operations` | OperationsDashboardPage | 31 | 70 | admin | 0/18 | user-guide/operations-dashboard.mdx |
-| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 31 | 28 | admin | 0/18 | user-guide/operations-dashboard.mdx |
-| `operations/page` | page | `/operations` | OperationsDashboardPage | 82 | 313 | admin | 0/18 | user-guide/operations-dashboard.mdx |
+| `operations/health` | detail | `/operations` | OperationsDashboardPage | 31 | 70 | admin | 18/18 | user-guide/operations-dashboard.mdx |
+| `operations/kpis` | detail | `/operations` | OperationsDashboardPage | 31 | 28 | admin | 18/18 | user-guide/operations-dashboard.mdx |
+| `operations/page` | page | `/operations` | OperationsDashboardPage | 82 | 313 | admin | 18/18 | user-guide/operations-dashboard.mdx |
 
 ### overview
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `overview/health` | detail | `/` | Home | 35 | 20 | workspace | 0/18 | user-guide/overview.mdx |
-| `overview/page` | page | `/` | Home | 83 | 277 | workspace | 0/18 | user-guide/overview.mdx |
+| `overview/health` | detail | `/` | Home | 35 | 20 | workspace | 18/18 | user-guide/overview.mdx |
+| `overview/page` | page | `/` | Home | 83 | 277 | workspace | 18/18 | user-guide/overview.mdx |
 
 ### plugin-store
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 0/18 |  |
+| `plugin-store/card-states` | detail |  | PluginStoreGrid | 19 | 40 | admin | 18/18 |  |
 
 ### plugin-ui
 
@@ -467,248 +467,248 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `plugins/acceleration` | detail | `/admin/ai-models#hardware` | PluginAccelerationSection | 20 | 43 | admin | 15/18 | user-guide/local-ai-models.mdx |
-| `plugins/analyzers` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 37 | admin | 0/18 | administration/settings.mdx |
-| `plugins/approval-help` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 15 | admin | 0/18 |  |
-| `plugins/approval-records` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 19 | admin | 0/18 |  |
-| `plugins/approval-review` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 38 | admin | 0/18 |  |
-| `plugins/approve-pending` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 0/18 |  |
-| `plugins/approve-permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 51 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/approve-verified` | detail | `/admin/plugins/sample-proto` | PluginApprovePanel | 15 | 38 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/attention` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 0/18 |  |
+| `plugins/analyzers` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 37 | admin | 18/18 | administration/settings.mdx |
+| `plugins/approval-help` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 15 | admin | 18/18 |  |
+| `plugins/approval-records` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 19 | admin | 18/18 |  |
+| `plugins/approval-review` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 38 | admin | 18/18 |  |
+| `plugins/approve-pending` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 18/18 |  |
+| `plugins/approve-permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginApprovePanel | 15 | 51 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/approve-verified` | detail | `/admin/plugins/sample-proto` | PluginApprovePanel | 15 | 38 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/attention` | detail | `/admin/plugins` | PluginAttentionStrip | 30 | 6 | admin | 18/18 |  |
 | `plugins/catalog-locked` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 42 | admin | 15/18 |  |
-| `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 0/18 |  |
-| `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 25 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-catalog-auto-check` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 |  |
-| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 6 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 7 | admin | 0/18 |  |
-| `plugins/cloud-store-needs-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 379 | admin | 0/18 |  |
-| `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/catalog-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
+| `plugins/catalog-source` | detail | `/admin/plugins/settings` | PluginCatalogSection | 14 | 21 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/cloud-artifacts` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 25 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-catalog-auto-check` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 18/18 |  |
+| `plugins/cloud-free-licence-declaration` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-free-licence-declaration-dialog` | detail | `/admin/plugins/store` | FreeLicenseDeclarationPanel | 10 | 39 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-install-free-terms` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-licensing-change` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 238 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-pending` | detail | `/admin/plugins/store` | PluginCloudSection | 35 | 6 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/cloud-settings-save-bar` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 7 | admin | 18/18 |  |
+| `plugins/cloud-store-needs-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 379 | admin | 18/18 |  |
+| `plugins/credential-remove` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginDetailPage | 51 | 12 | admin | 18/18 | administration/plugins.mdx |
 | `plugins/data` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 56 | admin | 15/18 | administration/plugin-data.mdx |
 | `plugins/data-details` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 38 | admin | 15/18 | administration/plugin-data.mdx |
 | `plugins/data-quota-dialog` | detail | `/admin/plugins/settings` | PluginDataSection | 27 | 27 | admin | 15/18 | administration/plugin-data.mdx |
-| `plugins/detail` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 87 | admin | 0/18 |  |
-| `plugins/detail-usage-sharing` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 14 | admin | 0/18 |  |
-| `plugins/detail-where` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 2 | admin | 0/18 |  |
-| `plugins/extension-points-pending` | detail | `/admin/plugins/features?point=vector-search` | ExtensionPointCard | 12 | 9 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 252 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 40 | 16 | admin | 0/18 |  |
-| `plugins/features-no-match` | detail | `/admin/plugins/features` | PluginExtensionPointsSection | 40 | 27 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 0/18 |  |
-| `plugins/features-review` | detail | `/admin/plugins/features?point=vector-search` | PluginApprovePanel | 15 | 51 | admin | 0/18 |  |
-| `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 200 | admin | 0/18 |  |
-| `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 0/18 |  |
-| `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 0/18 | administration/contextindex-cloud.mdx |
+| `plugins/detail` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 87 | admin | 18/18 |  |
+| `plugins/detail-usage-sharing` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 14 | admin | 18/18 |  |
+| `plugins/detail-where` | detail | `/admin/plugins/example.search-connector` | PluginDetailPage | 50 | 2 | admin | 18/18 |  |
+| `plugins/extension-points-pending` | detail | `/admin/plugins/features?point=vector-search` | ExtensionPointCard | 12 | 9 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/features` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 252 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/features-licence` | detail | `/admin/plugins/features?point=vector-search` | PluginExtensionPointsSection | 40 | 16 | admin | 18/18 |  |
+| `plugins/features-no-match` | detail | `/admin/plugins/features` | PluginExtensionPointsSection | 40 | 27 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/features-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 18/18 |  |
+| `plugins/features-review` | detail | `/admin/plugins/features?point=vector-search` | PluginApprovePanel | 15 | 51 | admin | 18/18 |  |
+| `plugins/features-search` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 200 | admin | 18/18 |  |
+| `plugins/features-search-phone` | page | `/admin/plugins/features` | PluginFeaturesPage | 91 | 91 | admin | 18/18 |  |
+| `plugins/free-licence` | detail | `/admin/plugins/example.free?tab=licence` | PluginLicensePanel | 15 | 7 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/free-licence-declaration-notification` | detail | `/admin/plugins/store` | NotificationBell | 15 | 64 | admin | 18/18 | administration/contextindex-cloud.mdx |
 | `plugins/host-version` | detail | `/admin/plugins` | PluginHostVersionSection | 19 | 60 | admin | 15/18 | administration/plugins.mdx |
 | `plugins/incompatible-dialog` | detail | `/admin/plugins/store` | PluginIncompatibleDialog | 8 | 19 | admin | 15/18 |  |
-| `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/installed-built-in` | detail | `/admin/plugins` | PluginInstalledList | 30 | 92 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/installed-details` | detail | `/admin/plugins/example.search-connector?tab=technical` | PluginInstalledDetails | 19 | 21 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 87 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/installed-menu` | detail | `/admin/plugins` | PluginInstalledList | 30 | 9 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/installed-test-detail` | detail | `/admin/plugins/sample-proto` | PluginDetailPage | 50 | 92 | admin | 0/18 |  |
-| `plugins/installed-test-package` | detail | `/admin/plugins` | PluginInstalledList | 30 | 21 | admin | 0/18 |  |
-| `plugins/languages` | detail | `/admin/settings#supported-languages` | CodeExtensionRegistries | 20 | 49 | admin | 0/18 | administration/settings.mdx |
-| `plugins/license-settings-account` | detail | `/admin/plugins/settings` | PluginLicensesSection | 27 | 26 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/license-settings-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 0/18 |  |
-| `plugins/loading` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 17 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/overview` | detail | `/admin/plugins` | PluginsPage | 52 | 88 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/page` | page | `/admin/plugins` | PluginsPage | 96 | 269 | admin | 0/18 |  |
-| `plugins/permission-endpoint` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 20 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 45 | admin | 0/18 | administration/plugins.mdx |
-| `plugins/settings` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 131 | admin | 0/18 |  |
-| `plugins/store` | detail |  | PluginStoreBrowse | 51 | 78 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 6 | admin | 0/18 |  |
-| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 74 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 | administration/contextindex-cloud.mdx |
-| `plugins/store-detail-needs-link` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 0/18 |  |
-| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 38 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 34 | admin | 0/18 | administration/plugin-store.mdx |
-| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 0/18 |  |
-| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 43 | 57 | admin | 0/18 |  |
+| `plugins/install` | detail | `/admin/plugins` | PluginsPage | 52 | 215 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/installed-built-in` | detail | `/admin/plugins` | PluginInstalledList | 30 | 92 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/installed-details` | detail | `/admin/plugins/example.search-connector?tab=technical` | PluginInstalledDetails | 19 | 21 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/installed-list` | detail | `/admin/plugins` | PluginInstalledList | 30 | 87 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/installed-menu` | detail | `/admin/plugins` | PluginInstalledList | 30 | 9 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/installed-test-detail` | detail | `/admin/plugins/sample-proto` | PluginDetailPage | 50 | 92 | admin | 18/18 |  |
+| `plugins/installed-test-package` | detail | `/admin/plugins` | PluginInstalledList | 30 | 21 | admin | 18/18 |  |
+| `plugins/languages` | detail | `/admin/settings#supported-languages` | CodeExtensionRegistries | 20 | 49 | admin | 18/18 | administration/settings.mdx |
+| `plugins/license-settings-account` | detail | `/admin/plugins/settings` | PluginLicensesSection | 27 | 26 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/license-settings-save-bar` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 7 | admin | 18/18 |  |
+| `plugins/loading` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 17 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/overview` | detail | `/admin/plugins` | PluginsPage | 52 | 88 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/page` | page | `/admin/plugins` | PluginsPage | 96 | 269 | admin | 18/18 |  |
+| `plugins/permission-endpoint` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 20 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/permissions` | detail | `/admin/plugins/example.search-connector?tab=permissions` | PluginPermissionsPanel | 12 | 45 | admin | 18/18 | administration/plugins.mdx |
+| `plugins/settings` | detail | `/admin/plugins/settings` | PluginSettingsPage | 42 | 131 | admin | 18/18 |  |
+| `plugins/store` | detail |  | PluginStoreBrowse | 51 | 78 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-cloud-link` | detail | `/admin/plugins/store` | PluginStorePage | 56 | 6 | admin | 18/18 |  |
+| `plugins/store-detail` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 74 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-detail-licensing-change` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 18/18 | administration/contextindex-cloud.mdx |
+| `plugins/store-detail-needs-link` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 18/18 |  |
+| `plugins/store-empty` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 38 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-offline` | detail | `/admin/plugins/store` | PluginStoreBrowse | 51 | 34 | admin | 18/18 | administration/plugin-store.mdx |
+| `plugins/store-test-card` | detail |  | PluginStoreCard | 12 | 29 | admin | 18/18 |  |
+| `plugins/store-test-detail` | detail |  | PluginStoreDetail | 43 | 57 | admin | 18/18 |  |
 | `plugins/store-untested` | detail | `/admin/plugins/store` | PluginStoreDetail | 43 | 320 | admin | 15/18 |  |
-| `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 0/18 |  |
-| `plugins/test-index-download` | detail |  | PluginCloudSection | 35 | 11 | admin | 0/18 |  |
-| `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 0/18 | administration/plugins.mdx |
+| `plugins/tabs` | detail | `/admin/plugins` | PluginTabs | 3 | 30 | admin | 18/18 |  |
+| `plugins/test-index-download` | detail |  | PluginCloudSection | 35 | 11 | admin | 18/18 |  |
+| `plugins/upload-free-terms` | detail | `/admin/plugins` | PluginPackageUpload | 14 | 8 | admin | 18/18 | administration/plugins.mdx |
 
 ### profile
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `profile/account` | detail | `/account/profile` | ProfilePage | 51 | 17 | admin | 0/18 | user-guide/signing-in.mdx |
-| `profile/citation-links` | detail | `/account/profile` | CitationLinkSettings | 14 | 2 | admin | 0/18 | mcp/clickable-citations.md |
-| `profile/password-fields` | detail | `/account/profile` | ProfilePage | 51 | 11 | admin | 0/18 |  |
-| `profile/recovery-codes` | detail | `/account/profile` | ProfilePage | 51 | 16 | admin | 0/18 | user-guide/signing-in.mdx |
-| `profile/rename-method` | detail | `/account/profile` | SignInMethodsSection | 36 | 8 | admin | 0/18 | user-guide/signing-in.mdx |
-| `profile/security` | detail | `/account/profile` | SignInMethodsSection | 36 | 35 | admin | 0/18 | user-guide/signing-in.mdx |
+| `profile/account` | detail | `/account/profile` | ProfilePage | 51 | 17 | admin | 18/18 | user-guide/signing-in.mdx |
+| `profile/citation-links` | detail | `/account/profile` | CitationLinkSettings | 14 | 2 | admin | 18/18 | mcp/clickable-citations.md |
+| `profile/password-fields` | detail | `/account/profile` | ProfilePage | 51 | 11 | admin | 18/18 |  |
+| `profile/recovery-codes` | detail | `/account/profile` | ProfilePage | 51 | 16 | admin | 18/18 | user-guide/signing-in.mdx |
+| `profile/rename-method` | detail | `/account/profile` | SignInMethodsSection | 36 | 8 | admin | 18/18 | user-guide/signing-in.mdx |
+| `profile/security` | detail | `/account/profile` | SignInMethodsSection | 36 | 35 | admin | 18/18 | user-guide/signing-in.mdx |
 
 ### projects
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
 | `projects/change-database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 53 | workspace | 15/18 | user-guide/projects.mdx |
-| `projects/compositions` | detail | `/projects/my-blog#compositions` | PluginCompositionsSection | 26 | 14 | admin | 0/18 |  |
+| `projects/compositions` | detail | `/projects/my-blog#compositions` | PluginCompositionsSection | 26 | 14 | admin | 18/18 |  |
 | `projects/database` | detail | `/projects/gin?tab=settings` | ProjectDatabasePanel | 20 | 34 | workspace | 15/18 | user-guide/projects.mdx |
-| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 107 | 320 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 16 | 33 | workspace | 0/18 | user-guide/large-files.md |
-| `projects/folder` | detail |  | FolderEditor | 18 | 65 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/links` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 14 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/list` | page | `/projects` | ProjectListPage | 79 | 206 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 42 | 39 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 31 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/savebar` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 7 | workspace | 0/18 |  |
-| `projects/savebar-dirty` | detail | `/projects/fastapi?tab=sources` | SettingsSaveBar | 7 | 7 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 91 | 299 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/statistics-tab-indexing` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 91 | workspace | 0/18 |  |
-| `projects/statistics-tab-overview` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 146 | workspace | 0/18 |  |
-| `projects/statistics-tab-quality` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 50 | workspace | 0/18 |  |
-| `projects/statistics-tab-usage` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 70 | 65 | workspace | 0/18 |  |
-| `projects/structure` | detail | `/projects/eshop?tab=overview` | ProjectStructurePanel | 13 | 25 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/tab-indexing` | detail |  | ProjectDetailPage | 64 | 116 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/tab-overview` | detail |  | ProjectDetailPage | 64 | 74 | workspace | 0/18 |  |
-| `projects/tab-search` | detail |  | ProjectDetailPage | 64 | 91 | workspace | 0/18 |  |
-| `projects/tab-settings` | detail |  | ProjectDetailPage | 64 | 64 | workspace | 0/18 |  |
-| `projects/tab-sources` | detail |  | ProjectDetailPage | 64 | 83 | workspace | 0/18 |  |
-| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 65 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-browse` | detail | `/projects/new` | FolderBrowseButton | 9 | 23 | workspace | 0/18 |  |
-| `projects/wizard-database` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 110 | 201 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-embedding` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 110 | 213 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 34 | 22 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 19 | 14 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 84 | 222 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-schedule` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 0/18 | user-guide/projects.mdx |
-| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 84 | 238 | workspace | 0/18 | user-guide/projects.mdx |
+| `projects/detail` | page | `/projects/fastapi` | ProjectDetailPage | 107 | 320 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/file-limits` | detail | `/projects/eshop/statistics?tab=quality` | FileLimitsPanel | 16 | 33 | workspace | 18/18 | user-guide/large-files.md |
+| `projects/folder` | detail |  | FolderEditor | 18 | 65 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/links` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 14 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/list` | page | `/projects` | ProjectListPage | 79 | 206 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/quality` | detail | `/projects/eshop/statistics?tab=quality` | ProjectStatisticsPage | 42 | 39 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/range-custom` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 31 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/savebar` | detail | `/projects/fastapi?tab=sources` | ProjectDetailPage | 64 | 7 | workspace | 18/18 |  |
+| `projects/savebar-dirty` | detail | `/projects/fastapi?tab=sources` | SettingsSaveBar | 7 | 7 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/statistics` | page | `/projects/eshop/statistics` | ProjectStatisticsPage | 91 | 299 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/statistics-tab-indexing` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 91 | workspace | 18/18 |  |
+| `projects/statistics-tab-overview` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 146 | workspace | 18/18 |  |
+| `projects/statistics-tab-quality` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 42 | 50 | workspace | 18/18 |  |
+| `projects/statistics-tab-usage` | detail | `/projects/eshop/statistics?tab=overview` | ProjectStatisticsPage | 70 | 65 | workspace | 18/18 |  |
+| `projects/structure` | detail | `/projects/eshop?tab=overview` | ProjectStructurePanel | 13 | 25 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/tab-indexing` | detail |  | ProjectDetailPage | 64 | 116 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/tab-overview` | detail |  | ProjectDetailPage | 64 | 74 | workspace | 18/18 |  |
+| `projects/tab-search` | detail |  | ProjectDetailPage | 64 | 91 | workspace | 18/18 |  |
+| `projects/tab-settings` | detail |  | ProjectDetailPage | 64 | 64 | workspace | 18/18 |  |
+| `projects/tab-sources` | detail |  | ProjectDetailPage | 64 | 83 | workspace | 18/18 |  |
+| `projects/usage` | detail | `/projects/eshop/statistics?tab=usage&range=24h` | ProjectUsagePanel | 61 | 65 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-browse` | detail | `/projects/new` | FolderBrowseButton | 9 | 23 | workspace | 18/18 |  |
+| `projects/wizard-database` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-details` | page | `/projects/new` | ProjectCreatePage | 110 | 201 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-embedding` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-errors` | page | `/projects/new` | ProjectCreatePage | 110 | 213 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-filetypes` | detail | `/projects/new` | ProjectCreatePage | 34 | 22 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-folder` | detail | `/projects/new` | SourceFolderRow | 19 | 14 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-review` | page | `/projects/new` | ProjectCreatePage | 84 | 222 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-schedule` | page | `/projects/new` | ProjectCreatePage | 84 | 635 | workspace | 18/18 | user-guide/projects.mdx |
+| `projects/wizard-sources` | page | `/projects/new` | ProjectCreatePage | 84 | 238 | workspace | 18/18 | user-guide/projects.mdx |
 
 ### release-notes
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 75 | 220 | admin | 0/18 | user-guide/release-notes.mdx |
-| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 0/18 | user-guide/release-notes.mdx |
+| `release-notes/new-for-you` | page | `/release-notes` | ReleaseNotesPage | 75 | 220 | admin | 18/18 | user-guide/release-notes.mdx |
+| `release-notes/page` | page | `/release-notes` | ReleaseNotesPage | 75 | 202 | workspace | 18/18 | user-guide/release-notes.mdx |
 
 ### reports
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `reports/page` | page | `/reports` | ReportsPage | 87 | 192 | admin | 0/18 | user-guide/reports.mdx |
-| `reports/tab-api-mcp` | detail | `/reports?tab=search` | ReportsPage | 33 | 19 | admin | 0/18 |  |
-| `reports/tab-indexing` | detail | `/reports?tab=search` | ReportsPage | 33 | 60 | admin | 0/18 |  |
-| `reports/tab-knowledge` | detail | `/reports?tab=search` | ReportsPage | 33 | 28 | admin | 0/18 |  |
-| `reports/tab-search` | detail | `/reports?tab=search` | ReportsPage | 33 | 21 | admin | 0/18 |  |
-| `reports/tiles` | detail | `/reports?tab=search` | ReportsPage | 33 | 6 | admin | 0/18 | user-guide/reports.mdx |
+| `reports/page` | page | `/reports` | ReportsPage | 87 | 192 | admin | 18/18 | user-guide/reports.mdx |
+| `reports/tab-api-mcp` | detail | `/reports?tab=search` | ReportsPage | 33 | 19 | admin | 18/18 |  |
+| `reports/tab-indexing` | detail | `/reports?tab=search` | ReportsPage | 33 | 60 | admin | 18/18 |  |
+| `reports/tab-knowledge` | detail | `/reports?tab=search` | ReportsPage | 33 | 28 | admin | 18/18 |  |
+| `reports/tab-search` | detail | `/reports?tab=search` | ReportsPage | 33 | 21 | admin | 18/18 |  |
+| `reports/tiles` | detail | `/reports?tab=search` | ReportsPage | 33 | 6 | admin | 18/18 | user-guide/reports.mdx |
 
 ### search
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search/attachment` | page | `/documents/…` | DocumentPage | 75 | 207 | workspace | 0/18 | user-guide/attachments.md |
-| `search/attachment-link` | detail | `/documents/{…}` | DocumentPage | 21 | 21 | workspace | 0/18 | user-guide/attachments.md |
-| `search/document` | page | `/documents/…` | DocumentPage | 75 | 200 | workspace | 0/18 | user-guide/search.mdx |
-| `search/document-load-more` | detail | `/documents/{…}` | AttachmentCard, DocumentPage | 21 | 71 | workspace | 0/18 | user-guide/search.mdx |
-| `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 0/18 | user-guide/search.mdx |
-| `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 0/18 | user-guide/search.mdx |
-| `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 0/18 | user-guide/search.mdx |
-| `search/reranked` | detail |  |  (unresolved) | 385 | 6523 | workspace | 0/18 |  |
-| `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 0/18 | user-guide/search.mdx |
+| `search/attachment` | page | `/documents/…` | DocumentPage | 75 | 207 | workspace | 18/18 | user-guide/attachments.md |
+| `search/attachment-link` | detail | `/documents/{…}` | DocumentPage | 21 | 21 | workspace | 18/18 | user-guide/attachments.md |
+| `search/document` | page | `/documents/…` | DocumentPage | 75 | 200 | workspace | 18/18 | user-guide/search.mdx |
+| `search/document-load-more` | detail | `/documents/{…}` | AttachmentCard, DocumentPage | 21 | 71 | workspace | 18/18 | user-guide/search.mdx |
+| `search/empty` | page | `/search` | SearchPage | 88 | 171 | workspace | 18/18 | user-guide/search.mdx |
+| `search/filters` | detail |  | SearchPage | 37 | 28 | workspace | 18/18 | user-guide/search.mdx |
+| `search/page` | page | `/search` | SearchPage | 88 | 209 | workspace | 18/18 | user-guide/search.mdx |
+| `search/reranked` | detail |  |  (unresolved) | 385 | 6523 | workspace | 18/18 |  |
+| `search/result` | detail |  | SearchResultCard | 6 | 9 | workspace | 18/18 | user-guide/search.mdx |
 
 ### search-quality
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `search-quality/kpis` | detail | `/monitoring/search` | SearchQualityPage | 33 | 18 | admin | 0/18 | user-guide/search-quality.mdx |
-| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 109 | 249 | admin | 0/18 | user-guide/search-quality.mdx |
-| `search-quality/reference` | detail | `/monitoring/search` | SearchQualityPage | 33 | 43 | admin | 0/18 | user-guide/search-quality.mdx |
+| `search-quality/kpis` | detail | `/monitoring/search` | SearchQualityPage | 33 | 18 | admin | 18/18 | user-guide/search-quality.mdx |
+| `search-quality/page` | page | `/monitoring/search` | SearchQualityPage | 109 | 249 | admin | 18/18 | user-guide/search-quality.mdx |
+| `search-quality/reference` | detail | `/monitoring/search` | SearchQualityPage | 33 | 43 | admin | 18/18 | user-guide/search-quality.mdx |
 
 ### settings
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `settings/attachments` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 329 | admin | 0/18 |  |
-| `settings/code-extensions` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 82 | admin | 0/18 |  |
-| `settings/embedding-scope` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 50 | admin | 0/18 | administration/indexing-performance.mdx |
-| `settings/file-types` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 0/18 | administration/settings.mdx |
-| `settings/graph` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 0/18 | administration/settings.mdx |
-| `settings/indexing` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 29 | admin | 0/18 | administration/settings.mdx |
-| `settings/page` | page | `/admin/settings` | SettingsPage | 91 | 201 | admin | 0/18 | administration/settings.mdx |
-| `settings/privacy` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 38 | admin | 0/18 | administration/settings.mdx |
-| `settings/privacy-scope` | detail | `/admin/settings?tab=general` | PrivacyScopeNotice | 7 | 17 | admin | 0/18 | administration/settings.mdx |
+| `settings/attachments` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 329 | admin | 18/18 |  |
+| `settings/code-extensions` | detail | `/admin/settings#code-extensions` | CodeExtensionRegistries | 20 | 82 | admin | 18/18 |  |
+| `settings/embedding-scope` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 50 | admin | 18/18 | administration/indexing-performance.mdx |
+| `settings/file-types` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 18/18 | administration/settings.mdx |
+| `settings/graph` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 8 | admin | 18/18 | administration/settings.mdx |
+| `settings/indexing` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 29 | admin | 18/18 | administration/settings.mdx |
+| `settings/page` | page | `/admin/settings` | SettingsPage | 91 | 201 | admin | 18/18 | administration/settings.mdx |
+| `settings/privacy` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 38 | admin | 18/18 | administration/settings.mdx |
+| `settings/privacy-scope` | detail | `/admin/settings?tab=general` | PrivacyScopeNotice | 7 | 17 | admin | 18/18 | administration/settings.mdx |
 | `settings/resource-limits` | detail | `/admin/settings?tab=general` | ResourceLimitsPanel | 14 | 70 | admin | 15/18 | administration/resource-limits.mdx |
-| `settings/save-bar` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 11 | admin | 0/18 |  |
-| `settings/search` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 22 | admin | 0/18 | administration/settings.mdx |
-| `settings/search-reranking` | detail | `/admin/settings?tab=general` | SearchRerankingSection | 14 | 16 | admin | 0/18 | administration/settings.mdx |
-| `settings/tab-code-extensions` | page | `/admin/settings?tab=code-extensions` | SettingsPage | 91 | 222 | admin | 0/18 |  |
-| `settings/tab-general` | page | `/admin/settings?tab=general` | SettingsPage | 91 | 201 | admin | 0/18 |  |
+| `settings/save-bar` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 11 | admin | 18/18 |  |
+| `settings/search` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 22 | admin | 18/18 | administration/settings.mdx |
+| `settings/search-reranking` | detail | `/admin/settings?tab=general` | SearchRerankingSection | 14 | 16 | admin | 18/18 | administration/settings.mdx |
+| `settings/tab-code-extensions` | page | `/admin/settings?tab=code-extensions` | SettingsPage | 91 | 222 | admin | 18/18 |  |
+| `settings/tab-general` | page | `/admin/settings?tab=general` | SettingsPage | 91 | 201 | admin | 18/18 |  |
 | `settings/tab-indexing-search` | page | `/admin/settings?tab=indexing-search` | SettingsPage | 91 | 286 | admin | 15/18 |  |
-| `settings/tab-privacy-retention` | page | `/admin/settings?tab=privacy-retention` | SettingsPage | 91 | 184 | admin | 0/18 |  |
-| `settings/token-analytics` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 16 | admin | 0/18 | administration/settings.mdx |
-| `settings/validation` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 25 | admin | 0/18 | administration/settings.mdx |
-| `settings/validation-summary` | detail | `/admin/settings?tab=general` | ErrorSummary | 5 | 5 | admin | 0/18 | administration/settings.mdx |
+| `settings/tab-privacy-retention` | page | `/admin/settings?tab=privacy-retention` | SettingsPage | 91 | 184 | admin | 18/18 |  |
+| `settings/token-analytics` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 16 | admin | 18/18 | administration/settings.mdx |
+| `settings/validation` | detail | `/admin/settings?tab=general` | SettingsPage | 44 | 25 | admin | 18/18 | administration/settings.mdx |
+| `settings/validation-summary` | detail | `/admin/settings?tab=general` | ErrorSummary | 5 | 5 | admin | 18/18 | administration/settings.mdx |
 
 ### setup
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 31 | 39 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 245 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/central-database` | detail | `/account/setup` | SetupWizard | 28 | 10 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator` | detail | `/account/setup?step=administrator` | SetupWizard | 31 | 39 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/administrator-error` | detail | `/account/setup?step=administrator` | SetupWizard | 30 | 245 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/central-database` | detail | `/account/setup` | SetupWizard | 28 | 10 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/checks-no-createdb` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 69 | setup | 15/18 | getting-started/first-run-setup.mdx |
 | `setup/checks-no-pgvector` | detail | `/account/setup?database=postgresql` | ConnectorChecks | 16 | 66 | setup | 15/18 | troubleshooting/pgvector-not-available.mdx |
-| `setup/cloud` | detail | `/account/setup/cloud` | SetupCloud | 29 | 239 | admin | 0/18 |  |
-| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 28 | 9 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/email` | page | `/account/setup/email` | SetupEmail | 35 | 45 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/models` | detail | `/account/setup?step=models` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/page` | page | `/account/setup` | Setup | 34 | 65 | setup | 0/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
-| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 1 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/cloud` | detail | `/account/setup/cloud` | SetupCloud | 29 | 239 | admin | 18/18 |  |
+| `setup/database-sqlite` | detail | `/account/setup` | SetupWizard | 28 | 9 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/email` | page | `/account/setup/email` | SetupEmail | 35 | 45 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/models` | detail | `/account/setup?step=models` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/page` | page | `/account/setup` | Setup | 34 | 65 | setup | 18/18 | getting-started/first-run-setup.mdx, getting-started/quick-start.mdx |
+| `setup/postgres-docker-hint` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-form` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/postgres-invalid-name` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 1 | setup | 18/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-refused` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 98 | setup | 15/18 | getting-started/first-run-setup.mdx |
 | `setup/postgres-test-failed` | detail | `/account/setup?database=postgresql` | SetupWizard | 28 | 227 | setup | 15/18 | getting-started/first-run-setup.mdx |
-| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 36 | 36 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/token` | detail | `/account/setup` | SetupWizard | 28 | 15 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/token-error` | detail | `/account/setup` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 28 | 227 | setup | 0/18 | getting-started/first-run-setup.mdx |
-| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 26 | setup | 0/18 | getting-started/first-run-setup.mdx |
+| `setup/recovery-codes` | page | `/account/recovery-codes?setup=1` | RecoveryCodes | 36 | 36 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/token` | detail | `/account/setup` | SetupWizard | 28 | 15 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/token-error` | detail | `/account/setup` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/usage` | detail | `/account/setup?step=usage` | SetupWizard | 28 | 227 | setup | 18/18 | getting-started/first-run-setup.mdx |
+| `setup/usage-statistics-preview` | page | `/account/setup/usage-statistics` | SetupUsagePreview | 17 | 26 | setup | 18/18 | getting-started/first-run-setup.mdx |
 
 ### sign-in
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 88 | 22 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/page` | page | `/account/login` | Login | 35 | 29 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 90 | 30 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 36 | 33 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 89 | 22 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 88 | 15 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 74 | 15 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 87 | 37 | admin | 0/18 | user-guide/signing-in.mdx |
-| `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 37 | 47 | admin | 0/18 | user-guide/signing-in.mdx |
+| `sign-in/forgot-password` | detail |  | AuthLayout, MainLayout | 88 | 22 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/page` | page | `/account/login` | Login | 35 | 29 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/recover` | detail |  | AuthLayout, MainLayout | 90 | 30 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/recovery-codes` | page | `/account/recovery-codes` | RecoveryCodes | 36 | 33 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/reset-password` | detail | `/account/reset-password?{…}` | AuthLayout, MainLayout | 89 | 22 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link` | detail | `/account/sign-in-link` | AuthLayout, MainLayout | 88 | 15 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/sign-in-link-confirm` | detail | `/account/sign-in-link/confirm?{…}` | AuthLayout, MainLayout | 74 | 15 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/two-factor` | detail |  | AuthLayout, MainLayout | 87 | 37 | admin | 18/18 | user-guide/signing-in.mdx |
+| `sign-in/two-factor-setup` | page | `/account/two-factor/setup` | TwoFactorSetup | 37 | 47 | admin | 18/18 | user-guide/signing-in.mdx |
 
 ### sign-in-methods
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sign-in-methods/page` | page | `/admin/sign-in` | SignInPolicyPage | 77 | 200 | admin | 0/18 | administration/sign-in-methods.mdx |
-| `sign-in-methods/save-bar` | detail | `/admin/sign-in` | SignInPolicyPage | 24 | 7 | admin | 0/18 |  |
-| `sign-in-methods/sms` | detail | `/admin/sign-in` | SignInPolicyPage | 24 | 27 | admin | 0/18 | administration/sign-in-methods.mdx |
+| `sign-in-methods/page` | page | `/admin/sign-in` | SignInPolicyPage | 77 | 200 | admin | 18/18 | administration/sign-in-methods.mdx |
+| `sign-in-methods/save-bar` | detail | `/admin/sign-in` | SignInPolicyPage | 24 | 7 | admin | 18/18 |  |
+| `sign-in-methods/sms` | detail | `/admin/sign-in` | SignInPolicyPage | 24 | 27 | admin | 18/18 | administration/sign-in-methods.mdx |
 
 ### sso
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `sso/login` | page | `/account/login` | Login | 35 | 24 | admin | 0/18 | administration/single-sign-on.mdx |
+| `sso/login` | page | `/account/login` | Login | 35 | 24 | admin | 18/18 | administration/single-sign-on.mdx |
 
 ### support
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `support/page` | page | `/support` | SupportPage | 73 | 171 | workspace | 0/18 | user-guide/support.mdx |
+| `support/page` | page | `/support` | SupportPage | 73 | 171 | workspace | 18/18 | user-guide/support.mdx |
 
 ### system-monitor
 
@@ -733,13 +733,13 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `token-analytics/by-channel` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 33 | admin | 0/18 | user-guide/token-analytics.mdx |
-| `token-analytics/collection` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 23 | admin | 0/18 | user-guide/token-analytics.mdx |
-| `token-analytics/delete` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 19 | admin | 0/18 | user-guide/token-analytics.mdx |
-| `token-analytics/math` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 169 | admin | 0/18 | user-guide/token-analytics.mdx |
-| `token-analytics/page` | page | `/monitoring/tokens` | TokenAnalyticsPage | 109 | 241 | admin | 0/18 | user-guide/token-analytics.mdx |
-| `token-analytics/stored` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 16 | admin | 0/18 | user-guide/token-analytics.mdx |
-| `token-analytics/totals` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 20 | admin | 0/18 | user-guide/token-analytics.mdx |
+| `token-analytics/by-channel` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 33 | admin | 18/18 | user-guide/token-analytics.mdx |
+| `token-analytics/collection` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 23 | admin | 18/18 | user-guide/token-analytics.mdx |
+| `token-analytics/delete` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 19 | admin | 18/18 | user-guide/token-analytics.mdx |
+| `token-analytics/math` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 169 | admin | 18/18 | user-guide/token-analytics.mdx |
+| `token-analytics/page` | page | `/monitoring/tokens` | TokenAnalyticsPage | 109 | 241 | admin | 18/18 | user-guide/token-analytics.mdx |
+| `token-analytics/stored` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 16 | admin | 18/18 | user-guide/token-analytics.mdx |
+| `token-analytics/totals` | detail | `/monitoring/tokens` | TokenAnalyticsPage | 32 | 20 | admin | 18/18 | user-guide/token-analytics.mdx |
 
 ### troubleshooting
 
@@ -749,19 +749,19 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `troubleshooting/checks-ready` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 65 | troubleshooting | 15/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/checks-refused` | detail | `/admin/ai-models` | ConnectorChecks | 16 | 58 | troubleshooting | 15/18 | troubleshooting/postgresql-connection.mdx |
 | `troubleshooting/gpu-off` | detail | `/admin/ai-models` | GpuAccelerationStatus | 10 | 19 | troubleshooting | 15/18 | troubleshooting/gpu-not-used.mdx |
-| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 89 | 28 | troubleshooting | 0/18 | troubleshooting/sign-in-problems.mdx |
+| `troubleshooting/sign-in-locked` | detail | `/account/login?error=locked` | AuthLayout, MainLayout | 89 | 28 | troubleshooting | 18/18 | troubleshooting/sign-in-problems.mdx |
 
 ### updates
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 21 | admin | 0/18 | administration/updates.mdx |
-| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 34 | 22 | admin | 0/18 | administration/updates.mdx |
-| `updates/notification-turn-off` | detail |  | NotificationBell | 15 | 64 | admin | 0/18 | administration/updates.mdx |
-| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 191 | admin | 0/18 | administration/updates.mdx |
+| `updates/container` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 21 | admin | 18/18 | administration/updates.mdx |
+| `updates/install` | detail | `/admin/updates?tab=available` | UpdateInstallPanel | 34 | 22 | admin | 18/18 | administration/updates.mdx |
+| `updates/notification-turn-off` | detail |  | NotificationBell | 15 | 64 | admin | 18/18 | administration/updates.mdx |
+| `updates/package` | detail | `/admin/updates?tab=available` | UpdatesPage | 34 | 191 | admin | 18/18 | administration/updates.mdx |
 | `updates/page` | page | `/admin/updates` | UpdatesPage | 83 | 203 | admin | 15/18 | administration/updates.mdx |
 | `updates/save-bar` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 7 | admin | 15/18 |  |
-| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 83 | 209 | admin | 0/18 | administration/updates.mdx |
+| `updates/security-release` | page | `/admin/updates` | UpdatesPage | 83 | 209 | admin | 18/18 | administration/updates.mdx |
 | `updates/settings` | detail | `/admin/updates?tab=current` | UpdatesPage | 34 | 30 | admin | 15/18 | administration/updates.mdx |
 | `updates/tab-available` | page | `/admin/updates?tab=available` | UpdatesPage | 83 | 209 | admin | 15/18 |  |
 | `updates/tab-current` | page | `/admin/updates?tab=current` | UpdatesPage | 83 | 203 | admin | 15/18 |  |
@@ -771,11 +771,11 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 25 | 96 | admin | 0/18 | administration/usage-statistics.mdx |
+| `usage-statistics/feature-usage` | detail | `/admin/usage-statistics` | UsageStatisticsPage | 25 | 96 | admin | 18/18 | administration/usage-statistics.mdx |
 | `usage-statistics/last-sent` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 45 | admin | 15/18 | administration/usage-statistics.mdx |
 | `usage-statistics/page` | page | `/admin/usage-statistics` | UsageStatisticsPage | 77 | 245 | admin | 15/18 | administration/usage-statistics.mdx |
-| `usage-statistics/plugin-meters` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 11 | admin | 0/18 |  |
-| `usage-statistics/plugin-sharing` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 23 | admin | 0/18 |  |
+| `usage-statistics/plugin-meters` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 11 | admin | 18/18 |  |
+| `usage-statistics/plugin-sharing` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 23 | admin | 18/18 |  |
 | `usage-statistics/settings` | detail | `/admin/usage-statistics` | UsageStatisticsExplanation | 20 | 27 | admin | 15/18 | administration/usage-statistics.mdx |
 | `usage-statistics/status` | detail | `/admin/usage-statistics` | UsageStatisticsPanel | 20 | 44 | admin | 15/18 | administration/usage-statistics.mdx |
 
@@ -783,12 +783,12 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 
 | Id | Kind | Route | Primary components | In picture | Keys | Step | Valid | Docs |
 |---|---|---|---|---|---|---|---|---|
-| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/page` | page | `/admin/users` | UsersPage | 81 | 229 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 0/18 | administration/users-and-access.mdx |
-| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 0/18 | administration/users-and-access.mdx |
+| `users/accounts` | detail | `/admin/users` | Section | 34 | 55 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/edit-user` | detail | `/admin/users` | UsersPage | 34 | 32 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/new-user` | detail | `/admin/users` | UsersPage | 34 | 25 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/page` | page | `/admin/users` | UsersPage | 81 | 229 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/permissions` | detail | `/admin/users` | UsersPage | 34 | 42 | admin | 18/18 | administration/users-and-access.mdx |
+| `users/sign-in-methods` | detail | `/admin/users` | Section | 34 | 59 | admin | 18/18 | administration/users-and-access.mdx |
 
 ## Screenshots by component
 
@@ -1288,14 +1288,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 
 | Screenshot | Variants | Status | Reason |
 |---|---|---|---|
-| `ai-models/accelerators` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-generating` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-idle` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-loading` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/card-pinned` | it.dark, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/accelerators` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-generating` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-idle` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-loading` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/card-pinned` | pt.dark, pt.light | outdated | changed: code |
 | `ai-models/catalog-activate` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/catalog-entry` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/catalog-vision` | it.dark, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/catalog-entry` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/catalog-vision` | pt.dark, pt.light | outdated | changed: code |
 | `ai-models/chat-defaults` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/device-pool` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/device-pool-save-bar` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1303,47 +1303,30 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/endpoints` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/endpoints-private-http` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/energy-schedules` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/events` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/gpu-panel` | it.dark, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/events` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/gpu-panel` | pt.dark, pt.light | outdated | changed: code |
 | `ai-models/hf-license` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/hf-search` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/installed-licences` | it.dark, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/installed-licences` | pt.dark, pt.light | outdated | changed: code |
 | `ai-models/license-dialog` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/memory-settings` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/model-editor` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/nvidia-vulkan` | it.dark, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/model-editor` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/nvidia-vulkan` | pt.dark, pt.light | outdated | changed: code |
 | `ai-models/offline` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/private-http-consent` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/project-models` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/remote-consent` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/search-filters` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `ai-models/settings-save-bar` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/status` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-find` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-installed` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-loaded` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/tab-settings` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/totals` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `ai-models/vulkan-driver` | it.dark, pt.dark, pt.light | outdated | changed: code |
+| `ai-models/settings-save-bar` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/status` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-find` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-installed` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-loaded` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/tab-settings` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/totals` | pt.dark, pt.light | outdated | changed: code |
+| `ai-models/vulkan-driver` | pt.dark, pt.light | outdated | changed: code |
 | `ai-models/web-consent` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `ai-models/web-search` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-access/create` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-access/list` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-access/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-access/secret` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-analytics/charts` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-analytics/custom-range` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-analytics/filters` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-analytics/groups` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-analytics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-analytics/totals` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `api-docs/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `audit/failures` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `audit/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat-analytics/by-model` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat-analytics/by-user` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat-analytics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat-analytics/totals` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `chat/answer` | it.dark, pt.dark, pt.light | outdated | changed: code |
 | `chat/attachment-plugin` | it.dark, pt.dark, pt.light | outdated | changed: code |
 | `chat/background` | it.dark, pt.dark, pt.light | outdated | changed: code |
@@ -1366,25 +1349,9 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/stop` | it.dark, pt.dark, pt.light | outdated | changed: code |
 | `chat/think-hint` | it.dark, pt.dark, pt.light | outdated | changed: code |
 | `chat/unseen` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `chat/warmup` | it.dark, pt.dark, pt.light | outdated | changed: code |
+| `chat/warmup` | pt.dark, pt.light | outdated | changed: code |
 | `chat/welcome` | it.dark, pt.dark, pt.light | outdated | changed: code |
 | `chat/welcome-documentation` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `client-agents/account-approve` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/account-code` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/account-page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/account-usage` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-areas` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-devices` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-diagnostics` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-downloads` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-notice` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-policy` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-policy-notifications` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `client-agents/admin-usage` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `dark-mode/dialog-done` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `dark-mode/dialog-ready` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `dark-mode/overview` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `dark-mode/theme-switch` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database-connections/checks` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database-connections/defaults-save-bar` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database-connections/form` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1393,168 +1360,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `database-connections/project-databases` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database-connections/save-bar` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `database-connections/usage` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database/postgres-selected` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `database/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `deployment/central-brand` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `deployment/central-policy` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `deployment/central-system` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/credentials` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/http-api` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/local` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/remote` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/tab-api` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/tab-cli` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/tab-local` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `developers/tab-remote` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `diagnostics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/accelerators` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/calibration` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/catalog-compatibility` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/change-model` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/downloading` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/hardware` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/hf-check-incompatible` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/hf-check-ok` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/hf-installed` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/hf-search` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/hf-unusable` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/license` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/live-usage` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/model-card` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/nvidia-vulkan` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/page` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/profile-editor` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/profiles` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/projects` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/tab-acceleration` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `embeddings/tab-models` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/tab-providers` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/tab-vector-spaces` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/use-model` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `embeddings/vulkan-driver` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `explorer/entity` | all | outdated | changed: code |
-| `explorer/entity-tab-diagram` | all | outdated | changed: code |
-| `explorer/entity-tab-impact` | all | outdated | changed: code |
-| `explorer/entity-tab-overview` | all | outdated | changed: code |
-| `explorer/entity-tab-relationships` | all | outdated | changed: code |
-| `explorer/entity-tab-trace` | all | outdated | changed: code |
-| `explorer/hierarchy` | all | outdated | changed: code |
-| `explorer/page` | all | outdated | changed: code |
-| `explorer/table` | all | outdated | changed: code |
-| `explorer/table-tab-columns` | all | outdated | changed: code |
-| `explorer/table-tab-definitions` | all | outdated | changed: code |
-| `explorer/table-tab-relationships` | all | outdated | changed: code |
-| `graph/architecture` | all | outdated | changed: code |
-| `graph/canvas-toolbar` | all | outdated | changed: code |
-| `graph/cross-project` | all | outdated | changed: code |
-| `graph/evidence` | all | outdated | changed: code |
-| `graph/files` | all | outdated | changed: code |
-| `graph/knowledge` | all | outdated | changed: code |
-| `graph/landing` | all | outdated | changed: code |
-| `graph/mermaid` | all | outdated | changed: code |
-| `graph/reset-expansions` | all | outdated | changed: code |
-| `graph/table` | all | outdated | changed: code |
-| `graph/toolbar` | all | outdated | changed: code |
-| `impact/page` | all | outdated | changed: code |
-| `impact/report` | all | outdated | changed: code |
-| `indexing/all-running` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `indexing/diagnostics` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `indexing/now` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `indexing/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `indexing/run` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `indexing/run-filters` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `indexing/run-log` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `indexing/runs` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/build-state` | all | outdated | changed: code |
-| `interface/collapsed` | all | outdated | changed: code |
-| `interface/dark-mode-dialog` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/dark-mode-dialog-not-approved` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/dark-mode-notice` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/indexing-menu` | all | outdated | changed: code |
-| `interface/language` | all | outdated | changed: code |
-| `interface/model-downloads-menu` | all | outdated | changed: code |
-| `interface/notifications` | all | outdated | changed: code |
-| `interface/phone` | all | outdated | changed: code |
-| `interface/phone-menu` | all | outdated | changed: code |
-| `interface/search` | all | outdated | changed: code |
-| `interface/shell` | all | outdated | changed: code |
-| `interface/sidenav` | all | outdated | changed: code |
-| `interface/switcher` | all | outdated | changed: code |
-| `interface/theme-switch` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `interface/topbar` | all | outdated | changed: code |
-| `interface/user-menu` | all | outdated | changed: code |
-| `interface/user-menu-cloud` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `license/page` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `logs/delete-dialog` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `logs/email-dialog` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `logs/entry` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `logs/filters` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `logs/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `logs/security` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `mcp-analytics/breakdowns` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `mcp-analytics/filters` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `mcp-analytics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `mcp-analytics/sessions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `mcp-analytics/tools` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `mcp-analytics/totals` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `model-performance/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `monitoring-settings/maintenance` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `monitoring-settings/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `monitoring-settings/retention` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `monitoring-settings/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `monitoring-settings/thresholds` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-notifications/matrix` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-notifications/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-notifications/quiet-hours` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-notifications/quiet-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-notifications/subscription-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-notifications/targets` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-usage/mcp` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-usage/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-usage/range` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `my-usage/tokens` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/channel-rules` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/channel-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/delivery` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/email` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/email-layout` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/log` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/mail-capture` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/rules-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/tab-channels` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/tab-log` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/tab-templates` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/tab-types` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/telegram` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/types` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/webhook-editor` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `notifications/webhooks` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `oauth-clients/connection` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `oauth-clients/consent` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `oauth-clients/consent-dynamic` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `oauth-clients/form` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `oauth-clients/list` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `oauth-clients/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/export` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/exported` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/log-store` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/metrics` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/status-failing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/tab-export` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/tab-exported` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/tab-grafana` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `observability/tab-status` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `operations/health` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `operations/kpis` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `operations/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `overview/health` | all | outdated | changed: code |
-| `overview/page` | all | outdated | changed: code |
-| `plugin-store/card-states` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugin-ui/admin-list` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugin-ui/download` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugin-ui/error-card` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1567,188 +1382,21 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugin-ui/theme-switch` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugin-ui/top-bar` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/acceleration` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/analyzers` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/approval-help` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/approval-records` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/approval-review` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/approve-pending` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/approve-permissions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/approve-verified` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/attention` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/catalog-locked` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/catalog-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/catalog-source` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-artifacts` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-catalog-auto-check` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-free-licence-declaration` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-free-licence-declaration-dialog` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-install-free-terms` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-licensing-change` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-pending` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-settings-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/cloud-store-needs-link` | all | missing | not generated yet |
-| `plugins/credential-remove` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/data` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/data-details` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/data-quota-dialog` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/detail` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/detail-usage-sharing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/detail-where` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/extension-points-pending` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/features` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/features-licence` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/features-no-match` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/features-phone` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/features-review` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/features-search` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/features-search-phone` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/free-licence` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/free-licence-declaration-notification` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/host-version` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/incompatible-dialog` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/install` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/installed-built-in` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/installed-details` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/installed-list` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/installed-menu` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/installed-test-detail` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/installed-test-package` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/languages` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/license-settings-account` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/license-settings-save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/loading` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/overview` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/permission-endpoint` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/permissions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/settings` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-cloud-link` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-detail` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-detail-licensing-change` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-detail-needs-link` | all | missing | not generated yet |
-| `plugins/store-empty` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-offline` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-test-card` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/store-test-detail` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `plugins/store-untested` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/tabs` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/test-index-download` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `plugins/upload-free-terms` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `profile/account` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `profile/citation-links` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `profile/password-fields` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `profile/recovery-codes` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `profile/rename-method` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `profile/security` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `projects/change-database` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `projects/compositions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `projects/database` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `projects/detail` | all | outdated | changed: code |
-| `projects/file-limits` | all | outdated | changed: code |
-| `projects/folder` | all | outdated | changed: code |
-| `projects/links` | all | outdated | changed: code |
-| `projects/list` | all | outdated | changed: code |
-| `projects/quality` | all | outdated | changed: code |
-| `projects/range-custom` | all | outdated | changed: code |
-| `projects/savebar` | all | outdated | changed: code |
-| `projects/savebar-dirty` | all | outdated | changed: code |
-| `projects/statistics` | all | outdated | changed: code |
-| `projects/statistics-tab-indexing` | all | outdated | changed: code |
-| `projects/statistics-tab-overview` | all | outdated | changed: code |
-| `projects/statistics-tab-quality` | all | outdated | changed: code |
-| `projects/statistics-tab-usage` | all | outdated | changed: code |
-| `projects/structure` | all | outdated | changed: code |
-| `projects/tab-indexing` | all | outdated | changed: code |
-| `projects/tab-overview` | all | outdated | changed: code |
-| `projects/tab-search` | all | outdated | changed: code |
-| `projects/tab-settings` | all | outdated | changed: code |
-| `projects/tab-sources` | all | outdated | changed: code |
-| `projects/usage` | all | outdated | changed: code |
-| `projects/wizard-browse` | all | outdated | changed: code |
-| `projects/wizard-database` | all | outdated | changed: code |
-| `projects/wizard-details` | all | outdated | changed: code |
-| `projects/wizard-embedding` | all | outdated | changed: code |
-| `projects/wizard-errors` | all | outdated | changed: code |
-| `projects/wizard-filetypes` | all | outdated | changed: code |
-| `projects/wizard-folder` | all | outdated | changed: code |
-| `projects/wizard-review` | all | outdated | changed: code |
-| `projects/wizard-schedule` | all | outdated | changed: code |
-| `projects/wizard-sources` | all | outdated | changed: code |
-| `release-notes/new-for-you` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `release-notes/page` | all | outdated | changed: code |
-| `reports/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `reports/tab-api-mcp` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `reports/tab-indexing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `reports/tab-knowledge` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `reports/tab-search` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `reports/tiles` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `search-quality/kpis` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `search-quality/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `search-quality/reference` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `search/attachment` | all | outdated | changed: code |
-| `search/attachment-link` | all | outdated | changed: code |
-| `search/document` | all | outdated | changed: code |
-| `search/document-load-more` | all | outdated | changed: code |
-| `search/empty` | all | outdated | changed: code |
-| `search/filters` | all | outdated | changed: code |
-| `search/page` | all | outdated | changed: code |
-| `search/reranked` | all | outdated | changed: code, text |
-| `search/result` | all | outdated | changed: code |
-| `settings/attachments` | all | missing | not generated yet |
-| `settings/code-extensions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/embedding-scope` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/file-types` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/graph` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/indexing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/privacy` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/privacy-scope` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/resource-limits` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/search` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/search-reranking` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/tab-code-extensions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/tab-general` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `settings/tab-indexing-search` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/tab-privacy-retention` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/token-analytics` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/validation` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `settings/validation-summary` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `setup/administrator` | all | outdated | changed: code, text |
-| `setup/administrator-error` | all | outdated | changed: code, text |
-| `setup/central-database` | all | outdated | changed: code |
 | `setup/checks-no-createdb` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `setup/checks-no-pgvector` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
-| `setup/cloud` | all | missing | not generated yet |
-| `setup/database-sqlite` | all | outdated | changed: code |
-| `setup/email` | all | outdated | changed: code, text |
-| `setup/models` | all | outdated | changed: code, text |
-| `setup/page` | all | outdated | changed: code, text |
-| `setup/postgres-docker-hint` | all | outdated | changed: code, text |
-| `setup/postgres-form` | all | outdated | changed: code |
-| `setup/postgres-invalid-name` | all | outdated | changed: code |
 | `setup/postgres-refused` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `setup/postgres-test-failed` | it.dark, pt.dark, pt.light | outdated | changed: code, text |
-| `setup/recovery-codes` | all | outdated | changed: code, text |
-| `setup/token` | all | outdated | changed: code |
-| `setup/token-error` | all | outdated | changed: code, text |
-| `setup/usage` | all | outdated | changed: code, text |
-| `setup/usage-statistics-preview` | all | outdated | changed: code, text |
-| `sign-in-methods/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in-methods/save-bar` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in-methods/sms` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/forgot-password` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/recover` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/recovery-codes` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/reset-password` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/sign-in-link` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/sign-in-link-confirm` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/two-factor` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sign-in/two-factor-setup` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `sso/login` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `support/page` | all | outdated | changed: code |
 | `system-monitor/cpu` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `system-monitor/disks` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `system-monitor/gpu` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
@@ -1763,39 +1411,17 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `system-monitor/tab-memory` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `system-monitor/tab-overview` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `system-monitor/tab-processor` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `token-analytics/by-channel` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `token-analytics/collection` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `token-analytics/delete` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `token-analytics/math` | all | missing | not generated yet |
-| `token-analytics/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `token-analytics/stored` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `token-analytics/totals` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `troubleshooting/checks-auth-failed` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `troubleshooting/checks-ready` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `troubleshooting/checks-refused` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `troubleshooting/gpu-off` | it.dark, pt.dark, pt.light | outdated | changed: code |
-| `troubleshooting/sign-in-locked` | all | outdated | changed: code |
-| `updates/container` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/install` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/notification-turn-off` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/package` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/page` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/save-bar` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `updates/security-release` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/settings` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/tab-available` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/tab-current` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `updates/tab-history` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `usage-statistics/feature-usage` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `usage-statistics/last-sent` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `usage-statistics/page` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `usage-statistics/plugin-meters` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `usage-statistics/plugin-sharing` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `usage-statistics/settings` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
 | `usage-statistics/status` | it.dark, pt.dark, pt.light | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `users/accounts` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `users/edit-user` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `users/new-user` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `users/page` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `users/permissions` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `users/sign-in-methods` | all | failed | last generation failed: the generator exited with -532462766 before it took this capture |
