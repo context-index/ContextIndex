@@ -513,7 +513,9 @@ public sealed class OnnxAccelerationTests
     [Fact]
     public async Task Queries_interrupt_background_work_until_the_burst_ends()
     {
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        // EmbeddingCalibrationActivity's gate is process-wide: under a heavily loaded CI run, other tests' own
+        // activity can keep TryStart returning null for well over the original 15 s.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         CancellationTokenSource? attempt;
         while ((attempt = EmbeddingCalibrationActivity.TryStart(timeout.Token)) is null)
             await Task.Delay(100, timeout.Token);
