@@ -1003,5 +1003,13 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "Το ευρετήριο αναζήτησης του ContextIndex Engine του έργου: κατάσταση, εκδόσεις που δημιουργήθηκαν, τελευταία αναδημιουργία.",
   "Build the search index from the stored content and check it (searches do not change yet).": "Δημιουργία του ευρετηρίου αναζήτησης από το αποθηκευμένο περιεχόμενο και έλεγχός του (οι αναζητήσεις δεν αλλάζουν ακόμη).",
   "Let searches of the project use the rebuilt search index.": "Οι αναζητήσεις του έργου να χρησιμοποιούν το αναδημιουργημένο ευρετήριο αναζήτησης.",
-  "Let searches use the project's own tables again and delete the search index.": "Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί."
+  "Let searches use the project's own tables again and delete the search index.": "Οι αναζητήσεις να χρησιμοποιούν ξανά τους πίνακες του έργου και το ευρετήριο αναζήτησης να διαγραφεί.",
+  "Export a project (documents, vectors and configuration) as a bundle for another server.": "Εξαγωγή ενός έργου (έγγραφα, διανύσματα και ρυθμίσεις) ως πακέτου για άλλον διακομιστή.",
+  "The bundle holds the indexed text of every document: treat it like the source files.": "Το πακέτο περιέχει το ευρετηριασμένο κείμενο κάθε εγγράφου: χειρίσου το όπως τα αρχεία πηγής.",
+  "Check a project bundle: model, vector space, project id and source folders. Changes nothing.": "Έλεγχος πακέτου έργου: μοντέλο, διανυσματικός χώρος, αναγνωριστικό έργου και φάκελοι πηγών. Δεν αλλάζει τίποτα.",
+  "Import a project bundle without indexing or embedding it again.": "Εισαγωγή πακέτου έργου χωρίς νέα ευρετηρίαση ή ενσωμάτωση.",
+  "A catalog model that is missing is downloaded first with 'contextindex models download <model>' (add --accept-license when the model has a license to accept).": "Ένα μοντέλο του καταλόγου που λείπει κατεβαίνει πρώτα με 'contextindex models download <model>' (πρόσθεσε --accept-license όταν το μοντέλο έχει άδεια προς αποδοχή).",
+  "The id of the imported project (default: the id in the bundle).": "Το αναγνωριστικό του εισαγόμενου έργου (προεπιλογή: αυτό του πακέτου).",
+  "The path of a source folder on the server (repeatable). Folders without a path are imported disabled.": "Η διαδρομή ενός φακέλου πηγής στον διακομιστή (επαναλαμβανόμενη επιλογή). Οι φάκελοι χωρίς διαδρομή εισάγονται απενεργοποιημένοι.",
+  "Leave the bundled vectors out and embed with this server's default model (when they cannot be used here).": "Παράλειψη των διανυσμάτων του πακέτου και ενσωμάτωση με το προεπιλεγμένο μοντέλο του διακομιστή (όταν δεν μπορούν να χρησιμοποιηθούν εδώ)."
 }

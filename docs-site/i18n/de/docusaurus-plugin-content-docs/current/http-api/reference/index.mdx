@@ -91,7 +91,7 @@ und andere Tools sie ebenfalls lesen können:
 | [System](./reference/system) | 1 | Öffentlich |
 | [Wissen](./reference/knowledge) | 23 | Öffentlich, Lesen |
 | [Graph-Explorer](./reference/graph-explorer) | 5 | Lesen |
-| [Projektverwaltung](./reference/project-management) | 9 | Sitzung, Administrator |
+| [Projektverwaltung](./reference/project-management) | 12 | Sitzung, Administrator |
 | [Indizierung](./reference/indexing) | 6 | Lesen, Sitzung |
 | [Projektdatenbanken](./reference/project-databases) | 19 | Sitzung, Administrator |
 | [API-Schlüssel](./reference/api-keys) | 3 | Sitzung |
@@ -113,7 +113,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-435 Endpunkte in 24 Gruppen.
+438 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -148,6 +148,9 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/graph/explorer/knowledge`](./reference/graph-explorer#get-graph-explorer-knowledge) | Wissensgraph rund um eine Entität (Fokus). | Graph-Explorer | Lesen |
 | [`GET /api/v1/graph/explorer/cross-project`](./reference/graph-explorer#get-graph-explorer-cross-project) | Projektübergreifende Karte: Projekte, ihre Datenbanken, Projektverknüpfungen und aufgelöste projektübergreifende Beziehungen. | Graph-Explorer | Lesen |
 | [`GET /api/v1/graph/explorer/{view}/mermaid`](./reference/graph-explorer#get-graph-explorer-view-mermaid) | Mermaid-Flussdiagramm einer Explorer-Ansicht (Dateien, Architektur, Wissen, projektübergreifend). | Graph-Explorer | Lesen |
+| [`GET /api/v1/manage/projects/{id}/export`](./reference/project-management#get-manage-projects-id-export) | Ein Projekt als Paket herunterladen: seine indizierten Dokumente und Vektoren (eine SQLite-Datei) und ein Manifest mit dem Embedding-Modell und den Quellordnern. | Projektverwaltung | Administrator |
+| [`POST /api/v1/manage/project-bundles/inspect`](./reference/project-management#post-manage-project-bundles-inspect) | Ein Projektpaket prüfen, ohne es zu importieren: multipart/form-data mit der Paketdatei und optional den Feldern projectId und folder=name=path. | Projektverwaltung | Administrator |
+| [`POST /api/v1/manage/project-bundles/import`](./reference/project-management#post-manage-project-bundles-import) | Ein Projektpaket importieren: multipart/form-data mit der Paketdatei, optional projectId, reembed=true und je ein Feld folder=name=path pro Quellordner dieses Servers. Ordner ohne Pfad werden deaktiviert importiert. | Projektverwaltung | Administrator |
 | [`GET /api/v1/manage/projects`](./reference/project-management#get-manage-projects) | Für den Aufrufer sichtbare Projektkonfigurationen (Ordnerpfade nur für Projekte, die der Aufrufer verwalten darf). | Projektverwaltung | Sitzung |
 | [`POST /api/v1/manage/projects`](./reference/project-management#post-manage-projects) | Ein Projekt und seine Wissensdatenbank anlegen. | Projektverwaltung | Administrator |
 | [`GET /api/v1/manage/projects/{id}`](./reference/project-management#get-manage-projects-id) | Eine Projektkonfiguration (Ordnerpfade nur, wenn der Aufrufer das Projekt verwalten darf); die Location eines erstellten Projekts. | Projektverwaltung | Sitzung |

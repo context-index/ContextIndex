@@ -1,0 +1,60 @@
+---
+title: "Spostare un progetto su un altro server"
+description: "Esporta un progetto come pacchetto e importalo su un altro server ContextIndex senza indicizzarlo o calcolarne di nuovo gli embedding."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+Esporta un progetto su un server e importalo su un altro, oppure consegnalo a un collega. I documenti indicizzati e i loro vettori si spostano con lui, quindi l’altro server non li indicizza né li ricalcola. Solo per amministratori; ogni passaggio è scritto nel registro di controllo.
+
+## Che cosa contiene un pacchetto {#bundle}
+
+Un pacchetto è un file `.ciproject` con le conoscenze del progetto in un file SQLite e un manifest: il modello di embedding, la variante, la precisione e lo spazio vettoriale, le versioni dello schema e degli analizzatori e le cartelle sorgente. I progetti in PostgreSQL o nel database condiviso vengono esportati nello stesso formato, quindi un pacchetto si può importare in entrambi.
+
+:::warning
+
+Un pacchetto contiene il testo indicizzato di ogni documento e i percorsi delle cartelle del tuo server. Proteggilo come i file sorgente e importa solo pacchetti di persone di cui ti fidi.
+
+:::
+
+## Esportare {#export}
+
+Apri il progetto e scegli <span class="ci-ui" data-key="ExportProject">Esporta progetto</span>. Il browser scarica il pacchetto.
+
+## Importare {#import}
+
+Sull’altro server apri **Progetti**, scegli <span class="ci-ui" data-key="ImportProject">Importa progetto</span> e seleziona il file. ContextIndex prima lo controlla senza modificare nulla:
+
+| Esito del controllo | Che cosa puoi fare |
+|---|---|
+| Il modello produce gli stessi vettori | Importa. Nulla viene ricalcolato. |
+| Manca il modello di embedding | Scegli <span class="ci-ui" data-key="ImportDownloadModel">Scarica modello</span> (accetta la licenza se richiesta) oppure usa il download dei modelli del server. |
+| Nessun profilo ha questo spazio vettoriale (ad esempio un server di modelli) | Configura il profilo di embedding di quel modello oppure importa ricalcolando gli embedding. |
+| Il modello produce vettori diversi o non si può confrontare | Seleziona <span class="ci-ui" data-key="ImportReembed">Ometti i vettori e ricalcolali con il modello predefinito di questo server</span>: i documenti si spostano e i vettori vengono ricalcolati con il modello predefinito di questo server. |
+| Esiste già un progetto con questo id | Inserisci un altro id. |
+| Il pacchetto viene da un ContextIndex più recente | Aggiorna prima questo server. |
+
+Il controllo calcola gli embedding degli stessi testi di prova sui due server e confronta i vettori con la soglia del controllo di coerenza dell’hardware di embedding.
+
+## Cartelle sorgente {#source-folders}
+
+I percorsi cambiano da una macchina all’altra, perciò ContextIndex non usa mai da solo i percorsi di un pacchetto. Indica dove si trova ogni cartella su questo server. Una cartella lasciata vuota viene importata disattivata: i suoi documenti restano ricercabili e nulla li legge o li elimina finché non ne imposti il percorso e la attivi nelle impostazioni del progetto. L’indicizzazione successiva conserva i vettori dei file invariati. Un mirror Git remoto che associ diventa una cartella locale.
+
+## Riga di comando e API {#cli-and-api}
+
+Gli stessi passaggi esistono come comandi (`projects export`, `projects import-check`, `projects import`, vedi il [riferimento CLI](../cli/reference.mdx)) e come endpoint HTTP sotto `/api/v1/manage`.
+
+## Che cosa non si sposta {#not-moved}
+
+- Utenti, autorizzazioni e chiavi API, collegamenti tra progetti, cronologia delle esecuzioni, cronologia delle chat e statistiche di utilizzo.
+- I file delle cartelle sorgente e i modelli.
+- I progetti personali dell’agente client: appartengono al loro proprietario.
+
+## Non supportato: condividere un database tra server {#not-supported}
+
+Usa esportazione e importazione per lavorare con lo stesso indice in due posti. Queste due scorciatoie **non sono supportate**:
+
+- **Un file di progetto SQLite su una condivisione di rete (SMB o NFS) usato da più server.** Il blocco dei file sulle condivisioni di rete non è affidabile e il database può danneggiarsi.
+- **Più server che leggono lo stesso database di progetto PostgreSQL (collegamento in sola lettura).** Un database di progetto appartiene a un solo server, che ne tiene il contenuto in cache e ne cambia lo schema con gli aggiornamenti.
