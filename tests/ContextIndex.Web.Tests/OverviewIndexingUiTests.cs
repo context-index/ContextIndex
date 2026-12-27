@@ -119,6 +119,26 @@ public sealed class OverviewIndexingUiTests : IAsyncDisposable
     }
 
     [Fact]
+    public void The_token_tiles_stay_empty_when_the_token_analytics_cannot_be_read()
+    {
+        AddRuns([Run(minutesAgo: 10, added: 1)]);
+        var cut = Render();
+
+        // No token analytics service is registered here: the page and its statistics still show.
+        Assert.Equal("0", One(cut, "[data-testid=overview-mcp-calls] .ci-stat-value").TextContent.Trim());
+        Assert.Equal("–", One(cut, "[data-testid=overview-tokens-returned] .ci-stat-value").TextContent.Trim());
+        Assert.Equal("–", One(cut, "[data-testid=overview-tokens-saved] .ci-stat-value").TextContent.Trim());
+        Assert.Equal(["1"], Values(cut));
+    }
+
+    [Theory]
+    [InlineData(999, "999")]
+    [InlineData(12_400, "12.4k")]
+    [InlineData(4_100_000, "4.1M")]
+    [InlineData(2_500_000_000, "2.5B")]
+    public void Large_figures_are_shortened(long value, string text) => Assert.Equal(text, Home.Figure(value));
+
+    [Fact]
     public void A_small_run_next_to_a_large_one_has_a_visible_bar()
     {
         var cut = context.Render<BarChart>(p => p.Add(c => c.Title, "Runs").Add(c => c.Bars, [new ChartBar("first", 5000), new ChartBar("small", 1), new ChartBar("none", 0)]));

@@ -571,6 +571,7 @@ public sealed partial class DocsScenario
             { "summary", "[data-testid=overview-summary]" },
             { "hero", "[data-testid=hero-search]" },
             { "kpis", "[data-testid=kpis]" },
+            { "token-kpis", "[data-testid=token-kpis]" },
             { "throughput", "[data-testid=throughput]" },
             { "health", "[data-testid=system-health]" },
             { "projects", "[data-testid=overview-projects]" },
@@ -578,6 +579,7 @@ public sealed partial class DocsScenario
             { "activity", "[data-testid=recent-activity]" },
         }));
         await shots.DetailAsync(page, variant, "overview/health", "[data-ui-id='home.health']");
+        await shots.DetailAsync(page, variant, "overview/token-kpis", "[data-ui-id='home.token-kpis']");
     }
 
     // ------------------------------------------------------------------ projects

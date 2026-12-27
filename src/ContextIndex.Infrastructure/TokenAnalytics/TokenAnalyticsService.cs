@@ -384,7 +384,8 @@ public sealed class TokenAnalyticsService(IServiceScopeFactory scopes, Extension
                 g.Estimated ? g.Calls : 0, g.Counted))));
         }
         var totals = groups.Aggregate(TokenAnalyticsTotals.Empty, (sum, g) => sum.Add(g.Totals));
-        Count("token-analytics.summary." + (channel is "ui" or "api" or "mcp" ? channel : "api"));
+        // The overview reads the summary on every load for its tiles: that is not a use of the token analytics, so it is not counted.
+        if (channel != "overview") Count("token-analytics.summary." + (channel is "ui" or "api" or "mcp" ? channel : "api"));
         return new TokenAnalyticsSummary
         {
             Range = range, From = from, To = to, Enabled = info.Enabled, RawRetentionDays = info.RawRetentionDays, OldestDay = info.OldestDay, OwnOnly = ownOnly,

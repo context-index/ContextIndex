@@ -8422,4 +8422,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Esta carpeta está fuera de las carpetas que este servidor puede indexar.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Elegir esta carpeta</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} es una carpeta de tu equipo que ContextIndex en Docker no puede ver. Ejecuta de nuevo el archivo de inicio (start-contextindex) y añade esta carpeta o una superior, o móntala en tu archivo de Compose; después vuelve a elegirla.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>Llamadas a herramientas MCP</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Su uso · {0, plural, one {# día} other {# días}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} menos que los {1} sin el índice</value></data>
 </root>

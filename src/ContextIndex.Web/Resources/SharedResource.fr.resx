@@ -8422,4 +8422,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Ce dossier se trouve en dehors des dossiers que ce serveur peut indexer.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Choisir ce dossier</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} est un dossier de ton ordinateur que ContextIndex dans Docker ne voit pas. Relance le fichier de démarrage (start-contextindex) et ajoute ce dossier ou un dossier parent, ou monte-le dans ton fichier Compose ; puis choisis-le à nouveau.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>Appels d’outils MCP</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Votre utilisation · {0, plural, one {# jour} other {# jours}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} de moins que les {1} sans l’index</value></data>
 </root>

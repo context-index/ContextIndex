@@ -8422,4 +8422,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>Dieser Ordner liegt ausserhalb der Ordner, die dieser Server indexieren darf.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Diesen Ordner wählen</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} ist ein Ordner deines Computers, den ContextIndex in Docker nicht sieht. Führe die Startdatei (start-contextindex) erneut aus und füge diesen Ordner oder einen übergeordneten Ordner hinzu, oder binde ihn in deiner Compose-Datei ein; wähle ihn dann erneut.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>MCP-Werkzeugaufrufe</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Deine Nutzung · {0, plural, one {# Tag} other {# Tage}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} weniger als die {1} ohne den Index</value></data>
 </root>

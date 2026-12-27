@@ -8435,4 +8435,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>This folder is outside the folders this server may index.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>Choose this folder</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} is a folder of your computer that ContextIndex in Docker cannot see. Run the start file (start-contextindex) again and add this folder or a folder above it, or mount it in your Compose file; then choose it again.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>MCP tool calls</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>Your use · {0, plural, one {# day} other {# days}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>{0} less than the {1} without the index</value></data>
 </root>

@@ -8422,4 +8422,7 @@
   <data name="FolderBrowseNotAllowed" xml:space="preserve"><value>يقع هذا المجلد خارج المجلدات التي يُسمح لهذا الخادم بفهرستها.</value></data>
   <data name="FolderBrowseChoose" xml:space="preserve"><value>اختيار هذا المجلد</value></data>
   <data name="SourcePathHostFolderNotShared" xml:space="preserve"><value>{0} مجلد على حاسوبك لا يستطيع ContextIndex في Docker رؤيته. شغّل ملف التشغيل (start-contextindex) مرة أخرى وأضف هذا المجلد أو مجلدًا أعلى منه، أو اربطه في ملف Compose، ثم اختره مرة أخرى.</value></data>
+  <data name="OverviewMcpCalls" xml:space="preserve"><value>استدعاءات أدوات MCP</value></data>
+  <data name="OverviewOwnUseLastDays" xml:space="preserve"><value>استخدامك · {0, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}</value></data>
+  <data name="OverviewTokensSavedHint" xml:space="preserve"><value>أقل بنسبة {0} من {1} بدون الفهرس</value></data>
 </root>
