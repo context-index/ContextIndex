@@ -6,10 +6,10 @@
 
 | Status | Variants |
 |---|---|
-| valid | 407 |
+| valid | 408 |
 | outdated | 2500 |
 | missing | 90 |
-| failed | 6129 |
+| failed | 6128 |
 
 How to read this: every screenshot has a stable id `<area>/<name>` (the site's `<Screenshot name>` and the image file stem). *Primary* are the components the capture target resolves to; *in picture* counts every component rendered in it, shared ones included. A change to any of them, to the style rules and design tokens they use, or to their strings in a language, marks exactly the affected variants outdated (`media status`, `media affected`). Details per screenshot: `media deps <id>`.
 
@@ -101,7 +101,7 @@ How to read this: every screenshot has a stable id `<area>/<name>` (the site's `
 | `chat/background` | detail | `/chat` | ChatPage | 59 | 10 | workspace | 3/18 | user-guide/ai-chat.mdx |
 | `chat/composer` | detail | `/chat/{…}` | ChatPage | 59 | 50 | workspace | 3/18 | user-guide/ai-chat.mdx |
 | `chat/consent` | detail | `/chat/{…}` | ChatConsentCard | 15 | 18 | workspace | 3/18 | user-guide/ai-chat.mdx |
-| `chat/documentation` | detail | `/chat/{…}` | ChatAnswer | 22 | 113 | workspace | 2/18 |  |
+| `chat/documentation` | detail | `/chat/{…}` | ChatAnswer | 22 | 113 | workspace | 3/18 |  |
 | `chat/header` | detail | `/chat/{…}` | ChatPage | 59 | 3 | workspace | 3/18 | user-guide/ai-chat.mdx |
 | `chat/memory` | detail | `/chat/{…}` | ChatPage | 59 | 37 | workspace | 3/18 | user-guide/ai-chat.mdx |
 | `chat/model-issue` | detail | `/chat/{…}` | ChatPage | 59 | 53 | workspace | 3/18 | user-guide/ai-chat.mdx |
@@ -1351,7 +1351,6 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/consent` | de.dark, de.light, el.dark, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code |
 | `chat/documentation` | de.dark, de.light, en.dark, en.light, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code |
 | `chat/documentation` | el.dark, es.dark | failed | last generation failed: the generator exited with -532462766 before it took this capture |
-| `chat/documentation` | el.light | failed | last generation failed: the generator wrote no image (refused capture, see its log) |
 | `chat/header` | de.dark, de.light, el.dark, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code |
 | `chat/memory` | de.dark, de.light, el.dark, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code |
 | `chat/model-issue` | de.dark, de.light, el.dark, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code |
