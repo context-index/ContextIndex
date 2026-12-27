@@ -58,7 +58,10 @@ public sealed partial class DocsPartC
                 // The optional ContextIndex Cloud step of the first-run setup, not linked yet (opening it makes no request to the cloud).
                 await GuardAsync($"setup/cloud [{variant}]", async () =>
                 {
-                    await GotoAsync(page, "/account/setup/cloud");
+                    // Static server-rendered setup page (no interactive marker to wait for).
+                    await page.GotoAsync("/account/setup/cloud");
+                    await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+                    await SettleAsync(page);
                     await DetailAsync(page, variant, "setup/cloud", "[data-testid=setup-cloud]", new Regions
                     {
                         { "link", "[data-testid=setup-cloud-link]" },
