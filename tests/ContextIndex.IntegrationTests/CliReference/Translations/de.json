@@ -1003,5 +1003,13 @@
   "The project's search index of ContextIndex Engine: state, builds, last rebuild.": "Der Suchindex von ContextIndex Engine des Projekts: Zustand, Stände, letzter Neuaufbau.",
   "Build the search index from the stored content and check it (searches do not change yet).": "Den Suchindex aus dem gespeicherten Inhalt aufbauen und prüfen (Suchen ändern sich noch nicht).",
   "Let searches of the project use the rebuilt search index.": "Suchen des Projekts den neu aufgebauten Suchindex verwenden lassen.",
-  "Let searches use the project's own tables again and delete the search index.": "Suchen wieder die eigenen Tabellen des Projekts verwenden lassen und den Suchindex löschen."
+  "Let searches use the project's own tables again and delete the search index.": "Suchen wieder die eigenen Tabellen des Projekts verwenden lassen und den Suchindex löschen.",
+  "Export a project (documents, vectors and configuration) as a bundle for another server.": "Ein Projekt (Dokumente, Vektoren und Konfiguration) als Paket für einen anderen Server exportieren.",
+  "The bundle holds the indexed text of every document: treat it like the source files.": "Das Paket enthält den indizierten Text jedes Dokuments: Behandle es wie die Quelldateien.",
+  "Check a project bundle: model, vector space, project id and source folders. Changes nothing.": "Ein Projektpaket prüfen: Modell, Vektorraum, Projekt-ID und Quellordner. Ändert nichts.",
+  "Import a project bundle without indexing or embedding it again.": "Ein Projektpaket importieren, ohne neu zu indizieren oder einzubetten.",
+  "A catalog model that is missing is downloaded first with 'contextindex models download <model>' (add --accept-license when the model has a license to accept).": "Ein fehlendes Katalogmodell wird zuerst mit 'contextindex models download <model>' heruntergeladen (mit --accept-license, wenn das Modell eine zu akzeptierende Lizenz hat).",
+  "The id of the imported project (default: the id in the bundle).": "Die ID des importierten Projekts (Standard: die ID im Paket).",
+  "The path of a source folder on the server (repeatable). Folders without a path are imported disabled.": "Der Pfad eines Quellordners auf dem Server (wiederholbar). Ordner ohne Pfad werden deaktiviert importiert.",
+  "Leave the bundled vectors out and embed with this server's default model (when they cannot be used here).": "Die Vektoren des Pakets weglassen und mit dem Standardmodell dieses Servers einbetten (wenn sie hier nicht nutzbar sind)."
 }

@@ -1,0 +1,60 @@
+---
+title: "Move a project to another server"
+description: "Export a project as a bundle and import it on another ContextIndex server without indexing or embedding it again."
+---
+{/* Copyright (c) 2026 Husam Ebish. Part of ContextIndex. */}
+{/* Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. */}
+{/* SPDX-FileCopyrightText: 2026 Husam Ebish */}
+{/* SPDX-License-Identifier: LicenseRef-CISAL-1.1 */}
+
+Export a project on one server and import it on another, or hand it to a colleague. The indexed documents and their vectors move with it, so the other server neither indexes nor embeds them again. Administrators only; every step is written to the audit log.
+
+## What a bundle holds {#bundle}
+
+A bundle is one `.ciproject` file with the project's knowledge as a SQLite file and a manifest: the embedding model, variant, precision and vector space, the schema and analyzer versions, and the source folders. Projects stored in PostgreSQL or in the shared database are exported into the same format, so a bundle can be imported into either database.
+
+:::warning
+
+A bundle contains the indexed text of every document and the folder paths of your server. Protect it like the source files, and import only bundles from people you trust.
+
+:::
+
+## Export {#export}
+
+Open the project and choose <span class="ci-ui" data-key="ExportProject">Export project</span>. The browser downloads the bundle.
+
+## Import {#import}
+
+On the other server, open **Projects**, choose <span class="ci-ui" data-key="ImportProject">Import project</span> and select the file. ContextIndex first checks it and changes nothing:
+
+| Result of the check | What you can do |
+|---|---|
+| The model gives the same vectors | Import. Nothing is embedded again. |
+| The embedding model is missing | Choose <span class="ci-ui" data-key="ImportDownloadModel">Download model</span> (accept its license when it asks for that), or use the model download of the server. |
+| No profile has this vector space (for example a model server) | Set up the embedding profile of that model, or import with re-embedding. |
+| The model gives other vectors, or cannot be compared | Check <span class="ci-ui" data-key="ImportReembed">Leave the vectors out and embed again with the default model of this server</span>: the documents move, the vectors are computed again with the default model of this server. |
+| A project with this id exists | Enter another id. |
+| The bundle is from a newer ContextIndex | Update this server first. |
+
+The check embeds the same probe texts on both servers and compares the vectors, with the threshold of the vector-consistency check of the embedding hardware.
+
+## Source folders {#source-folders}
+
+Folder paths differ between machines, so ContextIndex never uses the paths of a bundle on its own. Enter where each folder is on this server. A folder you leave empty is imported disabled: its documents stay searchable, and nothing reads or deletes them until you set its path and enable it in the project settings. The next indexing run keeps the vectors of unchanged files. A Git remote mirror that you map becomes a local folder.
+
+## Command line and API {#cli-and-api}
+
+The same steps exist as commands (`projects export`, `projects import-check`, `projects import`, see the [CLI reference](../cli/reference.mdx)) and as HTTP endpoints under `/api/v1/manage`.
+
+## What does not move {#not-moved}
+
+- Users, permissions and API keys, project links, run history, chat history and usage statistics.
+- The files of the source folders and the models.
+- Personal projects of the client agent: they belong to their owner.
+
+## Not supported: sharing one database between servers {#not-supported}
+
+Use export and import to work with the same index in two places. These two shortcuts are **not supported**:
+
+- **One SQLite project file on a network share (SMB or NFS) used by several servers.** File locking on network shares is unreliable, so the database can become corrupted.
+- **Several servers reading one PostgreSQL project database (a read-only attach).** A project database belongs to exactly one server, which caches its content and changes its schema on updates.

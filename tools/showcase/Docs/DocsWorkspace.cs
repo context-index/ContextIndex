@@ -705,6 +705,18 @@ public sealed partial class DocsScenario
             });
         });
 
+        // Import of a project bundle.
+        await TryShotAsync("projects/import", variant, async () =>
+        {
+            await GotoAsync(page, "/projects/new/import");
+            await page.Locator("[data-ui-id='projects.new.import.bundle']").WaitForAsync();
+            await SettleAsync(page);
+            await shots.PageAsync(page, variant, "projects/import", "/projects/new/import", new Regions
+            {
+                { "bundle", "[data-ui-id='projects.new.import.bundle']" },
+            }, until: "[data-ui-id='projects.new.import.bundle']", below: 40);
+        });
+
         // The project page.
         await TryShotAsync("projects/detail", variant, async () =>
         {

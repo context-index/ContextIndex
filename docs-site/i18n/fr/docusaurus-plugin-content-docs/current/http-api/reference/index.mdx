@@ -91,7 +91,7 @@ et les autres outils puissent également les lire :
 | [Système](./reference/system) | 1 | Public |
 | [Connaissances](./reference/knowledge) | 23 | Public, Lecture |
 | [Explorateur de graphes](./reference/graph-explorer) | 5 | Lecture |
-| [Gestion des projets](./reference/project-management) | 9 | Session, Administrateur |
+| [Gestion des projets](./reference/project-management) | 12 | Session, Administrateur |
 | [Indexation](./reference/indexing) | 6 | Lecture, Session |
 | [Bases de données de projet](./reference/project-databases) | 19 | Session, Administrateur |
 | [Clés d'API](./reference/api-keys) | 3 | Session |
@@ -113,7 +113,7 @@ et les autres outils puissent également les lire :
 | [Observabilité](./reference/observability) | 4 | Administrateur |
 | [Plugins](./reference/plugins) | 6 | Lecture, Session |
 
-435 points de terminaison dans 24 groupes.
+438 points de terminaison dans 24 groupes.
 
 ## Tous les points de terminaison {#all-endpoints}
 
@@ -148,6 +148,9 @@ et les autres outils puissent également les lire :
 | [`GET /api/v1/graph/explorer/knowledge`](./reference/graph-explorer#get-graph-explorer-knowledge) | Graphe de connaissances autour d'une entité (focus). | Explorateur de graphes | Lecture |
 | [`GET /api/v1/graph/explorer/cross-project`](./reference/graph-explorer#get-graph-explorer-cross-project) | Carte inter-projets : projets, leurs bases de données, liens de projet et relations inter-projets résolues. | Explorateur de graphes | Lecture |
 | [`GET /api/v1/graph/explorer/{view}/mermaid`](./reference/graph-explorer#get-graph-explorer-view-mermaid) | Diagramme de flux Mermaid d'une vue de l'explorateur (fichiers, architecture, connaissances, inter-projets). | Explorateur de graphes | Lecture |
+| [`GET /api/v1/manage/projects/{id}/export`](./reference/project-management#get-manage-projects-id-export) | Télécharger un projet sous forme de paquet : ses documents indexés et ses vecteurs (un fichier SQLite) et un manifeste avec le modèle d’embedding et les dossiers sources. | Gestion des projets | Administrateur |
+| [`POST /api/v1/manage/project-bundles/inspect`](./reference/project-management#post-manage-project-bundles-inspect) | Vérifier un paquet de projet sans l’importer : multipart/form-data avec le fichier du paquet et, en option, les champs projectId et folder=name=path. | Gestion des projets | Administrateur |
+| [`POST /api/v1/manage/project-bundles/import`](./reference/project-management#post-manage-project-bundles-import) | Importer un paquet de projet : multipart/form-data avec le fichier du paquet et, en option, projectId, reembed=true et un champ folder=name=path par dossier source de ce serveur. Les dossiers sans chemin sont importés désactivés. | Gestion des projets | Administrateur |
 | [`GET /api/v1/manage/projects`](./reference/project-management#get-manage-projects) | Configurations de projet visibles par l'appelant (chemins des dossiers uniquement pour les projets que l'appelant peut gérer). | Gestion des projets | Session |
 | [`POST /api/v1/manage/projects`](./reference/project-management#post-manage-projects) | Créer un projet et sa base de données de connaissances. | Gestion des projets | Administrateur |
 | [`GET /api/v1/manage/projects/{id}`](./reference/project-management#get-manage-projects-id) | Une configuration de projet (chemins des dossiers uniquement si l'appelant peut gérer le projet) ; la Location d'un projet créé. | Gestion des projets | Session |

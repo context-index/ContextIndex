@@ -91,7 +91,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Σύστημα](./reference/system) | 1 | Δημόσια |
 | [Γνώση](./reference/knowledge) | 23 | Δημόσια, Ανάγνωση |
 | [Εξερευνητής γράφων](./reference/graph-explorer) | 5 | Ανάγνωση |
-| [Διαχείριση έργων](./reference/project-management) | 9 | Συνεδρία, Διαχειριστής |
+| [Διαχείριση έργων](./reference/project-management) | 12 | Συνεδρία, Διαχειριστής |
 | [Ευρετηρίαση](./reference/indexing) | 6 | Ανάγνωση, Συνεδρία |
 | [Βάσεις δεδομένων έργων](./reference/project-databases) | 19 | Συνεδρία, Διαχειριστής |
 | [Κλειδιά API](./reference/api-keys) | 3 | Συνεδρία |
@@ -113,7 +113,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-435 τελικά σημεία σε 24 ομάδες.
+438 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -148,6 +148,9 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/graph/explorer/knowledge`](./reference/graph-explorer#get-graph-explorer-knowledge) | Γράφος γνώσης γύρω από μια οντότητα (focus). | Εξερευνητής γράφων | Ανάγνωση |
 | [`GET /api/v1/graph/explorer/cross-project`](./reference/graph-explorer#get-graph-explorer-cross-project) | Χάρτης μεταξύ έργων: έργα, οι βάσεις δεδομένων τους, συνδέσεις έργων και επιλυμένες σχέσεις μεταξύ έργων. | Εξερευνητής γράφων | Ανάγνωση |
 | [`GET /api/v1/graph/explorer/{view}/mermaid`](./reference/graph-explorer#get-graph-explorer-view-mermaid) | Διάγραμμα ροής Mermaid μιας προβολής εξερευνητή (files, architecture, knowledge, cross-project). | Εξερευνητής γράφων | Ανάγνωση |
+| [`GET /api/v1/manage/projects/{id}/export`](./reference/project-management#get-manage-projects-id-export) | Λήψη ενός έργου ως πακέτου: τα ευρετηριασμένα έγγραφα και τα διανύσματά του (αρχείο SQLite) και ένα μανιφέστο με το μοντέλο ενσωμάτωσης και τους φακέλους πηγών. | Διαχείριση έργων | Διαχειριστής |
+| [`POST /api/v1/manage/project-bundles/inspect`](./reference/project-management#post-manage-project-bundles-inspect) | Έλεγχος πακέτου έργου χωρίς εισαγωγή: multipart/form-data με το αρχείο του πακέτου και προαιρετικά τα πεδία projectId και folder=name=path. | Διαχείριση έργων | Διαχειριστής |
+| [`POST /api/v1/manage/project-bundles/import`](./reference/project-management#post-manage-project-bundles-import) | Εισαγωγή πακέτου έργου: multipart/form-data με το αρχείο του πακέτου, προαιρετικά projectId, reembed=true και ένα πεδίο folder=name=path για κάθε φάκελο πηγής αυτού του διακομιστή. Οι φάκελοι χωρίς διαδρομή εισάγονται απενεργοποιημένοι. | Διαχείριση έργων | Διαχειριστής |
 | [`GET /api/v1/manage/projects`](./reference/project-management#get-manage-projects) | Διαμορφώσεις έργων ορατές στον καλούντα (διαδρομές φακέλων μόνο για έργα που μπορεί να διαχειριστεί ο καλών). | Διαχείριση έργων | Συνεδρία |
 | [`POST /api/v1/manage/projects`](./reference/project-management#post-manage-projects) | Δημιουργία ενός έργου και της βάσης δεδομένων γνώσης του. | Διαχείριση έργων | Διαχειριστής |
 | [`GET /api/v1/manage/projects/{id}`](./reference/project-management#get-manage-projects-id) | Μία διαμόρφωση έργου (διαδρομές φακέλων μόνο όταν ο καλών μπορεί να διαχειριστεί το έργο)· το Location ενός έργου που δημιουργήθηκε. | Διαχείριση έργων | Συνεδρία |

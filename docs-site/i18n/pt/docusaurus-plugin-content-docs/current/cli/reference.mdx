@@ -11,7 +11,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 
 **Local**: neste processo, sobre o diretório de dados (sem servidor nem chave de API). **Remoto**: a HTTP API de um servidor em execução (`--server` ou `CONTEXTINDEX_SERVER` e uma chave de API). Todos os comandos aceitam também `--json` (saída JSON), `--help` e, no modo local, `--data`; os comandos remotos aceitam `--server` e `--api-key-file`; os comandos que alteram algo aceitam `--yes` (confirmar sem perguntar).
 
-437 comandos em 52 grupos.
+440 comandos em 52 grupos.
 
 | Comando | Modo | Resumo |
 |---|---|---|
@@ -61,6 +61,9 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`projects storage engine-index rebuild`](#projects-storage-engine-index-rebuild) | Local ou remoto | Construir o índice de pesquisa a partir do conteúdo guardado e verificá-lo (as pesquisas ainda não mudam). |
 | [`projects storage engine-index confirm`](#projects-storage-engine-index-confirm) | Local ou remoto | Fazer com que as pesquisas do projeto utilizem o índice de pesquisa reconstruído. |
 | [`projects storage engine-index revert`](#projects-storage-engine-index-revert) | Local ou remoto | Fazer com que as pesquisas voltem a utilizar as tabelas próprias do projeto e eliminar o índice de pesquisa. |
+| [`projects export`](#projects-export) | Local ou remoto | Exportar um projeto (documentos, vetores e configuração) como pacote para outro servidor. |
+| [`projects import-check`](#projects-import-check) | Local ou remoto | Verificar um pacote de projeto: modelo, espaço vetorial, id do projeto e pastas de origem. Não altera nada. |
+| [`projects import`](#projects-import) | Local ou remoto | Importar um pacote de projeto sem o indexar nem gerar os embeddings novamente. |
 | [`indexing status`](#indexing-status) | Remoto | Estado da indexação dos projetos, com o progresso em direto das execuções em curso. |
 | [`indexing watch`](#indexing-watch) | Remoto | Se o Git está disponível no servidor e que projetos são monitorizados, com as pastas que não estão a ser monitorizadas neste momento. |
 | [`runs list`](#runs-list) | Remoto | Execuções de indexação, das mais recentes para as mais antigas, com filtros. |
@@ -1313,6 +1316,67 @@ contextindex projects storage engine-index revert <id>
 | Modo | Local ou remoto |
 | HTTP API | `POST /api/v1/manage/projects/{projectId}/storage/engine-index/revert` |
 | Auditado | `project.storage.engine-index-reverted` |
+
+### `contextindex projects export` {#projects-export}
+
+Exportar um projeto (documentos, vetores e configuração) como pacote para outro servidor.
+
+O pacote contém o texto indexado de todos os documentos: trata-o como os ficheiros de origem.
+
+```text
+contextindex projects export <id> [--output <file>]
+```
+
+| | |
+|---|---|
+| Modo | Local ou remoto |
+| HTTP API | `GET /api/v1/manage/projects/{id}/export` |
+| Auditado | `project.exported` |
+
+| Opção | Descrição |
+|---|---|
+| `--output <file>` | Onde guardar o ficheiro (um ficheiro ou uma pasta; predefinição: o nome de ficheiro do servidor na pasta atual). |
+
+### `contextindex projects import-check` {#projects-import-check}
+
+Verificar um pacote de projeto: modelo, espaço vetorial, id do projeto e pastas de origem. Não altera nada.
+
+```text
+contextindex projects import-check <file> [--id <id>] [--folder <name=path>]
+```
+
+| | |
+|---|---|
+| Modo | Local ou remoto |
+| HTTP API | `POST /api/v1/manage/project-bundles/inspect` |
+| Auditado | `project.import-checked` |
+
+| Opção | Descrição |
+|---|---|
+| `--id <id>` | O id do projeto importado (predefinição: o id do pacote). |
+| `--folder <name=path>` | O caminho de uma pasta de origem no servidor (repetível). As pastas sem caminho são importadas desativadas. (repetível) |
+
+### `contextindex projects import` {#projects-import}
+
+Importar um pacote de projeto sem o indexar nem gerar os embeddings novamente.
+
+Um modelo do catálogo em falta é transferido primeiro com 'contextindex models download &lt;model>' (acrescenta --accept-license quando o modelo tiver uma licença a aceitar).
+
+```text
+contextindex projects import <file> [--id <id>] [--folder <name=path>] [--reembed]
+```
+
+| | |
+|---|---|
+| Modo | Local ou remoto |
+| HTTP API | `POST /api/v1/manage/project-bundles/import` |
+| Auditado | `project.imported`<br/>`project.import-failed` |
+
+| Opção | Descrição |
+|---|---|
+| `--id <id>` | O id do projeto importado (predefinição: o id do pacote). |
+| `--folder <name=path>` | O caminho de uma pasta de origem no servidor (repetível). As pastas sem caminho são importadas desativadas. (repetível) |
+| `--reembed` | Omitir os vetores do pacote e gerá-los com o modelo predefinido deste servidor (quando não puderem ser usados aqui). |
 
 ### `contextindex projects features` {#projects-features}
 
