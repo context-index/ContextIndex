@@ -46,7 +46,7 @@
     <!-- Analysis -->
     <PackageVersion Include="Markdig" Version="1.6.0" />
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
-    <PackageVersion Include="AngleSharp" Version="1.11.1" />
+    <PackageVersion Include="AngleSharp" Version="1.11.3" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
@@ -126,14 +126,14 @@
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="$(AspireVersion)" />
     <!-- Tests -->
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(AspNetCoreVersion)" />
     <!-- The host leak test names what keeps a disposed host alive (GC root paths from a snapshot of the test process; MIT). Tests only. -->
     <PackageVersion Include="Microsoft.Diagnostics.Runtime" Version="4.1.745802" />
-    <PackageVersion Include="bunit" Version="2.15.2" />
-    <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
+    <PackageVersion Include="bunit" Version="2.16.3" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.66.1" />
     <!-- Accessibility audit of the end-to-end tests (axe-core run through Playwright; MIT, axe-core itself MPL-2.0). Tests only, never shipped. -->
     <!-- Held at 4.13.0: 4.14 enforces label-content-name-mismatch, which the sidebar logo, project switcher, language picker and
          user menu fail; board card "Accessibility: label in name for four shell controls (axe 4.14)". -->
