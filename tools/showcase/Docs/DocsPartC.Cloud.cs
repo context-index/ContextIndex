@@ -75,7 +75,8 @@ public sealed partial class DocsPartC
         await using (var context = await AdminCentralContextAsync(browser, target, DocsVariant.English, state))
         {
             var page = await context.NewPageAsync();
-            await GotoAsync(page, "/admin/plugins/store");
+            // Heavier than most pages (the cloud section calls the fake cloud): the default wait can time out under CI load.
+            await GotoAsync(page, "/admin/plugins/store", interactiveTimeoutMs: 60_000);
             await page.Locator($"{section} [data-testid=plugin-cloud-link]").ClickAsync();
             await page.Locator($"{section} [data-testid=plugin-cloud-user-code]").WaitForAsync();
             cloud.ApproveLink();
@@ -110,7 +111,8 @@ public sealed partial class DocsPartC
             {
                 await using var context = await AdminCentralContextAsync(browser, target, variant, state);
                 var page = await context.NewPageAsync();
-                await GotoAsync(page, "/admin/plugins/store");
+                // Heavier than most pages (the cloud section calls the fake cloud): the default wait can time out under CI load.
+                await GotoAsync(page, "/admin/plugins/store", interactiveTimeoutMs: 60_000);
                 await page.GetByTestId("user-menu").ClickAsync();
                 var cloudLink = page.Locator("[data-ui-id='user-menu.cloud']");
                 await cloudLink.WaitForAsync();
