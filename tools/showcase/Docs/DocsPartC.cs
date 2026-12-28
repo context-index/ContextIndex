@@ -400,10 +400,11 @@ public sealed partial class DocsPartC(ShowcaseOptions options, Action<string> lo
     }
 
     /// <summary>Opens a page of the interactive app and waits until it is interactive and settled.</summary>
-    private static async Task GotoAsync(IPage page, string path, int delay = 400)
+    private static async Task GotoAsync(IPage page, string path, int delay = 400, float? interactiveTimeoutMs = null)
     {
         await page.GotoAsync(path);
-        await page.Locator("#ci-interactive[data-interactive='true']").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Attached });
+        await page.Locator("#ci-interactive[data-interactive='true']").WaitForAsync(
+            new LocatorWaitForOptions { State = WaitForSelectorState.Attached, Timeout = interactiveTimeoutMs });
         await SettleAsync(page, delay);
     }
 
