@@ -50,7 +50,7 @@ RUN --mount=type=secret,id=build_attestation_key \
       done; \
     elif [ -n "$ATTESTATION_KEY_ID" ]; then exit 1; fi
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0@sha256:7307feb1b08419ff3d001b9f0280fbc090f5ec31f8de3caddac5b460e9e284a9 AS runtime
 ARG CONTEXTINDEX_RELEASE_VERSION=
 ARG CONTEXTINDEX_COMMIT=
 ARG CONTEXTINDEX_BUILD_TIMESTAMP=
