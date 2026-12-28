@@ -15,8 +15,8 @@
     <AspNetCoreVersion>11.0.1</AspNetCoreVersion>
     <EfCoreVersion>11.0.1</EfCoreVersion>
     <OpenIddictVersion>7.10.1</OpenIddictVersion>
-    <AspireVersion>17.0.1</AspireVersion>
-    <OpenTelemetryVersion>1.21.0</OpenTelemetryVersion>
+    <AspireVersion>17.0.2</AspireVersion>
+    <OpenTelemetryVersion>1.22.0</OpenTelemetryVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- Persistence -->
@@ -38,17 +38,17 @@
     <PackageVersion Include="Otp.NET" Version="1.4.1" />
     <!-- API / MCP / UI -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="$(AspNetCoreVersion)" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="3.4.3" />
-    <PackageVersion Include="ModelContextProtocol" Version="2.4.1" />
-    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.6.0" />
+    <PackageVersion Include="ModelContextProtocol" Version="2.5.0" />
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <!-- QR codes of the support page, encoded on the server and drawn as inline SVG (Apache-2.0, no dependencies); tests decode them. -->
     <PackageVersion Include="ZXing.Net" Version="0.16.11" />
     <!-- Analysis -->
-    <PackageVersion Include="Markdig" Version="1.6.0" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
-    <PackageVersion Include="AngleSharp" Version="1.11.1" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.12.0" />
+    <PackageVersion Include="AngleSharp" Version="1.11.4" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Common" Version="5.13.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="5.12.0" />
     <PackageVersion Include="Microsoft.SqlServer.TransactSql.ScriptDom" Version="180.154.0" />
@@ -64,17 +64,17 @@
          slice 2 .Analyzers.Documents, slice 3 .WebSearch, slice 4 ContextIndex.Engine, slice 5 .Models, slice 6 .Embeddings.Onnx,
          slice 7 .Store.Sqlite and .Store.PostgreSql, and .Testing for their contract tests, slice 9 .Chat.LlamaCpp).
          A new engine version is adopted by changing these lines in one reviewed change. Licence: ContextIndex Engine Source Available License 1.0. -->
-    <PackageVersion Include="ContextIndex.Engine.Abstractions" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Analyzers.Pdf" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Analyzers.Documents" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.WebSearch" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Models" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Embeddings.Onnx" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Store.Sqlite" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Store.PostgreSql" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Chat.LlamaCpp" Version="[0.1.0-preview.6]" />
-    <PackageVersion Include="ContextIndex.Engine.Testing" Version="[0.1.0-preview.6]" />
+    <PackageVersion Include="ContextIndex.Engine.Abstractions" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Analyzers.Pdf" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Analyzers.Documents" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.WebSearch" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Models" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Embeddings.Onnx" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Store.Sqlite" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Store.PostgreSql" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Chat.LlamaCpp" Version="[0.1.0-preview.8]" />
+    <PackageVersion Include="ContextIndex.Engine.Testing" Version="[0.1.0-preview.8]" />
     <PackageVersion Include="Microsoft.Extensions.FileSystemGlobbing" Version="$(MicrosoftExtensionsVersion)" />
     <!-- Embeddings -->
     <PackageVersion Include="Microsoft.ML.OnnxRuntime.EP.WebGpu" Version="0.6.0" />
@@ -104,7 +104,7 @@
     <!-- 6.2.x is the last MIT-licensed release line; 6.5+ is AGPL-3.0 (or commercial) and refuses to render without a license. -->
     <PackageVersion Include="PDFsharp-MigraDoc" Version="6.2.4" />
     <!-- Notifications: SMTP email (MIT; MimeKit.Core is its MIT-licensed dependency; MailKit 5 no longer depends on BouncyCastle) -->
-    <PackageVersion Include="MailKit" Version="5.0.0" />
+    <PackageVersion Include="MailKit" Version="5.2.0" />
     <!-- Hosting / observability. The Microsoft.Extensions abstractions (DependencyInjection, Logging, Hosting, Options, Primitives, ...)
          are part of Microsoft.NETCore.App since .NET 11 and are not referenced as packages (NU1510). -->
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsVersion)" />
@@ -118,22 +118,22 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="$(OpenTelemetryVersion)" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="$(OpenTelemetryVersion)" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.22.0" />
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
     <!-- Aspire -->
     <PackageVersion Include="Aspire.Hosting.AppHost" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="$(AspireVersion)" />
     <PackageVersion Include="Aspire.Hosting.Dotnet" Version="$(AspireVersion)" />
     <!-- Tests -->
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(AspNetCoreVersion)" />
     <!-- The host leak test names what keeps a disposed host alive (GC root paths from a snapshot of the test process; MIT). Tests only. -->
-    <PackageVersion Include="Microsoft.Diagnostics.Runtime" Version="4.1.745802" />
-    <PackageVersion Include="bunit" Version="2.15.2" />
-    <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
+    <PackageVersion Include="Microsoft.Diagnostics.Runtime" Version="4.2.751201" />
+    <PackageVersion Include="bunit" Version="2.16.3" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.66.1" />
     <!-- Accessibility audit of the end-to-end tests (axe-core run through Playwright; MIT, axe-core itself MPL-2.0). Tests only, never shipped. -->
     <!-- Held at 4.13.0: 4.14 enforces label-content-name-mismatch, which the sidebar logo, project switcher, language picker and
          user menu fail; board card "Accessibility: label in name for four shell controls (axe 4.14)". -->
