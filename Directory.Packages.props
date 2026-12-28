@@ -92,7 +92,7 @@
     <!-- Local chat models (optional module, docs/CHAT.md): llama.cpp through LLamaSharp (MIT) with its CPU backend and its Vulkan GPU backend
          (MIT; native llama.cpp/ggml libraries, MIT; Vulkan for win-x64 and linux-x64 only). Only the target runtime's native files are copied
          (ContextIndex.Infrastructure.LlamaCpp.csproj). The backend versions must equal the LLamaSharp version. -->
-    <PackageVersion Include="LLamaSharp" Version="0.30.0" />
+    <PackageVersion Include="LLamaSharp" Version="1.1.2" />
     <PackageVersion Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
     <PackageVersion Include="LLamaSharp.Backend.Vulkan.Windows" Version="0.30.0" />
     <PackageVersion Include="LLamaSharp.Backend.Vulkan.Linux" Version="0.30.0" />
