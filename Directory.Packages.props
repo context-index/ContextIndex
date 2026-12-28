@@ -93,9 +93,9 @@
          (MIT; native llama.cpp/ggml libraries, MIT; Vulkan for win-x64 and linux-x64 only). Only the target runtime's native files are copied
          (ContextIndex.Infrastructure.LlamaCpp.csproj). The backend versions must equal the LLamaSharp version. -->
     <PackageVersion Include="LLamaSharp" Version="0.30.0" />
-    <PackageVersion Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
+    <PackageVersion Include="LLamaSharp.Backend.Cpu" Version="1.1.2" />
     <PackageVersion Include="LLamaSharp.Backend.Vulkan.Windows" Version="0.30.0" />
-    <PackageVersion Include="LLamaSharp.Backend.Vulkan.Linux" Version="0.30.0" />
+    <PackageVersion Include="LLamaSharp.Backend.Vulkan.Linux" Version="1.1.2" />
     <!-- Security pins for transitive dependencies -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(MicrosoftExtensionsVersion)" />
     <!-- GHSA-jhxf-6qff-p2jg (high): 10.0.2 arrives transitively; 11.0.1 is the fixed servicing release. -->
