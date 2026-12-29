@@ -19,6 +19,13 @@ public static class CloudProtocol
     public const string ClientId = "contextindex";
     /// <summary>The scopes asked for when linking (all of the contract's scopes).</summary>
     public const string Scopes = "licenses trials downloads purchases devices";
+    /// <summary>
+    /// The scopes an older cloud granted without ever naming them (the device-flow token answer omitted <c>scope</c>): used only as the
+    /// fallback when the cloud's own answer is silent about scopes. Deliberately does NOT include a scope added after this constant was
+    /// introduced (such as <c>devices</c>): a cloud too old to name its scopes cannot have granted one it does not know about either, so a
+    /// missing answer must never be read as consent for a new, more sensitive capability.
+    /// </summary>
+    public const string LegacyDefaultScopes = "licenses trials downloads purchases";
     public const string DeviceGrantType = "urn:ietf:params:oauth:grant-type:device_code";
     public const int MaxAnswerBytes = 2 * 1024 * 1024;
     public const string CatalogId = "contextindex.plugin-catalog";

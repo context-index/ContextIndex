@@ -203,7 +203,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
             var before = state.AccountEmail;
             var linked = await RecordContactAsync(result, cancellationToken, s => s with
             {
-                PendingLink = null, ProtectedToken = store.Protect(token.AccessToken), Scope = Clip(token.Scope ?? CloudProtocol.Scopes, 200),
+                PendingLink = null, ProtectedToken = store.Protect(token.AccessToken), Scope = Clip(token.Scope ?? CloudProtocol.LegacyDefaultScopes, 200),
                 AccountEmail = Clip(token.Account?.Email, 254), InstanceName = Clip(token.Instance?.Name, 100), LinkedAt = now, LinkedBy = scope.DisplayName,
             });
             Count("commerce.link.completed");
@@ -1082,7 +1082,7 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var newPlugins = await AnnounceNewPluginsAsync(state, now, cancellationToken);
         await NotifyStatementMissingAsync(cancellationToken);
         var licensingChanges = await NotifyLicensingChangesAsync(now, cancellationToken);
-        if (state.Linked && HasScope(state, "devices")) await ReportDevicesAsync(state, cancellationToken);
+        if (state.Linked && HasExplicitScope(state, "devices")) await ReportDevicesAsync(state, cancellationToken);
         return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins, licensingChanges);
     }
 
@@ -1203,6 +1203,15 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
 
     private static bool HasScope(CloudConnectionState state, string scope) =>
         state.Scope is null || state.Scope.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(scope, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Like <see cref="HasScope"/> but never fail-open on a missing scope string (purchase-token and licence-key recovery links never
+    /// record one; an older device-flow cloud that never named its scopes falls back to <see cref="CloudProtocol.LegacyDefaultScopes"/>,
+    /// also missing here): for a scope with real privacy stakes (client agent devices), "we do not know what was granted" must mean
+    /// "not granted", never "assume everything".
+    /// </summary>
+    private static bool HasExplicitScope(CloudConnectionState state, string scope) =>
+        state.Scope is not null && state.Scope.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains(scope, StringComparer.Ordinal);
 
     private Exception Failure<T>(CloudResult<T> result, string field) => ValidationException.For(field, FailureMessage(result));
 
