@@ -132,7 +132,10 @@ internal static class RightToLeftText
 
     /// <summary>
     /// Visual to logical order for one line, after the Unicode bidirectional algorithm in reverse: right-to-left runs are reversed (brackets
-    /// mirrored back), and in a right-to-left line the order of the runs too. Latin words and numbers keep their order.
+    /// mirrored back), and in a right-to-left line the order of the runs too, unless the line has <see cref="IsWordGap"/> (then every word
+    /// keeps its place: a line printed as a whole, like a browser's, is one visually ordered run from its first glyph to its last, while a
+    /// word processor often places words in reading order but draws the letters of every right-to-left word backwards). Latin words and
+    /// numbers keep their order.
     /// </summary>
     private static IEnumerable<Token> Reorder(List<Token> line, bool pageRtl)
     {
@@ -167,11 +170,19 @@ internal static class RightToLeftText
         }
 
         var runs = new List<IEnumerable<Token>>();
+        var wordGap = false;
         for (var start = 0; start < line.Count;)
         {
+            if (IsWordGap(line, start))
+            {
+                wordGap = true;
+                runs.Add([line[start]]);
+                start++;
+                continue;
+            }
             var reversed = types[start] == 'R';
             var end = start + 1;
-            while (end < line.Count && types[end] == 'R' == reversed) end++;
+            while (end < line.Count && types[end] == 'R' == reversed && !(reversed && IsWordGap(line, end))) end++;
             var run = line.GetRange(start, end - start);
             if (reversed)
             {
@@ -181,8 +192,24 @@ internal static class RightToLeftText
             else runs.Add(run);
             start = end;
         }
-        if (rtl) runs.Reverse();
+        if (rtl && !wordGap) runs.Reverse();
         return runs.SelectMany(r => r);
+    }
+
+    /// <summary>
+    /// True at a space whose neighbour glyphs already stand in reading order (the glyph after it drawn to the left of the glyph before it):
+    /// a word processor's own text layout, unlike a line printed to PDF whole.
+    /// </summary>
+    private static bool IsWordGap(List<Token> line, int index) =>
+        line[index].Value.Length == 1 && char.IsWhiteSpace(line[index].Value[0])
+        && Glyph(line, index, -1) is { } before && Glyph(line, index, 1) is { } after
+        && after.StartBaseLine.X < before.StartBaseLine.X;
+
+    private static Letter? Glyph(List<Token> line, int index, int step)
+    {
+        for (var i = index + step; i >= 0 && i < line.Count; i += step)
+            if (line[i].Glyph is { } glyph) return glyph;
+        return null;
     }
 
     /// <summary>

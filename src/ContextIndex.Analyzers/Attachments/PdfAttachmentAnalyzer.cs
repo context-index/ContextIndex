@@ -24,8 +24,9 @@ public sealed class PdfAttachmentAnalyzer : AttachmentAnalyzerBase
 {
     public override string Id => AnalyzerIdPrefix + "pdf";
     public override string DisplayName => "PDF attachments";
-    /// <summary>1.1.0: right-to-left text in reading order. A new version has indexed PDF files analyzed again.</summary>
-    public override string Version => "1.1.0";
+    /// <summary>1.2.0: a right-to-left line whose words already stand in reading order (for example Word's own PDF export) keeps its word
+    /// order. A new version has indexed PDF files analyzed again.</summary>
+    public override string Version => "1.2.0";
     protected override IReadOnlyCollection<string> Formats { get; } = ["pdf"];
 
     protected override async Task<BinaryDocumentAnalysis> AnalyzeAttachmentAsync(AnalysisContext context, BinarySourceFile file, AttachmentFormat format,

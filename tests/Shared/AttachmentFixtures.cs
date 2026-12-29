@@ -127,6 +127,51 @@ public static class AttachmentFixtures
                 if (!rightToLeft) x += width;
             }
         }
+        return GlyphPdfOf(glyphs, content);
+    }
+
+    /// <summary>
+    /// A PDF like <see cref="GlyphPdf"/>, but placed as a word processor places a right-to-left line (for example Word): every space-separated
+    /// word of <paramref name="lines"/> (given in reading order, left to right within a word) keeps its place on the page in that order, while
+    /// its own glyphs are drawn left to right (the reverse of reading order, as a shaping engine advances its pen along one run). Unlike
+    /// <see cref="GlyphPdf"/>, a line printed as a whole has every glyph of it in one visual run; this is the other real convention.
+    /// </summary>
+    public static byte[] WordOrderPdf(IReadOnlyList<string> lines)
+    {
+        var glyphs = lines.SelectMany(l => l.Split(' ')).SelectMany(w => w.Select(c => c.ToString())).Distinct().Append(" ").Distinct().ToList();
+        string Code(string glyph) => (0x21 + glyphs.IndexOf(glyph)).ToString("X2", CultureInfo.InvariantCulture);
+
+        var content = new StringBuilder();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var wordStart = 500.0;
+            var words = lines[i].Split(' ');
+            for (var w = 0; w < words.Length; w++)
+            {
+                if (w > 0)
+                {
+                    content.Append(CultureInfo.InvariantCulture, $"BT /F1 10 Tf 1 0 0 1 {wordStart - 6} {800 - 20 * i} Tm <{Code(" ")}> Tj ET\n");
+                    wordStart -= 6;
+                }
+                var x = wordStart - words[w].Length * 6;
+                var rtl = words[w].Any(c => c is (>= '\u0590' and <= '\u08FF'));
+                foreach (var glyph in rtl ? words[w].Reverse() : words[w])
+                {
+                    content.Append(CultureInfo.InvariantCulture, $"BT /F1 10 Tf 1 0 0 1 {x} {800 - 20 * i} Tm <{Code(glyph.ToString())}> Tj ET\n");
+                    x += 6;
+                }
+                wordStart -= words[w].Length * 6;
+            }
+        }
+        return GlyphPdfOf(glyphs, content);
+    }
+
+    /// <summary>The PDF of <see cref="GlyphPdf"/> and <see cref="WordOrderPdf"/>: a Type 3 font without outlines (PdfPig ignores the ToUnicode
+    /// map of a standard font) whose <paramref name="content"/> stream places the glyphs of <paramref name="glyphs"/>.</summary>
+    private static byte[] GlyphPdfOf(List<string> glyphs, StringBuilder content)
+    {
+        string Code(string glyph) => (0x21 + glyphs.IndexOf(glyph)).ToString("X2", CultureInfo.InvariantCulture);
+        static bool IsMark(string glyph) => glyph[0] == '\uFC60' || char.GetUnicodeCategory(glyph[0]) == UnicodeCategory.NonSpacingMark;
 
         var map = new StringBuilder("/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Adobe-Identity-UCS def /CMapType 2 def\n")
             .Append(CultureInfo.InvariantCulture, $"1 begincodespacerange <00> <FF> endcodespacerange {glyphs.Count} beginbfchar\n");
