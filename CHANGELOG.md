@@ -14,7 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- **Arabic and other right-to-left text of a PDF exported by a word processor (for example Word) can be searched again:** such a file
+  often places every word where it is read but draws the letters of a right-to-left word backwards; the PDF analyzer no longer mistakes
+  this for a line printed to PDF whole (which is backwards from its first glyph to its last) and move every word to the wrong place while
+  fixing the letters of each. PDF analyzer 1.2.0: indexed PDF files are analyzed again on the next run. This fix is in the previous
+  in-process PDF reader only; the default reader of ContextIndex Engine does not yet have it (tracked separately).
 
 ## [0.9.0-beta.8] - 2026-12-25
 
