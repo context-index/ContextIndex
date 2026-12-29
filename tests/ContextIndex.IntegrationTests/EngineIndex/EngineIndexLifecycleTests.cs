@@ -92,7 +92,9 @@ public sealed class EngineIndexLifecycleTests
             Assert.True(progress.Documents < progress.Total, "The failure comes before the last batch.");
             Assert.Equal(2, Files(env, database).Count);
             // The index in use answers while the other one is being written.
-            var (result, used) = await CountAsync(env, () => SearchAsync(env, "alphazeta7", SearchModes.Keyword, "alpha"));
+            // "alphazeta7" also matches as a prefix of "alphazeta70".."alphazeta79" (German compounds): 11 tied documents, so the
+            // page must be wide enough to keep page7.md whichever one the tie-break order puts last.
+            var (result, used) = await CountAsync(env, () => SearchAsync(env, "alphazeta7", SearchModes.Keyword, 20, "alpha"));
             Assert.Contains(result.Results, r => r.Path.EndsWith("page7.md", StringComparison.Ordinal));
             Assert.Equal(1, used);
             throw new IOException("disk full");
@@ -107,7 +109,8 @@ public sealed class EngineIndexLifecycleTests
         Assert.True(view.Active is { Usable: true, UpToDate: true });
         Assert.Null(view.Candidate);
         Assert.Equal(tables, await FingerprintAsync(env, database));
-        var (after, engine) = await CountAsync(env, () => SearchAsync(env, "alphazeta8", SearchModes.Keyword, "alpha"));
+        // Same 11-way tie as above ("alphazeta8" and "alphazeta80".."alphazeta89"): PageSize = 10 is one short.
+        var (after, engine) = await CountAsync(env, () => SearchAsync(env, "alphazeta8", SearchModes.Keyword, 20, "alpha"));
         Assert.Contains(after.Results, r => r.Path.EndsWith("page8.md", StringComparison.Ordinal));
         Assert.Equal(1, engine);
     }

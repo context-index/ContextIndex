@@ -47,8 +47,16 @@ internal static class EngineIndexTestSupport
     }
 
     public static Task<SearchResponse> SearchAsync(TestEnvironment env, string query, string mode, params string[] projects) =>
+        SearchAsync(env, query, mode, 10, projects);
+
+    /// <summary>
+    /// A term of four characters or more also matches as a prefix (German compounds, <see cref="Infrastructure.Storage.EngineIndex.EngineIndexQueries"/>),
+    /// so a query against a large, numbered test set can tie with as many documents as there are digits; <paramref name="pageSize"/> must then
+    /// be wide enough to keep the one a test looks for, whichever one the ordering of the tie puts last.
+    /// </summary>
+    public static Task<SearchResponse> SearchAsync(TestEnvironment env, string query, string mode, int pageSize, params string[] projects) =>
         env.WithScopeAsync(sp => sp.GetRequiredService<SearchService>().SearchAsync(Admin,
-            new SearchRequest { Query = query, Mode = mode, Projects = projects, PageSize = 10 }, CancellationToken.None));
+            new SearchRequest { Query = query, Mode = mode, Projects = projects, PageSize = pageSize }, CancellationToken.None));
 
     /// <summary>The searches the engine answered while <paramref name="action"/> ran.</summary>
     public static async Task<(T Result, long Engine)> CountAsync<T>(TestEnvironment env, Func<Task<T>> action)
