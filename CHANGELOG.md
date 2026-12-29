@@ -16,6 +16,9 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Fixed
 
+- **`contextindex mcp` no longer lingers as an orphan process:** the stdio MCP server already exited when its stdin pipe closed, but the
+  stdin stream it reads is now wrapped so every read is timestamped; if no byte is read for 2 hours (the parent is gone but, for some
+  reason outside this process's control, never actually closed the pipe) the process now stops itself instead of running forever.
 - **Arabic and other right-to-left text of a PDF exported by a word processor (for example Word) can be searched again:** such a file
   often places every word where it is read but draws the letters of a right-to-left word backwards; the PDF analyzer no longer mistakes
   this for a line printed to PDF whole (which is backwards from its first glyph to its last) and move every word to the wrong place while
