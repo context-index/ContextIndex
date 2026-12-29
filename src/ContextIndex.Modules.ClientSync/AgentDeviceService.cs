@@ -35,7 +35,12 @@ public enum DeviceRevocation
     TokenReuse,
     /// <summary>The device was not seen for the policy's inactivity period.</summary>
     Inactive,
+    /// <summary>Queued from the ContextIndex Cloud dashboard (the account's owner or an admin member); authorized there.</summary>
+    Cloud,
 }
+
+/// <summary>A device as the cloud dashboard reports it: name, operating system, last-seen time and connection status only.</summary>
+public sealed record AgentDeviceCloudReport(Guid Id, string Name, string? OperatingSystem, DateTimeOffset LastSeenAt, bool Online, DateTimeOffset EnrolledAt, bool Revoked);
 
 /// <summary>An authenticated device request: the device, its owner and whether the request used the previous token of a pending rotation.</summary>
 public sealed record AgentAuthentication(AgentDevice Device, AgentUser Owner, bool PreviousToken);
@@ -430,19 +435,7 @@ public sealed class AgentDeviceService(
     public async Task<AgentDeviceInfo> RenameDeviceAsync(AccessScope caller, Guid id, string? name, CancellationToken cancellationToken)
     {
         var device = await FindForCallerAsync(caller, id, cancellationToken);
-        var newName = DeviceName(name, "name");
-        if (device.Name != newName)
-        {
-            var old = device.Name;
-            device.Name = newName;
-            await db.SaveChangesAsync(cancellationToken);
-            await audit.WriteAsync(new AuditEvent
-            {
-                Actor = caller.DisplayName, ActorId = caller.UserId, Action = "agent.device-renamed", Target = newName, Details = $"device {device.Id}; name: {old} → {newName}",
-            }, cancellationToken);
-        }
-        var names = await users.NamesAsync([device.OwnerUserId], cancellationToken);
-        return Info(device, names.GetValueOrDefault(device.OwnerUserId));
+        return await RenameCoreAsync(device, name, caller.DisplayName, caller.UserId, cancellationToken);
     }
 
     /// <summary>Revokes a device (its owner, or an administrator for any device): its token stops working with the next request.</summary>
@@ -452,6 +445,60 @@ public sealed class AgentDeviceService(
         if (device.RevokedAt is not null) return;
         await RevokeCoreAsync(device, device.OwnerUserId == caller.UserId ? DeviceRevocation.Self : DeviceRevocation.Admin, caller.DisplayName, caller.UserId,
             cancellationToken);
+    }
+
+    // ------------------------------------------------------------------------------------------------------------- ContextIndex Cloud
+
+    /// <summary>
+    /// This server's active devices as the cloud dashboard reports them (name, operating system, last-seen time, connection status): no
+    /// owner identity, file name or content ever leaves this method. "Online" is this server's own live view of the device's connection
+    /// (currently connected or seen within <see cref="OnlineReportWindow"/>), not the inactivity policy used to revoke stale devices.
+    /// </summary>
+    public static readonly TimeSpan OnlineReportWindow = TimeSpan.FromMinutes(10);
+
+    public async Task<IReadOnlyList<AgentDeviceCloudReport>> ListForCloudReportAsync(CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var devices = await db.AgentDevices.AsNoTracking().ToListAsync(cancellationToken);
+        return devices
+            .Select(d => new AgentDeviceCloudReport(d.Id, d.Name, d.OsDescription ?? PlatformLabel(d.Platform), d.LastSeenAt, now - d.LastSeenAt <= OnlineReportWindow,
+                d.CreatedAt, d.RevokedAt is not null))
+            .ToList();
+    }
+
+    private static string? PlatformLabel(string? platform) => string.IsNullOrWhiteSpace(platform) ? null : platform;
+
+    /// <summary>Applies a rename queued from the ContextIndex Cloud dashboard (authorized there: the account owner or an admin member).</summary>
+    public async Task<AgentDeviceInfo> CloudRenameDeviceAsync(Guid id, string? name, CancellationToken cancellationToken)
+    {
+        var device = await db.AgentDevices.FirstOrDefaultAsync(d => d.Id == id, cancellationToken) ?? throw new NotFoundException(ServiceMessages.AgentDeviceNotFound);
+        return await RenameCoreAsync(device, name, "ContextIndex Cloud", null, cancellationToken);
+    }
+
+    /// <summary>Applies a revoke queued from the ContextIndex Cloud dashboard.</summary>
+    public async Task CloudRevokeDeviceAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var device = await db.AgentDevices.FirstOrDefaultAsync(d => d.Id == id, cancellationToken) ?? throw new NotFoundException(ServiceMessages.AgentDeviceNotFound);
+        if (device.RevokedAt is not null) return;
+        await RevokeCoreAsync(device, DeviceRevocation.Cloud, "ContextIndex Cloud", null, cancellationToken);
+    }
+
+    private async Task<AgentDeviceInfo> RenameCoreAsync(AgentDevice device, string? name, string actor, string? actorId, CancellationToken cancellationToken)
+    {
+        var newName = DeviceName(name, "name");
+        if (device.Name != newName)
+        {
+            var old = device.Name;
+            device.Name = newName;
+            await db.SaveChangesAsync(cancellationToken);
+            await audit.WriteAsync(new AuditEvent
+            {
+                Actor = actor, ActorId = actorId, Action = "agent.device-renamed", Target = newName, Details = $"device {device.Id}; name: {old} → {newName}",
+            }, cancellationToken);
+            if (actorId is null && actor == "ContextIndex Cloud") usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.RenamedCloud);
+        }
+        var names = await users.NamesAsync([device.OwnerUserId], cancellationToken);
+        return Info(device, names.GetValueOrDefault(device.OwnerUserId));
     }
 
     /// <summary>Revokes the devices that were not seen for the policy's inactivity period; returns how many.</summary>
@@ -497,6 +544,7 @@ public sealed class AgentDeviceService(
             DeviceRevocation.Admin => "revoked by an administrator",
             DeviceRevocation.Offboarding => "owner deleted",
             DeviceRevocation.TokenReuse => "superseded device token reused",
+            DeviceRevocation.Cloud => "revoked from the ContextIndex Cloud dashboard",
             _ => "inactive",
         };
         device.RevokedAt = time.GetUtcNow();
@@ -516,6 +564,7 @@ public sealed class AgentDeviceService(
             DeviceRevocation.Admin => ClientAgentUsage.RevokedAdmin,
             DeviceRevocation.Offboarding => ClientAgentUsage.RevokedOffboarding,
             DeviceRevocation.TokenReuse => ClientAgentUsage.RevokedTokenReuse,
+            DeviceRevocation.Cloud => ClientAgentUsage.RevokedCloud,
             _ => null,
         };
         if (meter is not null) usage?.Count(FeatureUsageKeys.Feature, meter);

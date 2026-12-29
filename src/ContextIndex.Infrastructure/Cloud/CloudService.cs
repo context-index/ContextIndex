@@ -14,6 +14,7 @@ using ContextIndex.Core.Usage;
 using ContextIndex.Infrastructure.Configuration;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Modules.ClientSync;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Plugins.Licensing;
@@ -36,7 +37,8 @@ namespace ContextIndex.Infrastructure.Cloud;
 /// </summary>
 public sealed partial class CloudService(ContextIndexDbContext db, CloudStateStore store, CloudClient client, CloudConnectivity connectivity, ContextIndexOptions options,
     InstanceIdentity identity, PluginLicenseService licenses, ILicenseAccountProvider accounts, IServiceProvider services, IAuditLog audit,
-    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null) : ICloudOverviewReader, ICloudFreeLicenseReader, ICloudTermsReader, ICloudFreeLicenseDeclarations
+    ILogger<CloudService> logger, ILicenseMachine? machine = null, FeatureUsageCounters? usage = null, TimeProvider? time = null, HostBuildState? build = null,
+    AgentDeviceService? agentDevices = null) : ICloudOverviewReader, ICloudFreeLicenseReader, ICloudTermsReader, ICloudFreeLicenseDeclarations
 {
     /// <summary>The actor of the background service's renewals.</summary>
     public static readonly AccessScope SystemScope = new()
@@ -1080,7 +1082,48 @@ public sealed partial class CloudService(ContextIndexDbContext db, CloudStateSto
         var newPlugins = await AnnounceNewPluginsAsync(state, now, cancellationToken);
         await NotifyStatementMissingAsync(cancellationToken);
         var licensingChanges = await NotifyLicensingChangesAsync(now, cancellationToken);
+        if (state.Linked && HasScope(state, "devices")) await ReportDevicesAsync(state, cancellationToken);
         return new CloudMaintenance(renewed, failed, synced, statusRefreshed, newPlugins, licensingChanges);
+    }
+
+    /// <summary>
+    /// Cloud dashboard: client agent devices (owner decision, beta.9). The cloud cannot call this server back (most run with no
+    /// reachable public address), so this server reports its device list on every maintenance pass (name, operating system, last-seen
+    /// time, online/offline only -- the client contract's "devices" scope) and applies, then acknowledges, any management action
+    /// (rename, revoke) the account owner or an admin member queued on the cloud dashboard. The device's own enrollment, rename and
+    /// revocation code and its audit trail (shared with the server's own "Client agent" administration page) are reused as-is.
+    /// </summary>
+    private async Task ReportDevicesAsync(CloudConnectionState state, CancellationToken cancellationToken)
+    {
+        if (agentDevices is null) return;
+        var token = store.Unprotect(state.ProtectedToken);
+        if (token is null) return;
+        var list = await agentDevices.ListForCloudReportAsync(cancellationToken);
+        var body = new CloudDeviceReportRequest(list
+            .Select(d => new CloudDeviceReportItem(d.Id.ToString(), d.Name, d.OperatingSystem, d.LastSeenAt, d.Online, d.EnrolledAt, d.Revoked))
+            .ToList());
+        var result = await client.PostAsync<CloudDeviceReportAnswer>("api/v1/instances/devices", body, token, cancellationToken);
+        await RecordContactAsync(result, cancellationToken);
+        if (!result.Succeeded) return;
+        usage?.Count(FeatureUsageKeys.Feature, ClientAgentUsage.CloudDevicesReported);
+        var actions = result.Value?.Actions;
+        if (actions is not { Count: > 0 }) return;
+        var acks = new List<CloudDeviceActionResult>();
+        foreach (var action in actions)
+        {
+            try
+            {
+                if (string.Equals(action.Action, "rename", StringComparison.Ordinal)) await agentDevices.CloudRenameDeviceAsync(action.DeviceId, action.Name, cancellationToken);
+                else if (string.Equals(action.Action, "revoke", StringComparison.Ordinal)) await agentDevices.CloudRevokeDeviceAsync(action.DeviceId, cancellationToken);
+                else continue;
+                acks.Add(new CloudDeviceActionResult(action.Id, "done"));
+            }
+            catch (Exception ex) when (ex is ValidationException or NotFoundException)
+            {
+                acks.Add(new CloudDeviceActionResult(action.Id, "failed", ex.Message));
+            }
+        }
+        await client.PostAsync<object>("api/v1/instances/devices/ack", new CloudDeviceAckRequest(acks), token, cancellationToken);
     }
 
     private async Task<bool> LicenseSyncDueAsync(CloudConnectionState state, DateTimeOffset now, CancellationToken cancellationToken)
