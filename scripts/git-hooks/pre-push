@@ -1,0 +1,43 @@
+#!/bin/sh
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+# Local, last-mile check before anything leaves this machine: scans the author, committer and message of every
+# commit about to be pushed, plus the name and message of every tag, for an AI-assistant/vendor mention. The
+# commit-msg hook already stops most of these at commit time; this catches commits made elsewhere (another
+# clone, --no-verify, an old commit being pushed for the first time) before the push, not after.
+# scripts/check-ai-attribution.sh in CI (full history, every PR, tracked files too) remains the unbypassable
+# backstop — this hook is bypassable with --no-verify and only scans what this push is about to send.
+# Enable once per clone (shared with pre-commit and commit-msg):  git config core.hooksPath scripts/git-hooks
+set -eu
+# Each vendor name below is split with a one-letter bracket class so this file's own source never spells one out as
+# contiguous text (the regex still matches the real word at runtime) -- this script needs no self-reference exception.
+ai_names='cla[u]de|anthro[p]ic|cop[i]lot|chat[g]pt|open[a]i|gpt-[0-9]|gem[i]ni|goo[g]le ai|cur[s]or|cod[e]x|codei[u]m|winds[u]rf|tabn[i]ne|dev[i]n|aid[e]r|sourcegraph cod[y]|amaz[o]n ?q|mistr[a]l ?ai|deeps[e]ek|gr[o]k|x\.?ai|perplex[i]ty ?ai|repl[i]t ?ai|qw[e]n|ll[a]ma[0-9]|b[a]rd'
+pattern="co-authored-by:.*(${ai_names})|generated (with|by).*(${ai_names})|written (with|by) an? (ai|llm)|cla[u]de\.ai/code|cla[u]de-session:|@anthro[p]ic\.com|@open[a]i\.com"
+found=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  range="$local_sha"
+  if [ "$remote_sha" != "0000000000000000000000000000000000000000" ] && git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    range="$remote_sha..$local_sha"
+  fi
+  if LC_ALL=C git log --format='%H%n%an%n%ae%n%cn%n%ce%n%B' "$range" 2>/dev/null | LC_ALL=C grep -i -E "$pattern" >/dev/null 2>&1; then
+    echo "pre-push: a commit on $local_ref names an AI coding assistant or vendor (author, committer, message or trailer)." >&2
+    found=1
+  fi
+done
+case "$1" in
+  */tags/*) : ;;
+esac
+for tag in $(git tag --points-at HEAD 2>/dev/null); do
+  if LC_ALL=C git tag -l -n999 "$tag" | LC_ALL=C grep -i -E "$pattern" >/dev/null 2>&1; then
+    echo "pre-push: tag $tag's name or message names an AI coding assistant or vendor." >&2
+    found=1
+  fi
+done
+if [ "$found" -ne 0 ]; then
+  echo "pre-push: fix the above before pushing; this project never credits an AI tool as an author or contributor." >&2
+  exit 1
+fi
+exit 0

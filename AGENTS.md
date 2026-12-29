@@ -7,6 +7,14 @@
 - every new file starts with the licence header (scripts/licence-headers.ps1). It is added automatically on commit by the tracked hook:
   `git config core.hooksPath scripts/git-hooks` (once per clone; `CONTEXTINDEX_MEDIA_HOOK=1` also runs the media sync hook). By hand:
   `python3 tools/release/licence_headers.py --fix <paths>` (no paths: the staged files)
+- never credit an AI coding assistant or vendor as an author, co-author, reviewer or contributor (no vendor-crediting commit trailer,
+  no "built with an AI tool" line, no session link, or similar), and never add such wording to a tracked file or a PR/issue comment.
+  Two layers enforce this: the same `scripts/git-hooks` (`commit-msg`, `pre-push`) catch most of it locally before it is even
+  committed or pushed (bypassable with `--no-verify`, so not sufficient alone); `scripts/check-ai-attribution.sh` runs in CI on every
+  PR against the full history and every tracked file and is the real, unbypassable backstop. A commit whose own purpose is to name
+  these tools or describe this exact check (such as this feature's own commits, or this file) is a known, accepted exception to the
+  local hooks only — push it with `--no-verify`; CI still excludes only the scanner script's own path, never commit metadata or this
+  file, so writing about the check elsewhere still needs the same care this paragraph takes to avoid the literal patterns it looks for.
 
 ## UI rules (mandatory, owner decision 2026-11-30)
 

@@ -389,6 +389,19 @@ jobs:
           test "$("$RUNNER_TEMP/tool/contextindex" --version)" = "$VERSION"
           "$RUNNER_TEMP/tool/contextindex" info --data "$RUNNER_TEMP/tool-data" > /dev/null
 
+  ai-attribution-scan:
+    name: AI-attribution scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan commits and tracked files for AI-assistant attribution markers
+        run: bash scripts/check-ai-attribution.sh
+
   docker:
     name: Docker image + Compose (SQLite and PostgreSQL)
     runs-on: ubuntu-latest
