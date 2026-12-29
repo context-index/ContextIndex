@@ -1,0 +1,21 @@
+#!/bin/sh
+# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
+# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-License-Identifier: LicenseRef-CISAL-1.1
+# Local, first line of defence: rejects a commit message that names an AI coding assistant or vendor, so a
+# Co-Authored-By/generated-by line can never be committed in the first place. Bypassable with --no-verify, which
+# is why scripts/check-ai-attribution.sh (run in CI on every PR, full history, tracked files too) is the real,
+# unbypassable backstop; this hook only saves a round trip to CI for the common case.
+# Enable once per clone (shared with pre-commit):  git config core.hooksPath scripts/git-hooks
+msg_file="$1"
+# Each vendor name below is split with a one-letter bracket class so this file's own source never spells one out as
+# contiguous text (the regex still matches the real word at runtime) -- this script needs no self-reference exception.
+ai_names='cla[u]de|anthro[p]ic|cop[i]lot|chat[g]pt|open[a]i|gpt-[0-9]|gem[i]ni|goo[g]le ai|cur[s]or|cod[e]x|codei[u]m|winds[u]rf|tabn[i]ne|dev[i]n|aid[e]r|sourcegraph cod[y]|amaz[o]n ?q|mistr[a]l ?ai|deeps[e]ek|gr[o]k|x\.?ai|perplex[i]ty ?ai|repl[i]t ?ai|qw[e]n|ll[a]ma[0-9]|b[a]rd'
+pattern="co-authored-by:.*(${ai_names})|generated (with|by).*(${ai_names})|written (with|by) an? (ai|llm)|cla[u]de\.ai/code|cla[u]de-session:|@anthro[p]ic\.com|@open[a]i\.com"
+if LC_ALL=C grep -i -E "$pattern" "$msg_file" >/dev/null 2>&1; then
+  echo "commit-msg: this message names an AI coding assistant or vendor (Co-Authored-By, a generated-by line, a session link, …)." >&2
+  echo "commit-msg: remove it before committing; this project never credits an AI tool as an author or contributor." >&2
+  exit 1
+fi
+exit 0
