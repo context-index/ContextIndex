@@ -27,18 +27,33 @@ if files=$(LC_ALL=C git grep -I -i -l -E "$pattern" -- . 2>/dev/null); then
   found=1
 fi
 
-# 2. Every commit reachable from any local ref, in two passes (message/identity, then patch content) so a commit touching
-# only one of them is still caught either way.
+# 2. Every commit newly introduced by this branch/PR versus its base, in two passes (message/identity, then patch
+# content) so a commit touching only one of them is still caught either way. Scoped to the diff against the base
+# branch (not full ancestor history): main may carry commits from before this rule existed (already audited once),
+# and a full-history scan would make every future branch inherit and fail on those forever.
+base_ref="${GITHUB_BASE_REF:-main}"
+if git rev-parse --verify --quiet "origin/$base_ref" >/dev/null 2>&1; then
+  base_ref="origin/$base_ref"
+elif ! git rev-parse --verify --quiet "$base_ref" >/dev/null 2>&1; then
+  base_ref=""
+fi
+if [ -n "$base_ref" ] && base_sha=$(git merge-base "$base_ref" HEAD 2>/dev/null); then
+  range="$base_sha..HEAD"
+else
+  # No resolvable base (e.g. an unrelated or missing history): fall back to the old, safe-but-slow full scan.
+  range="--all"
+fi
+
 hits=/tmp/ai-attribution-hits.$$
 trap 'rm -f "$hits"' EXIT
 
-# 2a. Message, author and committer identity: every commit, no path restriction.
-LC_ALL=C git log --all --format='@@COMMIT %H%n%an%n%ae%n%cn%n%ce%n%B' --no-color \
+# 2a. Message, author and committer identity: commits introduced by this branch, no path restriction.
+LC_ALL=C git log $range --format='@@COMMIT %H%n%an%n%ae%n%cn%n%ce%n%B' --no-color \
   | LC_ALL=C grep -i -E "$pattern|^@@COMMIT " \
   | LC_ALL=C awk 'BEGIN{c=""} /^@@COMMIT /{c=$2; next} {print c}' >"$hits"
 
-# 2b. Patch content, every commit, no path restriction.
-LC_ALL=C git log --all --format='@@COMMIT %H' -p --no-color \
+# 2b. Patch content, commits introduced by this branch, no path restriction.
+LC_ALL=C git log $range --format='@@COMMIT %H' -p --no-color \
   | LC_ALL=C grep -i -E "$pattern|^@@COMMIT " \
   | LC_ALL=C awk 'BEGIN{c=""} /^@@COMMIT /{c=$2; next} {print c}' >>"$hits"
 
