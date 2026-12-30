@@ -170,6 +170,31 @@ public sealed class CloudPurchaseTests
         Assert.Equal([false, true], audits.Select(a => a.Success));
         Assert.All(audits, a => Assert.DoesNotContain(key, a.Details, StringComparison.Ordinal));
     }
+
+    /// <summary>
+    /// A server linked by licence-key recovery (or a fresh purchase token) never records which scopes the cloud granted (the recovery
+    /// and purchase-token answers do not name any). Its maintenance pass must never report client agent devices or apply a queued action
+    /// on the strength of that silence: "scope unknown" must read as "devices not granted", not "everything granted" (security review).
+    /// </summary>
+    [Fact]
+    public async Task A_server_linked_by_recovery_without_a_known_scope_never_reports_or_applies_client_agent_devices()
+    {
+        await using var setup = await ForSaleAsync();
+        await LinkAsync(setup);
+        await setup.RunAsync(s => s.StartPurchaseAsync(TestEnvironment.Admin, PluginId, Business(), Ct));
+        var key = setup.Cloud.CompletePurchase();
+        await setup.RunAsync(s => s.PollPurchaseAsync(TestEnvironment.Admin, Ct));
+        await setup.RunAsync(s => s.UnlinkAsync(TestEnvironment.Admin, Ct));
+        var recovered = await setup.RunAsync(s => s.RecoverAsync(TestEnvironment.Admin, new CloudRecoverRequest(key, Admin), Ct));
+        Assert.True(recovered.Overview.Linked);
+        Assert.Empty(recovered.Overview.Scopes); // no scope was ever recorded for this link
+
+        setup.Cloud.PendingDeviceActions = [new { id = "act_1", deviceId = Guid.NewGuid(), action = "revoke" }];
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        Assert.Empty(setup.Cloud.ReceivedDeviceReports);
+        Assert.Empty(setup.Cloud.DeviceAckResults);
+        Assert.DoesNotContain(setup.Cloud.Calls, c => c.Path.StartsWith("/api/v1/instances/devices", StringComparison.Ordinal));
+    }
 }
 
 /// <summary>

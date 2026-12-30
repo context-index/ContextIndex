@@ -32,6 +32,12 @@ public static class ClientAgentUsage
     public const string RevokedOffboarding = "agent.device.revoked.offboarding";
     /// <summary>A device was revoked because a superseded device token was used after the rotation.</summary>
     public const string RevokedTokenReuse = "agent.device.revoked.token-reuse";
+    /// <summary>A device was revoked from the ContextIndex Cloud dashboard (the account's owner or an admin member).</summary>
+    public const string RevokedCloud = "agent.device.revoked.cloud";
+    /// <summary>A device was renamed from the ContextIndex Cloud dashboard.</summary>
+    public const string RenamedCloud = "agent.device.renamed.cloud";
+    /// <summary>This server reported its device list to the ContextIndex Cloud (its periodic maintenance pass).</summary>
+    public const string CloudDevicesReported = "agent.cloud.devices-reported";
     /// <summary>A device of this operating-system family was enrolled.</summary>
     public const string PlatformWindows = "agent.platform.windows";
     public const string PlatformMacOs = "agent.platform.macos";
@@ -91,7 +97,8 @@ public static class ClientAgentUsage
     public static readonly IReadOnlyList<string> All =
     [
         PolicyEnabled, PolicyDisabled, CodeCreated, EnrollCode, EnrollInstaller, EnrollBrowser, EnrollFailed, RevokedSelf, RevokedAdmin, RevokedOffboarding,
-        RevokedTokenReuse, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive, DownloadWindowsMsi, DownloadMacOsPkg, DownloadLinuxDeb,
+        RevokedTokenReuse, RevokedCloud, RenamedCloud, CloudDevicesReported, PlatformWindows, PlatformMacOs, PlatformLinux, CodeCopiedCommand, DownloadArchive,
+        DownloadWindowsMsi, DownloadMacOsPkg, DownloadLinuxDeb,
         DownloadLinuxRpm, DownloadSettingsFile, PackagesFetched, PackagesImported, ConnectApproved, ConnectDenied, AutostartInstalled, AreaSuspended, AreaResumed,
         AreaDeleted, AreaQuotaChanged, AreaDeletionScheduled, DiagnosticsViewed, NotifiedDeviceStale, NotifiedQuotaWarning, NotifiedQuotaExceeded, NotifiedSyncFailed,
         NotifiedRevokedDeviceCalling, NotifiedTokenReuse, AiToolClaude, AiToolVsCode, AiToolCursor,

@@ -18,7 +18,14 @@ public static class CloudProtocol
     public const string VersionHeader = "ContextIndex-Version";
     public const string ClientId = "contextindex";
     /// <summary>The scopes asked for when linking (all of the contract's scopes).</summary>
-    public const string Scopes = "licenses trials downloads purchases";
+    public const string Scopes = "licenses trials downloads purchases devices";
+    /// <summary>
+    /// The scopes an older cloud granted without ever naming them (the device-flow token answer omitted <c>scope</c>): used only as the
+    /// fallback when the cloud's own answer is silent about scopes. Deliberately does NOT include a scope added after this constant was
+    /// introduced (such as <c>devices</c>): a cloud too old to name its scopes cannot have granted one it does not know about either, so a
+    /// missing answer must never be read as consent for a new, more sensitive capability.
+    /// </summary>
+    public const string LegacyDefaultScopes = "licenses trials downloads purchases";
     public const string DeviceGrantType = "urn:ietf:params:oauth:grant-type:device_code";
     public const int MaxAnswerBytes = 2 * 1024 * 1024;
     public const string CatalogId = "contextindex.plugin-catalog";
@@ -403,3 +410,25 @@ public sealed record CloudRecovery
 
 /// <summary><c>POST /api/v1/refunds</c>: 202 <c>pending-review</c> (the default) or 200 <c>refunded</c> (automatic refunds on).</summary>
 public sealed record CloudRefundAnswer(string? RefundId, string? Status, bool WithinWindow, DateTimeOffset? WindowEndsAt, string? ReviewId);
+
+/// <summary>
+/// One client agent device of <c>POST /api/v1/instances/devices</c> (scope <c>devices</c>): the cloud dashboard's "view first" mirror of
+/// the devices enrolled on this server's own "Client agent" administration page. Only these four fields ever cross this boundary --
+/// never a file name, content or user name.
+/// </summary>
+public sealed record CloudDeviceReportItem(string Id, string Name, string? OperatingSystem, DateTimeOffset LastSeenAt, bool Online, DateTimeOffset EnrolledAt, bool Revoked);
+
+/// <summary>Body of <c>POST /api/v1/instances/devices</c>: this server's current client agent device list.</summary>
+public sealed record CloudDeviceReportRequest(IReadOnlyList<CloudDeviceReportItem> Devices);
+
+/// <summary>A management action the cloud dashboard queued (owner or an account's admin member) for this server to carry out.</summary>
+public sealed record CloudPendingDeviceAction(string Id, Guid DeviceId, string Action, string? Name);
+
+/// <summary>Answer of <c>POST /api/v1/instances/devices</c>: the actions still queued for this server.</summary>
+public sealed record CloudDeviceReportAnswer(IReadOnlyList<CloudPendingDeviceAction>? Actions);
+
+/// <summary>One result of <c>POST /api/v1/instances/devices/ack</c>.</summary>
+public sealed record CloudDeviceActionResult(string ActionId, string Result, string? Detail = null);
+
+/// <summary>Body of <c>POST /api/v1/instances/devices/ack</c>.</summary>
+public sealed record CloudDeviceAckRequest(IReadOnlyList<CloudDeviceActionResult> Results);

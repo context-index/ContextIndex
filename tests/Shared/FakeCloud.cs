@@ -330,6 +330,8 @@ public sealed class FakeCloud : HttpMessageHandler
                 ("POST", "/api/v1/purchases") => PurchaseStart(body, authorized),
                 ("POST", "/api/v1/purchases/token") => PurchaseToken(body),
                 ("POST", "/api/v1/instances/recover") => Recover(body),
+                ("POST", "/api/v1/instances/devices") => authorized ? DevicesReport(body) : Problem(401, "unauthorized", "An instance token is required."),
+                ("POST", "/api/v1/instances/devices/ack") => authorized ? DevicesAck(body) : Problem(401, "unauthorized", "An instance token is required."),
                 ("GET", "/api/v1/catalog/new") => NewPlugins(uri.Query),
                 ("GET", "/api/v1/artifacts") => Json(new
                 {
@@ -436,6 +438,28 @@ public sealed class FakeCloud : HttpMessageHandler
         if (!LicenceKeys.TryGetValue(key, out var owner) || !string.Equals(owner, email, StringComparison.OrdinalIgnoreCase))
             return Problem(404, "licence-key-unknown", "No licence matches this key and e-mail address.");
         return Json(new { access_token = Token, token_type = "Bearer", instance = new { id = "ins_123", name = json["instanceName"]?.GetValue<string>() }, licenses = LicensesJson() }, 201);
+    }
+
+    /// <summary>Every device report this server sent (beta.9: the cloud dashboard's client agent devices), newest last.</summary>
+    public List<JsonNode> ReceivedDeviceReports { get; } = [];
+    /// <summary>The actions (rename, revoke) the fake cloud hands back on the next device report; the test fills this in.</summary>
+    public List<object> PendingDeviceActions { get; set; } = [];
+    /// <summary>Every ack this server sent for a queued device action.</summary>
+    public List<(string ActionId, string Result, string? Detail)> DeviceAckResults { get; } = [];
+
+    private HttpResponseMessage DevicesReport(byte[] body)
+    {
+        var json = JsonNode.Parse(body)!;
+        ReceivedDeviceReports.Add(json["devices"]!.DeepClone());
+        return Json(new { actions = PendingDeviceActions });
+    }
+
+    private HttpResponseMessage DevicesAck(byte[] body)
+    {
+        var json = JsonNode.Parse(body)!;
+        foreach (var r in json["results"]?.AsArray() ?? [])
+            DeviceAckResults.Add((r!["actionId"]!.GetValue<string>(), r["result"]!.GetValue<string>(), r["detail"]?.GetValue<string>()));
+        return Json(new { ok = true });
     }
 
     private static string? Query(string query, string name) =>
@@ -599,7 +623,7 @@ public sealed class FakeCloud : HttpMessageHandler
         deviceCode = null;
         return Json(new
         {
-            access_token = Token, token_type = "Bearer", scope = "licenses trials downloads purchases",
+            access_token = Token, token_type = "Bearer", scope = "licenses trials downloads purchases devices",
             instance = new { id = "ins_123", name = InstanceName }, account = new { email = AccountEmail },
         });
     }

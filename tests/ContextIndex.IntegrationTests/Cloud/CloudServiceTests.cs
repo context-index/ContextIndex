@@ -10,6 +10,7 @@ using ContextIndex.Core.Security;
 using ContextIndex.Infrastructure.Cloud;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Plugins;
+using ContextIndex.Modules.ClientSync;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Modules.Projects;
 using ContextIndex.Plugins.Licensing;
@@ -730,6 +731,46 @@ public sealed class CloudServiceTests
         Assert.DoesNotContain((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins, p => p.IsTest);
         await setup.RunAsync(s => s.UnlinkAsync(TestEnvironment.Admin, Ct));
         Assert.DoesNotContain((await setup.RunAsync(s => s.GetStoreAsync(TestEnvironment.Admin, Ct))).Plugins, p => p.IsTest);
+    }
+
+    /// <summary>
+    /// Cloud dashboard: client agent devices (beta.9). Every maintenance pass reports this server's devices (name, operating system,
+    /// last-seen time, online/offline -- nothing more) and applies, then acknowledges, any action the dashboard queued.
+    /// </summary>
+    [Fact]
+    public async Task The_maintenance_pass_reports_devices_and_applies_a_queued_rename_and_revoke()
+    {
+        await using var setup = await CreateAsync();
+        await LinkAsync(setup);
+        var deviceId = Guid.NewGuid();
+        await setup.Env.WithScopeAsync(async sp =>
+        {
+            sp.GetRequiredService<IClientSyncDb>().AgentDevices.Add(new AgentDevice
+            {
+                Id = deviceId, OwnerUserId = "owner", Name = "Old name", Platform = "win-x64", OsDescription = "Windows 11",
+                TokenPrefix = "x", TokenHash = "y",
+            });
+            await sp.GetRequiredService<ContextIndexDbContext>().SaveChangesAsync(Ct);
+            return 0;
+        });
+
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        var reported = Assert.Single(setup.Cloud.ReceivedDeviceReports);
+        var item = Assert.Single(reported.AsArray());
+        Assert.Equal(("Old name", "Windows 11"), (item!["name"]!.GetValue<string>(), item["operatingSystem"]!.GetValue<string>()));
+        Assert.DoesNotContain("file", item.ToJsonString(), StringComparison.OrdinalIgnoreCase); // only the four approved fields
+
+        setup.Cloud.PendingDeviceActions = [new { id = "act_1", deviceId, action = "rename", name = "New name" }];
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        var renamed = await setup.Env.WithScopeAsync(sp => sp.GetRequiredService<IClientSyncDb>().AgentDevices.AsNoTracking().SingleAsync(d => d.Id == deviceId, Ct));
+        Assert.Equal("New name", renamed.Name);
+        Assert.Contains(setup.Cloud.DeviceAckResults, a => a == ("act_1", "done", null));
+
+        setup.Cloud.PendingDeviceActions = [new { id = "act_2", deviceId, action = "revoke" }];
+        await setup.RunAsync(s => s.RunMaintenanceAsync(Ct));
+        var revoked = await setup.Env.WithScopeAsync(sp => sp.GetRequiredService<IClientSyncDb>().AgentDevices.AsNoTracking().SingleAsync(d => d.Id == deviceId, Ct));
+        Assert.NotNull(revoked.RevokedAt);
+        Assert.Contains(setup.Cloud.DeviceAckResults, a => a == ("act_2", "done", null));
     }
 
     internal static async Task LinkAsync(Setup setup)

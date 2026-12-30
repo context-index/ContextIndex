@@ -457,4 +457,43 @@ public sealed class AgentDeviceServiceTests
         Assert.NotNull(hello.Rules.Selection);
         Assert.Empty(hello.Sources);
     }
+
+    [Fact]
+    public async Task The_cloud_report_carries_only_the_four_approved_fields_and_reflects_online_status()
+    {
+        await using var f = await CreateAsync(TestDatabase.Sqlite);
+        var enrolled = await f.EnrollNewAsync(f.Alice, "Alice's laptop");
+        var report = Assert.Single(await f.RunAsync(s => s.ListForCloudReportAsync(CancellationToken.None)));
+        Assert.Equal(enrolled.DeviceId, report.Id);
+        Assert.Equal("Alice's laptop", report.Name);
+        Assert.Equal("Windows 11", report.OperatingSystem);
+        Assert.True(report.Online);
+        Assert.False(report.Revoked);
+
+        f.Clock.Advance(AgentDeviceService.OnlineReportWindow + TimeSpan.FromMinutes(1));
+        var stale = Assert.Single(await f.RunAsync(s => s.ListForCloudReportAsync(CancellationToken.None)));
+        Assert.False(stale.Online);
+    }
+
+    [Fact]
+    public async Task A_cloud_queued_rename_and_revoke_apply_with_the_cloud_as_actor_and_are_audited_and_counted()
+    {
+        await using var f = await CreateAsync(TestDatabase.Sqlite);
+        var enrolled = await f.EnrollNewAsync(f.Alice, "old name");
+        await f.RunAsync(s => s.CloudRenameDeviceAsync(enrolled.DeviceId, "new name", CancellationToken.None));
+        Assert.Equal("new name", (await f.DeviceAsync(enrolled.DeviceId)).Name);
+        var renamed = Assert.Single(await f.AuditAsync("agent.device-renamed"));
+        Assert.Equal("ContextIndex Cloud", renamed.Actor);
+        Assert.Null(renamed.ActorId);
+        Assert.Equal(1, f.Count(ClientAgentUsage.RenamedCloud));
+
+        await f.RunAsync(s => s.CloudRevokeDeviceAsync(enrolled.DeviceId, CancellationToken.None));
+        var device = await f.DeviceAsync(enrolled.DeviceId);
+        Assert.NotNull(device.RevokedAt);
+        Assert.Equal("revoked from the ContextIndex Cloud dashboard", device.RevokedReason);
+        var revoked = Assert.Single(await f.AuditAsync("agent.device-revoked"));
+        Assert.Equal("ContextIndex Cloud", revoked.Actor);
+        Assert.Equal(1, f.Count(ClientAgentUsage.RevokedCloud));
+        Assert.Equal(ClientAgentErrorCodes.DeviceRevoked, (await f.AuthenticateAsync(enrolled.Token)).FailureCode);
+    }
 }
