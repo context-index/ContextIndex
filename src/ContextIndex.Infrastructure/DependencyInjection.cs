@@ -532,6 +532,12 @@ public static class DependencyInjection
             .ConfigurePrimaryHttpMessageHandler(() => Updates.OutboundHttp.CreateDirectHandler(Updates.OutboundHttp.IsPublic));
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebPageFetcher>(sp => new Chat.Web.WebPageFetcher(sp.GetRequiredService<IHttpClientFactory>()));
         services.AddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchProvider, Chat.Web.SearxngSearchProvider>();
+        // "contextindex searxng install" (CLI) downloads the pinned source over this client (public internet only, same SSRF posture as
+        // the update checker); the web host then supervises the installed instance as a child process (no second OS service).
+        services.AddHttpClient(Chat.Web.Searxng.SearxngInstaller.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => Updates.OutboundHttp.CreateDirectHandler(Updates.OutboundHttp.IsPublic));
+        services.AddTransient(sp => new Chat.Web.Searxng.SearxngInstaller(sp.GetRequiredService<IHttpClientFactory>().CreateClient(Chat.Web.Searxng.SearxngInstaller.HttpClientName)));
+        if (host == ContextIndexHostKind.Web) services.AddHostedService<Chat.Web.Searxng.SearxngProcessSupervisor>();
         // The same with ContextIndex Engine (default, WebSearchSettings.UseEngine); the registrations above are the previous code, kept for one release.
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.IWebSearchEngine>(_ => new Chat.Web.EngineWebSearch());
         services.TryAddSingleton<ContextIndex.Modules.Chat.Web.WebSearchService>();

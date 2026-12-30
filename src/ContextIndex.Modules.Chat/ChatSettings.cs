@@ -237,6 +237,9 @@ public sealed record ChatSettings
             var endpointProblem = WebSearchSettings.CheckEndpoint(WebSearch.Endpoint);
             Check(endpointProblem is null, "WebSearch.Endpoint", endpointProblem ?? "");
         }
+        if (WebSearch.LocalManaged)
+            Check(Uri.TryCreate(WebSearch.Endpoint, UriKind.Absolute, out var localUri) && EndpointPolicy.IsLoopback(localUri), "WebSearch.LocalManaged",
+                ServiceMessages.ChatWebLocalManagedNotLoopback);
         Check(WebSearch.MaxResults is >= 1 and <= 10, "WebSearch.MaxResults", ServiceMessages.Format(ServiceMessages.ChatRange, 1, 10));
         Check(WebSearch.FetchPages is >= 0 and <= 5, "WebSearch.FetchPages", ServiceMessages.Format(ServiceMessages.ChatRange, 0, 5));
         Check(WebSearch.PageTimeoutSeconds is >= 2 and <= 30, "WebSearch.PageTimeoutSeconds", ServiceMessages.Format(ServiceMessages.ChatRange, 2, 30));
@@ -310,6 +313,13 @@ public sealed record WebSearchSettings
     public string Provider { get; init; } = WebSearchProviders.Searxng;
     /// <summary>Base URL of the provider (SearXNG: the instance, e.g. <c>http://127.0.0.1:8888</c>; its JSON format must be enabled).</summary>
     public string Endpoint { get; init; } = "";
+    /// <summary>
+    /// The SearXNG instance at <see cref="Endpoint"/> is installed and supervised by ContextIndex itself (<c>contextindex searxng
+    /// install</c>; see <see cref="ContextIndex.Infrastructure.Chat.Web.Searxng.SearxngProcessSupervisor"/>), which starts and restarts it
+    /// as a child process of the web host while this and <see cref="Enabled"/> are both true. Off by default: the administrator's own
+    /// instance (for example in Docker) is left running independently, as before this existed.
+    /// </summary>
+    public bool LocalManaged { get; init; }
     /// <summary>Search results given to the model.</summary>
     public int MaxResults { get; init; } = 5;
     /// <summary>Top results whose pages are fetched and read (the others contribute their snippet); 0 = snippets only.</summary>
