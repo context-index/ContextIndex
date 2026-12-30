@@ -32,6 +32,11 @@ fi
 # branch (not full ancestor history): main may carry commits from before this rule existed (already audited once),
 # and a full-history scan would make every future branch inherit and fail on those forever.
 base_ref="${GITHUB_BASE_REF:-main}"
+if ! git rev-parse --verify --quiet "origin/$base_ref" >/dev/null 2>&1; then
+  # A checkout of one specific commit/tag (not a PR) may have every object but no origin/<branch> ref: fetch it by
+  # name before giving up, so a release build (checked out by SHA, off a PR context) still gets the scoped scan.
+  git fetch --quiet origin "$base_ref" 2>/dev/null || true
+fi
 if git rev-parse --verify --quiet "origin/$base_ref" >/dev/null 2>&1; then
   base_ref="origin/$base_ref"
 elif ! git rev-parse --verify --quiet "$base_ref" >/dev/null 2>&1; then
