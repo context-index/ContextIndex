@@ -25,12 +25,18 @@ public static class McpRegistration
     public static IServiceCollection AddContextIndexMcpStdio(this IServiceCollection services)
     {
         services.AddSingleton<IMcpAccessContext, LocalMcpAccessContext>();
+        // The transport already exits the process when stdin closes (see WithStdioServerTransport's own remarks). The activity
+        // tracker and StdioIdleShutdownService are only the defensive fallback for the rare case where that never happens
+        // (StdioIdleShutdown.cs).
+        var activity = new StdioActivityTracker(TimeProvider.System);
+        services.AddSingleton(activity);
+        services.AddHostedService<StdioIdleShutdownService>();
         services.AddMcpServer(o =>
             {
                 o.ServerInfo = new() { Name = ServerName, Version = ContextIndex.Core.Versioning.ProductInfo.Current.Version };
                 o.ServerInstructions = Instructions;
             })
-            .WithStdioServerTransport()
+            .WithStreamServerTransport(new ActivityTrackingStdinStream(Console.OpenStandardInput(), activity), new BufferedStream(Console.OpenStandardOutput()))
             .WithTools<KnowledgeTools>(KnowledgeTools.NewToolSerializerOptions())
             .WithContextIndexToolCalls("stdio")
             // Tools of mcp-tools plugins (plugin API 1.3): none unless an administrator enabled a licensed provider.
