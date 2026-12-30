@@ -12,7 +12,14 @@ The release workflow publishes the section of a version as its release notes; a 
 start with `### Highlights`: a few plain-language bullets for end users, shown first on the in-app *Release notes* page and in the GitHub
 release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
-## [Unreleased]
+## [0.9.0-beta.9] - 2026-12-30
+
+### Added
+
+- **The account dashboard lists each server's client devices:** under ContextIndex Cloud, a linked server now reports the devices
+  connected to it (name, OS, last seen, connection status only), shown first; renaming or revoking a device is sent back to the
+  server and applied through its existing device management, with the same audit trail. A new business-account role can manage
+  devices without the full owner permissions.
 
 ### Fixed
 
