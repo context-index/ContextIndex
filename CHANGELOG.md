@@ -14,6 +14,13 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **The server now has its own tray icon:** `contextindex tray` shows the ContextIndex server's status (running or not reachable), its
+  URL(s) and an "Open the dashboard" action in the Windows notification area, started automatically beside the web host whenever it runs
+  with a desktop (never as a Windows service). Its icon is deliberately distinct from the client agent's own tray icon
+  (`contextindex-agent tray`), so a user running both can tell them apart at a glance.
+
 ## [0.9.0-beta.9] - 2026-12-30
 
 ### Added

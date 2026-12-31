@@ -11,7 +11,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 
 **Local**: en este proceso, sobre el directorio de datos (sin servidor ni clave de API). **Remoto**: la API HTTP de un servidor en ejecución (`--server` o `CONTEXTINDEX_SERVER` y una clave de API). Todos los comandos aceptan además `--json` (salida JSON), `--help` y, en modo local, `--data`; los comandos remotos aceptan `--server` y `--api-key-file`; los comandos que modifican algo aceptan `--yes` (confirmar sin preguntar).
 
-440 comandos en 52 grupos.
+441 comandos en 53 grupos.
 
 | Comando | Modo | Resumen |
 |---|---|---|
@@ -28,6 +28,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`service install`](#service-install) | Local | Ejecuta el host web como servicio de Windows, servicio de systemd o daemon de launchd (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Local | Quita el servicio de Windows, el servicio de systemd o el daemon de launchd. |
 | [`service status`](#service-status) | Local | Muestra si el servicio está instalado y en ejecución (salida 0 en ejecución, 3 detenido, 4 no instalado). |
+| [`tray`](#tray) | Local | Muestra el estado del servidor de ContextIndex en el área de notificación (Windows; CONTEXTINDEX_SERVER_TRAY=0 lo desactiva). |
 | [`projects list`](#projects-list) | Local o remoto | Enumera los proyectos con sus carpetas. |
 | [`projects show`](#projects-show) | Local o remoto | Muestra la configuración de un proyecto (carpetas, enlaces, programación, perfil de embeddings). |
 | [`projects stats`](#projects-stats) | Remoto | Estadísticas de un proyecto (documentos, fragmentos, entidades, última indexación). |
@@ -717,6 +718,28 @@ contextindex service status [--name <name>]
 | Opción | Descripción |
 |---|---|
 | `--name <name>` | El nombre del servicio (predeterminado ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Muestra el estado del servidor de ContextIndex en el área de notificación (Windows; CONTEXTINDEX_SERVER_TRAY=0 lo desactiva).
+
+Se inicia junto al host web cuando este se ejecuta con un escritorio (nunca como servicio de Windows); su icono es distinto, a propósito, del icono del agente cliente (contextindex-agent tray). No abre ninguna base de datos.
+
+```text
+contextindex tray [--urls <list>]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| API HTTP | Ninguno |
+| Auditado | Ninguno |
+
+| Opción | Descripción |
+|---|---|
+| `--urls <list>` | Direcciones URL del servidor que mostrar, separadas por punto y coma (interno: el servidor pasa las suyas al iniciar el icono). |
 
 ## `projects` {#projects}
 

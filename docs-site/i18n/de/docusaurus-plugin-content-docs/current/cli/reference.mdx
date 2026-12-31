@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-440 Befehle in 52 Gruppen.
+441 Befehle in 53 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -28,6 +28,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`service install`](#service-install) | Lokal | Den Webhost als Windows-Dienst, systemd-Dienst oder launchd-Daemon ausführen (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Lokal | Den Windows-Dienst, systemd-Dienst oder launchd-Daemon entfernen. |
 | [`service status`](#service-status) | Lokal | Anzeigen, ob der Dienst installiert ist und läuft (Exitcode 0 läuft, 3 angehalten, 4 nicht installiert). |
+| [`tray`](#tray) | Lokal | Zeigt den Status des ContextIndex-Servers im Infobereich (Windows; CONTEXTINDEX_SERVER_TRAY=0 schaltet es aus). |
 | [`projects list`](#projects-list) | Lokal oder remote | Die Projekte mit ihren Ordnern auflisten. |
 | [`projects show`](#projects-show) | Lokal oder remote | Die Konfiguration eines Projekts anzeigen (Ordner, Verknüpfungen, Zeitplan, Embedding-Profil). |
 | [`projects stats`](#projects-stats) | Remote | Statistiken eines Projekts (Dokumente, Chunks, Entitäten, letzte Indizierung). |
@@ -717,6 +718,28 @@ contextindex service status [--name <name>]
 | Option | Beschreibung |
 |---|---|
 | `--name <name>` | Der Dienstname (Standard ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Zeigt den Status des ContextIndex-Servers im Infobereich (Windows; CONTEXTINDEX_SERVER_TRAY=0 schaltet es aus).
+
+Wird neben dem Webhost gestartet, wenn dieser mit einem Desktop läuft (nie als Windows-Dienst); sein Symbol unterscheidet sich bewusst von dem des Client-Agenten (contextindex-agent tray). Öffnet keine Datenbank.
+
+```text
+contextindex tray [--urls <list>]
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--urls <list>` | Durch Semikolon getrennte Server-URLs zur Anzeige (intern: der Server übergibt seine eigenen beim Start des Symbols). |
 
 ## `projects` {#projects}
 

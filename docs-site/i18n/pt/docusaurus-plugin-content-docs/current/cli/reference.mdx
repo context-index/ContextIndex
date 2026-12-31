@@ -11,7 +11,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 
 **Local**: neste processo, sobre o diretório de dados (sem servidor nem chave de API). **Remoto**: a HTTP API de um servidor em execução (`--server` ou `CONTEXTINDEX_SERVER` e uma chave de API). Todos os comandos aceitam também `--json` (saída JSON), `--help` e, no modo local, `--data`; os comandos remotos aceitam `--server` e `--api-key-file`; os comandos que alteram algo aceitam `--yes` (confirmar sem perguntar).
 
-440 comandos em 52 grupos.
+441 comandos em 53 grupos.
 
 | Comando | Modo | Resumo |
 |---|---|---|
@@ -28,6 +28,7 @@ Esta página é gerada a partir das definições de comandos da ferramenta, pelo
 | [`service install`](#service-install) | Local | Executa o anfitrião web como serviço do Windows, serviço systemd ou daemon do launchd (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Local | Remove o serviço do Windows, o serviço systemd ou o daemon do launchd. |
 | [`service status`](#service-status) | Local | Mostra se o serviço está instalado e em execução (saída 0 em execução, 3 parado, 4 não instalado). |
+| [`tray`](#tray) | Local | Mostra o estado do servidor ContextIndex na área de notificação (Windows; CONTEXTINDEX_SERVER_TRAY=0 desativa-o). |
 | [`projects list`](#projects-list) | Local ou remoto | Lista os projetos com as respetivas pastas. |
 | [`projects show`](#projects-show) | Local ou remoto | Mostra a configuração de um projeto (pastas, ligações, agendamento, perfil de embedding). |
 | [`projects stats`](#projects-stats) | Remoto | Estatísticas de um projeto (documentos, fragmentos, entidades, última indexação). |
@@ -717,6 +718,28 @@ contextindex service status [--name <name>]
 | Opção | Descrição |
 |---|---|
 | `--name <name>` | O nome do serviço (predefinição ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Mostra o estado do servidor ContextIndex na área de notificação (Windows; CONTEXTINDEX_SERVER_TRAY=0 desativa-o).
+
+É iniciado ao lado do anfitrião web quando este é executado com uma área de trabalho (nunca como serviço do Windows); o seu ícone é propositadamente diferente do ícone do agente cliente (contextindex-agent tray). Não abre nenhuma base de dados.
+
+```text
+contextindex tray [--urls <list>]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| HTTP API | Nenhum |
+| Auditado | Nenhum |
+
+| Opção | Descrição |
+|---|---|
+| `--urls <list>` | URLs do servidor a mostrar, separados por ponto e vírgula (interno: o servidor passa os seus próprios ao iniciar o ícone). |
 
 ## `projects` {#projects}
 

@@ -1,4 +1,7 @@
 {
+  "Show the ContextIndex server's status in the notification area (Windows; CONTEXTINDEX_SERVER_TRAY=0 disables it).": "يعرض حالة خادم ContextIndex في منطقة الإشعارات (نظام Windows فقط؛ يعطّله الضبط CONTEXTINDEX_SERVER_TRAY=0).",
+  "Started beside the web host when it runs with a desktop (never as a Windows service); distinct from the client agent's own tray icon (contextindex-agent tray). Opens no database.": "يبدأ إلى جانب مضيف الويب عندما يعمل في جلسة سطح مكتب (لا يبدأ أبدًا إذا كان يعمل خدمة Windows)؛ وأيقونته مختلفة عن أيقونة وكيل العميل الخاصة به (contextindex-agent tray). لا يفتح أي قاعدة بيانات.",
+  "Semicolon-separated server URLs to show (internal: the server passes its own when it starts the icon).": "عناوين URL للخادم مفصولة بفاصلة منقوطة لعرضها (داخلي: يمرّر الخادم عناوينه عند تشغيل الأيقونة).",
   "Show the plugin lifecycle, contributions and next action.": "اعرض حالة المكوّن الإضافي وما يقدّمه والخطوة التالية.",
   "CLI reference: every command": "مرجع CLI: جميع الأوامر",
   "Every command of the contextindex command-line tool with its arguments, options, mode, HTTP endpoint and audit entries, generated from the tool itself.": "جميع أوامر أداة سطر الأوامر contextindex مع وسيطاتها وخياراتها ووضعها ونقطة نهاية HTTP الخاصة بها وإدخالات سجل التدقيق، مولَّدة من الأداة نفسها.",
