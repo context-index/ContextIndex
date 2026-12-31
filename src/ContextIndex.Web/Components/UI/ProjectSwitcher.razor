@@ -29,12 +29,20 @@
         </span>
         <Icon Path="@Icons.ChevronsUpDown" Size="14" StrokeWidth="2" Class="ci-switcher-chevron" />
     </Trigger>
+    <Header>
+        <TextField @bind-Value="query" Label="@L["Search"]" HideLabel="true" Placeholder="@L["Search"]" Immediate="true" Icon="@Icons.Search"
+                   data-ui-id="layout.sidebar.project-switcher.search" />
+    </Header>
     <ChildContent>
         @if (projects.Count == 0)
         {
             <MenuItem Href="/projects" Icon="@Icons.Plus">@L["NoProjectsYet"]</MenuItem>
         }
-        @foreach (var project in projects.Take(20))
+        else if (FilteredProjects.Count == 0)
+        {
+            <div class="ci-muted ci-small ci-switcher-empty" role="presentation">@L["NoResults"]</div>
+        }
+        @foreach (var project in FilteredProjects.Take(50))
         {
             <MenuItem Href="@Ui.ProjectUrl(project.Id)" Description="@BranchOf(project)" Selected="@(project.Id == current?.Id)">@project.Name</MenuItem>
         }
@@ -46,6 +54,10 @@
 @code {
     private IReadOnlyList<Project> projects = [];
     private Project? current;
+    private string? query;
+
+    private IReadOnlyList<Project> FilteredProjects => string.IsNullOrWhiteSpace(query) ? projects
+        : projects.Where(p => p.Name.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
 
     protected override void OnInitialized()
     {
