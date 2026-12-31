@@ -129,13 +129,41 @@ public sealed class ServiceCommandsTests
     public void The_ancestor_walk_reaches_the_drive_root_without_throwing()
     {
         if (!OperatingSystem.IsWindows()) return;
-        // A drive root is not itself a reparse point and resolving one as a potential link target used to throw
-        // (DirectoryNotFoundException: "Could not find a part of the path 'C:\'") rather than simply reporting "not a link" - this is a
-        // real, small, SYSTEM/Administrators-owned file whose ancestor walk goes all the way up to the drive root (its folder has no
-        // subfolders of its own, so this stays fast). Skipped if this Windows installation does not have it for some reason.
+        // A real, small, SYSTEM/Administrators-owned file whose ancestor walk goes all the way up to the drive root (its own folder has
+        // no subfolders, so this stays fast). Skipped if this Windows installation does not have it for some reason.
         var hosts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "drivers", "etc", "hosts");
         Assert.SkipWhen(!File.Exists(hosts), "No hosts file on this machine.");
         Assert.True(ServiceCommands.IsWritableOnlyByTrustedAccounts(hosts));
+    }
+
+    [Fact]
+    public void Creating_new_files_in_a_folder_counts_as_write_access_only_under_the_full_mask()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // The target's own containing folder needs the full WriteRights check: an untrusted account able to create a new file there,
+        // even without being able to replace an existing one, could still plant one of its own beside the executable. An ancestor
+        // folder further up only needs the narrower ReplaceRights check (see its own doc comment) - this is the exact distinction
+        // between the two masks that IsWritableOnlyByTrustedAccounts applies to the target's own folder versus everything above it.
+        var dir = Path.Combine(Path.GetTempPath(), $"ci-service-commands-createfiles-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var security = new DirectoryInfo(dir).GetAccessControl();
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            var users = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
+            security.AddAccessRule(new FileSystemAccessRule(users, FileSystemRights.CreateFiles, AccessControlType.Allow));
+            new DirectoryInfo(dir).SetAccessControl(security);
+            var usersSid = users.Value;
+            var fullMaskFact = Assert.Single(ServiceCommands.AccessRuleFacts(dir, ServiceCommands.WriteRights), f => f.Sid == usersSid);
+            Assert.True(fullMaskFact.Write);
+            var replaceMaskFact = Assert.Single(ServiceCommands.AccessRuleFacts(dir, ServiceCommands.ReplaceRights), f => f.Sid == usersSid);
+            Assert.False(replaceMaskFact.Write);
+        }
+        finally
+        {
+            // Best effort: breaking inheritance above left no explicit rule for this test's own (non-elevated) account either.
+            TestPaths.TryDeleteDirectory(dir);
+        }
     }
 
     [Fact]
@@ -153,7 +181,9 @@ public sealed class ServiceCommandsTests
         if (!OperatingSystem.IsWindows()) return;
         // A reparse point is refused outright, before even looking at what it resolves to: a legitimate installation of this product
         // never uses one next to its executable, and an untrusted account able to plant a symbolic link there could otherwise point an
-        // otherwise clean-looking path at a file of its own.
+        // otherwise clean-looking path at a file of its own. (The target here still ends up owned by this test's own, non-elevated
+        // account like every other fixture in this file, so on its own it would also fail the later ownership check - the next test
+        // isolates the reparse-point detection itself, decoupled from that.)
         var target = Path.Combine(Path.GetTempPath(), $"ci-service-commands-link-target-{Guid.NewGuid():N}.txt");
         var link = Path.Combine(Path.GetTempPath(), $"ci-service-commands-link-{Guid.NewGuid():N}.txt");
         File.WriteAllText(target, "link target");
@@ -170,6 +200,37 @@ public sealed class ServiceCommandsTests
         try
         {
             Assert.False(ServiceCommands.IsWritableOnlyByTrustedAccounts(link));
+        }
+        finally
+        {
+            File.Delete(link);
+            File.Delete(target);
+        }
+    }
+
+    [Fact]
+    public void A_symbolic_link_is_identified_by_its_own_attributes_not_by_resolving_it_first()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // Isolates IsReparsePoint itself: it must report true for the link's own path without ever needing to resolve or even look at
+        // the target (resolving first and judging the target instead is exactly the ordering bug this guards against), and false for
+        // the target, which is just a regular file.
+        var target = Path.Combine(Path.GetTempPath(), $"ci-service-commands-link-target2-{Guid.NewGuid():N}.txt");
+        var link = Path.Combine(Path.GetTempPath(), $"ci-service-commands-link2-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(target, "link target");
+        try
+        {
+            File.CreateSymbolicLink(link, target);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            File.Delete(target);
+            return;
+        }
+        try
+        {
+            Assert.True(ServiceCommands.IsReparsePoint(link));
+            Assert.False(ServiceCommands.IsReparsePoint(target));
         }
         finally
         {

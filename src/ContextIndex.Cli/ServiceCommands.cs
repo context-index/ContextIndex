@@ -360,44 +360,47 @@ public static class ServiceCommands
         | FileSystemRights.WriteExtendedAttributes | FileSystemRights.WriteAttributes | ReplaceRights;
 
     /// <summary>
-    /// Whether <paramref name="path"/> (after resolving it - and, for the check below, every ancestor folder - past any reparse point:
-    /// trusting a symbolic link or junction without resolving it first would let whoever planted it point an otherwise clean-looking
-    /// path at their own file) can be replaced by nobody other than <see cref="ServiceDefinition.TrustedExecutableWriterSids"/>:
+    /// Whether <paramref name="path"/> can be replaced by nobody other than <see cref="ServiceDefinition.TrustedExecutableWriterSids"/>:
     /// <list type="bullet">
-    /// <item>the file or folder itself, and every other file beside it in the same folder tree (checked with <see cref="WriteRights"/>:
-    /// a sibling DLL an untrusted account could replace runs that account's code just the same as the executable itself would) - a
-    /// reparse point anywhere among them is refused outright, never silently resolved and trusted;</item>
-    /// <item>every ancestor folder up to the drive root (checked with the narrower <see cref="ReplaceRights"/>, skipping none of them:
-    /// a profile folder's grant to its owner propagates down and is caught this way, Program Files's restriction to
-    /// TrustedInstaller/SYSTEM/Administrators does too);</item>
+    /// <item>the file itself and its own containing folder, and every other entry (file or subfolder) in that folder tree, checked with
+    /// the full <see cref="WriteRights"/>: a sibling DLL an untrusted account could replace runs that account's code just the same as
+    /// the executable itself would, and an untrusted account able to create a new file directly in that folder (even without being
+    /// able to replace an existing one) could plant one of its own there;</item>
+    /// <item>every ancestor folder <em>above</em> that one, up to the drive root, checked with the narrower <see cref="ReplaceRights"/>
+    /// instead (skipping none of them): a profile folder's grant to its owner propagates down and is caught this way, Program Files's
+    /// restriction to TrustedInstaller/SYSTEM/Administrators does too - but merely creating an unrelated new item there, which every
+    /// one of Windows' own top-level folders grants to broad groups by default, says nothing about this specific installation;</item>
     /// <item>the owner of every one of the above (<see cref="AccessRuleFacts"/> yields it as its own always-write fact): the owner can
     /// always rewrite an object's access rules regardless of what they currently say, so it is the real trust anchor, not merely a
     /// cross-check of what the rules already say.</item>
     /// </list>
-    /// A path with nothing at all on disk is refused too: there is nothing to vouch for its trustworthiness. Any error reading an ACL,
-    /// an owner or a folder's contents along the way (a path that disappears mid-check, a folder this process cannot itself list) also
-    /// counts as untrusted: a path this check cannot fully verify is never silently given the benefit of the doubt.
+    /// A reparse point anywhere among the above - the path itself, one of its ancestors, or one of the other entries beside it - is
+    /// refused outright, checked before anything else about that same path: resolving it to whatever it points at first and judging
+    /// that instead would let whoever planted it point an otherwise clean-looking path at a file of their own. A path with nothing at
+    /// all on disk is refused too: there is nothing to vouch for its trustworthiness. Any error reading an ACL, an owner or a folder's
+    /// contents along the way (a path that disappears mid-check, a folder this process cannot itself list) also counts as untrusted: a
+    /// path this check cannot fully verify is never silently given the benefit of the doubt.
     /// </summary>
     [SupportedOSPlatform("windows")]
     internal static bool IsWritableOnlyByTrustedAccounts(string path)
     {
         try
         {
-            var full = ResolveRealPath(Path.GetFullPath(path));
+            var full = Path.GetFullPath(path);
             if (!File.Exists(full) && !Directory.Exists(full)) return false;
             if (IsReparsePoint(full)) return false;
             var folder = File.Exists(full) ? Path.GetDirectoryName(full) : full;
-            if (folder is null || !Directory.Exists(folder)) return false;
+            if (folder is null || !Directory.Exists(folder) || IsReparsePoint(folder)) return false;
             foreach (var entry in Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories))
             {
                 if (IsReparsePoint(entry)) return false;
-                if (File.Exists(entry) && ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(entry, WriteRights))) return false;
+                if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(entry, WriteRights))) return false;
             }
             if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(full, WriteRights))) return false;
-            for (string? current = folder; current is not null; current = Path.GetDirectoryName(current))
+            if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(folder, WriteRights))) return false;
+            for (string? current = Path.GetDirectoryName(folder); current is not null; current = Path.GetDirectoryName(current))
             {
-                current = ResolveRealPath(current);
-                if (!Directory.Exists(current)) return false;
+                if (!Directory.Exists(current) || IsReparsePoint(current)) return false;
                 if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(current, ReplaceRights))) return false;
                 if (string.Equals(Path.GetPathRoot(current), current, StringComparison.OrdinalIgnoreCase)) break;
             }
@@ -409,19 +412,10 @@ public static class ServiceCommands
         }
     }
 
-    private static bool IsReparsePoint(string path) => File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
-
-    /// <summary>The final target of <paramref name="path"/> when it is itself a symbolic link or a junction; <paramref name="path"/>
-    /// unchanged otherwise (including when nothing exists there yet).</summary>
-    private static string ResolveRealPath(string path)
-    {
-        // A drive root can never itself be a reparse point, and asking Windows to resolve one as a potential link target throws
-        // (there is no parent directory entry to look it up by) rather than simply saying "no link here".
-        if (string.Equals(Path.GetPathRoot(path), path, StringComparison.OrdinalIgnoreCase)) return path;
-        if (!File.Exists(path) && !Directory.Exists(path)) return path;
-        FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
-        return info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
-    }
+    /// <summary>Whether <paramref name="path"/> is itself a symbolic link or a junction - checked without resolving it: resolving it
+    /// to whatever it points at first and judging that instead would let whoever planted it point an otherwise clean-looking path at a
+    /// file of their own.</summary>
+    internal static bool IsReparsePoint(string path) => File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
 
     /// <summary>
     /// The access control entries of a file or folder, as the facts <see cref="ServiceDefinition.HasUntrustedWriteAccess"/> needs,
