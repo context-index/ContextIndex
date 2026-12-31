@@ -86,6 +86,12 @@ public static class ServiceCommands
         if (web.Contains(@":\Users\", StringComparison.OrdinalIgnoreCase))
             Console.Error.WriteLine($"warning: {web} is inside a user profile; the service account ({account.Name}) usually cannot read it. " +
                                     @"Extract the release archive to a machine-wide folder such as C:\Program Files\ContextIndex.");
+        if (!IsWritableOnlyByTrustedAccounts(web))
+            return Fail($"{web}, one of the other files beside it, or one of its folders can be changed by an account other than SYSTEM, " +
+                        "Administrators or TrustedInstaller. The service runs this executable with the chosen account's privileges" +
+                        (account == ServiceDefinition.LocalSystem ? " - LocalSystem has full administrative rights on this computer" : "") +
+                        @", so that account could otherwise replace it with its own. Install ContextIndex into a folder only administrators can " +
+                        @"write to (for example C:\Program Files\ContextIndex) before installing the service.");
 
         PrintDataDirectoryNotes(data, ServiceDefinition.InteractiveDataDirectory());
         PrepareWindowsDataDirectory(data, account);
@@ -305,7 +311,10 @@ public static class ServiceCommands
     /// <summary>
     /// A fresh, unpredictably named folder under %ProgramData%, protected (no inherited entries) and readable and writable only by
     /// SYSTEM and Administrators - set on the folder itself at creation (<see cref="DirectoryInfo.Create(DirectorySecurity)"/>), so
-    /// there is no window after creation in which a weaker, inherited ACL would apply.
+    /// there is no window after creation in which a weaker, inherited ACL would apply. Its owner is explicitly set to Administrators
+    /// too (this runs only when <see cref="Environment.IsPrivilegedProcess"/> already, so Administrators is already an enabled group of
+    /// this process's own token): otherwise Windows would default the new folder's owner to the signed-in administrator's own personal
+    /// account, which <see cref="IsWritableOnlyByTrustedAccounts"/> would then - correctly - not treat as one of the trusted owners.
     /// </summary>
     [SupportedOSPlatform("windows")]
     internal static string CreateTrayTaskTempDirectory()
@@ -313,12 +322,14 @@ public static class ServiceCommands
         var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData, Environment.SpecialFolderOption.DoNotVerify),
             $"ContextIndex-tray-task-{Guid.NewGuid():N}");
         var inherit = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+        var administrators = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
         var security = new DirectorySecurity();
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        security.SetOwner(administrators);
         foreach (var (sid, rights) in new[]
                  {
                      (new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), FileSystemRights.FullControl),
-                     (new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null), FileSystemRights.FullControl),
+                     (administrators, FileSystemRights.FullControl),
                  })
             security.AddAccessRule(new FileSystemAccessRule(sid, rights, inherit, PropagationFlags.None, AccessControlType.Allow));
         new DirectoryInfo(path).Create(security);
@@ -326,56 +337,114 @@ public static class ServiceCommands
     }
 
     /// <summary>
-    /// Folders Windows itself gives every user some default write access to (creating their own new, unrelated item there), by design
-    /// and regardless of this installation: never a signal about whether <em>this</em> executable can be tampered with, so
-    /// <see cref="IsWritableOnlyByTrustedAccounts"/> never treats one of these, reached as an immediate parent, as untrusted.
+    /// The rights that let an account replace or take over an existing file or folder outright: delete it (itself or, for a folder,
+    /// everything inside), change its permissions, or take ownership of it (and from there grant itself anything). Used for every
+    /// ancestor folder in <see cref="IsWritableOnlyByTrustedAccounts"/>'s walk to the drive root - unlike <see cref="WriteRights"/>, it
+    /// excludes merely creating a new, unrelated item in that folder: every one of Windows' own top-level folders (%ProgramData%,
+    /// the drive root itself, and others) grants that to broad groups by default, which says nothing about whether this particular
+    /// installation, already inside one of them, can be replaced.
     /// </summary>
-    private static readonly Lazy<string[]> SharedSystemDirectories = new(() =>
-    [
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-        Environment.GetFolderPath(Environment.SpecialFolder.Windows),
-        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
-        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-    ]);
+    [SupportedOSPlatform("windows")]
+    internal const FileSystemRights ReplaceRights = FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles
+        | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
 
     /// <summary>
-    /// Whether <paramref name="path"/>'s own effective access control (its explicit rules and whatever its ancestors propagate down to
-    /// it - a profile folder's grant to its owner does, Program Files's restriction to TrustedInstaller/SYSTEM/Administrators does too)
-    /// and its immediate parent folder's own rules grant write access to no account other than
-    /// <see cref="ServiceDefinition.TrustedExecutableWriterSids"/>: whether an account other than those could replace the file, or
-    /// plant one directly beside it, with its own. The parent is skipped when it is itself one of <see cref="SharedSystemDirectories"/>
-    /// or the drive root - Windows' own default, "this folder only" convenience grants there (for example everyone being able to create
-    /// their own new top-level folder under %ProgramData%) are not about this specific install and are never inherited by what is
-    /// already inside it. A path with nothing at all on disk is refused too: there is nothing to vouch for its trustworthiness.
+    /// Every write-capable right a file or folder's own access control can grant, used for the exact file or folder under judgment
+    /// (the executable itself, or one of its sibling files). Deliberately not the composite FileSystemRights.Modify or FullControl:
+    /// their own numeric value already has the read/execute bits turned on too, so testing against them directly would wrongly match a
+    /// plain Read&amp;Execute grant (it shares those bits with Modify) - every real write-capable right already sets one of these bits
+    /// on its own, Modify and FullControl included.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    internal const FileSystemRights WriteRights = FileSystemRights.WriteData | FileSystemRights.AppendData
+        | FileSystemRights.WriteExtendedAttributes | FileSystemRights.WriteAttributes | ReplaceRights;
+
+    /// <summary>
+    /// Whether <paramref name="path"/> (after resolving it - and, for the check below, every ancestor folder - past any reparse point:
+    /// trusting a symbolic link or junction without resolving it first would let whoever planted it point an otherwise clean-looking
+    /// path at their own file) can be replaced by nobody other than <see cref="ServiceDefinition.TrustedExecutableWriterSids"/>:
+    /// <list type="bullet">
+    /// <item>the file or folder itself, and every other file beside it in the same folder tree (checked with <see cref="WriteRights"/>:
+    /// a sibling DLL an untrusted account could replace runs that account's code just the same as the executable itself would) - a
+    /// reparse point anywhere among them is refused outright, never silently resolved and trusted;</item>
+    /// <item>every ancestor folder up to the drive root (checked with the narrower <see cref="ReplaceRights"/>, skipping none of them:
+    /// a profile folder's grant to its owner propagates down and is caught this way, Program Files's restriction to
+    /// TrustedInstaller/SYSTEM/Administrators does too);</item>
+    /// <item>the owner of every one of the above (<see cref="AccessRuleFacts"/> yields it as its own always-write fact): the owner can
+    /// always rewrite an object's access rules regardless of what they currently say, so it is the real trust anchor, not merely a
+    /// cross-check of what the rules already say.</item>
+    /// </list>
+    /// A path with nothing at all on disk is refused too: there is nothing to vouch for its trustworthiness. Any error reading an ACL,
+    /// an owner or a folder's contents along the way (a path that disappears mid-check, a folder this process cannot itself list) also
+    /// counts as untrusted: a path this check cannot fully verify is never silently given the benefit of the doubt.
     /// </summary>
     [SupportedOSPlatform("windows")]
     internal static bool IsWritableOnlyByTrustedAccounts(string path)
     {
-        var full = Path.GetFullPath(path);
-        if (!File.Exists(full) && !Directory.Exists(full)) return false;
-        if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(full))) return false;
-        var parent = Path.GetDirectoryName(full);
-        if (parent is null || !Directory.Exists(parent)) return true;
-        if (string.Equals(Path.GetPathRoot(parent), parent, StringComparison.OrdinalIgnoreCase)) return true;
-        if (SharedSystemDirectories.Value.Any(d => string.Equals(d, parent, StringComparison.OrdinalIgnoreCase))) return true;
-        return !ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(parent));
+        try
+        {
+            var full = ResolveRealPath(Path.GetFullPath(path));
+            if (!File.Exists(full) && !Directory.Exists(full)) return false;
+            if (IsReparsePoint(full)) return false;
+            var folder = File.Exists(full) ? Path.GetDirectoryName(full) : full;
+            if (folder is null || !Directory.Exists(folder)) return false;
+            foreach (var entry in Directory.EnumerateFileSystemEntries(folder, "*", SearchOption.AllDirectories))
+            {
+                if (IsReparsePoint(entry)) return false;
+                if (File.Exists(entry) && ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(entry, WriteRights))) return false;
+            }
+            if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(full, WriteRights))) return false;
+            for (string? current = folder; current is not null; current = Path.GetDirectoryName(current))
+            {
+                current = ResolveRealPath(current);
+                if (!Directory.Exists(current)) return false;
+                if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(current, ReplaceRights))) return false;
+                if (string.Equals(Path.GetPathRoot(current), current, StringComparison.OrdinalIgnoreCase)) break;
+            }
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            return false;
+        }
     }
 
-    /// <summary>The access control entries of a file or folder, as the facts <see cref="ServiceDefinition.HasUntrustedWriteAccess"/> needs.</summary>
-    [SupportedOSPlatform("windows")]
-    internal static IEnumerable<ServiceDefinition.AccessRuleFact> AccessRuleFacts(string path)
+    private static bool IsReparsePoint(string path) => File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
+
+    /// <summary>The final target of <paramref name="path"/> when it is itself a symbolic link or a junction; <paramref name="path"/>
+    /// unchanged otherwise (including when nothing exists there yet).</summary>
+    private static string ResolveRealPath(string path)
     {
-        // Only the write-specific bits: FileSystemRights.Modify and FullControl are composites whose own numeric value already has the
-        // read/execute bits turned on too, so "(rights & Modify) != 0" would wrongly match a plain Read&Execute grant (it shares those
-        // bits with Modify) - every real write-capable right (Write, Modify, FullControl) already has one of these bits set on its own.
-        const FileSystemRights writeMask = FileSystemRights.WriteData | FileSystemRights.AppendData | FileSystemRights.WriteExtendedAttributes
-            | FileSystemRights.WriteAttributes | FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles
-            | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
-        var rules = Directory.Exists(path)
-            ? new DirectoryInfo(path).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier))
-            : new FileInfo(path).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier));
-        foreach (FileSystemAccessRule rule in rules)
+        // A drive root can never itself be a reparse point, and asking Windows to resolve one as a potential link target throws
+        // (there is no parent directory entry to look it up by) rather than simply saying "no link here".
+        if (string.Equals(Path.GetPathRoot(path), path, StringComparison.OrdinalIgnoreCase)) return path;
+        if (!File.Exists(path) && !Directory.Exists(path)) return path;
+        FileSystemInfo info = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+        return info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? path;
+    }
+
+    /// <summary>
+    /// The access control entries of a file or folder, as the facts <see cref="ServiceDefinition.HasUntrustedWriteAccess"/> needs,
+    /// judged against <paramref name="writeMask"/> (<see cref="WriteRights"/> for the file or folder itself,
+    /// <see cref="ReplaceRights"/> for an ancestor folder in the walk).
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    internal static IEnumerable<ServiceDefinition.AccessRuleFact> AccessRuleFacts(string path, FileSystemRights writeMask)
+    {
+        const AccessControlSections sections = AccessControlSections.Owner | AccessControlSections.Access;
+        FileSystemSecurity security = Directory.Exists(path)
+            ? new DirectoryInfo(path).GetAccessControl(sections)
+            : new FileInfo(path).GetAccessControl(sections);
+        // The owner can always rewrite this object's own access rules (WRITE_DAC is an owner's implicit right, with or without an
+        // explicit ACE saying so) regardless of what they currently say: yielded as its own always-write fact, so the existing
+        // HasUntrustedWriteAccess check rejects an untrusted owner exactly like it would an untrusted ACE, no separate code path needed.
+        if (security.GetOwner(typeof(SecurityIdentifier)) is SecurityIdentifier owner)
+            yield return new ServiceDefinition.AccessRuleFact(owner.Value, Write: true, Allow: true);
+        foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
         {
+            // An "inherit only" entry does not apply to this object itself (it only stages what a future child created under it would
+            // inherit): counting it here would judge this object by a right nothing can use against it yet.
+            if (rule.PropagationFlags.HasFlag(PropagationFlags.InheritOnly)) continue;
             // A SID that no longer resolves to an account (IdentityReference stays a SecurityIdentifier in that case too) is kept as
             // its string form: an orphaned SID is never one of the trusted ones, so it still counts as untrusted, never silently skipped.
             yield return new ServiceDefinition.AccessRuleFact(((SecurityIdentifier)rule.IdentityReference).Value,

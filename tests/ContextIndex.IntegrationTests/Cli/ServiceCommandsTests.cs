@@ -5,7 +5,6 @@
 using System.Security.AccessControl;
 using System.Security.Principal;
 using ContextIndex.Cli;
-using ContextIndex.Infrastructure.Hosting;
 
 namespace ContextIndex.IntegrationTests.Cli;
 
@@ -27,26 +26,25 @@ public sealed class ServiceCommandsTests
     }
 
     [Fact]
-    public void A_freshly_created_tray_task_temp_directory_is_writable_only_by_trusted_accounts()
+    public void Creating_the_tray_task_temp_directory_needs_an_elevated_administrator_token()
     {
         if (!OperatingSystem.IsWindows()) return;
-        var directory = ServiceCommands.CreateTrayTaskTempDirectory();
+        // Real use is always already elevated ("contextindex service install" requires Environment.IsPrivilegedProcess before it gets
+        // anywhere near this): setting the new folder's owner to BUILTIN\Administrators (so it is not left owned by whichever admin's
+        // personal account happened to run the install - IsWritableOnlyByTrustedAccounts checks the owner, not just the ACL) needs that
+        // same elevation. This test process is deliberately not elevated, so it hits the same boundary a real caller would not.
+        // (A direct call, not a lambda passed to Assert.Throws: the platform-compat analyzer does not see the OperatingSystem.IsWindows
+        // guard above through a closure.)
+        Exception? thrown = null;
         try
         {
-            Assert.True(Directory.Exists(directory));
-            // Reading the ACL back (what IsWritableOnlyByTrustedAccounts does) needs only READ_CONTROL, which an object's creator keeps
-            // regardless of the DACL it was created with; writing a file into it (what "contextindex service install" itself does right
-            // after, already elevated) is deliberately refused to this non-elevated test process by the very ACL under test, so it is not
-            // exercised here - proof enough on its own that the directory really is Administrators/SYSTEM-only.
-            Assert.True(ServiceCommands.IsWritableOnlyByTrustedAccounts(directory));
-            Assert.Throws<UnauthorizedAccessException>(() => File.WriteAllText(Path.Combine(directory, "contextindex-tray-task-test.xml"), "<Task/>"));
+            ServiceCommands.CreateTrayTaskTempDirectory();
         }
-        finally
+        catch (Exception ex)
         {
-            // Best effort: this test process itself is not necessarily an elevated Administrator (the ACL this directory was created
-            // with is deliberately Administrators-only, so a non-elevated cleanup here can fail the same way an attacker's would).
-            TestPaths.TryDeleteDirectory(directory);
+            thrown = ex;
         }
+        Assert.IsType<IOException>(thrown);
     }
 
     [Fact]
@@ -74,9 +72,9 @@ public sealed class ServiceCommandsTests
         // FileSystemRights.Modify and FullControl are composite values that already have the Read&Execute bits turned on, so a naive
         // "(rights & FileSystemRights.Modify) != 0" would wrongly treat a plain Read&Execute grant as if it included write access
         // (they share bits) - this is exactly the grant every real, correctly installed program folder gives Everyone/Users/
-        // ALL APPLICATION PACKAGES, so getting it wrong would refuse the autostart for every normal installation. Checked against
-        // AccessRuleFacts directly (not the full IsWritableOnlyByTrustedAccounts, which also judges the parent folder - %TEMP% itself
-        // is never a trusted parent, which is not what this regression test is about).
+        // ALL APPLICATION PACKAGES, so getting it wrong would refuse the autostart for every normal installation. Checked against the
+        // Everyone fact alone (not the file's owner fact AccessRuleFacts also yields, which this test's own personal account - not one
+        // of the trusted ones - would always fail; ownership has its own, separate regression test below).
         var file = Path.Combine(Path.GetTempPath(), $"ci-service-commands-ro-{Guid.NewGuid():N}.txt");
         File.WriteAllText(file, "read and execute only");
         try
@@ -91,15 +89,53 @@ public sealed class ServiceCommandsTests
             security.AddAccessRule(new FileSystemAccessRule(administrators, FileSystemRights.FullControl, AccessControlType.Allow));
             new FileInfo(file).SetAccessControl(security);
             var everyoneSid = everyone.Value;
-            var facts = ServiceCommands.AccessRuleFacts(file).ToList();
-            var everyoneFact = Assert.Single(facts, f => f.Sid == everyoneSid);
+            var everyoneFact = Assert.Single(ServiceCommands.AccessRuleFacts(file, ServiceCommands.WriteRights), f => f.Sid == everyoneSid);
             Assert.False(everyoneFact.Write);
-            Assert.False(ServiceDefinition.HasUntrustedWriteAccess(facts));
         }
         finally
         {
             File.Delete(file);
         }
+    }
+
+    [Fact]
+    public void An_object_owned_by_a_personal_account_is_untrusted_even_with_a_locked_down_dacl()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // A pristine SYSTEM/Administrators-only DACL is not enough on its own: the owner can always rewrite it regardless of what it
+        // currently says, so an object owned by anyone outside TrustedExecutableWriterSids must still be refused - including this test
+        // process's own, perfectly legitimate (non-elevated) account, which is exactly who ends up owning a file it creates without
+        // elevation (the same reason CreateTrayTaskTempDirectory above needs elevation to assign Administrators as owner instead).
+        var file = Path.Combine(Path.GetTempPath(), $"ci-service-commands-owner-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(file, "owned by a personal account");
+        try
+        {
+            var security = new FileInfo(file).GetAccessControl();
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            var system = new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null);
+            var administrators = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
+            security.AddAccessRule(new FileSystemAccessRule(system, FileSystemRights.FullControl, AccessControlType.Allow));
+            security.AddAccessRule(new FileSystemAccessRule(administrators, FileSystemRights.FullControl, AccessControlType.Allow));
+            new FileInfo(file).SetAccessControl(security);
+            Assert.False(ServiceCommands.IsWritableOnlyByTrustedAccounts(file));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public void The_ancestor_walk_reaches_the_drive_root_without_throwing()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // A drive root is not itself a reparse point and resolving one as a potential link target used to throw
+        // (DirectoryNotFoundException: "Could not find a part of the path 'C:\'") rather than simply reporting "not a link" - this is a
+        // real, small, SYSTEM/Administrators-owned file whose ancestor walk goes all the way up to the drive root (its folder has no
+        // subfolders of its own, so this stays fast). Skipped if this Windows installation does not have it for some reason.
+        var hosts = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "drivers", "etc", "hosts");
+        Assert.SkipWhen(!File.Exists(hosts), "No hosts file on this machine.");
+        Assert.True(ServiceCommands.IsWritableOnlyByTrustedAccounts(hosts));
     }
 
     [Fact]
@@ -109,5 +145,36 @@ public sealed class ServiceCommandsTests
         // Neither a file nor a directory exists at this path at all: nothing to read an ACL from, so it is never trusted.
         var missing = Path.Combine(Path.GetTempPath(), $"ci-service-commands-missing-{Guid.NewGuid():N}.xml");
         Assert.False(ServiceCommands.IsWritableOnlyByTrustedAccounts(missing));
+    }
+
+    [Fact]
+    public void A_symbolic_link_is_refused_without_trusting_whatever_it_points_at()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // A reparse point is refused outright, before even looking at what it resolves to: a legitimate installation of this product
+        // never uses one next to its executable, and an untrusted account able to plant a symbolic link there could otherwise point an
+        // otherwise clean-looking path at a file of its own.
+        var target = Path.Combine(Path.GetTempPath(), $"ci-service-commands-link-target-{Guid.NewGuid():N}.txt");
+        var link = Path.Combine(Path.GetTempPath(), $"ci-service-commands-link-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(target, "link target");
+        try
+        {
+            File.CreateSymbolicLink(link, target);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Needs an elevated token or Developer Mode on this machine; not exercised here either way.
+            File.Delete(target);
+            return;
+        }
+        try
+        {
+            Assert.False(ServiceCommands.IsWritableOnlyByTrustedAccounts(link));
+        }
+        finally
+        {
+            File.Delete(link);
+            File.Delete(target);
+        }
     }
 }
