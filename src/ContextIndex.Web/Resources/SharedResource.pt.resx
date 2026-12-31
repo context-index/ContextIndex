@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Chave de API criada</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>p. ex. Claude Code no meu portátil</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Vazio = os mesmos projetos que podes ler (avaliado em cada pedido).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>Chave de API rodada</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>As chaves de API autenticam ferramentas, scripts, a ferramenta de linha de comandos e clientes MCP (X-Api-Key ou Authorization: Bearer). As chaves só de leitura apenas leem conhecimento; as chaves com acesso de escrita ou de administração também podem fazer alterações através da API HTTP, nunca mais do que o respetivo proprietário pode.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Segredo da chave de API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copia a chave agora. É mostrada apenas uma vez e não pode ser recuperada.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Vazio = predefinição do sistema</value></data>
   <data name="IpAddress" xml:space="preserve"><value>Endereço IP</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>Chave de API «{0}» revogada.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>Chave de API «{0}» rodada.</value></data>
   <data name="Keys" xml:space="preserve"><value>Chaves</value></data>
   <data name="KindCode" xml:space="preserve"><value>Código</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Documentação</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gere projetos com uma concessão de gestão; lê os projetos concedidos.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Leitor</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>Lê os projetos concedidos e nunca gere nenhum: a função limita cada concessão, também as concessões de gestão aos seus grupos do fornecedor de identidade.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Rodar</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>Rodar a chave de API «{0}» ({1}…)? A chave antiga deixa de funcionar de imediato e é emitido um novo segredo no seu lugar.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>Rodar {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Cancelamento pedido.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} adicionados · {1} alterados · {2} eliminados · {3} mudados de nome · {4} inalterados · {5} ignorados</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Execução {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Inicia sessão para gerir chaves de API.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>Chave de API não encontrada.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>Não podes revogar esta chave.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>Não podes rodar esta chave.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>Esta chave já está revogada e não pode ser rodada.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>O intervalo predefinido tem de estar entre 1 e 10080 minutos.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>O atraso de monitorização tem de estar entre 1 e 600 segundos.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>As tentativas de repetição têm de estar entre 1 e 10.</value></data>

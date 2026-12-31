@@ -94,7 +94,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Projektverwaltung](./reference/project-management) | 12 | Sitzung, Administrator |
 | [Indizierung](./reference/indexing) | 6 | Lesen, Sitzung |
 | [Projektdatenbanken](./reference/project-databases) | 19 | Sitzung, Administrator |
-| [API-Schlüssel](./reference/api-keys) | 3 | Sitzung |
+| [API-Schlüssel](./reference/api-keys) | 4 | Sitzung |
 | [Berichte](./reference/reports) | 3 | Sitzung |
 | [Chat](./reference/chat) | 26 | Sitzung |
 | [Überwachung](./reference/monitoring) | 12 | Sitzung |
@@ -113,7 +113,7 @@ und andere Tools sie ebenfalls lesen können:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Lesen, Sitzung |
 
-438 Endpunkte in 24 Gruppen.
+439 Endpunkte in 24 Gruppen.
 
 ## Alle Endpunkte {#all-endpoints}
 
@@ -188,6 +188,7 @@ und andere Tools sie ebenfalls lesen können:
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit all=true). | API-Schlüssel | Sitzung |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben. | API-Schlüssel | Sitzung |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Einen API-Schlüssel sofort widerrufen. | API-Schlüssel | Sitzung |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Einen API-Schlüssel widerrufen und seinen Ersatz in einem Schritt ausstellen (gleicher Name, gleiche Projekte, Berechtigungen und Ablaufdatum). Das neue Secret wird einmalig zurückgegeben. | API-Schlüssel | Sitzung |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Index- und Nutzungsstatistiken für die Projekte des Aufrufers. | Berichte | Sitzung |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | Zusammenfassender Bericht als HTML. | Berichte | Sitzung |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | Zusammenfassender Bericht als PDF. | Berichte | Sitzung |

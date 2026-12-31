@@ -94,7 +94,7 @@ et les autres outils puissent également les lire :
 | [Gestion des projets](./reference/project-management) | 12 | Session, Administrateur |
 | [Indexation](./reference/indexing) | 6 | Lecture, Session |
 | [Bases de données de projet](./reference/project-databases) | 19 | Session, Administrateur |
-| [Clés d'API](./reference/api-keys) | 3 | Session |
+| [Clés d'API](./reference/api-keys) | 4 | Session |
 | [Rapports](./reference/reports) | 3 | Session |
 | [Chat](./reference/chat) | 26 | Session |
 | [Supervision](./reference/monitoring) | 12 | Session |
@@ -113,7 +113,7 @@ et les autres outils puissent également les lire :
 | [Observabilité](./reference/observability) | 4 | Administrateur |
 | [Plugins](./reference/plugins) | 6 | Lecture, Session |
 
-438 points de terminaison dans 24 groupes.
+439 points de terminaison dans 24 groupes.
 
 ## Tous les points de terminaison {#all-endpoints}
 
@@ -188,6 +188,7 @@ et les autres outils puissent également les lire :
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Lister les clés d'API de l'appelant (administrateurs : toutes les clés avec all=true). | Clés d'API | Session |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Créer une clé d'API (en lecture seule par défaut ; portées write et admin). Le secret n'est renvoyé qu'une seule fois. | Clés d'API | Session |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Révoquer immédiatement une clé d'API. | Clés d'API | Session |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Révoquer une clé d'API et émettre son remplacement en une seule étape (même nom, projets, portées et expiration). Le nouveau secret est renvoyé une seule fois. | Clés d'API | Session |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Statistiques d'index et d'utilisation des projets de l'appelant. | Rapports | Session |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | Rapport de synthèse au format HTML. | Rapports | Session |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | Rapport de synthèse au format PDF. | Rapports | Session |

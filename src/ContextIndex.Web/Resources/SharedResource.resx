@@ -504,6 +504,7 @@
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>e.g. Claude Code on my laptop</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Empty = the same projects you can read (evaluated on every request).</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API keys authenticate tools, scripts, the command-line tool and MCP clients (X-Api-Key or Authorization: Bearer). Read-only keys only read knowledge; keys with write or admin access can also change things over the HTTP API, never more than their owner may.</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>API key rotated</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>API key secret</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copy the key now. It is shown only once and cannot be recovered.</value></data>
   <data name="ApiKeyUsageHint" xml:space="preserve"><value>Send it as header X-Api-Key or Authorization: Bearer &lt;key&gt;. Store it in a secret store or environment variable.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Empty = system default</value></data>
   <data name="IpAddress" xml:space="preserve"><value>IP address</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>API key "{0}" revoked.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>API key "{0}" rotated.</value></data>
   <data name="Keys" xml:space="preserve"><value>Keys</value></data>
   <data name="KindCode" xml:space="preserve"><value>Code</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Documentation</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Manages projects with a Manage grant; reads granted projects.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Reader</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>Reads granted projects and never manages one: the role caps every grant, also Manage grants to their identity-provider groups.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>Rotate the API key "{0}" ({1}…)? The old key stops working immediately and a new secret is issued in its place.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>Rotate {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Cancellation requested.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} added · {1} changed · {2} deleted · {3} renamed · {4} unchanged · {5} skipped</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Run {0}</value></data>
@@ -1362,6 +1367,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Sign in to manage API keys.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>API key not found.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>You cannot revoke this key.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>You cannot rotate this key.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>This key is already revoked and cannot be rotated.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>The default interval must be between 1 and 10080 minutes.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>The watch debounce must be between 1 and 600 seconds.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Retry attempts must be between 1 and 10.</value></data>

@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-440 من الأوامر في 52 من المجموعات.
+441 من الأوامر في 52 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -97,6 +97,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`api-keys list`](#api-keys-list) | محلي أو بعيد | سرد مفاتيح API (محليًا: كل المفاتيح؛ عن بُعد: مفاتيحك، ومع --all مفاتيح كل المستخدمين للمسؤولين). |
 | [`api-keys create`](#api-keys-create) | محلي أو بعيد | إنشاء مفتاح API وطباعة سرّه مرة واحدة. |
 | [`api-keys revoke`](#api-keys-revoke) | محلي أو بعيد | إبطال مفتاح API فورًا. |
+| [`api-keys rotate`](#api-keys-rotate) | محلي أو بعيد | يُبطل مفتاح API ويُصدر بديله في خطوة واحدة (نفس الاسم والمشاريع والصلاحيات وتاريخ الانتهاء)؛ يطبع السر الجديد مرة واحدة. |
 | [`account notifications show`](#account-notifications-show) | بعيد | اشتراكاتك في الإشعارات وقنواتها وإعداداتها. |
 | [`account notifications preferences`](#account-notifications-preferences) | بعيد | الاشتراك في أنواع الإشعارات أو إلغاء الاشتراك فيها لكل قناة (type:channel). |
 | [`account notifications reset`](#account-notifications-reset) | بعيد | إعادة اشتراكاتك إلى القيم الافتراضية. |
@@ -2085,6 +2086,22 @@ contextindex api-keys revoke <id|prefix>
 | الوضع | محلي أو بعيد |
 | HTTP API | `DELETE /api/v1/account/api-keys/{id}` |
 | سجل التدقيق | `apikey.revoked` |
+
+### `contextindex api-keys rotate` {#api-keys-rotate}
+
+يُبطل مفتاح API ويُصدر بديله في خطوة واحدة (نفس الاسم والمشاريع والصلاحيات وتاريخ الانتهاء)؛ يطبع السر الجديد مرة واحدة.
+
+للمالك فقط (يستخدم المسؤولون api-keys revoke على مفتاح مستخدم آخر بدلاً من ذلك)؛ الوضع المحلي هو حدود الثقة لمجلد البيانات، ويمكنه تدوير مفتاح أي مستخدم، مثل api-keys create --user.
+
+```text
+contextindex api-keys rotate <id|prefix>
+```
+
+| | |
+|---|---|
+| الوضع | محلي أو بعيد |
+| HTTP API | `POST /api/v1/account/api-keys/{id}/rotate` |
+| سجل التدقيق | `apikey.rotated` |
 
 ## `account` {#account}
 

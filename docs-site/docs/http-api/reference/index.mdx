@@ -95,7 +95,7 @@ and other tools can read them too:
 | [Project management](./reference/project-management) | 12 | Session, Administrator |
 | [Indexing](./reference/indexing) | 6 | Read, Session |
 | [Project databases](./reference/project-databases) | 19 | Session, Administrator |
-| [API keys](./reference/api-keys) | 3 | Session |
+| [API keys](./reference/api-keys) | 4 | Session |
 | [Reports](./reference/reports) | 3 | Session |
 | [Chat](./reference/chat) | 26 | Session |
 | [Monitoring](./reference/monitoring) | 12 | Session |
@@ -114,7 +114,7 @@ and other tools can read them too:
 | [Observability](./reference/observability) | 4 | Administrator |
 | [Plugins](./reference/plugins) | 6 | Read, Session |
 
-438 endpoints in 24 groups.
+439 endpoints in 24 groups.
 
 ## All endpoints {#all-endpoints}
 
@@ -189,6 +189,7 @@ and other tools can read them too:
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | List the caller's API keys (administrators: all keys with all=true). | API keys | Session |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | API keys | Session |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Revoke an API key immediately. | API keys | Session |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Revoke an API key and issue its replacement in one step (same name, projects, scopes and expiry). The new secret is returned once. | API keys | Session |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Index and usage statistics for the caller's projects. | Reports | Session |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | Summary report as HTML. | Reports | Session |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | Summary report as PDF. | Reports | Session |

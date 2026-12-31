@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Clé d'API créée</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>p. ex. Claude Code sur mon portable</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Vide = les mêmes projets que ceux que tu peux lire (évalué à chaque requête).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>Clé d'API pivotée</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Les clés d'API authentifient les outils, les scripts, l'outil en ligne de commande et les clients MCP (X-Api-Key ou Authorization: Bearer). Les clés en lecture seule ne font que lire les connaissances ; les clés avec un accès en écriture ou d'administration peuvent aussi modifier des éléments par l'API HTTP, jamais plus que ce que leur propriétaire peut faire.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Secret de la clé d'API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copie la clé maintenant. Elle n'est affichée qu'une seule fois et ne peut pas être récupérée.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Vide = valeur par défaut du système</value></data>
   <data name="IpAddress" xml:space="preserve"><value>Adresse IP</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>Clé d'API « {0} » révoquée.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>Clé d'API « {0} » pivotée.</value></data>
   <data name="Keys" xml:space="preserve"><value>Clés</value></data>
   <data name="KindCode" xml:space="preserve"><value>Code</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Documentation</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gère les projets pour lesquels il dispose d'une attribution de gestion ; lit les projets attribués.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lecteur</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>Lit les projets attribués et n'en gère aucun : le rôle plafonne chaque attribution, y compris les attributions de gestion à ses groupes du fournisseur d'identité.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Faire pivoter</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>Faire pivoter la clé d'API « {0} » ({1}…) ? L’ancienne clé cesse de fonctionner immédiatement et un nouveau secret est émis à sa place.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>Faire pivoter {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Annulation demandée.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} ajoutés · {1} modifiés · {2} supprimés · {3} renommés · {4} inchangés · {5} ignorés</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Exécution {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Connecte-toi pour gérer les clés d'API.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>Clé d'API introuvable.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>Tu ne peux pas révoquer cette clé.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>Tu ne peux pas faire pivoter cette clé.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>Cette clé est déjà révoquée et ne peut pas être remplacée par une rotation.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>L'intervalle par défaut doit être compris entre 1 et 10080 minutes.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>Le délai d'anti-rebond de la surveillance doit être compris entre 1 et 600 secondes.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Le nombre de nouvelles tentatives doit être compris entre 1 et 10.</value></data>

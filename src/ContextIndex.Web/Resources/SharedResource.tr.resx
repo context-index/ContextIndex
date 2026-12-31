@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>API anahtarı oluşturuldu</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>ör. dizüstü bilgisayarımdaki Claude Code</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Boş = okuyabildiğin projelerle aynı (her istekte değerlendirilir).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>API anahtarı döndürüldü</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API anahtarları araçların, betiklerin, komut satırı aracının ve MCP istemcilerinin kimliğini doğrular (X-Api-Key veya Authorization: Bearer). Salt okunur anahtarlar yalnızca bilgi okur; yazma veya yönetim erişimi olan anahtarlar HTTP API üzerinden değişiklik de yapabilir, ancak hiçbir zaman sahibinin yapabileceğinden fazlasını yapamaz.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>API anahtarı gizli değeri</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Anahtarı şimdi kopyala. Yalnızca bir kez gösterilir ve kurtarılamaz.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Boş = sistem varsayılanı</value></data>
   <data name="IpAddress" xml:space="preserve"><value>IP adresi</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>"{0}" API anahtarı iptal edildi.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>"{0}" API anahtarı döndürüldü.</value></data>
   <data name="Keys" xml:space="preserve"><value>Anahtarlar</value></data>
   <data name="KindCode" xml:space="preserve"><value>Kod</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Dokümantasyon</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Yönetme izni olan projeleri yönetir; izin verilen projeleri okur.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Okuyucu</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>İzin verilen projeleri okur ve hiçbirini yönetmez: rol, kimlik sağlayıcısı gruplarına verilen yönetme izinleri dahil her iznin üst sınırıdır.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Döndür</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>"{0}" API anahtarı ({1}…) döndürülsün mü? Eski anahtar hemen çalışmayı durdurur ve yerine yeni bir gizli anahtar verilir.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>Döndür: {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>İptal istendi.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} eklendi · {1} değişti · {2} silindi · {3} yeniden adlandırıldı · {4} değişmedi · {5} atlandı</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Çalışma {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>API anahtarlarını yönetmek için oturum aç.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>API anahtarı bulunamadı.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>Bu anahtarı iptal edemezsin.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>Bu anahtarı döndüremezsin.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>Bu anahtar zaten iptal edildi ve döndürülemez.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>Varsayılan aralık 1 ile 10080 dakika arasında olmalıdır.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>İzleme bekleme süresi 1 ile 600 saniye arasında olmalıdır.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Yeniden deneme sayısı 1 ile 10 arasında olmalıdır.</value></data>

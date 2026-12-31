@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Chiave API creata</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>ad es. Claude Code sul mio portatile</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Vuoto = gli stessi progetti leggibili dall'utente (valutati a ogni richiesta).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>Chiave API ruotata</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Le chiavi API autenticano strumenti, script, lo strumento da riga di comando e i client MCP (X-Api-Key o Authorization: Bearer). Le chiavi di sola lettura leggono soltanto la conoscenza; le chiavi con accesso in scrittura o di amministrazione possono anche apportare modifiche tramite l'API HTTP, mai più di quanto possa il loro proprietario.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Segreto della chiave API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copiare la chiave ora. Viene mostrata una sola volta e non può essere recuperata.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Vuoto = predefinito di sistema</value></data>
   <data name="IpAddress" xml:space="preserve"><value>Indirizzo IP</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>Chiave API «{0}» revocata.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>Chiave API «{0}» ruotata.</value></data>
   <data name="Keys" xml:space="preserve"><value>Chiavi</value></data>
   <data name="KindCode" xml:space="preserve"><value>Codice</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Documentazione</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Gestisce i progetti con una concessione di gestione; legge i progetti concessi.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lettore</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>Legge i progetti concessi e non ne gestisce nessuno: il ruolo limita ogni concessione, anche le concessioni di gestione ai suoi gruppi del provider di identità.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Ruota</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>Ruotare la chiave API «{0}» ({1}…)? La vecchia chiave smette di funzionare immediatamente e viene emesso un nuovo segreto al suo posto.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>Ruota {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Annullamento richiesto.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} aggiunti · {1} modificati · {2} eliminati · {3} rinominati · {4} invariati · {5} ignorati</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Esecuzione {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Accedere per gestire le chiavi API.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>Chiave API non trovata.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>Non è possibile revocare questa chiave.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>Non è possibile ruotare questa chiave.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>Questa chiave è già stata revocata e non può essere ruotata.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>L'intervallo predefinito deve essere compreso tra 1 e 10080 minuti.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>Il ritardo di debounce del monitoraggio deve essere compreso tra 1 e 600 secondi.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>I tentativi di ripetizione devono essere compresi tra 1 e 10.</value></data>

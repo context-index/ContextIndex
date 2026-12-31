@@ -211,6 +211,8 @@
   "1-3650 days. Local mode needs it or --no-expiry.": "1-3650 ημέρες. Η τοπική λειτουργία το απαιτεί ή το --no-expiry.",
   "The key never expires.": "Το κλειδί δεν λήγει ποτέ.",
   "Limit the key to this project (repeatable; not with admin).": "Περιορισμός του κλειδιού σε αυτό το έργο (επαναλαμβανόμενη· όχι με admin).",
+  "Revoke an API key and issue its replacement in one step (same name, projects, scopes, expiry); prints the new secret once.": "Ανακαλεί ένα κλειδί API και εκδίδει τον αντικαταστάτη του σε ένα βήμα (ίδιο όνομα, έργα, εμβέλειες, λήξη)· εκτυπώνει το νέο μυστικό μία φορά.",
+  "Owner only (administrators use api-keys revoke on another user's key instead); local mode is the trust boundary of the data directory and may rotate any user's key, like api-keys create --user.": "Μόνο ο κάτοχος (οι διαχειριστές χρησιμοποιούν αντ' αυτού api-keys revoke στο κλειδί άλλου χρήστη)· η τοπική λειτουργία είναι το όριο εμπιστοσύνης του καταλόγου δεδομένων και μπορεί να περιστρέψει το κλειδί οποιουδήποτε χρήστη, όπως api-keys create --user.",
   "Revoke an API key immediately.": "Άμεση ανάκληση ενός κλειδιού API.",
   "Your notification subscriptions, channels and settings.": "Οι συνδρομές, τα κανάλια και οι ρυθμίσεις ειδοποιήσεών σου.",
   "Subscribe or unsubscribe notification types per channel (type:channel).": "Εγγραφή ή διαγραφή συνδρομής σε τύπους ειδοποιήσεων ανά κανάλι (type:channel).",

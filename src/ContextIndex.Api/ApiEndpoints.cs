@@ -412,6 +412,18 @@ public static class ApiEndpoints
                 await service.RevokeAsync(await http.GetAccessScopeAsync(), id, http.RequestAborted);
                 return Results.NoContent();
             }).Audited("apikey.revoked").WithSummary("Revoke an API key immediately.").Produces(StatusCodes.Status204NoContent);
+        keys.MapPost("/{id:guid}/rotate", async (HttpContext http, ApiKeyService service, Guid id) =>
+            {
+                var rotated = await service.RotateAsync(await http.GetAccessScopeAsync(), id, allowOtherOwner: false, http.RequestAborted);
+                return Results.Ok(new CreatedApiKeyResponse(rotated.Key.Id, rotated.Key.Name, rotated.Key.Prefix, rotated.Secret, rotated.Key.ExpiresAt,
+                    rotated.Key.ProjectIds, ApiKeyScopes.Normalize(rotated.Key.Scopes), rotated.Key.OwnerUserId));
+            }).Audited("apikey.rotated").WithSummary("Revoke an API key and issue its replacement in one step (same name, projects, scopes and expiry). The new secret is returned once.")
+            .WithDescription("Rotating is revoke+create in one atomic step: the old key stops working immediately and a new key with the same name, " +
+                             "project restriction, scopes and expiry (the old key's exact expiry, never extended or reset) takes its place. Owner only " +
+                             "(never an administrator rotating another user's key over the HTTP API: unlike Revoke, Rotate hands the caller a live " +
+                             "secret; administrators keep using Revoke on other users' keys). An API key may rotate only the exact key that " +
+                             "authenticated it.")
+            .Produces<CreatedApiKeyResponse>();
 
         var admin = api.MapGroup("/admin").RequireAuthorization(Policies.Administrator).AddEndpointFilter<AdministratorScopeFilter>().WithTags("Administration");
         admin.MapGet("/settings", async (ISettingsStore settings) => Results.Ok(await settings.GetAsync()))

@@ -16,6 +16,7 @@ So liest du diese Seite und die `curl`-Beispiele: [API-Referenz](../reference).
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Die API-Schlüssel des Aufrufers auflisten (Administratoren: alle Schlüssel mit all=true). | Sitzung |
 | [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Einen API-Schlüssel erstellen (standardmässig nur Lesezugriff; Scopes write und admin). Der geheime Wert wird einmalig zurückgegeben. | Sitzung |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Einen API-Schlüssel sofort widerrufen. | Sitzung |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](#post-account-api-keys-id-rotate) | Einen API-Schlüssel widerrufen und seinen Ersatz in einem Schritt ausstellen (gleicher Name, gleiche Projekte, Berechtigungen und Ablaufdatum). Das neue Secret wird einmalig zurückgegeben. | Sitzung |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
@@ -146,6 +147,46 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/account/api-keys/{id}/rotate` {#post-account-api-keys-id-rotate}
+
+Einen API-Schlüssel widerrufen und seinen Ersatz in einem Schritt ausstellen (gleicher Name, gleiche Projekte, Berechtigungen und Ablaufdatum). Das neue Secret wird einmalig zurückgegeben.
+
+Rotieren ist Widerrufen+Erstellen in einem atomaren Schritt: Der alte Schlüssel funktioniert sofort nicht mehr, und ein neuer Schlüssel mit demselben Namen, derselben Projekteinschränkung, denselben Berechtigungen und demselben Ablaufdatum (das genaue Ablaufdatum des alten Schlüssels, nie verlängert oder zurückgesetzt) tritt an seine Stelle. Nur der Eigentümer (nie ein Administrator, der den Schlüssel eines anderen Benutzers über die HTTP-API rotiert: Anders als Widerrufen übergibt Rotieren dem Aufrufer ein funktionierendes Secret; Administratoren widerrufen weiterhin die Schlüssel anderer Benutzer). Ein API-Schlüssel kann nur genau den Schlüssel rotieren, mit dem er sich authentifiziert hat.
+
+| | |
+|---|---|
+| Zugriff | Sitzung: ein angemeldeter Benutzer oder ein API-Schlüssel mit dem Scope `write`. Endpunkte eines Projekts prüfen zusätzlich die Berechtigung für dieses Projekt ([wer was aufrufen darf](../authentication#who-may-call-what)). |
+| Authentifizierung | API-Schlüssel in `X-Api-Key`; `Authorization: Bearer` mit einem API-Schlüssel (`cix_…`) oder einem OAuth-Zugriffstoken (Scope `contextindex.read`); Browsersitzung (Cookie `ContextIndex.Auth`); API-Schlüssel benötigen den Scope `write`; OAuth-Zugriffstoken erhalten `403` |
+| CSRF-Header | `X-Requested-With: ContextIndex` bei der Browsersitzung ([warum](../authentication#the-csrf-header)) |
+| Ratenlimit | [API](../versioning#rate-limits): pro API-Schlüssel, sonst pro Benutzer, sonst pro Clientadresse |
+
+**Parameter**
+
+| Name | Ort | Typ | Erforderlich | Standardwert | Beschreibung |
+|---|---|---|---|---|---|
+| `id` | Pfad | Zeichenfolge (uuid) | ja |  | ID des API-Schlüssels (id in der Schlüsselliste; nicht das Geheimnis). |
+| `X-Requested-With` | Header | Zeichenfolge, einer der Werte `ContextIndex` | ja | `ContextIndex` | CSRF-Schutz der Browser-Sitzung: Zustandsändernde Anfragen müssen genau diesen Header mit diesem Wert senden (hier vorausgefüllt). |
+
+**Antworten**
+
+| Status | Bedeutung | Inhalt |
+|---|---|---|
+| `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | Ungültige Anfrage | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `401` | Nicht autorisiert | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `403` | Verboten | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `404` | Nicht gefunden | `application/problem+json`: [Problemdetails](../errors#the-format) |
+| `429` | Zu viele Anfragen | `application/problem+json`: [Problemdetails](../errors#the-format) |
+
+**Beispiel**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/rotate"
 ```
 
 ## Schemas {#schemas}
