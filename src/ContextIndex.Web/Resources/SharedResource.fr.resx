@@ -1965,6 +1965,7 @@
   <data name="ModelDeleted" xml:space="preserve"><value>Modèle {0} supprimé.</value></data>
   <data name="UseThisModel" xml:space="preserve"><value>Utiliser ce modèle</value></data>
   <data name="ModelAlternatives" xml:space="preserve"><value>Alternatives : des serveurs d'embedding tels qu'Ollama, LM Studio, llama.cpp ou vLLM (API compatible OpenAI) peuvent être utilisés avec un nouveau profil – utile pour les serveurs GPU ou les modèles absents du catalogue.</value></data>
+  <data name="ModelCatalogLoadMore" xml:space="preserve"><value>Charger {0, plural, one {# modèle installé de plus} other {# modèles installés de plus}}</value></data>
   <data name="EmbeddingProgress" xml:space="preserve"><value>Progression des embeddings</value></data>
   <data name="EmbeddingProgressNamed" xml:space="preserve"><value>Progression des embeddings de {0}</value></data>
   <data name="ProfileEmbedded" xml:space="preserve"><value>{0} / {1, plural, one {# fragment vectorisé} other {# fragments vectorisés}} · {2, plural, one {# projet} other {# projets}}</value></data>

@@ -82,4 +82,23 @@ public partial class ModelsPage
         OpenAiCompatibleEmbeddingProviderFactory => "OpenAI API (LM Studio, llama.cpp, vLLM)",
         _ => factory.DisplayName
     };
+
+    // ---- The catalog card list: not-yet-downloaded models always shown first, downloaded ones collapsed with "Load more" ----
+    internal const int DownloadedModelsPageSize = 3;
+    private int downloadedModelsShown = DownloadedModelsPageSize;
+
+    private bool IsDownloaded(CatalogModel model) => (this.states.GetValueOrDefault(model.Id) ?? this.Downloads.GetState(model.Id)).Installed;
+
+    private IReadOnlyList<CatalogModel> DownloadedModels => ModelCatalog.Models.Where(this.IsDownloaded).ToList();
+
+    private IEnumerable<CatalogModel> VisibleCatalogModels() => VisibleCatalogModels(ModelCatalog.Models, this.IsDownloaded, this.downloadedModelsShown);
+
+    private void ShowMoreDownloadedModels() => this.downloadedModelsShown += DownloadedModelsPageSize;
+
+    /// <summary>
+    /// Every not-yet-downloaded model (so there is always at least one new model to try, never buried below the downloaded ones), followed by
+    /// at most <paramref name="downloadedShown"/> of the already-downloaded models.
+    /// </summary>
+    internal static IEnumerable<CatalogModel> VisibleCatalogModels(IReadOnlyList<CatalogModel> catalog, Func<CatalogModel, bool> isDownloaded, int downloadedShown) =>
+        catalog.Where(m => !isDownloaded(m)).Concat(catalog.Where(isDownloaded).Take(downloadedShown));
 }

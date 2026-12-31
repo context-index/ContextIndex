@@ -42,7 +42,7 @@
     <Section Id="catalog" data-ui-id="admin.models.models-tab.catalog" Title="@L["ModelCatalog"]" Description="@L["ModelCatalogHint", Paths.ModelsDirectory]">
         <div class="ci-stack">
             <p class="ci-m0 ci-text-2 ci-small">@L["ModelCatalogIntro"]</p>
-            @foreach (var model in ModelCatalog.Models)
+            @foreach (var model in VisibleCatalogModels())
             {
                 var state = states.GetValueOrDefault(model.Id) ?? Downloads.GetState(model.Id);
                 var badge = ModelAdvice.BadgeKey(model.Recommendation);
@@ -172,6 +172,15 @@
                         </Disclosure>
                     </div>
                 </Card>
+            }
+            @if (DownloadedModels.Count > downloadedModelsShown)
+            {
+                <div class="ci-model-catalog-more">
+                    <Button Variant="ButtonVariant.Secondary" Icon="@Icons.ChevronDown" OnClick="ShowMoreDownloadedModels" data-testid="model-catalog-more"
+                            data-ui-id="admin.models.models-tab.catalog.load-more">
+                        @L["ModelCatalogLoadMore", Math.Min(DownloadedModelsPageSize, DownloadedModels.Count - downloadedModelsShown)]
+                    </Button>
+                </div>
             }
             <p class="ci-m0 ci-muted ci-xs">@L["ModelAlternatives"]</p>
         </div>

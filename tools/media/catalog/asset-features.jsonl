@@ -1812,6 +1812,7 @@
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list", "relation": "shows", "origin": "auto", "rule": "data-ui-id"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.access", "relation": "shows", "origin": "auto", "rule": "string ApiKeyAccess"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.revoke", "relation": "shows", "origin": "auto", "rule": "string Revoke"}
+{"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.search", "relation": "shows", "origin": "auto", "rule": "string Search"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.show-all", "relation": "shows", "origin": "auto", "rule": "string ShowAllUsersKeys"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.show-revoked", "relation": "shows", "origin": "auto", "rule": "string ShowRevokedKeys"}
 {"asset": "screenshot:api-access/page", "feature": "account.api-keys.list.status", "relation": "shows", "origin": "auto", "rule": "string Status"}
