@@ -11,7 +11,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 
 **محلي**: داخل هذه العملية مباشرةً على دليل البيانات (دون خادم ودون مفتاح API). **بعيد**: عبر HTTP API لخادم قيد التشغيل (`--server` أو `CONTEXTINDEX_SERVER` مع مفتاح API). يقبل كل أمر أيضًا `--json` (مخرجات JSON) و`--help`، و`--data` في الوضع المحلي؛ وتقبل الأوامر البعيدة `--server` و`--api-key-file`؛ وتقبل الأوامر التي تغيّر شيئًا `--yes` (التأكيد دون سؤال).
 
-441 من الأوامر في 52 من المجموعات.
+442 من الأوامر في 53 من المجموعات.
 
 | الأمر | الوضع | الملخص |
 |---|---|---|
@@ -28,6 +28,7 @@ description: "جميع أوامر أداة سطر الأوامر contextindex م
 | [`service install`](#service-install) | محلي | تشغيل مضيف الويب في صورة خدمة Windows أو خدمة systemd أو خدمة launchd خلفية (docs/DEPLOYMENT.md، "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | محلي | إزالة خدمة Windows أو خدمة systemd أو خدمة launchd الخلفية. |
 | [`service status`](#service-status) | محلي | عرض ما إذا كانت الخدمة مثبَّتة وقيد التشغيل (رمز الخروج 0: تعمل، و3: متوقفة، و4: غير مثبَّتة). |
+| [`tray`](#tray) | محلي | يعرض حالة خادم ContextIndex في منطقة الإشعارات (نظام Windows فقط؛ يعطّله الضبط CONTEXTINDEX_SERVER_TRAY=0). |
 | [`projects list`](#projects-list) | محلي أو بعيد | سرد المشاريع مع مجلداتها. |
 | [`projects show`](#projects-show) | محلي أو بعيد | عرض إعدادات مشروع (المجلدات والروابط والجدول الزمني وملف تعريف التضمين). |
 | [`projects stats`](#projects-stats) | بعيد | إحصاءات مشروع (المستندات والمقاطع والكيانات وآخر فهرسة). |
@@ -718,6 +719,28 @@ contextindex service status [--name <name>]
 | الخيار | الوصف |
 |---|---|
 | `--name <name>` | اسم الخدمة (الافتراضي ContextIndex). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+يعرض حالة خادم ContextIndex في منطقة الإشعارات (نظام Windows فقط؛ يعطّله الضبط CONTEXTINDEX_SERVER_TRAY=0).
+
+يبدأ إلى جانب مضيف الويب عندما يعمل في جلسة سطح مكتب (لا يبدأ أبدًا إذا كان يعمل خدمة Windows)؛ وأيقونته مختلفة عن أيقونة وكيل العميل الخاصة به (contextindex-agent tray). لا يفتح أي قاعدة بيانات.
+
+```text
+contextindex tray [--urls <list>]
+```
+
+| | |
+|---|---|
+| الوضع | محلي |
+| HTTP API | لا شيء |
+| سجل التدقيق | لا شيء |
+
+| الخيار | الوصف |
+|---|---|
+| `--urls <list>` | عناوين URL للخادم مفصولة بفاصلة منقوطة لعرضها (داخلي: يمرّر الخادم عناوينه عند تشغيل الأيقونة). |
 
 ## `projects` {#projects}
 

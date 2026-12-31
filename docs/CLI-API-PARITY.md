@@ -31,7 +31,7 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 224 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 449 (16 local only, 330 remote only, 103 both).
+Status now: 224 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 450 (17 local only, 330 remote only, 103 both).
 
 ## Sign-in and account
 
