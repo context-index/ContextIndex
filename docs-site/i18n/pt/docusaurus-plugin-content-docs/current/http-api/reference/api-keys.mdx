@@ -160,7 +160,7 @@ Rodar é revogar+criar num único passo atómico: a chave antiga deixa de funcio
 | Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
 | Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
 | Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
-| Limite de pedidos | [API](../versioning#rate-limits): por chave de API, caso contrário por utilizador, caso contrário por endereço do cliente |
+| Limite de pedidos | Política `apikey-rotate` ([limites de pedidos](../versioning#rate-limits)) |
 
 **Parâmetros**
 

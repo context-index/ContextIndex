@@ -160,7 +160,7 @@ Rotating is revoke+create in one atomic step: the old key stops working immediat
 | Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
 | Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
 | CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
-| Rate limit | [API](../versioning#rate-limits): per API key, else per user, else per client address |
+| Rate limit | Policy `apikey-rotate` ([rate limits](../versioning#rate-limits)) |
 
 **Parameters**
 

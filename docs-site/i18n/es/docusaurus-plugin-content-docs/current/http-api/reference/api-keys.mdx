@@ -160,7 +160,7 @@ Rotar es revocar+crear en un solo paso atómico: la clave antigua deja de funcio
 | Acceso | Sesión: un usuario que ha iniciado sesión o una clave de API con el ámbito `write`. Los endpoints de un proyecto también comprueban el permiso sobre ese proyecto ([quién puede llamar a qué](../authentication#who-may-call-what)). |
 | Autenticación | Clave de API en `X-Api-Key`; `Authorization: Bearer` con una clave de API (`cix_…`) o un token de acceso OAuth (ámbito `contextindex.read`); sesión del navegador (cookie `ContextIndex.Auth`); Las claves de API necesitan el ámbito `write`; los tokens de acceso OAuth reciben `403` |
 | Encabezado CSRF | `X-Requested-With: ContextIndex` con la sesión del navegador ([por qué](../authentication#the-csrf-header)) |
-| Límite de solicitudes | [API](../versioning#rate-limits): por clave de API; en su defecto, por usuario; en su defecto, por dirección del cliente |
+| Límite de solicitudes | Directiva `apikey-rotate` ([límites de solicitudes](../versioning#rate-limits)) |
 
 **Parámetros**
 
