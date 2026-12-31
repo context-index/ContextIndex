@@ -89,7 +89,7 @@ public static class ServiceCommands
 
         PrintDataDirectoryNotes(data, ServiceDefinition.InteractiveDataDirectory());
         PrepareWindowsDataDirectory(data, account);
-        foreach (var command in ServiceDefinition.WindowsInstallCommands(name, web, account)) RunChecked("sc.exe", command);
+        foreach (var command in ServiceDefinition.WindowsInstallCommands(name, web, account)) RunChecked(WindowsTool("sc.exe"), command);
         using (var key = WindowsServiceKey(name, writable: true) ?? throw new InvalidOperationException($"The service '{name}' was not created."))
             key.SetValue("Environment", ServiceDefinition.WindowsServiceEnvironment(data), RegistryValueKind.MultiString);
         EnsureEventSource();
@@ -142,7 +142,7 @@ public static class ServiceCommands
                 controller.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(90));
             }
         }
-        RunChecked("sc.exe", ["delete", name]);
+        RunChecked(WindowsTool("sc.exe"), ["delete", name]);
         Console.WriteLine($"Removed the Windows service '{name}'.");
         if (!OtherServiceRunsContextIndex(name))
         {
@@ -255,19 +255,40 @@ public static class ServiceCommands
     /// because this service process has no desktop of its own to start one beside the web host the way an interactive run does
     /// (<c>ContextIndex.Web/ServerTray.cs</c>). The tray is cosmetic: a failure here only logs a warning, it never fails the install.
     /// With <paramref name="start"/> it also starts once for the current session; otherwise it only takes effect at the next sign-in.
+    /// Refuses to register the task at all when <see cref="Environment.ProcessPath"/> - what the task would run, for every signed-in
+    /// user, at every sign-in - sits where an account other than SYSTEM, Administrators or TrustedInstaller could replace it
+    /// (<see cref="IsWritableOnlyByTrustedAccounts"/>); and never hands schtasks a file another process on the machine could still
+    /// swap before it is read (a fresh, SYSTEM/Administrators-only directory, the file opened with <see cref="FileMode.CreateNew"/> and
+    /// kept open, denying writers and deleters, for as long as schtasks needs to read it).
     /// </summary>
     [SupportedOSPlatform("windows")]
     private static void RegisterTrayAutostart(bool start)
     {
         if (Environment.GetEnvironmentVariable(ServerTrayCommand.DisableVariable) == "0") return;
         if (Environment.ProcessPath is not { } cli) return;
+        if (!IsWritableOnlyByTrustedAccounts(cli))
+        {
+            Console.Error.WriteLine($"warning: the server tray icon's autostart was not registered: {cli} (or one of its folders) can be changed by an " +
+                                    "account other than SYSTEM, Administrators or TrustedInstaller. Install ContextIndex into a folder only administrators " +
+                                    @"can write to (for example C:\Program Files\ContextIndex) before installing the service.");
+            return;
+        }
         var conhost = Path.Combine(Environment.SystemDirectory, "conhost.exe");
-        var file = Path.Combine(Path.GetTempPath(), $"contextindex-server-tray-task-{Guid.NewGuid():N}.xml");
+        var directory = CreateTrayTaskTempDirectory();
         try
         {
             var xml = ServiceDefinition.RenderTrayTask(ServiceDefinition.TrayTaskTemplate(), cli, conhost);
-            File.WriteAllBytes(file, ServiceDefinition.TrayTaskFileBytes(xml));
-            foreach (var command in ServiceDefinition.TrayAutostartInstallCommands(file, start)) RunChecked("schtasks.exe", command);
+            var bytes = ServiceDefinition.TrayTaskFileBytes(xml);
+            var file = Path.Combine(directory, $"{Guid.NewGuid():N}.xml");
+            // FileMode.CreateNew: refuses an existing file or a pre-planted link; FileShare.Read lets schtasks (another process) read it
+            // while this handle stays open, but denies every write or delete of it (even an elevated one) for as long as it is open -
+            // nothing can be swapped underneath schtasks between this write and its read.
+            using (var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
+            {
+                stream.Write(bytes);
+                stream.Flush();
+                foreach (var command in ServiceDefinition.TrayAutostartInstallCommands(file, start)) RunChecked(WindowsTool("schtasks.exe"), command);
+            }
             Console.WriteLine($"Registered the server tray icon to start at sign-in for every user (scheduled task \"{ServiceDefinition.TrayTaskName}\").");
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
@@ -276,9 +297,97 @@ public static class ServiceCommands
         }
         finally
         {
-            File.Delete(file);
+            try { Directory.Delete(directory, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* best effort: a temporary folder under ProgramData */ }
         }
     }
+
+    /// <summary>
+    /// A fresh, unpredictably named folder under %ProgramData%, protected (no inherited entries) and readable and writable only by
+    /// SYSTEM and Administrators - set on the folder itself at creation (<see cref="DirectoryInfo.Create(DirectorySecurity)"/>), so
+    /// there is no window after creation in which a weaker, inherited ACL would apply.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    internal static string CreateTrayTaskTempDirectory()
+    {
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+            $"ContextIndex-tray-task-{Guid.NewGuid():N}");
+        var inherit = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+        var security = new DirectorySecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        foreach (var (sid, rights) in new[]
+                 {
+                     (new SecurityIdentifier(WellKnownSidType.LocalSystemSid, null), FileSystemRights.FullControl),
+                     (new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null), FileSystemRights.FullControl),
+                 })
+            security.AddAccessRule(new FileSystemAccessRule(sid, rights, inherit, PropagationFlags.None, AccessControlType.Allow));
+        new DirectoryInfo(path).Create(security);
+        return path;
+    }
+
+    /// <summary>
+    /// Folders Windows itself gives every user some default write access to (creating their own new, unrelated item there), by design
+    /// and regardless of this installation: never a signal about whether <em>this</em> executable can be tampered with, so
+    /// <see cref="IsWritableOnlyByTrustedAccounts"/> never treats one of these, reached as an immediate parent, as untrusted.
+    /// </summary>
+    private static readonly Lazy<string[]> SharedSystemDirectories = new(() =>
+    [
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+    ]);
+
+    /// <summary>
+    /// Whether <paramref name="path"/>'s own effective access control (its explicit rules and whatever its ancestors propagate down to
+    /// it - a profile folder's grant to its owner does, Program Files's restriction to TrustedInstaller/SYSTEM/Administrators does too)
+    /// and its immediate parent folder's own rules grant write access to no account other than
+    /// <see cref="ServiceDefinition.TrustedExecutableWriterSids"/>: whether an account other than those could replace the file, or
+    /// plant one directly beside it, with its own. The parent is skipped when it is itself one of <see cref="SharedSystemDirectories"/>
+    /// or the drive root - Windows' own default, "this folder only" convenience grants there (for example everyone being able to create
+    /// their own new top-level folder under %ProgramData%) are not about this specific install and are never inherited by what is
+    /// already inside it. A path with nothing at all on disk is refused too: there is nothing to vouch for its trustworthiness.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    internal static bool IsWritableOnlyByTrustedAccounts(string path)
+    {
+        var full = Path.GetFullPath(path);
+        if (!File.Exists(full) && !Directory.Exists(full)) return false;
+        if (ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(full))) return false;
+        var parent = Path.GetDirectoryName(full);
+        if (parent is null || !Directory.Exists(parent)) return true;
+        if (string.Equals(Path.GetPathRoot(parent), parent, StringComparison.OrdinalIgnoreCase)) return true;
+        if (SharedSystemDirectories.Value.Any(d => string.Equals(d, parent, StringComparison.OrdinalIgnoreCase))) return true;
+        return !ServiceDefinition.HasUntrustedWriteAccess(AccessRuleFacts(parent));
+    }
+
+    /// <summary>The access control entries of a file or folder, as the facts <see cref="ServiceDefinition.HasUntrustedWriteAccess"/> needs.</summary>
+    [SupportedOSPlatform("windows")]
+    internal static IEnumerable<ServiceDefinition.AccessRuleFact> AccessRuleFacts(string path)
+    {
+        // Only the write-specific bits: FileSystemRights.Modify and FullControl are composites whose own numeric value already has the
+        // read/execute bits turned on too, so "(rights & Modify) != 0" would wrongly match a plain Read&Execute grant (it shares those
+        // bits with Modify) - every real write-capable right (Write, Modify, FullControl) already has one of these bits set on its own.
+        const FileSystemRights writeMask = FileSystemRights.WriteData | FileSystemRights.AppendData | FileSystemRights.WriteExtendedAttributes
+            | FileSystemRights.WriteAttributes | FileSystemRights.Delete | FileSystemRights.DeleteSubdirectoriesAndFiles
+            | FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+        var rules = Directory.Exists(path)
+            ? new DirectoryInfo(path).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier))
+            : new FileInfo(path).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier));
+        foreach (FileSystemAccessRule rule in rules)
+        {
+            // A SID that no longer resolves to an account (IdentityReference stays a SecurityIdentifier in that case too) is kept as
+            // its string form: an orphaned SID is never one of the trusted ones, so it still counts as untrusted, never silently skipped.
+            yield return new ServiceDefinition.AccessRuleFact(((SecurityIdentifier)rule.IdentityReference).Value,
+                (rule.FileSystemRights & writeMask) != 0, rule.AccessControlType == AccessControlType.Allow);
+        }
+    }
+
+    /// <summary>The absolute path of a Windows system tool (System32): never resolved through PATH or the current directory, where an
+    /// earlier, malicious "sc.exe" or "schtasks.exe" could run instead of the real one (CreateProcess's search order checks both before
+    /// the system directory).</summary>
+    [SupportedOSPlatform("windows")]
+    internal static string WindowsTool(string fileName) => Path.Combine(Environment.SystemDirectory, fileName);
 
     /// <summary>Ends any running instance of the server tray's Scheduled Task (every session) and removes it.</summary>
     [SupportedOSPlatform("windows")]
@@ -286,10 +395,11 @@ public static class ServiceCommands
     {
         try
         {
-            if (Capture("schtasks.exe", ["/Query", "/TN", ServiceDefinition.TrayTaskName]).ExitCode != 0) return;
+            var schtasks = WindowsTool("schtasks.exe");
+            if (Capture(schtasks, ["/Query", "/TN", ServiceDefinition.TrayTaskName]).ExitCode != 0) return;
             var commands = ServiceDefinition.TrayAutostartRemoveCommands();
-            Capture("schtasks.exe", commands[0]); // /End: allowed to fail (nothing running)
-            var delete = Capture("schtasks.exe", commands[1]);
+            Capture(schtasks, commands[0]); // /End: allowed to fail (nothing running)
+            var delete = Capture(schtasks, commands[1]);
             if (delete.ExitCode != 0) throw new InvalidOperationException($"schtasks /Delete failed (exit code {delete.ExitCode}): {delete.Output.Trim()}");
             Console.WriteLine($"Removed the server tray icon's autostart (scheduled task \"{ServiceDefinition.TrayTaskName}\") and stopped any running icon.");
         }

@@ -192,6 +192,26 @@ public sealed class ServiceDefinitionTests : IDisposable
     }
 
     [Fact]
+    public void Untrusted_write_access_is_flagged_only_for_an_allow_rule_granting_write_outside_the_trusted_sids()
+    {
+        const string system = "S-1-5-18", administrators = "S-1-5-32-544", trustedInstaller = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464";
+        const string personalUser = "S-1-5-21-1111111111-2222222222-3333333333-1001", everyone = "S-1-1-0";
+        // Only SYSTEM, Administrators and TrustedInstaller, even with full control: trusted.
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess(
+        [
+            new(system, Write: true, Allow: true), new(administrators, Write: true, Allow: true), new(trustedInstaller, Write: true, Allow: true),
+        ]));
+        // A read-only grant to anyone else: still trusted (no write access granted).
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess([new(everyone, Write: false, Allow: true)]));
+        // A write grant to a personal account or Everyone: untrusted, even alongside the trusted ones.
+        Assert.True(ServiceDefinition.HasUntrustedWriteAccess([new(system, Write: true, Allow: true), new(personalUser, Write: true, Allow: true)]));
+        Assert.True(ServiceDefinition.HasUntrustedWriteAccess([new(everyone, Write: true, Allow: true)]));
+        // A Deny rule granting no access regardless of the mask it carries: never counts as a grant.
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess([new(everyone, Write: true, Allow: false)]));
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess([]));
+    }
+
+    [Fact]
     public void Removal_ends_every_running_instance_then_deletes_the_task() =>
         Assert.Equal(
         [

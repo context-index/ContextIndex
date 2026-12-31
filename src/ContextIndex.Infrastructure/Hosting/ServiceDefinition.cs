@@ -171,6 +171,33 @@ public static class ServiceDefinition
 
     private const string TrayTaskNamespace = "http://schemas.microsoft.com/windows/2004/02/mit/task";
 
+    /// <summary>
+    /// One access control entry of a file or folder, kept OS-agnostic (just the facts a security decision needs) so the decision itself
+    /// is a pure, unit-tested function; <c>ServiceCommands.cs</c> reads the real ACL into these.
+    /// </summary>
+    public readonly record struct AccessRuleFact(string Sid, bool Write, bool Allow);
+
+    /// <summary>
+    /// SIDs allowed to write to the executable a privileged autostart definition (the server tray's Scheduled Task) points at: SYSTEM,
+    /// BUILTIN\Administrators and NT SERVICE\TrustedInstaller - the accounts a correctly installed program folder is writable by. Any
+    /// other account able to write the executable or one of its parent folders could replace it with its own code that then runs
+    /// automatically, for every signed-in user, at every sign-in.
+    /// </summary>
+    public static readonly IReadOnlySet<string> TrustedExecutableWriterSids = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "S-1-5-18", // NT AUTHORITY\SYSTEM
+        "S-1-5-32-544", // BUILTIN\Administrators
+        "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464", // NT SERVICE\TrustedInstaller
+    };
+
+    /// <summary>
+    /// Whether any of these access control facts (of the autostart's target executable or one of its parent folders) grants write
+    /// access to an account other than <see cref="TrustedExecutableWriterSids"/>: that executable must not be trusted with a
+    /// privileged, automatic, multi-user autostart.
+    /// </summary>
+    public static bool HasUntrustedWriteAccess(IEnumerable<AccessRuleFact> rules) =>
+        rules.Any(r => r.Allow && r.Write && !TrustedExecutableWriterSids.Contains(r.Sid));
+
     /// <summary>The sample task shipped as <c>contrib/windows-service/contextindex-server-tray.task.xml</c> (embedded, LF line endings).</summary>
     public static string TrayTaskTemplate()
     {
