@@ -1307,8 +1307,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/endpoints` | all | outdated | changed: code |
 | `ai-models/endpoints-private-http` | all | outdated | changed: code, text |
 | `ai-models/energy-schedules` | all | outdated | changed: code |
-| `ai-models/events` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `ai-models/events` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `ai-models/events` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `ai-models/events` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `ai-models/gpu-panel` | all | outdated | changed: code, capture |
 | `ai-models/hf-license` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `ai-models/hf-license` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
@@ -1328,16 +1328,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `ai-models/remote-consent` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `ai-models/search-filters` | all | outdated | changed: code |
 | `ai-models/settings-save-bar` | all | outdated | changed: code, capture |
-| `ai-models/status` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `ai-models/status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `ai-models/tab-find` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `ai-models/tab-find` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `ai-models/tab-installed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `ai-models/tab-installed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `ai-models/tab-loaded` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `ai-models/tab-loaded` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `ai-models/tab-settings` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `ai-models/tab-settings` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `ai-models/status` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `ai-models/status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `ai-models/tab-find` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `ai-models/tab-find` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `ai-models/tab-installed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `ai-models/tab-installed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `ai-models/tab-loaded` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `ai-models/tab-loaded` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `ai-models/tab-settings` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `ai-models/tab-settings` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `ai-models/totals` | all | outdated | changed: code, capture |
 | `ai-models/vulkan-driver` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `ai-models/vulkan-driver` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
@@ -1348,25 +1348,25 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `api-access/create` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `api-access/list` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `api-access/list` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `api-access/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `api-access/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `api-access/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `api-access/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `api-access/secret` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `api-access/secret` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `api-analytics/charts` | all | outdated | changed: code |
 | `api-analytics/custom-range` | all | outdated | changed: code |
 | `api-analytics/filters` | all | outdated | changed: code |
 | `api-analytics/groups` | all | outdated | changed: code |
-| `api-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `api-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `api-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `api-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `api-analytics/totals` | all | outdated | changed: code |
 | `api-docs/page` | all | outdated | changed: code |
 | `audit/failures` | all | outdated | changed: code |
-| `audit/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `audit/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `audit/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `audit/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `chat-analytics/by-model` | all | outdated | changed: code |
 | `chat-analytics/by-user` | all | outdated | changed: code |
-| `chat-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `chat-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `chat-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `chat-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `chat-analytics/totals` | all | outdated | changed: code |
 | `chat/answer` | all | outdated | changed: code, capture |
 | `chat/attachment-plugin` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
@@ -1385,8 +1385,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/model-issue` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `chat/options` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `chat/options` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `chat/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `chat/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `chat/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `chat/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `chat/picker` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, it.dark, it.light | outdated | changed: code, capture |
 | `chat/picker` | el.dark, el.light, es.dark, es.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `chat/picker-busy` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, fr.dark, fr.light, it.dark, it.light | outdated | changed: code, capture |
@@ -1405,40 +1405,32 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `chat/unseen` | all | outdated | changed: code, capture |
 | `chat/warmup` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `chat/warmup` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `chat/welcome` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `chat/welcome` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `chat/welcome-documentation` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `chat/welcome-documentation` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `client-agents/account-approve` | all | outdated | changed: code, text |
+| `chat/welcome` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `chat/welcome` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `chat/welcome-documentation` | all | outdated | changed: code, style, text, capture |
+| `client-agents/account-approve` | all | outdated | changed: code, style, text |
 | `client-agents/account-code` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `client-agents/account-code` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `client-agents/account-page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `client-agents/account-page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `client-agents/account-page` | all | outdated | changed: code, style, text |
 | `client-agents/account-usage` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `client-agents/account-usage` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `client-agents/admin-areas` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `client-agents/admin-areas` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `client-agents/admin-devices` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `client-agents/admin-devices` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `client-agents/admin-areas` | all | outdated | changed: code, style, text |
+| `client-agents/admin-devices` | all | outdated | changed: code, style, text |
 | `client-agents/admin-diagnostics` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `client-agents/admin-diagnostics` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `client-agents/admin-downloads` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `client-agents/admin-downloads` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `client-agents/admin-notice` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `client-agents/admin-notice` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `client-agents/admin-policy` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `client-agents/admin-policy` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `client-agents/admin-downloads` | all | outdated | changed: code, style, text |
+| `client-agents/admin-notice` | all | outdated | changed: code, style, text |
+| `client-agents/admin-policy` | all | outdated | changed: code, style, text |
 | `client-agents/admin-policy-notifications` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `client-agents/admin-policy-notifications` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `client-agents/admin-usage` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `client-agents/admin-usage` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `client-agents/admin-usage` | all | outdated | changed: code, style, text |
 | `dark-mode/dialog-done` | ar.light, de.light, en.light, it.light | outdated | changed: code |
 | `dark-mode/dialog-done` | el.light, es.light, fr.light, pt.light, tr.light | outdated | changed: code, text |
 | `dark-mode/dialog-ready` | ar.light, de.light, en.light, it.light | outdated | changed: code |
 | `dark-mode/dialog-ready` | el.light, es.light, fr.light, pt.light, tr.light | outdated | changed: code, text |
-| `dark-mode/overview` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `dark-mode/overview` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `dark-mode/theme-switch` | all | outdated | changed: code |
+| `dark-mode/overview` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `dark-mode/overview` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `dark-mode/theme-switch` | all | outdated | changed: code, style |
 | `database-connections/checks` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `database-connections/checks` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `database-connections/defaults-save-bar` | all | outdated | changed: code |
@@ -1446,13 +1438,13 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `database-connections/form` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `database-connections/orphan-pending` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `database-connections/orphan-pending` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `database-connections/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `database-connections/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `database-connections/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `database-connections/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `database-connections/project-databases` | all | outdated | changed: code |
 | `database-connections/save-bar` | all | outdated | changed: code |
 | `database-connections/usage` | all | outdated | changed: code |
-| `database/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `database/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `database/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `database/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `database/postgres-selected` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `database/postgres-selected` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `database/save-bar` | all | outdated | changed: code |
@@ -1465,8 +1457,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `developers/http-api` | el.dark, el.light, tr.dark, tr.light | outdated | changed: code, text |
 | `developers/local` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `developers/local` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `developers/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `developers/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `developers/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `developers/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `developers/remote` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `developers/remote` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `developers/tab-api` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
@@ -1477,16 +1469,16 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `developers/tab-local` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `developers/tab-remote` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `developers/tab-remote` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `diagnostics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `diagnostics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `diagnostics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `diagnostics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `embeddings/accelerators` | all | outdated | changed: code, style, text |
 | `embeddings/calibration` | all | outdated | changed: code, style, text |
-| `embeddings/catalog-compatibility` | all | outdated | changed: code |
+| `embeddings/catalog-compatibility` | all | outdated | changed: code, style |
 | `embeddings/change-model` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `embeddings/change-model` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `embeddings/downloading` | all | outdated | changed: code |
-| `embeddings/hardware` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/hardware` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `embeddings/downloading` | all | outdated | changed: code, style |
+| `embeddings/hardware` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/hardware` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `embeddings/hf-check-incompatible` | all | outdated | changed: code |
 | `embeddings/hf-check-ok` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `embeddings/hf-check-ok` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
@@ -1494,30 +1486,30 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `embeddings/hf-installed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `embeddings/hf-search` | all | outdated | changed: code |
 | `embeddings/hf-unusable` | all | outdated | changed: code |
-| `embeddings/license` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/license` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `embeddings/live-usage` | all | outdated | changed: code |
-| `embeddings/model-card` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/model-card` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `embeddings/license` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/license` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `embeddings/live-usage` | all | outdated | changed: code, style |
+| `embeddings/model-card` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/model-card` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `embeddings/nvidia-vulkan` | all | outdated | changed: code, style, text |
-| `embeddings/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `embeddings/profile-editor` | all | outdated | changed: code |
-| `embeddings/profiles` | all | outdated | changed: code |
+| `embeddings/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `embeddings/profile-editor` | all | outdated | changed: code, style |
+| `embeddings/profiles` | all | outdated | changed: code, style |
 | `embeddings/projects` | all | outdated | changed: code |
-| `embeddings/tab-acceleration` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/tab-acceleration` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `embeddings/tab-models` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/tab-models` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `embeddings/tab-providers` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/tab-providers` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `embeddings/tab-vector-spaces` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/tab-vector-spaces` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `embeddings/use-model` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `embeddings/use-model` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `embeddings/tab-acceleration` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/tab-acceleration` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `embeddings/tab-models` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/tab-models` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `embeddings/tab-providers` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/tab-providers` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `embeddings/tab-vector-spaces` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/tab-vector-spaces` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `embeddings/use-model` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `embeddings/use-model` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `embeddings/vulkan-driver` | all | outdated | changed: code, style, text |
-| `explorer/entity` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `explorer/entity` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `explorer/entity` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `explorer/entity` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `explorer/entity-tab-diagram` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `explorer/entity-tab-diagram` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `explorer/entity-tab-impact` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
@@ -1525,51 +1517,51 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `explorer/entity-tab-overview` | all | outdated | changed: code, capture |
 | `explorer/entity-tab-relationships` | all | outdated | changed: code, capture |
 | `explorer/entity-tab-trace` | all | outdated | changed: code, capture |
-| `explorer/hierarchy` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `explorer/hierarchy` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `explorer/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `explorer/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `explorer/table` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `explorer/table` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `explorer/hierarchy` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `explorer/hierarchy` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `explorer/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `explorer/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `explorer/table` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `explorer/table` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `explorer/table-tab-columns` | all | outdated | changed: code, capture |
 | `explorer/table-tab-definitions` | all | outdated | changed: code, capture |
 | `explorer/table-tab-relationships` | all | outdated | changed: code, capture |
-| `graph/architecture` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `graph/architecture` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `graph/architecture` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `graph/architecture` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `graph/canvas-toolbar` | all | outdated | changed: code, capture |
-| `graph/cross-project` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `graph/cross-project` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `graph/cross-project` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `graph/cross-project` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `graph/evidence` | all | outdated | changed: code, capture |
-| `graph/files` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `graph/files` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `graph/knowledge` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `graph/knowledge` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `graph/landing` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `graph/landing` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `graph/files` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `graph/files` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `graph/knowledge` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `graph/knowledge` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `graph/landing` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `graph/landing` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `graph/mermaid` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `graph/mermaid` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `graph/reset-expansions` | all | outdated | changed: code, capture |
-| `graph/table` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `graph/table` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `graph/table` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `graph/table` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `graph/toolbar` | all | outdated | changed: code, capture |
-| `impact/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `impact/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `impact/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `impact/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `impact/report` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `impact/report` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `indexing/all-running` | all | outdated | changed: code |
 | `indexing/diagnostics` | all | outdated | changed: code |
 | `indexing/now` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `indexing/now` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `indexing/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `indexing/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `indexing/run` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `indexing/run` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `indexing/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `indexing/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `indexing/run` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `indexing/run` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `indexing/run-filters` | all | outdated | changed: code |
 | `indexing/run-log` | all | outdated | changed: code |
 | `indexing/runs` | all | outdated | changed: code |
 | `interface/build-state` | all | outdated | changed: code, capture |
-| `interface/collapsed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `interface/collapsed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `interface/collapsed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `interface/collapsed` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `interface/dark-mode-dialog` | ar.light, de.light, en.light, es.light, fr.light, it.light, pt.light | outdated | changed: code |
 | `interface/dark-mode-dialog` | el.light, tr.light | outdated | changed: code, text |
 | `interface/dark-mode-dialog-not-approved` | ar.light, de.light, en.light, it.light | outdated | changed: code |
@@ -1585,62 +1577,62 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `interface/notifications` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `interface/phone` | all | outdated | changed: code, text, capture |
 | `interface/phone-menu` | all | outdated | changed: code, text, capture |
-| `interface/search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `interface/search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `interface/shell` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `interface/shell` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `interface/sidenav` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code, capture |
-| `interface/sidenav` | tr.dark, tr.light | outdated | changed: code, text, capture |
+| `interface/search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `interface/search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `interface/shell` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `interface/shell` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `interface/sidenav` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code, style, capture |
+| `interface/sidenav` | tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `interface/switcher` | all | outdated | changed: code, capture |
-| `interface/theme-switch` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | outdated | changed: code |
-| `interface/topbar` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `interface/topbar` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `interface/theme-switch` | ar.light, de.light, el.light, en.light, es.light, fr.light, it.light, pt.light, tr.light | outdated | changed: code, style |
+| `interface/topbar` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `interface/topbar` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `interface/user-menu` | all | outdated | changed: code, capture |
 | `interface/user-menu-cloud` | all | outdated | changed: code, capture |
-| `license/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `license/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `license/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `license/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `logs/delete-dialog` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `logs/delete-dialog` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `logs/email-dialog` | all | outdated | changed: code |
 | `logs/entry` | all | outdated | changed: code |
 | `logs/filters` | all | outdated | changed: code |
-| `logs/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `logs/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `logs/security` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `logs/security` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `logs/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `logs/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `logs/security` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `logs/security` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `mcp-analytics/breakdowns` | all | outdated | changed: code |
 | `mcp-analytics/filters` | all | outdated | changed: code |
-| `mcp-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `mcp-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `mcp-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `mcp-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `mcp-analytics/sessions` | all | outdated | changed: code |
 | `mcp-analytics/tools` | all | outdated | changed: code |
 | `mcp-analytics/totals` | all | outdated | changed: code |
-| `model-performance/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `model-performance/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `model-performance/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `model-performance/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `monitoring-settings/maintenance` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `monitoring-settings/maintenance` | es.dark, es.light, tr.dark, tr.light | outdated | changed: code, text |
-| `monitoring-settings/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `monitoring-settings/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `monitoring-settings/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `monitoring-settings/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `monitoring-settings/retention` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `monitoring-settings/retention` | tr.dark, tr.light | outdated | changed: code, text |
 | `monitoring-settings/save-bar` | all | outdated | changed: code |
 | `monitoring-settings/thresholds` | all | outdated | changed: code |
 | `my-notifications/matrix` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `my-notifications/matrix` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `my-notifications/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `my-notifications/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `my-notifications/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `my-notifications/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `my-notifications/quiet-hours` | all | outdated | changed: code |
 | `my-notifications/quiet-save-bar` | all | outdated | changed: code |
 | `my-notifications/subscription-save-bar` | all | outdated | changed: code |
 | `my-notifications/targets` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `my-notifications/targets` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `my-usage/mcp` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `my-usage/mcp` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `my-usage/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `my-usage/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `my-usage/mcp` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `my-usage/mcp` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `my-usage/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `my-usage/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `my-usage/range` | all | outdated | changed: code |
-| `my-usage/tokens` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `my-usage/tokens` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `my-usage/tokens` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `my-usage/tokens` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `notifications/channel-rules` | all | outdated | changed: code |
 | `notifications/channel-save-bar` | all | outdated | changed: code |
 | `notifications/delivery` | all | outdated | changed: code |
@@ -1651,17 +1643,17 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `notifications/log` | all | outdated | changed: code |
 | `notifications/mail-capture` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, es.dark, es.light, it.dark, it.light | outdated | changed: code |
 | `notifications/mail-capture` | el.dark, el.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `notifications/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `notifications/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `notifications/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `notifications/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `notifications/rules-save-bar` | all | outdated | changed: code |
-| `notifications/tab-channels` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `notifications/tab-channels` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `notifications/tab-log` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `notifications/tab-log` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `notifications/tab-templates` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `notifications/tab-templates` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `notifications/tab-types` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `notifications/tab-types` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `notifications/tab-channels` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `notifications/tab-channels` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `notifications/tab-log` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `notifications/tab-log` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `notifications/tab-templates` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `notifications/tab-templates` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `notifications/tab-types` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `notifications/tab-types` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `notifications/telegram` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `notifications/telegram` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `notifications/types` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
@@ -1671,14 +1663,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `notifications/webhooks` | all | outdated | changed: code |
 | `oauth-clients/connection` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `oauth-clients/connection` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `oauth-clients/consent` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `oauth-clients/consent` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `oauth-clients/consent-dynamic` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `oauth-clients/consent-dynamic` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `oauth-clients/consent` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `oauth-clients/consent` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `oauth-clients/consent-dynamic` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `oauth-clients/consent-dynamic` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `oauth-clients/form` | all | outdated | changed: code |
 | `oauth-clients/list` | all | outdated | changed: code |
-| `oauth-clients/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `oauth-clients/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `oauth-clients/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `oauth-clients/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `observability/export` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `observability/export` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `observability/exported` | all | outdated | changed: code |
@@ -1686,25 +1678,25 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `observability/log-store` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `observability/metrics` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `observability/metrics` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `observability/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `observability/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `observability/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `observability/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `observability/save-bar` | all | outdated | changed: code |
 | `observability/status-failing` | all | outdated | changed: code |
-| `observability/tab-export` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `observability/tab-export` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `observability/tab-exported` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `observability/tab-exported` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `observability/tab-grafana` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `observability/tab-grafana` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `observability/tab-status` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `observability/tab-status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `observability/tab-export` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `observability/tab-export` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `observability/tab-exported` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `observability/tab-exported` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `observability/tab-grafana` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `observability/tab-grafana` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `observability/tab-status` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `observability/tab-status` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `operations/health` | all | outdated | changed: code |
 | `operations/kpis` | all | outdated | changed: code |
-| `operations/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `operations/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `operations/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `operations/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `overview/health` | all | outdated | changed: code, capture |
-| `overview/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `overview/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `overview/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `overview/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `plugin-store/card-states` | all | outdated | changed: code |
 | `plugin-ui/admin-list` | all | outdated | changed: code |
 | `plugin-ui/download` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, es.dark, es.light, it.dark, it.light | outdated | changed: code |
@@ -1716,12 +1708,12 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugin-ui/notification-type` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `plugin-ui/notification-type` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `plugin-ui/notification-type-admin` | all | outdated | changed: code |
-| `plugin-ui/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `plugin-ui/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `plugin-ui/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `plugin-ui/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `plugin-ui/settings` | all | outdated | changed: code |
-| `plugin-ui/theme-switch` | all | outdated | changed: code |
-| `plugin-ui/top-bar` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `plugin-ui/top-bar` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `plugin-ui/theme-switch` | all | outdated | changed: code, style |
+| `plugin-ui/top-bar` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `plugin-ui/top-bar` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `plugins/acceleration` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `plugins/acceleration` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `plugins/analyzers` | all | outdated | changed: code |
@@ -1764,19 +1756,19 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/detail-where` | all | outdated | changed: code |
 | `plugins/extension-points-pending` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `plugins/extension-points-pending` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `plugins/features` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `plugins/features` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `plugins/features` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `plugins/features` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `plugins/features-licence` | all | outdated | changed: code |
 | `plugins/features-no-match` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `plugins/features-no-match` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `plugins/features-phone` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `plugins/features-phone` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `plugins/features-phone` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `plugins/features-phone` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `plugins/features-review` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `plugins/features-review` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `plugins/features-search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `plugins/features-search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `plugins/features-search-phone` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `plugins/features-search-phone` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `plugins/features-search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `plugins/features-search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `plugins/features-search-phone` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `plugins/features-search-phone` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `plugins/free-licence` | all | outdated | changed: code |
 | `plugins/free-licence-declaration-notification` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `plugins/free-licence-declaration-notification` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
@@ -1802,8 +1794,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `plugins/loading` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `plugins/overview` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `plugins/overview` | fr.dark, fr.light, tr.dark, tr.light | outdated | changed: code, text |
-| `plugins/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `plugins/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `plugins/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `plugins/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `plugins/permission-endpoint` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `plugins/permission-endpoint` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `plugins/permissions` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, es.dark, es.light, it.dark, it.light | outdated | changed: code |
@@ -1843,22 +1835,22 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/compositions` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `projects/compositions` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `projects/database` | all | outdated | changed: code, capture |
-| `projects/detail` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `projects/detail` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `projects/detail` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `projects/detail` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `projects/file-limits` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `projects/file-limits` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `projects/folder` | all | outdated | changed: code, capture |
 | `projects/import` | all | missing | not generated yet |
 | `projects/links` | all | outdated | changed: code, capture |
-| `projects/list` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `projects/list` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `projects/list` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `projects/list` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `projects/quality` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `projects/quality` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `projects/range-custom` | all | outdated | changed: code, capture |
 | `projects/savebar` | all | outdated | changed: code, capture |
 | `projects/savebar-dirty` | all | outdated | changed: code, capture |
-| `projects/statistics` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `projects/statistics` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `projects/statistics` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `projects/statistics` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `projects/statistics-tab-indexing` | all | outdated | changed: code, capture |
 | `projects/statistics-tab-overview` | all | outdated | changed: code, capture |
 | `projects/statistics-tab-quality` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
@@ -1889,34 +1881,34 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `projects/wizard-schedule` | all | missing | not generated yet |
 | `projects/wizard-sources` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
 | `projects/wizard-sources` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
-| `release-notes/new-for-you` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `release-notes/new-for-you` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `release-notes/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `release-notes/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `reports/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `reports/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `release-notes/new-for-you` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `release-notes/new-for-you` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `release-notes/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `release-notes/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `reports/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `reports/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `reports/tab-api-mcp` | all | outdated | changed: code |
 | `reports/tab-indexing` | all | outdated | changed: code |
 | `reports/tab-knowledge` | all | outdated | changed: code |
 | `reports/tab-search` | all | outdated | changed: code |
 | `reports/tiles` | all | outdated | changed: code |
 | `search-quality/kpis` | all | outdated | changed: code |
-| `search-quality/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `search-quality/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `search-quality/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `search-quality/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `search-quality/reference` | all | outdated | changed: code |
-| `search/attachment` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `search/attachment` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `search/attachment` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `search/attachment` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `search/attachment-link` | all | outdated | changed: code, capture |
-| `search/document` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `search/document` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `search/document` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `search/document` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `search/document-load-more` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `search/document-load-more` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `search/empty` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `search/empty` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `search/empty` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `search/empty` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `search/filters` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `search/filters` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `search/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `search/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `search/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `search/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `search/reranked` | all | outdated | changed: code, style, text, capture |
 | `search/result` | all | outdated | changed: code, capture |
 | `settings/attachments` | all | missing | not generated yet |
@@ -1926,8 +1918,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `settings/file-types` | all | outdated | changed: code, capture |
 | `settings/graph` | all | outdated | changed: code, capture |
 | `settings/indexing` | all | outdated | changed: code, capture |
-| `settings/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `settings/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `settings/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `settings/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `settings/privacy` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `settings/privacy` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `settings/privacy-scope` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
@@ -1937,14 +1929,14 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `settings/search` | all | outdated | changed: code, capture |
 | `settings/search-reranking` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light | outdated | changed: code, capture |
 | `settings/search-reranking` | el.dark, el.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `settings/tab-code-extensions` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `settings/tab-code-extensions` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `settings/tab-general` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `settings/tab-general` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `settings/tab-indexing-search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `settings/tab-indexing-search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
-| `settings/tab-privacy-retention` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `settings/tab-privacy-retention` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `settings/tab-code-extensions` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `settings/tab-code-extensions` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `settings/tab-general` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `settings/tab-general` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `settings/tab-indexing-search` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `settings/tab-indexing-search` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
+| `settings/tab-privacy-retention` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `settings/tab-privacy-retention` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `settings/token-analytics` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `settings/token-analytics` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `settings/validation` | all | outdated | changed: code, capture |
@@ -1977,33 +1969,33 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `setup/token-error` | all | outdated | changed: code, text, capture |
 | `setup/usage` | all | outdated | changed: code, text, capture |
 | `setup/usage-statistics-preview` | all | outdated | changed: code, text, capture |
-| `sign-in-methods/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `sign-in-methods/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `sign-in-methods/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `sign-in-methods/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `sign-in-methods/save-bar` | all | outdated | changed: code |
 | `sign-in-methods/sms` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `sign-in-methods/sms` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `sign-in/forgot-password` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `sign-in/forgot-password` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `sign-in/forgot-password` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `sign-in/forgot-password` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `sign-in/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `sign-in/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `sign-in/recover` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `sign-in/recover` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `sign-in/recover` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `sign-in/recover` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `sign-in/recovery-codes` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `sign-in/recovery-codes` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `sign-in/reset-password` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `sign-in/reset-password` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `sign-in/sign-in-link` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `sign-in/sign-in-link` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `sign-in/sign-in-link-confirm` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `sign-in/sign-in-link-confirm` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `sign-in/two-factor` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `sign-in/two-factor` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `sign-in/reset-password` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `sign-in/reset-password` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `sign-in/sign-in-link` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `sign-in/sign-in-link` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `sign-in/sign-in-link-confirm` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `sign-in/sign-in-link-confirm` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `sign-in/two-factor` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `sign-in/two-factor` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `sign-in/two-factor-setup` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `sign-in/two-factor-setup` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `sso/login` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `sso/login` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `support/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
-| `support/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
+| `support/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style, capture |
+| `support/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text, capture |
 | `system-monitor/cpu` | all | outdated | changed: code |
 | `system-monitor/disks` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `system-monitor/disks` | tr.dark, tr.light | outdated | changed: code, text |
@@ -2011,8 +2003,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `system-monitor/gpu-wsl2` | all | outdated | changed: code |
 | `system-monitor/memory` | all | outdated | changed: code |
 | `system-monitor/network` | all | outdated | changed: code |
-| `system-monitor/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `system-monitor/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `system-monitor/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `system-monitor/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `system-monitor/process` | ar.dark, ar.light, de.dark, de.light, el.dark, el.light, en.dark, en.light, es.dark, es.light, fr.dark, fr.light, it.dark, it.light, pt.dark, pt.light | outdated | changed: code |
 | `system-monitor/process` | tr.dark, tr.light | outdated | changed: code, text |
 | `system-monitor/sensors` | all | outdated | changed: code |
@@ -2026,8 +2018,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `token-analytics/by-channel` | all | outdated | changed: code |
 | `token-analytics/collection` | all | outdated | changed: code |
 | `token-analytics/delete` | all | outdated | changed: code |
-| `token-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `token-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `token-analytics/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `token-analytics/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `token-analytics/stored` | all | outdated | changed: code |
 | `token-analytics/totals` | all | outdated | changed: code |
 | `troubleshooting/checks-auth-failed` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
@@ -2037,8 +2029,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `troubleshooting/checks-refused` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `troubleshooting/checks-refused` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `troubleshooting/gpu-off` | all | outdated | changed: code |
-| `troubleshooting/sign-in-locked` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `troubleshooting/sign-in-locked` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `troubleshooting/sign-in-locked` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `troubleshooting/sign-in-locked` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `updates/container` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, capture |
 | `updates/container` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text, capture |
 | `updates/install` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
@@ -2046,20 +2038,20 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `updates/notification-turn-off` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `updates/notification-turn-off` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `updates/package` | all | outdated | changed: code, text, capture |
-| `updates/page` | all | outdated | changed: code, text |
+| `updates/page` | all | outdated | changed: code, style, text |
 | `updates/save-bar` | all | outdated | changed: code |
-| `updates/security-release` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `updates/security-release` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `updates/security-release` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `updates/security-release` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `updates/settings` | all | outdated | changed: code, text |
-| `updates/tab-available` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `updates/tab-available` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `updates/tab-current` | all | outdated | changed: code, text |
-| `updates/tab-history` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `updates/tab-history` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `updates/tab-available` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `updates/tab-available` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
+| `updates/tab-current` | all | outdated | changed: code, style, text |
+| `updates/tab-history` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `updates/tab-history` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `usage-statistics/feature-usage` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `usage-statistics/feature-usage` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `usage-statistics/last-sent` | all | outdated | changed: code |
-| `usage-statistics/page` | all | outdated | changed: code, text |
+| `usage-statistics/page` | all | outdated | changed: code, style, text |
 | `usage-statistics/plugin-meters` | all | outdated | changed: code |
 | `usage-statistics/plugin-sharing` | all | outdated | changed: code |
 | `usage-statistics/settings` | all | outdated | changed: code, text |
@@ -2071,8 +2063,8 @@ Components rendered in many screenshots: a change to one of them propagates to a
 | `users/edit-user` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `users/new-user` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `users/new-user` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
-| `users/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
-| `users/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
+| `users/page` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code, style |
+| `users/page` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, style, text |
 | `users/permissions` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |
 | `users/permissions` | el.dark, el.light, es.dark, es.light, fr.dark, fr.light, pt.dark, pt.light, tr.dark, tr.light | outdated | changed: code, text |
 | `users/sign-in-methods` | ar.dark, ar.light, de.dark, de.light, en.dark, en.light, it.dark, it.light | outdated | changed: code |

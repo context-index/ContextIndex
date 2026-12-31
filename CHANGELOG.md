@@ -22,6 +22,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   another user's key, who would otherwise silently receive a live credential); a caller authenticated with an API key may rotate
   only the exact key that authenticated it.
 
+### Fixed
+
+- **The embedding models catalog no longer buries new models below a wall of downloaded ones:** a not-yet-downloaded model is now
+  always shown, and already-downloaded models collapse to a short list with a "Load more" button.
+
 ## [0.9.0-beta.9] - 2026-12-30
 
 ### Added

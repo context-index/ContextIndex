@@ -192,7 +192,7 @@
 {"feature": "account.api-keys.create.submit", "page": "user-guide/integrations", "rules": ["quote CreateApiKey"]}
 {"feature": "account.api-keys.integrations-link", "page": "mcp/connect-a-client", "rules": ["quote NavIntegrations"]}
 {"feature": "account.api-keys.integrations-link", "page": "user-guide/api-access", "rules": ["quote NavIntegrations","screenshot api-access/page"]}
-{"feature": "account.api-keys.list", "page": "administration/plugins", "rules": ["quote Active","quote Expired","quote Revoke"]}
+{"feature": "account.api-keys.list", "page": "administration/plugins", "rules": ["quote Active","quote Expired","quote NoResults"]}
 {"feature": "account.api-keys.list", "page": "administration/users-and-access", "rules": ["quote Active","quote Created","quote Revoke"]}
 {"feature": "account.api-keys.list", "page": "installation/client-agent", "rules": ["child account.api-keys.list.access"]}
 {"feature": "account.api-keys.list", "page": "mcp/connect-a-client", "rules": ["child account.api-keys.list.access"]}
@@ -206,6 +206,7 @@
 {"feature": "account.api-keys.list.revoke", "page": "administration/plugins", "rules": ["quote Revoke"]}
 {"feature": "account.api-keys.list.revoke", "page": "administration/users-and-access", "rules": ["quote Revoke"]}
 {"feature": "account.api-keys.list.revoke", "page": "user-guide/api-access", "rules": ["quote Revoke","screenshot api-access/list","screenshot api-access/page"]}
+{"feature": "account.api-keys.list.search", "page": "user-guide/api-access", "rules": ["screenshot api-access/page"]}
 {"feature": "account.api-keys.list.show-all", "page": "user-guide/api-access", "rules": ["quote Owner","quote ShowAllUsersKeys","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list.show-revoked", "page": "user-guide/api-access", "rules": ["quote ShowRevokedKeys","screenshot api-access/list","screenshot api-access/page"]}
 {"feature": "account.api-keys.list.status", "page": "administration/plugins", "rules": ["quote Active","quote Expired"]}
@@ -4049,7 +4050,6 @@
 {"feature": "admin.plugins", "page": "user-guide/models-and-embeddings", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.permissions.credential-dialog","child admin.plugins.assemblies.search"]}
 {"feature": "admin.plugins", "page": "user-guide/my-notifications", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.permissions.credential-dialog","child admin.plugins.cloud.declaration.cancel"]}
 {"feature": "admin.plugins", "page": "user-guide/projects", "rules": ["child admin.plugins.approve-dialog.approve","child admin.plugins.assemblies.card.permissions.credential-dialog","child admin.plugins.assemblies.search"]}
-{"feature": "admin.plugins", "page": "user-guide/search", "rules": ["child admin.plugins.assemblies.no-match","child admin.plugins.features.controls"]}
 {"feature": "admin.plugins", "page": "user-guide/signing-in", "rules": ["child admin.plugins.cloud.purchase-completed","child admin.plugins.cloud.save-settings"]}
 {"feature": "admin.plugins.approvals", "page": "administration/plugins", "rules": ["quote Plugin","quote PluginApproval","quote PluginApprovalNoFile"]}
 {"feature": "admin.plugins.approve-dialog", "page": "administration/contextindex-cloud", "rules": ["screenshot plugins/store-detail-licensing-change"]}
@@ -4103,7 +4103,6 @@
 {"feature": "admin.plugins.assemblies", "page": "user-guide/models-and-embeddings", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog","child admin.plugins.assemblies.search","child admin.plugins.assemblies.toolbar"]}
 {"feature": "admin.plugins.assemblies", "page": "user-guide/my-notifications", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog"]}
 {"feature": "admin.plugins.assemblies", "page": "user-guide/projects", "rules": ["child admin.plugins.assemblies.card.permissions.credential-dialog","child admin.plugins.assemblies.search","child admin.plugins.assemblies.toolbar"]}
-{"feature": "admin.plugins.assemblies", "page": "user-guide/search", "rules": ["child admin.plugins.assemblies.no-match"]}
 {"feature": "admin.plugins.assemblies.card", "page": "administration/plugins", "rules": ["quote Approved","quote NotApproved","quote PluginApproval","screenshot plugins/install","screenshot plugins/installed-list","screenshot plugins/installed-menu"]}
 {"feature": "admin.plugins.assemblies.card", "page": "user-guide/interface", "rules": ["quote Actions"]}
 {"feature": "admin.plugins.assemblies.card.actions.details", "page": "administration/plugins", "rules": ["quote PluginInstalledShowDetails","screenshot plugins/install","screenshot plugins/installed-menu"]}
@@ -4201,7 +4200,6 @@
 {"feature": "admin.plugins.assemblies.card.verification", "page": "administration/plugins", "rules": ["screenshot plugins/install","screenshot plugins/installed-list","screenshot plugins/overview"]}
 {"feature": "admin.plugins.assemblies.no-match", "page": "administration/plugin-store", "rules": ["quote PluginStoreClearFilters"]}
 {"feature": "admin.plugins.assemblies.no-match", "page": "administration/plugins", "rules": ["quote NoResults","screenshot plugins/install"]}
-{"feature": "admin.plugins.assemblies.no-match", "page": "user-guide/search", "rules": ["quote NoResults"]}
 {"feature": "admin.plugins.assemblies.no-match.clear", "page": "administration/plugin-store", "rules": ["quote PluginStoreClearFilters"]}
 {"feature": "admin.plugins.assemblies.no-match.clear", "page": "administration/plugins", "rules": ["quote ClearFilters","screenshot plugins/install"]}
 {"feature": "admin.plugins.assemblies.no-match.clear", "page": "user-guide/indexing-jobs", "rules": ["quote ClearFilters"]}
@@ -4671,7 +4669,6 @@
 {"feature": "admin.plugins.features", "page": "user-guide/local-ai-models", "rules": ["child admin.plugins.features.hardware-settings"]}
 {"feature": "admin.plugins.features", "page": "user-guide/models-and-embeddings", "rules": ["child admin.plugins.features.choices","child admin.plugins.features.point","child admin.plugins.features.search"]}
 {"feature": "admin.plugins.features", "page": "user-guide/projects", "rules": ["child admin.plugins.features.point","child admin.plugins.features.search","child admin.plugins.features.search-settings"]}
-{"feature": "admin.plugins.features", "page": "user-guide/search", "rules": ["child admin.plugins.features.controls"]}
 {"feature": "admin.plugins.features-link", "page": "administration/plugins", "rules": ["quote PluginFeatures"]}
 {"feature": "admin.plugins.features-link", "page": "plugins/index", "rules": ["quote PluginFeatures"]}
 {"feature": "admin.plugins.features.approve", "page": "administration/plugins", "rules": ["screenshot plugins/extension-points-pending","screenshot plugins/features"]}
@@ -4679,7 +4676,6 @@
 {"feature": "admin.plugins.features.choices", "page": "user-guide/models-and-embeddings", "rules": ["quote ExtensionPointBuiltIn"]}
 {"feature": "admin.plugins.features.clear", "page": "administration/plugins", "rules": ["quote ClearFilters","screenshot plugins/features-no-match"]}
 {"feature": "admin.plugins.features.controls", "page": "administration/plugins", "rules": ["quote NoResults","quote PluginLicenseTitle","screenshot plugins/features","screenshot plugins/features-no-match"]}
-{"feature": "admin.plugins.features.controls", "page": "user-guide/search", "rules": ["quote NoResults"]}
 {"feature": "admin.plugins.features.filter", "page": "administration/plugins", "rules": ["screenshot plugins/features","screenshot plugins/features-no-match"]}
 {"feature": "admin.plugins.features.group", "page": "administration/plugins", "rules": ["screenshot plugins/features"]}
 {"feature": "admin.plugins.features.hardware-settings", "page": "administration/plugins", "rules": ["screenshot plugins/features","screenshot plugins/features-no-match"]}
@@ -7835,7 +7831,7 @@
 {"feature": "layout", "page": "user-guide/search-quality", "rules": ["child layout.sidebar","child layout.sidebar.badges","child layout.sidebar.project-switcher"]}
 {"feature": "layout", "page": "user-guide/signing-in", "rules": ["child layout.confirm-dialog","child layout.confirm-dialog.destructive","child layout.confirm-dialog.result"]}
 {"feature": "layout", "page": "user-guide/support", "rules": ["child layout.sidebar","child layout.sidebar.workspace.support","child layout.toasts"]}
-{"feature": "layout", "page": "user-guide/system-monitor", "rules": ["child layout.sidebar","child layout.sidebar.workspace.search","child layout.toasts"]}
+{"feature": "layout", "page": "user-guide/system-monitor", "rules": ["child layout.sidebar","child layout.sidebar.project-switcher.search","child layout.sidebar.workspace.search"]}
 {"feature": "layout", "page": "user-guide/token-analytics", "rules": ["child layout.sidebar","child layout.sidebar.project-switcher","child layout.sidebar.project-switcher.list"]}
 {"feature": "layout.access-denied", "page": "troubleshooting/sign-in-problems", "rules": ["quote AccessDeniedText","quote BackToOverview"]}
 {"feature": "layout.auth-layout-busy", "page": "user-guide/interface", "rules": ["quote NavWorkspace"]}
@@ -8106,6 +8102,7 @@
 {"feature": "layout.sidebar.project-switcher", "page": "user-guide/search", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher", "page": "user-guide/search-quality", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher", "page": "user-guide/token-analytics", "rules": ["quote AllProjects"]}
+{"feature": "layout.sidebar.project-switcher.list", "page": "administration/plugins", "rules": ["quote NoResults"]}
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/api-analytics", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/indexing-jobs", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/integrations", "rules": ["quote AllProjects"]}
@@ -8114,9 +8111,13 @@
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/models-and-embeddings", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/projects", "rules": ["quote NoProjectsYet"]}
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/reports", "rules": ["quote AllProjects"]}
-{"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/search", "rules": ["quote AllProjects"]}
+{"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/search", "rules": ["quote AllProjects","quote NoResults"]}
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/search-quality", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.list", "page": "user-guide/token-analytics", "rules": ["quote AllProjects"]}
+{"feature": "layout.sidebar.project-switcher.search", "page": "administration/notifications", "rules": ["quote Search"]}
+{"feature": "layout.sidebar.project-switcher.search", "page": "user-guide/models-and-embeddings", "rules": ["quote Search"]}
+{"feature": "layout.sidebar.project-switcher.search", "page": "user-guide/projects", "rules": ["quote Search"]}
+{"feature": "layout.sidebar.project-switcher.search", "page": "user-guide/system-monitor", "rules": ["quote Search"]}
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/api-analytics", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/indexing-jobs", "rules": ["quote AllProjects"]}
 {"feature": "layout.sidebar.project-switcher.trigger", "page": "user-guide/integrations", "rules": ["quote AllProjects"]}
@@ -10892,7 +10893,6 @@
 {"feature": "reports.tab.search", "page": "user-guide/projects", "rules": ["quote Search"]}
 {"feature": "reports.tab.search", "page": "user-guide/reports", "rules": ["screenshot reports/page"]}
 {"feature": "search", "page": "administration/configuration-reference", "rules": ["child search.behavior.warm-up"]}
-{"feature": "search", "page": "administration/plugins", "rules": ["child search.no-results"]}
 {"feature": "search", "page": "administration/settings", "rules": ["child search.behavior.defaults","child search.behavior.query-privacy","child search.query-panel.mode"]}
 {"feature": "search", "page": "getting-started/concepts", "rules": ["child search.results.card.approved","child search.results.type-tabs"]}
 {"feature": "search", "page": "getting-started/how-indexing-works", "rules": ["child search.behavior.defaults","child search.query-panel.mode","child search.query-panel.mode.hybrid"]}
@@ -10939,7 +10939,6 @@
 {"feature": "search.filters.projects", "page": "user-guide/search", "rules": ["quote AllProjectsWhenEmpty","screenshot search/empty","screenshot search/page"]}
 {"feature": "search.filters.reset", "page": "user-guide/search", "rules": ["quote ResetFilters"]}
 {"feature": "search.legend", "page": "user-guide/search", "rules": ["quote HowToReadResults","quote UncommittedHint","screenshot search/page"]}
-{"feature": "search.no-results", "page": "administration/plugins", "rules": ["quote NoResults"]}
 {"feature": "search.no-results", "page": "user-guide/search", "rules": ["quote NoResults","quote NoResultsHint","quote ResetFilters"]}
 {"feature": "search.query-panel", "page": "administration/settings", "rules": ["child search.query-panel.mode","child search.query-panel.mode.hybrid","child search.query-panel.mode.keyword"]}
 {"feature": "search.query-panel", "page": "getting-started/how-indexing-works", "rules": ["child search.query-panel.mode","child search.query-panel.mode.hybrid","child search.query-panel.mode.keyword"]}
