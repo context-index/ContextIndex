@@ -78,7 +78,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [إدارة المشاريع](./reference/project-management) | 12 | جلسة، مسؤول |
 | [الفهرسة](./reference/indexing) | 6 | قراءة، جلسة |
 | [قواعد بيانات المشاريع](./reference/project-databases) | 19 | جلسة، مسؤول |
-| [مفاتيح API](./reference/api-keys) | 3 | جلسة |
+| [مفاتيح API](./reference/api-keys) | 4 | جلسة |
 | [التقارير](./reference/reports) | 3 | جلسة |
 | [المحادثة](./reference/chat) | 26 | جلسة |
 | [المراقبة](./reference/monitoring) | 12 | جلسة |
@@ -97,7 +97,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [قابلية المراقبة](./reference/observability) | 4 | مسؤول |
 | [المكوّنات الإضافية](./reference/plugins) | 6 | قراءة، جلسة |
 
-438 نقطة نهاية في 24 مجموعة.
+439 نقطة نهاية في 24 مجموعة.
 
 ## جميع نقاط النهاية {#all-endpoints}
 
@@ -172,6 +172,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | سرد مفاتيح API الخاصة بالمستدعي (المسؤولون: كل المفاتيح مع all=true). | مفاتيح API | جلسة |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | إنشاء مفتاح API (للقراءة فقط افتراضيًا؛ والنطاقان write وadmin). يُعاد السر مرة واحدة. | مفاتيح API | جلسة |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | إبطال مفتاح API فورًا. | مفاتيح API | جلسة |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | إبطال مفتاح API وإصدار بديله في خطوة واحدة (نفس الاسم والمشاريع والصلاحيات وتاريخ الانتهاء). يُعاد السر الجديد مرة واحدة فقط. | مفاتيح API | جلسة |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | إحصاءات الفهرس والاستخدام لمشاريع المستدعي. | التقارير | جلسة |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | تقرير موجز بتنسيق HTML. | التقارير | جلسة |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | تقرير موجز بتنسيق PDF. | التقارير | جلسة |

@@ -14,6 +14,14 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Added
+
+- **API keys can be rotated, not just revoked:** the API keys page, HTTP API (`POST /api/v1/account/api-keys/{id}/rotate`) and CLI
+  (`api-keys rotate`) now offer a one-step revoke-and-replace: the old key stops working immediately and a new key with the same
+  name, projects, scopes and expiry takes its place, with its secret shown once. Owner only (never an administrator rotating
+  another user's key, who would otherwise silently receive a live credential); a caller authenticated with an API key may rotate
+  only the exact key that authenticated it.
+
 ### Fixed
 
 - **The embedding models catalog no longer buries new models below a wall of downloaded ones:** a not-yet-downloaded model is now

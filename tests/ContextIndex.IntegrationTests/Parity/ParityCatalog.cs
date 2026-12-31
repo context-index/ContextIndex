@@ -101,6 +101,8 @@ public static class ParityCatalog
             Note: "Local CLI: issuing a key for a named user is within the trust boundary of the data directory, like reset-password."),
         R("Sign-in and account", "ApiKeysPage", "Revoke an API key", true, "ApiKeyService.RevokeAsync", "DELETE /api/v1/account/api-keys/{id}", "api-keys revoke", User,
             "apikey.revoked", "api"),
+        R("Sign-in and account", "ApiKeysPage", "Rotate an API key (revoke it and issue its replacement in one step: same name, projects, scopes and expiry)", true,
+            "ApiKeyService.RotateAsync", "POST /api/v1/account/api-keys/{id}/rotate", "api-keys rotate", User, "apikey.rotated", "none"),
         R("Sign-in and account", "MyNotificationsPage", "Show the own subscriptions and channels", false, "MyNotificationsService.GetAsync", "GET /api/v1/account/notifications",
             "account notifications show", User, "", "api"),
         R("Sign-in and account", "MyNotificationsPage", "Save or reset subscriptions", true, "MyNotificationsService.SavePreferencesAsync / ResetPreferencesAsync",

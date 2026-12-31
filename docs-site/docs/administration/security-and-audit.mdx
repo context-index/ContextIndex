@@ -255,6 +255,7 @@ reads (exports and downloads).
 |---|---|
 | `apikey.created` | An API key was created (projects, expiry); the secret is never recorded. |
 | `apikey.revoked` | An API key was revoked. |
+| `apikey.rotated` | An API key was revoked and its replacement (same name, projects, scopes and expiry) was issued in one step; the new secret is never recorded. |
 
 **sign-in**
 

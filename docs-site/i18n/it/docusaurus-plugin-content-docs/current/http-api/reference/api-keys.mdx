@@ -16,6 +16,7 @@ Come leggere questa pagina e gli esempi `curl`: [Riferimento API](../reference).
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Elencare le chiavi API del chiamante (amministratori: tutte le chiavi con all=true). | Sessione |
 | [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Creare una chiave API (di sola lettura per impostazione predefinita; ambiti write e admin). Il segreto viene restituito una sola volta. | Sessione |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revocare immediatamente una chiave API. | Sessione |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](#post-account-api-keys-id-rotate) | Revocare una chiave API ed emettere la sua sostituzione in un solo passaggio (stesso nome, progetti, ambiti e scadenza). Il nuovo segreto viene restituito una sola volta. | Sessione |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
@@ -146,6 +147,46 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/account/api-keys/{id}/rotate` {#post-account-api-keys-id-rotate}
+
+Revocare una chiave API ed emettere la sua sostituzione in un solo passaggio (stesso nome, progetti, ambiti e scadenza). Il nuovo segreto viene restituito una sola volta.
+
+La rotazione è revoca+creazione in un unico passaggio atomico: la vecchia chiave smette di funzionare immediatamente e una nuova chiave con lo stesso nome, la stessa restrizione di progetti, gli stessi ambiti e la stessa scadenza (la scadenza esatta della vecchia chiave, mai prorogata né azzerata) prende il suo posto. Solo il proprietario (mai un amministratore che ruota la chiave di un altro utente tramite l'API HTTP: a differenza della revoca, la rotazione consegna al chiamante un segreto attivo; gli amministratori continuano a usare la revoca per le chiavi di altri utenti). Una chiave API può ruotare solo la chiave esatta con cui si è autenticata.
+
+| | |
+|---|---|
+| Accesso | Sessione: un utente che ha effettuato l'accesso, oppure una chiave API con l'ambito `write`. Gli endpoint di un progetto verificano anche il permesso su quel progetto ([chi può chiamare cosa](../authentication#who-may-call-what)). |
+| Autenticazione | Chiave API in `X-Api-Key`; `Authorization: Bearer` con una chiave API (`cix_…`) o un token di accesso OAuth (ambito `contextindex.read`); sessione del browser (cookie `ContextIndex.Auth`); Le chiavi API richiedono l'ambito `write`; i token di accesso OAuth ricevono `403` |
+| Intestazione CSRF | `X-Requested-With: ContextIndex` con la sessione del browser ([perché](../authentication#the-csrf-header)) |
+| Limite di frequenza | Criterio `apikey-rotate` ([limiti di frequenza](../versioning#rate-limits)) |
+
+**Parametri**
+
+| Nome | Posizione | Tipo | Obbligatorio | Valore predefinito | Descrizione |
+|---|---|---|---|---|---|
+| `id` | percorso | stringa (uuid) | sì |  | Id della chiave API (id nell'elenco delle chiavi; non il segreto). |
+| `X-Requested-With` | intestazione | stringa, uno dei valori `ContextIndex` | sì | `ContextIndex` | Protezione CSRF della sessione del browser: le richieste che modificano lo stato devono inviare esattamente questo header con questo valore (precompilato qui). |
+
+**Risposte**
+
+| Stato | Significato | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | Richiesta non valida | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `401` | Non autorizzato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `403` | Accesso negato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `404` | Non trovato | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+| `429` | Troppe richieste | `application/problem+json`: [dettagli del problema](../errors#the-format) |
+
+**Esempio**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/rotate"
 ```
 
 ## Schemi {#schemas}

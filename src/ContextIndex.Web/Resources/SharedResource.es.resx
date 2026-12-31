@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Clave de API creada</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>p. ej., Claude Code en mi portátil</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Vacío = los mismos proyectos que puedes leer (se evalúa en cada solicitud).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>Clave de API rotada</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Las claves de API autentican herramientas, scripts, la herramienta de línea de comandos y clientes MCP (X-Api-Key o Authorization: Bearer). Las claves de solo lectura solo leen conocimiento; las claves con acceso de escritura o de administración también pueden hacer cambios mediante la API HTTP, nunca más de lo que su propietario puede.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Secreto de la clave de API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Copia la clave ahora. Solo se muestra una vez y no se puede recuperar.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Vacío = predeterminado del sistema</value></data>
   <data name="IpAddress" xml:space="preserve"><value>Dirección IP</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>Clave de API «{0}» revocada.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>Clave de API «{0}» rotada.</value></data>
   <data name="Keys" xml:space="preserve"><value>Claves</value></data>
   <data name="KindCode" xml:space="preserve"><value>Código</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Documentación</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Administra los proyectos con una concesión de administración; lee los proyectos concedidos.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Lector</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>Lee los proyectos concedidos y nunca administra ninguno: el rol limita cada concesión, también las concesiones de administración a sus grupos del proveedor de identidades.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Rotar</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>¿Rotar la clave de API «{0}» ({1}…)? La clave antigua deja de funcionar de inmediato y se emite un nuevo secreto en su lugar.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>Rotar {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Cancelación solicitada.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} añadidos · {1} modificados · {2} eliminados · {3} renombrados · {4} sin cambios · {5} omitidos</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Ejecución {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Inicia sesión para administrar las claves de API.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>Clave de API no encontrada.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>No puedes revocar esta clave.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>No puedes rotar esta clave.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>Esta clave ya está revocada y no se puede rotar.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>El intervalo predeterminado debe estar entre 1 y 10080 minutos.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>El retardo de supervisión debe estar entre 1 y 600 segundos.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Los reintentos deben estar entre 1 y 10.</value></data>
@@ -4375,6 +4382,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>Nueva clave de API creada</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>Nueva clave de API {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Creada por {1}. Si no has sido tú, revoca la clave.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>Clave de API rotada</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>Clave de API {0} rotada</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>Rotada por {1}: el secreto antiguo dejó de funcionar y se emitió uno nuevo. Si no has sido tú, revoca la clave.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>Cambio administrativo</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Cambio administrativo: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Cambiado por {1}: {2}</value></data>

@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>API-Schlüssel erstellt</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>z. B. Claude Code auf meinem Laptop</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Leer = dieselben Projekte, die du lesen darfst (bei jeder Anfrage geprüft).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>API-Schlüssel rotiert</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>API-Schlüssel authentifizieren Tools, Skripte, das Kommandozeilen-Tool und MCP-Clients (X-Api-Key oder Authorization: Bearer). Schlüssel nur zum Lesen lesen Wissen; Schlüssel mit Schreib- oder Administrationszugriff können über die HTTP-API auch Änderungen vornehmen, nie mehr, als ihr Besitzer darf.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Geheimer API-Schlüssel</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Kopiere den Schlüssel jetzt. Er wird nur einmal angezeigt und kann nicht wiederhergestellt werden.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Leer = Systemstandard</value></data>
   <data name="IpAddress" xml:space="preserve"><value>IP-Adresse</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>API-Schlüssel „{0}“ widerrufen.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>API-Schlüssel „{0}“ rotiert.</value></data>
   <data name="Keys" xml:space="preserve"><value>Schlüssel</value></data>
   <data name="KindCode" xml:space="preserve"><value>Code</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Dokumentation</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Verwaltet Projekte mit Verwaltungsfreigabe; liest freigegebene Projekte.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Leser</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>Liest freigegebene Projekte und verwaltet keines: Die Rolle begrenzt jede Freigabe, auch Verwaltungsrechte für seine Gruppen des Identitätsanbieters.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Rotieren</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>API-Schlüssel „{0}“ ({1}…) rotieren? Der alte Schlüssel funktioniert sofort nicht mehr, und ein neues Secret wird an seiner Stelle ausgestellt.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>{0} rotieren</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Abbruch angefordert.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} hinzugefügt · {1} geändert · {2} gelöscht · {3} umbenannt · {4} unverändert · {5} übersprungen</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Lauf {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Melde dich an, um API-Schlüssel zu verwalten.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>API-Schlüssel nicht gefunden.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>Du kannst diesen Schlüssel nicht widerrufen.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>Du kannst diesen Schlüssel nicht rotieren.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>Dieser Schlüssel ist bereits widerrufen und kann nicht rotiert werden.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>Das Standardintervall muss zwischen 1 und 10080 Minuten liegen.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>Die Verzögerung für die Ordnerüberwachung muss zwischen 1 und 600 Sekunden liegen.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Die Anzahl der Wiederholungen muss zwischen 1 und 10 liegen.</value></data>
@@ -4375,6 +4382,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>Neuer API-Schlüssel erstellt</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>Neuer API-Schlüssel {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Erstellt von {1}. Wenn du das nicht warst, widerrufe den Schlüssel.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>API-Schlüssel rotiert</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>API-Schlüssel {0} rotiert</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>Rotiert von {1}: Das alte Secret funktioniert nicht mehr, ein neues wurde ausgestellt. Wenn du das nicht warst, widerrufe den Schlüssel.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>Administrative Änderung</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Administrative Änderung: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Geändert von {1}: {2}</value></data>

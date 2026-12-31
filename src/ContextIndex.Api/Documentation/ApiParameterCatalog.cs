@@ -515,7 +515,7 @@ public static partial class ApiParameterCatalog
         Flag("refresh", "Detect the GPUs again instead of using the last detection."),
         new()
         {
-            Name = "id", In = "path", Routes = ["api/v1/account/api-keys/{id}"], Description = "API key id (id in the key list; not the secret).",
+            Name = "id", In = "path", Routes = ["api/v1/account/api-keys/{id}", "api/v1/account/api-keys/{id}/rotate"], Description = "API key id (id in the key list; not the secret).",
             Examples = [new("key", "An API key id", GuidExample)],
         },
         // Client agent: enrollment codes and devices

@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-440 Befehle in 52 Gruppen.
+441 Befehle in 52 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -97,6 +97,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`api-keys list`](#api-keys-list) | Lokal oder remote | API-Schlüssel auflisten (lokal: alle Schlüssel; remote: deine, mit --all für Administratoren die aller Benutzer). |
 | [`api-keys create`](#api-keys-create) | Lokal oder remote | Einen API-Schlüssel erstellen und seinen geheimen Wert einmalig ausgeben. |
 | [`api-keys revoke`](#api-keys-revoke) | Lokal oder remote | Einen API-Schlüssel sofort widerrufen. |
+| [`api-keys rotate`](#api-keys-rotate) | Lokal oder remote | Widerruft einen API-Schlüssel und stellt seinen Ersatz in einem Schritt aus (gleicher Name, gleiche Projekte, Berechtigungen, Ablaufdatum); gibt das neue Secret einmalig aus. |
 | [`account notifications show`](#account-notifications-show) | Remote | Deine Benachrichtigungsabonnements, Kanäle und Einstellungen. |
 | [`account notifications preferences`](#account-notifications-preferences) | Remote | Benachrichtigungstypen pro Kanal abonnieren oder abbestellen (type:channel). |
 | [`account notifications reset`](#account-notifications-reset) | Remote | Deine Abonnements auf die Standardwerte zurücksetzen. |
@@ -2085,6 +2086,22 @@ contextindex api-keys revoke <id|prefix>
 | Modus | Lokal oder remote |
 | HTTP-API | `DELETE /api/v1/account/api-keys/{id}` |
 | Auditiert | `apikey.revoked` |
+
+### `contextindex api-keys rotate` {#api-keys-rotate}
+
+Widerruft einen API-Schlüssel und stellt seinen Ersatz in einem Schritt aus (gleicher Name, gleiche Projekte, Berechtigungen, Ablaufdatum); gibt das neue Secret einmalig aus.
+
+Nur der Eigentümer (Administratoren verwenden stattdessen api-keys revoke auf den Schlüssel eines anderen Benutzers); der lokale Modus ist die Vertrauensgrenze des Datenverzeichnisses und kann den Schlüssel jedes Benutzers rotieren, wie api-keys create --user.
+
+```text
+contextindex api-keys rotate <id|prefix>
+```
+
+| | |
+|---|---|
+| Modus | Lokal oder remote |
+| HTTP-API | `POST /api/v1/account/api-keys/{id}/rotate` |
+| Auditiert | `apikey.rotated` |
 
 ## `account` {#account}
 

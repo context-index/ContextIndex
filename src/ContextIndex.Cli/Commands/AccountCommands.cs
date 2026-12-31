@@ -38,6 +38,10 @@ public static class AccountCommands
                      "user, the scopes and the expiry. The secret is printed once (to standard output; --json prints it in the JSON).");
         yield return new("api-keys revoke", "<id|prefix>", "Revoke an API key immediately.", CliModes.Both, [], "DELETE /api/v1/account/api-keys/{id}", ["apikey.revoked"],
             RevokeAsync, Confirm: true);
+        yield return new("api-keys rotate", "<id|prefix>", "Revoke an API key and issue its replacement in one step (same name, projects, scopes, expiry); prints the new secret once.",
+            CliModes.Both, [], "POST /api/v1/account/api-keys/{id}/rotate", ["apikey.rotated"], RotateAsync, Confirm: true,
+            Details: "Owner only (administrators use api-keys revoke on another user's key instead); local mode is the trust boundary of the data directory and may " +
+                     "rotate any user's key, like api-keys create --user.");
 
         yield return Api.Get("account notifications show", "", "Your notification subscriptions, channels and settings.", "GET /api/v1/account/notifications",
             _ => "api/v1/account/notifications");
@@ -231,6 +235,49 @@ public static class AccountCommands
         c.Confirm($"Revoke the API key '{local.Name}' ({local.Prefix}…)? Tools that use it stop working at once.");
         await service.RevokeAsync(Admin, local.Id, default);
         c.Line($"Revoked {local.Prefix}….");
+        return 0;
+    }
+
+    private static async Task<int> RotateAsync(CliContext c)
+    {
+        var reference = c.Argument(0, "key id or prefix");
+        JsonNode? rotated;
+        string name;
+        string prefix;
+        if (c.IsRemote)
+        {
+            var keys = await c.Remote.GetAsync("api/v1/account/api-keys?all=true") as JsonArray ?? [];
+            var key = keys.FirstOrDefault(k => Matches(k?["id"]?.GetValue<string>(), k?["prefix"]?.GetValue<string>(), reference))
+                      ?? throw new CliException($"No API key '{reference}' among the keys you can see.");
+            name = key["name"]?.GetValue<string>() ?? "";
+            prefix = key["prefix"]?.GetValue<string>() ?? "";
+            c.Confirm($"Rotate the API key '{name}' ({prefix}…)? The old key stops working immediately and a new secret is issued in its place.");
+            rotated = await c.Remote.PostAsync($"api/v1/account/api-keys/{key["id"]}/rotate");
+        }
+        else
+        {
+            using var scope = c.CreateScope();
+            var service = scope.ServiceProvider.GetRequiredService<ApiKeyService>();
+            var local = (await service.ListAsync(Admin, true, default)).FirstOrDefault(k => Matches(k.Id.ToString(), k.Prefix, reference))
+                        ?? throw new CliException($"No API key '{reference}'.");
+            name = local.Name;
+            prefix = local.Prefix;
+            c.Confirm($"Rotate the API key '{name}' ({prefix}…)? The old key stops working immediately and a new secret is issued in its place.");
+            var key = await service.RotateAsync(Admin, local.Id, allowOtherOwner: true, default);
+            rotated = JsonSerializer.SerializeToNode(new
+            {
+                key.Key.Id, key.Key.Name, key.Key.Prefix, key.Secret, key.Key.ExpiresAt, key.Key.ProjectIds, Scopes = ApiKeyScopes.Normalize(key.Key.Scopes),
+                key.Key.OwnerUserId,
+            }, CliOutput.Web);
+        }
+        if (c.Json)
+        {
+            c.PrintNode(rotated);
+            return 0;
+        }
+        c.Error.WriteLine($"Rotated {prefix}…: API key '{rotated?["name"]}' now has a new secret ({rotated?["prefix"]}…). The secret is shown only now:");
+        c.Line(rotated?["secret"]?.GetValue<string>() ?? "");
+        c.Error.WriteLine("Store it in a secret store; use it as CONTEXTINDEX_API_KEY, the X-Api-Key header or Authorization: Bearer.");
         return 0;
     }
 

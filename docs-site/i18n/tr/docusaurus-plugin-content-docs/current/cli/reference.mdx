@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-52 grupta 440 komut.
+52 grupta 441 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -97,6 +97,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`api-keys list`](#api-keys-list) | Yerel veya uzak | API anahtarlarını listeler (yerel: tüm anahtarlar; uzak: seninkiler, yöneticiler için --all ile tüm kullanıcılarınkiler). |
 | [`api-keys create`](#api-keys-create) | Yerel veya uzak | Bir API anahtarı oluşturur ve gizli değerini bir kez yazdırır. |
 | [`api-keys revoke`](#api-keys-revoke) | Yerel veya uzak | Bir API anahtarını hemen iptal eder. |
+| [`api-keys rotate`](#api-keys-rotate) | Yerel veya uzak | Bir API anahtarını iptal eder ve yerine geçecek anahtarı tek adımda verir (aynı ad, projeler, kapsamlar, son kullanma tarihi); yeni gizli anahtarı yalnızca bir kez yazdırır. |
 | [`account notifications show`](#account-notifications-show) | Uzak | Bildirim aboneliklerin, kanalların ve ayarların. |
 | [`account notifications preferences`](#account-notifications-preferences) | Uzak | Kanal başına bildirim türlerine abone olur veya aboneliği iptal eder (type:channel). |
 | [`account notifications reset`](#account-notifications-reset) | Uzak | Aboneliklerini varsayılanlara sıfırlar. |
@@ -2085,6 +2086,22 @@ contextindex api-keys revoke <id|prefix>
 | Mod | Yerel veya uzak |
 | HTTP API | `DELETE /api/v1/account/api-keys/{id}` |
 | Denetim kaydı | `apikey.revoked` |
+
+### `contextindex api-keys rotate` {#api-keys-rotate}
+
+Bir API anahtarını iptal eder ve yerine geçecek anahtarı tek adımda verir (aynı ad, projeler, kapsamlar, son kullanma tarihi); yeni gizli anahtarı yalnızca bir kez yazdırır.
+
+Yalnızca sahibi (yöneticiler bunun yerine başka bir kullanıcının anahtarında api-keys revoke kullanır); yerel mod, veri dizininin güven sınırıdır ve api-keys create --user gibi herhangi bir kullanıcının anahtarını döndürebilir.
+
+```text
+contextindex api-keys rotate <id|prefix>
+```
+
+| | |
+|---|---|
+| Mod | Yerel veya uzak |
+| HTTP API | `POST /api/v1/account/api-keys/{id}/rotate` |
+| Denetim kaydı | `apikey.rotated` |
 
 ## `account` {#account}
 

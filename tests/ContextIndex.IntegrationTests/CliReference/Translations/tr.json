@@ -211,6 +211,8 @@
   "1-3650 days. Local mode needs it or --no-expiry.": "1-3650 gün. Yerel mod bunu veya --no-expiry seçeneğini gerektirir.",
   "The key never expires.": "Anahtarın süresi hiçbir zaman dolmaz.",
   "Limit the key to this project (repeatable; not with admin).": "Anahtarı bu projeyle sınırlar (tekrarlanabilir; admin ile kullanılamaz).",
+  "Revoke an API key and issue its replacement in one step (same name, projects, scopes, expiry); prints the new secret once.": "Bir API anahtarını iptal eder ve yerine geçecek anahtarı tek adımda verir (aynı ad, projeler, kapsamlar, son kullanma tarihi); yeni gizli anahtarı yalnızca bir kez yazdırır.",
+  "Owner only (administrators use api-keys revoke on another user's key instead); local mode is the trust boundary of the data directory and may rotate any user's key, like api-keys create --user.": "Yalnızca sahibi (yöneticiler bunun yerine başka bir kullanıcının anahtarında api-keys revoke kullanır); yerel mod, veri dizininin güven sınırıdır ve api-keys create --user gibi herhangi bir kullanıcının anahtarını döndürebilir.",
   "Revoke an API key immediately.": "Bir API anahtarını hemen iptal eder.",
   "Your notification subscriptions, channels and settings.": "Bildirim aboneliklerin, kanalların ve ayarların.",
   "Subscribe or unsubscribe notification types per channel (type:channel).": "Kanal başına bildirim türlerine abone olur veya aboneliği iptal eder (type:channel).",

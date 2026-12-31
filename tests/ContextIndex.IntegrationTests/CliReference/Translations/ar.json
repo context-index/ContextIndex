@@ -211,6 +211,8 @@
   "1-3650 days. Local mode needs it or --no-expiry.": "من 1 إلى 3650 يومًا. يحتاج إليه الوضع المحلي، أو إلى --no-expiry.",
   "The key never expires.": "لا تنتهي صلاحية المفتاح أبدًا.",
   "Limit the key to this project (repeatable; not with admin).": "قصر المفتاح على هذا المشروع (قابل للتكرار؛ ولا يُستخدم مع admin).",
+  "Revoke an API key and issue its replacement in one step (same name, projects, scopes, expiry); prints the new secret once.": "يُبطل مفتاح API ويُصدر بديله في خطوة واحدة (نفس الاسم والمشاريع والصلاحيات وتاريخ الانتهاء)؛ يطبع السر الجديد مرة واحدة.",
+  "Owner only (administrators use api-keys revoke on another user's key instead); local mode is the trust boundary of the data directory and may rotate any user's key, like api-keys create --user.": "للمالك فقط (يستخدم المسؤولون api-keys revoke على مفتاح مستخدم آخر بدلاً من ذلك)؛ الوضع المحلي هو حدود الثقة لمجلد البيانات، ويمكنه تدوير مفتاح أي مستخدم، مثل api-keys create --user.",
   "Revoke an API key immediately.": "إبطال مفتاح API فورًا.",
   "Your notification subscriptions, channels and settings.": "اشتراكاتك في الإشعارات وقنواتها وإعداداتها.",
   "Subscribe or unsubscribe notification types per channel (type:channel).": "الاشتراك في أنواع الإشعارات أو إلغاء الاشتراك فيها لكل قناة (type:channel).",

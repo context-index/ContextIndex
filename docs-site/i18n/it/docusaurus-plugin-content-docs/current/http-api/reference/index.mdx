@@ -94,7 +94,7 @@ e altri strumenti possono leggerle:
 | [Gestione dei progetti](./reference/project-management) | 12 | Sessione, Amministratore |
 | [Indicizzazione](./reference/indexing) | 6 | Lettura, Sessione |
 | [Database di progetto](./reference/project-databases) | 19 | Sessione, Amministratore |
-| [Chiavi API](./reference/api-keys) | 3 | Sessione |
+| [Chiavi API](./reference/api-keys) | 4 | Sessione |
 | [Report](./reference/reports) | 3 | Sessione |
 | [Chat](./reference/chat) | 26 | Sessione |
 | [Monitoraggio](./reference/monitoring) | 12 | Sessione |
@@ -113,7 +113,7 @@ e altri strumenti possono leggerle:
 | [Osservabilità](./reference/observability) | 4 | Amministratore |
 | [Plugin](./reference/plugins) | 6 | Lettura, Sessione |
 
-438 endpoint in 24 gruppi.
+439 endpoint in 24 gruppi.
 
 ## Tutti gli endpoint {#all-endpoints}
 
@@ -188,6 +188,7 @@ e altri strumenti possono leggerle:
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Elencare le chiavi API del chiamante (amministratori: tutte le chiavi con all=true). | Chiavi API | Sessione |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Creare una chiave API (di sola lettura per impostazione predefinita; ambiti write e admin). Il segreto viene restituito una sola volta. | Chiavi API | Sessione |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Revocare immediatamente una chiave API. | Chiavi API | Sessione |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Revocare una chiave API ed emettere la sua sostituzione in un solo passaggio (stesso nome, progetti, ambiti e scadenza). Il nuovo segreto viene restituito una sola volta. | Chiavi API | Sessione |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Statistiche di indice e di utilizzo per i progetti del chiamante. | Report | Sessione |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | Report di riepilogo in HTML. | Report | Sessione |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | Report di riepilogo in PDF. | Report | Sessione |

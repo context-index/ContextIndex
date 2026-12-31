@@ -113,6 +113,44 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
         await audit.WriteAsync(new AuditEvent { Actor = scope.DisplayName, ActorId = scope.UserId, Action = "apikey.revoked", Target = $"{key.Prefix} ({key.Name})" }, cancellationToken);
     }
 
+    /// <summary>
+    /// Revokes a key and issues its replacement in one operation: same name, project restriction, scopes and expiry (the exact
+    /// <see cref="ApiKey.ExpiresAt"/> of the old key, never extended or reset), new random secret. The new secret is returned once.
+    /// Owner only (never an administrator rotating another user's key over the HTTP API or a remote API key: unlike Revoke, Rotate hands
+    /// the caller a live secret, so letting an administrator rotate someone else's key would be a silent impersonation; administrators keep
+    /// using Revoke on other users' keys). <paramref name="allowOtherOwner"/> is for the local command-line tool only (the trust boundary of
+    /// the data directory, like <see cref="CreateAsync(AccessScope,string,IReadOnlyCollection{string}?,int?,string?,CancellationToken)"/>'s
+    /// <c>ownerUserId</c>): the HTTP endpoint never sets it. A caller authenticated with an API key may rotate only the exact key that
+    /// authenticated it (never a sibling key of the same owner with broader scopes or projects): the replacement is then always identical
+    /// in privilege to the caller itself, so no separate scope or project subset check is needed.
+    /// </summary>
+    public async Task<CreatedApiKey> RotateAsync(AccessScope scope, Guid id, bool allowOtherOwner, CancellationToken cancellationToken)
+    {
+        var key = await db.ApiKeys.FirstOrDefaultAsync(k => k.Id == id, cancellationToken) ?? throw new NotFoundException(ServiceMessages.ApiKeyNotFound);
+        if (key.OwnerUserId != scope.UserId && !(allowOtherOwner && scope.IsAdministrator)) throw new AccessDeniedException(ServiceMessages.ApiKeyCannotRotate);
+        if (scope.ApiKeyId is not null && scope.ApiKeyId != key.Id.ToString()) throw new AccessDeniedException(ServiceMessages.ApiKeyCannotRotate);
+        if (key.RevokedAt is not null) throw ValidationException.For("id", ServiceMessages.ApiKeyAlreadyRevoked);
+        var secret = SecretPrefix + Base64Url(RandomNumberGenerator.GetBytes(32));
+        var replacement = new ApiKey
+        {
+            Name = key.Name, Prefix = secret[..12], Hash = HashSecret(secret), OwnerUserId = key.OwnerUserId, ProjectIds = [.. key.ProjectIds],
+            Scopes = [.. key.Scopes], ExpiresAt = key.ExpiresAt, CreatedBy = scope.UserId,
+        };
+        // Atomic revoke, conditioned on still being active: of two concurrent rotations of the same key, exactly one wins (the other sees
+        // 0 rows affected and fails as "already revoked"), so at most one replacement is ever issued.
+        var revoked = await db.ApiKeys.Where(k => k.Id == id && k.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(k => k.RevokedAt, DateTimeOffset.UtcNow), cancellationToken);
+        if (revoked == 0) throw ValidationException.For("id", ServiceMessages.ApiKeyAlreadyRevoked);
+        db.ApiKeys.Add(replacement);
+        await db.SaveChangesAsync(cancellationToken);
+        await audit.WriteAsync(new AuditEvent
+        {
+            Actor = scope.DisplayName, ActorId = scope.UserId, Action = "apikey.rotated", Target = $"{key.Prefix} ({key.Name})",
+            Details = $"old key id: {key.Id}; new key id: {replacement.Id} ({replacement.Prefix})",
+        }, cancellationToken);
+        return new CreatedApiKey(replacement, secret);
+    }
+
     /// <summary>Validates a presented secret. Returns null for unknown, revoked or expired keys.</summary>
     public async Task<ApiKey?> ValidateAsync(string secret, CancellationToken cancellationToken)
     {
