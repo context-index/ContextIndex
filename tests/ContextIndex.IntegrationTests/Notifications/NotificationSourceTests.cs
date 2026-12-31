@@ -37,6 +37,14 @@ public sealed class NotificationSourceTests
         Assert.Equal("u2", key.UserId);
         Assert.DoesNotContain("shop", key.Body, StringComparison.Ordinal);
 
+        var rotated = NotifyingAuditLog.ToNotification(new AuditEvent
+        {
+            Actor = "bob", ActorId = "u2", Action = "apikey.rotated", Target = "cix_cd34 (ci)", Details = "old key id: 1; new key id: 2 (cix_cd34)",
+        })!;
+        Assert.Equal(NotificationEventTypes.ApiKeyRotated, rotated.Type);
+        Assert.Equal("u2", rotated.UserId);
+        Assert.DoesNotContain("key id", rotated.Body, StringComparison.Ordinal);
+
         var change = NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "admin", Action = "user.updated", Target = "carol", Details = "enabled=False; role=Reader" })!;
         Assert.Equal(NotificationEventTypes.AdminChange, change.Type);
         Assert.Equal(["user.updated", "admin", "carol"], change.Arguments);
@@ -48,8 +56,12 @@ public sealed class NotificationSourceTests
 
         Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "alice", Action = "login.succeeded" }));
         Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "admin", Action = "user.updated", Success = false }));
+        // A failed attempt (the endpoint's own audited-action wrapper, recorded even when the service call threw) never notifies: it
+        // would otherwise tell the owner a key was created/rotated when nothing actually happened.
+        Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "bob", ActorId = "u2", Action = "apikey.created", Target = "cix_ab12 (ci)", Success = false }));
+        Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "bob", ActorId = "u2", Action = "apikey.rotated", Target = "cix_cd34 (ci)", Success = false }));
         // Every mapped type exists in the catalog.
-        foreach (var type in new[] { lockout, key, change, storage }.Select(e => e.Type)) Assert.NotNull(NotificationCatalog.Find(type));
+        foreach (var type in new[] { lockout, key, rotated, change, storage }.Select(e => e.Type)) Assert.NotNull(NotificationCatalog.Find(type));
     }
 
     [Fact]

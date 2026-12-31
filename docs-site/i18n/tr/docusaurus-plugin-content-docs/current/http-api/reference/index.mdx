@@ -94,7 +94,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Proje yönetimi](./reference/project-management) | 12 | Oturum, Yönetici |
 | [Dizinleme](./reference/indexing) | 6 | Okuma, Oturum |
 | [Proje veritabanları](./reference/project-databases) | 19 | Oturum, Yönetici |
-| [API anahtarları](./reference/api-keys) | 3 | Oturum |
+| [API anahtarları](./reference/api-keys) | 4 | Oturum |
 | [Raporlar](./reference/reports) | 3 | Oturum |
 | [Sohbet](./reference/chat) | 26 | Oturum |
 | [İzleme](./reference/monitoring) | 12 | Oturum |
@@ -113,7 +113,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [Gözlemlenebilirlik](./reference/observability) | 4 | Yönetici |
 | [Eklentiler](./reference/plugins) | 6 | Okuma, Oturum |
 
-24 grupta 438 uç nokta.
+24 grupta 439 uç nokta.
 
 ## Tüm uç noktalar {#all-endpoints}
 
@@ -188,6 +188,7 @@ ve diğer araçlar da bunları okuyabilir:
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Çağıranın API anahtarlarını listele (yöneticiler: all=true ile tüm anahtarlar). | API anahtarları | Oturum |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Bir API anahtarı oluştur (varsayılan olarak salt okunur; write ve admin kapsamları). Gizli değer bir kez döndürülür. | API anahtarları | Oturum |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Bir API anahtarını hemen iptal et. | API anahtarları | Oturum |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Bir API anahtarını iptal et ve yerine geçecek anahtarı tek adımda ver (aynı ad, projeler, kapsamlar ve son kullanma tarihi). Yeni gizli anahtar yalnızca bir kez döndürülür. | API anahtarları | Oturum |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Çağıranın projeleri için dizin ve kullanım istatistikleri. | Raporlar | Oturum |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | HTML olarak özet rapor. | Raporlar | Oturum |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | PDF olarak özet rapor. | Raporlar | Oturum |

@@ -94,7 +94,7 @@ e outras ferramentas também as possam ler:
 | [Gestão de projetos](./reference/project-management) | 12 | Sessão, Administrador |
 | [Indexação](./reference/indexing) | 6 | Leitura, Sessão |
 | [Bases de dados de projeto](./reference/project-databases) | 19 | Sessão, Administrador |
-| [Chaves de API](./reference/api-keys) | 3 | Sessão |
+| [Chaves de API](./reference/api-keys) | 4 | Sessão |
 | [Relatórios](./reference/reports) | 3 | Sessão |
 | [Chat](./reference/chat) | 26 | Sessão |
 | [Monitorização](./reference/monitoring) | 12 | Sessão |
@@ -113,7 +113,7 @@ e outras ferramentas também as possam ler:
 | [Observabilidade](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Leitura, Sessão |
 
-438 endpoints em 24 grupos.
+439 endpoints em 24 grupos.
 
 ## Todos os endpoints {#all-endpoints}
 
@@ -188,6 +188,7 @@ e outras ferramentas também as possam ler:
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Listar as chaves de API do autor do pedido (administradores: todas as chaves com all=true). | Chaves de API | Sessão |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Criar uma chave de API (só de leitura por predefinição; âmbitos write e admin). O segredo é devolvido uma vez. | Chaves de API | Sessão |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Revogar imediatamente uma chave de API. | Chaves de API | Sessão |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Revogar uma chave de API e emitir a sua substituta num único passo (mesmo nome, projetos, âmbitos e validade). O novo segredo é devolvido uma única vez. | Chaves de API | Sessão |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Estatísticas de índice e de utilização dos projetos do autor do pedido. | Relatórios | Sessão |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | Relatório de resumo em HTML. | Relatórios | Sessão |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | Relatório de resumo em PDF. | Relatórios | Sessão |

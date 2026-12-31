@@ -94,7 +94,7 @@ y otras herramientas también puedan leerlas:
 | [Gestión de proyectos](./reference/project-management) | 12 | Sesión, Administrador |
 | [Indexación](./reference/indexing) | 6 | Lectura, Sesión |
 | [Bases de datos de proyectos](./reference/project-databases) | 19 | Sesión, Administrador |
-| [Claves de API](./reference/api-keys) | 3 | Sesión |
+| [Claves de API](./reference/api-keys) | 4 | Sesión |
 | [Informes](./reference/reports) | 3 | Sesión |
 | [Chat](./reference/chat) | 26 | Sesión |
 | [Supervisión](./reference/monitoring) | 12 | Sesión |
@@ -113,7 +113,7 @@ y otras herramientas también puedan leerlas:
 | [Observabilidad](./reference/observability) | 4 | Administrador |
 | [Plugins](./reference/plugins) | 6 | Lectura, Sesión |
 
-438 endpoints en 24 grupos.
+439 endpoints en 24 grupos.
 
 ## Todos los endpoints {#all-endpoints}
 
@@ -188,6 +188,7 @@ y otras herramientas también puedan leerlas:
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Enumerar las claves de API del autor de la llamada (administradores: todas las claves con all=true). | Claves de API | Sesión |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Crear una clave de API (de solo lectura de forma predeterminada; ámbitos write y admin). El secreto se devuelve una sola vez. | Claves de API | Sesión |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Revocar una clave de API de inmediato. | Claves de API | Sesión |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Revocar una clave de API y emitir su reemplazo en un solo paso (mismo nombre, proyectos, ámbitos y caducidad). El nuevo secreto se devuelve una vez. | Claves de API | Sesión |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Estadísticas de índice y de uso de los proyectos del autor de la llamada. | Informes | Sesión |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | Informe de resumen en HTML. | Informes | Sesión |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | Informe de resumen en PDF. | Informes | Sesión |

@@ -54,6 +54,8 @@
 
         <Section Title="@L["YourApiKeys"]" Flush="true" data-testid="api-key-list" data-ui-id="account.api-keys.list">
             <Actions>
+                <TextField @bind-Value="keyFilter" Label="@L["Search"]" HideLabel="true" Placeholder="@L["Search"]" Immediate="true" Icon="@Icons.Search"
+                           data-testid="api-key-search" data-ui-id="account.api-keys.list.search" />
                 @if (CurrentScope?.IsAdministrator == true)
                 {
                     <Checkbox Switch="true" Value="showAll" ValueChanged="ShowAllChangedAsync" Label="@L["ShowAllUsersKeys"]" />
@@ -131,20 +133,25 @@
                             @if (context.RevokedAt is null)
                             {
                                 <RowActions LabelsFrom="lg">
+                                    @if (context.OwnerUserId == CurrentScope?.UserId)
+                                    {
+                                        <RowAction Icon="@Icons.Refresh" Label="@L["Rotate"]" OnClick="() => RotateAsync(context)"
+                                                   AriaLabel="@L["RotateKeyNamed", context.Name]" data-ui-id="account.api-keys.list.rotate" />
+                                    }
                                     <RowAction Icon="@Icons.Ban" Label="@L["Revoke"]" Variant="ButtonVariant.Danger" OnClick="() => RevokeAsync(context)"
                                                AriaLabel="@L["RevokeKeyNamed", context.Name]" />
                                 </RowActions>
                             }
                         </td>
                     </RowTemplate>
-                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Key" Title="@L["NoApiKeys"]" /></EmptyContent>
+                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Key" Title="@(string.IsNullOrWhiteSpace(keyFilter) ? L["NoApiKeys"] : L["NoResults"])" /></EmptyContent>
                 </DataTable>
             </ChildContent>
         </Section>
     </div>
 </div>
 
-<Dialog @bind-Open="secretOpen" Title="@L["ApiKeyCreated"]" Icon="@Icons.Key" Tone="Tone.Success" Dismissible="false" TestId="api-key-secret">
+<Dialog @bind-Open="secretOpen" Title="@(rotated ? L["ApiKeyRotated"] : L["ApiKeyCreated"])" Icon="@Icons.Key" Tone="Tone.Success" Dismissible="false" TestId="api-key-secret">
     <ChildContent>
         <Callout Tone="Tone.Warning" Dense="true">@L["ApiKeySecretOnce"]</Callout>
         <div class="ci-secret" aria-label="@L["ApiKeySecret"]" data-testid="api-key-secret-value">@secret</div>
@@ -173,12 +180,27 @@
     private bool mcpWrite;
     private bool showAll;
     private bool showInactive;
+    private string? keyFilter;
     private bool loading;
     private bool creating;
     private bool secretOpen;
+    private bool rotated;
     private string? secret;
 
-    private IReadOnlyList<ApiKey> VisibleKeys => showInactive ? keys : keys.Where(k => k.RevokedAt is null).ToList();
+    private IReadOnlyList<ApiKey> VisibleKeys
+    {
+        get
+        {
+            var source = showInactive ? keys : keys.Where(k => k.RevokedAt is null);
+            if (string.IsNullOrWhiteSpace(keyFilter)) return source.ToList();
+            var q = keyFilter.Trim();
+            return source.Where(k => k.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase)
+                                      || k.ProjectIds.Any(id => ProjectName(id).Contains(q, StringComparison.CurrentCultureIgnoreCase))
+                                      || AccessLabel(k).Contains(q, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        }
+    }
+
+    private string ProjectName(string projectId) => projects.FirstOrDefault(p => p.Id == projectId)?.Name ?? projectId;
 
     protected override async Task OnInitializedAsync()
     {
@@ -219,6 +241,7 @@
         creating = false;
         if (!ok || created is null) return;
         secret = created.Secret;
+        rotated = false;
         secretOpen = true;
         name = null;
         selectedProjects = [];
@@ -239,6 +262,7 @@
     private void CloseSecret()
     {
         secret = null;
+        rotated = false;
         secretOpen = false;
     }
 
@@ -247,5 +271,18 @@
         if (!await Confirm.AskAsync(L["Revoke"], L["RevokeKeyConfirm", key.Name, key.Prefix], L["Revoke"], L["Cancel"])) return;
         if (await TryAsync(() => ExecuteAsync((sp, scope, ct) => sp.Get<ApiKeyService>().RevokeAsync(scope, key.Id, ct)), L["KeyRevoked", key.Name]))
             await LoadAsync();
+    }
+
+    private async Task RotateAsync(ApiKey key)
+    {
+        if (!await Confirm.AskAsync(L["Rotate"], L["RotateKeyConfirm", key.Name, key.Prefix], L["Rotate"], L["Cancel"])) return;
+        CreatedApiKey? result = null;
+        var ok = await TryAsync(async () =>
+            result = await QueryAsync((sp, scope, ct) => sp.Get<ApiKeyService>().RotateAsync(scope, key.Id, allowOtherOwner: false, ct)), L["KeyRotated", key.Name]);
+        if (!ok || result is null) return;
+        secret = result.Secret;
+        rotated = true;
+        secretOpen = true;
+        await LoadAsync();
     }
 }

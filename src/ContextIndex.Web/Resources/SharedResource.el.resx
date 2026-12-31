@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>Το κλειδί API δημιουργήθηκε</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>π.χ. Claude Code στον φορητό μου</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>Κενό = τα ίδια έργα που μπορείς να διαβάσεις (αξιολογείται σε κάθε αίτημα).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>Το κλειδί API περιστράφηκε</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>Τα κλειδιά API πιστοποιούν εργαλεία, σενάρια, το εργαλείο γραμμής εντολών και πελάτες MCP (X-Api-Key ή Authorization: Bearer). Τα κλειδιά μόνο ανάγνωσης απλώς διαβάζουν γνώση· τα κλειδιά με πρόσβαση εγγραφής ή διαχείρισης μπορούν επίσης να κάνουν αλλαγές μέσω του HTTP API, ποτέ περισσότερα από όσα επιτρέπονται στον κάτοχό τους.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>Μυστικό κλειδιού API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>Αντίγραψε το κλειδί τώρα. Εμφανίζεται μόνο μία φορά και δεν μπορεί να ανακτηθεί.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>Κενό = προεπιλογή συστήματος</value></data>
   <data name="IpAddress" xml:space="preserve"><value>Διεύθυνση IP</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>Το κλειδί API «{0}» ανακλήθηκε.</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>Το κλειδί API «{0}» περιστράφηκε.</value></data>
   <data name="Keys" xml:space="preserve"><value>Κλειδιά</value></data>
   <data name="KindCode" xml:space="preserve"><value>Κώδικας</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>Τεκμηρίωση</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>Διαχειρίζεται έργα με παραχώρηση διαχείρισης· διαβάζει τα έργα που του έχουν παραχωρηθεί.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>Αναγνώστης</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>Διαβάζει τα έργα που του έχουν παραχωρηθεί και δεν διαχειρίζεται κανένα: ο ρόλος θέτει το ανώτατο όριο κάθε παραχώρησης, και των παραχωρήσεων διαχείρισης στις ομάδες του στον πάροχο ταυτότητας.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>Περιστροφή</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>Περιστροφή του κλειδιού API «{0}» ({1}…); Το παλιό κλειδί σταματά αμέσως να λειτουργεί και εκδίδεται ένα νέο μυστικό στη θέση του.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>Περιστροφή {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>Ζητήθηκε ακύρωση.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} προστέθηκαν · {1} άλλαξαν · {2} διαγράφηκαν · {3} μετονομάστηκαν · {4} αμετάβλητα · {5} παραλείφθηκαν</value></data>
   <data name="RunFilter" xml:space="preserve"><value>Εκτέλεση {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>Συνδέσου για να διαχειριστείς κλειδιά API.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>Το κλειδί API δεν βρέθηκε.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>Δεν μπορείς να ανακαλέσεις αυτό το κλειδί.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>Δεν μπορείς να περιστρέψεις αυτό το κλειδί.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>Αυτό το κλειδί έχει ήδη ανακληθεί και δεν μπορεί να περιστραφεί.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>Το προεπιλεγμένο διάστημα πρέπει να είναι μεταξύ 1 και 10080 λεπτών.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>Η καθυστέρηση παρακολούθησης πρέπει να είναι μεταξύ 1 και 600 δευτερολέπτων.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>Οι προσπάθειες επανάληψης πρέπει να είναι μεταξύ 1 και 10.</value></data>
@@ -4374,6 +4381,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>Δημιουργήθηκε νέο κλειδί API</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>Νέο κλειδί API {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Δημιουργήθηκε από {1}. Αν δεν ήσουν εσύ, ανακάλεσε το κλειδί.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>Το κλειδί API περιστράφηκε</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>Το κλειδί API {0} περιστράφηκε</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>Περιστράφηκε από {1}: το παλιό μυστικό σταμάτησε να λειτουργεί και εκδόθηκε νέο. Αν δεν ήσουν εσύ, ανακάλεσε το κλειδί.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>Διοικητική αλλαγή</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Διοικητική αλλαγή: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Αλλαγή από {1}: {2}</value></data>

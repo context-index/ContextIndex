@@ -11,7 +11,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 
 **Local**: en este proceso, sobre el directorio de datos (sin servidor ni clave de API). **Remoto**: la API HTTP de un servidor en ejecución (`--server` o `CONTEXTINDEX_SERVER` y una clave de API). Todos los comandos aceptan además `--json` (salida JSON), `--help` y, en modo local, `--data`; los comandos remotos aceptan `--server` y `--api-key-file`; los comandos que modifican algo aceptan `--yes` (confirmar sin preguntar).
 
-441 comandos en 53 grupos.
+441 comandos en 52 grupos.
 
 | Comando | Modo | Resumen |
 |---|---|---|
@@ -28,7 +28,6 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`service install`](#service-install) | Local | Ejecuta el host web como servicio de Windows, servicio de systemd o daemon de launchd (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Local | Quita el servicio de Windows, el servicio de systemd o el daemon de launchd. |
 | [`service status`](#service-status) | Local | Muestra si el servicio está instalado y en ejecución (salida 0 en ejecución, 3 detenido, 4 no instalado). |
-| [`tray`](#tray) | Local | Muestra el estado del servidor de ContextIndex en el área de notificación (Windows; CONTEXTINDEX_SERVER_TRAY=0 lo desactiva). |
 | [`projects list`](#projects-list) | Local o remoto | Enumera los proyectos con sus carpetas. |
 | [`projects show`](#projects-show) | Local o remoto | Muestra la configuración de un proyecto (carpetas, enlaces, programación, perfil de embeddings). |
 | [`projects stats`](#projects-stats) | Remoto | Estadísticas de un proyecto (documentos, fragmentos, entidades, última indexación). |
@@ -98,6 +97,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`api-keys list`](#api-keys-list) | Local o remoto | Enumera las claves de API (local: todas las claves; remoto: las tuyas y, con --all, las de todos los usuarios, para administradores). |
 | [`api-keys create`](#api-keys-create) | Local o remoto | Crea una clave de API y muestra su secreto una sola vez. |
 | [`api-keys revoke`](#api-keys-revoke) | Local o remoto | Revoca una clave de API inmediatamente. |
+| [`api-keys rotate`](#api-keys-rotate) | Local o remoto | Revoca una clave de API y emite su reemplazo en un solo paso (mismo nombre, proyectos, ámbitos, caducidad); imprime el nuevo secreto una vez. |
 | [`account notifications show`](#account-notifications-show) | Remoto | Tus suscripciones, canales y configuración de notificaciones. |
 | [`account notifications preferences`](#account-notifications-preferences) | Remoto | Suscribe o cancela la suscripción a tipos de notificación por canal (type:channel). |
 | [`account notifications reset`](#account-notifications-reset) | Remoto | Restablece tus suscripciones a los valores predeterminados. |
@@ -718,28 +718,6 @@ contextindex service status [--name <name>]
 | Opción | Descripción |
 |---|---|
 | `--name <name>` | El nombre del servicio (predeterminado ContextIndex). |
-
-## `tray` {#tray}
-
-### `contextindex tray` {#tray}
-
-Muestra el estado del servidor de ContextIndex en el área de notificación (Windows; CONTEXTINDEX_SERVER_TRAY=0 lo desactiva).
-
-Se inicia junto al host web cuando este se ejecuta con un escritorio (nunca como servicio de Windows); su icono es distinto, a propósito, del icono del agente cliente (contextindex-agent tray). No abre ninguna base de datos.
-
-```text
-contextindex tray [--urls <list>]
-```
-
-| | |
-|---|---|
-| Modo | Local |
-| API HTTP | Ninguno |
-| Auditado | Ninguno |
-
-| Opción | Descripción |
-|---|---|
-| `--urls <list>` | Direcciones URL del servidor que mostrar, separadas por punto y coma (interno: el servidor pasa las suyas al iniciar el icono). |
 
 ## `projects` {#projects}
 
@@ -2108,6 +2086,22 @@ contextindex api-keys revoke <id|prefix>
 | Modo | Local o remoto |
 | API HTTP | `DELETE /api/v1/account/api-keys/{id}` |
 | Auditado | `apikey.revoked` |
+
+### `contextindex api-keys rotate` {#api-keys-rotate}
+
+Revoca una clave de API y emite su reemplazo en un solo paso (mismo nombre, proyectos, ámbitos, caducidad); imprime el nuevo secreto una vez.
+
+Solo el propietario (los administradores usan api-keys revoke en la clave de otro usuario en su lugar); el modo local es el límite de confianza del directorio de datos y puede rotar la clave de cualquier usuario, como api-keys create --user.
+
+```text
+contextindex api-keys rotate <id|prefix>
+```
+
+| | |
+|---|---|
+| Modo | Local o remoto |
+| API HTTP | `POST /api/v1/account/api-keys/{id}/rotate` |
+| Auditado | `apikey.rotated` |
 
 ## `account` {#account}
 

@@ -214,6 +214,8 @@
   "1-3650 days. Local mode needs it or --no-expiry.": "1-3650 días. El modo local requiere esta opción o --no-expiry.",
   "The key never expires.": "La clave no caduca nunca.",
   "Limit the key to this project (repeatable; not with admin).": "Limita la clave a este proyecto (repetible; no con admin).",
+  "Revoke an API key and issue its replacement in one step (same name, projects, scopes, expiry); prints the new secret once.": "Revoca una clave de API y emite su reemplazo en un solo paso (mismo nombre, proyectos, ámbitos, caducidad); imprime el nuevo secreto una vez.",
+  "Owner only (administrators use api-keys revoke on another user's key instead); local mode is the trust boundary of the data directory and may rotate any user's key, like api-keys create --user.": "Solo el propietario (los administradores usan api-keys revoke en la clave de otro usuario en su lugar); el modo local es el límite de confianza del directorio de datos y puede rotar la clave de cualquier usuario, como api-keys create --user.",
   "Revoke an API key immediately.": "Revoca una clave de API inmediatamente.",
   "Your notification subscriptions, channels and settings.": "Tus suscripciones, canales y configuración de notificaciones.",
   "Subscribe or unsubscribe notification types per channel (type:channel).": "Suscribe o cancela la suscripción a tipos de notificación por canal (type:channel).",

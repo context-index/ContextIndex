@@ -27,10 +27,15 @@ public static class RateLimiting
     public const string AgentEnrollPolicy = ContextIndex.Api.ClientAgentEndpoints.EnrollRateLimitPolicy;
     /// <summary>Client agent device requests: a token bucket per device.</summary>
     public const string AgentPolicy = ContextIndex.Api.ClientAgentEndpoints.RateLimitPolicy;
+    /// <summary>
+    /// Rotating an API key: per owner (not per key id, like the general API policy would partition it), so repeatedly rotating a key
+    /// cannot reset a caller's own rate-limit bucket by changing its identity.
+    /// </summary>
+    public const string ApiKeyRotatePolicy = ContextIndex.Api.ApiEndpoints.ApiKeyRotateRateLimitPolicy;
 
     public sealed record Settings(int AuthPermitLimit, TimeSpan AuthWindow, int ApiRequestsPerMinute, int ApiBurst, int ApiQueueLimit,
         int InteractiveConcurrency, int PluginAdminRequestsPerMinute = 30, int AgentEnrollPermitLimit = 60, TimeSpan? AgentEnrollWindow = null,
-        int AgentEnrollPerCodePrefix = 20, int AgentRequestsPerMinute = 600);
+        int AgentEnrollPerCodePrefix = 20, int AgentRequestsPerMinute = 600, int ApiKeyRotateRequestsPerMinute = 20);
 
     public static Settings Read(IConfiguration configuration, ContextIndexOptions options)
     {
@@ -49,7 +54,8 @@ public static class RateLimiting
             AgentEnrollPermitLimit: Math.Max(1, section.GetValue<int?>("AgentEnrollPermitLimit") ?? 60),
             AgentEnrollWindow: section.GetValue<TimeSpan?>("AgentEnrollWindow") ?? TimeSpan.FromMinutes(5),
             AgentEnrollPerCodePrefix: Math.Max(1, section.GetValue<int?>("AgentEnrollPerCodePrefix") ?? 20),
-            AgentRequestsPerMinute: Math.Max(1, section.GetValue<int?>("AgentRequestsPerMinute") ?? 600));
+            AgentRequestsPerMinute: Math.Max(1, section.GetValue<int?>("AgentRequestsPerMinute") ?? 600),
+            ApiKeyRotateRequestsPerMinute: Math.Max(1, section.GetValue<int?>("ApiKeyRotateRequestsPerMinute") ?? 20));
     }
 
     /// <summary>Partition key: API key id, then user id, then client address.</summary>
@@ -63,6 +69,15 @@ public static class RateLimiting
         }
         return "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown");
     }
+
+    /// <summary>
+    /// Partition key by the authenticated owner alone, ignoring which API key authenticated the request: unlike <see cref="PartitionKey"/>,
+    /// rotating (or otherwise changing) a key's identity never resets this bucket.
+    /// </summary>
+    private static string OwnerPartitionKey(HttpContext context) =>
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { Length: > 0 } userId
+            ? "owner:" + userId
+            : "ip:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown");
 
     public static IServiceCollection AddContextIndexRateLimiting(this IServiceCollection services, IConfiguration configuration, ContextIndexOptions options)
     {
@@ -100,6 +115,8 @@ public static class RateLimiting
                     TokenLimit = settings.ApiBurst, TokensPerPeriod = settings.ApiRequestsPerMinute, ReplenishmentPeriod = TimeSpan.FromMinutes(1),
                     QueueLimit = settings.ApiQueueLimit, QueueProcessingOrder = QueueProcessingOrder.OldestFirst, AutoReplenishment = true,
                 }));
+            o.AddPolicy(ApiKeyRotatePolicy, context => RateLimitPartition.GetFixedWindowLimiter(OwnerPartitionKey(context),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = settings.ApiKeyRotateRequestsPerMinute, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
         });
         return services;
     }

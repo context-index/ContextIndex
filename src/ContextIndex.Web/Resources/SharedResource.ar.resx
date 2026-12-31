@@ -503,6 +503,7 @@
   <data name="ApiKeyCreated" xml:space="preserve"><value>أُنشئ مفتاح API</value></data>
   <data name="ApiKeyNamePlaceholder" xml:space="preserve"><value>مثلًا Claude Code على حاسوبي المحمول</value></data>
   <data name="ApiKeyProjectsHint" xml:space="preserve"><value>فارغ = المشاريع نفسها التي يمكنك قراءتها (تُقيَّم عند كل طلب).</value></data>
+  <data name="ApiKeyRotated" xml:space="preserve"><value>دُوِّر مفتاح API</value></data>
   <data name="ApiKeyReadOnlyHint" xml:space="preserve"><value>تُستخدم مفاتيح API لمصادقة الأدوات والبرامج النصية وأداة سطر الأوامر وعملاء MCP (X-Api-Key أو Authorization: Bearer). تقتصر المفاتيح المخصصة للقراءة على قراءة المعرفة، أما المفاتيح ذات صلاحية الكتابة أو الإدارة فتستطيع أيضًا إجراء تغييرات عبر واجهة HTTP البرمجية، دون أن تتجاوز أبدًا ما يحق لمالكها.</value></data>
   <data name="ApiKeySecret" xml:space="preserve"><value>القيمة السرية لمفتاح API</value></data>
   <data name="ApiKeySecretOnce" xml:space="preserve"><value>انسخ المفتاح الآن. يُعرض مرة واحدة فقط ولا يمكن استرداده.</value></data>
@@ -794,6 +795,7 @@
   <data name="IntervalMinutesHint" xml:space="preserve"><value>فارغ = الإعداد الافتراضي للنظام</value></data>
   <data name="IpAddress" xml:space="preserve"><value>عنوان IP</value></data>
   <data name="KeyRevoked" xml:space="preserve"><value>أُبطل مفتاح API "{0}".</value></data>
+  <data name="KeyRotated" xml:space="preserve"><value>دُوِّر مفتاح API "{0}".</value></data>
   <data name="Keys" xml:space="preserve"><value>المفاتيح</value></data>
   <data name="KindCode" xml:space="preserve"><value>كود</value></data>
   <data name="KindDocumentation" xml:space="preserve"><value>توثيق</value></data>
@@ -1026,6 +1028,9 @@
   <data name="RoleMaintainerHint" xml:space="preserve"><value>يدير المشاريع التي لديه فيها منح إدارة؛ ويقرأ المشاريع الممنوحة.</value></data>
   <data name="RoleReader" xml:space="preserve"><value>قارئ</value></data>
   <data name="RoleReaderHint" xml:space="preserve"><value>يقرأ المشاريع الممنوحة ولا يدير أيًّا منها: الدور هو الحد الأعلى لكل منح، بما في ذلك منح الإدارة لمجموعاته لدى موفّر الهوية.</value></data>
+  <data name="Rotate" xml:space="preserve"><value>تدوير</value></data>
+  <data name="RotateKeyConfirm" xml:space="preserve"><value>هل تريد تدوير مفتاح API "{0}" ({1}…)؟ يتوقف المفتاح القديم عن العمل فورًا، ويُصدر سر جديد مكانه.</value></data>
+  <data name="RotateKeyNamed" xml:space="preserve"><value>تدوير {0}</value></data>
   <data name="RunCancelRequested" xml:space="preserve"><value>طُلب الإلغاء.</value></data>
   <data name="RunChangesTooltip" xml:space="preserve"><value>{0} مضاف · {1} متغير · {2} محذوف · {3} مُعاد التسمية · {4} دون تغيير · {5} متخطًّى</value></data>
   <data name="RunFilter" xml:space="preserve"><value>التشغيل {0}</value></data>
@@ -1358,6 +1363,8 @@
   <data name="Svc_ApiKeyManageSignIn" xml:space="preserve"><value>سجّل الدخول لإدارة مفاتيح API.</value></data>
   <data name="Svc_ApiKeyNotFound" xml:space="preserve"><value>لم يُعثر على مفتاح API.</value></data>
   <data name="Svc_ApiKeyCannotRevoke" xml:space="preserve"><value>لا يمكنك إبطال هذا المفتاح.</value></data>
+  <data name="Svc_ApiKeyCannotRotate" xml:space="preserve"><value>لا يمكنك تدوير هذا المفتاح.</value></data>
+  <data name="Svc_ApiKeyAlreadyRevoked" xml:space="preserve"><value>هذا المفتاح مُبطَل بالفعل، ولا يمكن تدويره.</value></data>
   <data name="Svc_SettingsIntervalRange" xml:space="preserve"><value>يجب أن يكون الفاصل الزمني الافتراضي بين 1 و10080 دقيقة.</value></data>
   <data name="Svc_SettingsDebounceRange" xml:space="preserve"><value>يجب أن تكون مهلة تجميع تغييرات المراقبة بين 1 و600 ثانية.</value></data>
   <data name="Svc_SettingsRetryRange" xml:space="preserve"><value>يجب أن يكون عدد مرات إعادة المحاولة بين 1 و10.</value></data>
@@ -4374,6 +4381,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>إنشاء مفتاح API جديد</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>مفتاح API جديد {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>أنشأه {1}. إذا لم تكن أنت من أنشأه، فأبطل المفتاح.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>دُوِّر مفتاح API</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>دُوِّر مفتاح API {0}</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>دوّره {1}: توقف السر القديم عن العمل وصدر سر جديد. إذا لم تكن أنت من فعل ذلك، فأبطل المفتاح.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>تغيير إداري</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>تغيير إداري: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>غيّره {1}: {2}</value></data>

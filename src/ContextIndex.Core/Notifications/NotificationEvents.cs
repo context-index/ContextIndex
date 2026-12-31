@@ -207,6 +207,7 @@ public static class NotificationEventTypes
     // ---------------------------------------------------------------- security
     public const string SignInLockout = "security.lockout";
     public const string ApiKeyCreated = "security.api_key_created";
+    public const string ApiKeyRotated = "security.api_key_rotated";
     public const string AdminChange = "security.admin_change";
 
     // ---------------------------------------------------------------- client agent

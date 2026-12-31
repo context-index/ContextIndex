@@ -94,7 +94,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Διαχείριση έργων](./reference/project-management) | 12 | Συνεδρία, Διαχειριστής |
 | [Ευρετηρίαση](./reference/indexing) | 6 | Ανάγνωση, Συνεδρία |
 | [Βάσεις δεδομένων έργων](./reference/project-databases) | 19 | Συνεδρία, Διαχειριστής |
-| [Κλειδιά API](./reference/api-keys) | 3 | Συνεδρία |
+| [Κλειδιά API](./reference/api-keys) | 4 | Συνεδρία |
 | [Αναφορές](./reference/reports) | 3 | Συνεδρία |
 | [Συνομιλία](./reference/chat) | 26 | Συνεδρία |
 | [Παρακολούθηση](./reference/monitoring) | 12 | Συνεδρία |
@@ -113,7 +113,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [Παρατηρησιμότητα](./reference/observability) | 4 | Διαχειριστής |
 | [Πρόσθετα](./reference/plugins) | 6 | Ανάγνωση, Συνεδρία |
 
-438 τελικά σημεία σε 24 ομάδες.
+439 τελικά σημεία σε 24 ομάδες.
 
 ## Όλα τα τελικά σημεία {#all-endpoints}
 
@@ -188,6 +188,7 @@ curl -H "X-Api-Key: $CONTEXTINDEX_KEY" "http://127.0.0.1:5184/api/v1/projects"
 | [`GET /api/v1/account/api-keys`](./reference/api-keys#get-account-api-keys) | Λίστα των κλειδιών API του καλούντος (διαχειριστές: όλα τα κλειδιά με all=true). | Κλειδιά API | Συνεδρία |
 | [`POST /api/v1/account/api-keys`](./reference/api-keys#post-account-api-keys) | Δημιουργία κλειδιού API (από προεπιλογή μόνο για ανάγνωση· εύρη write και admin). Το μυστικό επιστρέφεται μία φορά. | Κλειδιά API | Συνεδρία |
 | [`DELETE /api/v1/account/api-keys/{id}`](./reference/api-keys#delete-account-api-keys-id) | Άμεση ανάκληση ενός κλειδιού API. | Κλειδιά API | Συνεδρία |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](./reference/api-keys#post-account-api-keys-id-rotate) | Ανάκληση ενός κλειδιού API και έκδοση του αντικαταστάτη του σε ένα βήμα (ίδιο όνομα, έργα, εμβέλειες και λήξη). Το νέο μυστικό επιστρέφεται μία φορά. | Κλειδιά API | Συνεδρία |
 | [`GET /api/v1/reports/statistics`](./reference/reports#get-reports-statistics) | Στατιστικά ευρετηρίου και χρήσης για τα έργα του καλούντος. | Αναφορές | Συνεδρία |
 | [`GET /api/v1/reports/summary.html`](./reference/reports#get-reports-summary-html) | Συνοπτική αναφορά ως HTML. | Αναφορές | Συνεδρία |
 | [`GET /api/v1/reports/summary.pdf`](./reference/reports#get-reports-summary-pdf) | Συνοπτική αναφορά ως PDF. | Αναφορές | Συνεδρία |

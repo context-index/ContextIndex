@@ -53,13 +53,15 @@ hits=/tmp/ai-attribution-hits.$$
 trap 'rm -f "$hits"' EXIT
 
 # 2a. Message, author and committer identity: commits introduced by this branch, no path restriction.
+# grep exits 1 when the range has nothing matching (an empty range, or simply no marker) -- the normal, successful
+# case, not an error; `|| true` keeps that from tripping `set -o pipefail` and aborting the script early.
 LC_ALL=C git log $range --format='@@COMMIT %H%n%an%n%ae%n%cn%n%ce%n%B' --no-color \
-  | LC_ALL=C grep -i -E "$pattern|^@@COMMIT " \
+  | { LC_ALL=C grep -i -E "$pattern|^@@COMMIT " || true; } \
   | LC_ALL=C awk 'BEGIN{c=""} /^@@COMMIT /{c=$2; next} {print c}' >"$hits"
 
 # 2b. Patch content, commits introduced by this branch, no path restriction.
 LC_ALL=C git log $range --format='@@COMMIT %H' -p --no-color \
-  | LC_ALL=C grep -i -E "$pattern|^@@COMMIT " \
+  | { LC_ALL=C grep -i -E "$pattern|^@@COMMIT " || true; } \
   | LC_ALL=C awk 'BEGIN{c=""} /^@@COMMIT /{c=$2; next} {print c}' >>"$hits"
 
 if [ -s "$hits" ]; then

@@ -16,6 +16,7 @@ How to read this page and the `curl` examples: [API reference](../reference).
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | List the caller's API keys (administrators: all keys with all=true). | Session |
 | [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Create an API key (read-only by default; scopes write and admin). The secret is returned once. | Session |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revoke an API key immediately. | Session |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](#post-account-api-keys-id-rotate) | Revoke an API key and issue its replacement in one step (same name, projects, scopes and expiry). The new secret is returned once. | Session |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
@@ -146,6 +147,46 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/account/api-keys/{id}/rotate` {#post-account-api-keys-id-rotate}
+
+Revoke an API key and issue its replacement in one step (same name, projects, scopes and expiry). The new secret is returned once.
+
+Rotating is revoke+create in one atomic step: the old key stops working immediately and a new key with the same name, project restriction, scopes and expiry (the old key's exact expiry, never extended or reset) takes its place. Owner only (never an administrator rotating another user's key over the HTTP API: unlike Revoke, Rotate hands the caller a live secret; administrators keep using Revoke on other users' keys). An API key may rotate only the exact key that authenticated it.
+
+| | |
+|---|---|
+| Access | Session: a signed-in user, or an API key with the `write` scope. Endpoints of a project also check the permission on that project ([who may call what](../authentication#who-may-call-what)). |
+| Authentication | API key in `X-Api-Key`; `Authorization: Bearer` with an API key (`cix_…`) or an OAuth access token (scope `contextindex.read`); browser session (cookie `ContextIndex.Auth`); API keys need the scope `write`; OAuth access tokens get `403` |
+| CSRF header | `X-Requested-With: ContextIndex` with the browser session ([why](../authentication#the-csrf-header)) |
+| Rate limit | Policy `apikey-rotate` ([rate limits](../versioning#rate-limits)) |
+
+**Parameters**
+
+| Name | In | Type | Required | Default | Description |
+|---|---|---|---|---|---|
+| `id` | path | string (uuid) | yes |  | API key id (id in the key list; not the secret). |
+| `X-Requested-With` | header | string, one of `ContextIndex` | yes | `ContextIndex` | CSRF protection of the browser session: state-changing requests must send exactly this header and value (prefilled here). |
+
+**Responses**
+
+| Status | Meaning | Body |
+|---|---|---|
+| `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | Bad Request | `application/problem+json`: [problem details](../errors#the-format) |
+| `401` | Unauthorized | `application/problem+json`: [problem details](../errors#the-format) |
+| `403` | Forbidden | `application/problem+json`: [problem details](../errors#the-format) |
+| `404` | Not Found | `application/problem+json`: [problem details](../errors#the-format) |
+| `429` | Too Many Requests | `application/problem+json`: [problem details](../errors#the-format) |
+
+**Example**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/rotate"
 ```
 
 ## Schemas {#schemas}

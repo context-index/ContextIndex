@@ -16,6 +16,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ### Added
 
+- **API keys can be rotated, not just revoked:** the API keys page, HTTP API (`POST /api/v1/account/api-keys/{id}/rotate`) and CLI
+  (`api-keys rotate`) now offer a one-step revoke-and-replace: the old key stops working immediately and a new key with the same
+  name, projects, scopes and expiry takes its place, with its secret shown once. Owner only (never an administrator rotating
+  another user's key, who would otherwise silently receive a live credential); a caller authenticated with an API key may rotate
+  only the exact key that authenticated it.
 - **The server now has its own tray icon:** `contextindex tray` shows the ContextIndex server's status (running or not reachable), its
   URL(s) and an "Open the dashboard" action in the Windows notification area, started automatically beside the web host whenever it runs
   with a desktop (never as a Windows service). Its icon is deliberately distinct from the client agent's own tray icon
