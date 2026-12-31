@@ -27,6 +27,11 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   with a desktop (never as a Windows service). Its icon is deliberately distinct from the client agent's own tray icon
   (`contextindex-agent tray`), so a user running both can tell them apart at a glance.
 
+### Fixed
+
+- **The embedding models catalog no longer buries new models below a wall of downloaded ones:** a not-yet-downloaded model is now
+  always shown, and already-downloaded models collapse to a short list with a "Load more" button.
+
 ## [0.9.0-beta.9] - 2026-12-30
 
 ### Added

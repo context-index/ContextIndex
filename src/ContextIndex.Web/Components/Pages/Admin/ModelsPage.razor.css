@@ -44,3 +44,6 @@
 ::deep #catalog .ci-section-desc { overflow-wrap: anywhere; }
 .ci-model-facts, ::deep .ci-model-details-toggle { padding-inline-start: calc(36px + var(--ci-space-3)); min-inline-size: 0; }
 @media (max-width: 479.98px) { .ci-model-facts, ::deep .ci-model-details-toggle { padding-inline-start: 0; } }
+
+/* The "Load more" control below the collapsed, already-downloaded catalog models. */
+.ci-model-catalog-more { display: flex; justify-content: center; }
