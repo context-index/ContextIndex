@@ -8,6 +8,8 @@
     <RootNamespace>ContextIndex.Cli</RootNamespace>
     <AssemblyName>contextindex</AssemblyName>
     <Description>ContextIndex command-line tool: local stdio MCP server, indexing and administration.</Description>
+    <!-- The server tray icon calls the Windows desktop libraries (Tray/WindowsServerTray.cs): no UI package. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <!--
@@ -51,9 +53,17 @@
     <PackageReference Include="System.ServiceProcess.ServiceController" />
   </ItemGroup>
   <ItemGroup>
+    <!-- `contextindex tray` (Tray/ServerTrayCommand.cs): the server's own tray icon, distinct from the client agent's. -->
+    <EmbeddedResource Include="Tray\server-tray-strings.json" LogicalName="server-tray-strings.json" />
+    <EmbeddedResource Include="Tray\server-tray.ico" LogicalName="server-tray.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ContextIndex.Analyzers\ContextIndex.Analyzers.csproj" />
     <ProjectReference Include="..\ContextIndex.Mcp\ContextIndex.Mcp.csproj" />
     <ProjectReference Include="..\ContextIndex.Infrastructure.Sqlite\ContextIndex.Infrastructure.Sqlite.csproj" />
     <ProjectReference Include="..\ContextIndex.Infrastructure.PostgreSql\ContextIndex.Infrastructure.PostgreSql.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ContextIndex.IntegrationTests" />
   </ItemGroup>
 </Project>

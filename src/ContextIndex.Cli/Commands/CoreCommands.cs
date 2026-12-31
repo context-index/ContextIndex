@@ -76,6 +76,12 @@ public static class CoreCommands
                     : [CliOption.Text("name", "name", "The service name (default ContextIndex).")],
                 null, [], c => Task.FromResult(ServiceCommands.Run(ParsedCommand.From(c, verb))),
                 Details: "Opens no database; the operating system records the change.");
+        yield return new("tray", "", "Show the ContextIndex server's status in the notification area (Windows; CONTEXTINDEX_SERVER_TRAY=0 disables it).",
+            CliModes.Local,
+            [CliOption.Text("urls", "list", "Semicolon-separated server URLs to show (internal: the server passes its own when it starts the icon).")],
+            null, [], ContextIndex.Cli.Tray.ServerTrayCommand.RunAsync,
+            Details: "Started beside the web host when it runs with a desktop (never as a Windows service); distinct from the client agent's own " +
+                     "tray icon (contextindex-agent tray). Opens no database.");
     }
 
     private static async Task<int> WithParsed(CliContext c, Func<IServiceProvider, ParsedCommand, Task<int>> run, string? sub = null)

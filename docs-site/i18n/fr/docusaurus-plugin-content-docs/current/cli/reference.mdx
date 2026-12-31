@@ -11,7 +11,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 
 **Local** : dans ce processus, sur le répertoire de données (ni serveur ni clé d'API). **Distant** : l'API HTTP d'un serveur en cours d'exécution (`--server` ou `CONTEXTINDEX_SERVER` et une clé d'API). Chaque commande accepte aussi `--json` (sortie JSON), `--help` et, en mode local, `--data` ; les commandes distantes acceptent `--server` et `--api-key-file` ; les commandes qui modifient quelque chose acceptent `--yes` (confirmer sans demander).
 
-441 commandes dans 52 groupes.
+442 commandes dans 53 groupes.
 
 | Commande | Mode | Résumé |
 |---|---|---|
@@ -28,6 +28,7 @@ Cette page est générée à partir des définitions de commandes de l'outil ; 
 | [`service install`](#service-install) | Local | Exécuter l'hôte web en tant que service Windows, service systemd ou daemon launchd (docs/DEPLOYMENT.md, "Running as a service"). |
 | [`service uninstall`](#service-uninstall) | Local | Supprimer le service Windows, le service systemd ou le daemon launchd. |
 | [`service status`](#service-status) | Local | Indiquer si le service est installé et en cours d'exécution (code de sortie 0 : en cours d'exécution, 3 : arrêté, 4 : non installé). |
+| [`tray`](#tray) | Local | Affiche l'état du serveur ContextIndex dans la zone de notification (Windows ; CONTEXTINDEX_SERVER_TRAY=0 le désactive). |
 | [`projects list`](#projects-list) | Local ou distant | Répertorier les projets avec leurs dossiers. |
 | [`projects show`](#projects-show) | Local ou distant | Afficher la configuration d'un projet (dossiers, liens, planification, profil d'embedding). |
 | [`projects stats`](#projects-stats) | Distant | Statistiques d'un projet (documents, fragments, entités, dernière indexation). |
@@ -718,6 +719,28 @@ contextindex service status [--name <name>]
 | Option | Description |
 |---|---|
 | `--name <name>` | Le nom du service (ContextIndex par défaut). |
+
+## `tray` {#tray}
+
+### `contextindex tray` {#tray}
+
+Affiche l'état du serveur ContextIndex dans la zone de notification (Windows ; CONTEXTINDEX_SERVER_TRAY=0 le désactive).
+
+Démarré à côté de l'hôte web lorsque celui-ci s'exécute avec un bureau (jamais en tant que service Windows) ; son icône se distingue volontairement de celle de l'agent client (contextindex-agent tray). N'ouvre aucune base de données.
+
+```text
+contextindex tray [--urls <list>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| API HTTP | Aucun |
+| Audité | Aucun |
+
+| Option | Description |
+|---|---|
+| `--urls <list>` | URL du serveur à afficher, séparées par des points-virgules (interne : le serveur transmet les siennes au démarrage de l'icône). |
 
 ## `projects` {#projects}
 

@@ -48,6 +48,9 @@ while (true)
         update.StopsHost = ownsProcess;
         installer = app.Services.GetRequiredService<InAppUpdateService>();
         await ContextIndexWebHost.InitializeAsync(app);
+        // The server's own tray icon (distinct from the client agent's): only once this process truly owns the host, never a test host
+        // (WebApplicationFactory restarts its own), and after the addresses it reports (ServerTray.Urls) are the real bound ones.
+        if (ownsProcess) app.Lifetime.ApplicationStarted.Register(() => ServerTray.StartBeside(app));
         await app.RunAsync();
     }
     catch (Exception ex) when (ownsProcess && ex is not OperationCanceledException)

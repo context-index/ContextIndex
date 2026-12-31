@@ -1,4 +1,7 @@
 {
+  "Show the ContextIndex server's status in the notification area (Windows; CONTEXTINDEX_SERVER_TRAY=0 disables it).": "Εμφανίζει την κατάσταση του διακομιστή ContextIndex στην περιοχή ειδοποιήσεων (Windows· το CONTEXTINDEX_SERVER_TRAY=0 το απενεργοποιεί).",
+  "Started beside the web host when it runs with a desktop (never as a Windows service); distinct from the client agent's own tray icon (contextindex-agent tray). Opens no database.": "Εκκινείται δίπλα στον κεντρικό υπολογιστή ιστού όταν αυτός εκτελείται με επιφάνεια εργασίας (ποτέ ως υπηρεσία Windows)· το εικονίδιό του διαφέρει σκόπιμα από αυτό του πράκτορα-πελάτη (contextindex-agent tray). Δεν ανοίγει καμία βάση δεδομένων.",
+  "Semicolon-separated server URLs to show (internal: the server passes its own when it starts the icon).": "Διευθύνσεις URL του διακομιστή προς εμφάνιση, χωρισμένες με ερωτηματικό (;) (εσωτερικό: ο διακομιστής περνάει τις δικές του όταν εκκινεί το εικονίδιο).",
   "Show the plugin lifecycle, contributions and next action.": "Εμφάνισε τον κύκλο ζωής του πρόσθετου, τις συνεισφορές του και την επόμενη ενέργεια.",
   "CLI reference: every command": "Αναφορά CLI: όλες οι εντολές",
   "Every command of the contextindex command-line tool with its arguments, options, mode, HTTP endpoint and audit entries, generated from the tool itself.": "Κάθε εντολή του εργαλείου γραμμής εντολών contextindex με τα ορίσματα, τις επιλογές, τη λειτουργία, το τελικό σημείο HTTP και τις εγγραφές ελέγχου της, παραγόμενη από το ίδιο το εργαλείο.",

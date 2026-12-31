@@ -1,4 +1,7 @@
 {
+  "Show the ContextIndex server's status in the notification area (Windows; CONTEXTINDEX_SERVER_TRAY=0 disables it).": "Mostra o estado do servidor ContextIndex na área de notificação (Windows; CONTEXTINDEX_SERVER_TRAY=0 desativa-o).",
+  "Started beside the web host when it runs with a desktop (never as a Windows service); distinct from the client agent's own tray icon (contextindex-agent tray). Opens no database.": "É iniciado ao lado do anfitrião web quando este é executado com uma área de trabalho (nunca como serviço do Windows); o seu ícone é propositadamente diferente do ícone do agente cliente (contextindex-agent tray). Não abre nenhuma base de dados.",
+  "Semicolon-separated server URLs to show (internal: the server passes its own when it starts the icon).": "URLs do servidor a mostrar, separados por ponto e vírgula (interno: o servidor passa os seus próprios ao iniciar o ícone).",
   "Show the plugin lifecycle, contributions and next action.": "Mostra o ciclo de vida do plugin, os seus contributos e a próxima ação.",
   "CLI reference: every command": "Referência da CLI: todos os comandos",
   "Every command of the contextindex command-line tool with its arguments, options, mode, HTTP endpoint and audit entries, generated from the tool itself.": "Todos os comandos da ferramenta de linha de comandos contextindex, com os respetivos argumentos, opções, modo, endpoint HTTP e entradas de auditoria, gerados a partir da própria ferramenta.",
