@@ -500,6 +500,7 @@ public sealed partial class IndexingPipeline(
             return null;
         }
         var filter = FileFilter.Create(folder, settings);
+        var nestedExclusion = FileFilter.NestedOtherKindExclusion(folder, project.Folders);
         state.Report(IndexPhases.Scanning, folder.Name, null);
         // The scan stage counts the files found so far (every included file the connector lists; corrected to the distinct entries below).
         state.Scan.Resume();
@@ -516,7 +517,7 @@ public sealed partial class IndexingPipeline(
                 state.Scan.Add();
                 return true;
             },
-            IsDirectoryExcluded = filter.IsDirectoryExcluded,
+            IsDirectoryExcluded = path => filter.IsDirectoryExcluded(path) || nestedExclusion(path),
             MaxFileSizeBytes = limitKb * 1024L,
             WorkDirectory = paths.GitMirrorsDirectory,
         }, ct), settings.MaxRetryAttempts, cancellationToken);
