@@ -88,7 +88,7 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
                     Title = $"Account {actor} locked after failed sign-ins", Body = "Further sign-in attempts are refused until the lockout ends.",
                     Arguments = [actor], Link = "/admin/users", UserId = audit.ActorId, DedupKey = $"{NotificationEventTypes.SignInLockout}|{audit.ActorId ?? actor}",
                 };
-            case "apikey.created":
+            case "apikey.created" when audit.Success:
                 return new NotificationEvent
                 {
                     Type = NotificationEventTypes.ApiKeyCreated, Severity = NotificationSeverity.Info,
@@ -96,7 +96,7 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
                     Arguments = [target, actor], Link = "/account/api-keys", UserId = audit.ActorId,
                     DedupKey = $"{NotificationEventTypes.ApiKeyCreated}|{audit.ActorId}|{target}",
                 };
-            case "apikey.rotated":
+            case "apikey.rotated" when audit.Success:
                 return new NotificationEvent
                 {
                     Type = NotificationEventTypes.ApiKeyRotated, Severity = NotificationSeverity.Info,

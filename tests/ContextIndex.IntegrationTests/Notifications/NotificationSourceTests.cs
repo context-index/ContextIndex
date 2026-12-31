@@ -56,6 +56,10 @@ public sealed class NotificationSourceTests
 
         Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "alice", Action = "login.succeeded" }));
         Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "admin", Action = "user.updated", Success = false }));
+        // A failed attempt (the endpoint's own audited-action wrapper, recorded even when the service call threw) never notifies: it
+        // would otherwise tell the owner a key was created/rotated when nothing actually happened.
+        Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "bob", ActorId = "u2", Action = "apikey.created", Target = "cix_ab12 (ci)", Success = false }));
+        Assert.Null(NotifyingAuditLog.ToNotification(new AuditEvent { Actor = "bob", ActorId = "u2", Action = "apikey.rotated", Target = "cix_cd34 (ci)", Success = false }));
         // Every mapped type exists in the catalog.
         foreach (var type in new[] { lockout, key, rotated, change, storage }.Select(e => e.Type)) Assert.NotNull(NotificationCatalog.Find(type));
     }
