@@ -2,6 +2,7 @@
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
 // SPDX-FileCopyrightText: 2026 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Text;
 using System.Xml.Linq;
 using ContextIndex.Infrastructure.Hosting;
 
@@ -133,6 +134,70 @@ public sealed class ServiceDefinitionTests : IDisposable
         if (valid) ServiceDefinition.ValidateServiceName(name);
         else Assert.Throws<ArgumentException>(() => ServiceDefinition.ValidateServiceName(name));
     }
+
+    // ------------------------------------------------------------------------------------------------------------- Windows: server tray autostart
+
+    [Fact]
+    public void The_embedded_tray_task_template_is_the_contrib_sample()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot();
+        Assert.SkipWhen(root is null, "Repository sources not available.");
+        var contrib = File.ReadAllText(Path.Combine(root!, "contrib", "windows-service", "contextindex-server-tray.task.xml")).ReplaceLineEndings("\n");
+        Assert.Equal(contrib, ServiceDefinition.TrayTaskTemplate());
+    }
+
+    [Fact]
+    public void The_tray_task_runs_for_every_signed_in_user_without_a_console_window()
+    {
+        var xml = ServiceDefinition.TrayTaskTemplate();
+        Assert.Contains("<GroupId>S-1-5-32-545</GroupId>", xml, StringComparison.Ordinal);
+        Assert.Contains("<LogonTrigger>", xml, StringComparison.Ordinal);
+        Assert.Contains("conhost.exe", xml, StringComparison.Ordinal);
+        Assert.Contains("--headless", xml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_rendered_tray_task_runs_the_cli_through_conhost_headless()
+    {
+        var xml = ServiceDefinition.RenderTrayTask(ServiceDefinition.TrayTaskTemplate(), @"C:\Program Files\ContextIndex\cli\contextindex.exe",
+            @"C:\Windows\System32\conhost.exe");
+        Assert.StartsWith("<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n", xml, StringComparison.Ordinal);
+        Assert.Contains(@"<Command>C:\Windows\System32\conhost.exe</Command>", xml, StringComparison.Ordinal);
+        Assert.Contains(@"<Arguments>--headless ""C:\Program Files\ContextIndex\cli\contextindex.exe"" tray</Arguments>", xml, StringComparison.Ordinal);
+        // The comments (the "by hand" instructions) are not part of the installed task.
+        Assert.DoesNotContain("Register-ScheduledTask", xml, StringComparison.Ordinal);
+        var bytes = ServiceDefinition.TrayTaskFileBytes(xml);
+        Assert.Equal(Encoding.Unicode.GetPreamble(), bytes[..2]);
+        Assert.Equal(xml, Encoding.Unicode.GetString(bytes[2..]));
+    }
+
+    [Theory]
+    [InlineData(@"cli\contextindex.exe")]
+    [InlineData(@"C:\cli\""contextindex.exe")]
+    public void Paths_a_scheduled_task_would_misread_are_refused(string executable) =>
+        Assert.Throws<ArgumentException>(() => ServiceDefinition.RenderTrayTask(ServiceDefinition.TrayTaskTemplate(), executable, @"C:\Windows\System32\conhost.exe"));
+
+    [Fact]
+    public void Install_registers_the_task_and_runs_it_once_unless_told_not_to()
+    {
+        Assert.Equal(
+        [
+            "/Create /TN \"ContextIndex Server Tray\" /XML C:\\task.xml /F",
+            "/Run /TN \"ContextIndex Server Tray\"",
+        ], ServiceDefinition.TrayAutostartInstallCommands(@"C:\task.xml").Select(ServiceDefinition.Display));
+        Assert.Equal(
+        [
+            "/Create /TN \"ContextIndex Server Tray\" /XML C:\\task.xml /F",
+        ], ServiceDefinition.TrayAutostartInstallCommands(@"C:\task.xml", start: false).Select(ServiceDefinition.Display));
+    }
+
+    [Fact]
+    public void Removal_ends_every_running_instance_then_deletes_the_task() =>
+        Assert.Equal(
+        [
+            "/End /TN \"ContextIndex Server Tray\"",
+            "/Delete /TN \"ContextIndex Server Tray\" /F",
+        ], ServiceDefinition.TrayAutostartRemoveCommands().Select(ServiceDefinition.Display));
 
     // ------------------------------------------------------------------------------------------------------------- systemd
 

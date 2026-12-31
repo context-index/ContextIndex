@@ -9,9 +9,13 @@ namespace ContextIndex.Cli.Tray;
 
 /// <summary>
 /// <c>contextindex tray</c>: the status icon of the ContextIndex SERVER in the Windows notification area, started beside the web host
-/// (<see cref="ContextIndex.Web.ServerTray"/>) when it runs with a desktop, never as a Windows service or under systemd/launchd. A process
-/// of its own, like the client agent's own tray (ContextIndex.Agent/Cli/Tray/TrayCommand.cs), so that a fault of the desktop libraries never
-/// stops the server; its icon and menu are intentionally distinct from the client agent's (owner decision, beta.10, Server tray icon).
+/// (<see cref="ContextIndex.Web.ServerTray"/>) when it runs with a desktop. A process of its own, like the client agent's own tray
+/// (ContextIndex.Agent/Cli/Tray/TrayCommand.cs), so that a fault of the desktop libraries never stops the server; its icon and menu are
+/// intentionally distinct from the client agent's (owner decision, beta.10, Server tray icon).
+/// Under a Windows service (which has no desktop to start this beside the host) <c>contextindex service install</c>
+/// (ContextIndex.Cli/ServiceCommands.cs) registers a Scheduled Task that starts this same command at every sign-in instead, without
+/// <c>--urls</c>: it then polls the documented default address (<see cref="ParseUrls"/>) over HTTP, exactly like the menu already does
+/// for the interactive case - no code here needs to know which of the two started it.
 /// </summary>
 internal static class ServerTrayCommand
 {
@@ -57,7 +61,8 @@ internal static class ServerTrayCommand
         return Task.FromResult(CliExitCodes.Negative);
     }
 
-    // One icon per OS user: a second "contextindex tray" (another restart of the server, a user running it by hand) just reports it.
+    // One icon per OS user: a second "contextindex tray" (another restart of the server, a user running it by hand, or the Scheduled Task
+    // of "contextindex service install" firing while one already runs) just reports it.
     private static FileStream? Lock()
     {
         try

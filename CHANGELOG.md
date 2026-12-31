@@ -14,6 +14,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The server tray icon now also appears when ContextIndex runs as a Windows service:** `contextindex service install` registers a
+  Scheduled Task that starts `contextindex tray` in every interactive session (it has no desktop of its own to start one beside the web
+  host the way an interactive run does); the icon polls the service over HTTP, exactly like the interactive tray already did, so it
+  shows the same running/not-reachable status, URL(s) and menu. `contextindex service uninstall` removes the task again and stops any
+  running icon. A user who both runs the service and starts the web host by hand still gets only one icon (the tray's own per-OS-user
+  lock already covered this).
+
 ## [0.9.0-beta.10] - 2026-12-31
 
 ### Added

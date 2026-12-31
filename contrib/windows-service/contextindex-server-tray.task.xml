@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
+<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
+<!--
+  The server's own tray icon (ContextIndex.Cli/Tray) as a Windows Scheduled Task, registered by "contextindex service install"
+  (ContextIndex.Cli/ServiceCommands.cs) so that it also shows when ContextIndex runs as a Windows service - which has no desktop session
+  of its own to start a tray icon beside the web host the way an interactive run does (ContextIndex.Web/ServerTray.cs). One task for every
+  interactive user of this computer (principal the built-in group Users, started at every sign-in): "contextindex tray" then polls the
+  service over HTTP (GET /health and /health/tray) at the documented default address, exactly as the tray process an interactive run
+  starts beside the web host does - its own per-OS-user lock file (ContextIndex.Cli/Tray/ServerTrayCommand.Lock) refuses a second icon
+  when both end up running on the same machine. "contextindex service uninstall" removes this task again (ending the running instances in
+  every session first). conhost.exe in headless mode gives the console program a console without a window (Windows 10 1809 or later), so
+  nothing appears at sign-in. By hand (elevated):
+    Register-ScheduledTask -TaskName "ContextIndex Server Tray" -Xml (Get-Content -Raw contextindex-server-tray.task.xml)
+    schtasks /Query /TN "ContextIndex Server Tray" /V /FO LIST
+    schtasks /Delete /TN "ContextIndex Server Tray" /F
+  ("contextindex service install" writes the task as UTF-16, the encoding schtasks /XML expects, without these comments.)
+-->
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Author>ContextIndex</Author>
+    <Description>ContextIndex server tray icon: shows that the ContextIndex Windows service is running and its address, for every signed-in user.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <!-- Sign-in comes first; the taskbar itself may still be starting. -->
+      <Delay>PT10S</Delay>
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <!-- S-1-5-32-545: BUILTIN\Users (language-independent). -->
+      <GroupId>S-1-5-32-545</GroupId>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <!-- No time limit: the icon runs until sign-out. -->
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <!-- Below normal priority. -->
+    <Priority>7</Priority>
+    <RestartOnFailure>
+      <Interval>PT1M</Interval>
+      <Count>10</Count>
+    </RestartOnFailure>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>C:\Windows\System32\conhost.exe</Command>
+      <Arguments>--headless "C:\Program Files\ContextIndex\cli\contextindex.exe" tray</Arguments>
+    </Exec>
+  </Actions>
+</Task>

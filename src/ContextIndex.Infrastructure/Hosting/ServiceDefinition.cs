@@ -159,6 +159,75 @@ public static class ServiceDefinition
 
     private static string Quote(string path) => "\"" + path + "\"";
 
+    // ------------------------------------------------------------------------------------------------------------- Windows: server tray autostart
+
+    /// <summary>
+    /// The Scheduled Task that starts the server tray icon in every interactive session (<c>contextindex service install</c> registers it,
+    /// because the service process itself has no desktop to start one beside the web host: <c>ContextIndex.Web/ServerTray.cs</c>). Fixed
+    /// regardless of <c>--name</c>, like <see cref="EventLogSource"/>: a machine shows one tray, polling whichever named service's default
+    /// address it was given.
+    /// </summary>
+    public const string TrayTaskName = "ContextIndex Server Tray";
+
+    private const string TrayTaskNamespace = "http://schemas.microsoft.com/windows/2004/02/mit/task";
+
+    /// <summary>The sample task shipped as <c>contrib/windows-service/contextindex-server-tray.task.xml</c> (embedded, LF line endings).</summary>
+    public static string TrayTaskTemplate()
+    {
+        using var stream = typeof(ServiceDefinition).Assembly.GetManifestResourceStream("ContextIndex.Infrastructure.Hosting.contextindex-server-tray.task.xml")
+                            ?? throw new InvalidOperationException("The embedded server tray task template is missing.");
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+        return reader.ReadToEnd().ReplaceLineEndings("\n");
+    }
+
+    /// <summary>
+    /// The task for this installation: the template without its comments, running <paramref name="cliExecutable"/> <c>tray</c> through
+    /// <paramref name="conhost"/> <c>--headless</c> (so no console window appears at sign-in). Returns the XML with a UTF-16 declaration;
+    /// write it with <see cref="TrayTaskFileBytes"/>.
+    /// </summary>
+    public static string RenderTrayTask(string template, string cliExecutable, string conhost)
+    {
+        RequireWindowsTaskPath(cliExecutable, "CLI executable");
+        RequireWindowsTaskPath(conhost, "conhost.exe");
+        XNamespace ns = TrayTaskNamespace;
+        var document = XDocument.Parse(template, LoadOptions.None);
+        document.DescendantNodes().OfType<XComment>().ToList().ForEach(c => c.Remove());
+        var task = document.Root ?? throw new InvalidOperationException("The task template has no root element.");
+        var exec = task.Element(ns + "Actions")?.Element(ns + "Exec") ?? throw new InvalidOperationException("The task template has no Exec action.");
+        (exec.Element(ns + "Command") ?? throw new InvalidOperationException("The task template has no Command.")).Value = conhost;
+        (exec.Element(ns + "Arguments") ?? throw new InvalidOperationException("The task template has no Arguments.")).Value = "--headless \"" + cliExecutable + "\" tray";
+        var settings = new XmlWriterSettings { OmitXmlDeclaration = true, Indent = true, IndentChars = "  ", NewLineChars = "\r\n" };
+        var text = new StringBuilder();
+        using (var writer = XmlWriter.Create(text, settings)) task.WriteTo(writer);
+        return "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" + text + "\r\n";
+    }
+
+    /// <summary>The bytes of a task file for <c>schtasks /Create /XML</c>: UTF-16 little endian with a byte order mark.</summary>
+    public static byte[] TrayTaskFileBytes(string xml) => [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(xml)];
+
+    /// <summary>
+    /// Registers (and replaces) the task from <paramref name="taskFile"/>; with <paramref name="start"/> it also starts it once for
+    /// whichever signed-in user the Users group principal resolves to right now (best effort: nothing to start yet just waits for the
+    /// next sign-in).
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<string>> TrayAutostartInstallCommands(string taskFile, bool start = true)
+    {
+        List<IReadOnlyList<string>> commands = [["/Create", "/TN", TrayTaskName, "/XML", taskFile, "/F"]];
+        if (start) commands.Add(["/Run", "/TN", TrayTaskName]);
+        return commands;
+    }
+
+    /// <summary>Ends any running instance of the task (every session) and removes it.</summary>
+    public static IReadOnlyList<IReadOnlyList<string>> TrayAutostartRemoveCommands() =>
+        [["/End", "/TN", TrayTaskName], ["/Delete", "/TN", TrayTaskName, "/F"]];
+
+    private static void RequireWindowsTaskPath(string path, string what)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !(path.Length > 2 && path[1] == ':' && path[2] == '\\'))
+            throw new ArgumentException($"The {what} must be an absolute path: '{path}'.");
+        if (path.Any(c => char.IsControl(c) || c == '"')) throw new ArgumentException($"The {what} '{path}' contains quotes or control characters.");
+    }
+
     // ------------------------------------------------------------------------------------------------------------- systemd
 
     /// <summary>Settings of a generated systemd unit.</summary>
