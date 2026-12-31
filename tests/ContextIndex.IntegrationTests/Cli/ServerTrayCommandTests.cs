@@ -51,21 +51,38 @@ public sealed class ServerTrayCommandTests
         var strings = new ServerTrayStrings(CultureInfo.GetCultureInfo("en"));
         var urls = ServerTrayCommand.ParseUrls("http://127.0.0.1:5184/;http://192.168.1.5:5184/");
 
-        var up = new ServerTrayMenu(urls, strings, reachable: _ => true).Items();
+        var up = new ServerTrayMenu(urls, strings, reachable: _ => true, update: _ => null).Items();
         Assert.Contains(up, i => i.Text == "Running");
         Assert.Contains(up, i => i.Text == "Server: 127.0.0.1:5184");
         Assert.Contains(up, i => i.Text == "Server: 192.168.1.5:5184");
         Assert.Contains(up, i => i.Action == ServerTrayAction.Dashboard);
+        Assert.Contains(up, i => i.Action == ServerTrayAction.Logs);
         Assert.Contains(up, i => i.Action == ServerTrayAction.Hide);
 
-        var down = new ServerTrayMenu(urls, strings, reachable: _ => false).Items();
+        var down = new ServerTrayMenu(urls, strings, reachable: _ => false, update: _ => null).Items();
         Assert.Contains(down, i => i.Text == "Not reachable right now");
+    }
+
+    [Fact]
+    public void The_menu_shows_a_newer_release_only_when_one_is_available()
+    {
+        var strings = new ServerTrayStrings(CultureInfo.GetCultureInfo("en"));
+        var urls = ServerTrayCommand.ParseUrls(null);
+
+        var none = new ServerTrayMenu(urls, strings, reachable: _ => true, update: _ => null).Items();
+        Assert.DoesNotContain(none, i => i.Action == ServerTrayAction.Update);
+
+        var unavailable = new ServerTrayMenu(urls, strings, reachable: _ => true, update: _ => new ServerTrayUpdate(false, "1.2.3")).Items();
+        Assert.DoesNotContain(unavailable, i => i.Action == ServerTrayAction.Update);
+
+        var available = new ServerTrayMenu(urls, strings, reachable: _ => true, update: _ => new ServerTrayUpdate(true, "1.2.3")).Items();
+        Assert.Contains(available, i => i.Action == ServerTrayAction.Update && i.Text == "Update available: v1.2.3");
     }
 
     [Fact]
     public void Hide_sets_the_menu_hidden()
     {
-        var menu = new ServerTrayMenu(ServerTrayCommand.ParseUrls(null), new ServerTrayStrings(CultureInfo.GetCultureInfo("en")), reachable: _ => true);
+        var menu = new ServerTrayMenu(ServerTrayCommand.ParseUrls(null), new ServerTrayStrings(CultureInfo.GetCultureInfo("en")), reachable: _ => true, update: _ => null);
         Assert.False(menu.Hidden);
         menu.Invoke(ServerTrayAction.Hide);
         Assert.True(menu.Hidden);

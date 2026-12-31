@@ -15,6 +15,7 @@ using ContextIndex.Infrastructure.Hosting;
 using ContextIndex.Infrastructure.LlamaCpp;
 using ContextIndex.Infrastructure.Persistence;
 using ContextIndex.Infrastructure.Sqlite;
+using ContextIndex.Infrastructure.Updates;
 using ContextIndex.Mcp;
 using ContextIndex.Modules.Identity;
 using ContextIndex.Web.Components;
@@ -552,6 +553,15 @@ public static class ContextIndexWebHost
 
         app.MapStaticAssets();
         app.MapHealthChecks("/health").AllowAnonymous();
+        // The server tray icon's own process (ContextIndex.Cli/Tray/ServerTrayMenu.cs) has no session and no API key: a tiny, anonymous
+        // sibling of /health, not part of the documented HTTP API (OpenApiDocumentTests: "Public endpoints: only GET /api/v1/health"
+        // covers /api/v1 only). No network request and no database read: the same cached, already-evaluated status the navigation badge
+        // uses (UpdateService.Cached).
+        app.MapGet("/health/tray", (UpdateService updates) =>
+        {
+            var status = updates.Cached;
+            return Results.Ok(new TrayStatusResponse(status is { UpdateAvailable: true }, status?.Latest?.Version));
+        }).AllowAnonymous().ExcludeFromDescription();
         app.MapOpenApi("/openapi/{documentName}.json").RequireAuthorization(Policies.KnowledgeRead);
         app.MapScalarApiReference("/api/docs", (o, http) =>
         {
@@ -636,6 +646,9 @@ public static class ContextIndexWebHost
         || path.StartsWithSegments("/health") || path.StartsWithSegments("/.well-known") || path.StartsWithSegments("/connect");
 
 }
+
+/// <summary>Answer of <c>GET /health/tray</c> (the server tray icon's own process, never the documented HTTP API).</summary>
+public sealed record TrayStatusResponse(bool UpdateAvailable, string? LatestVersion);
 
 /// <summary>Database providers available in this host.</summary>
 public static class DatabaseProviders

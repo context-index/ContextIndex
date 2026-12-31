@@ -78,6 +78,18 @@ public sealed class WebSecurityTests : IClassFixture<WebSecurityTests.Factory>
     }
 
     [Fact]
+    public async Task The_tray_status_endpoint_answers_anonymously_with_no_update_by_default()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var response = await client.GetAsync("/health/tray");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var status = await response.Content.ReadFromJsonAsync<ContextIndex.Web.TrayStatusResponse>();
+        Assert.NotNull(status);
+        Assert.False(status.UpdateAvailable);
+        Assert.Null(status.LatestVersion);
+    }
+
+    [Fact]
     public async Task Invalid_api_key_is_rejected()
     {
         await factory.EnsureUsersAsync();

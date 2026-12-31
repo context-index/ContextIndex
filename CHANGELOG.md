@@ -22,7 +22,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
   another user's key, who would otherwise silently receive a live credential); a caller authenticated with an API key may rotate
   only the exact key that authenticated it.
 - **The server now has its own tray icon:** `contextindex tray` shows the ContextIndex server's status (running or not reachable), its
-  URL(s) and an "Open the dashboard" action in the Windows notification area, started automatically beside the web host whenever it runs
+  URL(s), "Open the dashboard", "Open logs" (the Administration → Logs page) and, when a newer release is available, "Update available:
+  v…" (opens Administration → Updates) in the Windows notification area, started automatically beside the web host whenever it runs
   with a desktop (never as a Windows service). Its icon is deliberately distinct from the client agent's own tray icon
   (`contextindex-agent tray`), so a user running both can tell them apart at a glance.
 

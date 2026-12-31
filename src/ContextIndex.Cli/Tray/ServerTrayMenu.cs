@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace ContextIndex.Cli.Tray;
 
-internal enum ServerTrayAction { None, Dashboard, Hide }
+internal enum ServerTrayAction { None, Dashboard, Logs, Update, Hide }
 
 /// <summary>One line of the server tray menu: an empty text is a separator, <see cref="ServerTrayAction.None"/> a status line.</summary>
 internal sealed record ServerTrayItem(string Text, ServerTrayAction Action = ServerTrayAction.None)
@@ -48,16 +48,21 @@ internal sealed class ServerTrayStrings
     }
 }
 
+/// <summary>Whether a newer release is available, from the web host's own cached check (<c>GET /health/tray</c>); null when unknown.</summary>
+internal sealed record ServerTrayUpdate(bool Available, string? Version);
+
 /// <summary>
 /// What the server tray shows and does, the same on every operating system: whether the server answers its health check, its URL(s)
-/// (loopback and, when configured, the LAN host) and opening the dashboard. Minimal by design (owner decision, beta.10): this is a status
-/// icon, not a management console.
+/// (loopback and, when configured, the LAN host), opening the dashboard, opening its log files and, when one is available, the newer
+/// release. Minimal by design (owner decision, beta.10): this is a status icon, not a management console - installing an update still
+/// happens on the dashboard's own Updates page, never from here.
 /// </summary>
-internal sealed class ServerTrayMenu(IReadOnlyList<Uri> urls, ServerTrayStrings strings, Func<Uri, bool>? reachable = null)
+internal sealed class ServerTrayMenu(IReadOnlyList<Uri> urls, ServerTrayStrings strings, Func<Uri, bool>? reachable = null, Func<Uri, ServerTrayUpdate?>? update = null)
 {
     public const string Title = "ContextIndex Server";
 
     private readonly Func<Uri, bool> reachable = reachable ?? DefaultReachable;
+    private readonly Func<Uri, ServerTrayUpdate?> update = update ?? DefaultUpdate;
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMilliseconds(800) };
 
     public bool Hidden { get; private set; }
@@ -70,6 +75,9 @@ internal sealed class ServerTrayMenu(IReadOnlyList<Uri> urls, ServerTrayStrings 
         foreach (var url in urls) items.Add(new(strings.Format("server", url.Authority)));
         items.Add(ServerTrayItem.Separator);
         items.Add(new(strings["dashboard"], ServerTrayAction.Dashboard));
+        items.Add(new(strings["logs"], ServerTrayAction.Logs));
+        if (update(urls[0]) is { Available: true } info)
+            items.Add(new(strings.Format("updateAvailable", info.Version ?? "?"), ServerTrayAction.Update));
         items.Add(ServerTrayItem.Separator);
         items.Add(new(strings["hide"], ServerTrayAction.Hide));
         return items;
@@ -80,8 +88,13 @@ internal sealed class ServerTrayMenu(IReadOnlyList<Uri> urls, ServerTrayStrings 
         switch (action)
         {
             case ServerTrayAction.Dashboard:
-                try { Process.Start(new ProcessStartInfo(urls[0].ToString()) { UseShellExecute = true }); }
-                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { /* no default browser registered: nothing else to do */ }
+                Open(urls[0]);
+                break;
+            case ServerTrayAction.Logs:
+                Open(new Uri(urls[0], "/admin/logs"));
+                break;
+            case ServerTrayAction.Update:
+                Open(new Uri(urls[0], "/admin/updates"));
                 break;
             case ServerTrayAction.Hide:
                 Hidden = true;
@@ -89,9 +102,32 @@ internal sealed class ServerTrayMenu(IReadOnlyList<Uri> urls, ServerTrayStrings 
         }
     }
 
+    private static void Open(Uri url)
+    {
+        try { Process.Start(new ProcessStartInfo(url.ToString()) { UseShellExecute = true }); }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException) { /* no default browser registered: nothing else to do */ }
+    }
+
     private static bool DefaultReachable(Uri url)
     {
         try { return Http.GetAsync(new Uri(url, "/health")).GetAwaiter().GetResult().IsSuccessStatusCode; }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { return false; }
+    }
+
+    // Cached, no network request on the web host's side (UpdateService.Cached): safe to call every time the menu opens.
+    private static ServerTrayUpdate? DefaultUpdate(Uri url)
+    {
+        try
+        {
+            using var response = Http.GetAsync(new Uri(url, "/health/tray")).GetAwaiter().GetResult();
+            if (!response.IsSuccessStatusCode) return null;
+            using var stream = response.Content.ReadAsStream();
+            using var document = JsonDocument.Parse(stream);
+            var root = document.RootElement;
+            var available = root.TryGetProperty("updateAvailable", out var a) && a.ValueKind == JsonValueKind.True;
+            var version = root.TryGetProperty("latestVersion", out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            return new ServerTrayUpdate(available, version);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or IOException) { return null; }
     }
 }
