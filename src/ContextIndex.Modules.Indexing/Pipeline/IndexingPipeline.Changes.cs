@@ -50,13 +50,14 @@ public sealed partial class IndexingPipeline
     {
         if (ConnectorFor(folder) is not { } connector) return true;
         var filter = FileFilter.Create(folder, settings);
+        var nestedExclusion = FileFilter.NestedOtherKindExclusion(folder, project.Folders);
         SourceSnapshot snapshot;
         try
         {
             snapshot = await connector.ScanAsync(folder, new SourceScanOptions
             {
                 IsIncluded = filter.IsIncluded,
-                IsDirectoryExcluded = filter.IsDirectoryExcluded,
+                IsDirectoryExcluded = path => filter.IsDirectoryExcluded(path) || nestedExclusion(path),
                 MaxFileSizeBytes = FileSizeLimits.ResolveKb(folder.MaxFileSizeKb, project.MaxFileSizeKb, settings.MaxFileSizeKb) * 1024L,
                 WorkDirectory = paths.GitMirrorsDirectory,
             }, cancellationToken);
