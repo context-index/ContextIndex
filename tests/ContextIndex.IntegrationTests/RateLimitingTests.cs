@@ -10,6 +10,8 @@ using ContextIndex.Web.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 
 namespace ContextIndex.IntegrationTests;
 
@@ -212,5 +214,44 @@ public sealed class AnonymousRateLimitingTests : IClassFixture<AnonymousRateLimi
         {
             ["grant_type"] = "refresh_token", ["refresh_token"] = "guess", ["client_id"] = "unknown-client",
         }))).StatusCode);
+    }
+}
+
+/// <summary>Rotating an API key is limited per owner, not per key id: rotating cannot reset the caller's own budget.</summary>
+public sealed class ApiKeyRotateRateLimitingTests : IClassFixture<ApiKeyRotateRateLimitingTests.Fixture>
+{
+    private readonly Fixture fixture;
+
+    public ApiKeyRotateRateLimitingTests(Fixture fixture) => this.fixture = fixture;
+
+    public sealed class Fixture : WebTestFactory, IAsyncLifetime
+    {
+        protected override IReadOnlyDictionary<string, string?> Settings => new Dictionary<string, string?>
+        {
+            ["ContextIndex:RateLimiting:ApiKeyRotateRequestsPerMinute"] = "1",
+        };
+
+        public async ValueTask InitializeAsync() => await EnsureAdminAsync();
+    }
+
+    [Fact]
+    public async Task Rotating_repeatedly_does_not_reset_the_callers_own_budget()
+    {
+        var name = "rotate-limited-" + Guid.NewGuid().ToString("N")[..8];
+        var ownerId = await fixture.CreateUserAsync(name, ContextIndex.Core.Security.Roles.Reader);
+        var secret = await fixture.CreateKeyAsync(ownerId);
+        var owner = await fixture.LoginAsync(name, WebTestFactory.UserPassword);
+        Guid keyId;
+        var prefix = secret[..12];
+        using (var scope = fixture.Services.CreateScope())
+            keyId = (await scope.ServiceProvider.GetRequiredService<ContextIndex.Modules.Identity.IIdentityDb>().ApiKeys.AsNoTracking()
+                .SingleAsync(k => k.Prefix == prefix)).Id;
+
+        var first = await owner.PostAsync($"/api/v1/account/api-keys/{keyId}/rotate", null);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var newKeyId = (await first.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("id").GetGuid();
+
+        // Rotating a *different* key of the same owner (the replacement just issued) is still throttled: the budget belongs to the owner.
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await owner.PostAsync($"/api/v1/account/api-keys/{newKeyId}/rotate", null)).StatusCode);
     }
 }

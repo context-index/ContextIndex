@@ -89,6 +89,7 @@ public static partial class AuditActions
         new("permission.revoked", "A project permission was revoked."),
         new("apikey.created", "An API key was created (projects, expiry); the secret is never recorded."),
         new("apikey.revoked", "An API key was revoked."),
+        new("apikey.rotated", "An API key was revoked and its replacement (same name, projects, scopes and expiry) was issued in one step; the new secret is never recorded."),
 
         // Sign-in methods policy and SMS provider
         new("sign-in.policy-updated", "The sign-in policy was changed (second factor requirement, allowed methods, remembered devices, SMS provider: old → new)."),

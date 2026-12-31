@@ -88,13 +88,21 @@ public sealed class NotifyingAuditLog(Modules.Identity.AuditLog inner, INotifica
                     Title = $"Account {actor} locked after failed sign-ins", Body = "Further sign-in attempts are refused until the lockout ends.",
                     Arguments = [actor], Link = "/admin/users", UserId = audit.ActorId, DedupKey = $"{NotificationEventTypes.SignInLockout}|{audit.ActorId ?? actor}",
                 };
-            case "apikey.created":
+            case "apikey.created" when audit.Success:
                 return new NotificationEvent
                 {
                     Type = NotificationEventTypes.ApiKeyCreated, Severity = NotificationSeverity.Info,
                     Title = $"New API key {target}", Body = $"Created by {actor}. If this was not you, revoke the key.",
                     Arguments = [target, actor], Link = "/account/api-keys", UserId = audit.ActorId,
                     DedupKey = $"{NotificationEventTypes.ApiKeyCreated}|{audit.ActorId}|{target}",
+                };
+            case "apikey.rotated" when audit.Success:
+                return new NotificationEvent
+                {
+                    Type = NotificationEventTypes.ApiKeyRotated, Severity = NotificationSeverity.Info,
+                    Title = $"API key {target} rotated", Body = $"Rotated by {actor}: the old secret stopped working and a new one was issued. If this was not you, revoke the key.",
+                    Arguments = [target, actor], Link = "/account/api-keys", UserId = audit.ActorId,
+                    DedupKey = $"{NotificationEventTypes.ApiKeyRotated}|{audit.ActorId}|{target}|{audit.Timestamp.UtcTicks}",
                 };
             case "agent.device-enrolled" when audit.Success && audit.ActorId is not null:
                 // The owner of the new device (the agent acts as its owner): a device the owner does not know is a copied enrollment code.

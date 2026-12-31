@@ -16,6 +16,7 @@ Como ler esta página e os exemplos de `curl`: [Referência da API](../reference
 | [`GET /api/v1/account/api-keys`](#get-account-api-keys) | Listar as chaves de API do autor do pedido (administradores: todas as chaves com all=true). | Sessão |
 | [`POST /api/v1/account/api-keys`](#post-account-api-keys) | Criar uma chave de API (só de leitura por predefinição; âmbitos write e admin). O segredo é devolvido uma vez. | Sessão |
 | [`DELETE /api/v1/account/api-keys/{id}`](#delete-account-api-keys-id) | Revogar imediatamente uma chave de API. | Sessão |
+| [`POST /api/v1/account/api-keys/{id}/rotate`](#post-account-api-keys-id-rotate) | Revogar uma chave de API e emitir a sua substituta num único passo (mesmo nome, projetos, âmbitos e validade). O novo segredo é devolvido uma única vez. | Sessão |
 
 ## `GET /api/v1/account/api-keys` {#get-account-api-keys}
 
@@ -146,6 +147,46 @@ curl -X DELETE \
   -H "X-Api-Key: $CONTEXTINDEX_KEY" \
   -H "X-Requested-With: ContextIndex" \
   "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90"
+```
+
+## `POST /api/v1/account/api-keys/{id}/rotate` {#post-account-api-keys-id-rotate}
+
+Revogar uma chave de API e emitir a sua substituta num único passo (mesmo nome, projetos, âmbitos e validade). O novo segredo é devolvido uma única vez.
+
+Rodar é revogar+criar num único passo atómico: a chave antiga deixa de funcionar de imediato e uma nova chave com o mesmo nome, a mesma restrição de projetos, os mesmos âmbitos e a mesma validade (a validade exata da chave antiga, nunca prolongada nem reposta) ocupa o seu lugar. Apenas o proprietário (nunca um administrador a rodar a chave de outro utilizador através da API HTTP: ao contrário da revogação, rodar entrega ao chamador um segredo ativo; os administradores continuam a usar a revogação para as chaves de outros utilizadores). Uma chave de API só pode rodar a chave exata com que se autenticou.
+
+| | |
+|---|---|
+| Acesso | Sessão: um utilizador com sessão iniciada, ou uma chave de API com o âmbito `write`. Os endpoints de um projeto verificam também a permissão nesse projeto ([quem pode chamar cada endpoint](../authentication#who-may-call-what)). |
+| Autenticação | Chave de API em `X-Api-Key`; `Authorization: Bearer` com uma chave de API (`cix_…`) ou um token de acesso OAuth (âmbito `contextindex.read`); sessão do navegador (cookie `ContextIndex.Auth`); As chaves de API precisam do âmbito `write`; os tokens de acesso OAuth recebem `403` |
+| Cabeçalho CSRF | `X-Requested-With: ContextIndex` com a sessão do navegador ([porquê](../authentication#the-csrf-header)) |
+| Limite de pedidos | Política `apikey-rotate` ([limites de pedidos](../versioning#rate-limits)) |
+
+**Parâmetros**
+
+| Nome | Localização | Tipo | Obrigatório | Predefinição | Descrição |
+|---|---|---|---|---|---|
+| `id` | caminho | cadeia de caracteres (uuid) | sim |  | ID da chave de API (id na lista de chaves; não é o segredo). |
+| `X-Requested-With` | cabeçalho | cadeia de caracteres, um dos valores `ContextIndex` | sim | `ContextIndex` | Proteção CSRF da sessão do navegador: os pedidos que alteram o estado têm de enviar exatamente este cabeçalho e este valor (pré-preenchido aqui). |
+
+**Respostas**
+
+| Estado | Significado | Corpo |
+|---|---|---|
+| `200` | OK | `application/json`: [`CreatedApiKeyResponse`](#schema-createdapikeyresponse) |
+| `400` | Pedido inválido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `401` | Não autorizado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `403` | Proibido | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `404` | Não encontrado | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+| `429` | Demasiados pedidos | `application/problem+json`: [detalhes do problema](../errors#the-format) |
+
+**Exemplo**
+
+```bash
+curl -X POST \
+  -H "X-Api-Key: $CONTEXTINDEX_KEY" \
+  -H "X-Requested-With: ContextIndex" \
+  "http://127.0.0.1:5184/api/v1/account/api-keys/3f9c2a7e-5b1d-4c8e-9a6f-2d7b8e1c4a90/rotate"
 ```
 
 ## Esquemas {#schemas}

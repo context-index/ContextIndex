@@ -117,6 +117,8 @@ public static class ServiceMessages
     public const string ApiKeyManageSignIn = "Sign in to manage API keys.";
     public const string ApiKeyNotFound = "API key not found.";
     public const string ApiKeyCannotRevoke = "You cannot revoke this key.";
+    public const string ApiKeyCannotRotate = "You cannot rotate this key.";
+    public const string ApiKeyAlreadyRevoked = "This key is already revoked and cannot be rotated.";
     public const string ApiKeyScopeUnknown = "Unknown scope: use read, write, admin or mcp:write.";
     public const string ApiKeyScopeExceedsCaller = "An API key cannot create a key with more scopes than it has itself.";
     public const string ApiKeyAdminScopeNeedsAdministrator = "Only keys of administrators can have the admin scope.";

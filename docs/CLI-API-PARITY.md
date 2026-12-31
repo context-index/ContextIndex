@@ -26,12 +26,12 @@ writes a new audit action, so it fails the build until it has its endpoint, its 
 
 | | Rows | With API | With CLI | With both |
 |---|---:|---:|---:|---:|
-| Before | 241 | 117 | 18 | 10 |
-| Now | 241 | 227 | 229 | 224 |
+| Before | 242 | 117 | 18 | 10 |
+| Now | 242 | 228 | 230 | 225 |
 
 Before, every endpoint except the knowledge reads needed a browser session: API keys were read-only, so "With API" of the first line was usable by tools only for read views. Now API keys with the `write` or `admin` scope reach every endpoint their owner may use.
 
-Status now: 223 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 448 (16 local only, 330 remote only, 102 both).
+Status now: 224 complete, 9 browser only by design, 2 open gaps, 7 not applicable. CLI commands: 449 (16 local only, 330 remote only, 103 both).
 
 ## Sign-in and account
 
@@ -49,6 +49,7 @@ Status now: 223 complete, 9 browser only by design, 2 open gaps, 7 not applicabl
 | ApiKeysPage | List API keys (administrators: every user's) | R | ApiKeyService.ListAsync | `GET /api/v1/account/api-keys` | `api-keys list` | signed-in user (own data) | – | ✅ | api |
 | ApiKeysPage | Create an API key (name, projects, expiry, access: read, write, admin; mcp:write for plugin MCP tools) | W | ApiKeyService.CreateAsync | `POST /api/v1/account/api-keys` | `api-keys create` | signed-in user (own data); admin scope and other owners: administrator | `apikey.created` | ✅: Local CLI: issuing a key for a named user is within the trust boundary of the data directory, like reset-password. | api |
 | ApiKeysPage | Revoke an API key | W | ApiKeyService.RevokeAsync | `DELETE /api/v1/account/api-keys/{id}` | `api-keys revoke` | signed-in user (own data) | `apikey.revoked` | ✅ | api |
+| ApiKeysPage | Rotate an API key (revoke it and issue its replacement in one step: same name, projects, scopes and expiry) | W | ApiKeyService.RotateAsync | `POST /api/v1/account/api-keys/{id}/rotate` | `api-keys rotate` | signed-in user (own data) | `apikey.rotated` | ✅ | none |
 | MyNotificationsPage | Show the own subscriptions and channels | R | MyNotificationsService.GetAsync | `GET /api/v1/account/notifications` | `account notifications show` | signed-in user (own data) | – | ✅ | api |
 | MyNotificationsPage | Save or reset subscriptions | W | MyNotificationsService.SavePreferencesAsync / ResetPreferencesAsync | `PUT /api/v1/account/notifications/preferences`<br/>`DELETE /api/v1/account/notifications/preferences` | `account notifications preferences`<br/>`account notifications reset` | signed-in user (own data) | `notifications.preferences-saved`<br/>`notifications.preferences-reset` | ✅ | api |
 | MyNotificationsPage | Quiet hours, time zone, language of notifications | W | MyNotificationsService.SaveSettingsAsync | `PUT /api/v1/account/notifications/settings` | `account notifications settings` | signed-in user (own data) | `notifications.my-settings-saved` | ✅ | api |

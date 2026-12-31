@@ -11,7 +11,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 
 **Locale**: in questo processo, sulla directory dei dati (nessun server, nessuna chiave API). **Remota**: l'API HTTP di un server in esecuzione (`--server` o `CONTEXTINDEX_SERVER` e una chiave API). Ogni comando accetta anche `--json` (output JSON), `--help` e, in modalità locale, `--data`; i comandi remoti accettano `--server` e `--api-key-file`; i comandi che modificano qualcosa accettano `--yes` (conferma senza chiedere).
 
-440 comandi in 52 gruppi.
+441 comandi in 52 gruppi.
 
 | Comando | Modalità | Riepilogo |
 |---|---|---|
@@ -97,6 +97,7 @@ Questa pagina è generata dalle definizioni dei comandi dello strumento, quindi 
 | [`api-keys list`](#api-keys-list) | Locale o remota | Elenca le chiavi API (locale: tutte le chiavi; remota: le tue, con --all quelle di tutti gli utenti per gli amministratori). |
 | [`api-keys create`](#api-keys-create) | Locale o remota | Crea una chiave API e ne stampa il segreto una sola volta. |
 | [`api-keys revoke`](#api-keys-revoke) | Locale o remota | Revoca immediatamente una chiave API. |
+| [`api-keys rotate`](#api-keys-rotate) | Locale o remota | Revoca una chiave API ed emette la sua sostituzione in un solo passaggio (stesso nome, progetti, ambiti, scadenza); stampa il nuovo segreto una sola volta. |
 | [`account notifications show`](#account-notifications-show) | Remota | Le tue sottoscrizioni alle notifiche, i canali e le impostazioni. |
 | [`account notifications preferences`](#account-notifications-preferences) | Remota | Attiva o disattiva i tipi di notifica per canale (type:channel). |
 | [`account notifications reset`](#account-notifications-reset) | Remota | Ripristina le tue sottoscrizioni ai valori predefiniti. |
@@ -2085,6 +2086,22 @@ contextindex api-keys revoke <id|prefix>
 | Modalità | Locale o remota |
 | API HTTP | `DELETE /api/v1/account/api-keys/{id}` |
 | Audit | `apikey.revoked` |
+
+### `contextindex api-keys rotate` {#api-keys-rotate}
+
+Revoca una chiave API ed emette la sua sostituzione in un solo passaggio (stesso nome, progetti, ambiti, scadenza); stampa il nuovo segreto una sola volta.
+
+Solo il proprietario (gli amministratori usano invece api-keys revoke sulla chiave di un altro utente); la modalità locale è il confine di fiducia della directory dei dati e può ruotare la chiave di qualsiasi utente, come api-keys create --user.
+
+```text
+contextindex api-keys rotate <id|prefix>
+```
+
+| | |
+|---|---|
+| Modalità | Locale o remota |
+| API HTTP | `POST /api/v1/account/api-keys/{id}/rotate` |
+| Audit | `apikey.rotated` |
 
 ## `account` {#account}
 

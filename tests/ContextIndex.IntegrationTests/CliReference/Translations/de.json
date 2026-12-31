@@ -212,6 +212,8 @@
   "The key never expires.": "Der Schlüssel läuft nie ab.",
   "Limit the key to this project (repeatable; not with admin).": "Den Schlüssel auf dieses Projekt beschränken (wiederholbar; nicht mit admin).",
   "Revoke an API key immediately.": "Einen API-Schlüssel sofort widerrufen.",
+  "Revoke an API key and issue its replacement in one step (same name, projects, scopes, expiry); prints the new secret once.": "Widerruft einen API-Schlüssel und stellt seinen Ersatz in einem Schritt aus (gleicher Name, gleiche Projekte, Berechtigungen, Ablaufdatum); gibt das neue Secret einmalig aus.",
+  "Owner only (administrators use api-keys revoke on another user's key instead); local mode is the trust boundary of the data directory and may rotate any user's key, like api-keys create --user.": "Nur der Eigentümer (Administratoren verwenden stattdessen api-keys revoke auf den Schlüssel eines anderen Benutzers); der lokale Modus ist die Vertrauensgrenze des Datenverzeichnisses und kann den Schlüssel jedes Benutzers rotieren, wie api-keys create --user.",
   "Your notification subscriptions, channels and settings.": "Deine Benachrichtigungsabonnements, Kanäle und Einstellungen.",
   "Subscribe or unsubscribe notification types per channel (type:channel).": "Benachrichtigungstypen pro Kanal abonnieren oder abbestellen (type:channel).",
   "Turn a notification type on for a channel (email, telegram, webhook, inapp; repeatable).": "Einen Benachrichtigungstyp für einen Kanal einschalten (email, telegram, webhook, inapp; wiederholbar).",
