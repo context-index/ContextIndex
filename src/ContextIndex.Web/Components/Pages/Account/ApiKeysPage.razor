@@ -54,6 +54,8 @@
 
         <Section Title="@L["YourApiKeys"]" Flush="true" data-testid="api-key-list" data-ui-id="account.api-keys.list">
             <Actions>
+                <TextField @bind-Value="keyFilter" Label="@L["Search"]" HideLabel="true" Placeholder="@L["Search"]" Immediate="true" Icon="@Icons.Search"
+                           data-testid="api-key-search" data-ui-id="account.api-keys.list.search" />
                 @if (CurrentScope?.IsAdministrator == true)
                 {
                     <Checkbox Switch="true" Value="showAll" ValueChanged="ShowAllChangedAsync" Label="@L["ShowAllUsersKeys"]" />
@@ -137,7 +139,7 @@
                             }
                         </td>
                     </RowTemplate>
-                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Key" Title="@L["NoApiKeys"]" /></EmptyContent>
+                    <EmptyContent><EmptyState Compact="true" Icon="@Icons.Key" Title="@(string.IsNullOrWhiteSpace(keyFilter) ? L["NoApiKeys"] : L["NoResults"])" /></EmptyContent>
                 </DataTable>
             </ChildContent>
         </Section>
@@ -173,12 +175,26 @@
     private bool mcpWrite;
     private bool showAll;
     private bool showInactive;
+    private string? keyFilter;
     private bool loading;
     private bool creating;
     private bool secretOpen;
     private string? secret;
 
-    private IReadOnlyList<ApiKey> VisibleKeys => showInactive ? keys : keys.Where(k => k.RevokedAt is null).ToList();
+    private IReadOnlyList<ApiKey> VisibleKeys
+    {
+        get
+        {
+            var source = showInactive ? keys : keys.Where(k => k.RevokedAt is null);
+            if (string.IsNullOrWhiteSpace(keyFilter)) return source.ToList();
+            var q = keyFilter.Trim();
+            return source.Where(k => k.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase)
+                                      || k.ProjectIds.Any(id => ProjectName(id).Contains(q, StringComparison.CurrentCultureIgnoreCase))
+                                      || AccessLabel(k).Contains(q, StringComparison.CurrentCultureIgnoreCase)).ToList();
+        }
+    }
+
+    private string ProjectName(string projectId) => projects.FirstOrDefault(p => p.Id == projectId)?.Name ?? projectId;
 
     protected override async Task OnInitializedAsync()
     {
