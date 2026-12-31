@@ -38,3 +38,6 @@
 .ci-switcher-branch { font-family: var(--ci-font-mono); text-align: start; }
 .ci-switcher-count { font-family: var(--ci-font-ui); font-variant-numeric: tabular-nums; }
 .ci-switcher-wrap ::deep .ci-switcher-chevron { color: var(--ci-text-muted); }
+/* The search box stays put while the project list below it scrolls (ci-menu-list sets the scroll container and its max height). */
+.ci-switcher-wrap ::deep .ci-menu-header:has(.ci-field) { position: sticky; top: -6px; z-index: 1; margin: -6px -6px 4px; padding: 6px 6px 8px; background: var(--ci-surface); }
+.ci-switcher-empty { padding: 8px 10px; }
