@@ -4433,6 +4433,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>New API key created</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>New API key {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Created by {1}. If this was not you, revoke the key.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>API key rotated</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>API key {0} rotated</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>Rotated by {1}: the old secret stopped working and a new one was issued. If this was not you, revoke the key.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>Administrative change</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Administrative change: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Changed by {1}: {2}</value></data>

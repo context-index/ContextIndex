@@ -61,8 +61,9 @@ public sealed class AccountSelfServiceTests(SeededServerFixture fixture, Playwri
         Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/api/v1/manage/projects")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await http.GetAsync("/api/v1/admin/settings")).StatusCode);
 
-        // Revoke (with confirmation).
-        await row.GetByRole(AriaRole.Button, new() { Name = "Revoke API key ci-tool", Exact = false }).Or(row.GetByRole(AriaRole.Button)).First.ClickAsync();
+        // Revoke (with confirmation). The row now also has a Rotate button (added before Revoke): name the Revoke button exactly
+        // (its accessible name is "Revoke <key name>"), rather than falling back to "the first button in the row".
+        await row.GetByRole(AriaRole.Button, new() { Name = "Revoke ci-tool", Exact = true }).ClickAsync();
         await Expect(Dialog.GetByText("Clients using it lose access immediately.", new() { Exact = false })).ToBeVisibleAsync();
         await ConfirmDialogAsync("Revoke");
         await ExpectSnackbarAsync("API key \"ci-tool\" revoked.");

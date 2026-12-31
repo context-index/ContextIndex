@@ -4381,6 +4381,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>Nueva clave de API creada</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>Nueva clave de API {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Creada por {1}. Si no has sido tú, revoca la clave.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>Clave de API rotada</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>Clave de API {0} rotada</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>Rotada por {1}: el secreto antiguo dejó de funcionar y se emitió uno nuevo. Si no has sido tú, revoca la clave.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>Cambio administrativo</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Cambio administrativo: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Cambiado por {1}: {2}</value></data>

@@ -4381,6 +4381,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>إنشاء مفتاح API جديد</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>مفتاح API جديد {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>أنشأه {1}. إذا لم تكن أنت من أنشأه، فأبطل المفتاح.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>دُوِّر مفتاح API</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>دُوِّر مفتاح API {0}</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>دوّره {1}: توقف السر القديم عن العمل وصدر سر جديد. إذا لم تكن أنت من فعل ذلك، فأبطل المفتاح.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>تغيير إداري</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>تغيير إداري: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>غيّره {1}: {2}</value></data>

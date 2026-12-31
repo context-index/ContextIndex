@@ -196,6 +196,7 @@ public static class NotificationCatalog
         // Security
         new(NotificationEventTypes.SignInLockout, NotificationGroups.Security, NotificationSeverity.Warning, true, InAppEmail, ScopeUser),
         new(NotificationEventTypes.ApiKeyCreated, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),
+        new(NotificationEventTypes.ApiKeyRotated, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeUser),
         new(NotificationEventTypes.AdminChange, NotificationGroups.Security, NotificationSeverity.Info, true, InApp, ScopeSystem),
         // Client agent (once per installation: the feature exists and is off)
         new(NotificationEventTypes.ClientAgentAvailable, NotificationGroups.System, NotificationSeverity.Info, true, InApp, ScopeSystem),

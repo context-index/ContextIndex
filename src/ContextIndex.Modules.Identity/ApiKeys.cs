@@ -136,7 +136,11 @@ public sealed class ApiKeyService(IIdentityDb db, IProjectsDb projects, IAuditLo
             Name = key.Name, Prefix = secret[..12], Hash = HashSecret(secret), OwnerUserId = key.OwnerUserId, ProjectIds = [.. key.ProjectIds],
             Scopes = [.. key.Scopes], ExpiresAt = key.ExpiresAt, CreatedBy = scope.UserId,
         };
-        key.RevokedAt = DateTimeOffset.UtcNow;
+        // Atomic revoke, conditioned on still being active: of two concurrent rotations of the same key, exactly one wins (the other sees
+        // 0 rows affected and fails as "already revoked"), so at most one replacement is ever issued.
+        var revoked = await db.ApiKeys.Where(k => k.Id == id && k.RevokedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(k => k.RevokedAt, DateTimeOffset.UtcNow), cancellationToken);
+        if (revoked == 0) throw ValidationException.For("id", ServiceMessages.ApiKeyAlreadyRevoked);
         db.ApiKeys.Add(replacement);
         await db.SaveChangesAsync(cancellationToken);
         await audit.WriteAsync(new AuditEvent

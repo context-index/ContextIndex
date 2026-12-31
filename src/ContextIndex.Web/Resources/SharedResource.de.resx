@@ -4381,6 +4381,9 @@
   <data name="NtfType_security_api_key_created" xml:space="preserve"><value>Neuer API-Schlüssel erstellt</value></data>
   <data name="NtfTitle_security_api_key_created" xml:space="preserve"><value>Neuer API-Schlüssel {0}</value></data>
   <data name="NtfBody_security_api_key_created" xml:space="preserve"><value>Erstellt von {1}. Wenn du das nicht warst, widerrufe den Schlüssel.</value></data>
+  <data name="NtfType_security_api_key_rotated" xml:space="preserve"><value>API-Schlüssel rotiert</value></data>
+  <data name="NtfTitle_security_api_key_rotated" xml:space="preserve"><value>API-Schlüssel {0} rotiert</value></data>
+  <data name="NtfBody_security_api_key_rotated" xml:space="preserve"><value>Rotiert von {1}: Das alte Secret funktioniert nicht mehr, ein neues wurde ausgestellt. Wenn du das nicht warst, widerrufe den Schlüssel.</value></data>
   <data name="NtfType_security_admin_change" xml:space="preserve"><value>Administrative Änderung</value></data>
   <data name="NtfTitle_security_admin_change" xml:space="preserve"><value>Administrative Änderung: {0}</value></data>
   <data name="NtfBody_security_admin_change" xml:space="preserve"><value>Geändert von {1}: {2}</value></data>

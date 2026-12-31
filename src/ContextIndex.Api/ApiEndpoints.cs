@@ -67,6 +67,9 @@ public sealed record SourcePathCheckResponse(bool Accepted, SourcePathViolationR
 /// <summary>ContextIndex HTTP API v1. Retrieval endpoints accept cookies, API keys; management requires an interactive session.</summary>
 public static class ApiEndpoints
 {
+    /// <summary>Rotating an API key: per owner, not per key id (ContextIndex.Web.Security.RateLimiting registers the limiter itself).</summary>
+    public const string ApiKeyRotateRateLimitPolicy = "apikey-rotate";
+
     public static IEndpointRouteBuilder MapContextIndexApi(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/v1/health", (EmbeddingService embeddings, [Microsoft.AspNetCore.Mvc.FromServices] IGpuProbe? hardware) =>
@@ -417,7 +420,8 @@ public static class ApiEndpoints
                 var rotated = await service.RotateAsync(await http.GetAccessScopeAsync(), id, allowOtherOwner: false, http.RequestAborted);
                 return Results.Ok(new CreatedApiKeyResponse(rotated.Key.Id, rotated.Key.Name, rotated.Key.Prefix, rotated.Secret, rotated.Key.ExpiresAt,
                     rotated.Key.ProjectIds, ApiKeyScopes.Normalize(rotated.Key.Scopes), rotated.Key.OwnerUserId));
-            }).Audited("apikey.rotated").WithSummary("Revoke an API key and issue its replacement in one step (same name, projects, scopes and expiry). The new secret is returned once.")
+            }).Audited("apikey.rotated").RequireRateLimiting(ApiKeyRotateRateLimitPolicy)
+            .WithSummary("Revoke an API key and issue its replacement in one step (same name, projects, scopes and expiry). The new secret is returned once.")
             .WithDescription("Rotating is revoke+create in one atomic step: the old key stops working immediately and a new key with the same name, " +
                              "project restriction, scopes and expiry (the old key's exact expiry, never extended or reset) takes its place. Owner only " +
                              "(never an administrator rotating another user's key over the HTTP API: unlike Revoke, Rotate hands the caller a live " +

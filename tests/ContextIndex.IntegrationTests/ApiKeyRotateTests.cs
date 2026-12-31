@@ -85,6 +85,25 @@ public sealed class ApiKeyRotateTests : IClassFixture<ApiKeyRotateTests.Fixture>
     }
 
     [Fact]
+    public async Task Two_concurrent_rotations_of_the_same_key_produce_exactly_one_replacement()
+    {
+        var (id, name) = await NewReaderAsync("alpha");
+        var client = await fixture.LoginAsync(name, WebTestFactory.UserPassword);
+        var secret = await fixture.CreateKeyAsync(id, ["alpha"]);
+        var key = await FindByPrefixAsync(secret);
+
+        var responses = await Task.WhenAll(
+            client.PostAsync($"/api/v1/account/api-keys/{key.Id}/rotate", null),
+            client.PostAsync($"/api/v1/account/api-keys/{key.Id}/rotate", null));
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.BadRequest);
+
+        using var scope = fixture.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<IIdentityDb>();
+        Assert.Equal(1, await db.ApiKeys.CountAsync(k => k.OwnerUserId == id && k.RevokedAt == null));
+    }
+
+    [Fact]
     public async Task Rotating_an_already_revoked_key_is_rejected()
     {
         var (id, name) = await NewReaderAsync("alpha");
