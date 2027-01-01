@@ -163,7 +163,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '["ubuntu-latest","windows-latest","macos-latest","ubuntu-24.04-arm"]' || '["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
+        # macOS temporarily disabled (owner decision, 2027-01-01): see the matching note on the build-test job above.
+        os: ${{ fromJSON('["ubuntu-latest","windows-latest","ubuntu-24.04-arm"]') }}
         part: [1, 2, 3]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -309,7 +310,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"},{"rid":"osx-arm64","os":"macos-latest"},{"rid":"win-arm64","os":"windows-11-arm"},{"rid":"osx-x64","os":"macos-15-intel"}]' || '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"}]') }}
+        # macOS temporarily disabled (owner decision, 2027-01-01): see the matching note on the build-test job above.
+        include: ${{ fromJSON(((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || inputs.ref != '') && '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"},{"rid":"win-arm64","os":"windows-11-arm"}]' || '[{"rid":"win-x64","os":"windows-latest"},{"rid":"linux-x64","os":"ubuntu-latest"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
