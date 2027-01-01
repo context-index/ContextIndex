@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
-# Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+# Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 # Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-# SPDX-FileCopyrightText: 2026 Husam Ebish
+# SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 # SPDX-License-Identifier: LicenseRef-CISAL-1.1
 <#
 .SYNOPSIS
@@ -85,8 +85,10 @@ try {
     Invoke-Tool (Join-Path $wix 'candle.exe') @('-nologo', '-arch', $platform, '-out', "$work\", "-dSourceDir=$stage",
         "-dPlatform=$platform", "-dRid=$Rid", "-dProductVersion=$productVersion", "-dDisplayVersion=$Version", (Join-Path $root 'packaging/msi-agent/ContextIndexAgent.wxs'))
     # ICE91 (files of a per-user installation in a folder that is not per user) is a warning of every dual-purpose package: Windows
-    # Installer redirects Program Files to %LOCALAPPDATA%\Programs for per-user installations.
-    Invoke-Tool (Join-Path $wix 'light.exe') @('-nologo', '-spdb', '-sice:ICE91', '-out', $msi, (Join-Path $work 'ContextIndexAgent.wixobj'))
+    # Installer redirects Program Files to %LOCALAPPDATA%\Programs for per-user installations. -ext WixUIExtension: the stock
+    # WixUI_Minimal dialogs (ContextIndexAgent.wxs), the only extension this package uses.
+    Invoke-Tool (Join-Path $wix 'light.exe') @('-nologo', '-spdb', '-sice:ICE91', '-ext', (Join-Path $wix 'WixUIExtension.dll'),
+        '-out', $msi, (Join-Path $work 'ContextIndexAgent.wixobj'))
 }
 finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
