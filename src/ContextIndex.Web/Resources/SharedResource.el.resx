@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -3308,6 +3308,7 @@
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Τα όρια για τις συνομιλίες δεν επιτρέπεται να είναι χαμηλότερα από τις προεπιλογές.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Άγνωστος πάροχος αναζήτησης στον ιστό.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>Το URL της αναζήτησης στον ιστό πρέπει να είναι απόλυτο URL http(s) χωρίς διαπιστευτήρια, query ή fragment.</value></data>
+  <data name="Svc_ChatWebLocalManagedNotLoopback" xml:space="preserve"><value>Μια τοπικά διαχειριζόμενη εγκατάσταση SearXNG χρειάζεται τελικό σημείο loopback (127.0.0.1 ή localhost).</value></data>
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Για να ενεργοποιηθεί η αναζήτηση στον ιστό πρέπει να επιβεβαιώσεις ότι οι ερωτήσεις των χρηστών που την ενεργοποιούν αποστέλλονται στον πάροχο αναζήτησης.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Η αναζήτηση στον ιστό δεν έχει ενεργοποιηθεί από διαχειριστή.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Η αναζήτηση στον ιστό είναι ενεργή για αυτήν τη συνομιλία, αλλά ένας διαχειριστής την απενεργοποίησε· η απάντηση δεν χρησιμοποιεί τον ιστό.</value></data>

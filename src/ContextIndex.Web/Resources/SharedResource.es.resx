@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -3308,6 +3308,7 @@
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Los límites de las conversaciones no pueden ser inferiores a los valores predeterminados.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Proveedor de búsqueda web desconocido.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>La URL de búsqueda web debe ser una URL http(s) absoluta sin credenciales, consulta ni fragmento.</value></data>
+  <data name="Svc_ChatWebLocalManagedNotLoopback" xml:space="preserve"><value>Una instancia de SearXNG gestionada localmente necesita un endpoint loopback (127.0.0.1 o localhost).</value></data>
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Para habilitar la búsqueda web hay que confirmar que las preguntas de los usuarios que la activan se envían al proveedor de búsqueda.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Ningún administrador ha habilitado la búsqueda web.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>La búsqueda web está activada en esta conversación, pero un administrador la ha deshabilitado; la respuesta no usa la web.</value></data>

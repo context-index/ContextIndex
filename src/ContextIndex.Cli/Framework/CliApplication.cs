@@ -1,6 +1,6 @@
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Text;
 using ContextIndex.Modules.Projects;
@@ -204,7 +204,7 @@ public static class CliApplication
 
     /// <summary>Every feature usage key a command run can produce (the allow-list of the cli category is this list).</summary>
     public static IEnumerable<string> UsageKeys() => CliCatalog.All
-        .Where(c => c.Noun is not ("version" or "service" or "tray"))
+        .Where(c => c.Noun is not ("version" or "service" or "tray" or "searxng"))
         .SelectMany(c => new[] { c.Modes.HasFlag(CliModes.Local) ? UsageKey(c, false) : null, c.Modes.HasFlag(CliModes.Remote) ? UsageKey(c, true) : null })
         .OfType<string>();
 

@@ -11,7 +11,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 
 **Yerel**: bu işlem içinde, veri dizini üzerinde (sunucu ve API anahtarı gerekmez). **Uzak**: çalışan bir sunucunun HTTP API'si (`--server` veya `CONTEXTINDEX_SERVER` ve bir API anahtarı). Her komut ayrıca `--json` (JSON çıktısı), `--help` ve yerel modda `--data` seçeneklerini kabul eder; uzak komutlar `--server` ve `--api-key-file` seçeneklerini kabul eder; bir şeyi değiştiren komutlar `--yes` seçeneğini (sormadan onaylama) kabul eder.
 
-53 grupta 442 komut.
+54 grupta 445 komut.
 
 | Komut | Mod | Özet |
 |---|---|---|
@@ -29,6 +29,9 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`service uninstall`](#service-uninstall) | Yerel | Windows hizmetini, systemd hizmetini veya launchd arka plan hizmetini kaldırır. |
 | [`service status`](#service-status) | Yerel | Hizmetin yüklü olup olmadığını ve çalışıp çalışmadığını gösterir (çıkış kodu 0 çalışıyor, 3 durdurulmuş, 4 yüklü değil). |
 | [`tray`](#tray) | Yerel | ContextIndex sunucusunun durumunu bildirim alanında gösterir (Windows; CONTEXTINDEX_SERVER_TRAY=0 onu devre dışı bırakır). |
+| [`searxng install`](#searxng-install) | Yerel | Yapay zekâ sohbetinin web araması için yerel bir SearXNG örneğini indirir, kurar ve yapılandırır (Docker veya uWSGI olmadan). |
+| [`searxng status`](#searxng-status) | Yerel | Bir SearXNG örneğinin kurulu olup olmadığını ve uç noktasını gösterir. |
+| [`searxng uninstall`](#searxng-uninstall) | Yerel | Kurulu SearXNG örneğini kaldırır (kaynak, sanal ortam, ayarlar). |
 | [`projects list`](#projects-list) | Yerel veya uzak | Projeleri klasörleriyle birlikte listeler. |
 | [`projects show`](#projects-show) | Yerel veya uzak | Bir projenin yapılandırmasını gösterir (klasörler, bağlantılar, zamanlama, embedding profili). |
 | [`projects stats`](#projects-stats) | Uzak | Bir projenin istatistikleri (belgeler, parçalar, varlıklar, son dizinleme). |
@@ -741,6 +744,69 @@ contextindex tray [--urls <list>]
 | Seçenek | Açıklama |
 |---|---|
 | `--urls <list>` | Gösterilecek, noktalı virgülle ayrılmış sunucu URL'leri (dahili: sunucu simgeyi başlatırken kendi URL'lerini iletir). |
+
+## `searxng` {#searxng}
+
+### `contextindex searxng install` {#searxng-install}
+
+Yapay zekâ sohbetinin web araması için yerel bir SearXNG örneğini indirir, kurar ve yapılandırır (Docker veya uWSGI olmadan).
+
+Hiçbir veritabanı açmaz; veri dizinindeki searxng/ klasörü altındaki dosyalar yazılır veya kaldırılır. Kurulu örneğin çalıştırılması web sunucusu tarafından yapılır (Yönetim > Yapay zekâ sohbeti > Web araması > "ContextIndex tarafından yönetiliyor").
+
+```text
+contextindex searxng install [--data <dir>] [--name <name>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--data <dir>` | Veri dizini (varsayılan: bu kullanıcının kendi veri dizini). |
+| `--name <name>` | Örnek adı (varsayılan ContextIndex). |
+
+### `contextindex searxng status` {#searxng-status}
+
+Bir SearXNG örneğinin kurulu olup olmadığını ve uç noktasını gösterir.
+
+Hiçbir veritabanı açmaz; veri dizinindeki searxng/ klasörü altındaki dosyalar yazılır veya kaldırılır. Kurulu örneğin çalıştırılması web sunucusu tarafından yapılır (Yönetim > Yapay zekâ sohbeti > Web araması > "ContextIndex tarafından yönetiliyor").
+
+```text
+contextindex searxng status [--data <dir>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--data <dir>` | Veri dizini (varsayılan: bu kullanıcının kendi veri dizini). |
+
+### `contextindex searxng uninstall` {#searxng-uninstall}
+
+Kurulu SearXNG örneğini kaldırır (kaynak, sanal ortam, ayarlar).
+
+Hiçbir veritabanı açmaz; veri dizinindeki searxng/ klasörü altındaki dosyalar yazılır veya kaldırılır. Kurulu örneğin çalıştırılması web sunucusu tarafından yapılır (Yönetim > Yapay zekâ sohbeti > Web araması > "ContextIndex tarafından yönetiliyor").
+
+```text
+contextindex searxng uninstall [--data <dir>]
+```
+
+| | |
+|---|---|
+| Mod | Yerel |
+| HTTP API | Yok |
+| Denetim kaydı | Yok |
+
+| Seçenek | Açıklama |
+|---|---|
+| `--data <dir>` | Veri dizini (varsayılan: bu kullanıcının kendi veri dizini). |
 
 ## `projects` {#projects}
 

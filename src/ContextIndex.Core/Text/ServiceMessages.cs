@@ -1,6 +1,6 @@
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Globalization;
 using System.Reflection;
@@ -534,6 +534,7 @@ public static class ServiceMessages
     public const string ChatLimitsBelowDefaults = "The limits for conversations must not be lower than the defaults.";
     public const string ChatWebProviderUnknown = "Unknown web search provider.";
     public const string ChatWebEndpointInvalid = "The web search URL must be an absolute http(s) URL without credentials, query or fragment.";
+    public const string ChatWebLocalManagedNotLoopback = "A locally managed SearXNG instance needs a loopback endpoint (127.0.0.1 or localhost).";
     public const string ChatWebConsentRequired = "Enabling web search requires confirming that the questions of users who switch it on are sent to the search provider.";
     public const string ChatWebSearchDisabled = "Web search is not enabled by an administrator.";
     public const string ChatWebSearchSkipped = "Web search is on for this conversation but an administrator disabled it; the answer does not use the web.";

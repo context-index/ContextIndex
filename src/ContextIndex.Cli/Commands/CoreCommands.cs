@@ -1,6 +1,6 @@
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -82,6 +82,18 @@ public static class CoreCommands
             null, [], ContextIndex.Cli.Tray.ServerTrayCommand.RunAsync,
             Details: "Started beside the web host when it runs with a desktop (never as a Windows service); distinct from the client agent's own " +
                      "tray icon (contextindex-agent tray). Opens no database.");
+        foreach (var verb in new[] { "install", "status", "uninstall" })
+            yield return new("searxng " + verb, "", verb switch
+                {
+                    "install" => "Download, install and configure a local SearXNG instance for the AI chat's web search (no Docker, no uWSGI).",
+                    "uninstall" => "Remove the installed SearXNG instance (source, virtual environment, settings).",
+                    _ => "Show whether a SearXNG instance is installed, and its endpoint.",
+                }, CliModes.Local, verb == "install"
+                    ? [CliOption.Text("data", "dir", "The data directory (default: this user's own)."), CliOption.Text("name", "name", "The instance name (default ContextIndex).")]
+                    : [CliOption.Text("data", "dir", "The data directory (default: this user's own).")],
+                null, [], c => SearxngCommands.RunAsync(ParsedCommand.From(c, verb), CancellationToken.None),
+                Details: "Opens no database; files under the data directory's searxng/ folder are written or removed. Running the installed " +
+                         "instance is done by the web host (Administration > AI chat > web search > \"Managed by ContextIndex\").");
     }
 
     private static async Task<int> WithParsed(CliContext c, Func<IServiceProvider, ParsedCommand, Task<int>> run, string? sub = null)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -3308,6 +3308,7 @@
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Konuşma sınırları varsayılan değerlerden düşük olamaz.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Bilinmeyen web araması sağlayıcısı.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>Web araması URL'si; kimlik bilgisi, sorgu veya parça içermeyen mutlak bir http(s) URL'si olmalıdır.</value></data>
+  <data name="Svc_ChatWebLocalManagedNotLoopback" xml:space="preserve"><value>Yerel olarak yönetilen bir SearXNG örneği geri döngü uç noktası gerektirir (127.0.0.1 veya localhost).</value></data>
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Web aramasını etkinleştirmek, bunu açan kullanıcıların sorularının arama sağlayıcısına gönderileceğinin onaylanmasını gerektirir.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Web araması bir yönetici tarafından etkinleştirilmemiş.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Web araması bu konuşma için açık, ancak bir yönetici tarafından devre dışı bırakıldı; yanıt web'i kullanmıyor.</value></data>

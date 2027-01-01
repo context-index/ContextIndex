@@ -11,7 +11,7 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 
 **Lokal**: in diesem Prozess auf dem Datenverzeichnis (kein Server, kein API-Schlüssel). **Remote**: die HTTP-API eines laufenden Servers (`--server` oder `CONTEXTINDEX_SERVER` und ein API-Schlüssel). Jeder Befehl akzeptiert ausserdem `--json` (JSON-Ausgabe), `--help` und im lokalen Modus `--data`; Remote-Befehle akzeptieren `--server` und `--api-key-file`; Befehle, die etwas ändern, akzeptieren `--yes` (ohne Rückfrage bestätigen).
 
-442 Befehle in 53 Gruppen.
+445 Befehle in 54 Gruppen.
 
 | Befehl | Modus | Zusammenfassung |
 |---|---|---|
@@ -29,6 +29,9 @@ Diese Seite wird aus den Befehlsdefinitionen des Tools generiert und stimmt dahe
 | [`service uninstall`](#service-uninstall) | Lokal | Den Windows-Dienst, systemd-Dienst oder launchd-Daemon entfernen. |
 | [`service status`](#service-status) | Lokal | Anzeigen, ob der Dienst installiert ist und läuft (Exitcode 0 läuft, 3 angehalten, 4 nicht installiert). |
 | [`tray`](#tray) | Lokal | Zeigt den Status des ContextIndex-Servers im Infobereich (Windows; CONTEXTINDEX_SERVER_TRAY=0 schaltet es aus). |
+| [`searxng install`](#searxng-install) | Lokal | Eine lokale SearXNG-Instanz für die Websuche des KI-Chats herunterladen, installieren und konfigurieren (ohne Docker, ohne uWSGI). |
+| [`searxng status`](#searxng-status) | Lokal | Anzeigen, ob eine SearXNG-Instanz installiert ist, und ihren Endpunkt. |
+| [`searxng uninstall`](#searxng-uninstall) | Lokal | Die installierte SearXNG-Instanz entfernen (Quelle, virtuelle Umgebung, Einstellungen). |
 | [`projects list`](#projects-list) | Lokal oder remote | Die Projekte mit ihren Ordnern auflisten. |
 | [`projects show`](#projects-show) | Lokal oder remote | Die Konfiguration eines Projekts anzeigen (Ordner, Verknüpfungen, Zeitplan, Embedding-Profil). |
 | [`projects stats`](#projects-stats) | Remote | Statistiken eines Projekts (Dokumente, Chunks, Entitäten, letzte Indizierung). |
@@ -741,6 +744,69 @@ contextindex tray [--urls <list>]
 | Option | Beschreibung |
 |---|---|
 | `--urls <list>` | Durch Semikolon getrennte Server-URLs zur Anzeige (intern: der Server übergibt seine eigenen beim Start des Symbols). |
+
+## `searxng` {#searxng}
+
+### `contextindex searxng install` {#searxng-install}
+
+Eine lokale SearXNG-Instanz für die Websuche des KI-Chats herunterladen, installieren und konfigurieren (ohne Docker, ohne uWSGI).
+
+Öffnet keine Datenbank; Dateien im Ordner „searxng/“ des Datenverzeichnisses werden geschrieben oder entfernt. Das Ausführen der installierten Instanz übernimmt der Webhost (Administration > KI-Chat > Websuche > „Von ContextIndex verwaltet“).
+
+```text
+contextindex searxng install [--data <dir>] [--name <name>]
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--data <dir>` | Das Datenverzeichnis (Standard: das eigene Datenverzeichnis dieses Benutzers). |
+| `--name <name>` | Der Instanzname (Standard ContextIndex). |
+
+### `contextindex searxng status` {#searxng-status}
+
+Anzeigen, ob eine SearXNG-Instanz installiert ist, und ihren Endpunkt.
+
+Öffnet keine Datenbank; Dateien im Ordner „searxng/“ des Datenverzeichnisses werden geschrieben oder entfernt. Das Ausführen der installierten Instanz übernimmt der Webhost (Administration > KI-Chat > Websuche > „Von ContextIndex verwaltet“).
+
+```text
+contextindex searxng status [--data <dir>]
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--data <dir>` | Das Datenverzeichnis (Standard: das eigene Datenverzeichnis dieses Benutzers). |
+
+### `contextindex searxng uninstall` {#searxng-uninstall}
+
+Die installierte SearXNG-Instanz entfernen (Quelle, virtuelle Umgebung, Einstellungen).
+
+Öffnet keine Datenbank; Dateien im Ordner „searxng/“ des Datenverzeichnisses werden geschrieben oder entfernt. Das Ausführen der installierten Instanz übernimmt der Webhost (Administration > KI-Chat > Websuche > „Von ContextIndex verwaltet“).
+
+```text
+contextindex searxng uninstall [--data <dir>]
+```
+
+| | |
+|---|---|
+| Modus | Lokal |
+| HTTP-API | Keine |
+| Auditiert | Keine |
+
+| Option | Beschreibung |
+|---|---|
+| `--data <dir>` | Das Datenverzeichnis (Standard: das eigene Datenverzeichnis dieses Benutzers). |
 
 ## `projects` {#projects}
 
