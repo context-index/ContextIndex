@@ -1,6 +1,6 @@
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 # ContextIndex documentation site
 
@@ -154,10 +154,13 @@ npm run check-images                                  # pages, registry, metadat
 npm run check-images -- --images <folder>             # and the folder has every image with the registered content
 npm run check-images -- --remote                      # and the tags of the images repository have every image
 npm run check-built-images                            # after a build: five pages in Chrome
+npm run check-built-images -- --allow-missing          # and a case with no current capture is a warning, not a failure (CI)
 ```
 
 `check-images` fails for a page that names a screenshot without an image; `--allow-missing` makes that a warning (CI, because new captures
-are made in a later pass and the page shows its notice until then).
+are made in a later pass and the page shows its notice until then). `check-built-images --allow-missing` is the same idea for the built
+pages: a language/theme with no current capture anywhere, or a fallback notice on the page it does open, is a warning, not a failure; a
+real defect in a page that does show a current capture (wrong theme or direction, a broken image address, no natural width) still fails.
 
 **Publishing images** is a step of the release, after the generator run and the registry are final. Both scripts write nothing to GitHub:
 

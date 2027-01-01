@@ -14,6 +14,8 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.0-beta.11] - 2027-01-01
+
 ### Fixed
 
 - **The server tray icon now also appears when ContextIndex runs as a Windows service:** `contextindex service install` registers a

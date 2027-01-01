@@ -1,18 +1,22 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 // Opens pages of the finished build in a browser and checks that their screenshots load from the images repository
 // (docs-images.config.json). CI runs it after `npm run build` (.github/workflows/docs-site.yml); it needs the published images.
 //
-//   node scripts/check-built-images.mjs [--build <dir>] [--channel chrome]
+//   node scripts/check-built-images.mjs [--build <dir>] [--channel chrome] [--allow-missing]
 //
 // Five pages, chosen from the pages that show a current capture in that language and theme: English light and dark, German, French and
 // Arabic dark (right to left), on the latest release and Next. On each one, every screenshot must
 //   - be an https address below the configured base of the page's version, answered with 200,
 //   - and, when it is visible in the theme, have a natural width above 0 in the browser.
 // A last page is opened with the images blocked: it must show the fallback text instead of a broken image.
+//
+// `--allow-missing` turns a case with no current capture at all, or a fallback-text notice on the chosen page, into a warning instead of
+// a failure: regeneration is deferred to the pre-public pass (AGENTS.md), so Next can show no current capture for a given language and
+// theme for a while. It never softens a real defect (wrong theme or direction, a broken image address, no natural width).
 import {createServer} from 'node:http';
 import {readFileSync, statSync} from 'node:fs';
 import path from 'node:path';
@@ -81,6 +85,12 @@ async function inspect() {
   };
 }
 
+/**
+ * Whether a problem is a capture that is missing or outdated (expected with `--allow-missing`: regeneration is deferred to the
+ * pre-public pass, see AGENTS.md), rather than a real defect in a page that does show a current capture.
+ */
+export const isCoverageGap = problem => problem === 'no built page shows a current capture in this language and theme' || problem.endsWith(': shows the fallback text');
+
 /** The problems of one page as `inspect` described it. */
 export function problemsOf(page, {locale, theme}, base, status) {
   const problems = [];
@@ -114,7 +124,7 @@ async function statusOf(url) {
 }
 
 async function main() {
-  const {values} = parseArgs({options: {build: {type: 'string'}, channel: {type: 'string', default: 'chrome'}}});
+  const {values} = parseArgs({options: {build: {type: 'string'}, channel: {type: 'string', default: 'chrome'}, 'allow-missing': {type: 'boolean', default: false}}});
   const build = path.resolve(values.build ?? path.join(site, 'build'));
   const config = screenshots.readImagesConfig(site);
   const {chromium} = await import('playwright-core');
@@ -129,9 +139,10 @@ async function main() {
   const browser = await chromium.launch({channel: values.channel});
   let failures = 0;
   const report = (title, problems) => {
-    console.log(`${problems.length > 0 ? 'FAILED' : 'ok    '} ${title}`);
-    for (const problem of problems) console.error(`  ${problem}`);
-    failures += problems.length;
+    const real = values['allow-missing'] ? problems.filter(problem => !isCoverageGap(problem)) : problems;
+    console.log(`${real.length > 0 ? 'FAILED' : 'ok    '} ${title}`);
+    for (const problem of problems) console.error(`  ${real.includes(problem) ? '' : '(deferred, not failing) '}${problem}`);
+    failures += real.length;
   };
   try {
     const open = async (route, theme, block) => {
