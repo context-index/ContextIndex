@@ -29,7 +29,7 @@ Bu sayfa aracın komut tanımlarından üretilir; bu nedenle her zaman `contexti
 | [`service uninstall`](#service-uninstall) | Yerel | Windows hizmetini, systemd hizmetini veya launchd arka plan hizmetini kaldırır. |
 | [`service status`](#service-status) | Yerel | Hizmetin yüklü olup olmadığını ve çalışıp çalışmadığını gösterir (çıkış kodu 0 çalışıyor, 3 durdurulmuş, 4 yüklü değil). |
 | [`tray`](#tray) | Yerel | ContextIndex sunucusunun durumunu bildirim alanında gösterir (Windows; CONTEXTINDEX_SERVER_TRAY=0 onu devre dışı bırakır). |
-| [`searxng install`](#searxng-install) | Yerel | Yapay zekâ sohbetinin web araması için yerel bir SearXNG örneğini indirir, kurar ve yapılandırır (Docker'sız, uWSGI'siz). |
+| [`searxng install`](#searxng-install) | Yerel | Yapay zekâ sohbetinin web araması için yerel bir SearXNG örneğini indirir, kurar ve yapılandırır (Docker veya uWSGI olmadan). |
 | [`searxng status`](#searxng-status) | Yerel | Bir SearXNG örneğinin kurulu olup olmadığını ve uç noktasını gösterir. |
 | [`searxng uninstall`](#searxng-uninstall) | Yerel | Kurulu SearXNG örneğini kaldırır (kaynak, sanal ortam, ayarlar). |
 | [`projects list`](#projects-list) | Yerel veya uzak | Projeleri klasörleriyle birlikte listeler. |
@@ -749,7 +749,7 @@ contextindex tray [--urls <list>]
 
 ### `contextindex searxng install` {#searxng-install}
 
-Yapay zekâ sohbetinin web araması için yerel bir SearXNG örneğini indirir, kurar ve yapılandırır (Docker'sız, uWSGI'siz).
+Yapay zekâ sohbetinin web araması için yerel bir SearXNG örneğini indirir, kurar ve yapılandırır (Docker veya uWSGI olmadan).
 
 Hiçbir veritabanı açmaz; veri dizinindeki searxng/ klasörü altındaki dosyalar yazılır veya kaldırılır. Kurulu örneğin çalıştırılması web sunucusu tarafından yapılır (Yönetim > Yapay zekâ sohbeti > Web araması > "ContextIndex tarafından yönetiliyor").
 

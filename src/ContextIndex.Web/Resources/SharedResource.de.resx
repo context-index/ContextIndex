@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -3308,6 +3308,7 @@
   <data name="Svc_ChatLimitsBelowDefaults" xml:space="preserve"><value>Die Grenzen für Unterhaltungen dürfen nicht unter den Standardwerten liegen.</value></data>
   <data name="Svc_ChatWebProviderUnknown" xml:space="preserve"><value>Unbekannter Websuchanbieter.</value></data>
   <data name="Svc_ChatWebEndpointInvalid" xml:space="preserve"><value>Die URL der Websuche muss eine absolute http(s)-URL ohne Anmeldedaten, Abfrage oder Fragment sein.</value></data>
+  <data name="Svc_ChatWebLocalManagedNotLoopback" xml:space="preserve"><value>Eine lokal verwaltete SearXNG-Instanz braucht einen Loopback-Endpunkt (127.0.0.1 oder localhost).</value></data>
   <data name="Svc_ChatWebConsentRequired" xml:space="preserve"><value>Das Aktivieren der Websuche erfordert die Bestätigung, dass die Fragen von Benutzern, die sie einschalten, an den Suchanbieter gesendet werden.</value></data>
   <data name="Svc_ChatWebSearchDisabled" xml:space="preserve"><value>Die Websuche ist von keinem Administrator aktiviert.</value></data>
   <data name="Svc_ChatWebSearchSkipped" xml:space="preserve"><value>Die Websuche ist für diese Unterhaltung an, wurde aber von einem Administrator deaktiviert; die Antwort nutzt das Web nicht.</value></data>
