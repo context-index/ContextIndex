@@ -32,9 +32,12 @@ public sealed class ServiceCommandsTests
         // Real use is always already elevated ("contextindex service install" requires Environment.IsPrivilegedProcess before it gets
         // anywhere near this): setting the new folder's owner to BUILTIN\Administrators (so it is not left owned by whichever admin's
         // personal account happened to run the install - IsWritableOnlyByTrustedAccounts checks the owner, not just the ACL) needs that
-        // same elevation. This test process is deliberately not elevated, so it hits the same boundary a real caller would not.
+        // same elevation. This test relies on the test process itself being unelevated, so it hits the same boundary a real caller would
+        // not; some CI runners (e.g. GitHub Actions' windows-latest) already run their default account privileged, where the call below
+        // succeeds instead of throwing, so there is nothing to observe there.
         // (A direct call, not a lambda passed to Assert.Throws: the platform-compat analyzer does not see the OperatingSystem.IsWindows
         // guard above through a closure.)
+        Assert.SkipWhen(Environment.IsPrivilegedProcess, "This process is already elevated, so the owner assignment would succeed instead of throwing.");
         Exception? thrown = null;
         try
         {
