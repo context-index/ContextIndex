@@ -1,6 +1,6 @@
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.ComponentModel;
 using System.Diagnostics;
@@ -13,6 +13,10 @@ namespace ContextIndex.Web;
 /// (ContextIndex.Agent/Cli/Tray/TrayCommand.cs). Only when this process has a desktop (never a Windows service, systemd or launchd unit,
 /// none of which has one: <see cref="Environment.UserInteractive"/> is already false for all three). The icon and its menu are
 /// intentionally distinct from the client agent's (owner decision, beta.10, "Server tray icon").
+/// A Windows service has no desktop session for this method to use, but it is not left without a tray: <c>contextindex service install</c>
+/// (ContextIndex.Cli/ServiceCommands.cs) separately registers a Scheduled Task that starts <c>contextindex tray</c> in every interactive
+/// session instead, polling this host over HTTP rather than being spawned by it. <c>contextindex tray</c>'s own per-OS-user lock
+/// (ContextIndex.Cli/Tray/ServerTrayCommand.Lock) keeps the two mechanisms from ever showing two icons on the same machine.
 /// </summary>
 internal static class ServerTray
 {

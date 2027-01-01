@@ -1,7 +1,8 @@
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
+using System.Text;
 using System.Xml.Linq;
 using ContextIndex.Infrastructure.Hosting;
 
@@ -133,6 +134,90 @@ public sealed class ServiceDefinitionTests : IDisposable
         if (valid) ServiceDefinition.ValidateServiceName(name);
         else Assert.Throws<ArgumentException>(() => ServiceDefinition.ValidateServiceName(name));
     }
+
+    // ------------------------------------------------------------------------------------------------------------- Windows: server tray autostart
+
+    [Fact]
+    public void The_embedded_tray_task_template_is_the_contrib_sample()
+    {
+        var root = PluginLoaderTests.FindRepositoryRoot();
+        Assert.SkipWhen(root is null, "Repository sources not available.");
+        var contrib = File.ReadAllText(Path.Combine(root!, "contrib", "windows-service", "contextindex-server-tray.task.xml")).ReplaceLineEndings("\n");
+        Assert.Equal(contrib, ServiceDefinition.TrayTaskTemplate());
+    }
+
+    [Fact]
+    public void The_tray_task_runs_for_every_signed_in_user_without_a_console_window()
+    {
+        var xml = ServiceDefinition.TrayTaskTemplate();
+        Assert.Contains("<GroupId>S-1-5-32-545</GroupId>", xml, StringComparison.Ordinal);
+        Assert.Contains("<LogonTrigger>", xml, StringComparison.Ordinal);
+        Assert.Contains("conhost.exe", xml, StringComparison.Ordinal);
+        Assert.Contains("--headless", xml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_rendered_tray_task_runs_the_cli_through_conhost_headless()
+    {
+        var xml = ServiceDefinition.RenderTrayTask(ServiceDefinition.TrayTaskTemplate(), @"C:\Program Files\ContextIndex\cli\contextindex.exe",
+            @"C:\Windows\System32\conhost.exe");
+        Assert.StartsWith("<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n", xml, StringComparison.Ordinal);
+        Assert.Contains(@"<Command>C:\Windows\System32\conhost.exe</Command>", xml, StringComparison.Ordinal);
+        Assert.Contains(@"<Arguments>--headless ""C:\Program Files\ContextIndex\cli\contextindex.exe"" tray</Arguments>", xml, StringComparison.Ordinal);
+        // The comments (the "by hand" instructions) are not part of the installed task.
+        Assert.DoesNotContain("Register-ScheduledTask", xml, StringComparison.Ordinal);
+        var bytes = ServiceDefinition.TrayTaskFileBytes(xml);
+        Assert.Equal(Encoding.Unicode.GetPreamble(), bytes[..2]);
+        Assert.Equal(xml, Encoding.Unicode.GetString(bytes[2..]));
+    }
+
+    [Theory]
+    [InlineData(@"cli\contextindex.exe")]
+    [InlineData(@"C:\cli\""contextindex.exe")]
+    public void Paths_a_scheduled_task_would_misread_are_refused(string executable) =>
+        Assert.Throws<ArgumentException>(() => ServiceDefinition.RenderTrayTask(ServiceDefinition.TrayTaskTemplate(), executable, @"C:\Windows\System32\conhost.exe"));
+
+    [Fact]
+    public void Install_registers_the_task_and_runs_it_once_unless_told_not_to()
+    {
+        Assert.Equal(
+        [
+            "/Create /TN \"ContextIndex Server Tray\" /XML C:\\task.xml /F",
+            "/Run /TN \"ContextIndex Server Tray\"",
+        ], ServiceDefinition.TrayAutostartInstallCommands(@"C:\task.xml").Select(ServiceDefinition.Display));
+        Assert.Equal(
+        [
+            "/Create /TN \"ContextIndex Server Tray\" /XML C:\\task.xml /F",
+        ], ServiceDefinition.TrayAutostartInstallCommands(@"C:\task.xml", start: false).Select(ServiceDefinition.Display));
+    }
+
+    [Fact]
+    public void Untrusted_write_access_is_flagged_only_for_an_allow_rule_granting_write_outside_the_trusted_sids()
+    {
+        const string system = "S-1-5-18", administrators = "S-1-5-32-544", trustedInstaller = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464";
+        const string personalUser = "S-1-5-21-1111111111-2222222222-3333333333-1001", everyone = "S-1-1-0";
+        // Only SYSTEM, Administrators and TrustedInstaller, even with full control: trusted.
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess(
+        [
+            new(system, Write: true, Allow: true), new(administrators, Write: true, Allow: true), new(trustedInstaller, Write: true, Allow: true),
+        ]));
+        // A read-only grant to anyone else: still trusted (no write access granted).
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess([new(everyone, Write: false, Allow: true)]));
+        // A write grant to a personal account or Everyone: untrusted, even alongside the trusted ones.
+        Assert.True(ServiceDefinition.HasUntrustedWriteAccess([new(system, Write: true, Allow: true), new(personalUser, Write: true, Allow: true)]));
+        Assert.True(ServiceDefinition.HasUntrustedWriteAccess([new(everyone, Write: true, Allow: true)]));
+        // A Deny rule granting no access regardless of the mask it carries: never counts as a grant.
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess([new(everyone, Write: true, Allow: false)]));
+        Assert.False(ServiceDefinition.HasUntrustedWriteAccess([]));
+    }
+
+    [Fact]
+    public void Removal_ends_every_running_instance_then_deletes_the_task() =>
+        Assert.Equal(
+        [
+            "/End /TN \"ContextIndex Server Tray\"",
+            "/Delete /TN \"ContextIndex Server Tray\" /F",
+        ], ServiceDefinition.TrayAutostartRemoveCommands().Select(ServiceDefinition.Display));
 
     // ------------------------------------------------------------------------------------------------------------- systemd
 

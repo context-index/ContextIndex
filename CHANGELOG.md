@@ -1,6 +1,6 @@
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 # Changelog
 
@@ -13,6 +13,15 @@ start with `### Highlights`: a few plain-language bullets for end users, shown f
 release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
+
+### Fixed
+
+- **The server tray icon now also appears when ContextIndex runs as a Windows service:** `contextindex service install` registers a
+  Scheduled Task that starts `contextindex tray` in every interactive session (it has no desktop of its own to start one beside the web
+  host the way an interactive run does); the icon polls the service over HTTP, exactly like the interactive tray already did, so it
+  shows the same running/not-reachable status, URL(s) and menu. `contextindex service uninstall` removes the task again and stops any
+  running icon. A user who both runs the service and starts the web host by hand still gets only one icon (the tray's own per-OS-user
+  lock already covered this).
 
 ## [0.9.0-beta.10] - 2026-12-31
 

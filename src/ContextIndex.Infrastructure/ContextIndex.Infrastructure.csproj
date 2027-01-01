@@ -1,6 +1,6 @@
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The CLI tool publishes this project for each RID to select its native libraries. Restore those targets when packing. -->
@@ -78,6 +78,8 @@
     <!-- The sample systemd unit and launchd daemon of the release archives are also the templates of `contextindex service install` (Hosting/ServiceDefinition.cs). -->
     <EmbeddedResource Include="..\..\contrib\systemd\contextindex.service" Link="Hosting\contextindex.service" LogicalName="ContextIndex.Infrastructure.Hosting.contextindex.service" />
     <EmbeddedResource Include="..\..\contrib\launchd\local.contextindex.plist" Link="Hosting\local.contextindex.plist" LogicalName="ContextIndex.Infrastructure.Hosting.local.contextindex.plist" />
+    <!-- The sample Scheduled Task that shows the server tray icon under a Windows service (ServiceDefinition.cs, ServiceCommands.cs). -->
+    <EmbeddedResource Include="..\..\contrib\windows-service\contextindex-server-tray.task.xml" Link="Hosting\contextindex-server-tray.task.xml" LogicalName="ContextIndex.Infrastructure.Hosting.contextindex-server-tray.task.xml" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ContextIndex.UnitTests" />
