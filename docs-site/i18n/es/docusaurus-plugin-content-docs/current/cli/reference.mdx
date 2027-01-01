@@ -11,7 +11,7 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 
 **Local**: en este proceso, sobre el directorio de datos (sin servidor ni clave de API). **Remoto**: la API HTTP de un servidor en ejecución (`--server` o `CONTEXTINDEX_SERVER` y una clave de API). Todos los comandos aceptan además `--json` (salida JSON), `--help` y, en modo local, `--data`; los comandos remotos aceptan `--server` y `--api-key-file`; los comandos que modifican algo aceptan `--yes` (confirmar sin preguntar).
 
-442 comandos en 53 grupos.
+445 comandos en 54 grupos.
 
 | Comando | Modo | Resumen |
 |---|---|---|
@@ -29,6 +29,9 @@ Esta página se genera a partir de las definiciones de comandos de la herramient
 | [`service uninstall`](#service-uninstall) | Local | Quita el servicio de Windows, el servicio de systemd o el daemon de launchd. |
 | [`service status`](#service-status) | Local | Muestra si el servicio está instalado y en ejecución (salida 0 en ejecución, 3 detenido, 4 no instalado). |
 | [`tray`](#tray) | Local | Muestra el estado del servidor de ContextIndex en el área de notificación (Windows; CONTEXTINDEX_SERVER_TRAY=0 lo desactiva). |
+| [`searxng install`](#searxng-install) | Local | Descarga, instala y configura una instancia local de SearXNG para la búsqueda web del chat de IA (sin Docker, sin uWSGI). |
+| [`searxng status`](#searxng-status) | Local | Muestra si hay una instancia de SearXNG instalada y su punto de conexión. |
+| [`searxng uninstall`](#searxng-uninstall) | Local | Elimina la instancia de SearXNG instalada (origen, entorno virtual, configuración). |
 | [`projects list`](#projects-list) | Local o remoto | Enumera los proyectos con sus carpetas. |
 | [`projects show`](#projects-show) | Local o remoto | Muestra la configuración de un proyecto (carpetas, enlaces, programación, perfil de embeddings). |
 | [`projects stats`](#projects-stats) | Remoto | Estadísticas de un proyecto (documentos, fragmentos, entidades, última indexación). |
@@ -741,6 +744,69 @@ contextindex tray [--urls <list>]
 | Opción | Descripción |
 |---|---|
 | `--urls <list>` | Direcciones URL del servidor que mostrar, separadas por punto y coma (interno: el servidor pasa las suyas al iniciar el icono). |
+
+## `searxng` {#searxng}
+
+### `contextindex searxng install` {#searxng-install}
+
+Descarga, instala y configura una instancia local de SearXNG para la búsqueda web del chat de IA (sin Docker, sin uWSGI).
+
+No abre ninguna base de datos; los archivos de la carpeta searxng/ del directorio de datos se escriben o se eliminan. El host web se encarga de ejecutar la instancia instalada (Administración > Chat de IA > Búsqueda web > «Gestionada por ContextIndex»).
+
+```text
+contextindex searxng install [--data <dir>] [--name <name>]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| API HTTP | Ninguno |
+| Auditado | Ninguno |
+
+| Opción | Descripción |
+|---|---|
+| `--data <dir>` | El directorio de datos (predeterminado: el directorio de datos de este usuario). |
+| `--name <name>` | El nombre de la instancia (predeterminado ContextIndex). |
+
+### `contextindex searxng status` {#searxng-status}
+
+Muestra si hay una instancia de SearXNG instalada y su punto de conexión.
+
+No abre ninguna base de datos; los archivos de la carpeta searxng/ del directorio de datos se escriben o se eliminan. El host web se encarga de ejecutar la instancia instalada (Administración > Chat de IA > Búsqueda web > «Gestionada por ContextIndex»).
+
+```text
+contextindex searxng status [--data <dir>]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| API HTTP | Ninguno |
+| Auditado | Ninguno |
+
+| Opción | Descripción |
+|---|---|
+| `--data <dir>` | El directorio de datos (predeterminado: el directorio de datos de este usuario). |
+
+### `contextindex searxng uninstall` {#searxng-uninstall}
+
+Elimina la instancia de SearXNG instalada (origen, entorno virtual, configuración).
+
+No abre ninguna base de datos; los archivos de la carpeta searxng/ del directorio de datos se escriben o se eliminan. El host web se encarga de ejecutar la instancia instalada (Administración > Chat de IA > Búsqueda web > «Gestionada por ContextIndex»).
+
+```text
+contextindex searxng uninstall [--data <dir>]
+```
+
+| | |
+|---|---|
+| Modo | Local |
+| API HTTP | Ninguno |
+| Auditado | Ninguno |
+
+| Opción | Descripción |
+|---|---|
+| `--data <dir>` | El directorio de datos (predeterminado: el directorio de datos de este usuario). |
 
 ## `projects` {#projects}
 

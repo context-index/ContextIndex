@@ -11,7 +11,7 @@ This page is generated from the command definitions of the tool, so it always ma
 
 **Local**: in this process on the data directory (no server, no API key). **Remote**: a running server's HTTP API (`--server` or `CONTEXTINDEX_SERVER` and an API key). Every command also accepts `--json` (JSON output), `--help` and, in local mode, `--data`; remote commands accept `--server` and `--api-key-file`; commands that change something accept `--yes` (confirm without asking).
 
-442 commands in 53 groups.
+445 commands in 54 groups.
 
 | Command | Mode | Summary |
 |---|---|---|
@@ -29,6 +29,9 @@ This page is generated from the command definitions of the tool, so it always ma
 | [`service uninstall`](#service-uninstall) | Local | Remove the Windows service, systemd service or launchd daemon. |
 | [`service status`](#service-status) | Local | Show whether the service is installed and running (exit 0 running, 3 stopped, 4 not installed). |
 | [`tray`](#tray) | Local | Show the ContextIndex server's status in the notification area (Windows; CONTEXTINDEX_SERVER_TRAY=0 disables it). |
+| [`searxng install`](#searxng-install) | Local | Download, install and configure a local SearXNG instance for the AI chat's web search (no Docker, no uWSGI). |
+| [`searxng status`](#searxng-status) | Local | Show whether a SearXNG instance is installed, and its endpoint. |
+| [`searxng uninstall`](#searxng-uninstall) | Local | Remove the installed SearXNG instance (source, virtual environment, settings). |
 | [`projects list`](#projects-list) | Local or remote | List the projects with their folders. |
 | [`projects show`](#projects-show) | Local or remote | Show a project's configuration (folders, links, schedule, embedding profile). |
 | [`projects stats`](#projects-stats) | Remote | Statistics of a project (documents, chunks, entities, last indexing). |
@@ -741,6 +744,69 @@ contextindex tray [--urls <list>]
 | Option | Description |
 |---|---|
 | `--urls <list>` | Semicolon-separated server URLs to show (internal: the server passes its own when it starts the icon). |
+
+## `searxng` {#searxng}
+
+### `contextindex searxng install` {#searxng-install}
+
+Download, install and configure a local SearXNG instance for the AI chat's web search (no Docker, no uWSGI).
+
+Opens no database; files under the data directory's searxng/ folder are written or removed. Running the installed instance is done by the web host (Administration > AI chat > web search > "Managed by ContextIndex").
+
+```text
+contextindex searxng install [--data <dir>] [--name <name>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | None |
+
+| Option | Description |
+|---|---|
+| `--data <dir>` | The data directory (default: this user's own). |
+| `--name <name>` | The instance name (default ContextIndex). |
+
+### `contextindex searxng status` {#searxng-status}
+
+Show whether a SearXNG instance is installed, and its endpoint.
+
+Opens no database; files under the data directory's searxng/ folder are written or removed. Running the installed instance is done by the web host (Administration > AI chat > web search > "Managed by ContextIndex").
+
+```text
+contextindex searxng status [--data <dir>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | None |
+
+| Option | Description |
+|---|---|
+| `--data <dir>` | The data directory (default: this user's own). |
+
+### `contextindex searxng uninstall` {#searxng-uninstall}
+
+Remove the installed SearXNG instance (source, virtual environment, settings).
+
+Opens no database; files under the data directory's searxng/ folder are written or removed. Running the installed instance is done by the web host (Administration > AI chat > web search > "Managed by ContextIndex").
+
+```text
+contextindex searxng uninstall [--data <dir>]
+```
+
+| | |
+|---|---|
+| Mode | Local |
+| HTTP API | None |
+| Audited | None |
+
+| Option | Description |
+|---|---|
+| `--data <dir>` | The data directory (default: this user's own). |
 
 ## `projects` {#projects}
 
