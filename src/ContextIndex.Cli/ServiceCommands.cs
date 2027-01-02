@@ -9,6 +9,7 @@ using System.Security;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.ServiceProcess;
+using System.Threading;
 using ContextIndex.Cli.Tray;
 using ContextIndex.Infrastructure.Hosting;
 using Microsoft.Win32;
@@ -293,7 +294,12 @@ public static class ServiceCommands
             {
                 stream.Write(bytes);
                 stream.Flush();
-                foreach (var command in ServiceDefinition.TrayAutostartInstallCommands(file, start)) RunChecked(WindowsTool("schtasks.exe"), command);
+                // Real-time antivirus scanning a just-created file under %ProgramData% can hold it briefly: retry schtasks reading it
+                // a few times instead of failing the (cosmetic) tray autostart on what is usually a sub-second race.
+                RetryOnTransientFailure(() =>
+                {
+                    foreach (var command in ServiceDefinition.TrayAutostartInstallCommands(file, start)) RunChecked(WindowsTool("schtasks.exe"), command);
+                });
             }
             Console.WriteLine($"Registered the server tray icon to start at sign-in for every user (scheduled task \"{ServiceDefinition.TrayTaskName}\").");
         }
@@ -811,6 +817,17 @@ public static class ServiceCommands
         var (exit, output) = Capture(file, arguments);
         if (exit != 0)
             throw new InvalidOperationException($"'{file} {ServiceDefinition.Display(arguments)}' failed (exit code {exit}): {output.Trim()}");
+    }
+
+    /// <summary>Retries a transient <see cref="InvalidOperationException"/> (a process failing, e.g. on a file antivirus still holds) a
+    /// few times with a short, growing delay, before letting it through.</summary>
+    private static void RetryOnTransientFailure(Action action)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { action(); return; }
+            catch (InvalidOperationException) when (attempt < 5) { Thread.Sleep(attempt * 150); }
+        }
     }
 
     private static int Run(string file, IReadOnlyList<string> arguments)
