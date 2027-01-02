@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <!--
   Windows Installer package of the ContextIndex client agent (win-x64 and win-arm64: -dPlatform=x64|arm64, -dRid), built by scripts/release/package-agent-msi.ps1 with WiX Toolset
-  3.14 (no WiX extension and no custom action DLL: every custom action runs contextindex-agent.exe or taskkill.exe). A separate product
+  3.14 (the stock WixUIExtension for the minimal progress/finish UI below; no custom action DLL: every custom action runs
+  contextindex-agent.exe or taskkill.exe). A separate product
   with its own UpgradeCode: the server's package (packaging/msi/ContextIndex.wxs) installs the server and its service; this one installs
   only the agent, which always runs as the signed-in user.
 
@@ -49,12 +50,25 @@
     <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of ContextIndex Agent is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
+    <!-- A double-click gave no feedback at all (no dialog of any kind: "Next" to click, a progress bar, a finished message), so an
+         install looked like nothing had happened and a second attempt looked identical whether the first had succeeded or not. WixUI
+         extension dialogs are the only thing that needs one (no other custom action DLL or extension is used anywhere else in this
+         package): WixUI_Minimal's own Welcome -> License -> Progress -> Exit sequence, with the License step skipped (publishes
+         straight from Welcome's Next to VerifyReadyDlg) since this is a reinstall of the same terms every time, not a first read. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="ContextIndex Agent is running. Look for its icon in the notification area." />
+    <UI>
+      <UIRef Id="WixUI_Minimal" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="2">1</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2">1</Publish>
+    </UI>
+
     <!-- Dual-purpose: per user unless ALLUSERS=1 is given. -->
     <Property Id="ALLUSERS" Value="2" />
     <Property Id="MSIINSTALLPERUSER" Value="1" />
     <!-- The custom actions stop the agents; Restart Manager must not ask about them. -->
     <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
-    <Property Id="ARPNOMODIFY" Value="1" />
+    <!-- ARPNOMODIFY: WixUI_Minimal's own fragment already defines this (it offers no Modify path either), so defining it again here
+         would be a duplicate symbol. -->
     <Property Id="ARPCOMMENTS" Value="Version $(var.DisplayVersion)" />
     <Property Id="ARPURLINFOABOUT" Value="https://docs.contextindex.ch/installation/client-agent" />
 
