@@ -14,6 +14,17 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.1-beta.2] - 2027-01-02
+
+### Fixed
+
+- **The server tray icon still did not appear right after installing or upgrading the Windows service, only at the next sign-in:**
+  the Scheduled Task that shows it is registered for the Users group rather than one specific signed-in user, and Windows Task
+  Scheduler refuses to start such a task on demand (`schtasks /Run`) - only its own sign-in trigger can resolve which user to run it
+  as. The install now starts the icon directly in whichever session is at the computer's console right now, instead of relying on
+  that `/Run` call, which silently failed every time. The scheduled task itself is unaffected and still shows the icon at every
+  future sign-in regardless.
+
 ## [0.9.1-beta.1] - 2027-01-02
 
 ### Fixed
