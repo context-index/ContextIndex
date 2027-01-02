@@ -1,6 +1,6 @@
-// Copyright (c) 2026 Husam Ebish. Part of ContextIndex.
+// Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex.
 // Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md.
-// SPDX-FileCopyrightText: 2026 Husam Ebish
+// SPDX-FileCopyrightText: 2026-2027 Husam Ebish
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.Security.Cryptography;
 using System.Text;
@@ -40,7 +40,11 @@ public sealed class EngineIndexSqliteFactory : IStoreFactory
             new SqliteConnectionStringBuilder { DataSource = EngineIndexFiles.FileOf(database, BuildOf(storage)), Pooling = false }.ToString());
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = $"PRAGMA user_version = {SqliteIndexStore.SchemaVersion - 1};";
+        // -1, never SchemaVersion - 1: the engine can upgrade some older, still-convertible schema versions in place
+        // (SqliteSchema.UpdateIfOlderAsync), so "current minus one" can land exactly on a version that is no longer
+        // truly outdated. -1 can never coincide with a real, convertible version (the engine's own contract tests use
+        // the same convention).
+        command.CommandText = "PRAGMA user_version = -1;";
         await command.ExecuteNonQueryAsync(cancellationToken);
         return true;
     }
