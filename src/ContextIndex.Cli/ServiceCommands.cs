@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: LicenseRef-CISAL-1.1
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security;
 using System.Security.AccessControl;
@@ -261,12 +262,14 @@ public static class ServiceCommands
     /// Registers the Scheduled Task that shows the server tray icon in every interactive session (<see cref="ServiceDefinition.TrayTaskName"/>),
     /// because this service process has no desktop of its own to start one beside the web host the way an interactive run does
     /// (<c>ContextIndex.Web/ServerTray.cs</c>). The tray is cosmetic: a failure here only logs a warning, it never fails the install.
-    /// With <paramref name="start"/> it also starts once for the current session; otherwise it only takes effect at the next sign-in.
-    /// Refuses to register the task at all when <see cref="Environment.ProcessPath"/> - what the task would run, for every signed-in
-    /// user, at every sign-in - sits where an account other than SYSTEM, Administrators or TrustedInstaller could replace it
-    /// (<see cref="IsWritableOnlyByTrustedAccounts"/>); and never hands schtasks a file another process on the machine could still
-    /// swap before it is read (a fresh, SYSTEM/Administrators-only directory, the file opened with <see cref="FileMode.CreateNew"/> and
-    /// kept open, denying writers and deleters, for as long as schtasks needs to read it).
+    /// With <paramref name="start"/> it also starts the icon directly for whoever is signed in right now, if anyone is
+    /// (<see cref="StartTrayForActiveSession"/>) - not by asking Task Scheduler to run the just-created task on demand, which it refuses
+    /// for a task whose principal is a group (<see cref="ServiceDefinition.TrayAutostartInstallCommands"/>). Either way the task itself
+    /// takes effect at the next sign-in regardless. Refuses to register the task at all when <see cref="Environment.ProcessPath"/> -
+    /// what the task would run, for every signed-in user, at every sign-in - sits where an account other than SYSTEM, Administrators or
+    /// TrustedInstaller could replace it (<see cref="IsWritableOnlyByTrustedAccounts"/>); and never hands schtasks a file another
+    /// process on the machine could still swap before it is read (a fresh, SYSTEM/Administrators-only directory, the file opened with
+    /// <see cref="FileMode.CreateNew"/> and kept open, denying writers and deleters, for as long as schtasks needs to read it).
     /// </summary>
     [SupportedOSPlatform("windows")]
     private static void RegisterTrayAutostart(bool start)
@@ -298,10 +301,13 @@ public static class ServiceCommands
                 // a few times instead of failing the (cosmetic) tray autostart on what is usually a sub-second race.
                 RetryOnTransientFailure(() =>
                 {
-                    foreach (var command in ServiceDefinition.TrayAutostartInstallCommands(file, start)) RunChecked(WindowsTool("schtasks.exe"), command);
+                    foreach (var command in ServiceDefinition.TrayAutostartInstallCommands(file)) RunChecked(WindowsTool("schtasks.exe"), command);
                 });
             }
             Console.WriteLine($"Registered the server tray icon to start at sign-in for every user (scheduled task \"{ServiceDefinition.TrayTaskName}\").");
+            if (start && !StartTrayForActiveSession(cli, conhost))
+                Console.WriteLine("No signed-in session to show the server tray icon in right now (or it could not be started there); " +
+                                  "it will show at the next sign-in.");
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
         {
@@ -313,6 +319,97 @@ public static class ServiceCommands
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* best effort: a temporary folder under ProgramData */ }
         }
     }
+
+    /// <summary>
+    /// Starts the server tray icon for whoever is signed in at the computer's own console right now, if anyone is: the scheduled task
+    /// cannot be started on demand for the current session (its principal is a group, not that one user - see
+    /// <see cref="ServiceDefinition.TrayAutostartInstallCommands"/>), so this launches <paramref name="conhost"/> <c>--headless</c>
+    /// <paramref name="cli"/> <c>tray</c> directly into that user's own desktop session instead, the way a service showing UI to the
+    /// logged-on user classically does: find the active console session, duplicate that user's own token from it, and create the
+    /// process with it rather than with this (SYSTEM) process's own token. Best effort throughout, like the task registration itself:
+    /// no active session (nobody signed in, a Remote Desktop server with no console session, Server Core), a token or process that
+    /// could not be obtained, or any other failure simply returns <see langword="false"/> and logs nothing of its own - the caller
+    /// decides what to tell the administrator, and the scheduled task still shows the icon at the next sign-in regardless.
+    /// </summary>
+    [SupportedOSPlatform("windows")]
+    private static bool StartTrayForActiveSession(string cli, string conhost)
+    {
+        var sessionId = WTSGetActiveConsoleSessionId();
+        if (sessionId == 0xFFFFFFFF) return false; // nobody at the console (locked sessions still count as active here)
+        if (!WTSQueryUserToken(sessionId, out var userToken)) return false;
+        try
+        {
+            const uint tokenAccess = 0x0001 /* TOKEN_ASSIGN_PRIMARY */ | 0x0002 /* TOKEN_DUPLICATE */ | 0x0008 /* TOKEN_QUERY */
+                                    | 0x0080 /* TOKEN_ADJUST_DEFAULT */ | 0x0100 /* TOKEN_ADJUST_SESSIONID */;
+            if (!DuplicateTokenEx(userToken, tokenAccess, IntPtr.Zero, SecurityImpersonation, TokenPrimary, out var primaryToken)) return false;
+            try
+            {
+                var environmentCreated = CreateEnvironmentBlock(out var environment, primaryToken, bInherit: false);
+                try
+                {
+                    var startupInfo = new StartupInfo { cb = Marshal.SizeOf<StartupInfo>(), lpDesktop = @"winsta0\default" };
+                    const uint creationFlags = 0x00000400 /* CREATE_UNICODE_ENVIRONMENT */ | 0x00000020 /* NORMAL_PRIORITY_CLASS */;
+                    var commandLine = $"\"{conhost}\" --headless \"{cli}\" tray";
+                    if (!CreateProcessAsUser(primaryToken, null, commandLine, IntPtr.Zero, IntPtr.Zero, bInheritHandles: false, creationFlags,
+                            environmentCreated ? environment : IntPtr.Zero, null, ref startupInfo, out var processInfo))
+                        return false;
+                    CloseHandle(processInfo.hProcess);
+                    CloseHandle(processInfo.hThread);
+                    return true;
+                }
+                finally
+                {
+                    if (environmentCreated) DestroyEnvironmentBlock(environment);
+                }
+            }
+            finally { CloseHandle(primaryToken); }
+        }
+        finally { CloseHandle(userToken); }
+    }
+
+    private const int SecurityImpersonation = 2, TokenPrimary = 1;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct StartupInfo
+    {
+        public int cb;
+        public string? lpReserved, lpDesktop, lpTitle;
+        public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+        public short wShowWindow, cbReserved2;
+        public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ProcessInformation
+    {
+        public IntPtr hProcess, hThread;
+        public int dwProcessId, dwThreadId;
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern uint WTSGetActiveConsoleSessionId();
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    private static extern bool WTSQueryUserToken(uint sessionId, out IntPtr token);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool DuplicateTokenEx(IntPtr existingToken, uint desiredAccess, IntPtr tokenAttributes,
+        int impersonationLevel, int tokenType, out IntPtr newToken);
+
+    [DllImport("userenv.dll", SetLastError = true)]
+    private static extern bool CreateEnvironmentBlock(out IntPtr environment, IntPtr token, bool bInherit);
+
+    [DllImport("userenv.dll", SetLastError = true)]
+    private static extern bool DestroyEnvironmentBlock(IntPtr environment);
+
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool CreateProcessAsUser(IntPtr token, string? applicationName, string commandLine, IntPtr processAttributes,
+        IntPtr threadAttributes, bool bInheritHandles, uint creationFlags, IntPtr environment, string? currentDirectory,
+        ref StartupInfo startupInfo, out ProcessInformation processInformation);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
 
     /// <summary>
     /// A fresh, unpredictably named folder under %ProgramData%, protected (no inherited entries) and readable and writable only by

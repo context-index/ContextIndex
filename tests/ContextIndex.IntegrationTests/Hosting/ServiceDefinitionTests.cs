@@ -178,17 +178,14 @@ public sealed class ServiceDefinitionTests : IDisposable
         Assert.Throws<ArgumentException>(() => ServiceDefinition.RenderTrayTask(ServiceDefinition.TrayTaskTemplate(), executable, @"C:\Windows\System32\conhost.exe"));
 
     [Fact]
-    public void Install_registers_the_task_and_runs_it_once_unless_told_not_to()
+    public void Install_only_registers_the_task_never_runs_it_by_schtasks()
     {
+        // No "/Run": Task Scheduler refuses an immediate run of a task whose principal is a group (this task's Users group), only its
+        // own trigger can resolve that to one signed-in user. Starting it for the current session, if any, is ServiceCommands' job.
         Assert.Equal(
         [
             "/Create /TN \"ContextIndex Server Tray\" /XML C:\\task.xml /F",
-            "/Run /TN \"ContextIndex Server Tray\"",
         ], ServiceDefinition.TrayAutostartInstallCommands(@"C:\task.xml").Select(ServiceDefinition.Display));
-        Assert.Equal(
-        [
-            "/Create /TN \"ContextIndex Server Tray\" /XML C:\\task.xml /F",
-        ], ServiceDefinition.TrayAutostartInstallCommands(@"C:\task.xml", start: false).Select(ServiceDefinition.Display));
     }
 
     [Fact]
