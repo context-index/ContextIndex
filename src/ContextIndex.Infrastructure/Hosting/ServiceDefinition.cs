@@ -233,16 +233,13 @@ public static class ServiceDefinition
     public static byte[] TrayTaskFileBytes(string xml) => [.. Encoding.Unicode.GetPreamble(), .. Encoding.Unicode.GetBytes(xml)];
 
     /// <summary>
-    /// Registers (and replaces) the task from <paramref name="taskFile"/>; with <paramref name="start"/> it also starts it once for
-    /// whichever signed-in user the Users group principal resolves to right now (best effort: nothing to start yet just waits for the
-    /// next sign-in).
+    /// Registers (and replaces) the task from <paramref name="taskFile"/>. Never also runs it: Task Scheduler refuses to start a task
+    /// immediately on demand ("schtasks /Run") when its principal is a group, such as this task's Users group, rather than one specific
+    /// signed-in user - only the task's own trigger (signing in) can resolve that. Starting it for whoever is signed in right now, if
+    /// anyone is, needs a different mechanism (<see cref="ContextIndex.Cli.ServiceCommands"/>, launched into that user's own session).
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<string>> TrayAutostartInstallCommands(string taskFile, bool start = true)
-    {
-        List<IReadOnlyList<string>> commands = [["/Create", "/TN", TrayTaskName, "/XML", taskFile, "/F"]];
-        if (start) commands.Add(["/Run", "/TN", TrayTaskName]);
-        return commands;
-    }
+    public static IReadOnlyList<IReadOnlyList<string>> TrayAutostartInstallCommands(string taskFile) =>
+        [["/Create", "/TN", TrayTaskName, "/XML", taskFile, "/F"]];
 
     /// <summary>Ends any running instance of the task (every session) and removes it.</summary>
     public static IReadOnlyList<IReadOnlyList<string>> TrayAutostartRemoveCommands() =>
