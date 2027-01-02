@@ -14,6 +14,15 @@ release ([docs/RELEASING.md](docs/RELEASING.md#release-notes-and-highlights)).
 
 ## [Unreleased]
 
+## [0.9.1-beta.1] - 2027-01-02
+
+### Fixed
+
+- **Installing the Windows service could leave the server tray icon unregistered:** real-time antivirus scanning a file the install had
+  just created under `%ProgramData%` could briefly hold it, so `schtasks` reading it right away sometimes failed with "the process
+  cannot access the file because it is being used by another process." The install now retries that read a few times with a short,
+  growing delay before giving up.
+
 ## [0.9.0-beta.11] - 2027-01-01
 
 ### Fixed

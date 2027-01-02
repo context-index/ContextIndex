@@ -1,6 +1,6 @@
-<!-- Copyright (c) 2026 Husam Ebish. Part of ContextIndex. -->
+<!-- Copyright (c) 2026-2027 Husam Ebish. Part of ContextIndex. -->
 <!-- Licensed under the ContextIndex Source Available License (CISAL) 1.1. See LICENSE.md. -->
-<!-- SPDX-FileCopyrightText: 2026 Husam Ebish -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Husam Ebish -->
 <!-- SPDX-License-Identifier: LicenseRef-CISAL-1.1 -->
 <Project>
   <PropertyGroup>
@@ -67,7 +67,7 @@
     ContextIndexVersionPrefix is the version the next release is planned as; bump it after a release (RELEASING.md).
   -->
   <PropertyGroup>
-    <ContextIndexVersionPrefix>0.9.0</ContextIndexVersionPrefix>
+    <ContextIndexVersionPrefix>0.9.1</ContextIndexVersionPrefix>
     <!-- The platforms of the server's release archives and of the CLI's .NET tool packages (ContextIndex.Cli). -->
     <ContextIndexToolRuntimeIdentifiers>win-x64;win-arm64;linux-x64;linux-arm64;osx-arm64</ContextIndexToolRuntimeIdentifiers>
     <!-- The client agent's platforms (archives and its .NET tool packages, ContextIndex.Agent): the server's plus Intel Macs (osx-x64). The
